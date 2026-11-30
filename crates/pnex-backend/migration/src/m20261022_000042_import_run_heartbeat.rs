@@ -29,7 +29,7 @@ impl MigrationTrait for Migration {
         m.get_connection()
             .execute_unprepared(
                 "DROP INDEX IF EXISTS uniq_object_import_runs_ingest;
-                ALTER TABLE object_import_runs
+                ALTER TABLE IF EXISTS object_import_runs
                     DROP COLUMN IF EXISTS heartbeat_at,
                     DROP COLUMN IF EXISTS ingest_run_id,
                     DROP COLUMN IF EXISTS ingest_node_id;",

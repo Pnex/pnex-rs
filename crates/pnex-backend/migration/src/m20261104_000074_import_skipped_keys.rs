@@ -18,7 +18,9 @@ impl MigrationTrait for Migration {
 
     async fn down(&self, m: &SchemaManager) -> Result<(), DbErr> {
         m.get_connection()
-            .execute_unprepared("ALTER TABLE object_import_runs DROP COLUMN skipped_keys;")
+            .execute_unprepared(
+                "ALTER TABLE IF EXISTS object_import_runs DROP COLUMN skipped_keys;",
+            )
             .await?;
         Ok(())
     }

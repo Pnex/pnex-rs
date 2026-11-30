@@ -18,7 +18,7 @@ impl MigrationTrait for Migration {
     async fn down(&self, m: &SchemaManager) -> Result<(), DbErr> {
         m.get_connection()
             .execute_unprepared(
-                "ALTER TABLE object_imports DROP COLUMN IF EXISTS per_object_cursor;",
+                "ALTER TABLE IF EXISTS object_imports DROP COLUMN IF EXISTS per_object_cursor;",
             )
             .await?;
         Ok(())

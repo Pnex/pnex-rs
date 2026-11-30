@@ -22,12 +22,15 @@ impl MigrationTrait for Migration {
     async fn down(&self, m: &SchemaManager) -> Result<(), DbErr> {
         m.get_connection()
             .execute_unprepared(
-                "ALTER TABLE object_import_runs \
+                // Migration 000173 may have dropped the table.
+                "DO $$ BEGIN IF to_regclass('object_import_runs') IS NOT NULL THEN \
+                 ALTER TABLE object_import_runs \
                     ADD COLUMN ingest_run_id uuid, \
                     ADD COLUMN ingest_node_id varchar(64); \
                  CREATE UNIQUE INDEX IF NOT EXISTS uniq_object_import_runs_ingest \
                     ON object_import_runs (org_id, ingest_run_id, ingest_node_id) \
-                    WHERE ingest_run_id IS NOT NULL;",
+                    WHERE ingest_run_id IS NOT NULL; \
+                 END IF; END $$;",
             )
             .await?;
         Ok(())

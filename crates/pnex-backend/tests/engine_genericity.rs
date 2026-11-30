@@ -118,6 +118,11 @@ const COUPLED: &[(&str, &[&str], &str)] = &[
     ),
     ("pnex-core/src/vision.rs", &["person"], "COCO class name"),
     (
+        "pnex-core/src/rules.rs",
+        &["market_event"],
+        "the session summary rule action watches the market moves of the markets pack only (markets-research.md D814)",
+    ),
+    (
         "pnex-backend/src/services/device_liveness.rs",
         &["claim"],
         "device session lease, not the investigation claim",

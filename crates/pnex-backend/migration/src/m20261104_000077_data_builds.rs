@@ -74,8 +74,8 @@ impl MigrationTrait for Migration {
         m.get_connection()
             .execute_unprepared(
                 "ALTER TABLE datasets DROP COLUMN stale_notified_at, DROP COLUMN max_age_hours;
-                 DROP INDEX object_import_runs_to_publish;
-                 ALTER TABLE object_import_runs DROP COLUMN published_at;
+                 DROP INDEX IF EXISTS object_import_runs_to_publish;
+                 ALTER TABLE IF EXISTS object_import_runs DROP COLUMN published_at;
                  DROP INDEX dataset_transactions_to_publish;
                  ALTER TABLE dataset_transactions DROP COLUMN published_at, DROP COLUMN checks;
                  DROP INDEX pipeline_jobs_to_notify;

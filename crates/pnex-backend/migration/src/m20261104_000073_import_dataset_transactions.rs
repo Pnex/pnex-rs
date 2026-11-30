@@ -20,8 +20,11 @@ impl MigrationTrait for Migration {
     async fn down(&self, m: &SchemaManager) -> Result<(), DbErr> {
         m.get_connection()
             .execute_unprepared(
-                "DELETE FROM object_imports WHERE source = 'dataset';
-                 ALTER TABLE object_import_runs DROP COLUMN dataset_transactions;",
+                // Migration 000173 may have dropped the tables.
+                "DO $$ BEGIN IF to_regclass('object_imports') IS NOT NULL THEN
+                   DELETE FROM object_imports WHERE source = 'dataset';
+                   ALTER TABLE object_import_runs DROP COLUMN dataset_transactions;
+                 END IF; END $$;",
             )
             .await?;
         Ok(())
