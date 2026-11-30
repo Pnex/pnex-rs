@@ -57,6 +57,9 @@ flowchart LR
 | Due diligence | Fusion, acquisition, solvabilité sur documents déposés | Proposé | `due-diligence.md` |
 | Recherche juridique | Jurisprudence et pratique composables | Proposé | `legal-research.md` |
 | Chaîne logicielle | Quoi tourne où, issu de quoi, avec quel risque | Proposé | `software-delivery.md` |
+| Données personnelles | Marquage proposé d'une donnée sensible, habilitation par finalité, trace de chaque lecture, pseudonymisation, export d'accès, effacement | Codé | `governance.md`, `crm.md` (D446) |
+| Exploitation IT | Alertes regroupées en incident, cause probable, services touchés, faille en production | Proposé | `it-operations.md` |
+| Supervision des LLM | Jetons et coûts par application et par utilisateur, usage hors charte, alerte de budget | Proposé (IT8) | `it-operations.md` |
 
 ## 4. Reste à faire
 

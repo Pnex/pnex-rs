@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Statut** | **Proposé, rien n'est codé.** D1001–D1016 sont proposées. Q-IT2 et Q-IT3 sont tranchées, les autres questions attendent Shan. |
-| **Numérotation** | D1001–D1030 réservées (D1001–D1016 utilisées), lots IT0–IT7, questions Q-IT1–Q-IT7. |
+| **Numérotation** | D1001–D1030 réservées (D1001–D1016 utilisées), lots IT0–IT8, questions Q-IT1–Q-IT9. |
 | **Renvois** | `software-delivery.md` (D850–D866 : code → artefact → déploiement → CVE), `ontology.md` (D179 liens datés, D184 provenance, D190 packs), `pipelines.md` (OP1, OP2 connecteurs D791–D797), `cases.md` §3.6 (chaînes causales D904–D911), `analysis.md` (OP5), `agents.md` (D780–D786, porte D833–D840), `operational-platform.md` (D998), benchmark `docs/journal/bench/agents-ops-correlation.md` et ses fiches (Coroot, Keep, HolmesGPT, Cartography, NetBox) |
 
 ## Résumé
@@ -239,6 +239,7 @@ Lots proposés. IT0 → IT2 forment le socle commun, puis deux pistes en parall�
 | IT5 (sécurité) | Exposition par environnement et risques de disponibilité (D1009, D1016), avec SD3 et SD6 | « Cette faille tourne en production ? » répondu |
 | IT6 | Run d'enquête par incident, sortie en quatre groupes (D1007, D1010, D1014) | Une explication sourcée et une proposition dans « À valider » |
 | IT7 | Mesure sur un jeu d'incidents étiquetés (critère de `cases.md` §3.6) | Précision mesurée avant d'activer par défaut |
+| IT8 (applications LLM) | Lecteur des traces d'applications LLM tierces : appels, jetons, coûts, latence, contenu hors charte. Rattachement de chaque trace à son application et à son utilisateur. Ajouté le 2026-11-30, aucune décision prise | Une alerte de budget et une trace hors charte rattachées à leur application |
 
 Questions pour Shan :
 
@@ -249,3 +250,5 @@ Questions pour Shan :
 - **Q-IT5** : réception d'alertes en webhook (Alertmanager, SIEM) dès IT3, ou lecture seule d'abord ?
 - **Q-IT6** : règles Sigma lues comme format de règle de signal, ou hors périmètre ?
 - **Q-IT7** : contenu des logs envoyé au LLM du run d'enquête : jamais, extrait marqué, ou au choix de l'org ?
+- **Q-IT8** : premier format de trace LLM lu par IT8 ? L'API d'un outil d'observabilité LLM (Langfuse, traces LangGraph), ou OTLP avec les conventions `gen_ai` d'OpenTelemetry.
+- **Q-IT9** : le texte des prompts et des réponses entre-t-il dans PneX, ou seulement les métadonnées (jetons, coût, modèle) ? Le texte peut porter des données personnelles (`governance.md`, marquages).

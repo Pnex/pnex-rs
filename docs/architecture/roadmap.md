@@ -129,7 +129,7 @@ PE8 est le dernier lot du moteur de pipelines (`pipelines.md` §7). OP10 dépend
 | Marché du travail | LM0 et pack `labor_market_fr` (BMO, tension). Aucune source d'offres. | `labor-market.md` §7 | LM1, LM3 → LM5. LM2 bloqué. | — |
 | Pièces et documentation | PD0, PD1a–PD1d codés (D960–D971). | `parts-docs.md` §7 | PD2 → PD5 | P2.39 |
 | Chaîne de livraison | PRD proposé (D850–D866), rien de codé. | `software-delivery.md` §7 | SD0 → SD1 → SD3 → SD4 après Q-SD1 | P2.23, P2.24, P2.38 |
-| Exploitation IT et sécurité | PRD proposé (D1001–D1016), rien de codé. | `it-operations.md` | IT0 → IT3, puis IT4 et IT5 en parallèle, après Q-IT1 | P2.23, P2.40 |
+| Exploitation IT et sécurité | PRD proposé (D1001–D1016), rien de codé. | `it-operations.md` | IT0 → IT3, puis IT4 et IT5 en parallèle, après Q-IT1. IT8 (applications LLM) après Q-IT8 | P2.23, P2.40, P2.42 |
 | Due diligence | PRD proposé (D468–D483), rien de codé. | `due-diligence.md` §7 | DD0 → DD2 | P2.32 |
 | Recherche juridique | PRD proposé (D485–D505), rien de codé. | `legal-research.md` §7 | LR0, puis LR1 → LR5 | P2.33 |
 | Analyse du discours | PRD proposé (DA1–DA10), rien de codé. | `discourse-analysis.md` §7 | Option A d'abord (choix de Shan) | — |
@@ -193,6 +193,7 @@ PE8 est le dernier lot du moteur de pipelines (`pipelines.md` §7). OP10 dépend
 | P2.39 | Pièces et documentation | PD0–PD1d codés. | `parts-docs.md` §7 |
 | P2.40 | Exploitation IT et sécurité : topologie, impact, exposition | PRD proposé. Q-IT2, Q-IT3 tranchées, Q-IT1 et Q-IT4–Q-IT7 à trancher. | `it-operations.md` |
 | P2.41 | Agents : traces, évaluations, reprise, boucle, budget | Proposé (D1031–D1037). | `agents.md` §3.19 |
+| P2.42 | Supervision des applications LLM tierces : jetons, coûts, usages hors charte | Rien de codé. Lot IT8, Q-IT8 et Q-IT9 à trancher. Les appels LLM de PneX sont déjà journalisés (`agent_llm_calls`, `ai_audit`). | `it-operations.md` |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :
 
