@@ -449,6 +449,7 @@ du capteur. Le remplacement de C47 par C88 ne casse donc ni le flow, ni le dashb
 12. Le code du moteur ne doit nommer aucun type, lien ou pack (`tests/engine_genericity.rs`).
 13. Une montée de version de pack doit garder les ajouts et la couche de l'org.
 14. Un parcours de graphe plafonné doit le dire par `truncated`, jamais en silence (D589).
+15. Une valeur écrite par un client (flow, pipeline, application) doit aller dans une propriété générique d'un pack. Si la propriété manque, le pack doit la recevoir. Une propriété locale d'org, le champ `notes` ou `registry_id` ne la remplacent pas.
 
 ## 8. Risques
 
