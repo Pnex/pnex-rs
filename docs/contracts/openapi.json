@@ -76,7 +76,8 @@
       "AccountTrade": {
         "description": "A stored trade as the read route gives it.",
         "properties": {
-          "account_ref": {
+          "account_id": {
+            "description": "The account's id on the platform.",
             "type": "string"
           },
           "backfilled": {
@@ -152,6 +153,10 @@
               "null"
             ]
           },
+          "platform": {
+            "description": "Platform of the account, a value of the pack's enum.",
+            "type": "string"
+          },
           "profit": {
             "format": "double",
             "type": [
@@ -192,7 +197,8 @@
           }
         },
         "required": [
-          "account_ref",
+          "platform",
+          "account_id",
           "trade_key",
           "symbol",
           "side",
@@ -12696,11 +12702,6 @@
       "ImportResult": {
         "description": "What an import wrote.",
         "properties": {
-          "account_id": {
-            "description": "The `trading_account` object.",
-            "format": "uuid",
-            "type": "string"
-          },
           "inserted": {
             "format": "int64",
             "minimum": 0,
@@ -12711,10 +12712,15 @@
             "format": "int64",
             "minimum": 0,
             "type": "integer"
+          },
+          "object_id": {
+            "description": "The `trading_account` object.",
+            "format": "uuid",
+            "type": "string"
           }
         },
         "required": [
-          "account_id",
+          "object_id",
           "inserted",
           "kept"
         ],
@@ -73662,9 +73668,18 @@
             }
           },
           {
-            "description": "`<platform>:<account id>`, e.g. `myfxbook:12345`; every account when empty.",
+            "description": "Platform of the accounts, e.g. `myfxbook`; every platform when empty.",
             "in": "query",
-            "name": "account",
+            "name": "platform",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Account id on the platform (1 to 64 ASCII letters, digits, `-`, `_`), e.g. `12345`; every account when empty.",
+            "in": "query",
+            "name": "account_id",
             "required": false,
             "schema": {
               "type": "string"
@@ -73717,7 +73732,7 @@
                 }
               }
             },
-            "description": "Invalid parameter (field → token: `account` `invalid`, `as_of` `invalid`)"
+            "description": "Invalid parameter (field → token: `platform` `invalid`, `account_id` `invalid`, `as_of` `invalid`)"
           },
           "401": {
             "content": {
@@ -73768,9 +73783,18 @@
             }
           },
           {
-            "description": "`<platform>:<account id>`, e.g. `myfxbook:12345`.",
+            "description": "Platform of the account, e.g. `myfxbook`.",
             "in": "query",
-            "name": "account",
+            "name": "platform",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Account id on the platform (1 to 64 ASCII letters, digits, `-`, `_`), e.g. `12345`.",
+            "in": "query",
+            "name": "account_id",
             "required": true,
             "schema": {
               "type": "string"
@@ -73833,7 +73857,7 @@
                 }
               }
             },
-            "description": "`account-trades-csv-invalid` (args `line`, `column`), or `field-invalid` on `account`, `name`, `source`, `currency`"
+            "description": "`account-trades-csv-invalid` (args `line`, `column`), or `field-invalid` on `platform`, `account_id`, `name`, `source`, `currency`"
           },
           "401": {
             "content": {

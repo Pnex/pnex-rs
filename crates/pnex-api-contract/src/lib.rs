@@ -75,7 +75,11 @@ pub mod as_of;
 /// 15 (2026-11-25, pipelines.md D1050): imports are gone: `/ontology/imports*`
 /// and its schemas, `BuildTargetKind::import`, a build step's `retries` and a
 /// table's `import_name`. An import is an org pipeline that writes objects.
-pub const CONTRACT: u32 = 15;
+/// 16 (2026-11-30, markets-research.md D927): a trading account is keyed by
+/// `platform` and `account_id`: `/markets/account-trades` and its import take
+/// them in place of `account`, an `AccountTrade` carries them in place of
+/// `account_ref`; the import answers the account object as `object_id`.
+pub const CONTRACT: u32 = 16;
 
 /// Routes under this prefix act on the org of their `{id}`, which must also be
 /// the `X-Org-Id` (SEC-75): generated clients send the path org there instead

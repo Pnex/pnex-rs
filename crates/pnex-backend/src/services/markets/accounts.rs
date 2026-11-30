@@ -39,13 +39,14 @@ fn at(t: i64) -> DateTime<Utc> {
     DateTime::from_timestamp(t, 0).unwrap_or_default()
 }
 
-/// `<platform>:<id>`, the platform known and the id plain.
-pub fn account_ref_ok(r: &str) -> bool {
-    let Some((p, id)) = r.split_once(':') else {
-        return false;
-    };
-    PLATFORMS.contains(&p)
-        && (1..=64).contains(&id.len())
+/// A known platform and a plain account id.
+pub fn account_ok(platform: &str, id: &str) -> bool {
+    PLATFORMS.contains(&platform) && account_id_ok(id)
+}
+
+/// 1 to 64 ASCII letters, digits, `-` or `_`.
+pub fn account_id_ok(id: &str) -> bool {
+    (1..=64).contains(&id.len())
         && id
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
@@ -56,7 +57,7 @@ pub fn account_ref_ok(r: &str) -> bool {
 pub struct ImportResult {
     /// The `trading_account` object.
     #[schema(format = "uuid")]
-    pub account_id: String,
+    pub object_id: String,
     pub inserted: u64,
     /// Rows already known: they keep their first `known_at`.
     pub kept: u64,
@@ -69,14 +70,14 @@ pub async fn import<C: ConnectionTrait>(
     db: &C,
     org: i64,
     actor: &Actor,
-    account_ref: &str,
+    platform: &str,
+    account_id: &str,
     display_name: Option<&str>,
     currency: Option<&str>,
     trades: &[Trade],
     source: &str,
     now: DateTime<Utc>,
 ) -> crate::services::ontology::Result<ImportResult> {
-    let (platform, _) = account_ref.split_once(':').unwrap_or_default();
     let mut inserted = 0;
     for chunk in trades.chunks(500) {
         let rows: Vec<Value> = chunk
@@ -93,7 +94,7 @@ pub async fn import<C: ConnectionTrait>(
             .collect();
         let r = db
             .execute_raw(stmt(
-                "INSERT INTO account_trades (org_id, platform, account_ref, trade_key, symbol, side, lots, \
+                "INSERT INTO account_trades (org_id, platform, account_id, trade_key, symbol, side, lots, \
                    open_at, close_at, open_price, close_price, sl, tp, profit, pips, commission, swap, \
                    gain_pct, magic, comment, source, known_at, backfilled) \
                  SELECT $1, $2, $3, r.k, r.s, r.d, r.l, r.o, r.c, r.op, r.cp, r.sl, r.tp, r.p, r.pi, \
@@ -105,7 +106,7 @@ pub async fn import<C: ConnectionTrait>(
                 vec![
                     org.into(),
                     platform.into(),
-                    account_ref.into(),
+                    account_id.into(),
                     source.into(),
                     now.into(),
                     Value::Array(rows).into(),
@@ -114,36 +115,46 @@ pub async fn import<C: ConnectionTrait>(
             .await?;
         inserted += r.rows_affected();
     }
-    let account = account_object(db, org, actor, account_ref, display_name, now).await?;
+    let account = account_object(db, org, actor, platform, account_id, display_name, now).await?;
     if let Some(c) = currency {
         set_currency(db, org, actor, account, c).await?;
     }
-    refresh_links(db, org, actor, account, account_ref).await?;
+    refresh_links(db, org, actor, account, platform, account_id).await?;
     Ok(ImportResult {
-        account_id: account.to_string(),
+        object_id: account.to_string(),
         inserted,
         kept: trades.len() as u64 - inserted,
     })
 }
 
-/// The account object, created when missing (Q-TA5); found by its ref.
+/// The account object, created when missing (Q-TA5); found by its natural
+/// key (platform, account id).
 async fn account_object<C: ConnectionTrait>(
     db: &C,
     org: i64,
     actor: &Actor,
-    account_ref: &str,
+    platform: &str,
+    account_id: &str,
     display_name: Option<&str>,
     now: DateTime<Utc>,
 ) -> crate::services::ontology::Result<Uuid> {
-    if let Some(o) =
-        objects::find_by_key(db, org, T_ACCOUNT, "account_ref", &json!(account_ref)).await?
-    {
-        return Ok(o.id);
-    }
-    let (platform, _) = account_ref.split_once(':').unwrap_or_default();
     let mut props = Map::new();
-    props.insert("account_ref".into(), json!(account_ref));
     props.insert("platform".into(), json!(platform));
+    props.insert("account_id".into(), json!(account_id));
+    let found = db
+        .query_one_raw(stmt(
+            "SELECT id FROM objects WHERE org_id = $1 AND type_key = $2 AND valid_to IS NULL \
+               AND properties @> $3",
+            vec![
+                org.into(),
+                T_ACCOUNT.into(),
+                Value::Object(props.clone()).into(),
+            ],
+        ))
+        .await?;
+    if let Some(id) = found.and_then(|r| r.try_get::<Uuid>("", "id").ok()) {
+        return Ok(id);
+    }
     props.insert("known_at".into(), json!(now.to_rfc3339()));
     let name = display_name.map(str::trim).filter(|n| !n.is_empty());
     if let Some(n) = name {
@@ -151,7 +162,11 @@ async fn account_object<C: ConnectionTrait>(
     }
     let input = ObjectInput {
         type_key: T_ACCOUNT.into(),
-        title: name.unwrap_or(account_ref).chars().take(200).collect(),
+        title: name
+            .map_or_else(|| format!("{platform}:{account_id}"), str::to_string)
+            .chars()
+            .take(200)
+            .collect(),
         properties: props,
         expected_version: None,
     };
@@ -196,7 +211,8 @@ async fn refresh_links<C: ConnectionTrait>(
     org: i64,
     actor: &Actor,
     account: Uuid,
-    account_ref: &str,
+    platform: &str,
+    account_id: &str,
 ) -> crate::services::ontology::Result<()> {
     let instruments = db
         .query_all_raw(stmt(
@@ -210,8 +226,9 @@ async fn refresh_links<C: ConnectionTrait>(
             "SELECT symbol, count(*) AS n, \
                to_char(min(open_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS f, \
                to_char(max(close_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS l \
-             FROM account_trades WHERE org_id = $1 AND account_ref = $2 GROUP BY symbol",
-            vec![org.into(), account_ref.into()],
+             FROM account_trades WHERE org_id = $1 AND platform = $2 AND account_id = $3 \
+             GROUP BY symbol",
+            vec![org.into(), platform.into(), account_id.into()],
         ))
         .await?;
     for i in &instruments {
@@ -275,7 +292,10 @@ async fn refresh_links<C: ConnectionTrait>(
 /// A stored trade as the read route gives it.
 #[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
 pub struct AccountTrade {
-    pub account_ref: String,
+    /// Platform of the account, a value of the pack's enum.
+    pub platform: String,
+    /// The account's id on the platform.
+    pub account_id: String,
     pub trade_key: String,
     pub symbol: String,
     /// `buy` or `sell`.
@@ -305,23 +325,27 @@ pub struct AccountTrade {
     pub backfilled: bool,
 }
 
-/// Trades known at `as_of` (D928), optionally of one account, by opening.
+/// Trades known at `as_of` (D928), optionally of one platform or account
+/// id, by opening. `hidden` holds `<platform>:<account id>` keys.
 pub async fn list(
     db: &DatabaseConnection,
     org: i64,
-    account: Option<&str>,
+    platform: Option<&str>,
+    account_id: Option<&str>,
     hidden: &[String],
     as_of: DateTime<Utc>,
     limit: u64,
     offset: u64,
 ) -> Result<(u64, Vec<AccountTrade>), DbErr> {
-    let filter = "org_id = $1 AND known_at <= $2 AND ($3::text IS NULL OR account_ref = $3) \
-                  AND NOT (account_ref = ANY($4))";
+    let filter = "org_id = $1 AND known_at <= $2 AND ($3::text IS NULL OR platform = $3) \
+                  AND ($4::text IS NULL OR account_id = $4) \
+                  AND NOT (platform || ':' || account_id = ANY($5))";
     let values = || -> Vec<sea_orm::Value> {
         vec![
             org.into(),
             as_of.into(),
-            account.map(str::to_string).into(),
+            platform.map(str::to_string).into(),
+            account_id.map(str::to_string).into(),
             hidden.to_vec().into(),
         ]
     };
@@ -339,13 +363,13 @@ pub async fn list(
     let rows = db
         .query_all_raw(stmt(
             &format!(
-                "SELECT account_ref, trade_key, symbol, side, lots, \
+                "SELECT platform, account_id, trade_key, symbol, side, lots, \
                    to_char(open_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS open_at, \
                    to_char(close_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS close_at, \
                    open_price, close_price, sl, tp, profit, pips, commission, swap, gain_pct, magic, comment, \
                    to_char(known_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS known_at, backfilled \
                  FROM account_trades WHERE {filter} \
-                 ORDER BY open_at, account_ref, trade_key LIMIT $5 OFFSET $6"
+                 ORDER BY open_at, platform, account_id, trade_key LIMIT $6 OFFSET $7"
             ),
             v,
         ))
@@ -354,7 +378,8 @@ pub async fn list(
         .iter()
         .filter_map(|r| {
             Some(AccountTrade {
-                account_ref: r.try_get("", "account_ref").ok()?,
+                platform: r.try_get("", "platform").ok()?,
+                account_id: r.try_get("", "account_id").ok()?,
                 trade_key: r.try_get("", "trade_key").ok()?,
                 symbol: r.try_get("", "symbol").ok()?,
                 side: r.try_get("", "side").ok()?,
@@ -380,7 +405,7 @@ pub async fn list(
     Ok((count, out))
 }
 
-/// The account refs of hidden objects (governance.md D801).
+/// The `<platform>:<account id>` keys of hidden accounts (governance.md D801).
 pub async fn refs_of(
     db: &DatabaseConnection,
     org: i64,
@@ -392,7 +417,8 @@ pub async fn refs_of(
     let ids: Vec<Uuid> = h.iter().filter_map(|i| Uuid::parse_str(i).ok()).collect();
     let rows = db
         .query_all_raw(stmt(
-            "SELECT properties ->> 'account_ref' AS r FROM objects \
+            "SELECT (properties ->> 'platform') || ':' || (properties ->> 'account_id') AS r \
+             FROM objects \
              WHERE org_id = $1 AND type_key = $2 AND id = ANY($3)",
             vec![org.into(), T_ACCOUNT.into(), ids.into()],
         ))
@@ -412,12 +438,13 @@ pub async fn before_erase<C: ConnectionTrait>(
     if row.type_key != T_ACCOUNT {
         return Ok(());
     }
-    let Some(r) = row.properties.get("account_ref").and_then(Value::as_str) else {
+    let key = |k: &str| row.properties.get(k).and_then(Value::as_str);
+    let (Some(platform), Some(id)) = (key("platform"), key("account_id")) else {
         return Ok(());
     };
     db.execute_raw(stmt(
-        "DELETE FROM account_trades WHERE org_id = $1 AND account_ref = $2",
-        vec![org.into(), r.into()],
+        "DELETE FROM account_trades WHERE org_id = $1 AND platform = $2 AND account_id = $3",
+        vec![org.into(), platform.into(), id.into()],
     ))
     .await?;
     Ok(())
@@ -458,7 +485,8 @@ pub async fn thresholds(db: &DatabaseConnection, org: i64) -> Thresholds {
 /// An entry-timing proposal: the account, the instrument, the figures.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EntryTiming {
-    pub account_ref: String,
+    pub platform: String,
+    pub account_id: String,
     pub ticker: String,
     pub from: i64,
     pub to: i64,
@@ -561,7 +589,7 @@ pub async fn case_detections(
     for (id, ticker) in instruments {
         let rows = db
             .query_all_raw(stmt(
-                "SELECT account_ref, symbol, side, extract(epoch FROM open_at)::bigint AS t, \
+                "SELECT platform, account_id, symbol, side, extract(epoch FROM open_at)::bigint AS t, \
                    COALESCE(profit, 0) AS p FROM account_trades \
                  WHERE org_id = $1 AND open_at BETWEEN $2 AND $3 AND known_at <= $4 \
                    AND upper(symbol) LIKE $5 ORDER BY open_at LIMIT 200000",
@@ -574,10 +602,11 @@ pub async fn case_detections(
                 ],
             ))
             .await?;
-        let mut by_account: BTreeMap<String, Vec<Entry>> = BTreeMap::new();
+        let mut by_account: BTreeMap<(String, String), Vec<Entry>> = BTreeMap::new();
         for r in &rows {
-            let (Ok(a), Ok(sym), Ok(side), Ok(t), Ok(p)) = (
-                r.try_get::<String>("", "account_ref"),
+            let (Ok(pf), Ok(a), Ok(sym), Ok(side), Ok(t), Ok(p)) = (
+                r.try_get::<String>("", "platform"),
+                r.try_get::<String>("", "account_id"),
                 r.try_get::<String>("", "symbol"),
                 r.try_get::<String>("", "side"),
                 r.try_get::<i64>("", "t"),
@@ -588,7 +617,7 @@ pub async fn case_detections(
             if !acc::symbol_matches(&sym, &ticker) {
                 continue;
             }
-            by_account.entry(a).or_default().push(Entry {
+            by_account.entry((pf, a)).or_default().push(Entry {
                 open_at: t,
                 buy: side == "buy",
                 profit: p,
@@ -601,13 +630,14 @@ pub async fn case_detections(
             Some(s) => prices(db, s, org, &ticker, from, to + th.window_minutes * 60).await,
             None => Vec::new(),
         };
-        for (account_ref, entries) in by_account {
+        for ((platform, account_id), entries) in by_account {
             let figures = acc::entry_figures(&entries, &px, &rel, &th);
             if acc::proposes(&figures, &th) {
                 out.push((
                     id,
                     EntryTiming {
-                        account_ref,
+                        platform,
+                        account_id,
                         ticker: ticker.clone(),
                         from: entries.first().map_or(from, |e| e.open_at),
                         to: entries.last().map_or(to, |e| e.open_at),
@@ -620,7 +650,7 @@ pub async fn case_detections(
     Ok(out)
 }
 
-/// What a retained proposal writes: the account object (found by its ref,
+/// What a retained proposal writes: the account object (found by its key,
 /// else created) and its `trades` links; the note gives the figures and
 /// attributes no intention. Returns the account's id and the note.
 pub async fn retain_entry_timing<C: ConnectionTrait>(
@@ -632,14 +662,15 @@ pub async fn retain_entry_timing<C: ConnectionTrait>(
     use crate::services::ontology::invalid;
     let p: EntryTiming = serde_json::from_value(payload.clone())
         .map_err(|_| invalid("values.payload", pnex_core::err_codes::FIELD_INVALID))?;
-    if !account_ref_ok(&p.account_ref) {
+    if !account_ok(&p.platform, &p.account_id) {
         return Err(invalid(
-            "values.payload.account_ref",
+            "values.payload.account_id",
             pnex_core::err_codes::FIELD_INVALID,
         ));
     }
-    let account = account_object(db, org, actor, &p.account_ref, None, Utc::now()).await?;
-    refresh_links(db, org, actor, account, &p.account_ref).await?;
+    let account =
+        account_object(db, org, actor, &p.platform, &p.account_id, None, Utc::now()).await?;
+    refresh_links(db, org, actor, account, &p.platform, &p.account_id).await?;
     let f = &p.figures;
     let note = format!(
         "{ENTRY_TIMING}: {} entries on {} between {} and {}; {} followed by a move at or above the \

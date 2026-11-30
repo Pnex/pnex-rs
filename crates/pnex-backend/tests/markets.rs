@@ -3467,7 +3467,7 @@ async fn point_in_time_reads_never_show_a_canary() {
                     comment: Some(comment.into()),
                 };
                 let actor = pnex_backend::services::ontology::Actor::manual(1, pnex_backend::models::_entities::sea_orm_active_enums::OrgMemberRole::Owner);
-                pnex_backend::services::markets::accounts::import(&db, org, &actor, "myfxbook:777", Some("Pseudo"), None, &[trade], "test.csv", known)
+                pnex_backend::services::markets::accounts::import(&db, org, &actor, "myfxbook", "777", Some("Pseudo"), None, &[trade], "test.csv", known)
                     .await
                     .unwrap();
             }
@@ -3579,7 +3579,7 @@ async fn point_in_time_reads_never_show_a_canary() {
         let (_, t_then) = api.call("GET", &format!("/api/v1/markets/account-trades?as_of={}", enc(&at)), None).await;
         assert_eq!(t_then["count"], 1, "the trade imported before T0 is there: {t_then}");
         let later = (t0 + chrono::Duration::minutes(2)).to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
-        let (_, t_now) = api.call("GET", &format!("/api/v1/markets/account-trades?account=myfxbook:777&as_of={}", enc(&later)), None).await;
+        let (_, t_now) = api.call("GET", &format!("/api/v1/markets/account-trades?platform=myfxbook&account_id=777&as_of={}", enc(&later)), None).await;
         assert_eq!(t_now["count"], 2, "both trades once the canary is known: {t_now}");
         let covered: std::collections::BTreeSet<&str> = reads.iter().map(|(id, ..)| *id).collect();
         let inventory: std::collections::BTreeSet<&str> = SEMANTICS
@@ -4252,19 +4252,24 @@ async fn trading_accounts_import_detect_and_never_name_a_person() {
         let trades: Vec<Trade> = (0..12).map(trade).collect();
         let actor = Actor::manual(1, pnex_backend::models::_entities::sea_orm_active_enums::OrgMemberRole::Owner);
         let t_import = chrono::Utc::now();
-        let r = accounts::import(&ctx.db, org, &actor, "myfxbook:12305445", Some("Grid gold"), Some("USC"), &trades, "export.csv", t_import)
+        let r = accounts::import(&ctx.db, org, &actor, "myfxbook", "12305445", Some("Grid gold"), Some("USC"), &trades, "export.csv", t_import)
             .await
             .unwrap();
         assert_eq!((r.inserted, r.kept), (12, 0));
         // The same export again: nothing doubled, the first knowledge kept.
-        let r2 = accounts::import(&ctx.db, org, &actor, "myfxbook:12305445", None, None, &trades, "export.csv", t_import + chrono::Duration::days(1))
+        let r2 = accounts::import(&ctx.db, org, &actor, "myfxbook", "12305445", None, None, &trades, "export.csv", t_import + chrono::Duration::days(1))
             .await
             .unwrap();
         assert_eq!((r2.inserted, r2.kept), (0, 12));
-        assert_eq!(r2.account_id, r.account_id);
-        let account = r.account_id.clone();
+        assert_eq!(r2.object_id, r.object_id);
+        let account = r.object_id.clone();
         let (_, acc_obj) = api.call("GET", &format!("/api/v1/ontology/objects/{account}"), None).await;
         assert_eq!(acc_obj["properties"]["currency"], "USC", "profits of a cent account: {acc_obj}");
+        assert_eq!((acc_obj["properties"]["platform"].as_str(), acc_obj["properties"]["account_id"].as_str()), (Some("myfxbook"), Some("12305445")), "{acc_obj}");
+        // The generic object API keeps one account per platform and id.
+        let twin = json!({ "type_key": "trading_account", "title": "Twin", "properties": { "platform": "myfxbook", "account_id": "12305445" } });
+        let (st, d) = api.call("POST", "/api/v1/ontology/objects", Some(twin)).await;
+        assert_eq!((st, d["errors"]["fields"]["account_id"].as_str()), (400, Some("duplicate")), "{d}");
 
         // Point in time: absent before the import, there after, backfilled.
         let enc = |s: String| s.replace('+', "%2B");
@@ -4273,18 +4278,20 @@ async fn trading_accounts_import_detect_and_never_name_a_person() {
             .await;
         assert_eq!(st, 200, "{before}");
         assert_eq!(before["count"], 0, "{before}");
-        let (_, after) = api.call("GET", "/api/v1/markets/account-trades?account=myfxbook:12305445&limit=5", None).await;
+        let (_, after) = api.call("GET", "/api/v1/markets/account-trades?platform=myfxbook&account_id=12305445&limit=5", None).await;
         assert_eq!(after["count"], 12, "{after}");
         assert_eq!(after["results"].as_array().unwrap().len(), 5);
         assert_eq!(after["results"][0]["backfilled"], true);
-        let (st, bad) = api.call("GET", "/api/v1/markets/account-trades?account=elsewhere:1", None).await;
-        assert_eq!(st, 400, "{bad}");
+        let (st, bad) = api.call("GET", "/api/v1/markets/account-trades?platform=elsewhere&account_id=1", None).await;
+        assert_eq!((st, bad["errors"]["fields"]["platform"].as_str()), (400, Some("invalid")), "{bad}");
+        let (st, bad) = api.call("GET", "/api/v1/markets/account-trades?account_id=a:b", None).await;
+        assert_eq!((st, bad["errors"]["fields"]["account_id"].as_str()), (400, Some("invalid")), "{bad}");
 
         // The route a client sends its CSV to: refused at the faulty cell,
         // stored once accepted.
         let post_csv = |csv: &'static str| {
             let req = server
-                .post("/api/v1/markets/account-trades/import?account=myfxbook:42&name=Second&source=s.csv")
+                .post("/api/v1/markets/account-trades/import?platform=myfxbook&account_id=42&name=Second&source=s.csv")
                 .add_header("Authorization", format!("Bearer {token}"))
                 .add_header("X-Org-Id", org.to_string())
                 .add_header("Content-Type", "text/csv")
@@ -4360,7 +4367,7 @@ async fn trading_accounts_import_detect_and_never_name_a_person() {
         // Erasing the account purges its trades (D932).
         let (st, r) = api.call("POST", &format!("/api/v1/ontology/objects/{account}/erase"), Some(json!({}))).await;
         assert_eq!(st, 200, "{r}");
-        let (_, gone) = api.call("GET", "/api/v1/markets/account-trades?account=myfxbook:12305445", None).await;
+        let (_, gone) = api.call("GET", "/api/v1/markets/account-trades?platform=myfxbook&account_id=12305445", None).await;
         assert_eq!(gone["count"], 0, "{gone}");
     })
     .await;

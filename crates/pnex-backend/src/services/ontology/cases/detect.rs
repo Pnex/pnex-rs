@@ -360,9 +360,11 @@ pub async fn detect(
             detector,
             params: json!({}),
             key: Some(hex::encode(Sha256::digest(format!(
-                "{}|{}|{instrument}|{}|{}",
+                // Same key as when the account was one `<platform>:<id>` text.
+                "{}|{}:{}|{instrument}|{}|{}",
                 kind_of(detector),
-                t.account_ref,
+                t.platform,
+                t.account_id,
                 t.from,
                 t.to
             )))),

@@ -14,7 +14,7 @@
 key: trading_accounts
 name: Trading accounts
 names: {fr: "Comptes de trading"}
-version: "1.0.0"
+version: "2.0.0"
 history: true
 requires: [markets]
 description: Public trading accounts of a tracking platform, their declared figures and the instruments they trade; their trades are a dataset read at a date. Read only; an aid to analysis, not investment advice.
@@ -73,7 +73,6 @@ types:
     times: {known_property: known_at}
     never_linked_to: [person]
     properties:
-      - { key: account_ref, name: Account, names: {fr: "Compte"}, description: "<platform>:<account id on the platform>.", descriptions: {fr: "<plateforme>:<identifiant du compte sur la plateforme>."}, kind: text, max_len: 120, unique: true, required: true, indexed: true }
       - key: platform
         name: Platform
         names: {fr: "Plateforme"}
@@ -81,6 +80,7 @@ types:
         values: [myfxbook]
         labels: {myfxbook: {fr: "Myfxbook", en: "Myfxbook"}}
         required: true
+      - { key: account_id, name: Account ID, names: {fr: "Identifiant du compte"}, description: "The account's ID on the platform.", descriptions: {fr: "L'identifiant du compte sur la plateforme."}, kind: text, max_len: 64, unique: true, unique_with: [platform], required: true, indexed: true }
       - { key: display_name, name: Display name, names: {fr: "Nom affiché"}, description: "A pseudonym on the platform, never a person's name (D933).", descriptions: {fr: "Un pseudonyme sur la plateforme, jamais le nom d'une personne (D933)."}, kind: text, max_len: 200 }
       - { key: broker, name: Broker, names: {fr: "Courtier"}, description: "As the platform declares it.", descriptions: {fr: "Tel que la plateforme le déclare."}, kind: text, max_len: 200 }
       - { key: leverage, name: Leverage, names: {fr: "Levier"}, kind: text, max_len: 20 }

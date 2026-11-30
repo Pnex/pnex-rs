@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | Codé : packs `markets` 1.22.0, `world_events` 1.4.0, `prediction_markets` 2.0.0, `trading_accounts` 1.0.0, `trade_flows` 1.1.0, `real_estate`, `consumer_prices`, `investment_thesis`, `market_attribution` 1.0.0. Proposé : la suite de l'ingestion de contenus (§3.17). |
+| **Statut** | Codé : packs `markets` 1.22.0, `world_events` 1.4.0, `prediction_markets` 2.0.0, `trading_accounts` 2.0.0, `trade_flows` 1.1.0, `real_estate`, `consumer_prices`, `investment_thesis`, `market_attribution` 1.0.0. Proposé : la suite de l'ingestion de contenus (§3.17). |
 | **Numérotation** | Décisions **D523–D546**, **D734–D743**, **D807–D849**, **D880–D933**, **D986–D993**. Lots **MK0–MK45**, **MT5-1–MT5-4**, **L1–L8** (§6.4). Questions **Q-MK**, **Q-MT**, **Q-F**, **Q-MD**, **Q-PT**, **Q-BT**, **Q-PM**, **Q-TA**, **Q-IN** (§6.5). Le code cite ces numéros. |
 | **Repose sur** | `ontology.md` (D176–D191), `pipelines.md` (D934–D953), `cases.md` (D904–D911), `proposals.md` (D371–D377), `iam.md`, `api.md`, `security.md` (§6, R1–R16), `ai-assistant.md`, `due-diligence.md` (D476), `media.md`, `mail.md` |
 
@@ -453,7 +453,7 @@ flowchart LR
   prop -->|rétention| acc[trading_account + lien trades]
 ```
 
-Le pack `trading_accounts` lit l'historique qu'un auteur a rendu public sur une plateforme de suivi (D926). PneX ne copie aucune position, ne passe aucun ordre et ne se connecte au compte de personne. Les transactions vont dans la table PostgreSQL `account_trades` (D927). Une transaction réimportée garde son premier `known_at`. Sans preuve de publication, `known_at` = date d'import et `backfilled = true` (D928).
+Le pack `trading_accounts` lit l'historique qu'un auteur a rendu public sur une plateforme de suivi (D926). PneX ne copie aucune position, ne passe aucun ordre et ne se connecte au compte de personne. Les transactions vont dans la table PostgreSQL `account_trades` (D927). Un compte a pour clé sa plateforme (`platform`) et son identifiant sur la plateforme (`account_id`). L'API d'objets refuse un deuxième compte avec la même clé (`duplicate`). Les routes `account-trades` prennent les paramètres `platform` et `account_id`. Une transaction réimportée garde son premier `known_at`. Sans preuve de publication, `known_at` = date d'import et `backfilled = true` (D928).
 
 L'import accepte un CSV canonique produit par le client (D929). L'API Myfxbook attend la lecture de ses conditions par Shan (Q-TA1). Les pages HTML de la plateforme ne sont jamais lues. Le détecteur `entry_timing@1` propose un compte dont les entrées précèdent les mouvements ou entourent les publications (D930). La décomposition du profit se fait dans le projet Python (D931).
 
@@ -804,7 +804,7 @@ Codé. Aucune source de financement lue.
 Codé.
 
 #### D927 — Les transactions sont des lignes de table, jamais des objets
-Table PostgreSQL `account_trades`. Codé.
+Table PostgreSQL `account_trades`, clé de compte (`platform`, `account_id`). Codé.
 
 #### D928 — Point-in-time : connu au plus tôt à la clôture, sinon à l'import
 Codé.

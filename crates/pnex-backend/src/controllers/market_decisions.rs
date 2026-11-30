@@ -565,8 +565,10 @@ async fn prediction_features(
 #[derive(Debug, Deserialize, utoipa::IntoParams)]
 #[into_params(parameter_in = Query)]
 struct AccountTradesParams {
-    /// `<platform>:<account id>`, e.g. `myfxbook:12345`; every account when empty.
-    account: Option<String>,
+    /// Platform of the accounts, e.g. `myfxbook`; every platform when empty.
+    platform: Option<String>,
+    /// Account id on the platform (1 to 64 ASCII letters, digits, `-`, `_`), e.g. `12345`; every account when empty.
+    account_id: Option<String>,
     /// Instant of the read (RFC 3339), now by default: only trades known then.
     #[param(format = DateTime)]
     as_of: Option<String>,
@@ -585,7 +587,7 @@ struct AccountTradesParams {
     params(AccountTradesParams),
     responses(
         (status = 200, body = Paginated<crate::services::markets::accounts::AccountTrade>),
-        (status = 400, description = "Invalid parameter (field → token: `account` `invalid`, `as_of` `invalid`)", body = crate::openapi::ErrorDetail),
+        (status = 400, description = "Invalid parameter (field → token: `platform` `invalid`, `account_id` `invalid`, `as_of` `invalid`)", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -596,9 +598,13 @@ async fn account_trades(
     Query(q): Query<AccountTradesParams>,
 ) -> Result<Response> {
     use crate::services::markets::accounts as acc;
-    let account = q.account.as_deref().filter(|a| !a.is_empty());
-    if account.is_some_and(|a| !acc::account_ref_ok(a)) {
-        return Ok(field_error("account", err_codes::FIELD_INVALID));
+    let platform = q.platform.as_deref().filter(|p| !p.is_empty());
+    if platform.is_some_and(|p| !acc::PLATFORMS.contains(&p)) {
+        return Ok(field_error("platform", err_codes::FIELD_INVALID));
+    }
+    let account_id = q.account_id.as_deref().filter(|a| !a.is_empty());
+    if account_id.is_some_and(|a| !acc::account_id_ok(a)) {
+        return Ok(field_error("account_id", err_codes::FIELD_INVALID));
     }
     let as_of = match instant("as_of", q.as_of.as_deref()) {
         Ok(a) => a.unwrap_or_else(Utc::now),
@@ -626,7 +632,8 @@ async fn account_trades(
     let (count, rows) = acc::list(
         &ctx.db,
         org.org.id,
-        account,
+        platform,
+        account_id,
         &hidden_refs,
         as_of,
         limit,
@@ -647,8 +654,10 @@ const IMPORT_MAX_BYTES: usize = 16 * 1024 * 1024;
 #[derive(Debug, Deserialize, utoipa::IntoParams)]
 #[into_params(parameter_in = Query)]
 struct ImportTradesParams {
-    /// `<platform>:<account id>`, e.g. `myfxbook:12345`.
-    account: String,
+    /// Platform of the account, e.g. `myfxbook`.
+    platform: String,
+    /// Account id on the platform (1 to 64 ASCII letters, digits, `-`, `_`), e.g. `12345`.
+    account_id: String,
     /// Display name of the account on the platform (a pseudonym), kept when the account is created.
     name: Option<String>,
     /// Name of the source file, kept on each row.
@@ -668,7 +677,7 @@ struct ImportTradesParams {
     request_body(content = String, content_type = "text/csv"),
     responses(
         (status = 200, body = crate::services::markets::accounts::ImportResult),
-        (status = 400, description = "`account-trades-csv-invalid` (args `line`, `column`), or `field-invalid` on `account`, `name`, `source`, `currency`", body = crate::openapi::ErrorDetail),
+        (status = 400, description = "`account-trades-csv-invalid` (args `line`, `column`), or `field-invalid` on `platform`, `account_id`, `name`, `source`, `currency`", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
         (status = 413, description = "`account-trades-too-large` (args `max_kib`, `max_rows`)", body = crate::openapi::ErrorDetail)
     ),
@@ -681,8 +690,11 @@ async fn import_account_trades(
     body: axum::body::Bytes,
 ) -> Result<Response> {
     use crate::services::markets::accounts as acc;
-    if !acc::account_ref_ok(&q.account) {
-        return Ok(field_error("account", err_codes::FIELD_INVALID));
+    if !acc::PLATFORMS.contains(&q.platform.as_str()) {
+        return Ok(field_error("platform", err_codes::FIELD_INVALID));
+    }
+    if !acc::account_id_ok(&q.account_id) {
+        return Ok(field_error("account_id", err_codes::FIELD_INVALID));
     }
     if q.name.as_deref().is_some_and(|n| n.chars().count() > 200) {
         return Ok(field_error("name", err_codes::FIELD_INVALID));
@@ -736,7 +748,8 @@ async fn import_account_trades(
         &ctx.db,
         org.org.id,
         &actor,
-        &q.account,
+        &q.platform,
+        &q.account_id,
         q.name.as_deref(),
         currency,
         &trades,
