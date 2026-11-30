@@ -124,6 +124,7 @@ pub fn networks() -> &'static [pnex_core::profile_network::ProfileNetwork] {
         }
         out
     });
+    pnex_core::profile_network::register(&ALL);
     &ALL
 }
 

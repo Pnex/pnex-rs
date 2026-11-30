@@ -253,6 +253,8 @@ impl Hooks for App {
     }
 
     async fn after_routes(router: axum::Router, ctx: &AppContext) -> Result<axum::Router> {
+        // Profile addresses take their network's canonical form (D1056).
+        crate::services::pipeline_engine::store::networks();
         // Valkey is mandatory (D108): device liveness leases live there.
         crate::services::device_liveness::init(&ctx.config).await?;
         // The secrets keyring is mandatory too (D112).

@@ -354,7 +354,12 @@ pub(super) async fn plan(
         let cond = format!("{} LIKE {p}", pnex_core::fold::sql("o.title"));
         start.push(visible(&mut sql, cond, title_hidden.clone()));
     }
-    for (i, f) in q.filters.iter().enumerate() {
+    // On one type, filter values take the stored form of their property.
+    let mut filters = q.filters.clone();
+    if let Some(t) = q.type_key.as_deref().and_then(|t| s.object_type(t)) {
+        pnex_core::ontology::schema::normalize_filters(&t.properties, &mut filters);
+    }
+    for (i, f) in filters.iter().enumerate() {
         let cond = filter_sql(&mut sql, f, i)?;
         let hidden = hide.property_hidden_types(&s, &f.key);
         start.push(visible(&mut sql, cond, hidden));

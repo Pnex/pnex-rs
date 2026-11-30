@@ -212,6 +212,11 @@ pub enum Normalize {
     /// digits (`+33 (0)6 12-34.56.78`, `0033612345678` → `+33612345678`);
     /// empty for a number without its country code.
     Phone,
+    /// The address of an account page: the canonical address of a profile
+    /// network a pack declares (`https://www.linkedin.com/in/jane-doe`),
+    /// else `https`, without fragment nor trailing `/`; empty if it is not
+    /// an `http(s)` address.
+    ProfileUrl,
 }
 
 impl Normalize {
@@ -246,6 +251,27 @@ impl Normalize {
                 let digits: String = rest.chars().filter(char::is_ascii_digit).collect();
                 match digits.len() {
                     8..=15 if !digits.starts_with('0') => format!("+{digits}"),
+                    _ => String::new(),
+                }
+            }
+            Normalize::ProfileUrl => {
+                let nets = crate::profile_network::registered();
+                if let Ok((_, canonical)) = crate::profile_network::profile_in(nets, s) {
+                    return canonical;
+                }
+                match url::Url::parse(s.trim()) {
+                    Ok(mut u) if matches!(u.scheme(), "http" | "https") && u.has_host() => {
+                        let _ = u.set_scheme("https");
+                        u.set_fragment(None);
+                        let mut out = u.to_string();
+                        // `https://x.org/a/` and `https://x.org/a` are one page.
+                        if u.query().is_none() {
+                            while out.ends_with('/') && out.matches('/').count() > 3 {
+                                out.pop();
+                            }
+                        }
+                        out
+                    }
                     _ => String::new(),
                 }
             }
@@ -675,6 +701,43 @@ pub fn key_text(v: &Value) -> String {
     }
 }
 
+/// Puts the values of `eq`, `ne` and `in` filters into the stored form of
+/// their property (`normalize`, or `normalize_by` when an `eq` filter gives
+/// the sibling enum), so a filter finds what a write stored. A value that
+/// cannot take the form is left as given: it matches nothing.
+pub fn normalize_filters(defs: &[PropertyDef], filters: &mut [super::api::PropertyFilter]) {
+    use super::api::FilterOp;
+    let sibling_eq = |filters: &[super::api::PropertyFilter], key: &str| {
+        filters
+            .iter()
+            .find(|f| f.key == key && f.op == FilterOp::Eq)
+            .and_then(|f| f.value.as_str().map(str::to_string))
+    };
+    let forms: Vec<Option<Normalize>> = filters
+        .iter()
+        .map(|f| {
+            let d = defs.iter().find(|d| d.key == f.key)?;
+            d.normalize.or_else(|| {
+                let by = d.normalize_by.as_ref()?;
+                by.values.get(&sibling_eq(filters, &by.key)?).copied()
+            })
+        })
+        .collect();
+    let form = |n: Normalize, v: &mut Value| {
+        if let Some(t) = v.as_str().map(|s| n.apply(s)).filter(|t| !t.is_empty()) {
+            *v = Value::String(t);
+        }
+    };
+    for (f, n) in filters.iter_mut().zip(forms) {
+        let Some(n) = n else { continue };
+        match (&f.op, &mut f.value) {
+            (FilterOp::Eq | FilterOp::Ne, v) => form(n, v),
+            (FilterOp::In, Value::Array(vs)) => vs.iter_mut().for_each(|v| form(n, v)),
+            _ => {}
+        }
+    }
+}
+
 /// Separates the values of a natural key made of several properties.
 const KEY_SEP: char = '\u{1f}';
 
@@ -1030,6 +1093,52 @@ mod tests {
             v("phone", "06 12 34 56 78").unwrap_err(),
             ("value".to_string(), FIELD_INVALID.to_string())
         );
+    }
+
+    #[test]
+    fn a_profile_address_takes_its_network_form() {
+        let p = |s| Normalize::ProfileUrl.apply(s);
+        // Without a registered network: only the neutral tidying.
+        assert_eq!(
+            p(" http://example.org/u/Ann/#top"),
+            "https://example.org/u/Ann"
+        );
+        assert_eq!(
+            p("https://example.org/profile?id=12"),
+            "https://example.org/profile?id=12"
+        );
+        assert_eq!(p("https://example.org/"), "https://example.org/");
+        assert_eq!(p("ftp://example.org/a"), "");
+        assert_eq!(p("not an address"), "");
+    }
+
+    #[test]
+    fn filters_take_the_stored_form() {
+        use crate::ontology::api::{FilterOp, PropertyFilter};
+        let f = |key: &str, op: FilterOp, value: Value| PropertyFilter {
+            key: key.into(),
+            op,
+            value,
+        };
+        let mut filters = vec![
+            f("kind", FilterOp::Eq, json!("email")),
+            f("value", FilterOp::Eq, json!(" Ann@X.fr")),
+        ];
+        normalize_filters(&identifier_defs(), &mut filters);
+        assert_eq!(filters[1].value, json!("ann@x.fr"));
+        // Without the kind, the form is unknown: left as given.
+        let mut filters = vec![f("value", FilterOp::In, json!(["Ann@X.fr"]))];
+        normalize_filters(&identifier_defs(), &mut filters);
+        assert_eq!(filters[0].value, json!(["Ann@X.fr"]));
+        let mut d = def("email", PropertyKind::Text { max_len: None });
+        d.normalize = Some(Normalize::Email);
+        let mut filters = vec![
+            f("email", FilterOp::In, json!(["B@X.fr", "not one"])),
+            f("email", FilterOp::Contains, json!("X.FR")),
+        ];
+        normalize_filters(&[d], &mut filters);
+        assert_eq!(filters[0].value, json!(["b@x.fr", "not one"]));
+        assert_eq!(filters[1].value, json!("X.FR"));
     }
 
     #[test]

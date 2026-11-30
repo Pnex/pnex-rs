@@ -56,7 +56,7 @@
 # (columns list, name, job_title, company, city, postal_code, email)
 # becomes list contacts, not persons of the graph: one becomes a person
 # only when someone works the lead. Matching a contact to its company
-# (`registry_id`, `matching`, `candidates`, `contact_of`) is done by a
+# (`matching`, `candidates`, `contact_of`) is done by a
 # country layer (`prospecting_b2b_fr` for France); nothing here is French.
 # Since 2.0.0 every identifier is English (breaking).
 # Since 3.0.0 the `personal` classification value and the flow names are English (breaking).
@@ -75,7 +75,7 @@
 key: prospecting_b2b
 name: B2B account mapping
 names: {fr: "Cartographie commerciale"}
-version: "4.8.0"
+version: "4.9.0"
 requires: [companies, web_presence, watch]
 description: "Accounts as a dated network: group and subsidiaries, sites with their commercial status, contacts by persona, who recommended whom. Questions: which subsidiaries of this group have no contact yet? Who follows this account? Which sites are customers?"
 descriptions: {fr: "Les comptes vus comme un réseau daté : groupe et filiales, sites avec leur statut commercial, contacts par persona, qui a recommandé qui. Questions : quelles filiales de ce groupe n'ont encore aucun contact ? Qui suit ce compte ? Quels sites sont clients ?"}
@@ -174,7 +174,7 @@ extends:
       - { key: profile_company, name: Company on the profile, names: {fr: "Société sur le profil"}, kind: text, max_len: 255, classification: personal }
       - { key: profile_read_on, name: Profile read on, names: {fr: "Profil lu le"}, kind: date }
       # One person per network profile: the key of the export import.
-      - { key: profile_url, name: Profile URL, names: {fr: "URL du profil"}, kind: text, max_len: 2048, unique: true, classification: personal, contact_point: true }
+      - { key: profile_url, name: Profile URL, names: {fr: "URL du profil"}, kind: text, max_len: 2048, unique: true, normalize: profile_url, classification: personal, contact_point: true }
       - { key: profile_city, name: City on the profile, names: {fr: "Ville sur le profil"}, kind: text, max_len: 255, classification: personal }
       # Set once a country layer looked up the employer named by the profile.
       - { key: employer_looked_up, name: Employer looked up, names: {fr: "Employeur recherché"}, kind: bool, indexed: true }
@@ -460,7 +460,6 @@ types:
         labels: {found: {fr: "Trouvée", en: "Found"}, to_review: {fr: "À revoir", en: "To review"}, not_found: {fr: "Introuvable", en: "Not found"}}
         colors: { found: green, to_review: amber, not_found: gray }
         indexed: true
-      - { key: registry_id, name: Registry ID, names: {fr: "Identifiant au registre"}, kind: text, max_len: 64 }
       - { key: candidates, name: Candidates, names: {fr: "Candidats"}, kind: text, max_len: 2000 }
 imports:
   - name: Trade show or association list (file)

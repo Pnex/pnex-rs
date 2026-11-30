@@ -36,7 +36,7 @@
 key: investigation
 name: Investigation
 names: {fr: "Enquête"}
-version: "3.0.0"
+version: "3.1.0"
 description: People, organizations, events with approximate dates, sourced claims and hypotheses — for cases, newsrooms and root-cause analyses.
 descriptions: {fr: "Personnes, organisations, événements datés au plus juste, affirmations sourcées et hypothèses — pour les enquêtes, les rédactions et les analyses de cause racine."}
 types:
@@ -179,7 +179,7 @@ types:
         required: true
         unique: true
         unique_with: [kind]
-        normalize_by: { key: kind, values: { email: email, phone: phone } }
+        normalize_by: { key: kind, values: { email: email, phone: phone, account: profile_url } }
         classification: personal
         contact_point: true
 link_types:

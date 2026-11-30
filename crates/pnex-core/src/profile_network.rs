@@ -8,6 +8,7 @@
 //! refused, so a capture never becomes a way to discover people.
 
 use std::collections::BTreeMap;
+use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
 
@@ -192,6 +193,19 @@ fn matched(net: &ProfileNetwork, shapes: &[PageShape], url: &url::Url) -> Option
         return Some(out);
     }
     None
+}
+
+static REGISTERED: OnceLock<&'static [ProfileNetwork]> = OnceLock::new();
+
+/// The networks of the shipped packs, set once by the server at startup:
+/// `normalize: profile_url` (ontology.md D1056) reads them.
+pub fn register(nets: &'static [ProfileNetwork]) {
+    let _ = REGISTERED.set(nets);
+}
+
+/// The registered networks, none before `register`.
+pub fn registered() -> &'static [ProfileNetwork] {
+    REGISTERED.get().copied().unwrap_or_default()
 }
 
 /// The network key and canonical address of one person's profile page (D333).

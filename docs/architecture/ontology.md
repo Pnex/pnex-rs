@@ -614,8 +614,11 @@ d'un modèle de page : `body` en anglais, `bodies.fr` pour le français, avec le
   stockée sans espace et en minuscules. Un numéro est stocké au format international E.164
   (`+33612345678`). Le moteur refuse une valeur qui ne prend pas cette forme, par exemple un numéro
   sans indicatif pays.
+- `normalize: profile_url` donne l'adresse canonique d'un réseau de profils déclaré par un pack
+  (D951). Sur un autre site, l'adresse passe en `https`, sans fragment ni `/` final.
 - `normalize_by` choisit la forme selon une énumération sœur. La `value` d'un identifiant suit son
   `kind`.
+- Un filtre `eq`, `ne` ou `in` d'une requête sur un type prend la forme stockée de sa propriété.
 - Le nœud `object_upsert` met les valeurs sous leur forme stockée avant de chercher l'objet et avant
   de contrôler les oppositions (D447, D610). Les oppositions et les effacements comparent ainsi les
   mêmes formes, quel que soit le type qui porte la donnée.
@@ -974,9 +977,13 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **D369** : `external_ref` et événements de changement sortants. Une synchro Odoo en a besoin : la
   clé Odoo d'une organisation ne va pas dans une propriété. `opportunity.ref = odoo:<id>` du pack
   `crm` est à reprendre sur `external_ref`.
-- **D1056** : un filtre `eq` d'une requête ne prend pas la forme stockée de sa propriété. Un flow
-  doit donner la valeur normalisée. Pas de pays par défaut pour un numéro national : choix à faire.
-  `lead.phone` du pack `crm` n'a donc pas encore `normalize: phone`.
+- **D1056** : le filtre d'une métrique d'agrégat ne prend pas la forme stockée. Un numéro national
+  n'a pas de forme sans le pays de sa source : l'écrivain (import, flow) doit le donner. `lead.phone`
+  du pack `crm` et `contact_phone` du pack `quali_watch` n'ont donc pas encore `normalize: phone`.
+- **Packs** : une montée de version ne retire pas une propriété que le pack a retirée. L'org la garde
+  comme un ajout à elle.
+- **Marchés** : `account_ref` de `trading_account` (`<plateforme>:<id>`) est une clé composée en
+  texte. La séparer en `platform` et identifiant touche l'API et la table `account_trades`.
 - **Calendrier GMAO** : compteur (S2 en heures de marche), équipes et vue de charge, Gantt d'arrêt,
   flux `.ics`, proposer `start_maintenance` à l'ouverture d'une occurrence, jours en UTC.
 - **Étude GMAO** : jouer les 6 scénarios sur Atlas, Odoo et EventCalendar. Relire `modele-cible.md`.

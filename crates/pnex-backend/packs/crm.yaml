@@ -46,7 +46,7 @@
 key: crm
 name: Sales follow-up
 names: {fr: "Suivi commercial"}
-version: "4.1.0"
+version: "4.2.0"
 requires: [prospecting_b2b, watch]
 description: "Opportunities of an account, their stages and qualification, the people involved, activities and follow-up plans, a morning digest. Questions: which opportunities had no activity for two weeks? What is due today? Which criteria are missing on this opportunity?"
 descriptions: {fr: "Les opportunités d'un compte, leurs étapes et leur qualification, les personnes impliquées, les activités et les plans de relance, un digest du matin. Questions : quelles opportunités n'ont eu aucune activité depuis deux semaines ? Qu'y a-t-il à faire aujourd'hui ? Quels critères manquent sur cette opportunité ?"}
@@ -698,7 +698,8 @@ types:
       - { key: source_detail, name: Source detail, names: {fr: "Détail de la source"}, kind: text, max_len: 255 }
       - { key: company, name: Company, names: {fr: "Société"}, kind: text, max_len: 255 }
       - { key: contact_name, name: Contact, names: {fr: "Contact"}, kind: text, max_len: 255, classification: personal }
-      - { key: email, name: E-mail, names: {fr: "E-mail"}, kind: text, max_len: 255, normalize: email, classification: personal, contact_point: true }
+      # One lead per address, whatever brought it.
+      - { key: email, name: E-mail, names: {fr: "E-mail"}, kind: text, max_len: 255, unique: true, normalize: email, classification: personal, contact_point: true }
       - { key: phone, name: Phone, names: {fr: "Téléphone"}, kind: text, max_len: 64, classification: personal, contact_point: true }
       - { key: message, name: Message, names: {fr: "Message"}, kind: text, max_len: 4000, classification: personal }
       - { key: received_on, name: Received on, names: {fr: "Reçue le"}, kind: date, indexed: true }
@@ -1131,7 +1132,6 @@ functions:
           addr = msg["addr"]
           subject = mail.get("subject", "") or ""
           payload = {
-              "ref": "mail:" + addr,
               "status": "new",
               "source": "inbound",
               "email": addr,
@@ -1767,7 +1767,7 @@ flows:
             output: array
           outputs: [{ port: 0, targets: [decide] }]
         - { id: decide, kind: pnex_function, config: { function_name: crm_mail_lead, language: starlark }, outputs: [{ port: 0, targets: [lead] }] }
-        - { id: lead, kind: object_upsert, config: { object_type: lead, key: ref, skip_existing: true } }
+        - { id: lead, kind: object_upsert, config: { object_type: lead, key: email, skip_existing: true } }
   - name: "CRM · meetings received"
     note: "Each mail of the mailboxes you pick (node Mail received: choose them, you must read them) that carries a meeting invitation becomes a meeting (Meeting, keyed by the invitation id): date, purpose, place, planned or cancelled; an update of the invitation moves the same meeting. The organizer and each attendee whose address a person uses as e-mail identifier (identifier kind email, value in lower case) take part in it; when the sender's authentication fails the participation is only proposed, on the To validate page. Unknown addresses are left out: nobody is created. Pick the mailboxes, then deploy."
     graph:

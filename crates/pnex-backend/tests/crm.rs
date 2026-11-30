@@ -766,7 +766,7 @@ async fn an_erasure_leaves_no_address_and_no_mail_text() {
             org,
             "lead",
             "lee@gamma.test",
-            json!({"ref": "mail:lee@gamma.test", "status": "new", "email": "lee@gamma.test"}),
+            json!({"status": "new", "email": "lee@gamma.test"}),
         )
         .await;
         // A second holder of the address: proposed, not erased at once.

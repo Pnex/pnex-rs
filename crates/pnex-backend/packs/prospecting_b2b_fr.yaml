@@ -20,8 +20,8 @@
 # become commercial signals linked to the account, `to_validate` when first
 # seen and never reset after a human decided.
 # List contacts (D337, type and file import in `prospecting_b2b`): a flow
-# finds each company's SIREN in the French register (`org_resolve`), fills
-# the contact's `registry_id`, creates the company and proposes the
+# finds each company's SIREN in the French register (`org_resolve`),
+# creates the company and proposes the
 # contact's attachment to it (to validate); an ambiguous company keeps its
 # candidates for a human.
 # Since 2.0.0 every identifier is English (breaking); the pack was
@@ -40,7 +40,7 @@
 key: prospecting_b2b_fr
 name: B2B prospecting, France layer
 names: {fr: "Prospection B2B, couche France"}
-version: "4.2.0"
+version: "4.3.0"
 requires: [companies_fr, prospecting_b2b]
 description: "The French layer of B2B prospecting: target lists from the company register (a saved search becomes accounts to target, without touching the status of known accounts), legal announcements as signals, and the SIREN of list contacts."
 descriptions: {fr: "La couche France de la prospection B2B : listes de ciblage depuis le registre des entreprises (une recherche enregistrée devient des comptes à cibler, sans toucher au statut des comptes connus), annonces légales en signaux, et SIREN des contacts de liste."}
@@ -560,7 +560,7 @@ functions:
           best = p["candidates"][0]
           return [
               {"payload": {"siren": best["siren"], "country": "FR"}, "title": best["name"]},
-              {"payload": {"matching": "found", "registry_id": best["siren"]},
+              {"payload": {"matching": "found"},
                "object_id": msg["contact"]["id"]},
           ]
   - name: pl_review

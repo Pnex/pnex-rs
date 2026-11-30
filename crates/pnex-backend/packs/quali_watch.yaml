@@ -48,15 +48,15 @@
 key: quali_watch
 name: Partner network watch
 names: {fr: "Veille du réseau de partenaires"}
-version: "3.7.0"
+version: "3.9.0"
 requires: [companies_fr, web_presence]
 extends:
   - type: organization
     properties:
-      - { key: compliance_contact_email, name: Compliance contact e-mail, names: {fr: "E-mail du contact conformité"}, kind: text, max_len: 254 }
-      - { key: compliance_contact_name, name: Compliance contact, names: {fr: "Contact conformité"}, kind: text, max_len: 255 }
+      - { key: compliance_contact_email, name: Compliance contact e-mail, names: {fr: "E-mail du contact conformité"}, kind: text, max_len: 254, normalize: email, classification: personal, contact_point: true }
+      - { key: compliance_contact_name, name: Compliance contact, names: {fr: "Contact conformité"}, kind: text, max_len: 255, classification: personal }
       - { key: contact_phone, name: Phone, names: {fr: "Téléphone"}, kind: text, max_len: 64 }
-      - { key: network_manager_email, name: Network officer e-mail, names: {fr: "E-mail du chargé de réseau"}, kind: text, max_len: 254 }
+      - { key: network_manager_email, name: Network officer e-mail, names: {fr: "E-mail du chargé de réseau"}, kind: text, max_len: 254, normalize: email, classification: personal, contact_point: true }
       # Qualiopi categories other than training actions (DGEFP list), for
       # the rule on a Qualiopi mention out of its category.
       - { key: qualiopi_assessments, name: Qualiopi skills assessments, names: {fr: "Qualiopi bilans de compétences"}, kind: bool }
@@ -175,6 +175,7 @@ types:
     may_be_contained_in: [folder]
     properties:
       - { key: ref, name: Key, names: {fr: "Clé"}, kind: text, max_len: 255, unique: true }
+      - { key: rule, name: Rule, names: {fr: "Règle"}, kind: text, max_len: 32, indexed: true }
       - { key: expected, name: Expected, names: {fr: "Attendu"}, kind: text, max_len: 2000 }
       - { key: observed, name: Observed, names: {fr: "Constaté"}, kind: text, max_len: 2000 }
       - { key: excerpt, name: Excerpt (word for word), names: {fr: "Extrait (mot pour mot)"}, kind: text, max_len: 2000 }
@@ -219,8 +220,8 @@ types:
       - { key: opened_on, name: Opened on, names: {fr: "Ouverte le"}, kind: date }
       - { key: closed_on, name: Closed on, names: {fr: "Close le"}, kind: date }
       - { key: closing_reason, name: Closing reason, names: {fr: "Motif de clôture"}, kind: enum, values: [fixed, removal_done, partnership_end], labels: {fixed: {fr: "Corrigé", en: "Fixed"}, removal_done: {fr: "Retrait effectué", en: "Withdrawn"}, partnership_end: {fr: "Fin de partenariat", en: "Partnership ended"}} }
-      - { key: contact_email, name: Compliance contact, names: {fr: "Contact conformité"}, kind: text, max_len: 254 }
-      - { key: email_copy, name: Copy to, names: {fr: "Copie à"}, kind: text, max_len: 254 }
+      - { key: contact_email, name: Compliance contact, names: {fr: "Contact conformité"}, kind: text, max_len: 254, normalize: email, classification: personal, contact_point: true }
+      - { key: email_copy, name: Copy to, names: {fr: "Copie à"}, kind: text, max_len: 254, normalize: email, classification: personal, contact_point: true }
     actions:
       - key: approve_send
         name: Approve sending
@@ -1014,6 +1015,7 @@ functions:
           return {
               "payload": {
                   "ref": RULE + ":" + p.get("siren", o["id"]),
+                  "rule": RULE,
                   "expected": "Partner in business",
                   "observed": "Legal unit ceased" + (" on " + ceased if ceased else ""),
                   "severity": "critical",
@@ -1075,6 +1077,7 @@ functions:
           return {
               "props": {
                   "ref": (rule + ":" + key)[:255],
+                  "rule": rule,
                   "expected": expected[:2000],
                   "observed": observed[:2000],
                   "excerpt": quote[:2000],
@@ -1109,7 +1112,7 @@ functions:
               if not t.get("concerns", ""):
                   continue
               k = t["concerns"] + "|" + (t.get("finding_on", "") or "*")
-              hits[k] = hits.get(k, []) + [f["props"]["ref"]]
+              hits[k] = hits.get(k, []) + [{"ref": f["props"]["ref"], "rule": f["props"].get("rule", "")}]
           out = []
           for cert in certs:
               code = (cert["properties"].get("code", "") or "").upper()
@@ -1126,7 +1129,7 @@ functions:
                   for rule in PARTNER_RULES:
                       if not active(rule):
                           continue
-                      refs = [r for r in mine if r.split(":")[0] == rule and r not in done][:8]
+                      refs = [r["ref"] for r in mine if r["rule"] == rule and r["ref"] not in done][:8]
                       for r in refs:
                           rules.append({"code": rule, "version": VERSION, "result": "finding", "finding_ref": r})
                       if not refs:
@@ -1298,8 +1301,8 @@ functions:
           findings = []
           for f in l.get("concerns", []):
               fp = f["other"]["properties"]
-              if f.get("direction") == "in" and (fp.get("ref", "") or "").startswith("WEB-"):
-                  findings.append({"id": f["other"]["id"], "ref": fp.get("ref", ""), "state": fp.get("state", "")})
+              if f.get("direction") == "in" and (fp.get("rule", "") or "").startswith("WEB-"):
+                  findings.append({"id": f["other"]["id"], "rule": fp.get("rule", ""), "state": fp.get("state", "")})
           p = msg.get("payload", {})
           partner = {"id": msg["object"]["id"], "title": msg["object"]["title"], "siren": p.get("siren", "") or "",
                      "qualiopi": p.get("qualiopi"), "qualiopi_updated": p.get("qualiopi_updated", "") or "",
@@ -1352,6 +1355,7 @@ functions:
           return {
               "props": {
                   "ref": (rule + ":" + key)[:255],
+                  "rule": rule,
                   "expected": expected[:2000],
                   "observed": observed[:2000],
                   "excerpt": quote[:2000],
@@ -1470,7 +1474,7 @@ functions:
           for rule in WEB_RULES:
               if not active(rule):
                   continue
-              mine = [f for f in known if f["ref"].split(":")[0] == rule][:8]
+              mine = [f for f in known if f["rule"] == rule][:8]
               for f in mine:
                   rules.append({"code": rule, "version": VERSION, "result": "finding", "finding_id": f["id"]})
               if not mine:
@@ -1773,7 +1777,7 @@ functions:
 
       def finding(rule, severity, state, key, title, expected, observed, excerpt, targets, now):
           return {
-              "props": {"ref": (rule + ":" + key)[:255], "expected": expected[:2000], "observed": observed[:2000],
+              "props": {"ref": (rule + ":" + key)[:255], "rule": rule, "expected": expected[:2000], "observed": observed[:2000],
                         "excerpt": excerpt[:2000], "severity": severity, "state": state, "detected_on": now,
                         "rule_version": VERSION},
               "title": (rule + " · " + title)[:250],

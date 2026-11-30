@@ -17533,7 +17533,8 @@
         "enum": [
           "reference",
           "email",
-          "phone"
+          "phone",
+          "profile_url"
         ],
         "type": "string"
       },
