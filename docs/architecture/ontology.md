@@ -604,6 +604,25 @@ surcharger (D368). Renommer une clé est une migration de données. La même rè
 d'un modèle de page : `body` en anglais, `bodies.fr` pour le français, avec les mêmes champs `{{…}}`
 (garde du test des packs).
 
+### D1056 — Clé naturelle composée, forme stockée des points de contact
+
+- Une propriété `unique` peut déclarer `unique_with` : des propriétés sœurs obligatoires qui
+  complètent la clé naturelle (D302). Le moteur garde alors un objet vivant par org, type et
+  ensemble de valeurs. Un identifiant est unique par `kind` et `value` : le même texte sous deux
+  natures donne deux objets.
+- Une propriété texte peut déclarer `normalize: email` ou `normalize: phone`. Une adresse est
+  stockée sans espace et en minuscules. Un numéro est stocké au format international E.164
+  (`+33612345678`). Le moteur refuse une valeur qui ne prend pas cette forme, par exemple un numéro
+  sans indicatif pays.
+- `normalize_by` choisit la forme selon une énumération sœur. La `value` d'un identifiant suit son
+  `kind`.
+- Le nœud `object_upsert` met les valeurs sous leur forme stockée avant de chercher l'objet et avant
+  de contrôler les oppositions (D447, D610). Les oppositions et les effacements comparent ainsi les
+  mêmes formes, quel que soit le type qui porte la donnée.
+- Une adresse partagée par plusieurs personnes est un seul identifiant, relié à chacune par
+  `uses_identifier`. L'attribut `source` du lien dit où le lien a été trouvé. Le début de validité du
+  lien donne sa date.
+
 ## Annexe A — Ontologie et stockage graphe
 
 ### A1. Principes
@@ -952,7 +971,12 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
   écriture des index couvrants n'est pas mesuré.
 - **Packs (D368)** : pas de fusion d'une fonction ou d'un flow modifié par l'org avec la version du
   pack, c'est l'une ou l'autre. Le nœud JavaScript ne lit pas les réglages.
-- **D369** : `external_ref` et événements de changement sortants, au démarrage du CRM ou de l'ERP.
+- **D369** : `external_ref` et événements de changement sortants. Une synchro Odoo en a besoin : la
+  clé Odoo d'une organisation ne va pas dans une propriété. `opportunity.ref = odoo:<id>` du pack
+  `crm` est à reprendre sur `external_ref`.
+- **D1056** : un filtre `eq` d'une requête ne prend pas la forme stockée de sa propriété. Un flow
+  doit donner la valeur normalisée. Pas de pays par défaut pour un numéro national : choix à faire.
+  `lead.phone` du pack `crm` n'a donc pas encore `normalize: phone`.
 - **Calendrier GMAO** : compteur (S2 en heures de marche), équipes et vue de charge, Gantt d'arrêt,
   flux `.ics`, proposer `start_maintenance` à l'ouverture d'une occurrence, jours en UTC.
 - **Étude GMAO** : jouer les 6 scénarios sur Atlas, Odoo et EventCalendar. Relire `modele-cible.md`.

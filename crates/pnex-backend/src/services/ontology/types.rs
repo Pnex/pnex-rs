@@ -80,19 +80,34 @@ async fn check_new_unique<C: ConnectionTrait>(
     old: Option<&ObjectTypeDef>,
     new: &ObjectTypeDef,
 ) -> Result<()> {
-    let was_unique =
-        |k: &str| old.is_some_and(|o| o.properties.iter().any(|p| p.key == k && p.unique));
-    for p in new
-        .properties
-        .iter()
-        .filter(|p| p.unique && !was_unique(&p.key))
-    {
+    // Already held when the old key was as strict: unique on fewer parts.
+    let was_unique = |n: &pnex_core::ontology::PropertyDef| {
+        old.is_some_and(|o| {
+            o.properties.iter().any(|p| {
+                p.key == n.key
+                    && p.unique
+                    && p.unique_with.iter().all(|k| n.unique_with.contains(k))
+            })
+        })
+    };
+    for p in new.properties.iter().filter(|p| p.unique && !was_unique(p)) {
+        // A key of several properties reads all its parts (NULL if one is missing).
+        let sql = match pnex_core::ontology::schema::natural_key_sql(p) {
+            None => "SELECT properties ->> $3 AS v FROM objects \
+                 WHERE org_id = $1 AND type_key = $2 AND valid_to IS NULL AND properties ? $3 \
+                 GROUP BY 1 HAVING count(*) > 1 ORDER BY 1 LIMIT 5"
+                .to_string(),
+            Some(e) => format!(
+                "SELECT {e} AS v FROM objects \
+                 WHERE org_id = $1 AND type_key = $2 AND valid_to IS NULL AND properties ? $3 \
+                   AND {e} IS NOT NULL \
+                 GROUP BY 1 HAVING count(*) > 1 ORDER BY 1 LIMIT 5"
+            ),
+        };
         let rows = db
             .query_all_raw(sea_orm::Statement::from_sql_and_values(
                 sea_orm::DatabaseBackend::Postgres,
-                "SELECT properties ->> $3 AS v FROM objects \
-                 WHERE org_id = $1 AND type_key = $2 AND valid_to IS NULL AND properties ? $3 \
-                 GROUP BY 1 HAVING count(*) > 1 ORDER BY 1 LIMIT 5",
+                sql,
                 [org_id.into(), new.key.clone().into(), p.key.clone().into()],
             ))
             .await?;

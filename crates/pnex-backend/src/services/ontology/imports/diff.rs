@@ -584,8 +584,26 @@ impl Planned {
     }
 }
 
-/// The lookup of objects by key: by a property, or by their id (`@id`).
-fn key_sql(key_prop: &str, by_property: &'static str) -> String {
+/// The lookup of objects by key: by a property, by a key of several
+/// properties (`unique_with`), or by their id (`@id`).
+pub(super) fn key_sql(
+    s: &OrgSchema,
+    type_key: &str,
+    key_prop: &str,
+    by_property: &'static str,
+) -> String {
+    let composite = s
+        .object_type(type_key)
+        .and_then(|t| t.properties.iter().find(|p| p.key == key_prop))
+        .and_then(pnex_core::ontology::schema::natural_key_sql);
+    if let Some(e) = composite {
+        return by_property
+            .replace("properties ->> $3 AS k", &format!("{e} AS k"))
+            .replace(
+                "properties ->> $3 = ANY($4)",
+                &format!("($3 = $3 AND {e} = ANY($4))"),
+            );
+    }
     match key_prop {
         pnex_core::ontology::import::OBJECT_ID_KEY => by_property
             .replace("properties ->> $3 AS k", "id::text AS k")
@@ -638,6 +656,8 @@ pub async fn against<C: ConnectionTrait>(
             let found = Live::find_by_statement(Statement::from_sql_and_values(
                 DatabaseBackend::Postgres,
                 key_sql(
+                    s,
+                    type_key,
                     key_prop,
                     "SELECT id, title, version, properties, properties ->> $3 AS k FROM objects \
                      WHERE org_id = $1 AND type_key = $2 AND valid_to IS NULL \
@@ -892,7 +912,7 @@ pub async fn against<C: ConnectionTrait>(
     kept.extend(edges);
     match closing {
         Closing::Gone(gone) => {
-            close_gone(db, org_id, source, gone, &others, &kept, &mut diff).await?;
+            close_gone(db, s, org_id, source, gone, &others, &kept, &mut diff).await?;
         }
         _ => close_missing(db, org_id, source, m, &ends, &others, &kept, &mut diff).await?,
     }
@@ -902,6 +922,7 @@ pub async fn against<C: ConnectionTrait>(
 /// Ids of live objects by (type, key).
 async fn ids_of<C: ConnectionTrait>(
     db: &C,
+    s: &OrgSchema,
     org_id: i64,
     ends: &[&GoneEnd],
 ) -> Result<HashMap<(String, String), Uuid>> {
@@ -921,6 +942,8 @@ async fn ids_of<C: ConnectionTrait>(
                 .query_all_raw(Statement::from_sql_and_values(
                     DatabaseBackend::Postgres,
                     key_sql(
+                        s,
+                        type_key,
                         key_prop,
                         "SELECT id, properties ->> $3 AS k FROM objects \
                          WHERE org_id = $1 AND type_key = $2 AND valid_to IS NULL \
@@ -949,6 +972,7 @@ async fn ids_of<C: ConnectionTrait>(
 /// the transactions last applied. `held_objects` and `kept` stay open.
 async fn close_gone<C: ConnectionTrait>(
     db: &C,
+    s: &OrgSchema,
     org_id: i64,
     source: &str,
     gone: Gone,
@@ -962,7 +986,7 @@ async fn close_gone<C: ConnectionTrait>(
         .iter()
         .chain(gone.links.iter().flat_map(|(_, a, b)| [a, b]))
         .collect();
-    let ids = ids_of(db, org_id, &ends).await?;
+    let ids = ids_of(db, s, org_id, &ends).await?;
     let id_of = |e: &GoneEnd| ids.get(&(e.0.clone(), e.2.clone())).copied();
     let objects: Vec<Uuid> = gone
         .objects

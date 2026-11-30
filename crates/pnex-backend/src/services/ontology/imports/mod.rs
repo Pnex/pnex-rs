@@ -370,7 +370,7 @@ async fn write(
         // Loaded once: per write it costs a query per object type.
         let s = schema(&txn, org_id).await?;
         // Created meanwhile by someone else: the preview is stale.
-        if keys_taken(&txn, org_id, &diff.created).await? {
+        if keys_taken(&txn, &s, org_id, &diff.created).await? {
             return Err(OntologyError::KeyTaken);
         }
         // Bulk paths (D347): a few statements per batch, not per row. A
@@ -515,6 +515,7 @@ async fn write(
 /// query per type and batch of keys.
 async fn keys_taken<C: ConnectionTrait>(
     db: &C,
+    s: &crate::services::ontology::OrgSchema,
     org_id: i64,
     created: &[imp::DiffCreate],
 ) -> Result<bool> {
@@ -529,8 +530,13 @@ async fn keys_taken<C: ConnectionTrait>(
         for chunk in keys.chunks(1_000) {
             let hit = db
                 .query_one_raw(stmt(
-                    "SELECT 1 AS hit FROM objects WHERE org_id = $1 AND type_key = $2 \
-                       AND valid_to IS NULL AND properties ->> $3 = ANY($4) LIMIT 1",
+                    &diff::key_sql(
+                        s,
+                        type_key,
+                        key_prop,
+                        "SELECT 1 AS hit FROM objects WHERE org_id = $1 AND type_key = $2 \
+                           AND valid_to IS NULL AND properties ->> $3 = ANY($4) LIMIT 1",
+                    ),
                     vec![
                         org_id.into(),
                         type_key.into(),

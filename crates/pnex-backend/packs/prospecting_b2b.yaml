@@ -75,7 +75,7 @@
 key: prospecting_b2b
 name: B2B account mapping
 names: {fr: "Cartographie commerciale"}
-version: "4.7.0"
+version: "4.8.0"
 requires: [companies, web_presence, watch]
 description: "Accounts as a dated network: group and subsidiaries, sites with their commercial status, contacts by persona, who recommended whom. Questions: which subsidiaries of this group have no contact yet? Who follows this account? Which sites are customers?"
 descriptions: {fr: "Les comptes vus comme un réseau daté : groupe et filiales, sites avec leur statut commercial, contacts par persona, qui a recommandé qui. Questions : quelles filiales de ce groupe n'ont encore aucun contact ? Qui suit ce compte ? Quels sites sont clients ?"}
@@ -445,7 +445,7 @@ types:
       - { key: company, name: Company as written, names: {fr: "Société (telle qu'écrite)"}, kind: text, max_len: 255 }
       - { key: city, name: City, names: {fr: "Ville"}, kind: text, max_len: 255 }
       - { key: postal_code, name: Postcode, names: {fr: "Code postal"}, kind: text, max_len: 10 }
-      - { key: email, name: E-mail, names: {fr: "E-mail"}, kind: text, max_len: 254, classification: personal, contact_point: true }
+      - { key: email, name: E-mail, names: {fr: "E-mail"}, kind: text, max_len: 254, normalize: email, classification: personal, contact_point: true }
       - key: persona
         name: Persona
         names: {fr: "Persona"}

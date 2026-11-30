@@ -328,6 +328,18 @@ pub async fn upsert(
         return Err(OntologyError::SystemReadOnly.into());
     }
     spend(org)?;
+    // Stored forms (normalized e-mail, phone…): the key and the objection
+    // checks compare what would be written. `required` is checked on write.
+    let loose: Vec<_> = def
+        .properties
+        .iter()
+        .map(|p| pnex_core::ontology::PropertyDef {
+            required: false,
+            ..p.clone()
+        })
+        .collect();
+    let checked = pnex_core::ontology::schema::check_values(&loose, &req.properties)
+        .map_err(|(f, t)| invalid(f, t))?;
     let existing = if config.key == "id" {
         let id = req
             .object_id
@@ -340,15 +352,19 @@ pub async fn upsert(
         }
         Some(o)
     } else {
-        let v = req
+        let p = def
             .properties
-            .get(&config.key)
-            .ok_or_else(|| invalid(config.key.clone(), pnex_core::err_codes::FIELD_REQUIRED))?;
-        objects::find_by_key(db, org, &config.object_type, &config.key, v).await?
+            .iter()
+            .find(|p| p.key == config.key)
+            .ok_or_else(|| invalid("key", pnex_core::err_codes::FIELD_INVALID))?;
+        if !checked.contains_key(&config.key) {
+            return Err(invalid(config.key.clone(), pnex_core::err_codes::FIELD_REQUIRED).into());
+        }
+        objects::find_by_natural_key(db, org, def, p, &checked).await?
     };
     // Only creation: an object already there was kept by a person.
     if existing.is_none()
-        && (super::opposition::contact_opposed(db, def, org, &req.properties).await?
+        && (super::opposition::contact_opposed(db, def, org, &checked).await?
             || name_opposed(db, def, org, req, &config.key).await?)
     {
         return Ok(FlowUpsertAck {

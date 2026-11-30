@@ -46,7 +46,7 @@
 key: crm
 name: Sales follow-up
 names: {fr: "Suivi commercial"}
-version: "4.0.0"
+version: "4.1.0"
 requires: [prospecting_b2b, watch]
 description: "Opportunities of an account, their stages and qualification, the people involved, activities and follow-up plans, a morning digest. Questions: which opportunities had no activity for two weeks? What is due today? Which criteria are missing on this opportunity?"
 descriptions: {fr: "Les opportunités d'un compte, leurs étapes et leur qualification, les personnes impliquées, les activités et les plans de relance, un digest du matin. Questions : quelles opportunités n'ont eu aucune activité depuis deux semaines ? Qu'y a-t-il à faire aujourd'hui ? Quels critères manquent sur cette opportunité ?"}
@@ -698,7 +698,7 @@ types:
       - { key: source_detail, name: Source detail, names: {fr: "Détail de la source"}, kind: text, max_len: 255 }
       - { key: company, name: Company, names: {fr: "Société"}, kind: text, max_len: 255 }
       - { key: contact_name, name: Contact, names: {fr: "Contact"}, kind: text, max_len: 255, classification: personal }
-      - { key: email, name: E-mail, names: {fr: "E-mail"}, kind: text, max_len: 255, classification: personal, contact_point: true }
+      - { key: email, name: E-mail, names: {fr: "E-mail"}, kind: text, max_len: 255, normalize: email, classification: personal, contact_point: true }
       - { key: phone, name: Phone, names: {fr: "Téléphone"}, kind: text, max_len: 64, classification: personal, contact_point: true }
       - { key: message, name: Message, names: {fr: "Message"}, kind: text, max_len: 4000, classification: personal }
       - { key: received_on, name: Received on, names: {fr: "Reçue le"}, kind: date, indexed: true }
@@ -1710,7 +1710,7 @@ flows:
           kind: ontology_query
           config:
             object_type: identifier
-            filters: [{ key: value, op: eq, value: "$msg.addr" }]
+            filters: [{ key: kind, op: eq, value: email }, { key: value, op: eq, value: "$msg.addr" }]
             traverse: [{ link_type: uses_identifier, direction: in }]
             limit: 1
             output: array
@@ -1730,7 +1730,7 @@ flows:
           kind: ontology_query
           config:
             object_type: identifier
-            filters: [{ key: value, op: eq, value: "$msg.addr" }]
+            filters: [{ key: kind, op: eq, value: email }, { key: value, op: eq, value: "$msg.addr" }]
             traverse: [{ link_type: uses_identifier, direction: in }]
             limit: 5
             with_links: [involved_in]
@@ -1752,7 +1752,7 @@ flows:
           kind: ontology_query
           config:
             object_type: identifier
-            filters: [{ key: value, op: eq, value: "$msg.addr" }]
+            filters: [{ key: kind, op: eq, value: email }, { key: value, op: eq, value: "$msg.addr" }]
             traverse: [{ link_type: uses_identifier, direction: in }]
             limit: 1
             output: array
@@ -1781,7 +1781,7 @@ flows:
           kind: ontology_query
           config:
             object_type: identifier
-            filters: [{ key: value, op: eq, value: "$msg.payload.address" }]
+            filters: [{ key: kind, op: eq, value: email }, { key: value, op: eq, value: "$msg.payload.address" }]
             traverse: [{ link_type: uses_identifier, direction: in }]
             limit: 1
           outputs: [{ port: 0, targets: [link] }]
@@ -1867,7 +1867,7 @@ flows:
           kind: ontology_query
           config:
             object_type: identifier
-            filters: [{ key: value, op: eq, value: "$msg.payload.email" }]
+            filters: [{ key: kind, op: eq, value: email }, { key: value, op: eq, value: "$msg.payload.email" }]
             limit: 20
             output: array
             with_links: [uses_identifier]

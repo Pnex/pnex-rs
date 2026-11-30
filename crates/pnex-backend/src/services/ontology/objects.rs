@@ -198,10 +198,7 @@ pub(super) async fn check_unique<C: ConnectionTrait>(
     except: Option<Uuid>,
 ) -> Result<()> {
     for p in def.properties.iter().filter(|p| p.unique) {
-        let Some(v) = props.get(&p.key) else {
-            continue;
-        };
-        if find_by_key(db, org_id, &def.key, &p.key, v)
+        if find_by_natural_key(db, org_id, def, p, props)
             .await?
             .is_some_and(|o| Some(o.id) != except)
         {
@@ -209,6 +206,43 @@ pub(super) async fn check_unique<C: ConnectionTrait>(
         }
     }
     Ok(())
+}
+
+/// The live object of `def` holding the natural key of its unique property
+/// `p` in `props` (checked values): the value of `p` and of its
+/// `unique_with` properties. `None` when `props` lacks a part.
+pub async fn find_by_natural_key<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    def: &ObjectTypeDef,
+    p: &pnex_core::ontology::PropertyDef,
+    props: &Map<String, Value>,
+) -> Result<Option<objects::Model>> {
+    let Some(v) = props.get(&p.key) else {
+        return Ok(None);
+    };
+    let Some(expr) = pnex_core::ontology::schema::natural_key_sql(p) else {
+        return find_by_key(db, org_id, &def.key, &p.key, v).await;
+    };
+    let Some(text) = pnex_core::ontology::schema::natural_key(p, props) else {
+        return Ok(None);
+    };
+    // Containment of every part uses the GIN index; the expression keeps it exact.
+    let parts: Map<String, Value> = std::iter::once(&p.key)
+        .chain(&p.unique_with)
+        .filter_map(|k| Some((k.clone(), props.get(k)?.clone())))
+        .collect();
+    Ok(objects::Entity::find()
+        .filter(objects::Column::OrgId.eq(org_id))
+        .filter(objects::Column::TypeKey.eq(def.key.as_str()))
+        .filter(objects::Column::ValidTo.is_null())
+        .filter(Expr::cust_with_values(
+            "properties @> $1",
+            [Value::Object(parts)],
+        ))
+        .filter(Expr::cust_with_values(format!("{expr} = $1"), [text]))
+        .one(db)
+        .await?)
 }
 
 /// The live object of `type_key` whose unique property `key` is `value`.
@@ -553,14 +587,6 @@ fn bulk_stmt(sql: &str, values: Vec<sea_orm::Value>) -> sea_orm::Statement {
     sea_orm::Statement::from_sql_and_values(sea_orm::DatabaseBackend::Postgres, sql, values)
 }
 
-/// Text of a unique value, as `find_by_key` compares it.
-fn key_text(v: &Value) -> String {
-    match v {
-        Value::String(s) => s.clone(),
-        other => other.to_string(),
-    }
-}
-
 /// `check_properties` for many documents: every `ref` checked with one
 /// query per target type and batch.
 async fn check_refs_many<C: ConnectionTrait>(
@@ -613,28 +639,43 @@ async fn check_unique_many<C: ConnectionTrait>(
     org_id: i64,
     items: &[(&ObjectTypeDef, &Map<String, Value>, Option<Uuid>)],
 ) -> Result<()> {
-    let mut groups: std::collections::BTreeMap<(&str, &str), HashMap<String, Option<Uuid>>> =
-        Default::default();
+    // Per (type, property): the SQL of a key of several properties, and
+    // natural key text → the object updated.
+    type Group = (Option<String>, HashMap<String, Option<Uuid>>);
+    let mut groups: std::collections::BTreeMap<(&str, &str), Group> = Default::default();
     for (def, props, except) in items {
         for p in def.properties.iter().filter(|p| p.unique) {
-            let Some(v) = props.get(&p.key) else {
+            let Some(k) = pnex_core::ontology::schema::natural_key(p, props) else {
                 continue;
             };
             let g = groups
                 .entry((def.key.as_str(), p.key.as_str()))
-                .or_default();
-            if g.insert(key_text(v), *except).is_some() {
+                .or_insert_with(|| {
+                    (
+                        pnex_core::ontology::schema::natural_key_sql(p),
+                        HashMap::new(),
+                    )
+                });
+            if g.1.insert(k, *except).is_some() {
                 return Err(super::invalid(p.key.clone(), "duplicate"));
             }
         }
     }
-    for ((type_key, key), values) in groups {
+    for ((type_key, key), (expr, values)) in groups {
+        let sql = match &expr {
+            None => "SELECT id, properties ->> $3 AS k FROM objects WHERE org_id = $1 \
+                       AND type_key = $2 AND valid_to IS NULL AND properties ->> $3 = ANY($4)"
+                .to_string(),
+            Some(e) => format!(
+                "SELECT id, {e} AS k FROM objects WHERE org_id = $1 \
+                   AND type_key = $2 AND valid_to IS NULL AND $3 = $3 AND {e} = ANY($4)"
+            ),
+        };
         let texts: Vec<String> = values.keys().cloned().collect();
         for chunk in texts.chunks(1_000) {
             let rows = db
                 .query_all_raw(bulk_stmt(
-                    "SELECT id, properties ->> $3 AS k FROM objects WHERE org_id = $1 \
-                       AND type_key = $2 AND valid_to IS NULL AND properties ->> $3 = ANY($4)",
+                    &sql,
                     vec![
                         org_id.into(),
                         type_key.into(),

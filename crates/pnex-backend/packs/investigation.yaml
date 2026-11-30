@@ -36,7 +36,7 @@
 key: investigation
 name: Investigation
 names: {fr: "Enquête"}
-version: "2.4.0"
+version: "3.0.0"
 description: People, organizations, events with approximate dates, sourced claims and hypotheses — for cases, newsrooms and root-cause analyses.
 descriptions: {fr: "Personnes, organisations, événements datés au plus juste, affirmations sourcées et hypothèses — pour les enquêtes, les rédactions et les analyses de cause racine."}
 types:
@@ -51,6 +51,7 @@ types:
       - { key: aliases, name: Aliases, names: {fr: "Alias"}, kind: text, max_len: 1000, classification: personal }
       - { key: role_label, name: Role, names: {fr: "Rôle"}, kind: text, max_len: 255, classification: personal }
       - { key: wikidata, name: Wikidata, names: {fr: "Wikidata"}, kind: text, max_len: 32, indexed: true }
+      - { key: location, name: Location, names: {fr: "Position"}, kind: geo_point, classification: personal }
       - { key: notes, name: Notes, names: {fr: "Notes"}, kind: text, max_len: 2000, classification: personal }
   - key: organization
     role: organization
@@ -168,7 +169,19 @@ types:
         values: [phone, email, plate, account, imei, iban, other]
         labels: {phone: {fr: "Téléphone", en: "Phone"}, email: {fr: "E-mail", en: "Email"}, plate: {fr: "Plaque", en: "Plate"}, account: {fr: "Compte", en: "Account"}, imei: {fr: "IMEI", en: "IMEI"}, iban: {fr: "IBAN", en: "IBAN"}, other: {fr: "Autre", en: "Other"}}
         required: true
-      - { key: value, name: Value, names: {fr: "Valeur"}, kind: text, max_len: 255, required: true, indexed: true, classification: personal, contact_point: true }
+      # One identifier per kind and value, several people may use it. E-mails
+      # and phones are stored in one form, so objections and links find them.
+      - key: value
+        name: Value
+        names: {fr: "Valeur"}
+        kind: text
+        max_len: 255
+        required: true
+        unique: true
+        unique_with: [kind]
+        normalize_by: { key: kind, values: { email: email, phone: phone } }
+        classification: personal
+        contact_point: true
 link_types:
   - key: occurred_at
     name: occurred at
@@ -259,6 +272,10 @@ link_types:
     inverse_names: {fr: "est utilisé par"}
     from_types: [person, organization]
     to_types: [identifier]
+    # Where the link was found (a lookup provider, a meeting tool); since
+    # when it holds is the link's own start date.
+    attributes:
+      - { key: source, name: Source, names: {fr: "Source"}, kind: text, max_len: 255 }
   - key: wraps
     name: wraps
     names: {fr: "contient"}

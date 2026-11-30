@@ -1965,6 +1965,33 @@ async fn investigation_pack_legal_basis_and_claims() {
     .await;
 }
 
+/// An identifier is one per kind and stored form (D302 with `unique_with`):
+/// the same text under two kinds is two objects, an e-mail typed in
+/// another case is the same one, a phone without its country is refused.
+#[tokio::test]
+#[serial]
+async fn identifier_key_is_its_kind_and_stored_form() {
+    with_app(|server, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let (st, p) = call(&server, "POST", "/api/v1/ontology/packs/investigation/install", &env.alice, org, None).await;
+        assert!(st < 300, "{p}");
+        let ident = |kind: &str, value: &str| json!({"type_key": "identifier", "title": value, "properties": {"kind": kind, "value": value}});
+        let (st, e) = call(&server, "POST", "/api/v1/ontology/objects", &env.alice, org, Some(ident("email", " Ann.Smith@Example.FR"))).await;
+        assert_eq!(st, 201, "{e}");
+        assert_eq!(e["properties"]["value"], "ann.smith@example.fr");
+        let (st, d) = call(&server, "POST", "/api/v1/ontology/objects", &env.alice, org, Some(ident("email", "ann.smith@example.fr"))).await;
+        assert_eq!((st, d["errors"]["fields"]["value"].as_str()), (400, Some("duplicate")), "{d}");
+        // Same text, another kind: another identifier.
+        let (st, a) = call(&server, "POST", "/api/v1/ontology/objects", &env.alice, org, Some(ident("account", "ann.smith@example.fr"))).await;
+        assert_eq!(st, 201, "{a}");
+        let (st, p) = call(&server, "POST", "/api/v1/ontology/objects", &env.alice, org, Some(ident("phone", "+33 (0)6 12 34 56 78"))).await;
+        assert_eq!((st, p["properties"]["value"].as_str()), (201, Some("+33612345678")), "{p}");
+        let (st, l) = call(&server, "POST", "/api/v1/ontology/objects", &env.alice, org, Some(ident("phone", "06 12 34 56 78"))).await;
+        assert_eq!((st, l["errors"]["fields"]["value"].as_str()), (400, Some("invalid")), "{l}");
+    })
+    .await;
+}
+
 /// Board and export (cases.md K8, K33): the board puts
 /// claims for and against each hypothesis and flags unsourced and
 /// contradicted claims; the export (`pnex.case/1`) holds the workspace,

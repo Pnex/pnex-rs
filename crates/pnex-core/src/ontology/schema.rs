@@ -145,6 +145,11 @@ pub struct PropertyDef {
     /// number only; implies `indexed`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub unique: bool,
+    /// Unique only: required sibling properties that complete the natural
+    /// key, which is then one live object per org × type × all these values
+    /// (an identifier's `value` with its `kind`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unique_with: Vec<String>,
     /// Pack that added this property to a type it does not own (D306).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pack: Option<String>,
@@ -175,6 +180,21 @@ pub struct PropertyDef {
     /// imported (parts-docs.md D961), so an exact or prefix filter finds it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub normalize: Option<Normalize>,
+    /// Text only: the form is chosen by the value of a sibling enum (an
+    /// identifier's `value` by its `kind`); other values are only trimmed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub normalize_by: Option<NormalizeBy>,
+}
+
+/// A stored form chosen by the value of a sibling enum property.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(deny_unknown_fields)]
+pub struct NormalizeBy {
+    /// The sibling enum property.
+    pub key: String,
+    /// Its value → the stored form.
+    pub values: std::collections::BTreeMap<String, Normalize>,
 }
 
 /// How a text value is stored.
@@ -185,9 +205,17 @@ pub enum Normalize {
     /// A part or product reference: letters and digits only, upper case
     /// (`ab-12.3/x` → `AB123X`), separators and spaces dropped.
     Reference,
+    /// An e-mail address: trimmed, lower case; empty if it is not one
+    /// address (`import::valid_email`).
+    Email,
+    /// A phone number in international form (E.164): `+` then 8 to 15
+    /// digits (`+33 (0)6 12-34.56.78`, `0033612345678` → `+33612345678`);
+    /// empty for a number without its country code.
+    Phone,
 }
 
 impl Normalize {
+    /// The stored form, empty when `s` cannot take it.
     pub fn apply(self, s: &str) -> String {
         match self {
             Normalize::Reference => s
@@ -195,6 +223,32 @@ impl Normalize {
                 .filter(char::is_ascii_alphanumeric)
                 .map(|c| c.to_ascii_uppercase())
                 .collect(),
+            Normalize::Email => {
+                let e = s.trim().to_lowercase();
+                match super::import::valid_email(&e) {
+                    true => e,
+                    false => String::new(),
+                }
+            }
+            Normalize::Phone => {
+                // The national trunk prefix written after the country code.
+                let t = s.trim().replace("(0)", "");
+                let rest = match (t.strip_prefix('+'), t.strip_prefix("00")) {
+                    (Some(r), _) | (None, Some(r)) => r,
+                    _ => return String::new(),
+                };
+                if !rest
+                    .chars()
+                    .all(|c| c.is_ascii_digit() || " .-()/".contains(c))
+                {
+                    return String::new();
+                }
+                let digits: String = rest.chars().filter(char::is_ascii_digit).collect();
+                match digits.len() {
+                    8..=15 if !digits.starts_with('0') => format!("+{digits}"),
+                    _ => String::new(),
+                }
+            }
         }
     }
 }
@@ -355,6 +409,10 @@ impl<'de> Deserialize<'de> for PropertyDef {
             history: Option<PropertyHistory>,
             #[serde(default)]
             normalize: Option<Normalize>,
+            #[serde(default)]
+            unique_with: Vec<String>,
+            #[serde(default)]
+            normalize_by: Option<NormalizeBy>,
         }
         #[derive(Deserialize, Default)]
         #[serde(default)]
@@ -433,6 +491,7 @@ impl<'de> Deserialize<'de> for PropertyDef {
             required: h.required,
             indexed: h.indexed || h.unique,
             unique: h.unique,
+            unique_with: h.unique_with,
             pack: h.pack,
             colors: h.colors,
             labels: h.labels,
@@ -440,6 +499,7 @@ impl<'de> Deserialize<'de> for PropertyDef {
             contact_point: h.contact_point,
             history: h.history,
             normalize: h.normalize,
+            normalize_by: h.normalize_by,
         })
     }
 }
@@ -530,6 +590,35 @@ pub fn check_defs(
         {
             return Err(err(at("unique"), FIELD_INVALID));
         }
+        let sibling = |k: &String| defs.iter().find(|o| o.key == *k && o.key != d.key);
+        if !d.unique_with.is_empty()
+            && (!d.unique
+                || !d.unique_with.iter().all(|k| {
+                    sibling(k).is_some_and(|o| {
+                        o.required
+                            && matches!(
+                                o.kind,
+                                PropertyKind::Text { .. }
+                                    | PropertyKind::Number { .. }
+                                    | PropertyKind::Enum { .. }
+                            )
+                    })
+                }))
+        {
+            return Err(err(at("unique_with"), FIELD_INVALID));
+        }
+        if let Some(by) = &d.normalize_by {
+            let enum_values = match sibling(&by.key).map(|o| &o.kind) {
+                Some(PropertyKind::Enum { values }) => Some(values),
+                _ => None,
+            };
+            if d.normalize.is_some()
+                || !matches!(d.kind, PropertyKind::Text { .. })
+                || !enum_values.is_some_and(|vs| by.values.keys().all(|v| vs.contains(v)))
+            {
+                return Err(err(at("normalize_by"), FIELD_INVALID));
+            }
+        }
         if let Some(h) = &d.history {
             // Only closed internal values reach the O2 stream: nothing to erase there.
             let PropertyKind::Enum { values } = &d.kind else {
@@ -576,6 +665,42 @@ fn valid_date_time(s: &str) -> bool {
         && tb[2] == b':'
         && tb[5] == b':'
         && (time.ends_with(['Z', 'z']) || time[8..].contains(['+', '-']))
+}
+
+/// Text of a key value, as `properties ->> key` reads it.
+pub fn key_text(v: &Value) -> String {
+    match v {
+        Value::String(s) => s.clone(),
+        other => other.to_string(),
+    }
+}
+
+/// Separates the values of a natural key made of several properties.
+const KEY_SEP: char = '\u{1f}';
+
+/// Text of the natural key of the unique property `d` (D302): its value,
+/// then the values of its `unique_with` properties; `None` if one is
+/// missing. Equal to `natural_key_sql` read from the stored document.
+pub fn natural_key(d: &PropertyDef, props: &Map<String, Value>) -> Option<String> {
+    std::iter::once(&d.key)
+        .chain(&d.unique_with)
+        .map(|k| props.get(k).map(key_text))
+        .collect::<Option<Vec<_>>>()
+        .map(|v| v.join(&KEY_SEP.to_string()))
+}
+
+/// SQL reading `natural_key` from `objects.properties`, `None` for a key of
+/// one property (`properties ->> key` then). NULL when a part is missing.
+pub fn natural_key_sql(d: &PropertyDef) -> Option<String> {
+    if d.unique_with.is_empty() {
+        return None;
+    }
+    // Keys pass `valid_key` (letters, digits, `_`): safe inline.
+    let parts: Vec<String> = std::iter::once(&d.key)
+        .chain(&d.unique_with)
+        .map(|k| format!("(properties ->> '{k}')"))
+        .collect();
+    Some(format!("({})", parts.join(" || chr(31) || ")))
 }
 
 pub fn valid_http_url(s: &str) -> bool {
@@ -756,6 +881,24 @@ pub fn check_values(
         }
         out.insert(k.clone(), check_value(d, v).map_err(|t| err(k.clone(), t))?);
     }
+    for d in defs {
+        let (Some(by), Some(Value::String(s))) = (&d.normalize_by, out.get(&d.key)) else {
+            continue;
+        };
+        let Some(n) = out
+            .get(&by.key)
+            .and_then(Value::as_str)
+            .and_then(|v| by.values.get(v))
+        else {
+            continue;
+        };
+        match n.apply(s) {
+            t if t.is_empty() => return Err(err(d.key.clone(), FIELD_INVALID)),
+            t => {
+                out.insert(d.key.clone(), Value::String(t));
+            }
+        }
+    }
     if let Some(d) = defs
         .iter()
         .find(|d| d.required && !out.contains_key(&d.key))
@@ -786,6 +929,8 @@ mod tests {
             contact_point: false,
             history: None,
             normalize: None,
+            unique_with: Vec::new(),
+            normalize_by: None,
         }
     }
 
@@ -814,6 +959,123 @@ mod tests {
         );
         n.normalize = Some(Normalize::Reference);
         assert!(check_defs(&[n], "properties", &|_| true).is_err());
+    }
+
+    #[test]
+    fn emails_and_phones_take_one_stored_form() {
+        let e = |s| Normalize::Email.apply(s);
+        assert_eq!(e("  Ann.Smith@Example.FR "), "ann.smith@example.fr");
+        for bad in [
+            "ann",
+            "@x.fr",
+            "ann@",
+            "ann@x",
+            "a b@x.fr",
+            "a@x.fr;b@x.fr",
+            "a@.fr",
+        ] {
+            assert_eq!(e(bad), "", "{bad}");
+        }
+        let p = |s| Normalize::Phone.apply(s);
+        assert_eq!(p("+33 (0)6 12-34.56.78"), "+33612345678");
+        assert_eq!(p("0033612345678"), "+33612345678");
+        assert_eq!(p("+1 (415) 555-0100"), "+14155550100");
+        // Without its country code a number is not one form: refused.
+        for bad in ["06 12 34 56 78", "+33 6 12 ab", "+0612345678", "+123", ""] {
+            assert_eq!(p(bad), "", "{bad}");
+        }
+    }
+
+    fn identifier_defs() -> Vec<PropertyDef> {
+        let mut kind = def(
+            "kind",
+            PropertyKind::Enum {
+                values: vec!["email".into(), "phone".into(), "plate".into()],
+            },
+        );
+        kind.required = true;
+        let mut value = def("value", PropertyKind::Text { max_len: Some(255) });
+        value.required = true;
+        value.unique = true;
+        value.unique_with = vec!["kind".into()];
+        value.normalize_by = Some(NormalizeBy {
+            key: "kind".into(),
+            values: [
+                ("email".to_string(), Normalize::Email),
+                ("phone".to_string(), Normalize::Phone),
+            ]
+            .into(),
+        });
+        vec![kind, value]
+    }
+
+    #[test]
+    fn an_identifier_value_is_stored_in_the_form_of_its_kind() {
+        let defs = identifier_defs();
+        assert!(check_defs(&defs, "properties", &|_| true).is_ok());
+        let v = |kind: &str, value: &str| {
+            check_values(
+                &defs,
+                json!({ "kind": kind, "value": value }).as_object().unwrap(),
+            )
+            .map(|m| m["value"].clone())
+        };
+        assert_eq!(v("email", " Ann@X.fr").unwrap(), json!("ann@x.fr"));
+        assert_eq!(
+            v("phone", "+33 6 12 34 56 78").unwrap(),
+            json!("+33612345678")
+        );
+        assert_eq!(v("plate", " AB-123-CD ").unwrap(), json!("AB-123-CD"));
+        assert_eq!(
+            v("phone", "06 12 34 56 78").unwrap_err(),
+            ("value".to_string(), FIELD_INVALID.to_string())
+        );
+    }
+
+    #[test]
+    fn a_key_of_several_properties_joins_them() {
+        let defs = identifier_defs();
+        let props = json!({ "kind": "email", "value": "a@x.fr" });
+        let props = props.as_object().unwrap();
+        assert_eq!(
+            natural_key(&defs[1], props).as_deref(),
+            Some("a@x.fr\u{1f}email")
+        );
+        assert_eq!(natural_key(&defs[0], props), Some("email".into()));
+        assert_eq!(natural_key(&defs[1], &Map::new()), None);
+        assert_eq!(
+            natural_key_sql(&defs[1]).as_deref(),
+            Some("((properties ->> 'value') || chr(31) || (properties ->> 'kind'))")
+        );
+        assert_eq!(natural_key_sql(&defs[0]), None);
+    }
+
+    #[test]
+    fn a_key_of_several_properties_needs_required_siblings() {
+        let base = identifier_defs();
+        let check = |defs: &[PropertyDef]| check_defs(defs, "properties", &|_| true).is_ok();
+        let mut d = base.clone();
+        d[0].required = false;
+        assert!(!check(&d), "optional sibling");
+        let mut d = base.clone();
+        d[1].unique_with = vec!["nope".into()];
+        assert!(!check(&d), "unknown sibling");
+        let mut d = base.clone();
+        d[1].unique_with = vec!["value".into()];
+        assert!(!check(&d), "itself");
+        let mut d = base.clone();
+        d[1].unique = false;
+        assert!(!check(&d), "not unique");
+        let mut d = base.clone();
+        d[1].normalize_by
+            .as_mut()
+            .unwrap()
+            .values
+            .insert("fax".into(), Normalize::Phone);
+        assert!(!check(&d), "value outside the enum");
+        let mut d = base;
+        d[1].normalize = Some(Normalize::Reference);
+        assert!(!check(&d), "two normalizations");
     }
 
     #[test]

@@ -17531,9 +17531,36 @@
       "Normalize": {
         "description": "How a text value is stored.",
         "enum": [
-          "reference"
+          "reference",
+          "email",
+          "phone"
         ],
         "type": "string"
+      },
+      "NormalizeBy": {
+        "additionalProperties": false,
+        "description": "A stored form chosen by the value of a sibling enum property.",
+        "properties": {
+          "key": {
+            "description": "The sibling enum property.",
+            "type": "string"
+          },
+          "values": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Normalize"
+            },
+            "description": "Its value → the stored form.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "key",
+          "values"
+        ],
+        "type": "object"
       },
       "NotifyChannel": {
         "description": "Notification channel (destination). The `secret` fields of `config`\nare **never** returned (D54): `secrets_set` lists which are set.",
@@ -26382,6 +26409,10 @@
                 "$ref": "#/components/schemas/Normalize",
                 "description": "Text only: the value is stored in this form, whatever is typed or\nimported (parts-docs.md D961), so an exact or prefix filter finds it."
               },
+              "normalize_by": {
+                "$ref": "#/components/schemas/NormalizeBy",
+                "description": "Text only: the form is chosen by the value of a sibling enum (an\nidentifier's `value` by its `kind`); other values are only trimmed."
+              },
               "pack": {
                 "description": "Pack that added this property to a type it does not own (D306).",
                 "type": [
@@ -26395,6 +26426,13 @@
               "unique": {
                 "description": "Natural key (D302): one live object per org × type × value. Text or\nnumber only; implies `indexed`.",
                 "type": "boolean"
+              },
+              "unique_with": {
+                "description": "Unique only: required sibling properties that complete the natural\nkey, which is then one live object per org × type × all these values\n(an identifier's `value` with its `kind`).",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
               }
             },
             "required": [

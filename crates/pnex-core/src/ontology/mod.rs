@@ -523,6 +523,8 @@ fn prop(key: &str, kind: PropertyKind) -> PropertyDef {
         contact_point: false,
         history: None,
         normalize: None,
+        unique_with: Vec::new(),
+        normalize_by: None,
     }
 }
 
@@ -692,6 +694,8 @@ pub fn system_link_types() -> Vec<LinkTypeDef> {
         contact_point: false,
         history: None,
         normalize: None,
+        unique_with: Vec::new(),
+        normalize_by: None,
     };
     let link = |key: &str, from: TypeSet, to: TypeSet| LinkTypeDef {
         inverse_names: Default::default(),

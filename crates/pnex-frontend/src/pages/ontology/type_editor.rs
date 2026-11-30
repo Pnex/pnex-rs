@@ -353,6 +353,8 @@ fn Editor(
                                             contact_point: false,
                                             history: None,
                                             normalize: None,
+                                            unique_with: Vec::new(),
+                                            normalize_by: None,
                                         })
                                 });
                             },
@@ -634,7 +636,14 @@ fn PropertyRow(
                             checked: p.unique,
                             onchange: move |e| {
                                 let v = e.checked();
-                                edit(Box::new(move |p| p.unique = v));
+                                edit(
+                                    Box::new(move |p| {
+                                        p.unique = v;
+                                        if !v {
+                                            p.unique_with.clear();
+                                        }
+                                    }),
+                                );
                             },
                         }
                         {t!("onto-unique")}
@@ -1003,6 +1012,8 @@ mod display_tests {
             contact_point: false,
             history: None,
             normalize: None,
+            unique_with: Vec::new(),
+            normalize_by: None,
         };
         set_label(&mut p, "customer", "fr", "Client actif");
         set_color(&mut p, "target", "amber");

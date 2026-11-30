@@ -610,9 +610,11 @@ pub fn check(m: &Mapping, s: &Schema) -> Result<(), FieldError> {
         return Err(ferr("objects", FIELD_REQUIRED));
     }
     if let Some(o) = &m.observations {
-        let unique = s
-            .object_type(&o.type_key)
-            .is_some_and(|t| t.properties.iter().any(|d| d.key == o.property && d.unique));
+        let unique = s.object_type(&o.type_key).is_some_and(|t| {
+            t.properties
+                .iter()
+                .any(|d| d.key == o.property && d.unique && d.unique_with.is_empty())
+        });
         // Where the `@queried` key comes from depends on the source: checked
         // by the server, which knows it.
         if !unique {
@@ -641,8 +643,13 @@ pub fn check(m: &Mapping, s: &Schema) -> Result<(), FieldError> {
         if by_id && o.create {
             return Err(ferr(at("create"), FIELD_INVALID));
         }
-        if !by_id && !t.properties.iter().any(|p| p.key == o.key && p.unique) {
+        let key_def = t.properties.iter().find(|p| p.key == o.key && p.unique);
+        if !by_id && key_def.is_none() {
             return Err(ferr(at("key"), FIELD_INVALID));
+        }
+        // A key of several properties is read from the record, all parts mapped.
+        if key_def.is_some_and(|d| d.unique_with.iter().any(|k| !o.properties.contains_key(k))) {
+            return Err(ferr(at("properties"), FIELD_REQUIRED));
         }
         if !o.properties.contains_key(&o.key) {
             return Err(ferr(at("properties"), FIELD_REQUIRED));
@@ -1542,7 +1549,10 @@ fn plan_object(
     let key = match (o.key == OBJECT_ID_KEY, o.properties.get(&o.key)) {
         (true, Some(f)) => read(row, elem, f)?.and_then(|v| text_of(&v)),
         (true, None) => None,
-        (false, _) => props.get(&o.key).and_then(text_of),
+        (false, _) => match def.properties.iter().find(|p| p.key == o.key) {
+            Some(d) if !d.unique_with.is_empty() => super::schema::natural_key(d, &props),
+            _ => props.get(&o.key).and_then(text_of),
+        },
     };
     let Some(key) = key else {
         return Ok(None);
