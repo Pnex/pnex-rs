@@ -2847,3 +2847,168 @@ async fn a_role_names_one_type_of_the_org() {
     })
     .await;
 }
+
+/// D369: an object or a link carries its id in an outside system; one
+/// identity per target and system, one live target per org and system id.
+#[tokio::test]
+#[serial]
+async fn external_ids_name_objects_and_links_in_outside_systems() {
+    with_app(|server, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let org_b = personal_org(&server, &env.bob).await;
+        call(&server, "POST", "/api/v1/ontology/packs/maintenance/install", &env.alice, org, None).await;
+        let p1 = object(&server, &env.alice, org, "pump", "P1", json!({"serial": "1"})).await;
+        let p2 = object(&server, &env.alice, org, "pump", "P2", json!({"serial": "2"})).await;
+        let ids = |o: &Value| format!("/api/v1/ontology/objects/{}/external-ids", o["id"].as_str().unwrap());
+
+        let (st, x) = call(&server, "PUT", &format!("{}/erp", ids(&p1)), &env.alice, org,
+            Some(json!({"external_id": " 42 ", "version": "v1", "direction": "in"}))).await;
+        assert_eq!(st, 200, "{x}");
+        assert_eq!((x["external_id"].clone(), x["object_id"].clone()), (json!("42"), p1["id"].clone()));
+        let (st, l) = call(&server, "GET", &ids(&p1), &env.alice, org, None).await;
+        assert_eq!((st, l["count"].clone(), l["results"][0]["system"].clone()), (200, json!(1), json!("erp")), "{l}");
+        let resolve = "/api/v1/ontology/external-ids?system=erp&external_id=42";
+        let (st, r) = call(&server, "GET", resolve, &env.alice, org, None).await;
+        assert_eq!((st, r["object_id"].clone()), (200, p1["id"].clone()), "{r}");
+
+        // One live object per system id; the version guards a sync.
+        let (st, e) = call(&server, "PUT", &format!("{}/erp", ids(&p2)), &env.alice, org,
+            Some(json!({"external_id": "42", "direction": "in"}))).await;
+        assert_eq!((st, e["error"].as_str()), (409, Some("ontology-external-id-taken")), "{e}");
+        let (st, e) = call(&server, "PUT", &format!("{}/erp", ids(&p1)), &env.alice, org,
+            Some(json!({"external_id": "42", "version": "v2", "direction": "in", "expected_version": "v0"}))).await;
+        assert_eq!((st, e["error"].as_str()), (409, Some("ontology-external-version-conflict")), "{e}");
+        let (st, x) = call(&server, "PUT", &format!("{}/erp", ids(&p1)), &env.alice, org,
+            Some(json!({"external_id": "42", "version": "v2", "direction": "both", "expected_version": "v1"}))).await;
+        assert_eq!((st, x["version"].clone(), x["direction"].clone()), (200, json!("v2"), json!("both")), "{x}");
+        for (system, body) in [("Erp", json!({"external_id": "1", "direction": "in"})),
+                               ("erp", json!({"external_id": " ", "direction": "in"})),
+                               ("erp", json!({"external_id": "1", "direction": "sideways"}))] {
+            let (st, _) = call(&server, "PUT", &format!("{}/{system}", ids(&p1)), &env.alice, org, Some(body)).await;
+            assert!(st == 400 || st == 422, "{st}");
+        }
+
+        // A link has its own identities: the same system id is no conflict.
+        let (st, lk) = link(&server, &env.alice, org,
+            json!({"link_type": "feeds", "source_id": p1["id"], "target_id": p2["id"]})).await;
+        assert!(st < 300, "{lk}");
+        let (st, x) = call(&server, "PUT", &format!("/api/v1/ontology/links/{}/external-ids/erp", lk["id"]), &env.alice, org,
+            Some(json!({"external_id": "42", "direction": "out"}))).await;
+        assert_eq!((st, x["link_id"].clone()), (200, lk["id"].clone()), "{x}");
+        let (st, r) = call(&server, "GET", &format!("{resolve}&kind=link"), &env.alice, org, None).await;
+        assert_eq!((st, r["link_id"].clone()), (200, lk["id"].clone()), "{r}");
+
+        // R1: another org sees and writes nothing.
+        for method in ["GET", "PUT", "DELETE"] {
+            let path = if method == "GET" { ids(&p1) } else { format!("{}/erp", ids(&p1)) };
+            let body = (method == "PUT").then(|| json!({"external_id": "9", "direction": "in"}));
+            let (st, _) = call(&server, method, &path, &env.bob, org_b, body).await;
+            assert_eq!(st, 404, "{method}");
+        }
+        let (st, _) = call(&server, "GET", resolve, &env.bob, org_b, None).await;
+        assert_eq!(st, 404);
+
+        // R2: a viewer reads, never writes.
+        common::join_org(&server, &env.alice, &env.bob, org, "bob@example.com", "viewer").await;
+        let (st, _) = call(&server, "GET", &ids(&p1), &env.bob, org, None).await;
+        assert_eq!(st, 200);
+        let (st, e) = call(&server, "PUT", &format!("{}/erp", ids(&p1)), &env.bob, org,
+            Some(json!({"external_id": "9", "direction": "in"}))).await;
+        assert_eq!((st, e["error"].as_str()), (403, Some("access-denied")));
+        let (st, e) = call(&server, "DELETE", &format!("{}/erp", ids(&p1)), &env.bob, org, None).await;
+        assert_eq!((st, e["error"].as_str()), (403, Some("access-denied")));
+
+        // An archived holder gives its id up; an erased object keeps none.
+        let (st, _) = call(&server, "DELETE", &format!("/api/v1/ontology/objects/{}", p1["id"].as_str().unwrap()), &env.alice, org, None).await;
+        assert_eq!(st, 204);
+        let (st, x) = call(&server, "PUT", &format!("{}/erp", ids(&p2)), &env.alice, org,
+            Some(json!({"external_id": "42", "direction": "in"}))).await;
+        assert_eq!((st, x["object_id"].clone()), (200, p2["id"].clone()), "{x}");
+        let (st, _) = call(&server, "POST", &format!("/api/v1/ontology/objects/{}/erase", p2["id"].as_str().unwrap()), &env.alice, org, None).await;
+        assert!(st < 300, "{st}");
+        let (_, l) = call(&server, "GET", &ids(&p2), &env.alice, org, None).await;
+        assert_eq!(l["count"], 0, "{l}");
+        let (st, _) = call(&server, "DELETE", &format!("{}/erp", ids(&p2)), &env.alice, org, None).await;
+        assert_eq!(st, 409, "an erased shell is never written");
+    })
+    .await;
+}
+
+/// D369: an import keyed `@external:<system>` finds its objects by their
+/// identity and writes it on the ones it creates.
+#[tokio::test]
+#[serial]
+async fn an_import_keys_objects_by_their_external_id() {
+    with_app(|server, env| async move {
+        use pnex_backend::services::ontology::imports::{write_rows, RowsWriter};
+        let org = personal_org(&server, &env.alice).await;
+        call(
+            &server,
+            "POST",
+            "/api/v1/ontology/packs/maintenance/install",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        let m = pnex_core::ontology::import::from_value(json!({
+            "key": "erp_pumps", "name": "Pumps",
+            "objects": [{"as": "pump", "type": "pump", "key": "@external:erp", "title": "name",
+                         "properties": {"@external:erp": "ref", "serial": "serial"}}]
+        }))
+        .unwrap();
+        let w = RowsWriter {
+            org_id: org,
+            pipeline: "test/erp",
+            step: "pumps",
+            source_ref: "pipeline:test",
+            author: None,
+            reads: &[],
+            snapshot: false,
+            dry: false,
+        };
+        let rows = |serial: &str| {
+            vec![
+                json!({"ref": 10, "name": "A", "serial": serial}),
+                json!({"ref": "11", "name": "B", "serial": "b"}),
+            ]
+        };
+        let first = write_rows(&env.db, &w, &m, &rows("a")).await.unwrap();
+        assert_eq!(first.counts.created, 2, "{:?}", first.counts);
+        let (st, r) = call(
+            &server,
+            "GET",
+            "/api/v1/ontology/external-ids?system=erp&external_id=10",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!((st, r["direction"].clone()), (200, json!("in")), "{r}");
+        let (_, o) = call(
+            &server,
+            "GET",
+            &format!(
+                "/api/v1/ontology/objects/{}",
+                r["object_id"].as_str().unwrap()
+            ),
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!(
+            (o["title"].clone(), o["properties"]["serial"].clone()),
+            (json!("A"), json!("a")),
+            "{o}"
+        );
+        let again = write_rows(&env.db, &w, &m, &rows("a2")).await.unwrap();
+        assert_eq!(
+            (again.counts.created, again.counts.updated),
+            (0, 1),
+            "{:?}",
+            again.counts
+        );
+    })
+    .await;
+}

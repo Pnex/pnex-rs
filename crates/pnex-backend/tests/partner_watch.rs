@@ -1602,6 +1602,7 @@ async fn deploy_ontology_nodes(db: &DatabaseConnection, org: i64) -> i64 {
               "filters": [{"key": "code", "op": "in", "value": "$msg.payload.codes"}]}},
             {"id": "u", "kind": "object_upsert", "config": {"object_type": "organization", "key": "siren"}},
             {"id": "v", "kind": "object_upsert", "config": {"object_type": "organization", "key": "siren", "propose": true}},
+            {"id": "x", "kind": "object_upsert", "config": {"object_type": "organization", "key": "@external:erp"}},
             {"id": "l", "kind": "link_upsert", "config": {"link_type": "accredited_for"}},
             {"id": "s", "kind": "link_upsert", "config": {"link_type": "has_website", "skip_closed": true}},
             {"id": "p", "kind": "link_upsert", "config": {"link_type": "has_website", "skip_closed": true, "propose": true}},
@@ -1677,6 +1678,17 @@ async fn flow_nodes_write_as_their_deployed_node() {
         assert_eq!(st, 200);
         let (st, again) = internal(&server, "upsert", json!({"node": node("u"), "properties": {"siren": "987654321"}})).await;
         assert_eq!((st, again["created"].clone(), again["object"]["title"].clone()), (200, json!(false), json!("Beta")), "{again}");
+
+        // D369: found by its id in an outside system, created with it.
+        let ext = |id: Value, siren: &str| json!({"node": node("x"), "external_id": id, "title": "Gamma", "properties": {"siren": siren}});
+        let (st, g) = internal(&server, "upsert", ext(json!("7"), "111111111")).await;
+        assert_eq!((st, g["created"].clone()), (200, json!(true)), "{g}");
+        let (_, r) = call(&server, "GET", "/api/v1/ontology/external-ids?system=erp&external_id=7", &env.alice, org, None).await;
+        assert_eq!(r["object_id"], g["object"]["id"], "{r}");
+        let (st, g2) = internal(&server, "upsert", ext(json!(" 7 "), "111111111")).await;
+        assert_eq!((st, g2["created"].clone(), g2["object"]["id"].clone()), (200, json!(false), g["object"]["id"].clone()), "{g2}");
+        let (st, _) = internal(&server, "upsert", json!({"node": node("x"), "properties": {"siren": "222222222"}})).await;
+        assert_eq!(st, 400, "an @external key needs msg.external_id");
 
         let link = json!({"node": node("l"), "source_id": a["object"]["id"], "target_id": cert["id"],
                           "attributes": {"scope": "assessment"}});

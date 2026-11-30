@@ -32,6 +32,7 @@ pub mod environments;
 pub mod events;
 /// Browser agents API (browser-agents.md D254–D269).
 pub mod extension;
+pub mod external_ids;
 pub mod firmware_projects;
 pub mod flow_cluster;
 pub mod flows;

@@ -90,6 +90,16 @@ fn onto_error(e: OntologyError) -> ToolError {
             "this object was erased (personal data): never edit nor link it, tell the user".into(),
             None,
         ),
+        OntologyError::ExternalIdTaken => coded(
+            c::ONTOLOGY_EXTERNAL_ID_TAKEN,
+            "another object or link already holds this external id".into(),
+            None,
+        ),
+        OntologyError::ExternalVersionConflict { current } => coded(
+            c::ONTOLOGY_EXTERNAL_VERSION_CONFLICT,
+            "the external version changed since it was read: read it again".into(),
+            Some(json!({ "current": current.unwrap_or_default() })),
+        ),
         OntologyError::Opposed => coded(
             c::PROSPECTING_OPPOSED,
             "this person objected to the processing of their data: never link them again, tell the user".into(),

@@ -402,6 +402,12 @@ impl ObjectUpsertNode {
                     .as_str()
                     .or_else(|| object.get("id").and_then(Value::as_str))
                     .map(str::to_string),
+                // An outside id is often a number: read it as text.
+                external_id: match to_json(m.get("external_id")) {
+                    Value::String(s) => Some(s),
+                    Value::Number(n) => Some(n.to_string()),
+                    _ => None,
+                },
                 title: to_json(m.get("title")).as_str().map(str::to_string),
                 properties,
                 expected_version: to_json(m.get("expected_version"))

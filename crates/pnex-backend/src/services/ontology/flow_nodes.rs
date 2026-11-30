@@ -19,7 +19,9 @@ use pnex_core::ontology::flow::{
     FlowUpsertRequest, LINKS_PER_ROW_MAX, WRITES_PER_MINUTE,
 };
 use pnex_core::ontology::proposal::{ProposalInput, ProposalKind};
-use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, QueryOrder};
+use sea_orm::{
+    ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, QueryOrder, TransactionTrait,
+};
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -340,7 +342,33 @@ pub async fn upsert(
         .collect();
     let checked = pnex_core::ontology::schema::check_values(&loose, &req.properties)
         .map_err(|(f, t)| invalid(f, t))?;
-    let existing = if config.key == "id" {
+    // D369: `@external:<system>` names the object by its id in that system.
+    let external = match pnex_core::ontology::external::external_system(&config.key) {
+        Some(system) => {
+            let id = req
+                .external_id
+                .as_deref()
+                .and_then(pnex_core::ontology::external::external_id_of)
+                .ok_or_else(|| invalid("external_id", pnex_core::err_codes::FIELD_INVALID))?;
+            Some((system, id))
+        }
+        None => None,
+    };
+    let existing = if let Some((system, eid)) = &external {
+        match super::external_ids::resolve(db, org, system, eid, false).await {
+            Ok(x) => {
+                let id = x.object_id.as_deref().and_then(|i| Uuid::parse_str(i).ok());
+                let o = objects::find(db, org, id.ok_or(OntologyError::NotFound)?).await?;
+                if o.type_key != config.object_type {
+                    return Err(OntologyError::ExternalIdTaken.into());
+                }
+                // An archived holder gives the identity to the new object.
+                o.valid_to.is_none().then_some(o)
+            }
+            Err(OntologyError::NotFound) => None,
+            Err(e) => return Err(e.into()),
+        }
+    } else if config.key == "id" {
         let id = req
             .object_id
             .as_deref()
@@ -454,18 +482,32 @@ pub async fn upsert(
             Ok(ack(false, object))
         }
         None => {
-            let title = new_title(req, &config.key, &config.object_type);
-            let object = objects::create(
-                db,
-                org,
-                &actor,
-                &ObjectInput {
-                    type_key: config.object_type.clone(),
-                    title,
-                    properties: req.properties.clone(),
-                    expected_version: None,
-                },
-            )
+            let input = ObjectInput {
+                type_key: config.object_type.clone(),
+                title: new_title(req, &config.key, &config.object_type),
+                properties: req.properties.clone(),
+                expected_version: None,
+            };
+            let Some((system, eid)) = &external else {
+                return Ok(ack(true, objects::create(db, org, &actor, &input).await?));
+            };
+            // The object and its identity, in one transaction (D369).
+            let object = super::changes::deferred(async {
+                let txn = db.begin().await?;
+                let object = objects::create(&txn, org, &actor, &input).await?;
+                let id = Uuid::parse_str(&object.id).map_err(|_| OntologyError::NotFound)?;
+                super::external_ids::attach_new(
+                    &txn,
+                    org,
+                    super::external_ids::Target::Object(id),
+                    system,
+                    eid,
+                )
+                .await?;
+                txn.commit().await?;
+                super::changes::flush();
+                Ok::<_, OntologyError>(object)
+            })
             .await?;
             Ok(ack(true, object))
         }
@@ -682,7 +724,9 @@ impl Need {
             }
             Self::Writable { object_type, key } => s.object_type(object_type).is_some_and(|t| {
                 !t.native()
-                    && (key == "id" || t.properties.iter().any(|p| &p.key == key && p.unique))
+                    && (key == "id"
+                        || pnex_core::ontology::external::external_system(key).is_some()
+                        || t.properties.iter().any(|p| &p.key == key && p.unique))
             }),
             Self::Link(l) => s.link_type(l).is_some(),
             Self::Aggregate(q) => super::aggregate::validate(s, q, Redaction::NONE).is_ok(),

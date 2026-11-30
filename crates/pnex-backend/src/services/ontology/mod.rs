@@ -15,6 +15,7 @@ pub mod cases;
 pub mod changes;
 pub mod erase;
 pub mod evidence;
+pub mod external_ids;
 pub mod feed;
 pub mod flow_nodes;
 pub mod graph;
@@ -123,6 +124,12 @@ pub enum OntologyError {
     /// nor given new links.
     #[error("erased")]
     Erased,
+    /// Another live object or open link holds this external identity (D369).
+    #[error("external id taken")]
+    ExternalIdTaken,
+    /// The stored external version is not the expected one (D369).
+    #[error("external version conflict")]
+    ExternalVersionConflict { current: Option<String> },
     #[error(transparent)]
     Db(#[from] DbErr),
 }

@@ -295,6 +295,8 @@ async fn erase_in<C: ConnectionTrait>(
         &row.properties,
     )
     .await?;
+    // Its ids in outside systems name the person there (D369).
+    super::external_ids::forget_object(db, org_id, row.id).await?;
     // Its accounts keep a fingerprint of the name (D447).
     if title_personal {
         let keys = super::opposition::title_keys(db, s, org_id, row.id, &row.title).await?;

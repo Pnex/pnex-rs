@@ -408,6 +408,22 @@ async fn write(
         for (i, id) in at.into_iter().zip(ids) {
             created[i] = id;
         }
+        // D369: an object created on its external id carries that identity.
+        let mut identities: std::collections::BTreeMap<&str, Vec<(Uuid, String)>> =
+            Default::default();
+        for (i, c) in diff.created.iter().enumerate() {
+            if let Some(system) = pnex_core::ontology::external::external_system(&c.key_prop) {
+                if !left_out.contains(&i) {
+                    identities
+                        .entry(system)
+                        .or_default()
+                        .push((created[i], c.key.clone()));
+                }
+            }
+        }
+        for (system, ids) in identities {
+            super::external_ids::attach_many(&txn, org_id, system, &ids).await?;
+        }
         let mut current = std::collections::HashMap::new();
         for chunk in diff.updated.chunks(objects::BULK_CHUNK) {
             let ids = chunk

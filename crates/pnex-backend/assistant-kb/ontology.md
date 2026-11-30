@@ -3,10 +3,10 @@ id: ontology
 title: Ontology — objects, links and their history
 kind: feature
 pages: /ontology, /ontology/object/:id, /ontology/types/:type_key
-nodes: action_trigger
-err_codes: access-denied, ontology-not-found, ontology-already-exists, ontology-version-conflict, ontology-type-in-use, ontology-write-forbidden, ontology-system-read-only, ontology-link-not-allowed, ontology-link-cardinality, ontology-action-no-flow, ontology-action-unavailable, ontology-action-unknown
+nodes: action_trigger, object_upsert
+err_codes: access-denied, ontology-not-found, ontology-already-exists, ontology-version-conflict, ontology-type-in-use, ontology-write-forbidden, ontology-system-read-only, ontology-link-not-allowed, ontology-link-cardinality, ontology-action-no-flow, ontology-action-unavailable, ontology-action-unknown, ontology-external-id-taken, ontology-external-version-conflict
 tools: describe_ontology, query_ontology, aggregate_objects, get_object, create_object, update_object, open_link, close_link, propose_action, save_object_type
-tags: recurrence, récurrence, maintenance plan, plan de maintenance, ontology, ontologie, object, objet, type, link, lien, relation, pump, pompe, machine, site, line, ligne, equipment, équipement, asset, actif, sensor replacement, remplacement capteur, history, historique, as of, true on, known on, vrai le, su le, graph, graphe, gallery, galerie, 3D model, modèle 3D, glb, pose, skeleton, squelette, reference picture, image de référence, pack, maintenance, yaml, provenance, action, start maintenance, mettre en maintenance, trigger, déclencheur
+tags: recurrence, récurrence, maintenance plan, plan de maintenance, ontology, ontologie, object, objet, type, link, lien, relation, pump, pompe, machine, site, line, ligne, equipment, équipement, asset, actif, sensor replacement, remplacement capteur, history, historique, as of, true on, known on, vrai le, su le, graph, graphe, gallery, galerie, 3D model, modèle 3D, glb, pose, skeleton, squelette, reference picture, image de référence, pack, maintenance, yaml, provenance, action, start maintenance, mettre en maintenance, trigger, déclencheur, external id, identifiant externe, outside system, système externe, sync, synchro
 ---
 The Ontology page (Knowledge › Ontology) models the real things of the organization — sites, lines, machines, pumps, or any type you define — as objects with typed properties, linked to each other over time. Devices, media, dashboards, tours, POIs, flows and folders are objects too (system types): they keep their own pages, and each of those pages has an **Object page** button.
 
@@ -49,6 +49,13 @@ A type may declare **actions** (for example *Start maintenance* on a pump, from 
 - System objects (devices, media…) are created and deleted from their own pages (*ontology-system-read-only*); you may add your own properties to a system type in the Schema tab.
 - Viewers read everything but change nothing; a type can require the admin role to write its objects (*ontology-write-forbidden*). Only owners and admins edit the schema and install packs (*access-denied* otherwise).
 - The assistant can read the schema and the objects, create and update objects, open and close links, save types and propose actions; it never runs an action, never archives an object and never deletes anything.
+
+## External ids
+An object or a link can carry its id in an outside system (an ERP, a CRM): one id per system, for example `erp` → `42`. The id lives beside the object, never in one of its properties. The same id of a system names one live object of the organization at most (*ontology-external-id-taken* otherwise); an archived object gives its id up to the new one.
+- A flow finds or creates objects by that id: an *Object write* node keyed `@external:<system>` (for example `@external:erp`) reads the id in `msg.external_id`. An object created this way gets the id in the same write. This key does not take *propose*. The node's *Found by* list does not offer it yet: the assistant can write such a node in a flow.
+- A pipeline does the same with a `write` of objects keyed `@external:<system>`, the id mapped under `properties` like any column.
+- A sync may give the version it read (`expected_version`): when the stored version differs, the write is refused (*ontology-external-version-conflict*) and nothing changes. Read it again first.
+- Erasing an object removes its external ids. There is no screen for them yet.
 
 ## Numbers over objects
 To answer « how many », « what total » or « split by what », use `aggregate_objects` instead of reading objects one by one. It counts, sums, averages and takes minimum and maximum over the objects a query selects, split by a property, a date or a link (two hops at most). A money property answers one value per currency: never add them. An object linked to two targets counts under both, so the groups can add up to more than the total. A property the user may not read is refused.

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Statut | Noyau livré en 0.2.0 (lots L0–L5, 2026-10-10). Actions D183 livrées le 2026-10-13. D367 et D368 livrés, D369 acté sans code |
+| Statut | Noyau livré en 0.2.0 (lots L0–L5, 2026-10-10). Actions D183 livrées le 2026-10-13. D367, D368 et D369 livrés |
 | Numérotation | **D176…D191**, **D367…D370**, **D589**. Décision « étiquettes et ontologie » sans numéro (§4) |
 | Repose sur | `docs/journal/inventory.md` D42 (couche Resource), D43 (placements), D69 (recherche), `media.md` (D159–D175), `viz.md`, `ai-assistant.md` (D123, D142–D145), `security.md` (R1–R23) |
 | Sécurité | Chaque changement passe `security.md` §6 |
@@ -586,7 +586,7 @@ pack par-dessus. La version de l'org reste dans l'historique. Un flow mis à jou
 
 ### D369 — Identité externe et frontière des transactions
 
-Conception proposée le 2026-11-30, à valider par Shan avant le code.
+Conception validée par Shan le 2026-11-30.
 
 **Concepts.**
 - **Système externe** : un outil hors de PneX qui donne ses propres identifiants (`odoo`,
@@ -612,26 +612,31 @@ classDiagram
 - Une ligne porte : `system`, `external_id`, `version` (etag ou numéro de révision, optionnel),
   `synced_at`, `direction` (`in`, `out`, `both`). Unicité : (org, système, identifiant externe,
   nature de la cible).
-- Le nœud `object_upsert` accepte la clé `@external:<system>`. Il trouve l'objet par son identité
-  externe, ou il le crée et écrit l'identité dans la même transaction. Le nœud `link_upsert` suit la
-  même règle. Un mapping d'import accepte la même clé.
-- Une synchro bidirectionnelle compare `version` pour arbitrer un conflit. Elle n'écrase jamais
-  une version plus récente.
+- Le nœud `object_upsert` accepte la clé `@external:<system>`. Il lit l'identifiant dans
+  `msg.external_id`. Il trouve l'objet par son identité externe, ou il le crée et écrit l'identité
+  dans la même transaction. Cette clé refuse `propose` : une proposition ne porte pas d'identité.
+- Un mapping d'import accepte la même clé. La valeur se lit sous `properties`, comme `@id`.
+- Un objet archivé ou un lien fermé cède son identité à la nouvelle cible. Une cible vivante la
+  garde : l'écriture est refusée (`ontology-external-id-taken`).
+- Une synchro envoie la `version` qu'elle a lue dans `expected_version`. Si la version stockée est
+  différente, le serveur refuse l'écriture (`ontology-external-version-conflict`). Ainsi, une
+  synchro n'écrase jamais une version qu'elle n'a pas lue.
 - Un effacement (D610) supprime les identités externes de l'objet effacé.
 - Les événements de changement sortants : D356 (`import.applied`) s'étend à toute écriture.
 - Les écritures chiffrées (mouvements de stock, lignes de facture, temps passés) vont dans des
   tables dédiées en ajout seul. L'ontologie reste le graphe des choses.
 
-**Interfaces prévues.**
+**Interfaces.**
 - `GET /api/v1/ontology/objects/{id}/external-ids` : liste (`ontology:read`).
 - `PUT /api/v1/ontology/objects/{id}/external-ids/{system}` : écrit ou remplace (`ontology:write`).
-- `DELETE /api/v1/ontology/objects/{id}/external-ids/{system}` : retire (`ontology:write`, exclu du
+- `DELETE /api/v1/ontology/objects/{id}/external-ids/{system}` : retire (`ontology:delete`, exclu du
   MCP comme destructif).
-- `GET /api/v1/ontology/external-ids?system=…&external_id=…` : résolution vers l'objet.
+- `GET /api/v1/ontology/external-ids?system=…&external_id=…&kind=object|link` : résolution vers
+  l'objet ou le lien (`ontology:read`).
 - Les mêmes routes existent sous `/ontology/links/{id}`.
 
-**Migration.** `opportunity.ref` du pack `crm` ne porte plus de clé `odoo:<id>`. Les valeurs
-existantes passent dans `external_ids` (système `odoo`).
+**Données existantes.** Le moteur ne lit jamais une clé `outil:<id>` écrite dans une propriété.
+Un client qui en a écrit les réécrit par l'API dans `external_ids`, puis vide la propriété.
 
 ### D370 — Clé d'énumération stable, libellé séparé
 
@@ -1012,10 +1017,11 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
   écriture des index couvrants n'est pas mesuré.
 - **Packs (D368)** : pas de fusion d'une fonction ou d'un flow modifié par l'org avec la version du
   pack, c'est l'une ou l'autre. Le nœud JavaScript ne lit pas les réglages.
-- **D369** : conception proposée, à valider par Shan avant le code (lot : table, routes, nœuds,
-  mapping d'import, migration de `opportunity.ref`). Question : la référence d'un objet vers un
-  objet d'une autre org par clé naturelle (`legal-research.md` §3.4) est un autre concept. Shan
-  doit choisir son nom (ici « identité externe » pour D369).
+- **D369** : le nœud `link_upsert` n'accepte pas encore la clé `@external:<system>`. La liste
+  « Retrouvé par » du nœud `object_upsert` ne propose pas cette clé. Aucun écran ne montre les
+  identités externes. Les événements sortants de toute écriture (extension de D356) ne sont pas
+  faits. Question : la référence d'un objet vers un objet d'une autre org par clé naturelle
+  (`legal-research.md` §3.4) est un autre concept. Shan doit choisir son nom.
 - **D1056** : un flow n'a pas de conversion `phone:<pays>`. `lead.phone` du pack `crm`, saisi
   dans l'UI sans pays, n'a donc pas `normalize: phone`.
 - **Packs** : une montée de version ne retire pas une propriété que le pack a retirée. L'org la garde

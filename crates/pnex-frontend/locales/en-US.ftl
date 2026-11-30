@@ -6805,6 +6805,8 @@ err-prospecting-opposed = This person objected to prospecting: no profile captur
 err-ontology-aggregate-timeout = This calculation took too long: narrow it or try again.
 err-ontology-path-incomplete = The search stopped before finding a path: too many links to walk. Restrict the link types or try again.
 err-ontology-erased = This object was erased (personal data): it can no longer be edited nor linked.
+err-ontology-external-id-taken = Another object or link already carries this identifier of the outside system.
+err-ontology-external-version-conflict = The outside system version changed since it was read (current: { $current }). Reload it.
 
 ## Mailboxes (mail.md D453–D454)
 nav-mailboxes = Mailboxes

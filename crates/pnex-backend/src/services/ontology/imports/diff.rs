@@ -585,7 +585,9 @@ impl Planned {
 }
 
 /// The lookup of objects by key: by a property, by a key of several
-/// properties (`unique_with`), or by their id (`@id`).
+/// properties (`unique_with`), by their id (`@id`), or by their identity in
+/// an outside system (`@external:<system>`, D369; the system is `$3` after
+/// its prefix).
 pub(super) fn key_sql(
     s: &OrgSchema,
     type_key: &str,
@@ -602,6 +604,27 @@ pub(super) fn key_sql(
             .replace(
                 "properties ->> $3 = ANY($4)",
                 &format!("($3 = $3 AND {e} = ANY($4))"),
+            );
+    }
+    if pnex_core::ontology::external::external_system(key_prop).is_some() {
+        let system = format!(
+            "substr($3, {})",
+            pnex_core::ontology::external::EXTERNAL_KEY_PREFIX.len() + 1
+        );
+        return by_property
+            .replace(
+                "properties ->> $3 AS k",
+                &format!(
+                    "(SELECT x.external_id FROM external_ids x WHERE x.object_id = objects.id \
+                       AND x.system = {system}) AS k"
+                ),
+            )
+            .replace(
+                "properties ->> $3 = ANY($4)",
+                &format!(
+                    "id IN (SELECT x.object_id FROM external_ids x WHERE x.org_id = $1 \
+                       AND x.system = {system} AND x.external_id = ANY($4))"
+                ),
             );
     }
     match key_prop {

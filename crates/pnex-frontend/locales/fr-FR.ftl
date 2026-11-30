@@ -6801,6 +6801,8 @@ err-prospecting-opposed = Cette personne s'est opposée à la prospection : aucu
 err-ontology-aggregate-timeout = Ce calcul a pris trop de temps : réduisez-le ou réessayez.
 err-ontology-path-incomplete = Recherche interrompue avant de trouver un chemin : trop de liens à parcourir. Limitez les types de liens ou réessayez.
 err-ontology-erased = Cet objet a été effacé (données personnelles) : il ne peut plus être modifié ni relié.
+err-ontology-external-id-taken = Un autre objet ou lien porte déjà cet identifiant du système externe.
+err-ontology-external-version-conflict = La version du système externe a changé depuis sa lecture (actuelle : { $current }). Rechargez-la.
 
 ## Boîtes mail (mail.md D453–D454)
 nav-mailboxes = Boîtes mail

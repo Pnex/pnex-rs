@@ -82,6 +82,8 @@ async fn org_scoping_and_global_catalog_without_copies() {
         "taxonomy_versions",
         // D169: time ranges are org data.
         "time_ranges",
+        // D369: external identities are org data.
+        "external_ids",
     ] {
         assert_eq!(
             nullable_of(&db, t, "org_id").await,
@@ -140,6 +142,10 @@ async fn org_scoping_and_global_catalog_without_copies() {
         ("taxonomy_versions", "taxonomy_id"),
         // D169: time ranges follow the org.
         ("time_ranges", "org_id"),
+        // D369: an identity goes with its org and with its target.
+        ("external_ids", "org_id"),
+        ("external_ids", "object_id"),
+        ("external_ids", "edge_id"),
     ] {
         assert_eq!(
             fk_del_type(&db, t, col).await,

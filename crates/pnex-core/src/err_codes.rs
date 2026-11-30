@@ -1286,6 +1286,11 @@ pub const ONTOLOGY_AGGREGATE_TIMEOUT: &str = "ontology-aggregate-timeout";
 /// A path search stopped at its cap before finding a path: "no path" would
 /// be a guess (ontology.md D589).
 pub const ONTOLOGY_PATH_INCOMPLETE: &str = "ontology-path-incomplete";
+/// Another live object or open link of the org already holds this external
+/// identity (ontology.md D369).
+pub const ONTOLOGY_EXTERNAL_ID_TAKEN: &str = "ontology-external-id-taken";
+/// The stored external version is not the one the caller read (D369).
+pub const ONTOLOGY_EXTERNAL_VERSION_CONFLICT: &str = "ontology-external-version-conflict";
 
 // ── Registered codes ─────────────────────────────────────────────────────
 
@@ -1342,6 +1347,8 @@ pub const ALL: &[&str] = &[
     ONTOLOGY_ERASED,
     ONTOLOGY_AGGREGATE_TIMEOUT,
     ONTOLOGY_PATH_INCOMPLETE,
+    ONTOLOGY_EXTERNAL_ID_TAKEN,
+    ONTOLOGY_EXTERNAL_VERSION_CONFLICT,
     CRAWL_BLOCKED,
     CRAWL_ROBOTS_DISALLOWED,
     CRAWL_UNREACHABLE,

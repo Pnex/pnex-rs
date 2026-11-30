@@ -11,6 +11,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
+use super::external::{external_id_of, external_system};
 use super::schema::{check_values, valid_key, PropertyDef};
 use super::{localized, LinkTypeDef, Names, ObjectTypeDef, PropertyKind};
 use crate::err_codes::{FIELD_INVALID, FIELD_MAX_LENGTH, FIELD_REQUIRED};
@@ -651,8 +652,10 @@ pub fn check(m: &Mapping, s: &Schema) -> Result<(), FieldError> {
         if by_id && o.create {
             return Err(ferr(at("create"), FIELD_INVALID));
         }
+        // `@external:<system>`: named by its identity in that system (D369).
+        let external = external_system(&o.key).is_some();
         let key_def = t.properties.iter().find(|p| p.key == o.key && p.unique);
-        if !by_id && key_def.is_none() {
+        if !by_id && !external && key_def.is_none() {
             return Err(ferr(at("key"), FIELD_INVALID));
         }
         // A key of several properties is read from the record, all parts mapped.
@@ -663,7 +666,7 @@ pub fn check(m: &Mapping, s: &Schema) -> Result<(), FieldError> {
             return Err(ferr(at("properties"), FIELD_REQUIRED));
         }
         for (k, f) in &o.properties {
-            if by_id && *k == o.key {
+            if (by_id || external) && *k == o.key {
                 check_field(&at(&format!("properties.{k}")), f)?;
                 continue;
             }
@@ -1574,8 +1577,15 @@ fn plan_object(
             return Ok(None);
         }
     };
-    let key = match (o.key == OBJECT_ID_KEY, o.properties.get(&o.key)) {
-        (true, Some(f)) => read(row, elem, f)?.and_then(|v| text_of(&v)),
+    let external = external_system(&o.key).is_some();
+    let key = match (o.key == OBJECT_ID_KEY || external, o.properties.get(&o.key)) {
+        (true, Some(f)) => match read(row, elem, f)?.and_then(|v| text_of(&v)) {
+            Some(k) if external => Some(external_id_of(&k).ok_or_else(|| {
+                let col = f.from.clone().unwrap_or_else(|| o.key.clone());
+                (col, FIELD_INVALID.to_string())
+            })?),
+            k => k,
+        },
         (true, None) => None,
         (false, _) => match def.properties.iter().find(|p| p.key == o.key) {
             Some(d) if !d.unique_with.is_empty() => super::schema::natural_key(d, &props),
@@ -2024,6 +2034,29 @@ mod tests {
         );
         assert_eq!(p.links[0].attributes["declared_fc"], json!(true));
         assert_eq!((p.links[2].from, p.links[2].to), (0, 3));
+    }
+
+    #[test]
+    fn an_external_key_is_read_from_the_record() {
+        let (t, l) = (types(), links());
+        let s = Schema {
+            types: &t,
+            links: &l,
+        };
+        let m: Mapping = from_value(json!({
+            "key": "erp", "name": "Erp",
+            "objects": [{"as": "org", "type": "organization", "key": "@external:erp",
+                         "properties": {"@external:erp": "ref", "nda": "nda"}}]
+        }))
+        .unwrap();
+        assert_eq!(check(&m, &s), Ok(()));
+        let p = plan_row(&m, &s, 1, &json!({"ref": 42, "nda": "x"})).unwrap();
+        assert_eq!(p.objects[0].key, "42");
+        assert!(!p.objects[0].properties.contains_key("@external:erp"));
+        assert!(plan_row(&m, &s, 2, &json!({"ref": "a\u{7}b"})).is_err());
+        let mut bad = m.clone();
+        bad.objects[0].key = "@external:Erp".into();
+        assert_eq!(check(&bad, &s).unwrap_err().0, "objects.0.key");
     }
 
     #[test]

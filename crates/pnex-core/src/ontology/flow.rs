@@ -129,7 +129,8 @@ pub const WITH_LINKS_MAX: usize = 8;
 pub const LINKS_PER_ROW_MAX: usize = 200;
 
 /// `object_upsert`: `msg.payload` = the properties, matched on `key` (a
-/// unique property of the type) or on `msg.object_id` when `key` = `id`.
+/// unique property of the type), on `msg.object_id` when `key` = `id`, or
+/// on `msg.external_id` when `key` = `@external:<system>` (D369).
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct ObjectUpsertConfig {
     #[serde(default)]
@@ -230,8 +231,17 @@ impl OntologyQueryConfig {
 impl ObjectUpsertConfig {
     pub fn check(&self) -> Option<(&'static str, String)> {
         let key_ok = |k: &str| k.is_empty() || k == "id" || valid_key(k);
-        if !key_ok(&self.object_type) || !key_ok(&self.key) {
+        let external = super::external::external_system(&self.key).is_some();
+        if !key_ok(&self.object_type) || !(external || key_ok(&self.key)) {
             return bad("object_upsert_invalid", "invalid type or key");
+        }
+        // A creation proposal carries no identity: its acceptance would
+        // create an object the next run cannot find.
+        if external && self.propose {
+            return bad(
+                "object_upsert_invalid",
+                "an @external key does not take propose",
+            );
         }
         None
     }
@@ -304,6 +314,9 @@ pub struct FlowUpsertRequest {
     /// `msg.object_id` when the node's key is `id`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub object_id: Option<String>,
+    /// `msg.external_id` when the node's key is `@external:<system>` (D369).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub external_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
     #[serde(default)]
@@ -496,6 +509,15 @@ mod tests {
             propose: false,
         };
         assert!(u.check_deployable().is_none());
+        let ext = |key: &str, propose| ObjectUpsertConfig {
+            object_type: "finding".into(),
+            key: key.into(),
+            skip_existing: false,
+            propose,
+        };
+        assert!(ext("@external:erp", false).check_deployable().is_none());
+        assert!(ext("@external:Erp", false).check().is_some());
+        assert!(ext("@external:erp", true).check().is_some());
         assert!(LinkUpsertConfig {
             link_type: "Bad".into(),
             close: false,

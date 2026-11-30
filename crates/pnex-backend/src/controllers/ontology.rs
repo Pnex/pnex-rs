@@ -183,6 +183,17 @@ pub(crate) fn onto_error(e: OntologyError) -> Result<Response> {
             err_codes::ONTOLOGY_ERASED,
             "This object was erased: it is never edited nor linked again.",
         ),
+        OntologyError::ExternalIdTaken => coded(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_EXTERNAL_ID_TAKEN,
+            "Another object or link already holds this external id.",
+        ),
+        OntologyError::ExternalVersionConflict { current } => Err(coded_error(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_EXTERNAL_VERSION_CONFLICT,
+            "The external version changed since it was read; reload it.",
+            Some(serde_json::json!({ "current": current.unwrap_or_default() })),
+        )),
         OntologyError::Opposed => coded(
             StatusCode::CONFLICT,
             err_codes::PROSPECTING_OPPOSED,
@@ -305,7 +316,11 @@ pub(crate) struct Masking(pub Redaction, pub onto::OrgSchema);
 
 /// A write on an object the caller may not read would overwrite what it never saw
 /// (governance.md D801): `Some` is the refusal to send.
-async fn hidden_object(ctx: &AppContext, org: &OrgContext, id: Uuid) -> Option<Result<Response>> {
+pub(crate) async fn hidden_object(
+    ctx: &AppContext,
+    org: &OrgContext,
+    id: Uuid,
+) -> Option<Result<Response>> {
     match redaction(ctx, org).await {
         Ok(r) if r.hides_object(&id.to_string()) => Some(Err(super::coded_error(
             StatusCode::FORBIDDEN,
@@ -340,7 +355,7 @@ async fn masked<T>(
     Ok(v)
 }
 
-fn reply<T: serde::Serialize>(r: onto::Result<T>) -> Result<Response> {
+pub(crate) fn reply<T: serde::Serialize>(r: onto::Result<T>) -> Result<Response> {
     match r {
         Ok(v) => format::json(v),
         Err(e) => onto_error(e),
