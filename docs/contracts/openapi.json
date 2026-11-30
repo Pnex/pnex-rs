@@ -18643,6 +18643,10 @@
               "null"
             ]
           },
+          "with_external_ids": {
+            "description": "Each row carries its external ids (D369), system → id.",
+            "type": "boolean"
+          },
           "within": {
             "description": "Descendants of this object in the containment tree.",
             "type": [
@@ -26576,6 +26580,7 @@
       "PropertyFilter": {
         "properties": {
           "key": {
+            "description": "A property key, or `@external:<system>` to match the object's\nexternal id in that system (D369: `eq`, `in`, `exists`, `missing`).",
             "type": "string"
           },
           "op": {
@@ -27332,6 +27337,16 @@
       },
       "QueryRow": {
         "properties": {
+          "external_ids": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "System → external id (D369), with `with_external_ids`.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
           "latest": {
             "additionalProperties": {
               "$ref": "#/components/schemas/LatestValue"

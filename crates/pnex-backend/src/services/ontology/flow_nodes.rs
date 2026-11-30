@@ -201,6 +201,7 @@ pub async fn query(
         descending: config.descending,
         limit: Some(config.limit.unwrap_or(100)),
         traverse: config.traverse.clone(),
+        with_external_ids: config.with_external_ids,
         // A shell refuses every write: a rule reading one would retry forever.
         skip_erased: true,
         ..Default::default()
@@ -217,6 +218,7 @@ pub async fn query(
             .map(|r| FlowQueryRow {
                 links: links.remove(&r.object.id).unwrap_or_default(),
                 object: r.object,
+                external_ids: r.external_ids,
             })
             .collect(),
     })
@@ -354,7 +356,14 @@ pub async fn upsert(
         }
         None => None,
     };
-    let existing = if let Some((system, eid)) = &external {
+    // `@linked:<link_type>`: the object linked to `msg.linked_id`.
+    let linked = match pnex_core::ontology::flow::linked_type(&config.key) {
+        Some(lt) => Some(linked_end(db, &s, org, def, lt, req).await?),
+        None => None,
+    };
+    let existing = if let Some(l) = &linked {
+        l.find(db, org, &config.object_type).await?
+    } else if let Some((system, eid)) = &external {
         match super::external_ids::resolve(db, org, system, eid, false).await {
             Ok(x) => {
                 let id = x.object_id.as_deref().and_then(|i| Uuid::parse_str(i).ok());
@@ -488,6 +497,9 @@ pub async fn upsert(
                 properties: req.properties.clone(),
                 expected_version: None,
             };
+            if let Some(l) = &linked {
+                return Ok(ack(true, l.create(db, org, &actor, &input).await?));
+            }
             let Some((system, eid)) = &external else {
                 return Ok(ack(true, objects::create(db, org, &actor, &input).await?));
             };
@@ -511,6 +523,120 @@ pub async fn upsert(
             .await?;
             Ok(ack(true, object))
         }
+    }
+}
+
+/// The other end of an `@linked` upsert and the side the upserted object
+/// takes: source when its type is a source type of the link type.
+struct LinkedEnd {
+    link_type: String,
+    other: Uuid,
+    as_source: bool,
+}
+
+async fn linked_end(
+    db: &DatabaseConnection,
+    s: &super::OrgSchema,
+    org: i64,
+    def: &pnex_core::ontology::ObjectTypeDef,
+    link_type: &str,
+    req: &FlowUpsertRequest,
+) -> Result<LinkedEnd> {
+    let lt = s
+        .link_type(link_type)
+        .ok_or_else(|| invalid("key", pnex_core::err_codes::FIELD_INVALID))?;
+    let other = req
+        .linked_id
+        .as_deref()
+        .and_then(|i| Uuid::parse_str(i.trim()).ok())
+        .ok_or_else(|| invalid("linked_id", pnex_core::err_codes::FIELD_INVALID_UUID))?;
+    // In the org, live; the link's own checks judge its type on creation.
+    let o = objects::find(db, org, other).await?;
+    if o.valid_to.is_some() {
+        return Err(OntologyError::NotFound);
+    }
+    Ok(LinkedEnd {
+        link_type: link_type.to_string(),
+        other,
+        as_source: lt.from_types.contains(&def.key),
+    })
+}
+
+impl LinkedEnd {
+    fn sides(&self) -> (&'static str, &'static str) {
+        match self.as_source {
+            true => ("source_object_id", "target_object_id"),
+            false => ("target_object_id", "source_object_id"),
+        }
+    }
+
+    /// The live object of `object_type` linked by an open link; the most
+    /// recently created when several are.
+    async fn find(
+        &self,
+        db: &DatabaseConnection,
+        org: i64,
+        object_type: &str,
+    ) -> Result<Option<crate::models::_entities::objects::Model>> {
+        use sea_orm::FromQueryResult;
+        let (mine, theirs) = self.sides();
+        Ok(crate::models::_entities::objects::Model::find_by_statement(
+            sea_orm::Statement::from_sql_and_values(
+                sea_orm::DatabaseBackend::Postgres,
+                format!(
+                    "SELECT o.* FROM objects o JOIN resource_edges e ON e.{mine} = o.id
+                         WHERE e.org_id = $1 AND e.relation = $2 AND e.{theirs} = $3
+                           AND e.valid_to IS NULL AND o.org_id = $1 AND o.type_key = $4
+                           AND o.valid_to IS NULL AND o.erased_at IS NULL
+                         ORDER BY o.created_at DESC, o.id LIMIT 1"
+                ),
+                vec![
+                    org.into(),
+                    self.link_type.clone().into(),
+                    self.other.into(),
+                    object_type.into(),
+                ],
+            ),
+        )
+        .one(db)
+        .await?)
+    }
+
+    /// The object and its link, in one transaction: the link's checks
+    /// (types, objections) refuse both.
+    async fn create(
+        &self,
+        db: &DatabaseConnection,
+        org: i64,
+        actor: &Actor,
+        input: &ObjectInput,
+    ) -> Result<pnex_core::ontology::api::ObjectView> {
+        super::changes::deferred(async {
+            let txn = db.begin().await?;
+            let object = objects::create(&txn, org, actor, input).await?;
+            let (source_id, target_id) = match self.as_source {
+                true => (object.id.clone(), self.other.to_string()),
+                false => (self.other.to_string(), object.id.clone()),
+            };
+            links::create(
+                &txn,
+                org,
+                actor,
+                &LinkInput {
+                    link_type: self.link_type.clone(),
+                    source_id,
+                    target_id,
+                    attributes: Default::default(),
+                    valid_from: None,
+                    valid_to: None,
+                },
+            )
+            .await?;
+            txn.commit().await?;
+            super::changes::flush();
+            Ok(object)
+        })
+        .await
     }
 }
 
@@ -598,13 +724,25 @@ pub async fn link(
     let org = req.node.org_id;
     spend(org)?;
     let actor = actor(&req.node);
-    let parse = |f: &str, raw: &str| {
-        Uuid::parse_str(raw.trim())
-            .map_err(|_| invalid(f, pnex_core::err_codes::FIELD_INVALID_UUID))
-    };
     let (src, tgt) = (
-        parse("source_id", &req.source_id)?,
-        parse("target_id", &req.target_id)?,
+        link_end(
+            db,
+            org,
+            &config.source_key,
+            "source",
+            &req.source_id,
+            &req.source_external_id,
+        )
+        .await?,
+        link_end(
+            db,
+            org,
+            &config.target_key,
+            "target",
+            &req.target_id,
+            &req.target_external_id,
+        )
+        .await?,
     );
     let open = resource_edges::Entity::find()
         .filter(resource_edges::Column::OrgId.eq(org))
@@ -686,6 +824,41 @@ pub async fn link(
     }))
 }
 
+/// One end of a link: its object id, or its external id when `key` is
+/// `@external:<system>` (D369); unknown in the org is not found.
+async fn link_end(
+    db: &DatabaseConnection,
+    org: i64,
+    key: &str,
+    side: &str,
+    id: &str,
+    external_id: &Option<String>,
+) -> Result<Uuid> {
+    let Some(system) = pnex_core::ontology::external::external_system(key) else {
+        return Uuid::parse_str(id.trim()).map_err(|_| {
+            invalid(
+                format!("{side}_id"),
+                pnex_core::err_codes::FIELD_INVALID_UUID,
+            )
+        });
+    };
+    let eid = external_id
+        .as_deref()
+        .and_then(pnex_core::ontology::external::external_id_of)
+        .ok_or_else(|| {
+            invalid(
+                format!("{side}_external_id"),
+                pnex_core::err_codes::FIELD_INVALID,
+            )
+        })?;
+    super::external_ids::resolve(db, org, system, &eid, false)
+        .await?
+        .object_id
+        .as_deref()
+        .and_then(|i| Uuid::parse_str(i).ok())
+        .ok_or(OntologyError::NotFound)
+}
+
 /// Whether the message may rewrite an open link's attributes under
 /// `keep_best`: not when it brings a lower value of that attribute.
 fn keeps_best(key: &str, stored: &Value, incoming: &serde_json::Map<String, Value>) -> bool {
@@ -724,9 +897,17 @@ impl Need {
             }
             Self::Writable { object_type, key } => s.object_type(object_type).is_some_and(|t| {
                 !t.native()
-                    && (key == "id"
-                        || pnex_core::ontology::external::external_system(key).is_some()
-                        || t.properties.iter().any(|p| &p.key == key && p.unique))
+                    && match pnex_core::ontology::flow::linked_type(key) {
+                        // The type is one end of the link type.
+                        Some(l) => s.link_type(l).is_some_and(|lt| {
+                            lt.from_types.contains(&t.key) || lt.to_types.contains(&t.key)
+                        }),
+                        None => {
+                            key == "id"
+                                || pnex_core::ontology::external::external_system(key).is_some()
+                                || t.properties.iter().any(|p| &p.key == key && p.unique)
+                        }
+                    }
             }),
             Self::Link(l) => s.link_type(l).is_some(),
             Self::Aggregate(q) => super::aggregate::validate(s, q, Redaction::NONE).is_ok(),

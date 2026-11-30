@@ -505,6 +505,7 @@ mod tests {
             rows: vec![QueryRow {
                 object: ann(),
                 latest: Default::default(),
+                external_ids: Default::default(),
             }],
         };
         Redaction::ALL.query(&s, &mut r);

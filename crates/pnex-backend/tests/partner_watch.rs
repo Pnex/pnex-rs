@@ -1603,6 +1603,8 @@ async fn deploy_ontology_nodes(db: &DatabaseConnection, org: i64) -> i64 {
             {"id": "u", "kind": "object_upsert", "config": {"object_type": "organization", "key": "siren"}},
             {"id": "v", "kind": "object_upsert", "config": {"object_type": "organization", "key": "siren", "propose": true}},
             {"id": "x", "kind": "object_upsert", "config": {"object_type": "organization", "key": "@external:erp"}},
+            {"id": "k", "kind": "object_upsert", "config": {"object_type": "organization", "key": "@linked:holds"}},
+            {"id": "e", "kind": "link_upsert", "config": {"link_type": "accredited_for", "source_key": "@external:erp"}},
             {"id": "l", "kind": "link_upsert", "config": {"link_type": "accredited_for"}},
             {"id": "s", "kind": "link_upsert", "config": {"link_type": "has_website", "skip_closed": true}},
             {"id": "p", "kind": "link_upsert", "config": {"link_type": "has_website", "skip_closed": true, "propose": true}},
@@ -1689,6 +1691,39 @@ async fn flow_nodes_write_as_their_deployed_node() {
         assert_eq!((st, g2["created"].clone(), g2["object"]["id"].clone()), (200, json!(false), g["object"]["id"].clone()), "{g2}");
         let (st, _) = internal(&server, "upsert", json!({"node": node("x"), "properties": {"siren": "222222222"}})).await;
         assert_eq!(st, 400, "an @external key needs msg.external_id");
+        // A link end named by its external id; unknown is not found, like an unknown id.
+        let ext_link = |source: Value| json!({"node": node("e"), "source_external_id": source, "target_id": cert["id"],
+                                             "attributes": {"scope": "both"}});
+        let (st, le) = internal(&server, "link", ext_link(json!("7"))).await;
+        assert_eq!((st, le["source"]["id"].clone()), (200, g["object"]["id"].clone()), "{le}");
+        let (st, _) = internal(&server, "link", ext_link(json!("8"))).await;
+        assert_eq!(st, 404);
+        let (st, _) = internal(&server, "link", json!({"node": node("e"), "source_id": g["object"]["id"], "target_id": cert["id"]})).await;
+        assert_eq!(st, 400, "an @external end needs its external id");
+
+        // `@linked:holds`: the organization holding the certification,
+        // created with its link the first time, found the next.
+        let held = |props: Value| json!({"node": node("k"), "linked_id": cert["id"], "title": "Delta", "properties": props});
+        let (st, d1) = internal(&server, "upsert", held(json!({"siren": "333333333"}))).await;
+        assert_eq!((st, d1["created"].clone()), (200, json!(true)), "{d1}");
+        let (st, d2) = internal(&server, "upsert", held(json!({"nda": "33333333333"}))).await;
+        assert_eq!((st, d2["created"].clone(), d2["object"]["id"].clone()), (200, json!(false), d1["object"]["id"].clone()), "{d2}");
+        assert_eq!(d2["object"]["properties"]["siren"], "333333333");
+        let holds = env.db.execute_unprepared(&format!(
+            "SELECT 1 FROM resource_edges WHERE org_id = {org} AND relation = 'holds' AND valid_to IS NULL")).await.unwrap();
+        assert_eq!(holds.rows_affected(), 1, "no second object, no second link");
+        let (st, _) = internal(&server, "upsert", json!({"node": node("k"), "linked_id": "nope", "properties": {}})).await;
+        assert_eq!(st, 400);
+        let (st, _) = internal(&server, "upsert", json!({"node": node("k"), "linked_id": "00000000-0000-0000-0000-000000000001", "properties": {}})).await;
+        assert_eq!(st, 404);
+        // The deploy gate refuses a type that is no end of the link type.
+        let gate = |object_type: &str| serde_json::from_value::<pnex_core::flow::FlowGraph>(json!({"nodes": [
+            {"id": "k", "kind": "object_upsert", "config": {"object_type": object_type, "key": "@linked:holds"}}
+        ]})).unwrap();
+        let v = pnex_backend::services::ontology::flow_nodes::deploy_violations(&env.db, org, &gate("skill")).await.unwrap();
+        assert_eq!(v.len(), 1, "{v:?}");
+        let v = pnex_backend::services::ontology::flow_nodes::deploy_violations(&env.db, org, &gate("certification")).await.unwrap();
+        assert!(v.is_empty(), "{v:?}");
 
         let link = json!({"node": node("l"), "source_id": a["object"]["id"], "target_id": cert["id"],
                           "attributes": {"scope": "assessment"}});

@@ -232,6 +232,8 @@ pub enum FilterOp {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct PropertyFilter {
+    /// A property key, or `@external:<system>` to match the object's
+    /// external id in that system (D369: `eq`, `in`, `exists`, `missing`).
     pub key: String,
     pub op: FilterOp,
     #[serde(default)]
@@ -284,6 +286,9 @@ pub struct OntologyQuery {
     pub latest: Vec<String>,
     #[serde(default)]
     pub include_archived: bool,
+    /// Each row carries its external ids (D369), system → id.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub with_external_ids: bool,
     /// Leaves erased shells out of the start set. Set by the server for a
     /// flow, which can no longer write them: never read from a request.
     #[serde(skip)]
@@ -316,6 +321,9 @@ pub struct QueryRow {
     /// Joined last values, by property key (absent when no data).
     #[serde(default)]
     pub latest: std::collections::BTreeMap<String, LatestValue>,
+    /// System → external id (D369), with `with_external_ids`.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub external_ids: std::collections::BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

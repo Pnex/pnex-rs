@@ -234,7 +234,12 @@ pub fn validate(s: &OrgSchema, req: &AggregateQuery, hide: Redaction) -> Result<
                 return Err(invalid(field, FIELD_INVALID));
             }
         }
-        if let Some(f) = &m.filter {
+        // An external id (D369) is no property: nothing to read or mask.
+        if let Some(f) = m
+            .filter
+            .as_ref()
+            .filter(|f| pnex_core::ontology::external::external_system(&f.key).is_none())
+        {
             readable_kinds(
                 &types,
                 &f.key,

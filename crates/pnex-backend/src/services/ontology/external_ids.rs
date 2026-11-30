@@ -357,6 +357,33 @@ pub async fn resolve<C: ConnectionTrait>(
     .ok_or(OntologyError::NotFound)
 }
 
+/// The identities of `ids` (objects of the org), system → external id,
+/// in one statement.
+pub async fn of_objects<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    ids: &[Uuid],
+) -> Result<std::collections::HashMap<Uuid, std::collections::BTreeMap<String, String>>> {
+    let mut out: std::collections::HashMap<Uuid, std::collections::BTreeMap<String, String>> =
+        Default::default();
+    if ids.is_empty() {
+        return Ok(out);
+    }
+    let rows = db
+        .query_all_raw(stmt(
+            "SELECT object_id, system, external_id FROM external_ids
+             WHERE org_id = $1 AND object_id = ANY($2)",
+            vec![org_id.into(), ids.to_vec().into()],
+        ))
+        .await?;
+    for r in rows {
+        out.entry(r.try_get("", "object_id")?)
+            .or_default()
+            .insert(r.try_get("", "system")?, r.try_get("", "external_id")?);
+    }
+    Ok(out)
+}
+
 /// An erased object keeps no identity (D610): its shell row stays, so the
 /// cascade does not fire.
 pub async fn forget_object<C: ConnectionTrait>(db: &C, org_id: i64, id: Uuid) -> Result<()> {

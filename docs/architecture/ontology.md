@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Statut | Noyau livré en 0.2.0 (lots L0–L5, 2026-10-10). Actions D183 livrées le 2026-10-13. D367, D368 et D369 livrés |
+| Statut | Noyau livré en 0.2.0 (lots L0–L5, 2026-10-10). Actions D183 livrées le 2026-10-13. D367, D368, D369 et D1057 livrés |
 | Numérotation | **D176…D191**, **D367…D370**, **D589**. Décision « étiquettes et ontologie » sans numéro (§4) |
 | Repose sur | `docs/journal/inventory.md` D42 (couche Resource), D43 (placements), D69 (recherche), `media.md` (D159–D175), `viz.md`, `ai-assistant.md` (D123, D142–D145), `security.md` (R1–R23) |
 | Sécurité | Chaque changement passe `security.md` §6 |
@@ -616,6 +616,16 @@ classDiagram
   `msg.external_id`. Il trouve l'objet par son identité externe, ou il le crée et écrit l'identité
   dans la même transaction. Cette clé refuse `propose` : une proposition ne porte pas d'identité.
 - Un mapping d'import accepte la même clé. La valeur se lit sous `properties`, comme `@id`.
+- Un filtre de requête (D185) accepte la clé `@external:<system>` avec `eq`, `in`, `exists` et
+  `missing`. Le filtre compare seulement les identités de l'org de l'objet. Un autre opérateur est
+  refusé (400). Le filtre vaut dans `filters`, dans `reached` et dans le `where` d'une métrique.
+- L'option `with_external_ids` d'une requête donne à chaque ligne `external_ids` (système →
+  identifiant). Le serveur lit les identités d'une page en une seule requête SQL. Le nœud
+  `ontology_query` a la même option.
+- Le nœud `link_upsert` peut nommer une extrémité par son identité externe : `source_key` ou
+  `target_key` vaut `@external:<system>`. L'identifiant se lit dans `msg.payload.source_external_id`
+  ou `msg.payload.target_external_id`. Une identité inconnue donne la même réponse qu'un id
+  inconnu.
 - Un objet archivé ou un lien fermé cède son identité à la nouvelle cible. Une cible vivante la
   garde : l'écriture est refusée (`ontology-external-id-taken`).
 - Une synchro envoie la `version` qu'elle a lue dans `expected_version`. Si la version stockée est
@@ -668,6 +678,17 @@ d'un modèle de page : `body` en anglais, `bodies.fr` pour le français, avec le
 - Une adresse partagée par plusieurs personnes est un seul identifiant, relié à chacune par
   `uses_identifier`. L'attribut `source` du lien dit où le lien a été trouvé. Le début de validité du
   lien donne sa date.
+
+### D1057 — Objet retrouvé par son lien
+
+- Le nœud `object_upsert` accepte la clé `@linked:<link_type>`. Il lit l'id d'un objet de l'org
+  dans `msg.linked_id`. Il trouve l'objet vivant de son type relié à cet objet par un lien ouvert
+  de ce type. Sinon, il crée l'objet et le lien dans la même transaction.
+- L'objet écrit est la source du lien si son type est dans `from_types`. Sinon, il est la cible.
+- Le déploiement refuse le nœud si son type n'est ni dans `from_types` ni dans `to_types`. À
+  l'exécution, le lien passe les contrôles habituels : types des extrémités et oppositions (D447).
+- Si plusieurs objets sont reliés, le nœud met à jour le plus récent.
+- Cette clé refuse `propose`, comme `@external`.
 
 ## Annexe A — Ontologie et stockage graphe
 
@@ -1017,8 +1038,10 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
   écriture des index couvrants n'est pas mesuré.
 - **Packs (D368)** : pas de fusion d'une fonction ou d'un flow modifié par l'org avec la version du
   pack, c'est l'une ou l'autre. Le nœud JavaScript ne lit pas les réglages.
-- **D369** : le nœud `link_upsert` n'accepte pas encore la clé `@external:<system>`. La liste
-  « Retrouvé par » du nœud `object_upsert` ne propose pas cette clé. Aucun écran ne montre les
+- **D369** : un lien ne se retrouve pas encore par sa propre identité externe dans `link_upsert`,
+  seules ses extrémités le peuvent. La liste « Retrouvé par » du nœud `object_upsert` ne propose ni
+  `@external` ni `@linked` (D1057). L'inspecteur de `link_upsert` n'a pas de champ `source_key` ni
+  `target_key`. Aucun écran ne montre les
   identités externes. Les événements sortants de toute écriture (extension de D356) ne sont pas
   faits. Question : la référence d'un objet vers un objet d'une autre org par clé naturelle
   (`legal-research.md` §3.4) est un autre concept. Shan doit choisir son nom.

@@ -264,7 +264,7 @@ impl OntologyQueryNode {
                 serde_json::json!({
                     "id": r.object.id, "type": r.object.type_key, "title": r.object.title,
                     "version": r.object.version, "properties": r.object.properties,
-                    "links": r.links,
+                    "links": r.links, "external_ids": r.external_ids,
                 })
             })
             .collect();
@@ -292,6 +292,7 @@ impl OntologyQueryNode {
                             "object".into(),
                             Variant::from(serde_json::json!({
                                 "id": o["id"], "type": o["type"], "title": o["title"], "version": o["version"],
+                                "external_ids": o["external_ids"],
                             })),
                         );
                     }
@@ -403,11 +404,8 @@ impl ObjectUpsertNode {
                     .or_else(|| object.get("id").and_then(Value::as_str))
                     .map(str::to_string),
                 // An outside id is often a number: read it as text.
-                external_id: match to_json(m.get("external_id")) {
-                    Value::String(s) => Some(s),
-                    Value::Number(n) => Some(n.to_string()),
-                    _ => None,
-                },
+                external_id: text_of(&to_json(m.get("external_id"))),
+                linked_id: to_json(m.get("linked_id")).as_str().map(str::to_string),
                 title: to_json(m.get("title")).as_str().map(str::to_string),
                 properties,
                 expected_version: to_json(m.get("expected_version"))
@@ -599,7 +597,7 @@ impl LinkUpsertNode {
         let payload = to_json(msg.read().await.get("payload"));
         let Some(req) = link_request(self.backend.node.clone(), &payload) else {
             log::warn!(
-                "pnex-link-upsert [{}] : message dropped — payload needs source_id and target_id",
+                "pnex-link-upsert [{}] : message dropped — payload needs source_id (or source_external_id) and target_id (or target_external_id)",
                 self.name()
             );
             return Ok(());
@@ -613,12 +611,35 @@ impl LinkUpsertNode {
     }
 }
 
+/// A text or a number, as text (an outside id is often a number).
+fn text_of(v: &Value) -> Option<String> {
+    match v {
+        Value::String(s) => Some(s.clone()),
+        Value::Number(n) => Some(n.to_string()),
+        _ => None,
+    }
+}
+
+/// Each end by its object id or, for a node keyed by an external id
+/// (D369), by `source_external_id` / `target_external_id`.
 fn link_request(node: FlowNodeRef, p: &Value) -> Option<FlowLinkRequest> {
     let s = |k: &str| p.get(k).and_then(Value::as_str).map(str::to_string);
+    let ext = |k: &str| p.get(k).and_then(text_of);
+    let (source_external_id, target_external_id) =
+        (ext("source_external_id"), ext("target_external_id"));
+    let source_id = s("source_id").unwrap_or_default();
+    let target_id = s("target_id").unwrap_or_default();
+    if (source_id.is_empty() && source_external_id.is_none())
+        || (target_id.is_empty() && target_external_id.is_none())
+    {
+        return None;
+    }
     Some(FlowLinkRequest {
         node,
-        source_id: s("source_id")?,
-        target_id: s("target_id")?,
+        source_id,
+        target_id,
+        source_external_id,
+        target_external_id,
         attributes: p
             .get("attributes")
             .and_then(Value::as_object)
@@ -697,6 +718,8 @@ mod tests {
         )
         .unwrap();
         assert_eq!(r.attributes["role"], json!("x"));
-        assert!(link_request(node, &json!({"source_id": "a"})).is_none());
+        assert!(link_request(node.clone(), &json!({"source_id": "a"})).is_none());
+        let r = link_request(node, &json!({"source_external_id": 42, "target_id": "b"})).unwrap();
+        assert_eq!(r.source_external_id.as_deref(), Some("42"));
     }
 }

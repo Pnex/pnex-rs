@@ -3,7 +3,7 @@ id: ontology
 title: Ontology — objects, links and their history
 kind: feature
 pages: /ontology, /ontology/object/:id, /ontology/types/:type_key
-nodes: action_trigger, object_upsert
+nodes: action_trigger, object_upsert, ontology_query, link_upsert
 err_codes: access-denied, ontology-not-found, ontology-already-exists, ontology-version-conflict, ontology-type-in-use, ontology-write-forbidden, ontology-system-read-only, ontology-link-not-allowed, ontology-link-cardinality, ontology-action-no-flow, ontology-action-unavailable, ontology-action-unknown, ontology-external-id-taken, ontology-external-version-conflict
 tools: describe_ontology, query_ontology, aggregate_objects, get_object, create_object, update_object, open_link, close_link, propose_action, save_object_type
 tags: recurrence, récurrence, maintenance plan, plan de maintenance, ontology, ontologie, object, objet, type, link, lien, relation, pump, pompe, machine, site, line, ligne, equipment, équipement, asset, actif, sensor replacement, remplacement capteur, history, historique, as of, true on, known on, vrai le, su le, graph, graphe, gallery, galerie, 3D model, modèle 3D, glb, pose, skeleton, squelette, reference picture, image de référence, pack, maintenance, yaml, provenance, action, start maintenance, mettre en maintenance, trigger, déclencheur, external id, identifiant externe, outside system, système externe, sync, synchro
@@ -54,6 +54,9 @@ A type may declare **actions** (for example *Start maintenance* on a pump, from 
 An object or a link can carry its id in an outside system (an ERP, a CRM): one id per system, for example `erp` → `42`. The id lives beside the object, never in one of its properties. The same id of a system names one live object of the organization at most (*ontology-external-id-taken* otherwise); an archived object gives its id up to the new one.
 - A flow finds or creates objects by that id: an *Object write* node keyed `@external:<system>` (for example `@external:erp`) reads the id in `msg.external_id`. An object created this way gets the id in the same write. This key does not take *propose*. The node's *Found by* list does not offer it yet: the assistant can write such a node in a flow.
 - A pipeline does the same with a `write` of objects keyed `@external:<system>`, the id mapped under `properties` like any column.
+- A query finds objects by that id: a filter keyed `@external:erp` takes `eq`, `in`, `exists` or `missing`, and `with_external_ids` gives each row its ids (`external_ids`, system → id). An *Ontology query* node has the same filter and option. Only the ids of the organization match.
+- A *Link write* node (`link_upsert`) can name an end by that id: `source_key` or `target_key` set to `@external:<system>`, the id in `msg.payload.source_external_id` or `msg.payload.target_external_id`. An unknown id is not found, like an unknown object.
+- An *Object write* node keyed `@linked:<link_type>` finds the object of its type linked to `msg.linked_id`, or creates it with that link in one write. The type must be an end of the link type. When several are linked, the most recent one is updated. No screen field offers these keys yet.
 - A sync may give the version it read (`expected_version`): when the stored version differs, the write is refused (*ontology-external-version-conflict*) and nothing changes. Read it again first.
 - Erasing an object removes its external ids. There is no screen for them yet.
 

@@ -2934,6 +2934,83 @@ async fn external_ids_name_objects_and_links_in_outside_systems() {
     .await;
 }
 
+/// D369: a query filters on an external id and returns the ids of its
+/// rows; an identity of another org never matches.
+#[tokio::test]
+#[serial]
+async fn queries_filter_and_return_external_ids() {
+    with_app(|server, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let org_b = personal_org(&server, &env.bob).await;
+        for (token, o) in [(&env.alice, org), (&env.bob, org_b)] {
+            call(&server, "POST", "/api/v1/ontology/packs/maintenance/install", token, o, None).await;
+        }
+        let p1 = object(&server, &env.alice, org, "pump", "P1", json!({"serial": "1"})).await;
+        let p2 = object(&server, &env.alice, org, "pump", "P2", json!({"serial": "2"})).await;
+        let p3 = object(&server, &env.alice, org, "pump", "P3", json!({"serial": "3"})).await;
+        let pb = object(&server, &env.bob, org_b, "pump", "PB", json!({"serial": "1"})).await;
+        let put = |token: &str, o: i64, obj: &Value, id: &str| {
+            let (server, token, path) = (&server, token.to_string(), format!(
+                "/api/v1/ontology/objects/{}/external-ids/erp", obj["id"].as_str().unwrap()));
+            let body = json!({"external_id": id, "direction": "in"});
+            async move { call(server, "PUT", &path, &token, o, Some(body)).await.0 }
+        };
+        assert_eq!(put(&env.alice, org, &p1, "42").await, 200);
+        assert_eq!(put(&env.alice, org, &p2, "43").await, 200);
+        assert_eq!(put(&env.bob, org_b, &pb, "42").await, 200);
+
+        let q = |token: &str, o: i64, body: Value| {
+            let (server, token) = (&server, token.to_string());
+            async move { call(server, "POST", "/api/v1/ontology/query", &token, o, Some(body)).await }
+        };
+        let ids = |r: &Value| -> Vec<Value> {
+            r["rows"].as_array().unwrap().iter().map(|row| row["object"]["id"].clone()).collect()
+        };
+        let pump = |f: Value| json!({"type_key": "pump", "filters": [f]});
+        let (st, r) = q(&env.alice, org, pump(json!({"key": "@external:erp", "op": "eq", "value": "42"}))).await;
+        assert_eq!((st, ids(&r)), (200, vec![p1["id"].clone()]), "{r}");
+        assert!(r["rows"][0].get("external_ids").is_none(), "only on request: {r}");
+        let (_, r) = q(&env.alice, org, pump(json!({"key": "@external:erp", "op": "eq", "value": 42}))).await;
+        assert_eq!(ids(&r), vec![p1["id"].clone()], "a number is its text");
+        let (_, r) = q(&env.alice, org, pump(json!({"key": "@external:erp", "op": "in", "value": ["42", "43", "99"]}))).await;
+        assert_eq!(r["count"], 2, "{r}");
+        let (_, r) = q(&env.alice, org, pump(json!({"key": "@external:erp", "op": "missing"}))).await;
+        assert_eq!(ids(&r), vec![p3["id"].clone()], "{r}");
+        let (_, r) = q(&env.alice, org, pump(json!({"key": "@external:crm", "op": "exists"}))).await;
+        assert_eq!(r["count"], 0, "another system");
+        let mut body = pump(json!({"key": "@external:erp", "op": "exists"}));
+        body["with_external_ids"] = json!(true);
+        let (_, r) = q(&env.alice, org, body).await;
+        assert_eq!(r["count"], 2, "{r}");
+        assert_eq!(r["rows"][0]["external_ids"], json!({"erp": "42"}), "{r}");
+        // On the objects a traversal reaches.
+        let (st, _) = link(&server, &env.alice, org,
+            json!({"link_type": "feeds", "source_id": p3["id"], "target_id": p1["id"]})).await;
+        assert!(st < 300);
+        let (_, r) = q(&env.alice, org, json!({"ids": [p3["id"]], "traverse": [{"link_type": "feeds"}],
+            "reached": [{"key": "@external:erp", "op": "eq", "value": "42"}]})).await;
+        assert_eq!(ids(&r), vec![p1["id"].clone()], "{r}");
+        // A metric counts apart.
+        let (st, r) = call(&server, "POST", "/api/v1/ontology/aggregate/query", &env.alice, org, Some(json!({
+            "query": {"type_key": "pump"},
+            "metrics": [{"key": "n", "op": "count", "where": {"key": "@external:erp", "op": "exists"}}]}))).await;
+        assert_eq!((st, r["groups"][0]["values"]["n"]["value"].clone()), (200, json!(2.0)), "{r}");
+        // Other operators and malformed systems are refused.
+        for f in [json!({"key": "@external:erp", "op": "contains", "value": "4"}),
+                  json!({"key": "@external:Erp", "op": "eq", "value": "42"}),
+                  json!({"key": "@external:erp", "op": "eq", "value": " "})] {
+            let (st, _) = q(&env.alice, org, pump(f.clone())).await;
+            assert_eq!(st, 400, "{f}");
+        }
+        // R1: org B's identity 42 names its own pump, never org A's.
+        let (_, r) = q(&env.bob, org_b, pump(json!({"key": "@external:erp", "op": "eq", "value": "42"}))).await;
+        assert_eq!(ids(&r), vec![pb["id"].clone()], "{r}");
+        let (_, r) = q(&env.bob, org_b, pump(json!({"key": "@external:erp", "op": "eq", "value": "43"}))).await;
+        assert_eq!(r["count"], 0, "{r}");
+    })
+    .await;
+}
+
 /// D369: an import keyed `@external:<system>` finds its objects by their
 /// identity and writes it on the ones it creates.
 #[tokio::test]

@@ -61,6 +61,9 @@ pub struct OntologyQueryConfig {
     /// (partners.md D402).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub with_links: Vec<String>,
+    /// Each row carries its external ids, system → id (D369).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub with_external_ids: bool,
 }
 
 /// `ontology_aggregate`: numbers over the objects of one type matching the
@@ -128,9 +131,19 @@ pub const WITH_LINKS_MAX: usize = 8;
 /// Links of one type joined to one row.
 pub const LINKS_PER_ROW_MAX: usize = 200;
 
+/// Prefix of an `object_upsert` key naming the object by its link to
+/// `msg.linked_id`: `@linked:<link_type>`.
+pub const LINKED_KEY_PREFIX: &str = "@linked:";
+
+/// The link type of an `@linked:<link_type>` key, when well formed.
+pub fn linked_type(key: &str) -> Option<&str> {
+    key.strip_prefix(LINKED_KEY_PREFIX).filter(|s| valid_key(s))
+}
+
 /// `object_upsert`: `msg.payload` = the properties, matched on `key` (a
-/// unique property of the type), on `msg.object_id` when `key` = `id`, or
-/// on `msg.external_id` when `key` = `@external:<system>` (D369).
+/// unique property of the type), on `msg.object_id` when `key` = `id`, on
+/// `msg.external_id` when `key` = `@external:<system>` (D369), or on the
+/// object linked to `msg.linked_id` when `key` = `@linked:<link_type>`.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct ObjectUpsertConfig {
     #[serde(default)]
@@ -169,6 +182,14 @@ pub struct LinkUpsertConfig {
     /// degrades a confirmed link).
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub keep_best: String,
+    /// `@external:<system>`: the source is named by
+    /// `msg.payload.source_external_id`, its id in that system (D369).
+    /// Empty: `msg.payload.source_id`.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub source_key: String,
+    /// Same for the target (`msg.payload.target_external_id`).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub target_key: String,
 }
 
 fn bad(code: &'static str, message: &str) -> Option<(&'static str, String)> {
@@ -180,8 +201,9 @@ impl OntologyQueryConfig {
     /// schema is checked at deploy.
     pub fn check(&self) -> Option<(&'static str, String)> {
         let key_ok = |k: &str| k.is_empty() || valid_key(k);
+        let filter_ok = |k: &str| valid_key(k) || super::external::external_system(k).is_some();
         if !key_ok(&self.object_type)
-            || self.filters.iter().any(|f| !valid_key(&f.key))
+            || self.filters.iter().any(|f| !filter_ok(&f.key))
             || self.order_by.as_deref().is_some_and(|k| !valid_key(k))
         {
             return bad("ontology_query_invalid", "invalid type or property key");
@@ -232,15 +254,16 @@ impl ObjectUpsertConfig {
     pub fn check(&self) -> Option<(&'static str, String)> {
         let key_ok = |k: &str| k.is_empty() || k == "id" || valid_key(k);
         let external = super::external::external_system(&self.key).is_some();
-        if !key_ok(&self.object_type) || !(external || key_ok(&self.key)) {
+        let linked = linked_type(&self.key).is_some();
+        if !key_ok(&self.object_type) || !(external || linked || key_ok(&self.key)) {
             return bad("object_upsert_invalid", "invalid type or key");
         }
-        // A creation proposal carries no identity: its acceptance would
-        // create an object the next run cannot find.
-        if external && self.propose {
+        // A creation proposal carries no identity nor link: its acceptance
+        // would create an object the next run cannot find.
+        if (external || linked) && self.propose {
             return bad(
                 "object_upsert_invalid",
-                "an @external key does not take propose",
+                "an @external or @linked key does not take propose",
             );
         }
         None
@@ -261,6 +284,13 @@ impl LinkUpsertConfig {
         }
         if !self.keep_best.is_empty() && !valid_key(&self.keep_best) {
             return bad("link_upsert_invalid", "invalid keep_best attribute key");
+        }
+        let end_ok = |k: &str| k.is_empty() || super::external::external_system(k).is_some();
+        if !end_ok(&self.source_key) || !end_ok(&self.target_key) {
+            return bad(
+                "link_upsert_invalid",
+                "an end key is empty or @external:<system>",
+            );
         }
         None
     }
@@ -305,6 +335,9 @@ pub struct FlowQueryRow {
     /// title, properties}}]`, for the node's `with_links`.
     #[serde(default, skip_serializing_if = "Map::is_empty")]
     pub links: Map<String, Value>,
+    /// System → external id, for the node's `with_external_ids` (D369).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub external_ids: std::collections::BTreeMap<String, String>,
 }
 
 /// `POST /internal/flow/ontology/upsert`.
@@ -317,6 +350,9 @@ pub struct FlowUpsertRequest {
     /// `msg.external_id` when the node's key is `@external:<system>` (D369).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub external_id: Option<String>,
+    /// `msg.linked_id` when the node's key is `@linked:<link_type>`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub linked_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
     #[serde(default)]
@@ -339,8 +375,16 @@ pub struct FlowUpsertRequest {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct FlowLinkRequest {
     pub node: FlowNodeRef,
+    /// Empty when the node's `source_key` names the source by
+    /// `source_external_id`.
+    #[serde(default)]
     pub source_id: String,
+    #[serde(default)]
     pub target_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_external_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_external_id: Option<String>,
     #[serde(default)]
     pub attributes: Map<String, Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -508,6 +552,11 @@ mod tests {
             skip_existing: false,
             propose: false,
         };
+        let ext_filter: OntologyQueryConfig = serde_json::from_value(json!({
+            "object_type": "x", "filters": [{"key": "@external:erp", "op": "eq", "value": "42"}]
+        }))
+        .unwrap();
+        assert!(ext_filter.check().is_none());
         assert!(u.check_deployable().is_none());
         let ext = |key: &str, propose| ObjectUpsertConfig {
             object_type: "finding".into(),
@@ -518,15 +567,22 @@ mod tests {
         assert!(ext("@external:erp", false).check_deployable().is_none());
         assert!(ext("@external:Erp", false).check().is_some());
         assert!(ext("@external:erp", true).check().is_some());
+        assert!(ext("@linked:works_at", false).check_deployable().is_none());
+        assert!(ext("@linked:Bad", false).check().is_some());
+        assert!(ext("@linked:works_at", true).check().is_some());
         assert!(LinkUpsertConfig {
             link_type: "Bad".into(),
-            close: false,
-            skip_closed: false,
-            propose: false,
-            keep_best: String::new(),
+            ..Default::default()
         }
         .check()
         .is_some());
+        let ends = |source_key: &str| LinkUpsertConfig {
+            link_type: "works_at".into(),
+            source_key: source_key.into(),
+            ..Default::default()
+        };
+        assert!(ends("@external:erp").check().is_none());
+        assert!(ends("id").check().is_some());
     }
 
     #[test]

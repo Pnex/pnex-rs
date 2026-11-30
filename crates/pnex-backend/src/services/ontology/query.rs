@@ -108,6 +108,9 @@ pub(super) fn filter_sql(
     i: usize,
 ) -> Result<String> {
     let field = |n: &str| format!("filters.{i}.{n}");
+    if let Some(system) = pnex_core::ontology::external::external_system(&f.key) {
+        return external_filter(sql, f, system, &field);
+    }
     if !valid_key(&f.key) {
         return Err(invalid(field("key"), FIELD_INVALID));
     }
@@ -188,6 +191,48 @@ pub(super) fn filter_sql(
     })
 }
 
+/// `@external:<system>` (D369): the object's identity in that system,
+/// matched in its own org only.
+fn external_filter(
+    sql: &mut Sql,
+    f: &pnex_core::ontology::api::PropertyFilter,
+    system: &str,
+    field: &dyn Fn(&str) -> String,
+) -> Result<String> {
+    let text = |v: &Value| match v {
+        Value::String(s) => pnex_core::ontology::external::external_id_of(s),
+        Value::Number(n) => Some(n.to_string()),
+        _ => None,
+    };
+    let sys = sql.bind(system.to_string());
+    let id = match f.op {
+        FilterOp::Exists | FilterOp::Missing => String::new(),
+        FilterOp::Eq => {
+            let v = text(&f.value).ok_or_else(|| invalid(field("value"), FIELD_INVALID))?;
+            format!(" AND x.external_id = {}", sql.bind(v))
+        }
+        FilterOp::In => {
+            let values: Option<Vec<String>> = f
+                .value
+                .as_array()
+                .filter(|a| a.len() <= 500)
+                .and_then(|a| a.iter().map(text).collect());
+            let values = values.ok_or_else(|| invalid(field("value"), FIELD_INVALID))?;
+            format!(" AND x.external_id = ANY({})", sql.bind(values))
+        }
+        _ => return Err(invalid(field("op"), FIELD_INVALID)),
+    };
+    let not = if f.op == FilterOp::Missing {
+        "NOT "
+    } else {
+        ""
+    };
+    Ok(format!(
+        "{not}EXISTS (SELECT 1 FROM external_ids x \
+           WHERE x.object_id = o.id AND x.org_id = o.org_id AND x.system = {sys}{id})"
+    ))
+}
+
 /// `hide` is what the caller may not read (D443): a hidden title or
 /// property never matches a search or filter and never orders the rows,
 /// so the result reveals nothing of it.
@@ -252,11 +297,18 @@ pub async fn run(
     .all(db)
     .await?;
 
+    let mut ids = if q.with_external_ids {
+        let ids: Vec<uuid::Uuid> = rows.iter().map(|o| o.id).collect();
+        super::external_ids::of_objects(db, org_id, &ids).await?
+    } else {
+        Default::default()
+    };
     let mut out: Vec<QueryRow> = rows
         .iter()
         .map(|o| QueryRow {
             object: view(o, &s),
             latest: Default::default(),
+            external_ids: ids.remove(&o.id).unwrap_or_default(),
         })
         .collect();
     // The last telemetry value is the present's: never joined to a read
