@@ -16,6 +16,12 @@ ignore = [
     # also require TLS, so that path is never taken (pipelines.md D792). No fixed
     # release upstream.
     { id = "RUSTSEC-2023-0071", reason = "public-key operations only, MySQL under TLS, no fix upstream" },
+    # curve25519-dalek 4.1.3 (snow for the device link, ed25519-dalek via
+    # jsonwebtoken): wrong results only with the AVX-512 backend, which 4.1.3
+    # enables on nightly alone. We build on stable, with no backend cfg and no
+    # target-cpu flag (.cargo/config.toml, CI, images): the serial or AVX2
+    # backend runs. Every version up to 5.0.0 is listed, no fixed release.
+    { id = "RUSTSEC-2026-0620", reason = "AVX-512 backend only (nightly on 4.1.3); stable build, no backend cfg" },
     # Unmaintained, no vulnerability, no maintained drop-in upstream.
     { id = "RUSTSEC-2025-0141", reason = "bincode unmaintained (edgelinkd / flow nodes)" },
     { id = "RUSTSEC-2026-0215", reason = "smallstr unmaintained (edgelinkd / flow nodes)" },
