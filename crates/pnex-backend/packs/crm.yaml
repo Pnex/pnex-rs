@@ -46,7 +46,7 @@
 key: crm
 name: Sales follow-up
 names: {fr: "Suivi commercial"}
-version: "4.2.0"
+version: "4.3.0"
 requires: [prospecting_b2b, watch]
 description: "Opportunities of an account, their stages and qualification, the people involved, activities and follow-up plans, a morning digest. Questions: which opportunities had no activity for two weeks? What is due today? Which criteria are missing on this opportunity?"
 descriptions: {fr: "Les opportunités d'un compte, leurs étapes et leur qualification, les personnes impliquées, les activités et les plans de relance, un digest du matin. Questions : quelles opportunités n'ont eu aucune activité depuis deux semaines ? Qu'y a-t-il à faire aujourd'hui ? Quels critères manquent sur cette opportunité ?"}
@@ -102,6 +102,16 @@ link_types:
     inverse_names: {fr: "a donné"}
     from_types: [opportunity]
     to_types: [sales_signal, meeting, lead]
+  # The journal entry of a meeting held: the meeting is the outside record
+  # (its external identity), the activity is what the CRM writes about it.
+  - key: records
+    name: records
+    names: {fr: "rend compte de"}
+    inverse_name: is recorded by
+    inverse_names: {fr: "est consigné par"}
+    from_types: [activity]
+    to_types: [meeting]
+    one_target: true
   - key: meeting_for
     name: is a meeting for
     names: {fr: "est un rendez-vous pour"}
