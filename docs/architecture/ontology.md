@@ -586,15 +586,52 @@ pack par-dessus. La version de l'org reste dans l'historique. Un flow mis à jou
 
 ### D369 — Identité externe et frontière des transactions
 
-Principe acté. Le code commence avec le CRM ou l'ERP. `external_ref` n'existe pas encore dans le
-code.
+Conception proposée le 2026-11-30, à valider par Shan avant le code.
 
-- `external_ref` de premier rang sur les objets et les liens : système, identifiant externe, version
-  ou etag, dernière synchro, sens. Aucun pack ne crée de champ `<outil>_id`.
-- Événements de changement sortants : D356 (`import.applied`) s'étend à toute écriture. Une synchro
-  bidirectionnelle arbitre ses conflits par la version.
+**Concepts.**
+- **Système externe** : un outil hors de PneX qui donne ses propres identifiants (`odoo`,
+  `hubspot`). Sa clé suit `valid_key`.
+- **Identité externe** : le couple (système externe, identifiant externe) d'un objet ou d'un lien
+  de l'org. Un objet a au plus une identité par système. Une identité désigne au plus un objet
+  vivant par org.
+
+```mermaid
+classDiagram
+  Objet "1" --> "0..*" IdentiteExterne : est connu sous
+  Lien "1" --> "0..*" IdentiteExterne : est connu sous
+  IdentiteExterne : system
+  IdentiteExterne : external_id
+  IdentiteExterne : version
+  IdentiteExterne : synced_at
+  IdentiteExterne : direction
+```
+
+**Règles.**
+- L'identité externe vit dans une table du noyau, `external_ids`, pas dans une propriété de pack.
+  Aucun pack ne crée de champ `<outil>_id` ni de clé `outil:<id>` dans `ref` ou `notes`.
+- Une ligne porte : `system`, `external_id`, `version` (etag ou numéro de révision, optionnel),
+  `synced_at`, `direction` (`in`, `out`, `both`). Unicité : (org, système, identifiant externe,
+  nature de la cible).
+- Le nœud `object_upsert` accepte la clé `@external:<system>`. Il trouve l'objet par son identité
+  externe, ou il le crée et écrit l'identité dans la même transaction. Le nœud `link_upsert` suit la
+  même règle. Un mapping d'import accepte la même clé.
+- Une synchro bidirectionnelle compare `version` pour arbitrer un conflit. Elle n'écrase jamais
+  une version plus récente.
+- Un effacement (D610) supprime les identités externes de l'objet effacé.
+- Les événements de changement sortants : D356 (`import.applied`) s'étend à toute écriture.
 - Les écritures chiffrées (mouvements de stock, lignes de facture, temps passés) vont dans des
   tables dédiées en ajout seul. L'ontologie reste le graphe des choses.
+
+**Interfaces prévues.**
+- `GET /api/v1/ontology/objects/{id}/external-ids` : liste (`ontology:read`).
+- `PUT /api/v1/ontology/objects/{id}/external-ids/{system}` : écrit ou remplace (`ontology:write`).
+- `DELETE /api/v1/ontology/objects/{id}/external-ids/{system}` : retire (`ontology:write`, exclu du
+  MCP comme destructif).
+- `GET /api/v1/ontology/external-ids?system=…&external_id=…` : résolution vers l'objet.
+- Les mêmes routes existent sous `/ontology/links/{id}`.
+
+**Migration.** `opportunity.ref` du pack `crm` ne porte plus de clé `odoo:<id>`. Les valeurs
+existantes passent dans `external_ids` (système `odoo`).
 
 ### D370 — Clé d'énumération stable, libellé séparé
 
@@ -613,7 +650,8 @@ d'un modèle de page : `body` en anglais, `bodies.fr` pour le français, avec le
 - Une propriété texte peut déclarer `normalize: email` ou `normalize: phone`. Une adresse est
   stockée sans espace et en minuscules. Un numéro est stocké au format international E.164
   (`+33612345678`). Le moteur refuse une valeur qui ne prend pas cette forme, par exemple un numéro
-  sans indicatif pays.
+  sans indicatif pays. Le moteur ne devine jamais le pays : un import lit un numéro national avec
+  le pays de sa source (conversion `phone:FR`).
 - `normalize: profile_url` donne l'adresse canonique d'un réseau de profils déclaré par un pack
   (D951). Sur un autre site, l'adresse passe en `https`, sans fragment ni `/` final.
 - `normalize_by` choisit la forme selon une énumération sœur. La `value` d'un identifiant suit son
@@ -974,16 +1012,14 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
   écriture des index couvrants n'est pas mesuré.
 - **Packs (D368)** : pas de fusion d'une fonction ou d'un flow modifié par l'org avec la version du
   pack, c'est l'une ou l'autre. Le nœud JavaScript ne lit pas les réglages.
-- **D369** : `external_ref` et événements de changement sortants. Une synchro Odoo en a besoin : la
-  clé Odoo d'une organisation ne va pas dans une propriété. `opportunity.ref = odoo:<id>` du pack
-  `crm` est à reprendre sur `external_ref`.
-- **D1056** : le filtre d'une métrique d'agrégat ne prend pas la forme stockée. Un numéro national
-  n'a pas de forme sans le pays de sa source : l'écrivain (import, flow) doit le donner. `lead.phone`
-  du pack `crm` et `contact_phone` du pack `quali_watch` n'ont donc pas encore `normalize: phone`.
+- **D369** : conception proposée, à valider par Shan avant le code (lot : table, routes, nœuds,
+  mapping d'import, migration de `opportunity.ref`). Question : la référence d'un objet vers un
+  objet d'une autre org par clé naturelle (`legal-research.md` §3.4) est un autre concept. Shan
+  doit choisir son nom (ici « identité externe » pour D369).
+- **D1056** : un flow n'a pas de conversion `phone:<pays>`. `lead.phone` du pack `crm`, saisi
+  dans l'UI sans pays, n'a donc pas `normalize: phone`.
 - **Packs** : une montée de version ne retire pas une propriété que le pack a retirée. L'org la garde
   comme un ajout à elle.
-- **Marchés** : `account_ref` de `trading_account` (`<plateforme>:<id>`) est une clé composée en
-  texte. La séparer en `platform` et identifiant touche l'API et la table `account_trades`.
 - **Calendrier GMAO** : compteur (S2 en heures de marche), équipes et vue de charge, Gantt d'arrêt,
   flux `.ics`, proposer `start_maintenance` à l'ouverture d'une occurrence, jours en UTC.
 - **Étude GMAO** : jouer les 6 scénarios sur Atlas, Odoo et EventCalendar. Relire `modele-cible.md`.

@@ -18,6 +18,9 @@ frame-crypto = ["dep:snow", "dep:base64"]
 # Guarded reqwest resolver + redirect policy for outbound requests to
 # user-chosen hosts (R8) — backend, notify and http-fetch only.
 egress = ["dep:reqwest", "dep:tokio"]
+# Phone numbers to E.164 by the country of their source (ontology.md
+# D1056) — backend only; the wasm front never converts a number.
+phone = ["dep:phonenumber"]
 # Document text extraction (doc-search.md P1) — backend worker only.
 doc-extract = ["dep:zip", "dep:quick-xml", "dep:lopdf", "dep:calamine", "dep:lzma-rs"]
 # OpenAPI schemas of the API DTOs (docs/contracts/openapi.json) — backend only.
@@ -47,6 +50,8 @@ starlark = { version = "0.14.2", optional = true }
 anyhow = { version = "1", optional = true }
 # Secret destinations (R9): same parser as reqwest, wasm-safe.
 url = "2"
+# Apache-2.0, maintained (libphonenumber metadata): national numbers to E.164.
+phonenumber = { version = "0.3", optional = true }
 utoipa = { workspace = true, optional = true }
 # Ontology graph algorithms (annex A3), MIT/Apache-2.0, wasm-safe.
 petgraph = { version = "0.8", default-features = false, features = ["graphmap", "stable_graph"] }

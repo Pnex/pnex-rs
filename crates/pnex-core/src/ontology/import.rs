@@ -185,6 +185,10 @@ pub enum Convert {
     Luhn,
     /// A single e-mail address, lower case, else an error.
     Email,
+    /// A phone number in international form (E.164), a national number
+    /// read as one of this country (ISO 3166 code, `phone:FR`), else an
+    /// error. The source knows its country, the engine never guesses it.
+    Phone(String),
 }
 
 impl Convert {
@@ -203,6 +207,9 @@ impl Convert {
             ("url_origin", "") => Self::UrlOrigin,
             ("luhn", "") => Self::Luhn,
             ("email", "") => Self::Email,
+            ("phone", c) if c.len() == 2 && c.bytes().all(|b| b.is_ascii_uppercase()) => {
+                Self::Phone(c.into())
+            }
             ("domain", "") => Self::Domain,
             ("json", "") => Self::Json,
             ("left", n) => Self::Left(n.parse().ok().filter(|n| *n > 0)?),
@@ -233,6 +240,7 @@ impl Convert {
             Self::Json => "json".into(),
             Self::Luhn => "luhn".into(),
             Self::Email => "email".into(),
+            Self::Phone(c) => format!("phone:{c}"),
             Self::Left(n) => format!("left:{n}"),
             Self::Date(f) => format!("date:{f}"),
             Self::Money(c) => format!("money:{c}"),
@@ -1096,6 +1104,12 @@ pub fn convert(v: Option<Value>, convs: &[Convert]) -> Result<Option<Value>, Str
                 t if valid_email(t) => Value::String(t.to_lowercase()),
                 _ => return Err(FIELD_INVALID.into()),
             },
+            Convert::Phone(country) => match s.trim() {
+                "" => return Ok(None),
+                t => {
+                    Value::String(phone_e164(t, country).ok_or_else(|| FIELD_INVALID.to_string())?)
+                }
+            },
         };
     }
     Ok(match cur {
@@ -1127,6 +1141,20 @@ pub fn luhn(s: &str) -> bool {
 
 /// One address `local@domain.tld`, 254 characters at most, no spaces nor
 /// list separators.
+/// `raw` in E.164, a national number read as one of `country`.
+#[cfg(feature = "phone")]
+fn phone_e164(raw: &str, country: &str) -> Option<String> {
+    let id = country.parse::<phonenumber::country::Id>().ok()?;
+    let n = phonenumber::parse(Some(id), raw).ok()?;
+    phonenumber::is_valid(&n).then(|| n.format().mode(phonenumber::Mode::E164).to_string())
+}
+
+/// Without the `phone` feature (the wasm front) no number is converted.
+#[cfg(not(feature = "phone"))]
+fn phone_e164(_raw: &str, _country: &str) -> Option<String> {
+    None
+}
+
 pub fn valid_email(s: &str) -> bool {
     let Some((local, domain)) = s.rsplit_once('@') else {
         return false;
@@ -2082,6 +2110,27 @@ mod tests {
         assert_eq!(get_path(&rows[0], "siege.siret"), Some(&json!("1")));
         assert_eq!(get_path(&rows[0], "dirigeants.0.nom"), Some(&json!("A")));
         assert_eq!(get_path(&json!({"a.b": 1}), "a.b"), Some(&json!(1)));
+    }
+
+    #[cfg(feature = "phone")]
+    #[test]
+    fn a_phone_takes_the_country_of_its_source() {
+        assert_eq!(
+            phone_e164("06 12 34 56 78", "FR").as_deref(),
+            Some("+33612345678")
+        );
+        // An international number keeps its own country.
+        assert_eq!(
+            phone_e164("+32 470 12 34 56", "FR").as_deref(),
+            Some("+32470123456")
+        );
+        assert_eq!(phone_e164("12", "FR"), None);
+        assert_eq!(phone_e164("06 12 34 56 78", "ZZ"), None);
+        assert_eq!(
+            Convert::parse("phone:FR"),
+            Some(Convert::Phone("FR".into()))
+        );
+        assert_eq!(Convert::parse("phone:fr"), None);
     }
 
     #[test]

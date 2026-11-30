@@ -278,6 +278,12 @@ pub async fn run(
     } = plan(db, org_id, &q, hide.clone()).await?;
     validate(&s, req, hide)?;
     let types = end_types(&s, &q);
+    // On one end type, a metric filter takes the stored form of its property.
+    if let [t] = types.as_slice() {
+        for f in metrics.iter_mut().filter_map(|m| m.filter.as_mut()) {
+            pnex_core::ontology::schema::normalize_filters(&t.properties, std::slice::from_mut(f));
+        }
+    }
     let money_metric = |m: &Metric| m.property.as_deref().is_some_and(|k| is_money(&types, k));
 
     // Text and binds of the splits, for one statement.

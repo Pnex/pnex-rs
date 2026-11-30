@@ -48,14 +48,14 @@
 key: quali_watch
 name: Partner network watch
 names: {fr: "Veille du réseau de partenaires"}
-version: "3.9.0"
+version: "3.10.0"
 requires: [companies_fr, web_presence]
 extends:
   - type: organization
     properties:
       - { key: compliance_contact_email, name: Compliance contact e-mail, names: {fr: "E-mail du contact conformité"}, kind: text, max_len: 254, normalize: email, classification: personal, contact_point: true }
       - { key: compliance_contact_name, name: Compliance contact, names: {fr: "Contact conformité"}, kind: text, max_len: 255, classification: personal }
-      - { key: contact_phone, name: Phone, names: {fr: "Téléphone"}, kind: text, max_len: 64 }
+      - { key: contact_phone, name: Phone, names: {fr: "Téléphone"}, kind: text, max_len: 64, normalize: phone, contact_point: true }
       - { key: network_manager_email, name: Network officer e-mail, names: {fr: "E-mail du chargé de réseau"}, kind: text, max_len: 254, normalize: email, classification: personal, contact_point: true }
       # Qualiopi categories other than training actions (DGEFP list), for
       # the rule on a Qualiopi mention out of its category.
@@ -520,7 +520,7 @@ imports:
             nda: { from: nda, convert: [digits] }
             compliance_contact_email: { from: contact_conformite_email, convert: [email] }
             compliance_contact_name: contact_conformite_nom
-            contact_phone: contact_telephone
+            contact_phone: { from: contact_telephone, convert: [phone:FR], invalid: skip }
             network_manager_email: { from: charge_reseau_email, convert: [email] }
         - as: cert
           type: certification

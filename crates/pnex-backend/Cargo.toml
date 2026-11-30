@@ -12,7 +12,7 @@ default-run = "pnex-server"
 # kept each blocking thread's peak (1.7 GB idle, OOM on 2026-11-12); the
 # background threads give freed pages back to the system.
 tikv-jemallocator = { version = "0.7", features = ["background_threads"] }
-pnex-core = { workspace = true, features = ["naming", "prompb", "frame-crypto", "egress", "doc-extract", "openapi", "tz"] }
+pnex-core = { workspace = true, features = ["naming", "prompb", "frame-crypto", "egress", "doc-extract", "openapi", "tz", "phone"] }
 pnex-notify = { workspace = true }
 # In-process CoolProp: mixture validation on save + (phase 3) diagram
 # engine. Allowed outside mode B: the "backend never links" rule covers
