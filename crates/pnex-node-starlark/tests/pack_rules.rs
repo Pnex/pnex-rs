@@ -455,7 +455,8 @@ fn only_an_authenticated_stranger_makes_a_lead() {
         .return_json
     };
     let lead = run(json!([]), true).unwrap();
-    assert_eq!(lead["payload"]["ref"], "mail:new@prospect.test");
+    assert_eq!(lead["payload"]["email"], "new@prospect.test");
+    assert!(lead["payload"].get("ref").is_none(), "the lead is keyed by its e-mail");
     assert_eq!(lead["payload"]["message"], "Hello\n\nbody");
     assert!(
         lead["payload"].get("source_detail").is_none(),
