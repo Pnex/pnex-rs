@@ -1,6 +1,6 @@
-//! Login page — port of the React `AuthWrapper.tsx`: official logo
-//! wordmark, animated WebGL2 "beam sheaf" background (assets/tron-gerbe.js
-//! via the `crate::tron` bridge), dark gradient as fallback (no WebGL2).
+//! Login page: official logo wordmark on a white card, over the header
+//! gerbe (`[data-pnex-gerbe]`, assets/tron-gerbe.js) stretched full screen
+//! on the dark teal gradient, with more and thinner beams.
 //!
 //! Login is a **PKCE redirect** to Rauthy via the backend proxy (no
 //! password form in the UI); account creation and reset go through
@@ -11,7 +11,9 @@ use dioxus_i18n::t;
 
 use crate::api;
 use crate::i18n;
-use crate::tron;
+
+/// Number of `login-quote-*` keys in the locales.
+const QUOTES: usize = 22;
 
 #[component]
 pub fn Login() -> Element {
@@ -21,25 +23,29 @@ pub fn Login() -> Element {
     let signin = move |_| api::auth::start_pkce_login(None);
     let register = move |_| api::auth::start_pkce_login(Some("register"));
     let reset = move |_| api::auth::start_pkce_login(Some("reset"));
-
-    // Frees canvas + GL context when navigating away from login.
-    use_drop(tron::unmount);
+    // One of the `login-quote-*` lines, drawn once per visit.
+    let quote = use_hook(|| {
+        let mut byte = [0u8; 1];
+        let _ = getrandom::getrandom(&mut byte);
+        format!("login-quote-{}", 1 + byte[0] as usize % QUOTES)
+    });
 
     rsx! {
-        div { class: "relative min-h-screen overflow-hidden bg-gray-900",
-            // Background: WebGL sheaf mounted in this div on onmounted (id passed
-            // to the JS bridge); the dark teal gradient is only visible if
-            // WebGL2 is missing — same tint as the shader background.
+        div {
+            class: "relative min-h-screen overflow-hidden",
+            style: "background: linear-gradient(135deg, #040d10 0%, #0b2830 100%)",
+            // The header gerbe, full screen; tron-gerbe.js reads `--gerbe-*`
+            // overrides from the host. Without WebGL2 the gradient stays.
             div {
-                id: "tron-gerbe-bg",
-                class: "absolute inset-0",
-                style: "background: linear-gradient(135deg, #040d10 0%, #0b2830 100%)",
-                onmounted: move |_| tron::mount("tron-gerbe-bg"),
+                class: "pointer-events-none absolute inset-0",
+                style: "--gerbe-glow: 0.6; --gerbe-count: 5; --gerbe-lw: 0.06",
+                "data-pnex-gerbe": "on",
+                aria_hidden: "true",
             }
 
             div { class: "relative z-10 min-h-screen flex items-center justify-center px-4",
-                div { class: "max-w-md w-full",
-                    div { class: "bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl p-8 space-y-8",
+                div { class: "max-w-[30rem] w-full",
+                    div { class: "bg-white/95 rounded-2xl shadow-2xl p-8 space-y-8",
                         // Branding: official wordmark — the logo already holds
                         // the name, no redundant text title.
                         div { class: "text-center",
@@ -49,14 +55,14 @@ pub fn Login() -> Element {
                                 class: "mx-auto h-16 w-auto mb-5",
                             }
                             p { class: "text-sm text-gray-600 mb-1", {t!("login-tagline")} }
-                            p { class: "text-xs text-gray-500", {t!("login-description")} }
+                            p { class: "text-xs text-gray-500", {t!(& quote)} }
                         }
 
                         // Actions
                         div { class: "space-y-4",
                             button {
                                 class: "w-full flex justify-center items-center py-3 px-4 rounded-lg text-sm font-semibold text-white \
-                                        bg-gradient-to-r from-signal-600 to-signal-700 hover:from-signal-700 hover:to-signal-800 \
+                                        bg-gradient-to-r from-[#187891] to-[#13627a] hover:from-[#13627a] hover:to-[#0f4f63] \
                                         shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-[translate,box-shadow] duration-150 ease-out-ui",
                                 onclick: signin,
                                 {t!("login-signin")}
@@ -97,6 +103,23 @@ pub fn Login() -> Element {
                     }
                 }
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn quotes_match_both_locales() {
+        for ftl in [
+            include_str!("../../locales/fr-FR.ftl"),
+            include_str!("../../locales/en-US.ftl"),
+        ] {
+            let count = ftl
+                .lines()
+                .filter(|l| l.starts_with("login-quote-"))
+                .count();
+            assert_eq!(count, super::QUOTES);
         }
     }
 }

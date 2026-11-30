@@ -32,7 +32,6 @@ mod state;
 mod storage;
 mod surface_guard;
 mod tour_viewer;
-mod tron;
 mod util;
 mod version;
 
@@ -132,7 +131,7 @@ fn App() -> Element {
         // Consumed on the "Flash" click, no load-order concern.
         script { src: asset!("/assets/flasher.js") }
         // Animated background of the login page (WebGL2 beam sheaf) —
-        // IIFE exposing window.pnexTronGerbe (see tron.rs, login.rs).
+        // IIFE: the `[data-pnex-gerbe]` hosts (shell, login) and window.pnexTronGerbe.
         script { src: asset!("/assets/tron-gerbe.js") }
         // WebGL media viewers (pannellum + gsplat.js) — IIFE exposing
         // window.pnexViewers (see media_viewer.rs). pannellum CSS required

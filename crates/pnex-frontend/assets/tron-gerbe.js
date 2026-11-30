@@ -364,8 +364,11 @@
     gl.uniform2f(h.U.res, w, hh);
     gl.uniform1f(h.U.time, headerTime);
     gl.uniform1f(h.U.glow, glow);
+    // A host may override any parameter with `--gerbe-<key>` (the login page: more, thinner beams).
+    var css = getComputedStyle(host);
     Object.keys(HEADER).forEach(function (k) {
-      gl.uniform1f(h.U[k], HEADER[k]);
+      var v = parseFloat(css.getPropertyValue('--gerbe-' + k));
+      gl.uniform1f(h.U[k], isNaN(v) ? HEADER[k] : v);
     });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
