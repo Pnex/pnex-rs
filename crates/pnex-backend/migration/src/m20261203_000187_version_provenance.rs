@@ -110,13 +110,97 @@ impl MigrationTrait for Migration {
         Ok(())
     }
 
-    async fn down(&self, _m: &SchemaManager) -> Result<(), DbErr> {
-        // The author columns cannot come back from `source_ref` without loss.
-        Err(DbErr::Migration(
-            "version_provenance is not reversible".into(),
-        ))
+    /// Structural rollback: the author columns come back, filled from a `manual:<id>`
+    /// source (an e-mail for the tables that kept one); any other source is lost.
+    async fn down(&self, m: &SchemaManager) -> Result<(), DbErr> {
+        let db = m.get_connection();
+        db.execute_unprepared(PREVIOUS_CAPTURE_SQL).await?;
+        for (t, col, user) in AUTHORS {
+            let (kind, value) = match user {
+                EMAIL => (
+                    "text",
+                    "(SELECT u.email FROM users u WHERE 'manual:' || u.id = t.source_ref)",
+                ),
+                TEXT_ID => ("text", "substring(t.source_ref FROM '^manual:([0-9]+)$')"),
+                _ => (
+                    "bigint REFERENCES users(id) ON DELETE SET NULL",
+                    "substring(t.source_ref FROM '^manual:([0-9]+)$')::bigint",
+                ),
+            };
+            db.execute_unprepared(&format!(
+                "ALTER TABLE {t} ADD COLUMN {col} {kind};
+                 UPDATE {t} t SET {col} = {value};"
+            ))
+            .await?;
+        }
+        db.execute_unprepared(
+            "UPDATE flow_versions SET author = source_ref WHERE source_ref LIKE 'pack:%';
+             ALTER TABLE media_uploads DROP COLUMN source_ref;
+             ALTER TABLE link_versions ALTER COLUMN source_ref DROP NOT NULL;",
+        )
+        .await?;
+        for t in TABLES {
+            let mut sql = format!("ALTER TABLE {t} DROP COLUMN ai_model;");
+            if t != "doc_versions" {
+                sql.push_str(&format!(
+                    "ALTER TABLE {t} DROP COLUMN ai_generated, DROP COLUMN approved_by, \
+                     DROP COLUMN approved_at;"
+                ));
+            }
+            if t != "link_versions" {
+                sql.push_str(&format!("ALTER TABLE {t} DROP COLUMN source_ref;"));
+            }
+            db.execute_unprepared(&sql).await?;
+        }
+        Ok(())
     }
 }
+
+/// Capture triggers before this migration (000142, 000143), restored by its down.
+const PREVIOUS_CAPTURE_SQL: &str =
+    "CREATE OR REPLACE FUNCTION object_versions_capture() RETURNS trigger
+             LANGUAGE plpgsql AS $$
+             BEGIN
+               IF (TG_OP = 'INSERT'
+                   OR NEW.properties IS DISTINCT FROM OLD.properties
+                   OR NEW.title IS DISTINCT FROM OLD.title)
+                  AND EXISTS (SELECT 1 FROM object_types t
+                              JOIN packs p ON p.org_id = t.org_id AND p.key = t.pack_key
+                              WHERE t.org_id = NEW.org_id AND t.key = NEW.type_key
+                                AND p.history) THEN
+                 INSERT INTO object_versions (object_id, org_id, at, title, properties)
+                 VALUES (NEW.id, NEW.org_id, now(), NEW.title, NEW.properties)
+                 ON CONFLICT (object_id, at)
+                 DO UPDATE SET title = EXCLUDED.title, properties = EXCLUDED.properties;
+               END IF;
+               RETURN NULL;
+             END $$;
+             CREATE OR REPLACE FUNCTION link_versions_capture() RETURNS trigger
+             LANGUAGE plpgsql AS $$
+             BEGIN
+               IF TG_OP = 'INSERT'
+                  OR NEW.valid_from IS DISTINCT FROM OLD.valid_from
+                  OR NEW.valid_to IS DISTINCT FROM OLD.valid_to
+                  OR NEW.attributes IS DISTINCT FROM OLD.attributes
+                  OR NEW.source_ref IS DISTINCT FROM OLD.source_ref THEN
+                 INSERT INTO link_versions
+                   (edge_id, org_id, at, valid_from, valid_to, attributes, source_ref)
+                 VALUES (NEW.id, NEW.org_id, now(), NEW.valid_from, NEW.valid_to,
+                         NEW.attributes, NEW.source_ref)
+                 ON CONFLICT (edge_id, at) DO UPDATE SET
+                   valid_from = EXCLUDED.valid_from, valid_to = EXCLUDED.valid_to,
+                   attributes = EXCLUDED.attributes, source_ref = EXCLUDED.source_ref,
+                   partial = false;
+               END IF;
+               RETURN NULL;
+             END $$;
+             CREATE OR REPLACE FUNCTION link_versions_erase() RETURNS trigger
+             LANGUAGE plpgsql AS $$
+             BEGIN
+               UPDATE link_versions SET erased = true, attributes = '{}'::jsonb, source_ref = NULL
+               WHERE edge_id = OLD.id;
+               RETURN NULL;
+             END $$;";
 
 /// Capture triggers of object and link versions (restored by 000189 down).
 pub(crate) const CAPTURE_SQL: &str =
