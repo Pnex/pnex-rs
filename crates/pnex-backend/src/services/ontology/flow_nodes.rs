@@ -447,7 +447,7 @@ pub async fn upsert(
                 title,
                 values,
                 base_version: Some(o.version),
-                ..proposal(&actor, req)
+                ..proposal(&actor, req, &config.routing)
             };
             Ok(FlowUpsertAck {
                 proposed: true,
@@ -461,7 +461,7 @@ pub async fn upsert(
                 type_key: config.object_type.clone(),
                 title: Some(new_title(req, &config.key, &config.object_type)),
                 values: req.properties.clone(),
-                ..proposal(&actor, req)
+                ..proposal(&actor, req, &config.routing)
             };
             Ok(FlowUpsertAck {
                 created: false,
@@ -694,9 +694,15 @@ fn new_title(req: &FlowUpsertRequest, key: &str, object_type: &str) -> String {
         })
 }
 
-/// What every proposal of an upsert carries: who proposes, how sure, why.
-fn proposal(actor: &Actor, req: &FlowUpsertRequest) -> ProposalInput {
+/// What every proposal of an upsert carries: who proposes, how sure, why, and who
+/// decides by when (D1063).
+fn proposal(
+    actor: &Actor,
+    req: &FlowUpsertRequest,
+    routing: &pnex_core::ontology::proposal::Routing,
+) -> ProposalInput {
     ProposalInput {
+        routing: routing.clone(),
         origin: actor.source_ref.clone(),
         confidence: req.confidence.map(|c| c.clamp(0.0, 100.0)),
         evidence: req.evidence.clone(),
@@ -829,6 +835,7 @@ pub async fn link(
             origin: actor.source_ref.clone(),
             confidence: req.confidence.map(|c| c.clamp(0.0, 100.0)),
             evidence: req.evidence.clone(),
+            routing: config.routing.clone(),
             ..Default::default()
         };
         let id = match req.accept.as_deref() {

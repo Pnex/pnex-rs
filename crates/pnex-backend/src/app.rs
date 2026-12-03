@@ -328,6 +328,8 @@ impl Hooks for App {
         crate::services::crawl::spawn_scheduler(ctx);
         crate::services::markets::spawn_scheduler(ctx);
         crate::services::pipeline_engine::store::spawn(ctx);
+        // Expiry and escalation of open proposals (proposals.md D1063).
+        crate::services::ontology::proposal_routing::spawn(ctx);
         // Runs of the orgs' own pipelines (pipelines.md D934). Tests take
         // them one by one with `pipelines::run_next`.
         if ctx.environment != Environment::Test {

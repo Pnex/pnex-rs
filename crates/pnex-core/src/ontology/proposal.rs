@@ -85,6 +85,9 @@ pub enum ProposalStatus {
     Rejected,
     /// A newer proposal for the same target replaced it before a decision.
     Superseded,
+    /// Its `expires_at` passed without a decision (D1063). Unlike a rejection, the
+    /// same value may be proposed again.
+    Expired,
 }
 
 impl ProposalStatus {
@@ -94,6 +97,7 @@ impl ProposalStatus {
             Self::Accepted => "accepted",
             Self::Rejected => "rejected",
             Self::Superseded => "superseded",
+            Self::Expired => "expired",
         }
     }
 
@@ -103,6 +107,7 @@ impl ProposalStatus {
             Self::Accepted,
             Self::Rejected,
             Self::Superseded,
+            Self::Expired,
         ]
         .into_iter()
         .find(|k| k.as_str() == s)
@@ -135,6 +140,114 @@ pub struct ProposalInput {
     pub origin: String,
     /// 0..=100.
     pub confidence: Option<f64>,
+    /// Who decides and by when (D1063); empty for the inbox alone.
+    #[serde(default, skip_serializing_if = "Routing::is_empty")]
+    pub routing: Routing,
+}
+
+/// Longest due or expiry delay a producer may set: one year.
+pub const ROUTING_DELAY_MAX_S: i64 = 366 * 24 * 3_600;
+
+/// Who a proposal is addressed to (D1063): a person, a team or a role of the org.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct Assignee {
+    pub kind: AssigneeKind,
+    /// User id (as text), team UUID or role key.
+    #[serde(rename = "ref")]
+    pub reference: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum AssigneeKind {
+    User,
+    Team,
+    Role,
+}
+
+impl AssigneeKind {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::User => "user",
+            Self::Team => "team",
+            Self::Role => "role",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<Self> {
+        [Self::User, Self::Team, Self::Role]
+            .into_iter()
+            .find(|k| k.as_str() == s)
+    }
+}
+
+/// What a producer says about who decides and by when (D1063). Delays count from
+/// the proposal's creation.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct Routing {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub assignee: Option<Assignee>,
+    /// Seconds until the decision is due.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub due_in_s: Option<i64>,
+    /// Seconds until the proposal expires without a decision.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expires_in_s: Option<i64>,
+    /// Who takes over once the due date passes; needs `due_in_s`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub escalate_to: Option<Assignee>,
+}
+
+impl Routing {
+    pub fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
+
+    /// The field at fault, if any: delays in range, expiry not before the due date,
+    /// an escalation only with a due date.
+    pub fn check(&self) -> Option<&'static str> {
+        let in_range = |d: Option<i64>| d.is_none_or(|d| d > 0 && d <= ROUTING_DELAY_MAX_S);
+        if !in_range(self.due_in_s) {
+            return Some("due_in_s");
+        }
+        if !in_range(self.expires_in_s) {
+            return Some("expires_in_s");
+        }
+        if let (Some(d), Some(e)) = (self.due_in_s, self.expires_in_s) {
+            if e < d {
+                return Some("expires_in_s");
+            }
+        }
+        if self.escalate_to.is_some() && self.due_in_s.is_none() {
+            return Some("escalate_to");
+        }
+        None
+    }
+}
+
+/// An assignee as the inbox shows it: its reference and its current name.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct AssigneeView {
+    pub kind: AssigneeKind,
+    #[serde(rename = "ref")]
+    pub reference: String,
+    pub name: String,
+}
+
+/// `PATCH /proposals/{id}/routing`: hand an open proposal to someone else, or change
+/// its dates. An absent field keeps its value.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct RoutingUpdate {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub assignee: Option<Assignee>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub due_at: Option<String>,
 }
 
 /// Read model.
@@ -171,6 +284,17 @@ pub struct ProposalView {
     pub applied: Option<String>,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub created_at: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub assignee: Option<AssigneeView>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub due_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub expires_at: Option<String>,
+    /// The due date passed and the proposal went to `escalate_to`.
+    #[serde(default)]
+    pub escalated: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -268,6 +392,58 @@ pub fn fingerprint_text(p: &ProposalInput) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn routing_delays_are_bounded_and_escalation_needs_a_due_date() {
+        let team = Assignee {
+            kind: AssigneeKind::Team,
+            reference: "t".into(),
+        };
+        let ok = Routing {
+            assignee: Some(team.clone()),
+            due_in_s: Some(3_600),
+            expires_in_s: Some(7_200),
+            escalate_to: Some(team.clone()),
+        };
+        assert_eq!(ok.check(), None);
+        assert!(Routing::default().is_empty());
+        let bad = |r: Routing| r.check();
+        assert_eq!(
+            bad(Routing {
+                due_in_s: Some(0),
+                ..ok.clone()
+            }),
+            Some("due_in_s")
+        );
+        assert_eq!(
+            bad(Routing {
+                due_in_s: Some(ROUTING_DELAY_MAX_S + 1),
+                ..ok.clone()
+            }),
+            Some("due_in_s")
+        );
+        assert_eq!(
+            bad(Routing {
+                expires_in_s: Some(60),
+                ..ok.clone()
+            }),
+            Some("expires_in_s")
+        );
+        assert_eq!(
+            bad(Routing {
+                due_in_s: None,
+                expires_in_s: None,
+                ..ok.clone()
+            }),
+            Some("escalate_to")
+        );
+        assert_eq!(AssigneeKind::parse("role"), Some(AssigneeKind::Role));
+        assert_eq!(
+            ProposalStatus::parse("expired"),
+            Some(ProposalStatus::Expired)
+        );
+    }
+
     use super::*;
     use serde_json::json;
 

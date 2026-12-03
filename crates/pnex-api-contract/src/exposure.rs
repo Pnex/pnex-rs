@@ -696,7 +696,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
         ],
     ),
     (
-        "sign-off: approving a document version or deciding a proposal is a human act",
+        "sign-off: approving a document version, deciding a proposal or choosing who decides it is a human act",
         &[
             "agents_validator_rearm",
             "cases_proposals_reject",
@@ -704,6 +704,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "docs_versions_approve",
             "agent_skills_activate",
             "proposals_decide",
+            "proposals_routing_update",
         ],
     ),
     (

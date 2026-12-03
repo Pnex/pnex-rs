@@ -1297,6 +1297,7 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("proposals_file", Access::Org("proposals:file")),
     ("proposals_get", Access::Org("proposals:read")),
     ("proposals_list", Access::Org("proposals:read")),
+    ("proposals_routing_update", Access::Org("proposals:decide")),
     ("qr_tags_list", Access::Org("qr-tags:read")),
     ("qr_tags_get", Access::Org("qr-tags:read")),
     ("qr_tags_sheets_create", Access::Org("qr-tags:write")),

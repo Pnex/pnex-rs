@@ -7,8 +7,8 @@
 use pnex_core::err_codes::{FIELD_INVALID, FIELD_MAX_LENGTH, FIELD_REQUIRED};
 use pnex_core::ontology::api::{LinkInput, ObjectInput};
 use pnex_core::ontology::proposal::{
-    fingerprint_text, slot, DecisionKind, ProposalDecision, ProposalInput, ProposalKind,
-    ProposalStatus, ProposalView, REASON_MAX,
+    fingerprint_text, slot, AssigneeKind, DecisionKind, ProposalDecision, ProposalInput,
+    ProposalKind, ProposalStatus, ProposalView, REASON_MAX,
 };
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, QueryResult, Statement, TransactionTrait,
@@ -17,7 +17,7 @@ use serde_json::{Map, Value};
 use sha2::Digest;
 use uuid::Uuid;
 
-use super::{changes, invalid, links, objects, Actor, OntologyError, Result};
+use super::{changes, invalid, links, objects, proposal_routing, Actor, OntologyError, Result};
 
 const ORIGIN_MAX: usize = 255;
 const VALUES_MAX_BYTES: usize = 64 * 1024;
@@ -28,7 +28,8 @@ fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
 
 const COLUMNS: &str = "p.id, p.kind, p.status, p.type_key, p.target_id, p.source_id, \
      p.link_target_id, p.title, p.vals, p.base_version, p.evidence, p.refs, p.origin, \
-     p.confidence, p.reason, p.applied, p.decided_at, p.created_at, u.full_name AS decider";
+     p.confidence, p.reason, p.applied, p.decided_at, p.created_at, u.full_name AS decider, \
+     p.assignee_kind, p.assignee_ref, p.due_at, p.expires_at, p.escalated_at";
 
 /// Objects a proposal is about: the object or link ends it targets.
 async fn refs_of<C: ConnectionTrait>(db: &C, org_id: i64, p: &ProposalInput) -> Result<Vec<Uuid>> {
@@ -166,6 +167,17 @@ pub async fn propose_by<C: ConnectionTrait>(
     if p.confidence.is_some_and(|c| !(0.0..=100.0).contains(&c)) {
         return Err(invalid("confidence", FIELD_INVALID));
     }
+    if let Some(f) = p.routing.check() {
+        return Err(invalid(format!("routing.{f}"), FIELD_INVALID));
+    }
+    for (field, a) in [
+        ("routing.assignee", &p.routing.assignee),
+        ("routing.escalate_to", &p.routing.escalate_to),
+    ] {
+        if let Some(a) = a {
+            proposal_routing::check_assignee(db, org_id, a, field).await?;
+        }
+    }
     if Value::Object(p.values.clone()).to_string().len() > VALUES_MAX_BYTES {
         return Err(invalid(
             "values",
@@ -176,14 +188,17 @@ pub async fn propose_by<C: ConnectionTrait>(
         return Err(invalid("kind", FIELD_INVALID));
     };
     let refs = refs_of(db, org_id, p).await?;
+    let (assignee, escalate) = (p.routing.assignee.as_ref(), p.routing.escalate_to.as_ref());
     let id = Uuid::new_v4();
     let inserted = db
         .query_one_raw(stmt(
             "INSERT INTO proposals (id, org_id, kind, type_key, target_id, source_id, \
                link_target_id, title, vals, base_version, evidence, refs, origin, confidence, \
-               slot, fingerprint, link_type, author_id, links) \
+               slot, fingerprint, link_type, author_id, links, assignee_kind, assignee_ref, \
+               due_at, expires_at, escalate_kind, escalate_ref) \
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, \
-               $18, $19) \
+               $18, $19, $20, $21, now() + make_interval(secs => $22::float8), \
+               now() + make_interval(secs => $23::float8), $24, $25) \
              ON CONFLICT (org_id, fingerprint) DO NOTHING RETURNING id",
             vec![
                 id.into(),
@@ -207,6 +222,12 @@ pub async fn propose_by<C: ConnectionTrait>(
                 (!extra.is_empty())
                     .then(|| serde_json::to_value(extra).unwrap_or_default())
                     .into(),
+                assignee.map(|a| a.kind.as_str()).into(),
+                assignee.map(|a| a.reference.trim().to_string()).into(),
+                p.routing.due_in_s.map(|s| s as f64).into(),
+                p.routing.expires_in_s.map(|s| s as f64).into(),
+                escalate.map(|a| a.kind.as_str()).into(),
+                escalate.map(|a| a.reference.trim().to_string()).into(),
             ],
         ))
         .await?;
@@ -327,7 +348,8 @@ pub async fn propose_accepted(
 /// (P3, read only: decided on the media review, where they are heard).
 const INBOX: &str = "(SELECT id, org_id, kind, status, type_key, target_id, source_id, \
        link_target_id, title, vals, base_version, evidence, refs, origin, confidence, reason, \
-       applied, decided_by, decided_at, created_at FROM proposals \
+       applied, decided_by, decided_at, created_at, assignee_kind, assignee_ref, due_at, \
+       expires_at, escalated_at FROM proposals \
      UNION ALL \
      SELECT s.id, s.org_id, 'voice_span', \
        CASE s.status WHEN 'confirmed' THEN 'accepted' ELSE s.status END, 'person', \
@@ -335,7 +357,8 @@ const INBOX: &str = "(SELECT id, org_id, kind, status, type_key, target_id, sour
        jsonb_build_object('media_asset_id', s.media_asset_id, 'start_ms', s.start_ms, \
          'end_ms', s.end_ms), NULL, 'null'::jsonb, \
        array_remove(ARRAY[s.object_id, m.object_id], NULL), 'voice', \
-       (s.confidence * 100)::float8, NULL, NULL, NULL, NULL, s.created_at \
+       (s.confidence * 100)::float8, NULL, NULL, NULL, NULL, s.created_at, NULL, NULL, \
+       NULL::timestamptz, NULL::timestamptz, NULL::timestamptz \
      FROM speech_attributions s JOIN media_assets m ON m.id = s.media_asset_id \
      WHERE s.origin = 'voice')";
 
@@ -349,6 +372,18 @@ pub struct Filter {
     pub object: Option<Uuid>,
     /// Only these kinds; empty for all.
     pub kinds: Vec<ProposalKind>,
+    /// Only those addressed to the caller (D1063).
+    pub assigned: Option<Assigned>,
+}
+
+/// The caller, for the "mine" filters of the inbox.
+#[derive(Debug, Clone)]
+pub struct Assigned {
+    pub user_id: i64,
+    /// Keys of the roles the caller holds.
+    pub roles: Vec<String>,
+    /// With the caller's teams and roles, not only the caller.
+    pub teams: bool,
 }
 
 async fn views<C: ConnectionTrait>(
@@ -362,6 +397,14 @@ async fn views<C: ConnectionTrait>(
         .collect();
     let objs = links::refs(db, org_id, all_refs).await?;
     let text = |r: &QueryResult, c: &str| r.try_get::<Option<String>>("", c).ok().flatten();
+    let assignees: Vec<_> = rows
+        .iter()
+        .filter_map(|r| {
+            let kind = AssigneeKind::parse(&text(r, "assignee_kind")?)?;
+            Some((kind, text(r, "assignee_ref")?))
+        })
+        .collect();
+    let names = proposal_routing::names(db, org_id, &assignees).await?;
     Ok(rows
         .iter()
         .filter_map(|r| {
@@ -396,6 +439,14 @@ async fn views<C: ConnectionTrait>(
                 reason: text(r, "reason"),
                 applied: text(r, "applied"),
                 created_at: at("created_at")?,
+                assignee: proposal_routing::view(
+                    text(r, "assignee_kind"),
+                    text(r, "assignee_ref"),
+                    &names,
+                ),
+                due_at: at("due_at"),
+                expires_at: at("expires_at"),
+                escalated: at("escalated_at").is_some(),
             })
         })
         .collect())
@@ -417,7 +468,12 @@ pub async fn list(
     let filter = "p.org_id = $1 AND p.status = $2 \
          AND ($3::text IS NULL OR p.origin LIKE $3) \
          AND ($4::uuid IS NULL OR $4 = ANY(p.refs)) \
-         AND (cardinality($5::text[]) = 0 OR p.kind = ANY($5))";
+         AND (cardinality($5::text[]) = 0 OR p.kind = ANY($5)) \
+         AND ($6::bigint IS NULL \
+           OR (p.assignee_kind = 'user' AND p.assignee_ref = $6::text) \
+           OR ($7 AND ((p.assignee_kind = 'team' AND p.assignee_ref IN \
+                 (SELECT team_id::text FROM iam_team_members WHERE user_id = $6)) \
+               OR (p.assignee_kind = 'role' AND p.assignee_ref = ANY($8::text[])))))";
     let args = |extra: Vec<sea_orm::Value>| {
         let mut v: Vec<sea_orm::Value> = vec![
             org_id.into(),
@@ -428,6 +484,13 @@ pub async fn list(
                 .iter()
                 .map(|k| k.as_str().to_string())
                 .collect::<Vec<_>>()
+                .into(),
+            f.assigned.as_ref().map(|a| a.user_id).into(),
+            f.assigned.as_ref().is_some_and(|a| a.teams).into(),
+            f.assigned
+                .as_ref()
+                .map(|a| a.roles.clone())
+                .unwrap_or_default()
                 .into(),
         ];
         v.extend(extra);
@@ -445,7 +508,7 @@ pub async fn list(
         .query_all_raw(stmt(
             &format!(
                 "SELECT {COLUMNS} FROM {INBOX} p LEFT JOIN users u ON u.id = p.decided_by \
-                 WHERE {filter} ORDER BY p.created_at DESC, p.id LIMIT $6 OFFSET $7"
+                 WHERE {filter} ORDER BY p.created_at DESC, p.id LIMIT $9 OFFSET $10"
             ),
             args(vec![(limit as i64).into(), (offset as i64).into()]),
         ))

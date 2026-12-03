@@ -3521,6 +3521,51 @@
         ],
         "type": "string"
       },
+      "Assignee": {
+        "description": "Who a proposal is addressed to (D1063): a person, a team or a role of the org.",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/AssigneeKind"
+          },
+          "ref": {
+            "description": "User id (as text), team UUID or role key.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "ref"
+        ],
+        "type": "object"
+      },
+      "AssigneeKind": {
+        "enum": [
+          "user",
+          "team",
+          "role"
+        ],
+        "type": "string"
+      },
+      "AssigneeView": {
+        "description": "An assignee as the inbox shows it: its reference and its current name.",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/AssigneeKind"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "name"
+        ],
+        "type": "object"
+      },
       "Assignment": {
         "description": "A role given to a member or a team, over the whole org (I3).",
         "properties": {
@@ -27018,7 +27063,8 @@
           "proposed",
           "accepted",
           "rejected",
-          "superseded"
+          "superseded",
+          "expired"
         ],
         "type": "string"
       },
@@ -27031,6 +27077,9 @@
               "string",
               "null"
             ]
+          },
+          "assignee": {
+            "$ref": "#/components/schemas/AssigneeView"
           },
           "confidence": {
             "format": "double",
@@ -27057,8 +27106,26 @@
               "null"
             ]
           },
+          "due_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "escalated": {
+            "description": "The due date passed and the proposal went to `escalate_to`.",
+            "type": "boolean"
+          },
           "evidence": {
             "type": "object"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "id": {
             "format": "uuid",
@@ -28213,6 +28280,22 @@
           "duration_s",
           "start_index"
         ],
+        "type": "object"
+      },
+      "RoutingUpdate": {
+        "description": "`PATCH /proposals/{id}/routing`: hand an open proposal to someone else, or change\nits dates. An absent field keeps its value.",
+        "properties": {
+          "assignee": {
+            "$ref": "#/components/schemas/Assignee"
+          },
+          "due_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
         "type": "object"
       },
       "RowIssue": {
@@ -92243,7 +92326,7 @@
     },
     "/api/v1/proposals": {
       "get": {
-        "description": "What imports, flows and detectors proposed to write and a human has to decide, newest first, by status (proposed by default), kind, origin prefix or object concerned. Any member.",
+        "description": "What imports, flows and detectors proposed to write and a human has to decide, newest first, by status (proposed by default), kind, origin prefix, object concerned or assignee (the caller, or also the caller's teams and roles). Any member.",
         "operationId": "proposals_list",
         "parameters": [
           {
@@ -92293,6 +92376,15 @@
             }
           },
           {
+            "description": "`me`: only those addressed to the caller; `my_teams`: also to the caller's teams\nand roles (D1063).",
+            "in": "query",
+            "name": "assigned",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "in": "query",
             "name": "limit",
             "required": false,
@@ -92330,7 +92422,7 @@
                 }
               }
             },
-            "description": "Unknown `status` or `kind`, or `object_id` not a UUID (`field-invalid`)"
+            "description": "Unknown `status`, `kind` or `assigned`, or `object_id` not a UUID (`field-invalid`)"
           },
           "401": {
             "content": {
@@ -92636,6 +92728,115 @@
           }
         ],
         "summary": "Accept or reject a proposal",
+        "tags": [
+          "proposals"
+        ]
+      }
+    },
+    "/api/v1/proposals/{id}/routing": {
+      "patch": {
+        "description": "Changes who an open proposal is addressed to (a member, a team or a role of the organization) or its due date; an absent field keeps its value. A new due date restarts the escalation. Needs the right to decide proposals.",
+        "operationId": "proposals_routing_update",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Proposal id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutingUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Unknown member, team or role, or a date not in RFC 3339 (`field-invalid`)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `proposals:decide`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`proposal-decided`: decided, superseded or expired"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hand a proposal to someone else",
         "tags": [
           "proposals"
         ]

@@ -4,12 +4,13 @@
 //! itself checks the role allowed on the type (D188).
 
 use axum::extract::{Path, Query, State};
-use axum::routing::{get, post};
+use axum::routing::{get, patch, post};
 use axum::Json;
 use loco_rs::controller::format;
 use loco_rs::prelude::*;
 use pnex_core::ontology::proposal::{
-    DecisionKind, ProposalDecision, ProposalKind, ProposalStatus, ProposalView,
+    Assignee, AssigneeKind, AssigneeView, DecisionKind, ProposalDecision, ProposalKind,
+    ProposalStatus, ProposalView, RoutingUpdate,
 };
 use serde::Deserialize;
 use uuid::Uuid;
@@ -25,6 +26,7 @@ pub fn routes() -> Routes {
         .add("/proposals", get(list).post(file))
         .add("/proposals/{id}", get(detail))
         .add("/proposals/{id}/decision", post(decide))
+        .add("/proposals/{id}/routing", patch(routing))
 }
 
 #[derive(Debug, Deserialize, utoipa::IntoParams)]
@@ -40,6 +42,9 @@ struct ListQuery {
     /// `link_update`, `link_close`, `case_event`, `voice_span`, `object_erase`, `tool_call`,
     /// `dataset_mark`.
     kind: Option<String>,
+    /// `me`: only those addressed to the caller; `my_teams`: also to the caller's teams
+    /// and roles (D1063).
+    assigned: Option<String>,
     #[param(value_type = Option<i64>)]
     limit: Option<String>,
     #[param(value_type = Option<i64>)]
@@ -52,11 +57,11 @@ struct ListQuery {
     tag = "proposals",
     operation_id = "proposals_list",
     summary = "List proposals",
-    description = "What imports, flows and detectors proposed to write and a human has to decide, newest first, by status (proposed by default), kind, origin prefix or object concerned. Any member.",
+    description = "What imports, flows and detectors proposed to write and a human has to decide, newest first, by status (proposed by default), kind, origin prefix, object concerned or assignee (the caller, or also the caller's teams and roles). Any member.",
     params(ListQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<ProposalView>),
-        (status = 400, description = "Unknown `status` or `kind`, or `object_id` not a UUID (`field-invalid`)", body = crate::openapi::ErrorDetail)
+        (status = 400, description = "Unknown `status`, `kind` or `assigned`, or `object_id` not a UUID (`field-invalid`)", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -110,8 +115,23 @@ async fn list(
             }
         }
     }
+    let assigned = match q.assigned.as_deref() {
+        None | Some("") => None,
+        Some(a @ ("me" | "my_teams")) => Some(proposals::Assigned {
+            user_id: org.auth.user.id,
+            roles: org.grants.0.iter().map(|r| r.key.clone()).collect(),
+            teams: a == "my_teams",
+        }),
+        Some(_) => {
+            return Ok(super::field_error(
+                "assigned",
+                pnex_core::err_codes::FIELD_INVALID,
+            ))
+        }
+    };
     let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
     let filter = Filter {
+        assigned,
         kinds,
         status,
         origin: q.origin.filter(|o| !o.trim().is_empty()),
@@ -373,6 +393,41 @@ async fn decide(
     }
 }
 
+#[utoipa::path(
+    patch,
+    path = "/api/v1/proposals/{id}/routing",
+    tag = "proposals",
+    operation_id = "proposals_routing_update",
+    summary = "Hand a proposal to someone else",
+    description = "Changes who an open proposal is addressed to (a member, a team or a role of the organization) or its due date; an absent field keeps its value. A new due date restarts the escalation. Needs the right to decide proposals.",
+    params(("id" = String, Path, format = "uuid", description = "Proposal id")),
+    request_body = RoutingUpdate,
+    responses(
+        (status = 200, body = ProposalView),
+        (status = 400, description = "Unknown member, team or role, or a date not in RFC 3339 (`field-invalid`)", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`proposal-decided`: decided, superseded or expired", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn routing(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+    Json(body): Json<RoutingUpdate>,
+) -> Result<Response> {
+    let id = parse_uuid(&id)?;
+    if let Err(e) =
+        crate::services::ontology::proposal_routing::update(&ctx.db, org.org.id, id, &body).await
+    {
+        return onto_error(e);
+    }
+    match proposals::get(&ctx.db, org.org.id, id).await {
+        Ok(v) => format::json(v),
+        Err(e) => onto_error(e),
+    }
+}
+
 /// The `<pack>:validate` permission, when the registry declares one for the pack.
 fn validate_permission(pack: &str) -> Option<&'static str> {
     pnex_api_contract::iam::PERMISSIONS
@@ -437,7 +492,7 @@ async fn accept_tool_call(
 pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
     #[openapi(
-        paths(list, file, detail, decide),
+        paths(list, file, detail, decide, routing),
         components(schemas(
             FileProposal,
             FileLink,
@@ -445,7 +500,11 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             ProposalDecision,
             DecisionKind,
             ProposalKind,
-            ProposalStatus
+            ProposalStatus,
+            RoutingUpdate,
+            Assignee,
+            AssigneeKind,
+            AssigneeView
         ))
     )]
     struct Doc;

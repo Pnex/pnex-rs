@@ -9,9 +9,11 @@ mod common;
 
 use loco_rs::testing::request::{RequestConfig, RequestConfigBuilder};
 use pnex_backend::app::App;
+use pnex_backend::services::ontology::proposal_routing::{sweep, Swept};
 use pnex_backend::services::ontology::proposals::propose;
-use pnex_core::ontology::proposal::{ProposalInput, ProposalKind};
+use pnex_core::ontology::proposal::{Assignee, AssigneeKind, ProposalInput, ProposalKind, Routing};
 use sea_orm::DatabaseConnection;
+use sea_orm::{ConnectionTrait, DbBackend, Statement};
 use serde_json::{json, Value};
 use serial_test::serial;
 
@@ -72,6 +74,7 @@ async fn call(
         "GET" => server.get(path),
         "POST" => server.post(path),
         "PUT" => server.put(path),
+        "PATCH" => server.patch(path),
         _ => unreachable!(),
     }
     .add_header("Authorization", format!("Bearer {token}"))
@@ -317,6 +320,292 @@ async fn a_created_object_comes_with_its_link() {
             ..input
         };
         assert!(propose(&env.db, org, &bad).await.is_err());
+    })
+    .await;
+}
+
+async fn sql(db: &DatabaseConnection, q: &str) {
+    db.execute_raw(Statement::from_string(DbBackend::Postgres, q))
+        .await
+        .unwrap();
+}
+
+#[tokio::test]
+#[serial]
+async fn a_routed_proposal_reaches_its_assignee_escalates_and_expires() {
+    with_app(|server, env| async move {
+        let org = server
+            .get("/api/v1/user-info")
+            .add_header("Authorization", format!("Bearer {}", env.alice))
+            .await
+            .json::<Value>()["orgs"][0]["id"]
+            .as_i64()
+            .unwrap();
+        let (st, _) = call(
+            &server,
+            "POST",
+            "/api/v1/ontology/packs/prospecting_b2b/install",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!(st, 200);
+        let mk = |title: &'static str| {
+            let (server, token) = (&server, env.alice.clone());
+            async move {
+                let (st, o) = call(
+                    server,
+                    "POST",
+                    "/api/v1/ontology/objects",
+                    &token,
+                    org,
+                    Some(json!({"type_key": "organization", "title": title, "properties": {}})),
+                )
+                .await;
+                assert_eq!(st, 201, "{o}");
+                o["id"].as_str().unwrap().to_string()
+            }
+        };
+        let (a, b, c) = (mk("A").await, mk("B").await, mk("C").await);
+        let (st, team) = call(
+            &server,
+            "POST",
+            "/api/v1/iam/teams",
+            &env.alice,
+            org,
+            Some(json!({"name": "Planners"})),
+        )
+        .await;
+        assert_eq!(st, 201, "{team}");
+        let team_id = team["id"].as_str().unwrap().to_string();
+        let alice: i64 = env
+            .db
+            .query_one_raw(Statement::from_string(
+                DbBackend::Postgres,
+                "SELECT id FROM users WHERE email = 'alice@example.com'",
+            ))
+            .await
+            .unwrap()
+            .unwrap()
+            .try_get("", "id")
+            .unwrap();
+        sql(
+            &env.db,
+            &format!(
+                "INSERT INTO iam_team_members (team_id, user_id) VALUES ('{team_id}', {alice})"
+            ),
+        )
+        .await;
+        let to = |kind: AssigneeKind, r: &str| Assignee {
+            kind,
+            reference: r.into(),
+        };
+
+        // To a team, due in an hour, then to the admins.
+        let routed = ProposalInput {
+            routing: Routing {
+                assignee: Some(to(AssigneeKind::Team, &team_id)),
+                due_in_s: Some(3_600),
+                expires_in_s: Some(7_200),
+                escalate_to: Some(to(AssigneeKind::Role, "admin")),
+            },
+            ..group_link(&a, &b, "wikidata")
+        };
+        let id = propose(&env.db, org, &routed).await.unwrap().expect("new");
+        let (_, p) = call(
+            &server,
+            "GET",
+            &format!("/api/v1/proposals/{id}"),
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!(
+            p["assignee"],
+            json!({"kind": "team", "ref": team_id, "name": "Planners"}),
+            "{p}"
+        );
+        assert!(
+            p["due_at"].is_string() && p["expires_at"].is_string(),
+            "{p}"
+        );
+        let count = |q: &'static str| {
+            let server = &server;
+            let token = env.alice.clone();
+            async move {
+                call(
+                    server,
+                    "GET",
+                    &format!("/api/v1/proposals?assigned={q}"),
+                    &token,
+                    org,
+                    None,
+                )
+                .await
+                .1["count"]
+                    .clone()
+            }
+        };
+        assert_eq!(count("me").await, 0);
+        assert_eq!(count("my_teams").await, 1);
+        let (st, _) = call(
+            &server,
+            "GET",
+            "/api/v1/proposals?assigned=them",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!(st, 400);
+
+        // An unknown team, an escalation without a due date: refused.
+        let bad = ProposalInput {
+            routing: Routing {
+                assignee: Some(to(
+                    AssigneeKind::Team,
+                    "00000000-0000-0000-0000-000000000000",
+                )),
+                ..Default::default()
+            },
+            ..group_link(&a, &c, "wikidata")
+        };
+        assert!(propose(&env.db, org, &bad).await.is_err());
+        let bad = ProposalInput {
+            routing: Routing {
+                escalate_to: Some(to(AssigneeKind::Role, "admin")),
+                ..Default::default()
+            },
+            ..group_link(&a, &c, "wikidata")
+        };
+        assert!(propose(&env.db, org, &bad).await.is_err());
+
+        // Handed to alice herself: "me" sees it; a viewer may not hand it over (R2).
+        let (st, p) = call(
+            &server,
+            "PATCH",
+            &format!("/api/v1/proposals/{id}/routing"),
+            &env.alice,
+            org,
+            Some(json!({"assignee": {"kind": "user", "ref": alice.to_string()}})),
+        )
+        .await;
+        assert_eq!(
+            (st, p["assignee"]["kind"].clone()),
+            (200, json!("user")),
+            "{p}"
+        );
+        assert_eq!(count("me").await, 1);
+        let (st, _) = call(&server, "GET", "/api/v1/user-info", &env.bob, org, None).await;
+        assert_eq!(st, 200);
+        common::join_org(
+            &server,
+            &env.alice,
+            &env.bob,
+            org,
+            "bob@example.com",
+            "viewer",
+        )
+        .await;
+        let (st, _) = call(
+            &server,
+            "PATCH",
+            &format!("/api/v1/proposals/{id}/routing"),
+            &env.bob,
+            org,
+            Some(json!({"assignee": {"kind": "role", "ref": "admin"}})),
+        )
+        .await;
+        assert_eq!(st, 403);
+        let (st, e) = call(
+            &server,
+            "PATCH",
+            &format!("/api/v1/proposals/{id}/routing"),
+            &env.alice,
+            org,
+            Some(json!({"assignee": {"kind": "role", "ref": "no_such_role"}})),
+        )
+        .await;
+        assert_eq!(st, 400, "{e}");
+
+        // Past due: to the admins, once.
+        sql(
+            &env.db,
+            &format!("UPDATE proposals SET due_at = now() - interval '1 minute' WHERE id = '{id}'"),
+        )
+        .await;
+        assert_eq!(
+            sweep(&env.db).await.unwrap(),
+            Swept {
+                expired: 0,
+                escalated: 1
+            }
+        );
+        assert_eq!(sweep(&env.db).await.unwrap(), Swept::default());
+        let (_, p) = call(
+            &server,
+            "GET",
+            &format!("/api/v1/proposals/{id}"),
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!(
+            (p["assignee"]["ref"].clone(), p["escalated"].clone()),
+            (json!("admin"), json!(true)),
+            "{p}"
+        );
+
+        // Past expiry: expired, handed over no more, and the same values may come again.
+        sql(
+            &env.db,
+            &format!(
+                "UPDATE proposals SET expires_at = now() - interval '1 minute' WHERE id = '{id}'"
+            ),
+        )
+        .await;
+        assert_eq!(sweep(&env.db).await.unwrap().expired, 1);
+        let (_, p) = call(
+            &server,
+            "GET",
+            &format!("/api/v1/proposals/{id}"),
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!(p["status"], "expired");
+        let (st, e) = call(
+            &server,
+            "PATCH",
+            &format!("/api/v1/proposals/{id}/routing"),
+            &env.alice,
+            org,
+            Some(json!({"due_at": "2030-01-01T00:00:00Z"})),
+        )
+        .await;
+        assert_eq!(
+            (st, e["error"].as_str()),
+            (409, Some("proposal-decided")),
+            "{e}"
+        );
+        let (_, l) = call(
+            &server,
+            "GET",
+            "/api/v1/proposals?status=expired",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!(l["count"], 1);
+        assert!(
+            propose(&env.db, org, &routed).await.unwrap().is_some(),
+            "an expired fingerprint is free again"
+        );
     })
     .await;
 }

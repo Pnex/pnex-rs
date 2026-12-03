@@ -21,6 +21,8 @@ Un lien déduit passe par une proposition, posée par un flow ou un humain. Un p
 | **Empreinte** | Clé calculée par le producteur (type, extrémités, clé, valeurs). Elle est unique par org. |
 | **Décision** | Acceptation ou rejet, avec qui, quand et le motif. |
 | **Règle d'org** | Seuil qui accepte une proposition sans humain (D377). |
+| **Destinataire** | Membre, équipe ou rôle de l'org à qui la proposition est demandée (`assignee`, D1063). |
+| **Échéance** | Date `due_at` après laquelle la proposition passe à `escalate_to`, une seule fois. |
 | **Statut de tri** | Choix métier sur une donnée vraie (signal retenu ou écarté). Ce n'est pas une proposition. |
 
 Exemples de propositions : un lien de groupe tiré de Wikidata, le site web d'une organisation, une société retrouvée par son nom, la voix d'une personne, un événement détecté, une extraction par LLM. Un constat d'écart d'une règle déterministe est un fait daté, et son suivi est un workflow (Q-P1).
@@ -56,10 +58,12 @@ stateDiagram-v2
   proposed --> accepted : humain ou règle d'org
   proposed --> rejected : humain
   proposed --> superseded : version plus récente de la même cible
+  proposed --> expired : expires_at atteint, empreinte libérée
   proposed --> proposed : même empreinte reçue, preuves et confiance mises à jour
   accepted --> [*]
   rejected --> [*] : empreinte bloquée à jamais
   superseded --> [*]
+  expired --> [*]
 ```
 
 Une nouvelle valeur (une autre mère, un autre site) fait une autre empreinte. Accepter et rejeter sont idempotents. Une décision contraire à une décision passée répond `proposal-decided` (409).
@@ -149,6 +153,9 @@ L'UI affiche « Automatique : <règle> », par exemple `web_presence.confirm_thr
 8. L'assistant et le MCP ne doivent jamais décider. La lecture leur est ouverte.
 9. Une acceptation automatique doit rester écrite comme proposition `accepted`, avec la règle citée.
 10. Une source déclarée fiable (registre officiel) doit écrire directement, sans proposition.
+11. Un destinataire doit être un membre, une équipe ou un rôle de l'org. Sinon, la proposition est refusée (`field-invalid`).
+12. Une escalade doit exiger une échéance. Un délai doit rester entre 1 s et 1 an. L'expiration ne doit pas précéder l'échéance.
+13. Le balayage de l'échéance et de l'expiration doit rester idempotent, même avec plusieurs serveurs.
 
 ## 5. Décisions
 
@@ -259,16 +266,20 @@ Une transition déclarée (D1062) écrit une ligne en base, dans la transaction 
 
 | Route | Effet | Permission | MCP |
 |---|---|---|---|
-| `GET /api/v1/proposals` | liste, filtres `status`, `kind` (liste à virgules), `origin` (préfixe), objet | `proposals:read` | exposé |
+| `GET /api/v1/proposals` | liste, filtres `status`, `kind` (liste à virgules), `origin` (préfixe), objet, `assigned` | `proposals:read` | exposé |
 | `GET /api/v1/proposals/{id}` | une proposition | `proposals:read` | exposé |
 | `POST /api/v1/proposals/{id}/decision` | `decision` (`accept` / `reject`), `reason`, `values` | `proposals:decide` | exclu (sign-off) |
+| `PATCH /api/v1/proposals/{id}/routing` | `assignee` (`{kind, ref}`), `due_at` ; un champ absent reste | `proposals:decide` | exclu (sign-off) |
+
+- **Filtre `assigned`** : `me` (au membre appelant), `my_teams` (aussi à ses équipes et à ses rôles).
+- **Routage d'un producteur** : `routing` = `{assignee, due_in_s, expires_in_s, escalate_to}`, dans `ProposalInput` et dans la configuration des nœuds `object_upsert` et `link_upsert` (avec `propose`). Le service `proposal_routing` balaie l'échéance et l'expiration chaque minute.
 
 - **Kinds** : `object_create`, `object_update`, `link_create`, `link_update`, `link_close`, `case_event`, `voice_span` (lu, jamais stocké), `object_erase`, `tool_call`, `dataset_mark`.
-- **Statuts** : `proposed`, `accepted`, `rejected`, `superseded`.
+- **Statuts** : `proposed`, `accepted`, `rejected`, `superseded`, `expired`.
 - **Origines** : `import:<id>@<run>`, `flow:<id>@<version>:<node>`, `detector:<clé>`, `llm:<modèle>`, `agent:<id>`, `assistant`.
 - **Code d'erreur** : `proposal-decided`.
-- **Code** : `pnex_core::ontology::proposal`, `services/ontology/proposals.rs`, `controllers/proposals.rs`, migrations 000046 (table), 000047 (D376), 000049 (détections des dossiers).
-- **UI** : page « À valider » (`/proposals`, menu Connaissance) : onglets par statut avec leur nombre, filtre par sorte, origine passée par l'adresse, panneau de détail (avant/après d'une modification, preuves, origine), décision en lot, clavier J/K/A/R ; section des propositions ouvertes en tête de la page d'un objet. Fiche `assistant-kb/proposals.md`. Lexique : « Proposition » (`design-system.md` §7).
+- **Code** : `pnex_core::ontology::proposal`, `services/ontology/proposals.rs`, `controllers/proposals.rs`, `services/ontology/proposal_routing.rs`, migrations 000046 (table), 000047 (D376), 000049 (détections des dossiers), 000187 (D1063 lot 1).
+- **UI** : page « À valider » (`/proposals`, menu Connaissance) : onglets par statut avec leur nombre, filtre par sorte, origine passée par l'adresse, panneau de détail (avant/après d'une modification, preuves, origine), décision en lot, clavier J/K/A/R ; colonne et section « Demandée à » (destinataire, échéance, expiration, escalade), filtre « À moi » / « Mes équipes », dialogue « Réassigner » ; section des propositions ouvertes en tête de la page d'un objet. Fiche `assistant-kb/proposals.md`. Lexique : « Proposition » (`design-system.md` §7).
 - **Tests** : `tests/proposals.rs`, `ontology` `case_detections_are_proposed_and_reviewed_by_a_human`, `media_review` `voice_proposals_respect_what_people_decided`, `partner_watch`, e2e `proposals.spec.ts`.
 
 ## 7. Reste à faire
@@ -280,7 +291,7 @@ Une transition déclarée (D1062) écrit une ligne en base, dans la transaction 
   - **Q-P2** : les données communautaires (Wikidata) entrent en propositions. Défaut appliqué.
   - **Q-P4** : une proposition sans réponse n'expire pas. Défaut appliqué, sans filtre d'ancienneté dans la boîte.
   - **Q-P5** : « Corriger et accepter » vaut pour les propriétés. Défaut appliqué.
-- **D1062–D1065** (acceptées le 2026-12-03, non codées). Réponses de Shan :
+- **D1062–D1065** (acceptées le 2026-12-03). Le lot 1 de D1063 est codé. Le reste n'est pas codé. Réponses de Shan :
   - un pipeline qui recopie l'état d'un outil source (D998) passe outre les transitions, car la source
     affirme l'état ;
   - avec plusieurs approbateurs, un seul rejet rejette la proposition ;
@@ -303,7 +314,9 @@ Une transition déclarée (D1062) écrit une ligne en base, dans la transaction 
   d'activation). Le lot 2 de D1063 doit en ajouter un, édité dans la page Système (D72), comme canal
   par défaut de chaque org. Le lot D1063 doit aussi lever la limite « pas de préférence par
   utilisateur » de `notifications.md`.
-- **Interface** : l'écran attend D1063 pour les colonnes « Échéance » et « Assignée à », le filtre
-  « À moi » et la section « Demandée à » du panneau. Il attend D1064 pour la liste des approbations.
+- **Interface** : l'écran attend le lot 2 de D1063 pour la liste des avis du panneau, et D1064 pour la
+  liste des approbations. Une règle d'org (`rules.md`) ne fixe pas encore de routage : seuls les nœuds
+  `object_upsert` et `link_upsert` et les producteurs du code le font. Une cible de pipeline qui
+  propose (`pipeline_engine`) ne fixe pas non plus de routage.
   La recherche dans la boîte n'existe pas encore. Ordre de Shan (2026-12-03) : D1063, puis la boîte
   d'envoi D1061.

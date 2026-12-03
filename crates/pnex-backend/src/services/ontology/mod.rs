@@ -26,6 +26,7 @@ pub mod links;
 pub mod objects;
 pub mod opposition;
 pub mod packs;
+pub mod proposal_routing;
 pub mod proposals;
 pub mod query;
 pub mod recurrence;
