@@ -1051,8 +1051,9 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **D369** : un lien ne se retrouve pas encore par sa propre identité externe dans `link_upsert`,
   seules ses extrémités le peuvent. L'onglet Provenance montre les identités externes d'un objet,
   mais aucun écran ne les modifie, et aucun écran ne montre celles d'un lien. Les événements
-  sortants de toute écriture (extension de D356) ne sont pas faits. Question : la référence d'un objet vers un objet d'une autre org par clé naturelle
-  (`legal-research.md` §3.4) est un autre concept. Shan doit choisir son nom.
+  sortants de toute écriture (extension de D356) ne sont pas faits. La référence d'un objet vers
+  un objet d'une autre org par clé naturelle (`legal-research.md` §3.4) est un autre concept, le
+  « Renvoi » (« Cross-reference », choix de Shan, 2026-12-03). Il n'est pas encore codé.
 - **D1056** : depuis `crm` 4.4.0, `lead.phone` a `normalize: phone`, sans migration (choix de Shan,
   2026-12-03). Un lead dont le numéro stocké est national est refusé à sa prochaine modification,
   jusqu'à ce que son numéro passe au format international.

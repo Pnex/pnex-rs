@@ -316,4 +316,4 @@ Le premier lot utile sans LLM va de LR1 à LR5, avec `verify_citation` sur la Co
 - **Q-LR7 — Sentences arbitrales** : trouver les institutions qui publient sous une licence réutilisable.
 - **Q-LR8 — Frontière d'org** : inscrire l'exception D500 au registre `security.md` §7 et la valider en revue avant LR7.
 - **Veille et règles** : D502 précède les règles D829 (`analysis.md`). Choix de Shan : la veille devient-elle une règle, ou reste-t-elle un flow ?
-- **`external_ref`** : D369 (`ontology.md`) prévoit aussi un `external_ref` de premier rang, au démarrage du CRM ou de l'ERP. Choix de Shan : une seule brique pour les deux usages, ou deux.
+- **Renvoi** : la référence vers un objet d'une autre org par clé naturelle s'appelle « Renvoi » (« Cross-reference », choix de Shan, 2026-12-03). C'est un concept distinct de l'identité externe de D369 (`ontology.md`), qui nomme un objet dans un outil hors de PneX. Le Renvoi n'est pas encore codé.
