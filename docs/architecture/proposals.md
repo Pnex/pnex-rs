@@ -310,6 +310,10 @@ Une transition déclarée (D1062) écrit une ligne en base, dans la transaction 
   - D1063 se livre en deux lots. Lot 1 : destinataire, échéance, expiration, escalade, filtres « À
     moi » et « Mes équipes », colonnes de l'écran. Lot 2 : avis par canal, modèles, e-mail système,
     préférences.
+  - une relance part au délai `remind_in_s` que fixe le producteur, avant l'échéance. Sans ce délai,
+    aucune relance ne part ;
+  - le canal partagé d'une équipe se règle sur l'équipe (page Équipes). Un rôle n'a pas de canal
+    partagé : chaque membre reçoit son avis personnel.
 - **E-mail système** : le backend n'a pas d'expéditeur de plateforme (seul Rauthy envoie ses mails
   d'activation). Le lot 2 de D1063 doit en ajouter un, édité dans la page Système (D72), comme canal
   par défaut de chaque org. Le lot D1063 doit aussi lever la limite « pas de préférence par
