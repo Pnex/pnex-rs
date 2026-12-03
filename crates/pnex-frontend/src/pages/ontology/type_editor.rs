@@ -14,6 +14,8 @@ use crate::app::Route;
 use crate::components::confirm::ConfirmDialog;
 use crate::components::crud::layout::{ListLayout, DANGER_BTN, PRIMARY_BTN};
 use crate::components::ontology::{field_errors, type_label, ICON_NAMES};
+use crate::components::ui::BTN_SECONDARY_SM;
+use crate::components::versions_drawer::{VersionRow, VersionsDrawer};
 use crate::state::toasts;
 
 const INPUT: &str = crate::components::ui::INPUT;
@@ -143,6 +145,7 @@ fn Editor(
     let mut busy = use_signal(|| false);
     let mut error = use_signal(|| None::<(String, String)>);
     let mut deleting = use_signal(|| false);
+    let mut versions_open = use_signal(|| false);
     let system = def.read().system;
     let title = if is_new {
         t!("onto-new-type").to_string()
@@ -216,6 +219,11 @@ fn Editor(
             ),
             on_back: move |_| on_back.call(()),
             actions: rsx! {
+                if !is_new {
+                    button { class: BTN_SECONDARY_SM, onclick: move |_| versions_open.set(true),
+                        {t!("web-sites-versions")}
+                    }
+                }
                 if admin && !is_new && !system {
                     button { class: DANGER_BTN, onclick: move |_| deleting.set(true), {t!("common-delete")} }
                 }
@@ -373,7 +381,44 @@ fn Editor(
                         }
                     }
                 }
-                VersionsList { versions: versions.read().clone().unwrap_or_default() }
+            }
+        }
+        if versions_open() {
+            {
+                let all = versions.read().clone().unwrap_or_default();
+                let rows = versions
+                    .read()
+                    .clone()
+                    .map(|list| {
+                        Ok(
+                            list
+                                .iter()
+                                .map(|v| VersionRow {
+                                    version: v.version,
+                                    yaml: serde_json::to_string_pretty(&v.def)
+                                        .unwrap_or_default(),
+                                    created_at: v.created_at.clone(),
+                                    provenance: Some(v.provenance.clone()),
+                                    note: None,
+                                })
+                                .collect(),
+                        )
+                    });
+                rsx! {
+                    VersionsDrawer {
+                        rows,
+                        active_version: version(),
+                        can_write: admin,
+                        on_close: move |_| versions_open.set(false),
+                        // Open loads a version into the form: saving it makes it current.
+                        on_open: move |row: VersionRow| {
+                            if let Some(v) = all.iter().find(|v| v.version == row.version) {
+                                def.set(v.def.clone());
+                                versions_open.set(false);
+                            }
+                        },
+                    }
+                }
             }
         }
         if deleting() {
@@ -960,32 +1005,6 @@ fn KindConfig(index: usize, def: Signal<ObjectTypeDef>, choices: Vec<(String, St
             }
         },
         _ => rsx! {},
-    }
-}
-
-#[component]
-fn VersionsList(versions: Vec<pnex_core::ontology::api::ObjectTypeVersionView>) -> Element {
-    if versions.is_empty() {
-        return rsx! {};
-    }
-    rsx! {
-        div { class: SECTION,
-            h3 { class: "text-sm font-medium text-gray-900", {t!("onto-versions")} }
-            ul { class: "text-sm text-gray-700 space-y-1",
-                for v in versions {
-                    li { key: "{v.version}",
-                        {
-                            format!(
-                                "v{} · {} · {}",
-                                v.version,
-                                crate::components::ontology::short_time(&v.created_at),
-                                t!("onto-n-properties", n : v.def.properties.len()),
-                            )
-                        }
-                    }
-                }
-            }
-        }
     }
 }
 
