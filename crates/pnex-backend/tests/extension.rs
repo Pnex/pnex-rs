@@ -2154,7 +2154,7 @@ async fn a_contacts_connections_keep_only_people_at_the_chosen_organizations() {
         assert_eq!(s, 403, "a viewer declares nothing");
 
         // Only Acme carries the label the pack setting names.
-        let (s, l) = call(&server, "PUT", &format!("/api/v1/resources/organization/{acme}/labels"), &env.alice, org,
+        let (s, l) = call(&server, "PUT", &format!("/api/v1/resources/object:organization/{acme}/labels"), &env.alice, org,
             Some(json!({"labels": {"network": "keep"}}))).await;
         assert_eq!(s, 200, "{l}");
         let (s, r) = call(&server, "PATCH", "/api/v1/ontology/packs/prospecting_b2b/settings", &env.alice, org,

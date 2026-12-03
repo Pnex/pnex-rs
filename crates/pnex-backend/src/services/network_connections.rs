@@ -267,19 +267,20 @@ async fn keep_set(
     let s = ontology::schema(db, org_id)
         .await
         .map_err(|e| ExtensionError::Db(sea_orm::DbErr::Custom(e.to_string())))?;
-    let Some(organization) = s.type_key(pnex_core::ontology::roles::ORGANIZATION) else {
+    let Some(organization) = s
+        .type_key(pnex_core::ontology::roles::ORGANIZATION)
+        .and_then(|k| s.object_type(k))
+    else {
         return Ok(Vec::new());
     };
-    let ids: Vec<Uuid> = crate::services::resources::labels::ids_with_label(
-        db,
-        org_id,
-        &[filter],
-        Some(organization),
-    )
-    .await?
-    .into_iter()
-    .filter_map(|(_, id)| Uuid::parse_str(&id).ok())
-    .collect();
+    // Object labels live under `object:<type>` (SEC-97).
+    let kind = organization.label_kind();
+    let ids: Vec<Uuid> =
+        crate::services::resources::labels::ids_with_label(db, org_id, &[filter], Some(&kind))
+            .await?
+            .into_iter()
+            .filter_map(|(_, id)| Uuid::parse_str(&id).ok())
+            .collect();
     let rows = db
         .query_all_raw(stmt(
             "SELECT id, title FROM objects
