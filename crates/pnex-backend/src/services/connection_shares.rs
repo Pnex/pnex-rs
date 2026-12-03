@@ -36,6 +36,11 @@ fn source_ref(network: &str) -> String {
     format!("share:{network}")
 }
 
+/// Key of one member's last base: stopping a share forgets only theirs.
+fn base_key(network: &str, user_id: i64) -> String {
+    format!("share:{network}:{user_id}")
+}
+
 fn check_network(network: &str) -> ontology::Result<()> {
     if NETWORKS.contains(&network) {
         Ok(())
@@ -110,7 +115,7 @@ pub async fn set(
     .await?;
     if !shared {
         if let Some(person) = person {
-            stop(db, org_id, actor, network, person).await?;
+            stop(db, org_id, actor, network, user.id, person).await?;
         }
     }
     get(db, org_id, user.id, network).await
@@ -160,13 +165,18 @@ async fn stop<C: ConnectionTrait>(
     org_id: i64,
     actor: &Actor,
     network: &str,
+    user_id: i64,
     person: Uuid,
 ) -> ontology::Result<()> {
     // Without its last base, the next share writes every pair again: a
     // `knows` closed here opens anew when the share is back on.
     db.execute_raw(stmt(
         "DELETE FROM pipeline_object_bases WHERE org_id = $1 AND pipeline = $2 AND step = $3",
-        vec![org_id.into(), source_ref(network).into(), STEP.into()],
+        vec![
+            org_id.into(),
+            base_key(network, user_id).into(),
+            STEP.into(),
+        ],
     ))
     .await?;
     let s = ontology::schema(db, org_id).await?;
@@ -250,7 +260,7 @@ pub async fn forget_member<C: ConnectionTrait>(
             role: crate::models::_entities::sea_orm_active_enums::OrgMemberRole::Admin,
             source_ref: source_ref(&network),
         };
-        stop(db, org_id, &actor, &network, person).await?;
+        stop(db, org_id, &actor, &network, user_id, person).await?;
     }
     Ok(())
 }
@@ -303,7 +313,7 @@ pub async fn fan_out(
             );
             continue;
         }
-        if let Err(e) = write_share(db, org_id, person, network, target, rows).await {
+        if let Err(e) = write_share(db, org_id, user, person, network, target, rows).await {
             tracing::info!(org_id, user, network, error = %e, "shared connections not written");
         }
     }
@@ -312,6 +322,7 @@ pub async fn fan_out(
 async fn write_share(
     db: &DatabaseConnection,
     org_id: i64,
+    user: i64,
     person: Uuid,
     network: &str,
     target: &ObjectsTarget,
@@ -374,9 +385,10 @@ async fn write_share(
         })
         .collect();
     let source = source_ref(network);
+    let base = base_key(network, user);
     let writer = ontology::imports::RowsWriter {
         org_id,
-        pipeline: &source,
+        pipeline: &base,
         step: STEP,
         source_ref: &source,
         author: None,

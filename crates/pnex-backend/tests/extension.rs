@@ -2327,11 +2327,24 @@ async fn a_member_shares_their_own_connections_with_a_team_org_and_stops() {
         assert_eq!(knows(true).await, 3, "one open knows per connection, written once");
         // Bob knows Cleo too.
         link("knows", bob_person, cleo.clone()).await;
+        // Each member keeps their own last base: switching off forgets Alice's only.
+        let bases = || {
+            let db = env.db.clone();
+            async move {
+                db.query_all_raw(q(&format!("SELECT pipeline FROM pipeline_object_bases WHERE org_id = {team} \
+                    AND step = 'share' ORDER BY pipeline"))).await.unwrap().iter()
+                    .map(|r| r.try_get::<String>("", "pipeline").unwrap()).collect::<Vec<_>>()
+            }
+        };
+        assert_eq!(bases().await, vec![format!("share:linkedin:{alice}")]);
+        env.db.execute_raw(q(&format!("INSERT INTO pipeline_object_bases (org_id, pipeline, step, mapping, base) \
+            VALUES ({team}, 'share:linkedin:0', 'share', '{{}}', ''::bytea)"))).await.unwrap();
 
         // Off: links closed, history kept; only Dan, known by nobody else, is proposed for erasure.
         let (s, c) = call(&server, "PUT", share, &env.alice, team, Some(json!({ "shared": false }))).await;
         assert_eq!((s, c["shared"].as_bool()), (200, Some(false)), "{c}");
         assert_eq!((knows(true).await, knows(false).await), (0, 3));
+        assert_eq!(bases().await, vec!["share:linkedin:0".to_string()], "another member's base stays");
         let (_, inbox) = call(&server, "GET", "/api/v1/proposals?limit=50", &env.bob, team, None).await;
         let erase: Vec<String> = inbox["results"].as_array().unwrap().iter()
             .filter(|p| p["kind"] == "object_erase" && p["origin"] == "share:linkedin")
