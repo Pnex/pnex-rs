@@ -265,6 +265,15 @@ impl Registry {
         self.kinds.get(kind)
     }
 
+    /// The entry of a labels kind (SEC-97): `object:<key>` for a type
+    /// without a native table, the bare key for a native type.
+    pub fn label_entry(&self, kind: &str) -> Option<&KindEntry> {
+        match kind.strip_prefix(pnex_core::ontology::OBJECT_LABEL_PREFIX) {
+            Some(key) => self.entry(key).filter(|e| !e.def.native()),
+            None => self.entry(kind).filter(|e| e.def.native()),
+        }
+    }
+
     /// Registered kinds (sorted, for API lists).
     pub fn kinds(&self) -> Vec<&str> {
         let mut ks: Vec<&str> = self.kinds.keys().map(String::as_str).collect();

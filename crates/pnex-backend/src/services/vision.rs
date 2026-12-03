@@ -299,6 +299,7 @@ pub async fn insert_model(
     asset_version: Option<i64>,
     spec: &ModelSpec,
     infer_ms: u64,
+    source_ref: String,
 ) -> std::result::Result<ml_models::Model, sea_orm::DbErr> {
     use sea_orm::{ActiveModelTrait, Set};
     let now: chrono::DateTime<chrono::FixedOffset> = chrono::Utc::now().into();
@@ -321,6 +322,7 @@ pub async fn insert_model(
         infer_ms: Set(Some(infer_ms as i64)),
         checked_at: Set(Some(now)),
         audio_meta: Set(None),
+        source_ref: Set(source_ref),
         created_at: Set(now),
         updated_at: Set(now),
     }

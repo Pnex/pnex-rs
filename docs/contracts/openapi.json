@@ -95112,7 +95112,7 @@
             }
           },
           {
-            "description": "Versioned kind: `flow`, `function`, `dashboard`, `tour`, `annotation_layer`, `media_asset`, `doc`, `object_type`, `taxonomy`, `lab_project`, `agent_skill`, `agent`, `environment`, `pipeline`",
+            "description": "Versioned kind: `flow`, `function`, `dashboard`, `tour`, `annotation_layer`, `media_asset`, `doc`, `object_type`, `taxonomy`, `lab_project`, `agent_skill`, `agent`, `environment`, `pipeline`, `ml_model`",
             "in": "path",
             "name": "kind",
             "required": true,

@@ -345,6 +345,7 @@ async fn create(
         input.asset_version,
         &spec,
         infer_ms,
+        format!("manual:{}", org.auth.user.id),
     )
     .await
     .map_err(|_| Error::InternalServerError)?;
@@ -452,6 +453,7 @@ async fn update(
         upd.nms_iou = Set(spec.nms_iou);
     }
     upd.updated_at = Set(chrono::Utc::now().into());
+    upd.source_ref = Set(format!("manual:{}", org.auth.user.id));
     let saved = upd
         .update(&ctx.db)
         .await

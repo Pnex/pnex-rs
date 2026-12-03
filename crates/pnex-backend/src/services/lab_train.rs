@@ -477,6 +477,7 @@ async fn execute(ctx: &loco_rs::app::AppContext, id: Uuid) -> Result<(), RunErr>
         None,
         &spec,
         infer_ms,
+        format!("training:{id}"),
     )
     .await
     .map_err(|e| internal(e.to_string()))?;

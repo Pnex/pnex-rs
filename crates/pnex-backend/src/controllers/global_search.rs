@@ -575,7 +575,7 @@ async fn fetch_labels(
         }
         let name = match labels::label_only_name(db, org_id, &kind, &id).await? {
             Some(n) => Some(n),
-            None => match reg.entry(&kind) {
+            None => match reg.label_entry(&kind) {
                 Some(e) => e.resolver.display_name(db, org_id, &id).await?,
                 None => None,
             },

@@ -1110,7 +1110,7 @@ fn open_hit(
                 k if k == r::KIND_RULE => {
                     navigator.push(Route::Rules {});
                 }
-                "case" => {
+                k if k == pnex_core::ontology::LABEL_KIND_CASE => {
                     navigator.push(Route::CaseWorkspace { id: hit.id.clone() });
                 }
                 _ => {

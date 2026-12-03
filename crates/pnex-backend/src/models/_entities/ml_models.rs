@@ -38,6 +38,8 @@ pub struct Model {
     /// read from the files at import.
     #[sea_orm(column_type = "JsonBinary", nullable)]
     pub audio_meta: Option<Json>,
+    /// D184 source of the last write (D1066), copied into its version.
+    pub source_ref: String,
     pub created_at: DateTimeWithTimeZone,
     pub updated_at: DateTimeWithTimeZone,
 }

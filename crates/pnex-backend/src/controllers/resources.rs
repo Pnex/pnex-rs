@@ -72,10 +72,21 @@ fn error_response(e: svc::ResourceError, kind: &str) -> Response {
 /// Common preamble of the `{kind}/{id}/…` routes: unknown kind 400,
 /// missing / cross-org resource 404 (resolved through the registry).
 async fn require_resource(ctx: &AppContext, org: &OrgContext, kind: &str, id: &str) -> Result<()> {
+    resolve_in(ctx, org, kind, id, svc::registry::Registry::entry).await
+}
+
+/// `require_resource` for a labels kind (`object:<type>`, SEC-97).
+async fn resolve_in(
+    ctx: &AppContext,
+    org: &OrgContext,
+    kind: &str,
+    id: &str,
+    lookup: for<'r> fn(&'r svc::registry::Registry, &str) -> Option<&'r svc::registry::KindEntry>,
+) -> Result<()> {
     let reg = svc::registry::for_org(&ctx.db, org.org.id)
         .await
         .map_err(|_| Error::InternalServerError)?;
-    let Some(entry) = reg.entry(kind) else {
+    let Some(entry) = lookup(&reg, kind) else {
         return Err(kind_unknown(kind));
     };
     let ok = entry
@@ -110,13 +121,13 @@ async fn require_label_target(
     {
         Some(true) => Ok(()),
         Some(false) => Err(Error::NotFound),
-        None => require_resource(ctx, org, kind, id).await,
+        None => resolve_in(ctx, org, kind, id, svc::registry::Registry::label_entry).await,
     }
 }
 
 /// Whether `kind` can carry labels in this org.
 fn labelable(reg: &svc::registry::Registry, kind: &str) -> bool {
-    reg.entry(kind).is_some() || pnex_core::resources::LABEL_ONLY_KINDS.contains(&kind)
+    reg.label_entry(kind).is_some() || pnex_core::resources::LABEL_ONLY_KINDS.contains(&kind)
 }
 
 #[derive(Serialize, utoipa::ToSchema)]
@@ -1145,7 +1156,7 @@ pub fn routes() -> Routes {
     summary = "Approve a version",
     description = "Records the caller as approver of a version of a versioned object (an AI version is deployed, activated or run once approved). Idempotent: the first approval is kept. The person who launched an AI write never approves it. Requires the write permission of the kind.",
     params(
-        ("kind" = String, Path, description = "Versioned kind: `flow`, `function`, `dashboard`, `tour`, `annotation_layer`, `media_asset`, `doc`, `object_type`, `taxonomy`, `lab_project`, `agent_skill`, `agent`, `environment`, `pipeline`"),
+        ("kind" = String, Path, description = "Versioned kind: `flow`, `function`, `dashboard`, `tour`, `annotation_layer`, `media_asset`, `doc`, `object_type`, `taxonomy`, `lab_project`, `agent_skill`, `agent`, `environment`, `pipeline`, `ml_model`"),
         ("id" = String, Path, description = "Object id within its kind"),
         ("n" = i64, Path, description = "Version number")
     ),

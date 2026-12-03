@@ -1,5 +1,5 @@
 //! Versions in the change journal (ontology.md D1066): a new version, and
-//! its approval, of the 14 versioned kinds outside the ontology queue a row
+//! its approval, of the versioned kinds outside the ontology queue a row
 //! in `version_journal`. The backend drains it into the O2 `object_changes`
 //! stream, with `type_key` = the kind and `object_id` = the versioned row.
 //! One trigger catches every writer, SQL included.

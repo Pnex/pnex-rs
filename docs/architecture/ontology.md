@@ -402,6 +402,8 @@ flowchart LR
 - L'ontologie dit ce que l'objet **est** : type, propriétés typées, liens datés et sourcés.
 - Une étiquette est un classement de travail (`lot:2026`, `à-vérifier`), pour trier et filtrer. D218
   étend les étiquettes à tout objet listable et à la recherche globale.
+- Les étiquettes d'un objet sans table propre sont rangées sous le type `object:<type>` (SEC-97).
+  Un type à table propre (`device`, `flow`) garde sa clé seule.
 - Une étiquette qui porte un fait métier (`marque:grundfos`) est une dette. Sa place est une
   propriété ou un lien.
 - Les dimensions des séries O2 (`__name__`, `device_id`) ne sont pas des étiquettes. Elles
@@ -785,7 +787,8 @@ Choix de Shan, 2026-12-03. Constats : `docs/journal/audit-2026-12-03-traceabilit
 - `source_ref` remplace `author` et `created_by` dans les tables de versions. L'UI résout le nom à
   la lecture. Le contrat d'API change (`feat(api)!`).
 - Le périmètre couvre toutes les tables de versions. Un modèle (`ml_models`) reçoit sa table de
-  versions.
+  versions. Un trigger écrit une version quand le fichier ou les réglages d'inférence changent. Un
+  nouveau nom ou une vérification ne crée pas de version.
 - Une version écrite avant D1066 garde son auteur connu : `created_by` devient `manual:<id>`, un
   `author` qui est l'e-mail d'un utilisateur aussi. Sinon, elle porte `source_ref = 'unknown'`.
   Elle n'a ni marque IA ni revue.
@@ -1164,12 +1167,13 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **Annexe C** : lots C-QR1 à C-UI (§C3).
 - **Questions de Shan** : §9 et B11.
 - **D1066** : `source_ref`, marque IA, revue, ligne de provenance du tiroir, approbation par type,
-  blocage, journal des versions hors ontologie et marque IA des objets et des liens sont codés.
-  Reste, dans cet ordre : versions de `ml_models`, étiquettes système `ia:` et `revue:`, migration
-  des écrans de versions vers le tiroir commun. Une proposition acceptée ne garde pas encore la
-  marque IA de son auteur.
-- **Étiquettes (SEC-97)** : les étiquettes d'un objet d'ontologie passent sous le type
-  `object:<type>`, avec une migration des étiquettes existantes (choix de Shan, 2026-12-03).
+  blocage, journal des versions hors ontologie, marque IA des objets et des liens, et versions de
+  `ml_models` sont codés. Reste : étiquettes système `ia:` et `revue:`, migration des écrans de
+  versions vers le tiroir commun. Une proposition acceptée ne garde pas encore la marque IA de son
+  auteur.
+- **Question de Shan (D1066)** : les clés d'étiquettes système doivent être en anglais (règle des
+  identifiants). Faut-il `ai:` et `review:` à la place de `ia:` et `revue:` ? Quelles valeurs
+  (`review:pending`, `review:approved`) ? L'étiquette système attend cette réponse.
 - **Étiquettes des boîtes mail et des Tables** : l'API des étiquettes doit d'abord vérifier l'accès
   propre à l'objet (boîte personnelle D453, marquage D801), puis les deux types reçoivent des
   étiquettes (choix de Shan, 2026-12-03).

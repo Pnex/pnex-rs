@@ -310,6 +310,17 @@ impl ObjectTypeDef {
         self.system && crate::resources::KINDS.contains(&self.key.as_str())
     }
 
+    /// The labels kind of this type's objects (SEC-97): a native type keeps
+    /// its key, any other type is `object:<key>`, so an org type never
+    /// shares a kind with a label-only kind (`rule`, `function`…).
+    pub fn label_kind(&self) -> String {
+        if self.native() {
+            self.key.clone()
+        } else {
+            object_label_kind(&self.key)
+        }
+    }
+
     /// Checks an org type definition; `known` answers whether a type key
     /// exists (system, org, or this type itself).
     pub fn check(&self, known: &dyn Fn(&str) -> bool) -> Result<(), schema::FieldError> {
@@ -587,6 +598,15 @@ fn case_properties() -> Vec<PropertyDef> {
 
 /// Investigation case (cases.md K1): system type without a native table.
 pub const KIND_CASE: &str = "case";
+/// Labels kind of a case object (SEC-97).
+pub const LABEL_KIND_CASE: &str = "object:case";
+/// Prefix of the labels kind of an object outside the native tables.
+pub const OBJECT_LABEL_PREFIX: &str = "object:";
+
+/// `object:<type_key>`, the labels kind of an object of a non-native type.
+pub fn object_label_kind(type_key: &str) -> String {
+    format!("{OBJECT_LABEL_PREFIX}{type_key}")
+}
 pub const CASE_QUESTION: &str = "question";
 pub const CASE_STATUS: &str = "status";
 pub const CASE_STATUSES: [&str; 3] = ["open", CASE_CONCLUDED, "archived"];
@@ -878,5 +898,19 @@ mod tests {
             serde_json::from_str::<Vec<LinkTypeDef>>(&json).unwrap(),
             links
         );
+    }
+}
+
+#[cfg(test)]
+mod label_kind_tests {
+    use super::*;
+
+    #[test]
+    fn only_native_types_keep_their_key_as_labels_kind() {
+        let types = system_object_types();
+        let of = |k: &str| types.iter().find(|t| t.key == k).unwrap().label_kind();
+        assert_eq!(of(crate::resources::KIND_DEVICE), "device");
+        assert_eq!(of(KIND_CASE), LABEL_KIND_CASE);
+        assert_eq!(object_label_kind("rule"), "object:rule");
     }
 }

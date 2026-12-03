@@ -240,3 +240,63 @@ async fn registry_detects_with_a_real_model() {
     })
     .await;
 }
+
+/// D1066: a model keeps versions of its file and settings (a rename is no
+/// version), each with its source; a writer approves one.
+#[tokio::test]
+#[serial]
+async fn a_model_keeps_versions_of_its_settings() {
+    let base = common::spawn_mock_rauthy().await;
+    unsafe { std::env::set_var("RAUTHY_URL", &base) };
+    let alice = common::valid_token(&base, "00000000-0000-0000-0000-00000000000a", "alice", "alice@example.com");
+    loco_rs::testing::request::request_with_config::<App, _, _>(
+        RequestConfigBuilder::new().build(),
+        move |server, ctx| async move {
+            use sea_orm::ConnectionTrait;
+            let org = personal_org(&server, &alice).await;
+            let onnx = upload(&server, &alice, org, "m.onnx", b"\x08\x07weights".to_vec()).await;
+            let asset = uuid::Uuid::parse_str(onnx["id"].as_str().unwrap()).unwrap();
+            let spec = pnex_core::vision::ModelSpec {
+                family: Default::default(),
+                input_width: 416,
+                input_height: 416,
+                labels: vec!["a".into()],
+                score_threshold: 0.3,
+                nms_iou: 0.4,
+            };
+            let m = pnex_backend::services::vision::insert_model(
+                &ctx.db, org, "m", None, asset, None, &spec, 1, "manual:7".into(),
+            )
+            .await
+            .unwrap();
+            let id = m.id;
+            for sql in [
+                format!("UPDATE ml_models SET name = 'renamed' WHERE id = '{id}'"),
+                format!("UPDATE ml_models SET score_threshold = 0.5, source_ref = 'training:x' WHERE id = '{id}'"),
+            ] {
+                ctx.db.execute_unprepared(&sql).await.unwrap();
+            }
+            let rows = ctx
+                .db
+                .query_all_raw(sea_orm::Statement::from_string(
+                    sea_orm::DatabaseBackend::Postgres,
+                    format!("SELECT number, source_ref FROM ml_model_versions WHERE model_id = '{id}' ORDER BY number"),
+                ))
+                .await
+                .unwrap();
+            let got: Vec<(i32, String)> = rows
+                .iter()
+                .map(|r| (r.try_get("", "number").unwrap(), r.try_get("", "source_ref").unwrap()))
+                .collect();
+            assert_eq!(got, [(1, "manual:7".to_string()), (2, "training:x".to_string())]);
+            let res = server
+                .post(&format!("/api/v1/resources/ml_model/{id}/versions/2/approve"))
+                .add_header("Authorization", format!("Bearer {alice}"))
+                .add_header("X-Org-Id", org.to_string())
+                .await;
+            res.assert_status_ok();
+            assert!(res.json::<serde_json::Value>()["approved_at"].is_string());
+        },
+    )
+    .await;
+}

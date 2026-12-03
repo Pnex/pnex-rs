@@ -319,6 +319,7 @@ pub async fn run_check(
 pub async fn create(
     ctx: &AppContext,
     org_id: i64,
+    source_ref: &str,
     input: &AsrModelInput,
 ) -> Result<ml_models::Model, ModelError> {
     let name = clean_name(input.name.as_deref().unwrap_or_default())?;
@@ -383,6 +384,7 @@ pub async fn create(
             "license": license,
             "files": local.inspection.files,
         }))),
+        source_ref: Set(source_ref.to_string()),
         created_at: Set(now),
         updated_at: Set(now),
     }
@@ -396,6 +398,7 @@ pub async fn create(
 pub async fn update(
     ctx: &AppContext,
     org_id: i64,
+    source_ref: &str,
     id: Uuid,
     input: &AsrModelInput,
 ) -> Result<ml_models::Model, ModelError> {
@@ -405,6 +408,7 @@ pub async fn update(
         .clone()
         .unwrap_or_else(|| serde_json::json!({}));
     let mut am: ml_models::ActiveModel = row.clone().into();
+    am.source_ref = Set(source_ref.to_string());
     if let Some(name) = &input.name {
         let name = clean_name(name)?;
         if name_taken(&ctx.db, org_id, &name, Some(id)).await? {

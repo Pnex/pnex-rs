@@ -365,11 +365,11 @@ pub fn OntologyObject(id: String) -> Element {
                         }
                     }
                     // D218: labels stay discreet, after type and properties
-                    // (the labels API keys an object by its type and native id).
+                    // (the labels API keys an object by its labels kind and native id).
                     div { class: "mt-6",
                         crate::components::labels_editor::LabelsEditor {
                             key: "{o.id}",
-                            kind: o.type_key.clone(),
+                            kind: tv.def.label_kind(),
                             id: o.native_id.clone(),
                             can_write: can_write && !closed,
                         }

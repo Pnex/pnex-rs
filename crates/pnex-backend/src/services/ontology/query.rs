@@ -422,14 +422,15 @@ pub(super) async fn plan(
     if let Some(raw) = q.label.as_deref().filter(|l| !l.trim().is_empty()) {
         let (filter, _) = pnex_core::resources::parse_label_filter(raw);
         let filter = filter.ok_or_else(|| invalid("label", FIELD_INVALID))?;
-        let hits = crate::services::resources::labels::ids_with_label(
-            db,
-            org_id,
-            &filter,
-            q.type_key.as_deref(),
-        )
-        .await?;
-        let kinds = sql.bind(hits.iter().map(|(k, _)| k.clone()).collect::<Vec<_>>());
+        let kind = q.type_key.as_deref().and_then(|t| s.object_type(t)).map(|d| d.label_kind());
+        let hits = crate::services::resources::labels::ids_with_label(db, org_id, &filter, kind.as_deref()).await?;
+        // A labels kind names the object's type (`object:<type>` or a native key).
+        let prefix = pnex_core::ontology::OBJECT_LABEL_PREFIX;
+        let kinds = sql.bind(
+            hits.iter()
+                .map(|(k, _)| k.strip_prefix(prefix).unwrap_or(k).to_string())
+                .collect::<Vec<_>>(),
+        );
         let ids = sql.bind(hits.into_iter().map(|(_, i)| i).collect::<Vec<_>>());
         start.push(format!(
             "(o.type_key, o.native_id) IN (SELECT * FROM unnest({kinds}::text[], {ids}::text[]))"

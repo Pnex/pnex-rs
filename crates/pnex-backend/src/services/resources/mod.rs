@@ -73,9 +73,13 @@ pub async fn purge_for<C: sea_orm::ConnectionTrait>(
     };
 
     // 1. Doc de labels.
+    // An object outside the native tables keeps its labels under `object:<type>` (SEC-97).
     resource_labels::Entity::delete_many()
         .filter(resource_labels::Column::OrgId.eq(org_id))
-        .filter(resource_labels::Column::ResourceKind.eq(kind))
+        .filter(resource_labels::Column::ResourceKind.is_in([
+            kind.to_string(),
+            pnex_core::ontology::object_label_kind(kind),
+        ]))
         .filter(resource_labels::Column::ResourceId.eq(id))
         .exec(db)
         .await?;

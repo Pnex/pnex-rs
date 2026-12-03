@@ -64,7 +64,7 @@ struct Versioned {
     write: &'static str,
 }
 
-const VERSIONED: [Versioned; 14] = [
+const VERSIONED: [Versioned; 15] = [
     Versioned { kind: "flow", versions: "flow_versions", parent: "flow_id", number: "version_number", parents: "flows", write: "flows:write" },
     Versioned { kind: "function", versions: "function_versions", parent: "function_id", number: "version_number", parents: "functions", write: "functions:write" },
     Versioned { kind: "dashboard", versions: "dashboard_versions", parent: "dashboard_id", number: "version_number", parents: "dashboards", write: "dashboards:write" },
@@ -79,6 +79,7 @@ const VERSIONED: [Versioned; 14] = [
     Versioned { kind: "agent", versions: "agent_versions", parent: "agent_id", number: "number", parents: "agents", write: "agents:write" },
     Versioned { kind: "environment", versions: "environment_versions", parent: "environment_id", number: "number", parents: "environments", write: "environments:write" },
     Versioned { kind: "pipeline", versions: "pipeline_versions", parent: "pipeline_id", number: "version", parents: "pipelines", write: "pipelines:write" },
+    Versioned { kind: "ml_model", versions: "ml_model_versions", parent: "model_id", number: "number", parents: "ml_models", write: "ml:write" },
 ];
 
 fn versioned(kind: &str) -> Option<&'static Versioned> {
