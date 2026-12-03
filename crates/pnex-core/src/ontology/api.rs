@@ -1715,6 +1715,9 @@ pub struct OutboxConsumer {
     pub link_types: Vec<String>,
     /// The last position it acknowledged (`0` = nothing yet).
     pub cursor: String,
+    /// Changes waiting after the cursor, counted up to 10000.
+    #[serde(default)]
+    pub pending: i64,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
     pub updated_at: String,
 }

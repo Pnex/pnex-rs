@@ -7,6 +7,7 @@
 mod chart;
 pub mod object;
 mod observations;
+mod outbox;
 pub mod packs;
 pub mod profile_capture;
 mod reaction;
@@ -50,6 +51,7 @@ pub fn Ontology(tab: String, type_key: String) -> Element {
         ("schema", t!("onto-tab-schema")),
         ("links", t!("onto-link-types")),
         ("packs", t!("onto-tab-packs")),
+        ("outbox", t!("onto-tab-outbox")),
     ];
     let bar = rsx! {
         div { class: TAB_BAR, role: "tablist",
@@ -83,6 +85,8 @@ pub fn Ontology(tab: String, type_key: String) -> Element {
                 schema::LinkTypesTab { tabs: bar }
             } else if tab == "packs" {
                 packs::PacksTab { tabs: bar }
+            } else if tab == "outbox" {
+                outbox::OutboxTab { tabs: bar }
             } else {
                 ObjectsTab { initial_type: type_key, tabs: bar }
             }

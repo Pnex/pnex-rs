@@ -329,6 +329,8 @@ async fn an_outbox_consumer_reads_its_types_with_the_changed_keys() {
             Some(json!({"title": "Old", "properties": {"lang": "en", "pages": 1}, "expected_version": old["version"]}))).await;
         assert_eq!(st, 200, "{v}");
 
+        let (_, l) = call(&server, "GET", "/api/v1/ontology/outbox-consumers", &alice, org, None).await;
+        assert_eq!(l["results"][0]["pending"], 2, "the author is not followed: {l}");
         let (st, p) = call(&server, "GET", "/api/v1/ontology/outbox/erp", &alice, org, None).await;
         assert_eq!(st, 200, "{p}");
         assert_eq!(summary(&p), vec![s("create", "article", "Engines"), s("update", "article", "Old")], "{p}");
@@ -385,6 +387,7 @@ async fn an_outbox_consumer_reads_its_types_with_the_changed_keys() {
         assert_eq!((st, &u["object_types"]), (200, &json!(["article", "author"])), "{u}");
         let (st, l) = call(&server, "GET", "/api/v1/ontology/outbox-consumers", &alice, org, None).await;
         assert_eq!((st, l["results"].as_array().map(|a| a.len())), (200, Some(1)), "{l}");
+        assert_eq!(l["results"][0]["pending"], 0, "acknowledged to the end: {l}");
         let (st, _) = call(&server, "DELETE", "/api/v1/ontology/outbox-consumers/erp", &alice, org, None).await;
         assert_eq!(st, 204);
         let (st, e) = call(&server, "GET", "/api/v1/ontology/outbox/erp", &alice, org, None).await;

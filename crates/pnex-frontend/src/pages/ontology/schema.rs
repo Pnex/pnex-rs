@@ -502,7 +502,7 @@ fn LinkValuesForm(view: LinkTypeView, on_close: Callback<()>, on_saved: Callback
 }
 
 #[component]
-fn DeleteButton(value: String, on_delete: Callback<String>) -> Element {
+pub(super) fn DeleteButton(value: String, on_delete: Callback<String>) -> Element {
     rsx! {
         button {
             class: "ml-auto {DANGER_BTN}",

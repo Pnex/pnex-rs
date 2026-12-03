@@ -773,11 +773,15 @@ l'union des clés changées des lignes qu'elle remplace (choix de Shan, 2026-12-
 - `GET /api/v1/ontology/outbox/{key}?limit=` : les changements après le curseur, avec `keys` et
   `resync`.
 - `POST /api/v1/ontology/outbox/{key}/ack` (`{ "up_to": "<next>" }`) : avancer le curseur.
+- Page Ontologie, onglet « Boîte d'envoi » : la liste des consommateurs, leurs types suivis et le
+  nombre de changements en attente (`pending`, compté jusqu'à 10000). Un membre qui a
+  `ontology:write` déclare et modifie un consommateur. Avec `ontology:delete`, il le supprime (choix
+  de Shan, 2026-12-03).
 - MCP : la lecture et la déclaration sont exposées. L'acquit et la suppression sont exclus, car un
   acquit fait perdre des changements au consommateur.
 
 **Reste à faire.**
-- O3 : écran des consommateurs.
+- Faire un e2e des nœuds de flow et de l'onglet « Boîte d'envoi ».
 
 ## Annexe A — Ontologie et stockage graphe
 
@@ -1129,8 +1133,8 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **D369** : l'onglet Provenance montre les identités externes d'un objet. Un membre qui a
   `ontology:delete` peut en retirer une, après confirmation. Écrire une identité à la main reste
   réservé à l'API (choix de Shan, 2026-12-03). Dans l'onglet Liens, une ligne se déplie et charge
-  les identités de son lien. La boîte d'envoi des changements sortants (D1061) a ses routes et ses
-  nœuds de flow. Son écran reste à faire. La référence d'un objet vers
+  les identités de son lien. La boîte d'envoi des changements sortants (D1061) a ses routes, ses
+  nœuds de flow et son onglet. La référence d'un objet vers
   un objet d'une autre org par clé naturelle (`legal-research.md` §3.4) est un autre concept, le
   « Renvoi » (« Cross-reference », choix de Shan, 2026-12-03). Il n'est pas encore codé.
 - **D1056** : depuis `crm` 4.4.0, `lead.phone` a `normalize: phone`, sans migration (choix de Shan,

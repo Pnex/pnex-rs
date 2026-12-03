@@ -19434,6 +19434,11 @@
             },
             "type": "array"
           },
+          "pending": {
+            "description": "Changes waiting after the cursor, counted up to 10000.",
+            "format": "int64",
+            "type": "integer"
+          },
           "updated_at": {
             "format": "date-time",
             "type": "string"

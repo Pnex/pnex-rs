@@ -62,6 +62,7 @@ fn view(r: &QueryResult) -> Result<OutboxConsumer, DbErr> {
         object_types: r.try_get("", "object_types")?,
         link_types: r.try_get("", "link_types")?,
         cursor: r.try_get("", "cursor")?,
+        pending: 0,
         updated_at: r
             .try_get::<chrono::DateTime<chrono::FixedOffset>>("", "updated_at")?
             .to_rfc3339(),
@@ -70,8 +71,12 @@ fn view(r: &QueryResult) -> Result<OutboxConsumer, DbErr> {
 
 const COLUMNS: &str = "key, object_types, link_types, cursor, updated_at";
 
-pub async fn list<C: ConnectionTrait>(
-    db: &C,
+/// Most pending changes counted for a consumer.
+const PENDING_CAP: i64 = 10_000;
+
+/// The consumers with their pending changes.
+pub async fn list(
+    db: &DatabaseConnection,
     org_id: i64,
 ) -> Result<Vec<OutboxConsumer>, OutboxError> {
     let rows = db
@@ -82,7 +87,17 @@ pub async fn list<C: ConnectionTrait>(
             vec![org_id.into()],
         ))
         .await?;
-    Ok(rows.iter().map(view).collect::<Result<_, _>>()?)
+    let mut out: Vec<OutboxConsumer> = rows.iter().map(view).collect::<Result<_, _>>()?;
+    for c in &mut out {
+        let filter = Filter {
+            types: Some(c.object_types.clone()),
+            link_types: Some(c.link_types.clone()),
+            copying: false,
+        };
+        let since = Cursor::parse(&c.cursor).unwrap_or_default();
+        c.pending = feed::pending(db, org_id, since, &filter, PENDING_CAP).await?;
+    }
+    Ok(out)
 }
 
 pub async fn get<C: ConnectionTrait>(

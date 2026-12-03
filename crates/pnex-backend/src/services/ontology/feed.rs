@@ -177,6 +177,38 @@ pub async fn page(
     })
 }
 
+/// Settled changes after `since` that `filter` keeps, counted up to `cap`.
+pub async fn pending(
+    db: &DatabaseConnection,
+    org_id: i64,
+    since: Cursor,
+    filter: &Filter,
+    cap: i64,
+) -> Result<i64, FeedError> {
+    let row = db
+        .query_one_raw(stmt(
+            &format!(
+                "SELECT count(*) AS n FROM (SELECT 1 FROM ontology_changes \
+                 WHERE org_id = $1 AND (txid, seq) > ($2::text::xid8, $3) AND {SETTLED} \
+                   AND (kind <> 'object' OR $7 OR type_key = ANY($4)) \
+                   AND (kind <> 'link' OR $8 OR type_key = ANY($5)) \
+                 LIMIT $6) s"
+            ),
+            vec![
+                org_id.into(),
+                since.txid.to_string().into(),
+                since.seq.into(),
+                filter.types.clone().unwrap_or_default().into(),
+                filter.link_types.clone().unwrap_or_default().into(),
+                cap.into(),
+                filter.types.is_none().into(),
+                filter.link_types.is_none().into(),
+            ],
+        ))
+        .await?;
+    Ok(row.and_then(|r| r.try_get("", "n").ok()).unwrap_or(0))
+}
+
 /// The newest settled position of the org (`0` when the feed is empty).
 pub async fn head(db: &DatabaseConnection, org_id: i64) -> Result<Cursor, FeedError> {
     head_in(db, org_id).await
