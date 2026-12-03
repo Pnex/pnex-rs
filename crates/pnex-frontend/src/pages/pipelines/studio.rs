@@ -101,7 +101,7 @@ pub fn PipelineStudio(id: String) -> Element {
     });
     let tables = use_resource(move || async move {
         let _ = generation();
-        api::pipelines::tables().await
+        api::pipelines::tables("").await
     });
     let runs = use_resource(move || async move {
         let _ = generation();

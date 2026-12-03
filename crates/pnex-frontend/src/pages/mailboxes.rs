@@ -15,13 +15,14 @@ use crate::api::error::ApiError;
 use crate::api::iam::{ServiceAccount, Team};
 use crate::components::badges::date_label;
 use crate::components::confirm::ConfirmDialog;
-use crate::components::crud::filters::{FilterBar, SearchInput};
+use crate::components::crud::filters::{FilterBar, LabelFilterInput, SearchInput};
 use crate::components::crud::form::FormDialog;
 use crate::components::crud::layout::{ListLayout, DANGER_BTN};
 use crate::components::crud::pager::{page_slice, ListPager};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::icons;
+use crate::components::labels_editor::{use_row_labels, LabelChips, LabelsButton};
 use crate::components::modal::{Modal, MODAL_FOOTER};
 use crate::components::secret_field::{can_manage_secrets, SecretDraft, SecretField};
 use crate::components::ui::{State, StateMark, BTN_SECONDARY, FIELD_HELP, FIELD_LABEL, INPUT};
@@ -63,6 +64,8 @@ fn search_hit(m: &Mailbox, term: &str) -> bool {
 pub fn Mailboxes() -> Element {
     let mut reload = use_signal(|| 0u32);
     let search = use_signal(String::new);
+    // D218: label filter ("name" or "name:value"), applied server-side.
+    let filter_label = use_signal(String::new);
     let mut page = use_signal(|| 0i64);
     // None = closed, Some(None) = create, Some(Some(m)) = edit.
     let mut editing = use_signal(|| None::<Option<Mailbox>>);
@@ -75,7 +78,15 @@ pub fn Mailboxes() -> Element {
 
     let list = use_resource(move || {
         let _ = reload();
-        async move { api::mailboxes::list().await }
+        let label = filter_label();
+        async move { api::mailboxes::list(&label).await }
+    });
+    // D218: own labels of the loaded rows.
+    let row_labels = use_row_labels(pnex_core::resources::KIND_MAILBOX, move || {
+        match &*list.value().read() {
+            Some(Ok(all)) => all.iter().map(|m| m.id.clone()).collect(),
+            _ => Vec::new(),
+        }
     });
     let teams = use_resource(|| async { api::iam::teams().await.unwrap_or_default() });
     let team_list = teams.cloned().unwrap_or_default();
@@ -116,7 +127,8 @@ pub fn Mailboxes() -> Element {
 
     let owner_teams = team_list.clone();
     let columns = vec![
-        Column::new(t!("mailboxes-col-name").to_string(), |m: &Mailbox| {
+        Column::new(t!("mailboxes-col-name").to_string(), move |m: &Mailbox| {
+            let labels = row_labels.get(&m.id).cloned().unwrap_or_default();
             rsx! {
                 if m.readable {
                     Link {
@@ -128,6 +140,7 @@ pub fn Mailboxes() -> Element {
                     div { class: "text-sm font-medium text-gray-900", {m.name.clone()} }
                 }
                 div { class: "text-xs text-gray-500 break-all", {m.address.clone()} }
+                LabelChips { labels }
             }
         }),
         Column::new(t!("mailboxes-col-owner").to_string(), move |m: &Mailbox| {
@@ -147,8 +160,16 @@ pub fn Mailboxes() -> Element {
             let (id, paused) = (m.id.clone(), m.state == MailboxState::Paused);
             let can_manage = can_write && manages(m, me, shared_write);
             let can_moderate = can_write && moderates(m, me, shared_write);
+            let label_id = m.id.clone();
             rsx! {
                 div { class: "flex flex-wrap gap-2",
+                    // D454: whoever manages the mailbox labels it.
+                    LabelsButton {
+                        kind: pnex_core::resources::KIND_MAILBOX.to_string(),
+                        id: label_id,
+                        can_write: can_manage,
+                        on_changed: move |_| reload.with_mut(|r| *r += 1),
+                    }
                     if can_manage {
                         button {
                             class: ROW_BTN,
@@ -202,6 +223,11 @@ pub fn Mailboxes() -> Element {
                         placeholder: t!("mailboxes-search-placeholder").to_string(),
                         value: search,
                         page: Some(page),
+                        on_submit: move |_| page.set(0),
+                    }
+                    LabelFilterInput {
+                        placeholder: t!("resources-label-filter-placeholder").to_string(),
+                        value: filter_label,
                         on_submit: move |_| page.set(0),
                     }
                 }

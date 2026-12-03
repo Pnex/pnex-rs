@@ -183,7 +183,7 @@ pub fn PipelineTable(id: String) -> Element {
         None => return rsx! {},
     };
     let can_write = can("datasets:write");
-    let tables = use_resource(api::pipelines::tables);
+    let tables = use_resource(|| api::pipelines::tables(""));
     let open_by_name = move |name: String| {
         let found = match &*tables.read() {
             Some(Ok(list)) => list.iter().find(|t| t.name == name).map(|t| t.id.clone()),

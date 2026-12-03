@@ -84,10 +84,15 @@ pub const KIND_AGENT: &str = "agent";
 pub const KIND_ENVIRONMENT: &str = "environment";
 pub const KIND_APP: &str = "app";
 pub const KIND_RULE: &str = "rule";
+/// Labels need the object's own access first: a mailbox is labelled by
+/// whoever manages it (mail.md D454), a Table read needs its markings
+/// cleared (governance.md D801).
+pub const KIND_MAILBOX: &str = "mailbox";
+pub const KIND_DATASET: &str = "dataset";
 
 /// Label-only kinds (the ontology types — [`KINDS`] and org types — are
 /// labelable too, through the registry).
-pub const LABEL_ONLY_KINDS: [&str; 14] = [
+pub const LABEL_ONLY_KINDS: [&str; 16] = [
     KIND_FUNCTION,
     KIND_FIRMWARE_PROJECT,
     KIND_CONTROL,
@@ -102,6 +107,8 @@ pub const LABEL_ONLY_KINDS: [&str; 14] = [
     KIND_ENVIRONMENT,
     KIND_APP,
     KIND_RULE,
+    KIND_MAILBOX,
+    KIND_DATASET,
 ];
 
 // ─────────────────────────── relations ───────────────────────────

@@ -138,8 +138,10 @@ pub async fn builds(limit: i64, offset: i64) -> Result<Paginated<Build>, ApiErro
     client::request(Method::GET, &path, None).await
 }
 
-pub async fn tables() -> Result<Vec<Dataset>, ApiError> {
-    client::request_all("/api/v1/datasets").await
+/// Tables of the org; `label` filters (D218).
+pub async fn tables(label: &str) -> Result<Vec<Dataset>, ApiError> {
+    let query = client::filter_query(&[("label", Some(label))]);
+    client::request_all(&format!("/api/v1/datasets{query}")).await
 }
 
 pub async fn table(id: &str) -> Result<Dataset, ApiError> {

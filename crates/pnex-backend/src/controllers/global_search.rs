@@ -568,9 +568,19 @@ async fn fetch_labels(
     }
     let reg = registry::for_org(db, org_id).await?;
     let mut out = Vec::new();
+    let mut hidden: std::collections::HashMap<String, std::collections::HashSet<String>> =
+        std::collections::HashMap::new();
     for (kind, id, set) in hits {
         // A kind the caller cannot read stays hidden, name and labels (R2).
         if labels::label_only_read_permission(&kind).is_some_and(|p| !org.can(p)) {
+            continue;
+        }
+        // So does a row under a marking the caller is not cleared for (D801).
+        if !hidden.contains_key(&kind) {
+            let ids = labels::hidden_ids(db, org_id, org.auth.user.id, &kind).await?;
+            hidden.insert(kind.clone(), ids);
+        }
+        if hidden.get(&kind).is_some_and(|h| h.contains(&id)) {
             continue;
         }
         let name = match labels::label_only_name(db, org_id, &kind, &id).await? {

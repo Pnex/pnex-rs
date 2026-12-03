@@ -165,6 +165,8 @@ fn label_only_table(kind: &str) -> Option<(&'static str, &'static str, &'static 
         k if k == r::KIND_ENVIRONMENT => ("environments", "name", "environments:read"),
         k if k == r::KIND_APP => ("apps", "name", "apps:read"),
         k if k == r::KIND_RULE => ("rules", "name", "rules:read"),
+        k if k == r::KIND_MAILBOX => ("mailboxes", "name", "mail:read"),
+        k if k == r::KIND_DATASET => ("datasets", "name", "datasets:read"),
         _ => return None,
     })
 }
@@ -197,6 +199,24 @@ pub async fn name_ids(
             .filter_map(|r| r.try_get::<String>("", "id").ok())
             .collect(),
     ))
+}
+
+/// Ids of `kind` whose labels `user` may not see (D801): a Table or an
+/// object under a marking `user` is not cleared for. Other kinds hide none.
+pub async fn hidden_ids(
+    db: &DatabaseConnection,
+    org_id: i64,
+    user: i64,
+    kind: &str,
+) -> Result<HashSet<String>, DbErr> {
+    use crate::services::governance;
+    if kind == pnex_core::resources::KIND_DATASET {
+        governance::hidden_datasets(db, org_id, user).await
+    } else if kind.starts_with(pnex_core::ontology::OBJECT_LABEL_PREFIX) {
+        governance::hidden_objects(db, org_id, user).await
+    } else {
+        Ok(HashSet::new())
+    }
 }
 
 /// Whether `id` is a row of the org for a label-only kind: `None` when the

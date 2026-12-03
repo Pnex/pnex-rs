@@ -264,10 +264,11 @@ struct PageQuery {
     tag = "datasets",
     operation_id = "datasets_list",
     summary = "List the datasets",
-    description = "Datasets of the org by name, each with the rows and bytes of its current view. Requires `datasets:read`. Paginated (`limit`/`offset`).",
-    params(PageQuery),
+    description = "Datasets of the org by name, each with the rows and bytes of its current view. Requires `datasets:read`. Paginated (`limit`/`offset`), filtered by `label` (D218, a Table under a marking the caller is not cleared for never matches) and `search` on the name.",
+    params(pagination::LabeledPageQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<pnex_core::datasets::Dataset>),
+        (status = 400, description = "Invalid `label` filter", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -275,13 +276,30 @@ struct PageQuery {
 async fn list(
     State(ctx): State<AppContext>,
     org: OrgContext,
-    Query(q): Query<PageQuery>,
+    Query(q): Query<pagination::LabeledPageQuery>,
 ) -> Result<Response> {
-    let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
-    match datasets::list(&ctx.db, org.org.id, page.limit, page.offset).await {
+    let page = q.page();
+    let kind = pnex_core::resources::KIND_DATASET;
+    let mut only = match q.uuids(&ctx.db, org.org.id, kind).await {
+        Ok(only) => only,
+        Err(resp) => return Ok(resp),
+    };
+    // A label must not reveal a Table the caller may not read (D801).
+    if let (Some(ids), Some(_)) = (only.as_mut(), q.label.as_deref().filter(|l| !l.is_empty())) {
+        let hidden = crate::services::resources::labels::hidden_ids(
+            &ctx.db,
+            org.org.id,
+            org.auth.user.id,
+            kind,
+        )
+        .await
+        .map_err(|_| Error::InternalServerError)?;
+        ids.retain(|id| !hidden.contains(&id.to_string()));
+    }
+    match datasets::list(&ctx.db, org.org.id, only, page.limit, page.offset).await {
         Ok((count, rows)) => format::json(pagination::envelope(
             "/api/v1/datasets",
-            &[],
+            &q.filters(),
             page,
             count,
             rows,

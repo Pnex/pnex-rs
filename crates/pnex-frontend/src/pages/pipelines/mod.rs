@@ -262,7 +262,7 @@ fn PipelineList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
     let can_write = can("pipelines:write");
     let tables = use_resource(move || async move {
         let _ = reload();
-        api::pipelines::tables().await
+        api::pipelines::tables("").await
     });
     let (state, all) = match &*list.read() {
         None => (None, Vec::new()),
@@ -417,17 +417,30 @@ fn PipelineList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
 }
 
 #[component]
-fn TableList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
+fn TableList(mut reload: Signal<u32>, adding: Signal<bool>) -> Element {
     let search = use_signal(String::new);
     let mut page = use_signal(|| 0i64);
     let mut name = use_signal(String::new);
     let mut busy = use_signal(|| false);
     let mut error = use_signal(|| None::<String>);
     let navigator = use_navigator();
-    let list = use_resource(move || async move {
-        let _ = reload();
-        api::pipelines::tables().await
+    // D218: label filter ("name" or "name:value"), applied server-side.
+    let filter_label = use_signal(String::new);
+    let list = use_resource(move || {
+        let label = filter_label();
+        async move {
+            let _ = reload();
+            api::pipelines::tables(&label).await
+        }
     });
+    // D218: own labels of the loaded rows (whole list, paged here).
+    let row_labels = use_row_labels(pnex_core::resources::KIND_DATASET, move || {
+        match &*list.read() {
+            Some(Ok(all)) => all.iter().map(|d| d.id.clone()).collect(),
+            _ => Vec::new(),
+        }
+    });
+    let can_write = can("datasets:write");
     let (state, all) = match &*list.read() {
         None => (None, Vec::new()),
         Some(Ok(v)) => (Some(Ok(())), v.clone()),
@@ -435,8 +448,12 @@ fn TableList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
     };
     let (count, rows) = page_of(all, |d: &Dataset| &d.name, &search(), page());
     let columns = vec![
-        Column::new(t!("pipe-col-name").to_string(), |d: &Dataset| {
-            rsx! { "{d.name}" }
+        Column::new(t!("pipe-col-name").to_string(), move |d: &Dataset| {
+            let labels = row_labels.get(&d.id).cloned().unwrap_or_default();
+            rsx! {
+                "{d.name}"
+                LabelChips { labels }
+            }
         })
         .with_td_class("font-medium text-gray-900"),
         Column::new(t!("pipe-col-rows").to_string(), |d: &Dataset| {
@@ -460,6 +477,22 @@ fn TableList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
                 }
             }
         }),
+        Column::new(String::new(), move |d: &Dataset| {
+            let id = d.id.clone();
+            rsx! {
+                // The row opens the Table: a click here (or in the modal) stays here.
+                span { onclick: move |e: MouseEvent| e.stop_propagation(),
+                    LabelsButton {
+                        kind: pnex_core::resources::KIND_DATASET.to_string(),
+                        id,
+                        can_write,
+                        on_changed: move |_| reload.with_mut(|r| *r += 1),
+                    }
+                }
+            }
+        })
+        .header_sr_only()
+        .actions(),
     ];
     let submit = move |_| {
         let title = name().trim().to_string();
@@ -484,6 +517,11 @@ fn TableList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
                     value: search,
                     on_submit: move |_| page.set(0),
                     page: Some(page),
+                }
+                LabelFilterInput {
+                    placeholder: t!("resources-label-filter-placeholder").to_string(),
+                    value: filter_label,
+                    on_submit: move |_| page.set(0),
                 }
             }
             ListStates {

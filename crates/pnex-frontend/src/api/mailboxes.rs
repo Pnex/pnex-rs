@@ -9,9 +9,10 @@ use pnex_core::Paginated;
 use crate::api::client;
 use crate::api::error::ApiError;
 
-/// `GET /api/v1/mailboxes`, every page.
-pub async fn list() -> Result<Vec<Mailbox>, ApiError> {
-    client::request_all("/api/v1/mailboxes").await
+/// `GET /api/v1/mailboxes`, every page; `label` filters (D218).
+pub async fn list(label: &str) -> Result<Vec<Mailbox>, ApiError> {
+    let query = client::filter_query(&[("label", Some(label))]);
+    client::request_all(&format!("/api/v1/mailboxes{query}")).await
 }
 
 /// `POST /api/v1/mailboxes`.

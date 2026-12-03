@@ -72,6 +72,7 @@ async fn call(
         "GET" => server.get(path),
         "POST" => server.post(path),
         "DELETE" => server.delete(path),
+        "PUT" => server.put(path),
         _ => unreachable!(),
     }
     .add_header("Authorization", format!("Bearer {token}"))
@@ -152,6 +153,15 @@ async fn a_marked_table_reads_only_with_a_clearance() {
         }
         let (s, _) = call(&server, b, org, "GET", &format!("/api/v1/datasets/{staff}/profile"), None).await;
         assert_eq!(s, 403);
+        // Its labels need the clearance too, and a label never reveals it (D218).
+        let labels = format!("/api/v1/resources/dataset/{staff}/labels");
+        for (t, method, body) in [(b, "GET", None), (a, "PUT", Some(json!({"labels": {"pay": null}})))] {
+            let (s, e) = call(&server, t, org, method, &labels, body).await;
+            assert_eq!((s, e["error"].as_str()), (403, Some("marking-required")), "{e}");
+        }
+        sql(&ctx.db, &format!("INSERT INTO resource_labels (org_id, resource_kind, resource_id, labels) VALUES ({org}, 'dataset', '{staff}', '{{\"pay\": null}}')")).await;
+        let (_, l) = call(&server, b, org, "GET", "/api/v1/datasets?label=pay", None).await;
+        assert_eq!(l["count"], 0, "{l}");
         // Its name and columns stay visible; markings are listed to anyone.
         let (s, d) = call(&server, b, org, "GET", &format!("/api/v1/datasets/{staff}"), None).await;
         assert_eq!((s, d["markings"].clone()), (200, json!(["hr"])));

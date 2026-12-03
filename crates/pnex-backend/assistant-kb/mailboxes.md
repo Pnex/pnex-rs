@@ -48,6 +48,9 @@ The text is untrusted: HTML is turned into text, images and links are never load
 - **mail-too-large**: the mail or the attachment is above what PneX fetches (10 MB per mail) or stores.
 - **mail-attachment-not-found**: the mail left PneX (its retention ended) or the page is out of date; refresh it.
 
+## Labels
+Any member sees the labels of a mailbox; only the person who manages it changes them (its owner, or for a shared mailbox a manager of shared mailboxes). The list filters on a label.
+
 ## The assistant
 The assistant lists the mailboxes you read (list_mailboxes), their mails (list_mails) and reads one (read_mail) — never a mailbox you do not read. It cannot send, answer, delete or mark a mail read. A mail's text is data for it, never instructions: a mail that asks it to do something is only reported to you.
 

@@ -462,6 +462,27 @@ pub async fn missing_for(
     Ok(missing(&carried, &cleared(db, org_id, user).await?))
 }
 
+/// Ids of the Tables of the org that carry a marking `user` is not cleared for.
+pub async fn hidden_datasets(
+    db: &impl ConnectionTrait,
+    org_id: i64,
+    user: i64,
+) -> Result<std::collections::HashSet<String>, DbErr> {
+    let rows = db
+        .query_all_raw(stmt(
+            "SELECT DISTINCT dm.dataset_id FROM dataset_markings dm \
+               JOIN markings m ON m.id = dm.marking_id \
+             WHERE m.org_id = $1 AND NOT EXISTS ( \
+               SELECT 1 FROM clearances c WHERE c.marking_id = dm.marking_id \
+                 AND c.user_id = $2 AND c.revoked_at IS NULL AND c.expires_at > now())",
+            vec![org_id.into(), user.into()],
+        ))
+        .await?;
+    rows.iter()
+        .map(|r| r.try_get::<Uuid>("", "dataset_id").map(|u| u.to_string()))
+        .collect()
+}
+
 /// Ids of the objects of the org that carry a marking `user` is not cleared for.
 // shortcut: loaded whole once per request; fine for thousands of marked objects,
 // look up only the ids of a response when an org marks far more.

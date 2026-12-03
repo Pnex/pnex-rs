@@ -183,6 +183,7 @@ mod m20261203_000188_version_journal;
 mod m20261203_000189_object_ai_mark;
 mod m20261203_000190_ml_model_versions;
 mod m20261203_000191_object_label_kind;
+mod m20261203_000192_label_purge_mail_tables;
 
 pub struct Migrator;
 
@@ -362,6 +363,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261203_000189_object_ai_mark::Migration),
             Box::new(m20261203_000190_ml_model_versions::Migration),
             Box::new(m20261203_000191_object_label_kind::Migration),
+            Box::new(m20261203_000192_label_purge_mail_tables::Migration),
         ]
     }
 }

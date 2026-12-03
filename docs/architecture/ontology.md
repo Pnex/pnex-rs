@@ -404,6 +404,9 @@ flowchart LR
   étend les étiquettes à tout objet listable et à la recherche globale.
 - Les étiquettes d'un objet sans table propre sont rangées sous le type `object:<type>` (SEC-97).
   Un type à table propre (`device`, `flow`) garde sa clé seule.
+- L'API des étiquettes vérifie d'abord l'accès propre à l'objet. Seule la personne qui gère une
+  boîte mail l'étiquette (D454). Une Table ou un objet marqué exige l'habilitation, à la lecture
+  comme à l'écriture (D801). Une recherche par étiquette ne montre jamais un objet caché.
 - Une étiquette qui porte un fait métier (`marque:grundfos`) est une dette. Sa place est une
   propriété ou un lien.
 - Les dimensions des séries O2 (`__name__`, `device_id`) ne sont pas des étiquettes. Elles
@@ -1174,6 +1177,3 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **Question de Shan (D1066)** : les clés d'étiquettes système doivent être en anglais (règle des
   identifiants). Faut-il `ai:` et `review:` à la place de `ia:` et `revue:` ? Quelles valeurs
   (`review:pending`, `review:approved`) ? L'étiquette système attend cette réponse.
-- **Étiquettes des boîtes mail et des Tables** : l'API des étiquettes doit d'abord vérifier l'accès
-  propre à l'objet (boîte personnelle D453, marquage D801), puis les deux types reçoivent des
-  étiquettes (choix de Shan, 2026-12-03).

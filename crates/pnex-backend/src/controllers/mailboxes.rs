@@ -49,7 +49,7 @@ pub fn routes() -> Routes {
         )
 }
 
-fn caller(org: &OrgContext) -> Caller {
+pub(crate) fn caller(org: &OrgContext) -> Caller {
     Caller {
         user_id: org.auth.user.id,
         manages_shared: org.can(mail::SHARED_WRITE),
@@ -113,28 +113,41 @@ struct PageQuery {
     tag = "mail",
     operation_id = "mailboxes_list",
     summary = "List mailboxes",
-    description = "Mailboxes of the organization polled by PneX: personal ones (a member or a service account), shared ones (read by their teams), with their state and last error. Never a password; `readable` says whether the caller reads its messages. Any member.",
-    params(PageQuery),
-    responses((status = 200, body = pnex_core::Paginated<Mailbox>)),
+    description = "Mailboxes of the organization polled by PneX: personal ones (a member or a service account), shared ones (read by their teams), with their state and last error. Never a password; `readable` says whether the caller reads its messages. Filtered by `label` (D218) and `search` on the name. Any member.",
+    params(pagination::LabeledPageQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<Mailbox>),
+        (status = 400, description = "Invalid `label` filter", body = crate::openapi::ErrorDetail)
+    ),
     security(("bearer" = [], "org" = []))
 )]
 async fn list(
     State(ctx): State<AppContext>,
     org: OrgContext,
-    Query(q): Query<PageQuery>,
+    Query(q): Query<pagination::LabeledPageQuery>,
 ) -> Result<Response> {
-    let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
-    let (rows, access) = match (
+    let page = q.page();
+    let only = match q
+        .uuids(&ctx.db, org.org.id, pnex_core::resources::KIND_MAILBOX)
+        .await
+    {
+        Ok(only) => only,
+        Err(resp) => return Ok(resp),
+    };
+    let (mut rows, access) = match (
         mail::list(&ctx.db, org.org.id).await,
         Access::of(&ctx.db, org.org.id, caller(&org)).await,
     ) {
         (Ok(r), Ok(a)) => (r, a),
         _ => return Err(Error::InternalServerError),
     };
+    if let Some(only) = only {
+        rows.retain(|r| only.contains(&r.id));
+    }
     let views = mail::views(&ctx.db, &access, &rows)
         .await
         .map_err(|_| Error::InternalServerError)?;
-    pagination::paged("/api/v1/mailboxes", &[], page, views)
+    pagination::paged("/api/v1/mailboxes", &q.filters(), page, views)
 }
 
 #[utoipa::path(

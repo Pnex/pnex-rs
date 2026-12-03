@@ -234,6 +234,8 @@ Liste harmonisée dans le groupe de menu Sources (écran `/mailboxes`). Le bouto
 
 Pas de nouveau type de principal. Permissions : `mail:read`, `mail:write`, `mail:delete`, `mail.content:read`, `mail.shared:write` (Admin), `mail:send`.
 
+Une boîte reçoit des étiquettes (D218). Tout membre les voit. Seule la personne qui gère la boîte les modifie.
+
 ### D455 — Les messages sont stockés, exposés comme type système `mail_message`
 
 Stockage et déclencheur, pas déclencheur seul. La table `mail_messages` existe. Le type système `mail_message` de l'ontologie n'est pas codé.

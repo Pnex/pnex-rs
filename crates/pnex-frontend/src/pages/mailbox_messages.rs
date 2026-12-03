@@ -47,7 +47,7 @@ pub fn MailboxMessages(id: String) -> Element {
     let mailbox = use_resource(move || {
         let id = mailbox_id.clone();
         async move {
-            api::mailboxes::list()
+            api::mailboxes::list("")
                 .await
                 .ok()
                 .and_then(|all| all.into_iter().find(|m| m.id == id))

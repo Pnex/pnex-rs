@@ -15,7 +15,7 @@ pub(super) fn MailReceivedForm(
     initial: MailReceivedConfig,
     can_write: bool,
 ) -> Element {
-    let boxes = use_resource(|| async { api::mailboxes::list().await.unwrap_or_default() });
+    let boxes = use_resource(|| async { api::mailboxes::list("").await.unwrap_or_default() });
     let mut config = use_signal(move || initial.clone());
     let mut apply = move |next: MailReceivedConfig| {
         config.set(next.clone());
@@ -151,7 +151,7 @@ fn MailFilter(
 /// server; what the mail becomes (draft or sent) is the mailbox's setting.
 #[component]
 pub(super) fn MailSendForm(mut cx: EditorCx, initial: MailSendConfig, can_write: bool) -> Element {
-    let boxes = use_resource(|| async { api::mailboxes::list().await.unwrap_or_default() });
+    let boxes = use_resource(|| async { api::mailboxes::list("").await.unwrap_or_default() });
     let mut config = use_signal(move || initial.clone());
     let sending: Vec<(String, String)> = boxes
         .read()

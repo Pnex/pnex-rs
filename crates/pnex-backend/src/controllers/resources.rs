@@ -109,6 +109,7 @@ async fn require_label_target(
     org: &OrgContext,
     kind: &str,
     id: &str,
+    write: bool,
 ) -> Result<()> {
     if let Some(perm) = svc::labels::label_only_read_permission(kind) {
         if !org.can(perm) {
@@ -119,10 +120,48 @@ async fn require_label_target(
         .await
         .map_err(|_| Error::InternalServerError)?
     {
-        Some(true) => Ok(()),
-        Some(false) => Err(Error::NotFound),
-        None => resolve_in(ctx, org, kind, id, svc::registry::Registry::label_entry).await,
+        Some(true) => {}
+        Some(false) => return Err(Error::NotFound),
+        None => resolve_in(ctx, org, kind, id, svc::registry::Registry::label_entry).await?,
     }
+    require_own_access(ctx, org, kind, id, write).await
+}
+
+/// The object's own access before its labels: a mailbox is labelled by
+/// whoever manages it (mail.md D454), a Table or an object under a marking
+/// needs its clearance (governance.md D801).
+async fn require_own_access(
+    ctx: &AppContext,
+    org: &OrgContext,
+    kind: &str,
+    id: &str,
+    write: bool,
+) -> Result<()> {
+    use crate::services::mail;
+    if kind == pnex_core::resources::KIND_MAILBOX && write {
+        let uuid = uuid::Uuid::parse_str(id).map_err(|_| Error::NotFound)?;
+        let row = mail::find(&ctx.db, org.org.id, uuid)
+            .await
+            .map_err(|_| Error::NotFound)?;
+        let access = mail::Access::of(&ctx.db, org.org.id, super::mailboxes::caller(org))
+            .await
+            .map_err(|_| Error::InternalServerError)?;
+        if !access.manages(&row) {
+            return Err(crate::auth::access_denied("mail:write"));
+        }
+    }
+    let hidden = svc::labels::hidden_ids(&ctx.db, org.org.id, org.auth.user.id, kind)
+        .await
+        .map_err(|_| Error::InternalServerError)?;
+    if hidden.contains(id) {
+        return Err(super::coded_error(
+            StatusCode::FORBIDDEN,
+            err_codes::MARKING_REQUIRED,
+            "A clearance is missing for a marking of this object.",
+            None,
+        ));
+    }
+    Ok(())
 }
 
 /// Whether `kind` can carry labels in this org.
@@ -169,7 +208,7 @@ async fn get_labels(
     org: OrgContext,
     Path((kind, id)): Path<(String, String)>,
 ) -> Result<Response> {
-    require_label_target(&ctx, &org, &kind, &id).await?;
+    require_label_target(&ctx, &org, &kind, &id, false).await?;
     let labels = svc::labels::get_labels(&ctx.db, org.org.id, &kind, &id)
         .await
         .map_err(|_| Error::InternalServerError)?
@@ -201,7 +240,7 @@ async fn put_labels(
     Path((kind, id)): Path<(String, String)>,
     Json(body): Json<Value>,
 ) -> Result<Response> {
-    require_label_target(&ctx, &org, &kind, &id).await?;
+    require_label_target(&ctx, &org, &kind, &id, true).await?;
     let Some(doc) = body.get("labels") else {
         return Ok(field_status("labels", err_codes::FIELD_REQUIRED));
     };
@@ -286,9 +325,13 @@ async fn labels_query(
             &format!("{}:{LABELS_QUERY_MAX}", err_codes::FIELD_MAX_LENGTH),
         ));
     }
-    let labels = svc::labels::labels_for_many(&ctx.db, org.org.id, &body.kind, &body.ids)
+    let mut labels = svc::labels::labels_for_many(&ctx.db, org.org.id, &body.kind, &body.ids)
         .await
         .map_err(|_| Error::InternalServerError)?;
+    let hidden = svc::labels::hidden_ids(&ctx.db, org.org.id, org.auth.user.id, &body.kind)
+        .await
+        .map_err(|_| Error::InternalServerError)?;
+    labels.retain(|id, _| !hidden.contains(id));
     format::json(LabelsBatch { labels })
 }
 
@@ -1098,7 +1141,7 @@ async fn search(
     if kinds.iter().any(|k| !labelable(&reg, k)) {
         return Ok(field_status("kinds", err_codes::FIELD_INVALID));
     }
-    let results: Vec<SearchResultItem> =
+    let mut results: Vec<SearchResultItem> =
         svc::labels::ids_with_label(&ctx.db, org.org.id, &filter, None)
             .await
             .map_err(|_| Error::InternalServerError)?
@@ -1106,6 +1149,21 @@ async fn search(
             .filter(|(k, _)| kinds.is_empty() || kinds.contains(k))
             .map(|(kind, id)| SearchResultItem { kind, id })
             .collect();
+    // A row the caller may not read leaves the answer (R2, D801).
+    let mut hidden =
+        std::collections::HashMap::<String, std::collections::HashSet<String>>::new();
+    for r in &results {
+        if !hidden.contains_key(&r.kind) {
+            let ids = svc::labels::hidden_ids(&ctx.db, org.org.id, org.auth.user.id, &r.kind)
+                .await
+                .map_err(|_| Error::InternalServerError)?;
+            hidden.insert(r.kind.clone(), ids);
+        }
+    }
+    results.retain(|r| {
+        !hidden.get(&r.kind).is_some_and(|h| h.contains(&r.id))
+            && svc::labels::label_only_read_permission(&r.kind).is_none_or(|p| org.can(p))
+    });
     let mut filters = vec![("label".to_string(), q.label.clone())];
     if let Some(k) = q.kinds.clone().filter(|k| !k.is_empty()) {
         filters.push(("kinds".to_string(), k));

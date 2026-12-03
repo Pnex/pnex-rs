@@ -51232,7 +51232,7 @@
     },
     "/api/v1/datasets": {
       "get": {
-        "description": "Datasets of the org by name, each with the rows and bytes of its current view. Requires `datasets:read`. Paginated (`limit`/`offset`).",
+        "description": "Datasets of the org by name, each with the rows and bytes of its current view. Requires `datasets:read`. Paginated (`limit`/`offset`), filtered by `label` (D218, a Table under a marking the caller is not cleared for never matches) and `search` on the name.",
         "operationId": "datasets_list",
         "parameters": [
           {
@@ -51262,6 +51262,24 @@
               "format": "int64",
               "type": "integer"
             }
+          },
+          {
+            "description": "Label filter `name` / `name:value` (D218), several comma-separated terms all required.",
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Part of the name (case-insensitive).",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -51274,6 +51292,16 @@
               }
             },
             "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `label` filter"
           },
           "401": {
             "content": {
@@ -72683,7 +72711,7 @@
     },
     "/api/v1/mailboxes": {
       "get": {
-        "description": "Mailboxes of the organization polled by PneX: personal ones (a member or a service account), shared ones (read by their teams), with their state and last error. Never a password; `readable` says whether the caller reads its messages. Any member.",
+        "description": "Mailboxes of the organization polled by PneX: personal ones (a member or a service account), shared ones (read by their teams), with their state and last error. Never a password; `readable` says whether the caller reads its messages. Filtered by `label` (D218) and `search` on the name. Any member.",
         "operationId": "mailboxes_list",
         "parameters": [
           {
@@ -72713,6 +72741,24 @@
               "format": "int64",
               "type": "integer"
             }
+          },
+          {
+            "description": "Label filter `name` / `name:value` (D218), several comma-separated terms all required.",
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Part of the name (case-insensitive).",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -72725,6 +72771,16 @@
               }
             },
             "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `label` filter"
           },
           "401": {
             "content": {

@@ -209,6 +209,18 @@ async fn mailboxes_are_managed_and_read_by_their_owners_and_teams() {
         assert_eq!(readable(&l, &bob_box), json!(false), "an admin never reads a member's mailbox");
         let (st, _) = call(&server, "GET", &format!("/api/v1/mailboxes/{bob_box}/messages"), &env.alice, org, None).await;
         assert_eq!(st, 404);
+        // Labels (D218): whoever manages the mailbox labels it, any member
+        // sees them; the list filters on them.
+        let labels = format!("/api/v1/resources/mailbox/{bob_box}/labels");
+        let tag = Some(json!({"labels": {"desk": "north"}}));
+        let (st, e) = call(&server, "PUT", &labels, &env.alice, org, tag.clone()).await;
+        assert_eq!((st, e["error"].as_str()), (403, Some("access-denied")), "{e}");
+        let (st, e) = call(&server, "PUT", &labels, &env.bob, org, tag).await;
+        assert_eq!(st, 200, "{e}");
+        let (st, got) = call(&server, "GET", &labels, &env.alice, org, None).await;
+        assert_eq!((st, got["labels"]["desk"].as_str()), (200, Some("north")), "{got}");
+        let (_, l) = call(&server, "GET", "/api/v1/mailboxes?label=desk:north", &env.alice, org, None).await;
+        assert_eq!((l["count"].as_i64(), l["results"][0]["id"].as_str()), (Some(1), Some(bob_box.as_str())), "{l}");
         // ... nor changes it, but may pause it.
         let (st, _) = call(&server, "PUT", &format!("/api/v1/mailboxes/{bob_box}"), &env.alice, org,
             Some(input("Bob", "bob@example.com", json!({})))).await;
