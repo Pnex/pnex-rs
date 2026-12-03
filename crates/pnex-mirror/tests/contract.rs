@@ -4,12 +4,25 @@
 use serde_json::Value;
 
 fn properties<'a>(spec: &'a Value, schema: &str) -> Vec<&'a str> {
-    spec["components"]["schemas"][schema]["properties"]
+    let s = &spec["components"]["schemas"][schema];
+    assert!(s.is_object(), "schema {schema} missing from the contract");
+    of(spec, s)
+}
+
+/// The properties of a schema, through `allOf` (a flattened struct) and its `$ref`s.
+fn of<'a>(spec: &'a Value, s: &'a Value) -> Vec<&'a str> {
+    if let Some(r) = s["$ref"].as_str() {
+        let name = r.trim_start_matches("#/components/schemas/");
+        return of(spec, &spec["components"]["schemas"][name]);
+    }
+    let mut out: Vec<&str> = s["properties"]
         .as_object()
-        .unwrap_or_else(|| panic!("schema {schema} missing from the contract"))
-        .keys()
-        .map(String::as_str)
-        .collect()
+        .map(|p| p.keys().map(String::as_str).collect())
+        .unwrap_or_default();
+    for part in s["allOf"].as_array().into_iter().flatten() {
+        out.extend(of(spec, part));
+    }
+    out
 }
 
 #[test]
