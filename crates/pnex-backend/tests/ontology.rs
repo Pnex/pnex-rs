@@ -1929,6 +1929,71 @@ async fn pack_upgrade_retires_a_dropped_property_unless_it_holds_values() {
     .await;
 }
 
+/// The same rule for a property a pack extension (D306) no longer ships: kept
+/// (still the pack's) when it holds values, else dropped.
+#[tokio::test]
+#[serial]
+async fn pack_upgrade_retires_a_dropped_extension_property_unless_it_holds_values() {
+    with_app(|server, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let (st, p) = call(
+            &server,
+            "POST",
+            "/api/v1/ontology/packs/companies/install",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert!(st < 300, "{p}");
+        object(
+            &server,
+            &env.alice,
+            org,
+            "organization",
+            "Held",
+            json!({"lei": "529900T8BM49AURSDO55"}),
+        )
+        .await;
+        let yaml: String = include_str!("../packs/companies.yaml")
+            .lines()
+            .filter(|l| !(l.contains("{ key: lei,") || l.contains("{ key: activity_code,")))
+            .map(|l| {
+                if l.starts_with("version: ") {
+                    "version: \"99.0.0\""
+                } else {
+                    l
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        let res = server
+            .post("/api/v1/ontology/import")
+            .add_header("Authorization", format!("Bearer {}", env.alice))
+            .add_header("X-Org-Id", org.to_string())
+            .bytes(yaml.into_bytes().into())
+            .await;
+        assert_eq!(res.status_code().as_u16(), 200, "{}", res.text());
+        let view: Value = res.json();
+        assert_eq!(view["retired"], json!(["organization.lei"]), "{view}");
+        let (_, t) = call(
+            &server,
+            "GET",
+            "/api/v1/ontology/types/organization",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        let props = t["def"]["properties"].as_array().unwrap();
+        let lei = props.iter().find(|p| p["key"] == "lei").expect("lei kept");
+        assert_eq!(lei["pack"], "companies", "{lei}");
+        assert!(!props.iter().any(|p| p["key"] == "activity_code"), "{t}");
+        assert!(props.iter().any(|p| p["key"] == "country"), "{t}");
+    })
+    .await;
+}
+
 #[tokio::test]
 #[serial]
 async fn gallery_depicts_a_model_and_its_poses() {

@@ -583,7 +583,9 @@ garde les propriétés et les attributs de lien que le pack a écrits à sa dern
 montée de version, une clé que le pack ne livre plus part du type si aucun objet ni lien de l'org,
 historique compris, n'a de valeur pour elle. Sinon, elle reste comme un ajout de l'org, et la réponse
 de l'installation la nomme dans `retired`. Une org installée avant cette colonne ne retire rien à sa
-première montée.
+première montée. La même règle vaut pour une extension (D306), dès sa première montée : chaque
+propriété d'une extension porte déjà son pack. Une propriété d'extension gardée reste attribuée au
+pack. Une version suivante qui la livre de nouveau la remplace.
 
 **Fonctions et flows du pack.** Une montée de version écrit une nouvelle version d'une fonction ou
 d'un flow que l'org n'a pas modifié. Dès que l'org a sa propre version, le pack n'y touche plus.
@@ -1057,8 +1059,6 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **D1056** : depuis `crm` 4.4.0, `lead.phone` a `normalize: phone`, sans migration (choix de Shan,
   2026-12-03). Un lead dont le numéro stocké est national est refusé à sa prochaine modification,
   jusqu'à ce que son numéro passe au format international.
-- **Packs** : une propriété qu'une extension (D306) ne livre plus part toujours du type, même avec
-  des valeurs. La règle de D368 (garder si des valeurs existent) ne s'y applique pas encore.
 - **Calendrier GMAO** : compteur (S2 en heures de marche), équipes et vue de charge, Gantt d'arrêt,
   flux `.ics`, proposer `start_maintenance` à l'ouverture d'une occurrence, jours en UTC.
 - **Étude GMAO** : jouer les 6 scénarios sur Atlas, Odoo et EventCalendar. Relire `modele-cible.md`.

@@ -859,7 +859,7 @@ async fn install_locked(
         )
         .await?;
     }
-    install_extensions(db, org_id, user_id, pack).await?;
+    install_extensions(db, org_id, user_id, pack, &mut retired).await?;
     for l in &pack.link_types {
         install_link(db, org_id, &s, &pack.key, l, &before, &mut retired).await?;
     }
@@ -1035,12 +1035,14 @@ async fn drop_unshipped_flows(db: &DatabaseConnection, org_id: i64, pack: &Pack)
 
 /// D306: adds the pack's optional properties to a system type or to a type
 /// of a required pack. The properties this pack added before are replaced
-/// (upgrade); a key the type already has otherwise refuses the install.
+/// (upgrade); one it no longer ships follows D368 (`retire`). A key the type
+/// already has otherwise refuses the install.
 async fn install_extensions(
     db: &DatabaseConnection,
     org_id: i64,
     user_id: Option<i64>,
     pack: &Pack,
+    retired: &mut Vec<String>,
 ) -> Result<()> {
     if pack.extends.is_empty() {
         return Ok(());
@@ -1049,11 +1051,27 @@ async fn install_extensions(
     let display = display_layer(db, org_id, &pack.key).await?;
     for (i, e) in pack.extends.iter().enumerate() {
         let mut props = extended_properties(&s, pack, i)?;
-        apply_display(&display, &format!("type:{}", e.type_key), &mut props);
         let Some((target, version, _)) = s.types.iter().find(|(t, _, _)| t.key == e.type_key)
         else {
             return Err(invalid(format!("extends.{i}.type"), FIELD_INVALID));
         };
+        // What the extension no longer ships leaves the type unless an object holds
+        // a value for it. A kept one stays the pack's: a later version shipping it
+        // again replaces it instead of colliding.
+        let scope = format!("type:{}", e.type_key);
+        let gone: Vec<PropertyDef> = target
+            .properties
+            .iter()
+            .filter(|p| p.pack.as_deref() == Some(pack.key.as_str()))
+            .filter(|p| !e.properties.iter().any(|q| q.key == p.key))
+            .cloned()
+            .collect();
+        let before: Shipped =
+            [(scope.clone(), gone.iter().map(|p| p.key.clone()).collect())].into();
+        props.extend(gone);
+        let shipped: Vec<&str> = e.properties.iter().map(|p| p.key.as_str()).collect();
+        retire(db, org_id, &before, &scope, &shipped, &mut props, retired).await?;
+        apply_display(&display, &scope, &mut props);
         types::update(
             db,
             org_id,
