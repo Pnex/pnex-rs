@@ -27,8 +27,8 @@ use edgelink_macro::*;
 use pnex_core::ontology::api::PropertyFilter;
 use pnex_core::ontology::check::{CheckRecordAck, CheckRecordRequest, CheckRun};
 use pnex_core::ontology::flow::{
-    resolve_value, FlowLinkRequest, FlowNodeRef, FlowQueryReply, FlowQueryRequest, FlowUpsertAck,
-    FlowUpsertRequest, QueryOutput,
+    resolve_value, FlowLinkRequest, FlowNodeRef, FlowOutboxRequest, FlowQueryReply,
+    FlowQueryRequest, FlowUpsertAck, FlowUpsertRequest, QueryOutput,
 };
 use pnex_core::vision::{NodeStatus, NodeStatusLevel, NODE_STATUS_FORMAT};
 
@@ -362,6 +362,121 @@ impl OntologyAggregateNode {
     }
 }
 
+// ─────────────────────────────── outbox ───────────────────────────────
+
+fn outbox_backend(config: &RedFlowNodeConfig, name: &str, path: &str) -> Result<Backend> {
+    let common = Common::deserialize(&config.rest)
+        .map_err(|e| EdgelinkError::BadFlowsJson(format!("{name} : invalid config : {e}")))?;
+    Backend::build(name, common, path)
+}
+
+/// Reads the next page of an outbox consumer (ontology.md D1061): msg.payload = the page,
+/// msg.outbox = {next} for the ack node down the wire.
+#[flow_node("pnex-outbox-read", red_name = "pnex-outbox-read")]
+struct OutboxReadNode {
+    base: BaseFlowNodeState,
+    backend: Backend,
+}
+
+impl OutboxReadNode {
+    fn build(
+        _flow: &Flow,
+        base_node: BaseFlowNodeState,
+        config: &RedFlowNodeConfig,
+        _options: Option<&config::Config>,
+    ) -> Result<Box<dyn FlowNodeBehavior>> {
+        Ok(Box::new(OutboxReadNode {
+            base: base_node,
+            backend: outbox_backend(config, "pnex-outbox-read", "outbox/read")?,
+        }))
+    }
+
+    async fn execute(&self, msg: MsgHandle, cancel: CancellationToken) -> Result<()> {
+        let req = FlowOutboxRequest {
+            node: self.backend.node.clone(),
+            up_to: None,
+        };
+        let who = format!("pnex-outbox-read [{}]", self.name());
+        let Some(page) = self.backend.call::<Value, _>(self, &who, &req).await else {
+            return Ok(());
+        };
+        let next = page.get("next").cloned().unwrap_or(Value::Null);
+        {
+            let mut m = msg.write().await;
+            m.set("payload".into(), Variant::from(page));
+            m.set(
+                "outbox".into(),
+                Variant::from(serde_json::json!({ "next": next })),
+            );
+        }
+        self.fan_out_one(Envelope { port: 0, msg }, cancel).await
+    }
+}
+
+/// Acknowledges an outbox consumer up to msg.outbox.next, else msg.payload.next.
+#[flow_node("pnex-outbox-ack", red_name = "pnex-outbox-ack")]
+struct OutboxAckNode {
+    base: BaseFlowNodeState,
+    backend: Backend,
+}
+
+impl OutboxAckNode {
+    fn build(
+        _flow: &Flow,
+        base_node: BaseFlowNodeState,
+        config: &RedFlowNodeConfig,
+        _options: Option<&config::Config>,
+    ) -> Result<Box<dyn FlowNodeBehavior>> {
+        Ok(Box::new(OutboxAckNode {
+            base: base_node,
+            backend: outbox_backend(config, "pnex-outbox-ack", "outbox/ack")?,
+        }))
+    }
+
+    async fn execute(&self, msg: MsgHandle, cancel: CancellationToken) -> Result<()> {
+        let m = msg_json(&msg).await;
+        let up_to = outbox_next(&m);
+        let who = format!("pnex-outbox-ack [{}]", self.name());
+        let Some(up_to) = up_to else {
+            log::warn!("{who} : no msg.outbox.next nor msg.payload.next");
+            self.backend.report(
+                self,
+                Some("no msg.outbox.next: wire it after the outbox read node".into()),
+            );
+            return Ok(());
+        };
+        let req = FlowOutboxRequest {
+            node: self.backend.node.clone(),
+            up_to: Some(up_to),
+        };
+        let Some(consumer) = self.backend.call::<Value, _>(self, &who, &req).await else {
+            return Ok(());
+        };
+        {
+            let mut out = m
+                .get("outbox")
+                .cloned()
+                .unwrap_or_else(|| serde_json::json!({}));
+            if let Some(o) = out.as_object_mut() {
+                o.insert(
+                    "cursor".into(),
+                    consumer.get("cursor").cloned().unwrap_or(Value::Null),
+                );
+            }
+            msg.write().await.set("outbox".into(), Variant::from(out));
+        }
+        self.fan_out_one(Envelope { port: 0, msg }, cancel).await
+    }
+}
+
+/// The position to acknowledge: msg.outbox.next, else msg.payload.next.
+fn outbox_next(m: &Value) -> Option<String> {
+    path(m, "outbox.next")
+        .or_else(|| path(m, "payload.next"))
+        .and_then(Value::as_str)
+        .map(str::to_string)
+}
+
 // ───────────────────────────── object-upsert ─────────────────────────────
 
 #[flow_node("pnex-object-upsert", red_name = "pnex-object-upsert")]
@@ -680,6 +795,8 @@ macro_rules! run_each {
 
 run_each!(OntologyQueryNode);
 run_each!(OntologyAggregateNode);
+run_each!(OutboxReadNode);
+run_each!(OutboxAckNode);
 run_each!(ObjectUpsertNode);
 run_each!(LinkUpsertNode);
 run_each!(CheckRecordNode);
@@ -690,6 +807,15 @@ run_each!(SheetWriteNode);
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn the_ack_reads_outbox_next_before_payload_next() {
+        let both = json!({"outbox": {"next": "7.2"}, "payload": {"next": "9.9"}});
+        assert_eq!(outbox_next(&both).as_deref(), Some("7.2"));
+        let payload = json!({"payload": {"next": "9.9"}});
+        assert_eq!(outbox_next(&payload).as_deref(), Some("9.9"));
+        assert_eq!(outbox_next(&json!({"payload": "replaced"})), None);
+    }
 
     #[test]
     fn filter_values_resolve_per_message() {

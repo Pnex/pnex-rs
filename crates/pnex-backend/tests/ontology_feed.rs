@@ -392,3 +392,92 @@ async fn an_outbox_consumer_reads_its_types_with_the_changed_keys() {
     })
     .await;
 }
+
+/// The outbox nodes read and acknowledge as their deployed self (D1061).
+#[tokio::test]
+#[serial]
+async fn outbox_nodes_read_and_ack_their_consumer() {
+    use pnex_backend::models::_entities::{flow_versions, flows};
+    use sea_orm::{ActiveModelTrait, ActiveValue::Set, IntoActiveModel};
+    with_app(|server, alice, db| async move {
+        let org = server
+            .get("/api/v1/user-info")
+            .add_header("Authorization", format!("Bearer {alice}"))
+            .await
+            .json::<Value>()["orgs"][0]["id"]
+            .as_i64()
+            .unwrap();
+        let (st, t) = call(&server, "POST", "/api/v1/ontology/types", &alice, org, Some(json!({"def": {
+            "key": "article", "name": "article",
+            "properties": [{"key": "lang", "name": "Lang", "kind": "text", "max_len": 8}]
+        }}))).await;
+        assert_eq!(st, 201, "{t}");
+        let (st, c) = call(&server, "POST", "/api/v1/ontology/outbox-consumers", &alice, org,
+            Some(json!({"key": "erp", "object_types": ["article"]}))).await;
+        assert_eq!(st, 201, "{c}");
+        call(&server, "POST", "/api/v1/ontology/objects", &alice, org,
+            Some(json!({"type_key": "article", "title": "Engines", "properties": {"lang": "fr"}}))).await;
+
+        let graph: pnex_core::FlowGraph = serde_json::from_value(json!({"nodes": [
+            {"id": "r", "kind": "ontology_outbox_read", "config": {"consumer": "erp", "limit": 10}},
+            {"id": "a", "kind": "ontology_outbox_ack", "config": {"consumer": "erp"}},
+            {"id": "x", "kind": "ontology_outbox_read", "config": {"consumer": "nobody"}},
+            {"id": "u", "kind": "ontology_outbox_ack", "config": {}}
+        ]}))
+        .unwrap();
+        // Deploy gate: an unknown consumer and a node without one.
+        let v = pnex_backend::services::ontology::flow_nodes::deploy_violations(&db, org, &graph)
+            .await
+            .unwrap();
+        let codes: Vec<(&str, &str)> = v
+            .iter()
+            .map(|v| (v.node_id.as_deref().unwrap_or_default(), v.code.as_str()))
+            .collect();
+        assert_eq!(codes, vec![("x", "outbox-consumer-not-found"), ("u", "outbox-node-unset")]);
+
+        unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", "tok-ob-1") };
+        let flow = flows::ActiveModel {
+            name: Set("sync".into()),
+            status: Set(pnex_core::FLOW_STATUS_DEPLOYED.into()),
+            org_id: Set(org),
+            ..Default::default()
+        }
+        .insert(&db)
+        .await
+        .unwrap();
+        let version = flow_versions::ActiveModel {
+            flow_id: Set(flow.id),
+            version_number: Set(1),
+            graph: Set(serde_json::to_value(&graph).unwrap()),
+            ..Default::default()
+        }
+        .insert(&db)
+        .await
+        .unwrap();
+        let flow_id = flow.id;
+        let mut am = flow.into_active_model();
+        am.deployed_version_id = Set(Some(version.id));
+        sea_orm::ActiveModelTrait::update(am, &db).await.unwrap();
+
+        let post = |path: &str, node: &str, up_to: Option<&str>| {
+            server
+                .post(&format!("/internal/flow/ontology/outbox/{path}"))
+                .add_header("x-pnex-flow-token", "tok-ob-1")
+                .json(&json!({"node": {"org_id": org, "flow_id": flow_id, "version": 1, "node_id": node},
+                              "up_to": up_to}))
+        };
+        let res = post("read", "r", None).await;
+        assert_eq!(res.status_code().as_u16(), 200, "{}", res.text());
+        let page: Value = res.json();
+        assert_eq!(summary(&page), vec![s("create", "article", "Engines")], "{page}");
+        // The ack route refuses a read node, and the reverse.
+        assert_eq!(post("ack", "r", page["next"].as_str()).await.status_code().as_u16(), 403);
+        assert_eq!(post("read", "a", None).await.status_code().as_u16(), 403);
+        let res = post("ack", "a", page["next"].as_str()).await;
+        assert_eq!(res.status_code().as_u16(), 200, "{}", res.text());
+        let after: Value = post("read", "r", None).await.json();
+        assert_eq!(after["changes"], json!([]), "{after}");
+        assert_eq!(post("read", "x", None).await.status_code().as_u16(), 404);
+    })
+    .await;
+}

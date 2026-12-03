@@ -383,6 +383,46 @@ pub struct FlowNodeRef {
     pub node_id: String,
 }
 
+/// `ontology_outbox_read` and `ontology_outbox_ack` (ontology.md D1061): the outbox
+/// consumer the node reads or acknowledges. `limit` is the page size of a read.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct OutboxNodeConfig {
+    #[serde(default)]
+    pub consumer: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub limit: Option<u32>,
+}
+
+impl OutboxNodeConfig {
+    /// Save validation: a node just dropped has no consumer yet.
+    pub fn check(&self) -> Option<(&'static str, String)> {
+        if self.limit.is_some_and(|l| !(1..=1000).contains(&l)) {
+            return bad(crate::err_codes::FIELD_INVALID, "limit: 1 to 1000");
+        }
+        None
+    }
+
+    /// Deploy validation; the consumer's existence is checked by the backend.
+    pub fn check_deployable(&self) -> Option<(&'static str, String)> {
+        if self.consumer.trim().is_empty() {
+            return bad(
+                crate::err_codes::OUTBOX_NODE_UNSET,
+                "pick an outbox consumer",
+            );
+        }
+        self.check()
+    }
+}
+
+/// `POST /internal/flow/ontology/outbox/{read,ack}`: the node, and for an ack the position
+/// applied up to (the `next` of a read).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FlowOutboxRequest {
+    pub node: FlowNodeRef,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub up_to: Option<String>,
+}
+
 /// `POST /internal/flow/ontology/query`: the filters with their values
 /// resolved by the runtime (same keys and operators as the config).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

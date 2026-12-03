@@ -49,6 +49,11 @@ pub async fn type_versions(key: &str) -> Result<Vec<ObjectTypeVersionView>, ApiE
     client::request_all(&format!("{BASE}/types/{}/versions", urlencode(key))).await
 }
 
+/// The outbox consumers of the org (ontology.md D1061).
+pub async fn outbox_consumers() -> Result<Vec<pnex_core::ontology::api::OutboxConsumer>, ApiError> {
+    client::request_all(&format!("{BASE}/outbox-consumers")).await
+}
+
 pub async fn link_types() -> Result<Vec<LinkTypeView>, ApiError> {
     client::request_all(&format!("{BASE}/link-types")).await
 }

@@ -568,6 +568,21 @@ pub const NODE_DOCS: &[NodeDoc] = &[
         notes: "msg.payload = {groups: [{key: [...], labels: [...], values: {metric key: {value, by_currency?}}}], others?, truncated, computed_at}: without group_by, the single line is groups[0]. A money metric has by_currency and no value: currencies are never added together. A filter value is resolved for each message; `where` of a metric is not. msg.today and msg.now as ontology_query. Wire it to a function that writes the digest, then to pnex_notify through JSON Split (keys trigger, text). A refused or timed-out read (5 s) drops the message and turns the node status to error.",
     },
     NodeDoc {
+        kind: "ontology_outbox_read",
+        summary: "Reads the next page of changes of an outbox consumer: the objects and links of the types it follows, changed since its last acknowledgement, without loss. Input: any message (an inject on an interval, an ontology_trigger, Run now). One output port.",
+        config: &[
+            ("consumer", "key of an outbox consumer of the organization (declared through the API), must exist at deploy"),
+            ("limit", "changes per page, 1..=1000, default 500"),
+        ],
+        notes: "msg.payload = {changes: [{cursor, at, kind: object|link, action: create|update|close|delete, id, type_key, keys: [changed columns and property keys], object?, link?}], next, more, resync}; msg.outbox = {next}. Push the changes to the outside tool, then wire to ontology_outbox_ack: the cursor moves only there, so a failed push gives the same page at the next read. more = true: read again now. resync = true: changes were purged unread and this page starts a full copy from the beginning. An empty page still carries next.",
+    },
+    NodeDoc {
+        kind: "ontology_outbox_ack",
+        summary: "Acknowledges the changes an outbox consumer applied: moves its cursor to msg.outbox.next. Place it after the push to the outside tool. One output port.",
+        config: &[("consumer", "the same consumer key as the ontology_outbox_read node")],
+        notes: "Reads msg.outbox.next (set by ontology_outbox_read and kept when a node replaces msg.payload), else msg.payload.next. The cursor never moves back. Output: msg.outbox.cursor = the new cursor. A refused ack (unknown consumer, position past the newest change) drops the message and turns the node status to error.",
+    },
+    NodeDoc {
         kind: "object_upsert",
         summary: "Creates or updates one ontology object from msg.payload (its properties), matched on the type's unique property (natural key) or on its id. One output port.",
         config: &[

@@ -412,6 +412,8 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
         pnex_core::FlowNodeKind::OntologyAggregate { .. } => {
             kind_labels(PaletteKind::OntologyAggregate)
         }
+        pnex_core::FlowNodeKind::OntologyOutboxRead { .. } => kind_labels(PaletteKind::OutboxRead),
+        pnex_core::FlowNodeKind::OntologyOutboxAck { .. } => kind_labels(PaletteKind::OutboxAck),
         pnex_core::FlowNodeKind::ObjectUpsert { .. } => kind_labels(PaletteKind::ObjectUpsert),
         pnex_core::FlowNodeKind::LinkUpsert { .. } => kind_labels(PaletteKind::LinkUpsert),
         pnex_core::FlowNodeKind::CheckRecord { .. } => kind_labels(PaletteKind::CheckRecord),
@@ -505,6 +507,8 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
         pnex_core::FlowNodeKind::MemoryRead { .. }
         | pnex_core::FlowNodeKind::OntologyQuery { .. }
         | pnex_core::FlowNodeKind::OntologyAggregate { .. }
+        | pnex_core::FlowNodeKind::OntologyOutboxRead { .. }
+        | pnex_core::FlowNodeKind::OntologyOutboxAck { .. }
         | pnex_core::FlowNodeKind::ObjectUpsert { .. }
         | pnex_core::FlowNodeKind::LinkUpsert { .. }
         | pnex_core::FlowNodeKind::CheckRecord { .. }
@@ -1392,6 +1396,11 @@ fn node_subtitle(node: &FlowNode) -> String {
                 t => format!("{t} · {}", config.metrics.len()),
             }
         }
+        pnex_core::FlowNodeKind::OntologyOutboxRead { config }
+        | pnex_core::FlowNodeKind::OntologyOutboxAck { config } => match config.consumer.as_str() {
+            "" => "—".into(),
+            c => c.into(),
+        },
         pnex_core::FlowNodeKind::ObjectUpsert { config } => match config.object_type.as_str() {
             "" => "—".into(),
             t => format!("{t} · {}", config.key),

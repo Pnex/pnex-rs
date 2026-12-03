@@ -5,7 +5,7 @@ use crate::components::ui::FIELD_LABEL;
 use pnex_core::ontology::external::EXTERNAL_KEY_PREFIX;
 use pnex_core::ontology::flow::{
     LinkUpsertConfig, ObjectUpsertConfig, OntologyAggregateConfig, OntologyQueryConfig,
-    QueryOutput, LINKED_KEY_PREFIX,
+    OutboxNodeConfig, QueryOutput, LINKED_KEY_PREFIX,
 };
 
 // ─────────────── ontology nodes (partners.md D312) ───────────────
@@ -684,6 +684,81 @@ pub(super) fn LinkUpsertForm(
                         ..b4.clone()
                     });
                 },
+            }
+        }
+    }
+}
+
+/// The outbox consumer a read or ack node uses (ontology.md D1061); the page size of a read.
+#[component]
+pub(super) fn OutboxForm(
+    mut cx: EditorCx,
+    initial: OutboxNodeConfig,
+    can_write: bool,
+    read: bool,
+) -> Element {
+    let consumers =
+        use_resource(|| async { api::ontology::outbox_consumers().await.unwrap_or_default() });
+    let keys: Vec<String> = consumers
+        .read()
+        .clone()
+        .unwrap_or_default()
+        .into_iter()
+        .map(|c| c.key)
+        .collect();
+    let mut save = move |f: Box<dyn FnOnce(&mut OutboxNodeConfig)>| {
+        patch_selected(&mut cx, move |node: &mut FlowNode| {
+            if let FlowNodeKind::OntologyOutboxRead { config }
+            | FlowNodeKind::OntologyOutboxAck { config } = &mut node.kind
+            {
+                f(config);
+            }
+        });
+    };
+    let help = if read {
+        t!("flows-outbox-read-help")
+    } else {
+        t!("flows-outbox-ack-help")
+    };
+    let limit = initial.limit.map(|l| l.to_string()).unwrap_or_default();
+    rsx! {
+        div { class: "space-y-3",
+            p { class: "text-xs text-gray-500", {help} }
+            label { class: FIELD_LABEL, {t!("flows-outbox-consumer")} }
+            select {
+                class: SELECT,
+                "data-testid": "outbox-consumer",
+                disabled: !can_write,
+                onchange: move |e| {
+                    let v = e.value();
+                    save(Box::new(move |c| c.consumer = v));
+                },
+                option { value: "", selected: initial.consumer.is_empty(), "—" }
+                for k in keys {
+                    option {
+                        key: "{k}",
+                        value: "{k}",
+                        selected: k == initial.consumer,
+                        "{k}"
+                    }
+                }
+            }
+            if read {
+                label { class: FIELD_LABEL, {t!("flows-outbox-limit")} }
+                input {
+                    class: crate::components::ui::INPUT,
+                    r#type: "number",
+                    min: "1",
+                    max: "1000",
+                    placeholder: "500",
+                    "data-testid": "outbox-limit",
+                    disabled: !can_write,
+                    value: "{limit}",
+                    onchange: move |e| {
+                        let v = e.value().trim().parse::<u32>().ok();
+                        save(Box::new(move |c| c.limit = v));
+                    },
+                }
             }
         }
     }

@@ -233,6 +233,16 @@ pub enum FlowNodeKind {
         #[serde(default)]
         config: crate::ontology::flow::OntologyAggregateConfig,
     },
+    /// Reads a page of an outbox consumer (ontology.md D1061).
+    OntologyOutboxRead {
+        #[serde(default)]
+        config: crate::ontology::flow::OutboxNodeConfig,
+    },
+    /// Acknowledges what an outbox consumer applied (ontology.md D1061).
+    OntologyOutboxAck {
+        #[serde(default)]
+        config: crate::ontology::flow::OutboxNodeConfig,
+    },
     /// Creates or updates an object on its natural key (D302, D312).
     ObjectUpsert {
         #[serde(default)]
@@ -472,6 +482,12 @@ impl<'de> Deserialize<'de> for FlowNodeKind {
                     config: opt_config(config)?,
                 }),
                 "ontology_aggregate" => Ok(Self::OntologyAggregate {
+                    config: opt_config(config)?,
+                }),
+                "ontology_outbox_read" => Ok(Self::OntologyOutboxRead {
+                    config: opt_config(config)?,
+                }),
+                "ontology_outbox_ack" => Ok(Self::OntologyOutboxAck {
                     config: opt_config(config)?,
                 }),
                 "object_upsert" => Ok(Self::ObjectUpsert {

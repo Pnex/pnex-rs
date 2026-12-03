@@ -759,7 +759,10 @@ l'union des clés changées des lignes qu'elle remplace (choix de Shan, 2026-12-
    suppression `ontology:delete`.
 8. Le compte de service d'une application doit lire seulement son périmètre (D433), masqué par
    classification (D443).
-9. Un nœud de flow « Boîte d'envoi » doit lire et acquitter par le même service que la route.
+9. Le nœud `ontology_outbox_read` (« Boîte d'envoi ») doit lire une page par message entrant. Le
+   nœud `ontology_outbox_ack` (« Acquitter la boîte d'envoi ») doit acquitter `msg.outbox.next`. Les
+   deux passent par le même service que la route (choix de Shan, 2026-12-03). Le déploiement refuse
+   un nœud sans consommateur ou avec un consommateur inconnu.
 10. Un consommateur qui pousse vers un outil externe doit passer par la porte de validation (D563) si
     la politique de l'org le demande. La boîte d'envoi reste séparée des propositions (choix de Shan,
     2026-12-03).
@@ -774,7 +777,7 @@ l'union des clés changées des lignes qu'elle remplace (choix de Shan, 2026-12-
   acquit fait perdre des changements au consommateur.
 
 **Reste à faire.**
-- O2 : nœud de flow. O3 : écran des consommateurs.
+- O3 : écran des consommateurs.
 
 ## Annexe A — Ontologie et stockage graphe
 
@@ -1126,8 +1129,8 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **D369** : l'onglet Provenance montre les identités externes d'un objet. Un membre qui a
   `ontology:delete` peut en retirer une, après confirmation. Écrire une identité à la main reste
   réservé à l'API (choix de Shan, 2026-12-03). Dans l'onglet Liens, une ligne se déplie et charge
-  les identités de son lien. La boîte d'envoi des changements sortants (D1061) a ses routes. Son
-  nœud de flow et son écran restent à faire. La référence d'un objet vers
+  les identités de son lien. La boîte d'envoi des changements sortants (D1061) a ses routes et ses
+  nœuds de flow. Son écran reste à faire. La référence d'un objet vers
   un objet d'une autre org par clé naturelle (`legal-research.md` §3.4) est un autre concept, le
   « Renvoi » (« Cross-reference », choix de Shan, 2026-12-03). Il n'est pas encore codé.
 - **D1056** : depuis `crm` 4.4.0, `lead.phone` a `normalize: phone`, sans migration (choix de Shan,

@@ -405,6 +405,20 @@ pub fn to_red_flows_json_with(
                 "pnex_version": meta.version_number,
                 "pnex_org_id": meta.org_id,
             }),
+            FlowNodeKind::OntologyOutboxRead { .. } => serde_json::json!({
+                "type": "pnex-outbox-read",
+                "pnex_node_id": n.id,
+                "pnex_flow_id": meta.flow_id,
+                "pnex_version": meta.version_number,
+                "pnex_org_id": meta.org_id,
+            }),
+            FlowNodeKind::OntologyOutboxAck { .. } => serde_json::json!({
+                "type": "pnex-outbox-ack",
+                "pnex_node_id": n.id,
+                "pnex_flow_id": meta.flow_id,
+                "pnex_version": meta.version_number,
+                "pnex_org_id": meta.org_id,
+            }),
             FlowNodeKind::ObjectUpsert { config } => serde_json::json!({
                 "type": "pnex-object-upsert",
                 "key": config.key,

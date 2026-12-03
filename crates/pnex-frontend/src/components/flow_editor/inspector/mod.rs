@@ -223,6 +223,22 @@ fn kind_form(node: &FlowNode, cx: EditorCx, can_write: bool, flow_id: i64) -> El
         FlowNodeKind::OntologyAggregate { config } => rsx! {
             OntologyAggregateForm { cx, initial: config.clone(), can_write }
         },
+        FlowNodeKind::OntologyOutboxRead { config } => rsx! {
+            OutboxForm {
+                cx,
+                initial: config.clone(),
+                can_write,
+                read: true,
+            }
+        },
+        FlowNodeKind::OntologyOutboxAck { config } => rsx! {
+            OutboxForm {
+                cx,
+                initial: config.clone(),
+                can_write,
+                read: false,
+            }
+        },
         FlowNodeKind::ObjectUpsert { config } => rsx! {
             ObjectUpsertForm { cx, initial: config.clone(), can_write }
         },
@@ -365,7 +381,9 @@ use mail_received::{MailReceivedForm, MailSendForm};
 use media_source::MediaSourceForm;
 use memory::{MemoryReadForm, MemoryWriteForm};
 use notify::NotifyForm;
-use ontology::{LinkUpsertForm, ObjectUpsertForm, OntologyAggregateForm, OntologyQueryForm};
+use ontology::{
+    LinkUpsertForm, ObjectUpsertForm, OntologyAggregateForm, OntologyQueryForm, OutboxForm,
+};
 use ontology_trigger::OntologyTriggerForm;
 use org_resolve::OrgResolveForm;
 use page::{PagePdfForm, PageWriteForm};

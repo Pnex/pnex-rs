@@ -1,7 +1,7 @@
 use super::*;
 
 /// Canonical list of the kinds offered for adding (mockup order).
-pub(crate) const PALETTE_KINDS: [PaletteKind; 57] = [
+pub(crate) const PALETTE_KINDS: [PaletteKind; 59] = [
     PaletteKind::Inject,
     PaletteKind::ControlSource,
     PaletteKind::ActionTrigger,
@@ -42,6 +42,8 @@ pub(crate) const PALETTE_KINDS: [PaletteKind; 57] = [
     PaletteKind::RangeUpsert,
     PaletteKind::OntologyQuery,
     PaletteKind::OntologyAggregate,
+    PaletteKind::OutboxRead,
+    PaletteKind::OutboxAck,
     PaletteKind::ObjectUpsert,
     PaletteKind::LinkUpsert,
     PaletteKind::CheckRecord,
@@ -111,6 +113,8 @@ pub(crate) fn kind_key(kind: PaletteKind) -> &'static str {
         PaletteKind::MailReceived => "mail-received",
         PaletteKind::OntologyQuery => "ontology-query",
         PaletteKind::OntologyAggregate => "ontology-aggregate",
+        PaletteKind::OutboxRead => "outbox-read",
+        PaletteKind::OutboxAck => "outbox-ack",
         PaletteKind::ObjectUpsert => "object-upsert",
         PaletteKind::LinkUpsert => "link-upsert",
         PaletteKind::CheckRecord => "check-record",
@@ -184,6 +188,8 @@ pub(crate) fn kind_icon(kind: PaletteKind) -> (PaletteIcon, &'static str) {
         PaletteKind::MailReceived => (PaletteIcon::Gauge, "bg-sky-50 text-sky-700"),
         PaletteKind::OntologyQuery => (PaletteIcon::Database, "bg-teal-50 text-teal-700"),
         PaletteKind::OntologyAggregate => (PaletteIcon::Gauge, "bg-teal-50 text-teal-700"),
+        PaletteKind::OutboxRead => (PaletteIcon::Database, "bg-teal-50 text-teal-700"),
+        PaletteKind::OutboxAck => (PaletteIcon::Database, "bg-teal-50 text-teal-800"),
         PaletteKind::ObjectUpsert => (PaletteIcon::Database, "bg-teal-50 text-teal-800"),
         PaletteKind::LinkUpsert => (PaletteIcon::Layers, "bg-teal-50 text-teal-700"),
         PaletteKind::CheckRecord => (PaletteIcon::Gauge, "bg-teal-50 text-teal-800"),
@@ -250,6 +256,8 @@ pub(crate) fn kind_of(kind: &FlowNodeKind) -> PaletteKind {
         FlowNodeKind::MailReceived { .. } => PaletteKind::MailReceived,
         FlowNodeKind::OntologyQuery { .. } => PaletteKind::OntologyQuery,
         FlowNodeKind::OntologyAggregate { .. } => PaletteKind::OntologyAggregate,
+        FlowNodeKind::OntologyOutboxRead { .. } => PaletteKind::OutboxRead,
+        FlowNodeKind::OntologyOutboxAck { .. } => PaletteKind::OutboxAck,
         FlowNodeKind::ObjectUpsert { .. } => PaletteKind::ObjectUpsert,
         FlowNodeKind::LinkUpsert { .. } => PaletteKind::LinkUpsert,
         FlowNodeKind::CheckRecord { .. } => PaletteKind::CheckRecord,
@@ -333,6 +341,8 @@ pub(crate) fn kind_category(kind: PaletteKind) -> PaletteCategory {
         | PaletteKind::EventLog => PaletteCategory::Storage,
         PaletteKind::OntologyQuery
         | PaletteKind::OntologyAggregate
+        | PaletteKind::OutboxRead
+        | PaletteKind::OutboxAck
         | PaletteKind::ObjectUpsert
         | PaletteKind::LinkUpsert
         | PaletteKind::CheckRecord => PaletteCategory::Ontology,
@@ -572,6 +582,14 @@ pub(crate) fn kind_labels(kind: PaletteKind) -> (String, String) {
         PaletteKind::OntologyAggregate => (
             t!("flows-palette-ontology-aggregate").to_string(),
             t!("flows-palette-ontology-aggregate-help").to_string(),
+        ),
+        PaletteKind::OutboxRead => (
+            t!("flows-palette-outbox-read").to_string(),
+            t!("flows-palette-outbox-read-help").to_string(),
+        ),
+        PaletteKind::OutboxAck => (
+            t!("flows-palette-outbox-ack").to_string(),
+            t!("flows-palette-outbox-ack-help").to_string(),
         ),
         PaletteKind::ObjectUpsert => (
             t!("flows-palette-object-upsert").to_string(),
