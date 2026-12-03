@@ -93,3 +93,8 @@ pub async fn routing(id: &str, update: &RoutingUpdate) -> Result<ProposalView, A
     )
     .await
 }
+
+/// `GET /api/v1/proposals/{id}/notices` — who was told, by which way (D1068).
+pub async fn notices(id: &str) -> Result<Vec<pnex_core::notice::NoticeDelivery>, ApiError> {
+    client::request_all(&format!("/api/v1/proposals/{id}/notices")).await
+}

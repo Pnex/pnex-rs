@@ -18,6 +18,7 @@ The Access page (Settings › Access) decides who can do what in the selected or
 
 ## Teams and assignments
 - A **team** groups members to give them a role at once; manage its members with **Members**.
+- A team's **Shared channel of notices** (Slack, Teams, any channel of Notifications): a notice addressed to the team, such as a proposal to decide, also goes there, besides each member's personal notice.
 - An **assignment** gives a role to a member, a team or a service account, on top of the membership role, over the whole organization (**Give a role**). **Take back** removes it. Changes apply on the person's next action, no new sign-in needed.
 - A member who leaves the organization loses their teams and assignments there.
 

@@ -689,6 +689,7 @@ fn Detail(
                         p { class: "text-xs text-slate", {t!("proposals-expires", at : e)} }
                     }
                 }
+                NoticeLog { key: "{p.id}", id: p.id.clone() }
                 section { class: "space-y-1",
                     h3 { class: "text-sm font-semibold text-ink", {t!("proposals-col-origin")} }
                     p { class: "break-all font-mono text-xs text-slate", "{p.origin}" }
@@ -960,5 +961,72 @@ fn Reassign(
                 p { class: FIELD_HELP, {t!("proposals-due-help")} }
             }
         }
+    }
+}
+
+/// Who was told about the proposal: each member's bell, their e-mail, the team's
+/// channel, with the state of each (D1068). Hidden while empty.
+#[component]
+fn NoticeLog(id: String) -> Element {
+    let rows = use_resource(move || {
+        let id = id.clone();
+        async move { api::proposals::notices(&id).await.unwrap_or_default() }
+    });
+    let list = rows.read().clone().unwrap_or_default();
+    if list.is_empty() {
+        return rsx! {};
+    }
+    rsx! {
+        section { class: "space-y-2",
+            h3 { class: "text-sm font-semibold text-ink", {t!("proposals-notices")} }
+            ul { class: "divide-y divide-line rounded-md border border-line",
+                for (i, n) in list.into_iter().enumerate() {
+                    li {
+                        key: "{i}",
+                        class: "flex items-start justify-between gap-3 px-2.5 py-2 text-sm",
+                        div { class: "min-w-0",
+                            p { class: "text-ink wrap-anywhere", "{n.recipient}" }
+                            p { class: "text-xs text-slate",
+                                {notice_via(&n.via)}
+                                " · "
+                                {crate::components::notices_tab::kind_name(&n.kind)}
+                                " · "
+                                {date_label(n.done_at.as_deref().unwrap_or(&n.created_at))}
+                            }
+                        }
+                        span { class: notice_state_class(&n.state), {notice_state(&n.state)} }
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn notice_via(via: &str) -> String {
+    match via {
+        "app" => t!("proposals-notice-via-app").to_string(),
+        "email" => t!("proposals-notice-via-email").to_string(),
+        "team" => t!("proposals-notice-via-team").to_string(),
+        other => other.to_string(),
+    }
+}
+
+fn notice_state(state: &str) -> String {
+    match state {
+        "unread" => t!("proposals-notice-unread").to_string(),
+        "read" => t!("proposals-notice-read").to_string(),
+        "pending" => t!("proposals-notice-pending").to_string(),
+        "sent" => t!("proposals-notice-sent").to_string(),
+        "failed" => t!("proposals-notice-failed").to_string(),
+        "off" => t!("proposals-notice-off").to_string(),
+        other => other.to_string(),
+    }
+}
+
+fn notice_state_class(state: &str) -> &'static str {
+    match state {
+        "failed" => "shrink-0 rounded bg-red-50 px-1.5 py-0.5 text-xs text-alarm",
+        "pending" | "unread" => "shrink-0 rounded bg-amber-50 px-1.5 py-0.5 text-xs text-amber-900",
+        _ => "shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-slate",
     }
 }

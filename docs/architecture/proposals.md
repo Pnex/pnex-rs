@@ -314,9 +314,9 @@ Une transition déclarée (D1062) écrit une ligne en base, dans la transaction 
     aucune relance ne part ;
   - le canal partagé d'une équipe se règle sur l'équipe (page Équipes). Un rôle n'a pas de canal
     partagé : chaque membre reçoit son avis personnel.
-- **Lot 2 de D1063, reste** : l'écran (section « Avis » de la page Notifications, canal de l'équipe,
-  liste des avis du panneau). La cloche, l'e-mail système et l'envoi hors de l'app (D1068,
-  `notifications.md`) sont codés. Réponses de Shan (2026-12-03) :
+- **Lot 2 de D1063** : codé (cloche D1067, e-mail système, envoi hors de l'app D1068, onglet
+  « Avis » de la page Notifications, canal de l'équipe, liste « Avertis » du panneau). Reste un
+  e2e de ces écrans. Réponses de Shan (2026-12-03) :
   - l'admin de l'org choisit le canal des avis personnels dans une section « Avis » de la page
     Notifications : l'e-mail système (par défaut) ou un canal `smtp` de l'org ;
   - un membre peut couper l'e-mail de ses avis sur son profil. La cloche reste toujours active ;

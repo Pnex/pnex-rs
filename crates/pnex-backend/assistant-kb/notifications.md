@@ -6,7 +6,7 @@ pages: /notifications
 nodes: pnex_notify
 err_codes: access-denied, notify-channel-name-conflict, notify-template-name-conflict, notify-template-render, notify-journal-unavailable, notify-channel-config-invalid, notify-channel-field-required, notify-test-failed, notify-dynamic-recipients-admin, notify-dynamic-recipients-off
 tools: 
-tags: notification, alert, alarm, ntfy, telegram, slack, discord, email, smtp, webhook, template, alerte, courriel
+tags: notices, avis, notice e-mail, e-mail des avis, notification, alert, alarm, ntfy, telegram, slack, discord, email, smtp, webhook, template, alerte, courriel
 ---
 The Notifications page (Automation menu) manages how flows notify people: channels (where messages go), templates (what they say) and the journal of every delivery. A flow sends a notification through its Notification node.
 
@@ -14,6 +14,7 @@ The Notifications page (Automation menu) manages how flows notify people: channe
 
 - **Channels** tab: **New channel** opens a picker: In-app notifications (no settings), Webhook (generic HTTP POST), ntfy (push), Telegram, Slack, Discord, Email (SMTP). Each channel can be enabled or disabled, sent a **Test**, edited, deleted; **Journal** jumps to its deliveries. The table shows the last delivery status.
 - **Templates** tab: **New template** with a name, an optional subject and a body. **+ Variable** inserts a placeholder in the body and declares it; give each variable an example value to see the **Preview**, and send a test to a channel.
+- **Notices** tab: **Notice e-mails** chooses how personal notices (a proposal to decide, a reminder, an escalation, an expiry) are e-mailed to members: the platform's system mail by default, or one of the organization's Email (SMTP) channels (owner and admins only). **Notice texts** lists the text of each notice kind: the default is in the member's language; **Edit** sets your own (variables `{{ title }}`, `{{ due }}`, `{{ link }}`, `{{ org }}`), used in every language; **Reset** returns to the default.
 - **Delivery log** tab: the delivery journal (flows, Test buttons, OTA), filterable by channel, status (Sent, Failed, Blocked by anti-spam) and source, with the error detail of each failed send.
 - In a flow, add a **Notification** node, select channels and a template; each template variable becomes an input row of the node.
 

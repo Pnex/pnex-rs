@@ -144,6 +144,12 @@ fn TeamDialog(
             .map(|t| t.description.clone())
             .unwrap_or_default()
     });
+    let mut channel = use_signal(|| {
+        team.as_ref()
+            .and_then(|t| t.channel_id.clone())
+            .unwrap_or_default()
+    });
+    let channels = use_resource(api::notify::list_channels);
     let mut busy = use_signal(|| false);
     let title = if team.is_some() {
         t!("access-edit-team")
@@ -151,12 +157,16 @@ fn TeamDialog(
         t!("access-new-team")
     };
     let save = move |_| {
-        let (n, d, target) = (name(), description(), team.clone());
+        let (n, d, target, c) = (name(), description(), team.clone(), channel());
         busy.set(true);
         spawn(async move {
+            let c = (!c.is_empty()).then_some(c.as_str());
             let res = match &target {
-                None => api::iam::create_team(&n, &d).await,
-                Some(t) => api::iam::update_team(&t.id, &n, &d).await,
+                None => match api::iam::create_team(&n, &d).await {
+                    Ok(t) if c.is_some() => api::iam::update_team(&t.id, &n, &d, c).await,
+                    other => other,
+                },
+                Some(t) => api::iam::update_team(&t.id, &n, &d, c).await,
             };
             busy.set(false);
             match res {
@@ -195,6 +205,30 @@ fn TeamDialog(
                     value: "{description}",
                     oninput: move |e| description.set(e.value()),
                 }
+            }
+            div {
+                label { class: FIELD_LABEL, r#for: "access-field-team-channel",
+                    {t!("access-field-team-channel")}
+                }
+                select {
+                    id: "access-field-team-channel",
+                    class: INPUT,
+                    onchange: move |e| channel.set(e.value()),
+                    option { value: "", selected: channel().is_empty(),
+                        {t!("access-team-channel-none")}
+                    }
+                    if let Some(Ok(list)) = &*channels.value().read() {
+                        for c in list.iter().filter(|c| c.kind != "websocket") {
+                            option {
+                                key: "{c.id}",
+                                value: "{c.id}",
+                                selected: channel() == c.id.to_string(),
+                                {c.name.clone()}
+                            }
+                        }
+                    }
+                }
+                p { class: "mt-1.5 text-xs text-slate", {t!("access-team-channel-help")} }
             }
         }
     }
