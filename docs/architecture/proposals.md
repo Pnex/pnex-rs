@@ -290,9 +290,17 @@ Une transition déclarée (D1062) écrit une ligne en base, dans la transaction 
     plateforme, que l'admin de l'org peut remplacer. Le destinataire choisit parmi les canaux de l'org.
     La règle choisit seulement le canal d'une escalade ;
   - un avis à une équipe ou à un rôle part à chaque membre. La première décision clôt la demande pour
-    tous.
+    tous ;
+  - une proposition sans destinataire n'envoie aucun avis. Elle reste seulement dans la boîte ;
+  - un avis personnel part à l'adresse e-mail du compte et à la cloche de l'app. Un canal partagé
+    (Slack, Teams…) sert aux avis d'équipe ou de rôle ;
+  - l'e-mail système est un canal SMTP de plateforme, édité par l'admin de la plateforme dans la page
+    Système, chiffré en base comme un canal d'org ;
+  - D1063 se livre en deux lots. Lot 1 : destinataire, échéance, expiration, escalade, filtres « À
+    moi » et « Mes équipes », colonnes de l'écran. Lot 2 : avis par canal, modèles, e-mail système,
+    préférences.
 - **E-mail système** : le backend n'a pas d'expéditeur de plateforme (seul Rauthy envoie ses mails
-  d'activation). D1063 doit en ajouter un, configuré par l'admin de la plateforme (D72), comme canal
+  d'activation). Le lot 2 de D1063 doit en ajouter un, édité dans la page Système (D72), comme canal
   par défaut de chaque org. Le lot D1063 doit aussi lever la limite « pas de préférence par
   utilisateur » de `notifications.md`.
 - **Interface** : l'écran attend D1063 pour les colonnes « Échéance » et « Assignée à », le filtre
