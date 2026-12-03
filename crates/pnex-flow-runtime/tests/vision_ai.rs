@@ -27,11 +27,15 @@ fn start_ai_server() -> String {
                     })
                 } else if head.starts_with("POST /internal/flow/page-pdf") {
                     assert!(head.contains("\"version\":1") && head.contains("\"require_approval\":true"));
+                    assert!(head.contains(r#""node":{"org_id":5,"flow_id":8,"version":3,"node_id":"pdf"}"#));
                     serde_json::json!({"status": "ready", "page_id": "00000000-0000-0000-0000-0000000000aa",
                         "version": 1, "title": "Weekly 2026-W42",
                         "asset_id": "00000000-0000-0000-0000-0000000000bb", "filename": "Weekly v1.pdf"})
                 } else if head.starts_with("POST /internal/flow/page-write") {
                     assert!(head.contains("Weekly report") && head.contains("\"ai_generated\":true"));
+                    // D1066: the deployed node and the model that wrote the text.
+                    assert!(head.contains(r#""node":{"org_id":5,"flow_id":8,"version":3,"node_id":"page"}"#));
+                    assert!(head.contains(r#""ai_model":"m""#));
                     serde_json::json!({"page_id": "00000000-0000-0000-0000-0000000000aa",
                         "title": "Weekly 2026-W42", "version": 1})
                 } else if head.starts_with("POST /internal/flow/ai/text") {
@@ -95,12 +99,12 @@ return msg;
             "id": "page", "type": "pnex-page-write", "z": "pnexflow8",
             "mode": "new_page", "title": "Weekly {week}", "text_field": "text",
             "version_label": "{date}", "pnex_org_id": 5, "pnex_flow_id": 8,
-            "pnex_node_id": "page", "wires": [["dbg", "pdf"]]
+            "pnex_version": 3, "pnex_node_id": "page", "wires": [["dbg", "pdf"]]
         },
         {
             "id": "pdf", "type": "pnex-page-pdf", "z": "pnexflow8",
             "source": "message", "require_approval": true, "language": "fr",
-            "pnex_org_id": 5, "pnex_flow_id": 8, "pnex_node_id": "pdf", "wires": [["dbg"], []]
+            "pnex_org_id": 5, "pnex_flow_id": 8, "pnex_version": 3, "pnex_node_id": "pdf", "wires": [["dbg"], []]
         },
         {
             "id": "dec", "type": "pnex-text-decide", "z": "pnexflow8",

@@ -6,7 +6,7 @@
 
 use chrono::{DateTime, Utc};
 use pnex_core::pages::{
-    PagePdfRequest, PagePdfResponse, PagePdfSource, PagePdfStatus, PageWriteMode, PageWriteRequest,
+    PagePdfRequest, PagePdfResponse, PagePdfSource, PagePdfStatus, PageWrite, PageWriteMode,
     PageWriteResponse, MAX_DOC_BYTES, MAX_FLOW_MARKDOWN, MAX_TITLE_CHARS, MAX_VERSION_LABEL_CHARS,
 };
 use sea_orm::sea_query::Condition;
@@ -50,11 +50,13 @@ pub fn render(template: &str, now: DateTime<Utc>) -> String {
         .replace("{week}", &now.format("%G-W%V").to_string())
 }
 
-/// Writes `req.markdown` and freezes a named version.
+/// Writes `req.markdown` and freezes a named version by `author` (D1066).
 pub async fn write(
     db: &DatabaseConnection,
     valkey_url: Option<String>,
-    req: &PageWriteRequest,
+    org_id: i64,
+    author: VersionAuthor,
+    req: &PageWrite,
 ) -> Result<PageWriteResponse, FlowPageError> {
     if req.markdown.trim().is_empty() || req.markdown.chars().count() > MAX_FLOW_MARKDOWN {
         return Err(FlowPageError::Invalid("markdown"));
@@ -82,7 +84,7 @@ pub async fn write(
             }
             let row = docs::ActiveModel {
                 id: Set(Uuid::new_v4()),
-                org_id: Set(req.org_id),
+                org_id: Set(org_id),
                 title: Set(title.clone()),
                 snapshot: Set(Some(state)),
                 snapshot_seq: Set(0),
@@ -96,7 +98,7 @@ pub async fn write(
         PageWriteMode::Append => {
             let id = Uuid::parse_str(req.page_id.trim()).map_err(|_| FlowPageError::NotFound)?;
             let row = docs::Entity::find_by_id(id)
-                .filter(docs::Column::OrgId.eq(req.org_id))
+                .filter(docs::Column::OrgId.eq(org_id))
                 .one(db)
                 .await?
                 .ok_or(FlowPageError::NotFound)?;
@@ -106,22 +108,7 @@ pub async fn write(
             (id, row.title)
         }
     };
-    let version = create_version_by(
-        db,
-        doc_id,
-        req.org_id,
-        &label,
-        VersionAuthor {
-            // shortcut: no node nor model yet; lot D1066-1b adds `flow:<id>@<version>:<node>`.
-            prov: pnex_core::provenance::Provenance {
-                source_ref: format!("flow:{}", req.flow_id),
-                ai_generated: req.ai_generated,
-                ..Default::default()
-            },
-            flow_id: (req.flow_id > 0).then_some(req.flow_id),
-        },
-    )
-    .await?;
+    let version = create_version_by(db, doc_id, org_id, &label, author).await?;
     Ok(PageWriteResponse {
         page_id: doc_id.to_string(),
         title,
@@ -140,11 +127,11 @@ pub async fn export_pdf(
     let db = &ctx.db;
     let id = Uuid::parse_str(req.page_id.trim()).map_err(|_| FlowPageError::NotFound)?;
     let page = docs::Entity::find_by_id(id)
-        .filter(docs::Column::OrgId.eq(req.org_id))
+        .filter(docs::Column::OrgId.eq(req.node.org_id))
         .one(db)
         .await?
         .ok_or(FlowPageError::NotFound)?;
-    let node_key = format!("{}:{}", req.flow_id, req.node_id);
+    let node_key = format!("{}:{}", req.node.flow_id, req.node.node_id);
     let answer = |status, version: Option<i64>| PagePdfResponse {
         status,
         page_id: id.to_string(),
@@ -195,7 +182,7 @@ pub async fn export_pdf(
     }
     let rendered = super::pdf::render_version(
         db,
-        req.org_id,
+        req.node.org_id,
         id,
         version.version_number,
         &req.language,
@@ -206,12 +193,12 @@ pub async fn export_pdf(
     let settings = crate::services::media::MediaSettings::from_config(&ctx.config);
     let asset = media_assets::ActiveModel {
         id: Set(Uuid::new_v4()),
-        org_id: Set(req.org_id),
+        org_id: Set(req.node.org_id),
         kind: Set("document".into()),
         name: Set(rendered.filename.clone()),
         description: Set(Some(format!(
             "PDF of version {} of the page \"{}\" (flow #{}).",
-            version.version_number, page.title, req.flow_id
+            version.version_number, page.title, req.node.flow_id
         ))),
         metadata: Set(None),
         ..Default::default()
@@ -220,22 +207,25 @@ pub async fn export_pdf(
     .await?;
     crate::controllers::media::write_version(
         ctx,
-        req.org_id,
+        req.node.org_id,
         &asset,
         crate::controllers::media::IncomingVersion {
             filename: rendered.filename.clone(),
             content_type: "application/pdf".into(),
             note: None,
             bytes: axum::body::Bytes::from(rendered.bytes),
-            // shortcut: the request names no flow node; lot D1066-1b adds it.
-            prov: pnex_core::provenance::Provenance::source(format!("flow:{}", req.flow_id)),
+            prov: pnex_core::provenance::Provenance::source(pnex_core::flow::flow_source_ref(
+                req.node.flow_id,
+                req.node.version,
+                &req.node.node_id,
+            )),
         },
         &settings,
     )
     .await
     .map_err(|e| PageError::Refused(format!("pdf not stored: {e}")))?;
     doc_version_exports::ActiveModel {
-        org_id: Set(req.org_id),
+        org_id: Set(req.node.org_id),
         doc_version_id: Set(version.id),
         node_key: Set(node_key),
         asset_id: Set(Some(asset.id)),

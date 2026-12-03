@@ -17,7 +17,7 @@ use pnex_core::media_analysis::{
     steps_for_kind, AnalysisStep, MediaAnalysis, StepOffer, LARGE_CALLS, STATE_DONE, STATE_FAILED,
     STATE_QUEUED, STATE_RUNNING,
 };
-use pnex_core::pages::{PageWriteMode, PageWriteRequest};
+use pnex_core::pages::{PageWrite, PageWriteMode};
 use pnex_core::LlmUsage;
 use sea_orm::{ConnectionTrait, DatabaseConnection, DbErr, FromQueryResult, Statement};
 use uuid::Uuid;
@@ -938,9 +938,7 @@ async fn summarize(ctx: &AppContext, row: &Row) -> Result<serde_json::Value, &'s
         markdown.push_str(&format!("\n_{cut_note}_\n"));
     }
     let existing = row.page_id();
-    let mut req = PageWriteRequest {
-        org_id,
-        flow_id: 0,
+    let mut req = PageWrite {
         mode: if existing.is_some() {
             PageWriteMode::Append
         } else {
@@ -951,21 +949,32 @@ async fn summarize(ctx: &AppContext, row: &Row) -> Result<serde_json::Value, &'s
         markdown,
         version_label: format!("{title_word} {{date}} {{time}}"),
         ai_generated: true,
+        ai_model: Some(cfg.model.clone()),
+    };
+    // D1066: the analysis wrote it, with its model.
+    let author = || crate::services::pages::VersionAuthor {
+        prov: pnex_core::provenance::Provenance {
+            source_ref: format!("analysis:{}", row.id),
+            ai_generated: true,
+            ai_model: Some(cfg.model.clone()),
+            ..Default::default()
+        },
+        flow_id: None,
     };
     let valkey = crate::services::pages::valkey_url(&ctx.config);
-    let written =
-        match crate::services::pages::flow_write::write(&ctx.db, valkey.clone(), &req).await {
-            // The page was deleted since: start a new one.
-            Err(crate::services::pages::flow_write::FlowPageError::NotFound) => {
-                req.mode = PageWriteMode::NewPage;
-                crate::services::pages::flow_write::write(&ctx.db, valkey, &req).await
-            }
-            other => other,
+    let write = crate::services::pages::flow_write::write;
+    let written = match write(&ctx.db, valkey.clone(), org_id, author(), &req).await {
+        // The page was deleted since: start a new one.
+        Err(crate::services::pages::flow_write::FlowPageError::NotFound) => {
+            req.mode = PageWriteMode::NewPage;
+            write(&ctx.db, valkey, org_id, author(), &req).await
         }
-        .map_err(|e| {
-            tracing::warn!(error = %e, "media analysis page write failed");
-            e.code()
-        })?;
+        other => other,
+    }
+    .map_err(|e| {
+        tracing::warn!(error = %e, "media analysis page write failed");
+        e.code()
+    })?;
     Ok(serde_json::json!({ "page_id": written.page_id, "model": cfg.model }))
 }
 

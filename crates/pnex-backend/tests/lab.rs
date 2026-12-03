@@ -18,6 +18,7 @@ const PNG_1X1: &str = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
 struct Env {
     alice: String,
     bob: String,
+    db: sea_orm::DatabaseConnection,
 }
 
 async fn with_app<F, Fut>(f: F)
@@ -29,25 +30,26 @@ where
     let _ = tracing_subscriber::fmt().with_test_writer().try_init();
     unsafe { std::env::set_var("RAUTHY_URL", &base) };
     let config: RequestConfig = RequestConfigBuilder::new().build();
-    let env = Env {
-        alice: common::valid_token(
+    let (alice, bob) = (
+        common::valid_token(
             &base,
             "00000000-0000-0000-0000-00000000000a",
             "alice",
             "alice@example.com",
         ),
-        bob: common::valid_token(
+        common::valid_token(
             &base,
             "00000000-0000-0000-0000-00000000000b",
             "bob",
             "bob@example.com",
         ),
-    };
+    );
     loco_rs::testing::request::request_with_config::<App, _, _>(
         config,
         move |server, ctx| async move {
             common::seed_catalogue(&ctx.db).await;
-            f(server, env).await;
+            let db = ctx.db.clone();
+            f(server, Env { alice, bob, db }).await;
         },
     )
     .await;
@@ -801,8 +803,15 @@ async fn doubtful_frames_join_the_review_queue() {
             .arg(60)
             .query(&mut valkey)
             .unwrap();
+        let flow = common::deploy_nodes(
+            &env.db,
+            org,
+            json!([{"id": "det", "kind": "vision_detect", "config": {"model_id": "m"}}]),
+        )
+        .await;
         let body = json!({
-            "org_id": org, "project_id": pid, "frame_key": key, "source": "cam-dock",
+            "node": {"org_id": org, "flow_id": flow, "version": 1, "node_id": "det"},
+            "project_id": pid, "frame_key": key, "source": "cam-dock",
             "ts_ms": 1_790_000_000_000i64,
             "proposals": [
                 {"label": "person", "score": 0.4, "bbox": [32.0, 24.0, 64.0, 48.0]},

@@ -684,6 +684,21 @@ async fn ai_node_deployed(
     )
 }
 
+/// `None` when `r` names a deployed node that `is_kind` accepts: its writes
+/// then carry its source (D1066). A refusal otherwise.
+async fn node_deployed(
+    ctx: &AppContext,
+    r: &pnex_core::ontology::flow::FlowNodeRef,
+    is_kind: fn(&pnex_core::flow::FlowNodeKind) -> bool,
+) -> Option<Response> {
+    use crate::services::ontology::flow_nodes::{deployed, NodeError};
+    match deployed(&ctx.db, r).await {
+        Ok(k) if is_kind(&k) => None,
+        Ok(_) => ontology_reply::<()>(r.org_id, Err(NodeError::NotDeployed)).ok(),
+        Err(e) => ontology_reply::<()>(r.org_id, Err(e)).ok(),
+    }
+}
+
 fn flow_ai_reply<T: serde::Serialize>(
     org_id: i64,
     res: Result<T, crate::services::flow_ai::FlowAiError>,
@@ -1160,29 +1175,51 @@ async fn flow_page_write(
     if !flow_token_ok(&ctx, &headers) {
         return Ok(StatusCode::UNAUTHORIZED.into_response());
     }
-    if let Some(r) = fenced(&ctx, &headers, req.org_id).await {
+    if let Some(r) = fenced(&ctx, &headers, req.node.org_id).await {
+        return Ok(r);
+    }
+    if let Some(r) = node_deployed(&ctx, &req.node, |k| {
+        matches!(k, pnex_core::flow::FlowNodeKind::PageWrite { .. })
+    })
+    .await
+    {
         return Ok(r);
     }
     let valkey = crate::services::pages::valkey_url(&ctx.config);
-    Ok(match flow_write::write(&ctx.db, valkey, &req).await {
-        Ok(out) => (StatusCode::CREATED, axum::Json(out)).into_response(),
-        Err(e) => {
-            let status = match &e {
-                FlowPageError::Invalid(_) => StatusCode::BAD_REQUEST,
-                FlowPageError::NotFound => StatusCode::NOT_FOUND,
-                FlowPageError::Page(crate::services::pages::PageError::Refused(_)) => {
-                    StatusCode::UNPROCESSABLE_ENTITY
-                }
-                _ => StatusCode::INTERNAL_SERVER_ERROR,
-            };
-            tracing::warn!(org_id = req.org_id, error = %e, "flow page write refused");
-            (
-                status,
-                axum::Json(serde_json::json!({ "code": e.code(), "error": e.to_string() })),
-            )
-                .into_response()
-        }
-    })
+    let author = crate::services::pages::VersionAuthor {
+        prov: pnex_core::provenance::Provenance {
+            source_ref: pnex_core::flow::flow_source_ref(
+                req.node.flow_id,
+                req.node.version,
+                &req.node.node_id,
+            ),
+            ai_generated: req.page.ai_generated,
+            ai_model: req.page.ai_model.clone().filter(|_| req.page.ai_generated),
+            ..Default::default()
+        },
+        flow_id: Some(req.node.flow_id),
+    };
+    Ok(
+        match flow_write::write(&ctx.db, valkey, req.node.org_id, author, &req.page).await {
+            Ok(out) => (StatusCode::CREATED, axum::Json(out)).into_response(),
+            Err(e) => {
+                let status = match &e {
+                    FlowPageError::Invalid(_) => StatusCode::BAD_REQUEST,
+                    FlowPageError::NotFound => StatusCode::NOT_FOUND,
+                    FlowPageError::Page(crate::services::pages::PageError::Refused(_)) => {
+                        StatusCode::UNPROCESSABLE_ENTITY
+                    }
+                    _ => StatusCode::INTERNAL_SERVER_ERROR,
+                };
+                tracing::warn!(org_id = req.node.org_id, error = %e, "flow page write refused");
+                (
+                    status,
+                    axum::Json(serde_json::json!({ "code": e.code(), "error": e.to_string() })),
+                )
+                    .into_response()
+            }
+        },
+    )
 }
 
 async fn flow_page_pdf(
@@ -1194,7 +1231,14 @@ async fn flow_page_pdf(
     if !flow_token_ok(&ctx, &headers) {
         return Ok(StatusCode::UNAUTHORIZED.into_response());
     }
-    if let Some(r) = fenced(&ctx, &headers, req.org_id).await {
+    if let Some(r) = fenced(&ctx, &headers, req.node.org_id).await {
+        return Ok(r);
+    }
+    if let Some(r) = node_deployed(&ctx, &req.node, |k| {
+        matches!(k, pnex_core::flow::FlowNodeKind::PagePdf { .. })
+    })
+    .await
+    {
         return Ok(r);
     }
     Ok(match flow_write::export_pdf(&ctx, &req).await {
@@ -1208,7 +1252,7 @@ async fn flow_page_pdf(
                 }
                 _ => StatusCode::INTERNAL_SERVER_ERROR,
             };
-            tracing::warn!(org_id = req.org_id, error = %e, "flow page pdf refused");
+            tracing::warn!(org_id = req.node.org_id, error = %e, "flow page pdf refused");
             (
                 status,
                 axum::Json(serde_json::json!({ "code": e.code(), "error": e.to_string() })),
@@ -1226,7 +1270,14 @@ async fn flow_lab_review(
     if !flow_token_ok(&ctx, &headers) {
         return Ok(StatusCode::UNAUTHORIZED.into_response());
     }
-    if let Some(r) = fenced(&ctx, &headers, req.org_id).await {
+    if let Some(r) = fenced(&ctx, &headers, req.node.org_id).await {
+        return Ok(r);
+    }
+    if let Some(r) = node_deployed(&ctx, &req.node, |k| {
+        matches!(k, pnex_core::flow::FlowNodeKind::VisionDetect { .. })
+    })
+    .await
+    {
         return Ok(r);
     }
     Ok(match crate::services::lab::review(&ctx, &req).await {

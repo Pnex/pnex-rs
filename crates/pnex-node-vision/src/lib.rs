@@ -96,6 +96,8 @@ struct DetectNodeConfig {
     pnex_org_id: i64,
     #[serde(default)]
     pnex_flow_id: i64,
+    #[serde(default)]
+    pnex_version: i64,
     /// Canvas id (status badge matching, D103).
     #[serde(default)]
     pnex_node_id: String,
@@ -418,7 +420,12 @@ impl VisionDetectNode {
             last.insert(source.to_string(), ts_ms);
         }
         let req = pnex_core::lab::LabReviewRequest {
-            org_id: self.config.pnex_org_id,
+            node: pnex_core::ontology::flow::FlowNodeRef {
+                org_id: self.config.pnex_org_id,
+                flow_id: self.config.pnex_flow_id,
+                version: self.config.pnex_version,
+                node_id: self.config.pnex_node_id.clone(),
+            },
             project_id: self.config.review_project.clone(),
             frame_key: frame_key.to_string(),
             source: source.to_string(),

@@ -964,9 +964,9 @@ pub async fn review(ctx: &loco_rs::app::AppContext, req: &lab::LabReviewRequest)
     let db = &ctx.db;
     let project_id = Uuid::parse_str(&req.project_id)
         .map_err(|_| not_found(err_codes::LAB_PROJECT_NOT_FOUND, "Project"))?;
-    let project = find_project(db, req.org_id, project_id).await?;
+    let project = find_project(db, req.node.org_id, project_id).await?;
     let no_frame = || not_found(err_codes::CAMERA_NO_FRAME, "Frame");
-    if !pnex_core::camera::frame_key_in_org(req.org_id, &req.frame_key) {
+    if !pnex_core::camera::frame_key_in_org(req.node.org_id, &req.frame_key) {
         return Err(no_frame());
     }
     let pending = lab_images::Entity::find()
@@ -1024,10 +1024,19 @@ pub async fn review(ctx: &loco_rs::app::AppContext, req: &lab::LabReviewRequest)
         frame_ms: req.ts_ms,
         review: Some(proposals),
     };
-    // shortcut: the review request names no flow node; lot D1066-1b adds it.
-    let prov = pnex_core::provenance::Provenance::source("flow");
+    let prov = pnex_core::provenance::Provenance::source(pnex_core::flow::flow_source_ref(
+        req.node.flow_id,
+        req.node.version,
+        &req.node.node_id,
+    ));
     let img = store_frame(
-        ctx, &settings, req.org_id, project.id, &source, frame, &prov,
+        ctx,
+        &settings,
+        req.node.org_id,
+        project.id,
+        &source,
+        frame,
+        &prov,
     )
     .await?
     .ok_or_else(|| LabError::db(sea_orm::DbErr::Custom("review frame not stored".into())))?;

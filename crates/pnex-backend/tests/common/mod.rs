@@ -722,3 +722,37 @@ pub fn written(run: &serde_json::Value) -> serde_json::Value {
         .map(|s| s["manifest"]["written"]["counts"].clone())
         .unwrap_or(serde_json::Value::Null)
 }
+
+/// A deployed flow of `org` holding `nodes`; returns its id.
+pub async fn deploy_nodes(
+    db: &sea_orm::DatabaseConnection,
+    org: i64,
+    nodes: serde_json::Value,
+) -> i64 {
+    use pnex_backend::models::_entities::{flow_versions, flows};
+    use sea_orm::{ActiveModelTrait, Set};
+    let flow = flows::ActiveModel {
+        name: Set("office".into()),
+        status: Set(pnex_core::FLOW_STATUS_DEPLOYED.into()),
+        org_id: Set(org),
+        ..Default::default()
+    }
+    .insert(db)
+    .await
+    .unwrap();
+    let version = flow_versions::ActiveModel {
+        source_ref: Set("test".into()),
+        flow_id: Set(flow.id),
+        version_number: Set(1),
+        graph: Set(serde_json::json!({ "nodes": nodes })),
+        ..Default::default()
+    }
+    .insert(db)
+    .await
+    .unwrap();
+    let id = flow.id;
+    let mut am: flows::ActiveModel = flow.into();
+    am.deployed_version_id = Set(Some(version.id));
+    am.update(db).await.unwrap();
+    id
+}

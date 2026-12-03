@@ -424,10 +424,8 @@ impl PagePdfConfig {
 /// `POST /internal/flow/page-pdf` (D209).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PagePdfRequest {
-    pub org_id: i64,
-    pub flow_id: i64,
-    /// Canvas id of the node: with the flow, what "already exported" means.
-    pub node_id: String,
+    /// The deployed node: with its flow, what "already exported" means.
+    pub node: crate::ontology::flow::FlowNodeRef,
     pub source: PagePdfSource,
     pub page_id: String,
     /// The version (`message` source).
@@ -468,11 +466,18 @@ pub struct PagePdfResponse {
 /// Largest Markdown a flow writes in one message, chars.
 pub const MAX_FLOW_MARKDOWN: usize = 100_000;
 
-/// `POST /internal/flow/page-write` (D209).
+/// `POST /internal/flow/page-write` (D209): the deployed node that writes
+/// (its source, D1066) and what it writes.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PageWriteRequest {
-    pub org_id: i64,
-    pub flow_id: i64,
+    pub node: crate::ontology::flow::FlowNodeRef,
+    #[serde(flatten)]
+    pub page: PageWrite,
+}
+
+/// Text written into a page, with a named version.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PageWrite {
     pub mode: PageWriteMode,
     #[serde(default)]
     pub title: String,
@@ -483,6 +488,9 @@ pub struct PageWriteRequest {
     /// The Markdown holds AI-generated text (`payload.ai_generated`).
     #[serde(default)]
     pub ai_generated: bool,
+    /// The model that wrote it (`payload.model`).
+    #[serde(default)]
+    pub ai_model: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

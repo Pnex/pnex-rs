@@ -23,6 +23,7 @@ use yrs::{Doc, GetString, ReadTxn, Transact, Update, XmlFragment};
 struct Env {
     alice: String,
     bob: String,
+    db: sea_orm::DatabaseConnection,
 }
 
 async fn with_app<F, Fut>(f: F)
@@ -34,25 +35,26 @@ where
     let _ = tracing_subscriber::fmt().with_test_writer().try_init();
     unsafe { std::env::set_var("RAUTHY_URL", &base) };
     let config: RequestConfig = RequestConfigBuilder::new().build();
-    let env = Env {
-        alice: common::valid_token(
+    let (alice, bob) = (
+        common::valid_token(
             &base,
             "00000000-0000-0000-0000-00000000000a",
             "alice",
             "alice@example.com",
         ),
-        bob: common::valid_token(
+        common::valid_token(
             &base,
             "00000000-0000-0000-0000-00000000000b",
             "bob",
             "bob@example.com",
         ),
-    };
+    );
     loco_rs::testing::request::request_with_config::<App, _, _>(
         config,
         move |server, ctx| async move {
             common::seed_catalogue(&ctx.db).await;
-            f(server, env).await;
+            let db = ctx.db.clone();
+            f(server, Env { alice, bob, db }).await;
         },
     )
     .await;
@@ -977,10 +979,17 @@ async fn flow_writes_pages_and_versions_get_approved() {
     with_app(|server, env| async move {
         let org = personal_org(&server, &env.alice).await;
         let a = &env.alice;
+        let flow = common::deploy_nodes(
+            &env.db,
+            org,
+            json!([{"id": "page", "kind": "page_write"}, {"id": "pdf", "kind": "page_pdf"}]),
+        )
+        .await;
+        let node = |id: &str| json!({"org_id": org, "flow_id": flow, "version": 1, "node_id": id});
         let body = json!({
-            "org_id": org, "flow_id": 7, "mode": "new_page", "title": "Weekly {date}",
+            "node": node("page"), "mode": "new_page", "title": "Weekly {date}",
             "markdown": "# Weekly\n\nA **calm** week.", "version_label": "week {week}",
-            "ai_generated": true
+            "ai_generated": true, "ai_model": "m-test"
         });
         let denied = server.post("/internal/flow/page-write").json(&body).await;
         assert_eq!(denied.status_code(), 401);
@@ -1009,10 +1018,33 @@ async fn flow_writes_pages_and_versions_get_approved() {
         let (st, appended) = post(append.clone()).await;
         assert_eq!(st, 201, "{appended}");
         assert_eq!(appended["version"], 2);
+        // Another org's page is not found; a node that is not deployed writes nothing.
+        let other = personal_org(&server, &env.bob).await;
+        let other_flow = common::deploy_nodes(
+            &env.db,
+            other,
+            json!([{"id": "page", "kind": "page_write"}]),
+        )
+        .await;
         let mut foreign = append.clone();
-        foreign["org_id"] = json!(org + 100_000);
+        foreign["node"] =
+            json!({"org_id": other, "flow_id": other_flow, "version": 1, "node_id": "page"});
         let (st, _) = post(foreign).await;
         assert_eq!(st, 404);
+        for wrong in [
+            node("pdf"),
+            node("ghost"),
+            json!({"org_id": org, "flow_id": flow, "version": 2, "node_id": "page"}),
+        ] {
+            let mut forged = append.clone();
+            forged["node"] = wrong;
+            let (st, e) = post(forged).await;
+            assert_eq!(
+                (st, e["code"].as_str()),
+                (403, Some("flow-node-not-deployed")),
+                "{e}"
+            );
+        }
 
         let (_, versions) = call(
             &server,
@@ -1030,8 +1062,11 @@ async fn flow_writes_pages_and_versions_get_approved() {
             .find(|v| v["version_number"] == 1)
             .unwrap()
             .clone();
+        // D1066: the version names the deployed node and the model.
         assert_eq!(v1["ai_generated"], true);
-        assert_eq!(v1["flow_id"], 7);
+        assert_eq!(v1["ai_model"], "m-test");
+        assert_eq!(v1["source_ref"], format!("flow:{flow}@1:page"), "{v1}");
+        assert_eq!(v1["flow_id"], flow);
         assert!(v1["label"].as_str().unwrap().starts_with("week 20"));
         assert!(v1.get("approved_at").is_none());
 
@@ -1071,7 +1106,7 @@ async fn flow_writes_pages_and_versions_get_approved() {
         assert_eq!(again["approved_at"], first, "the first approval is kept");
         // page_pdf (D209/D210).
         let pdf_req = |source: &str, version: Option<i64>| {
-            json!({"org_id": org, "flow_id": 7, "node_id": "pdf", "source": source,
+            json!({"node": node("pdf"), "source": source,
                    "page_id": page, "version": version, "require_approval": true, "language": "fr"})
         };
         let post_pdf = |b: serde_json::Value| {

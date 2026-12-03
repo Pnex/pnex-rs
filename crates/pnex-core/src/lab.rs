@@ -475,7 +475,8 @@ pub struct LabReviewProposal {
 /// doubtful frame (by reference) to a Vision Lab project.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct LabReviewRequest {
-    pub org_id: i64,
+    /// The deployed `vision-detect` node that sends the frame (D1066).
+    pub node: crate::ontology::flow::FlowNodeRef,
     pub project_id: String,
     /// Frame on the camera bus (`frame_key_in_org` checked).
     pub frame_key: String,

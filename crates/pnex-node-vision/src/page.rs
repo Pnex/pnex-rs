@@ -29,9 +29,10 @@ use edgelink_core::runtime::nodes::*;
 use edgelink_core::{EdgelinkError, Result};
 use edgelink_macro::*;
 
+use pnex_core::ontology::flow::FlowNodeRef;
 use pnex_core::pages::{
-    PagePdfConfig, PagePdfRequest, PagePdfResponse, PagePdfSource, PagePdfStatus, PageWriteConfig,
-    PageWriteMode, PageWriteRequest, PageWriteResponse,
+    PagePdfConfig, PagePdfRequest, PagePdfResponse, PagePdfSource, PagePdfStatus, PageWrite,
+    PageWriteConfig, PageWriteMode, PageWriteRequest, PageWriteResponse,
 };
 use pnex_core::vision::{NodeStatus, NodeStatusLevel};
 use pnex_node_camera::status::publish_status;
@@ -58,11 +59,13 @@ struct NodeConfig {
     #[serde(default)]
     pnex_flow_id: i64,
     #[serde(default)]
+    pnex_version: i64,
+    #[serde(default)]
     pnex_node_id: String,
 }
 
 /// Markdown and AI flag of a message (`None` = no text at `field`).
-pub fn markdown_of(payload: &Value, field: &str) -> Option<(String, bool)> {
+pub fn markdown_of(payload: &Value, field: &str) -> Option<(String, bool, Option<String>)> {
     let text = pnex_core::resolve_msg_path(payload, field.trim())?
         .as_str()?
         .to_string();
@@ -70,7 +73,15 @@ pub fn markdown_of(payload: &Value, field: &str) -> Option<(String, bool)> {
         .get("ai_generated")
         .and_then(Value::as_bool)
         .unwrap_or(false);
-    Some((text, ai))
+    let model = ai
+        .then(|| {
+            payload
+                .get("model")
+                .and_then(Value::as_str)
+                .map(str::to_string)
+        })
+        .flatten();
+    Some((text, ai, model))
 }
 
 #[derive(Default)]
@@ -84,9 +95,7 @@ struct Stats {
 struct PageWriteNode {
     base: BaseFlowNodeState,
     cfg: PageWriteConfig,
-    org_id: i64,
-    flow_id: i64,
-    node_id: String,
+    node: FlowNodeRef,
     http: reqwest::Client,
     url: String,
     token: String,
@@ -135,9 +144,12 @@ impl PageWriteNode {
         Ok(Box::new(PageWriteNode {
             base: base_node,
             cfg,
-            org_id: raw.pnex_org_id,
-            flow_id: raw.pnex_flow_id,
-            node_id: raw.pnex_node_id,
+            node: FlowNodeRef {
+                org_id: raw.pnex_org_id,
+                flow_id: raw.pnex_flow_id,
+                version: raw.pnex_version,
+                node_id: raw.pnex_node_id,
+            },
             http,
             url,
             token,
@@ -169,7 +181,8 @@ impl PageWriteNode {
                 .map(|v| serde_json::to_value(v).unwrap_or(Value::Null))
                 .unwrap_or(Value::Null)
         };
-        let Some((markdown, ai_generated)) = markdown_of(&payload, &self.cfg.text_field) else {
+        let Some((markdown, ai_generated, ai_model)) = markdown_of(&payload, &self.cfg.text_field)
+        else {
             log::warn!(
                 "{NODE} [{}] : message ignored — no text at \"{}\"",
                 self.name(),
@@ -178,14 +191,16 @@ impl PageWriteNode {
             return Ok(());
         };
         let req = PageWriteRequest {
-            org_id: self.org_id,
-            flow_id: self.flow_id,
-            mode: self.cfg.mode,
-            title: self.cfg.title.clone(),
-            page_id: self.cfg.page_id.clone(),
-            markdown,
-            version_label: self.cfg.version_label.clone(),
-            ai_generated,
+            node: self.node.clone(),
+            page: PageWrite {
+                mode: self.cfg.mode,
+                title: self.cfg.title.clone(),
+                page_id: self.cfg.page_id.clone(),
+                markdown,
+                version_label: self.cfg.version_label.clone(),
+                ai_generated,
+                ai_model,
+            },
         };
         let res: std::result::Result<PageWriteResponse, String> =
             post_ai(&self.http, &self.url, &self.token, &req).await;
@@ -199,11 +214,11 @@ impl PageWriteNode {
                 log::warn!("{NODE} [{}] : write refused: {e}", self.name());
                 self.stats.failed.fetch_add(1, Ordering::Relaxed);
                 *self.last_error.lock().expect("page error") = Some(e);
-                publish_status(self, &self.node_id, &self.status());
+                publish_status(self, &self.node.node_id, &self.status());
                 return Ok(());
             }
         };
-        publish_status(self, &self.node_id, &self.status());
+        publish_status(self, &self.node.node_id, &self.status());
         let out = json!({
             "page_id": res.page_id,
             "title": res.title,
@@ -259,6 +274,8 @@ struct PdfNodeConfig {
     #[serde(default)]
     pnex_flow_id: i64,
     #[serde(default)]
+    pnex_version: i64,
+    #[serde(default)]
     pnex_node_id: String,
 }
 
@@ -277,9 +294,7 @@ pub fn version_of(payload: &Value) -> Option<(String, i64)> {
 struct PagePdfNode {
     base: BaseFlowNodeState,
     cfg: PagePdfConfig,
-    org_id: i64,
-    flow_id: i64,
-    node_id: String,
+    node: FlowNodeRef,
     http: reqwest::Client,
     url: String,
     token: String,
@@ -333,9 +348,12 @@ impl PagePdfNode {
         Ok(Box::new(PagePdfNode {
             base: base_node,
             cfg,
-            org_id: raw.pnex_org_id,
-            flow_id: raw.pnex_flow_id,
-            node_id: raw.pnex_node_id,
+            node: FlowNodeRef {
+                org_id: raw.pnex_org_id,
+                flow_id: raw.pnex_flow_id,
+                version: raw.pnex_version,
+                node_id: raw.pnex_node_id,
+            },
             http,
             url,
             token,
@@ -381,9 +399,7 @@ impl PagePdfNode {
             PagePdfSource::LatestSendable => (self.cfg.page_id.clone(), None),
         };
         let req = PagePdfRequest {
-            org_id: self.org_id,
-            flow_id: self.flow_id,
-            node_id: self.node_id.clone(),
+            node: self.node.clone(),
             source: self.cfg.source,
             page_id,
             version,
@@ -401,7 +417,7 @@ impl PagePdfNode {
                 log::warn!("{PDF_NODE} [{}] : export refused: {e}", self.name());
                 self.stats.failed.fetch_add(1, Ordering::Relaxed);
                 *self.last_error.lock().expect("pdf error") = Some(e);
-                publish_status(self, &self.node_id, &self.status());
+                publish_status(self, &self.node.node_id, &self.status());
                 return Ok(());
             }
         };
@@ -413,7 +429,7 @@ impl PagePdfNode {
             }
             PagePdfStatus::NeedsApproval => 1,
         };
-        publish_status(self, &self.node_id, &self.status());
+        publish_status(self, &self.node.node_id, &self.status());
         let out = serde_json::to_value(&res).unwrap_or(Value::Null);
         msg.write()
             .await
@@ -460,10 +476,13 @@ mod tests {
 
     #[test]
     fn markdown_and_ai_flag_of_a_message() {
-        let p = json!({"text": "# Report", "ai_generated": true});
-        assert_eq!(markdown_of(&p, "text"), Some(("# Report".into(), true)));
-        let q = json!({"out": {"md": "x"}});
-        assert_eq!(markdown_of(&q, "out.md"), Some(("x".into(), false)));
+        let p = json!({"text": "# Report", "ai_generated": true, "model": "m1"});
+        assert_eq!(
+            markdown_of(&p, "text"),
+            Some(("# Report".into(), true, Some("m1".into())))
+        );
+        let q = json!({"out": {"md": "x"}, "model": "m1"});
+        assert_eq!(markdown_of(&q, "out.md"), Some(("x".into(), false, None)));
         assert_eq!(markdown_of(&q, "text"), None);
     }
 }

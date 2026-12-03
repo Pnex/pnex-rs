@@ -3080,36 +3080,6 @@ async fn check_runs_feed_watch_cases_only_on_change() {
     .await;
 }
 
-/// A deployed flow of `org` holding `nodes`; returns its id.
-async fn deploy_nodes(db: &DatabaseConnection, org: i64, nodes: Value) -> i64 {
-    use pnex_backend::models::_entities::{flow_versions, flows};
-    use sea_orm::{ActiveModelTrait, Set};
-    let flow = flows::ActiveModel {
-        name: Set("office".into()),
-        status: Set(pnex_core::FLOW_STATUS_DEPLOYED.into()),
-        org_id: Set(org),
-        ..Default::default()
-    }
-    .insert(db)
-    .await
-    .unwrap();
-    let version = flow_versions::ActiveModel {
-        source_ref: Set("test".into()),
-        flow_id: Set(flow.id),
-        version_number: Set(1),
-        graph: Set(json!({ "nodes": nodes })),
-        ..Default::default()
-    }
-    .insert(db)
-    .await
-    .unwrap();
-    let id = flow.id;
-    let mut am: flows::ActiveModel = flow.into();
-    am.deployed_version_id = Set(Some(version.id));
-    am.update(db).await.unwrap();
-    id
-}
-
 async fn flow_call(server: &axum_test::TestServer, path: &str, body: Value) -> (u16, Value) {
     let res = server
         .post(&format!("/internal/flow/{path}"))
@@ -3130,7 +3100,7 @@ async fn programme_text_in_and_cross_table_out() {
         let org = personal_org(&server, &env.alice).await;
         install(&server, &env.alice, org, "quali_watch").await;
         unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", "tok-pw-1") };
-        let flow = deploy_nodes(&env.db, org, json!([
+        let flow = common::deploy_nodes(&env.db, org, json!([
             {"id": "q", "kind": "ontology_query", "config": {"object_type": "certification",
               "filters": [{"key": "id", "op": "eq", "value": "$msg.object.id"}]}},
             {"id": "d", "kind": "document_text"},

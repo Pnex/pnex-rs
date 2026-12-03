@@ -771,6 +771,8 @@ Choix de Shan, 2026-12-03. Constats : `docs/journal/audit-2026-12-03-traceabilit
 
 - Chaque table de versions porte `source_ref` (forme D184). Le serveur l'écrit depuis le principal,
   jamais depuis la requête.
+- Un nœud de flow écrit `flow:<id>@<version>:<node>`. Le serveur vérifie d'abord que ce nœud est
+  déployé et de la bonne sorte. Une analyse de média écrit `analysis:<id>`.
 - Une version écrite par un LLM porte `ai_generated` et son modèle (`ai_model`).
 - Une version porte son statut de revue, sur le modèle des Pages : `approved_by`, `approved_at`. La
   porte de validation (D563) et les propositions (D367) l'écrivent à l'acceptation.
@@ -1159,8 +1161,10 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
   Vérifier qu'aucun extrait de code tiers n'est dans `research/`.
 - **Annexe C** : lots C-QR1 à C-UI (§C3).
 - **Questions de Shan** : §9 et B11.
-- **D1066** : décidé, pas encore codé. Ordre : `source_ref` et marque IA sur les 8 tables de
-  versions, statut de revue, `object_changes`, puis le tiroir commun et la migration des écrans.
+- **D1066** : `source_ref`, marque IA, revue et ligne de provenance du tiroir sont codés. Reste, dans
+  cet ordre : marque IA des objets et des liens, approbation par type et blocage du déploiement,
+  `object_changes` hors ontologie, versions de `ml_models`, étiquettes système `ia:` et `revue:`,
+  migration des écrans de versions vers le tiroir commun.
 - **Étiquettes (SEC-97)** : les étiquettes d'un objet d'ontologie passent sous le type
   `object:<type>`, avec une migration des étiquettes existantes (choix de Shan, 2026-12-03).
 - **Étiquettes des boîtes mail et des Tables** : l'API des étiquettes doit d'abord vérifier l'accès

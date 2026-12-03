@@ -171,6 +171,7 @@ pub fn to_red_flows_json_with(
                 "language": config.language,
                 "pnex_node_id": n.id,
                 "pnex_flow_id": meta.flow_id,
+                "pnex_version": meta.version_number,
                 "pnex_org_id": meta.org_id,
             }),
             FlowNodeKind::PageWrite { config } => serde_json::json!({
@@ -182,6 +183,7 @@ pub fn to_red_flows_json_with(
                 "version_label": config.version_label,
                 "pnex_node_id": n.id,
                 "pnex_flow_id": meta.flow_id,
+                "pnex_version": meta.version_number,
                 "pnex_org_id": meta.org_id,
             }),
             FlowNodeKind::LlmText { config } => serde_json::json!({
