@@ -636,6 +636,10 @@ pub const ONTOLOGY_ACTION_UNAVAILABLE: &str = "ontology-action-unavailable";
 pub const ONTOLOGY_CHANGES_UNAVAILABLE: &str = "ontology-changes-unavailable";
 /// The feed cursor is behind what compaction removed: copy again from 0.
 pub const CHANGES_CURSOR_EXPIRED: &str = "changes-cursor-expired";
+/// No outbox consumer of this key in the org (ontology.md D1061).
+pub const OUTBOX_CONSUMER_NOT_FOUND: &str = "outbox-consumer-not-found";
+/// An outbox consumer of this key exists already.
+pub const OUTBOX_CONSUMER_TAKEN: &str = "outbox-consumer-taken";
 /// No application with this id in the org, or the caller is not one.
 pub const APP_NOT_FOUND: &str = "app-not-found";
 /// The application changed since it was read (`args.current`).
@@ -1327,6 +1331,8 @@ pub const ALL: &[&str] = &[
     ONTOLOGY_ACTION_UNAVAILABLE,
     ONTOLOGY_CHANGES_UNAVAILABLE,
     CHANGES_CURSOR_EXPIRED,
+    OUTBOX_CONSUMER_NOT_FOUND,
+    OUTBOX_CONSUMER_TAKEN,
     APP_NOT_FOUND,
     APP_VERSION_CONFLICT,
     APP_OUT_OF_SCOPE,

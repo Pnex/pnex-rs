@@ -2,7 +2,8 @@
 //! ontology (`article`, `author`, `written_by`): creates, updates, closes,
 //! one entry per object and page, a transaction that commits late never
 //! skipped, compaction to a full copy, expiry, filters, and a service
-//! account reading it.
+//! account reading it. Outbox consumers on the feed (ontology.md D1061):
+//! changed keys, followed types, acknowledgement, keys kept by compaction.
 //!
 //! Needs PostgreSQL (TEST_DATABASE_URL), database emptied between tests.
 
@@ -51,6 +52,7 @@ async fn call(
         "GET" => server.get(path),
         "POST" => server.post(path),
         "PUT" => server.put(path),
+        "DELETE" => server.delete(path),
         _ => unreachable!(),
     }
     .add_header("Authorization", format!("Bearer {token}"))
@@ -279,6 +281,114 @@ async fn evidence_follows_evidence_links_only() {
         assert_eq!(ev["results"][0]["media"]["id"], media[0].as_str());
         assert_eq!(ev["results"][0]["via"], json!(["seen_in", "proves"]));
         assert!(ev["results"][0]["proof"].is_null(), "no web proof behind it");
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
+async fn an_outbox_consumer_reads_its_types_with_the_changed_keys() {
+    with_app(|server, alice, db| async move {
+        let org = server
+            .get("/api/v1/user-info")
+            .add_header("Authorization", format!("Bearer {alice}"))
+            .await
+            .json::<Value>()["orgs"][0]["id"]
+            .as_i64()
+            .unwrap();
+        for key in ["article", "author"] {
+            let (st, t) = call(&server, "POST", "/api/v1/ontology/types", &alice, org, Some(json!({"def": {
+                "key": key, "name": key,
+                "properties": [
+                    {"key": "lang", "name": "Lang", "kind": "text", "max_len": 8},
+                    {"key": "pages", "name": "Pages", "kind": "number"}
+                ]
+            }}))).await;
+            assert_eq!(st, 201, "{t}");
+        }
+        let obj = |t: &str, title: &str| json!({"type_key": t, "title": title, "properties": {"lang": "fr", "pages": 1}});
+        // Made before the consumer: not in its outbox.
+        let (_, old) = call(&server, "POST", "/api/v1/ontology/objects", &alice, org, Some(obj("article", "Old"))).await;
+
+        // Invalid declarations.
+        for bad in [json!({"key": "Bad Key"}), json!({"key": "erp", "object_types": ["no space"]})] {
+            let (st, e) = call(&server, "POST", "/api/v1/ontology/outbox-consumers", &alice, org, Some(bad)).await;
+            assert_eq!(st, 400, "{e}");
+        }
+        let (st, c) = call(&server, "POST", "/api/v1/ontology/outbox-consumers", &alice, org,
+            Some(json!({"key": "erp", "object_types": ["article"]}))).await;
+        assert_eq!(st, 201, "{c}");
+        let (st, e) = call(&server, "POST", "/api/v1/ontology/outbox-consumers", &alice, org,
+            Some(json!({"key": "erp"}))).await;
+        assert_eq!((st, e["error"].as_str()), (409, Some("outbox-consumer-taken")), "{e}");
+
+        let (_, art) = call(&server, "POST", "/api/v1/ontology/objects", &alice, org, Some(obj("article", "Engines"))).await;
+        call(&server, "POST", "/api/v1/ontology/objects", &alice, org, Some(obj("author", "Ada"))).await;
+        let url = format!("/api/v1/ontology/objects/{}", old["id"].as_str().unwrap());
+        let (st, v) = call(&server, "PUT", &url, &alice, org,
+            Some(json!({"title": "Old", "properties": {"lang": "en", "pages": 1}, "expected_version": old["version"]}))).await;
+        assert_eq!(st, 200, "{v}");
+
+        let (st, p) = call(&server, "GET", "/api/v1/ontology/outbox/erp", &alice, org, None).await;
+        assert_eq!(st, 200, "{p}");
+        assert_eq!(summary(&p), vec![s("create", "article", "Engines"), s("update", "article", "Old")], "{p}");
+        assert_eq!(p["changes"][1]["keys"], json!(["lang"]), "only the changed key: {p}");
+        assert_eq!(p["resync"], false);
+
+        // Reading again without an ack gives the same changes.
+        let (_, again) = call(&server, "GET", "/api/v1/ontology/outbox/erp", &alice, org, None).await;
+        assert_eq!(summary(&again), summary(&p));
+        let (st, e) = call(&server, "POST", "/api/v1/ontology/outbox/erp/ack", &alice, org,
+            Some(json!({"up_to": "999999999.1"}))).await;
+        assert_eq!(st, 400, "past the head: {e}");
+        let (st, a) = call(&server, "POST", "/api/v1/ontology/outbox/erp/ack", &alice, org,
+            Some(json!({"up_to": p["next"]}))).await;
+        assert_eq!(st, 200, "{a}");
+        assert_eq!(a["cursor"], p["next"]);
+        let (_, empty) = call(&server, "GET", "/api/v1/ontology/outbox/erp", &alice, org, None).await;
+        assert_eq!(empty["changes"], json!([]), "{empty}");
+
+        // Two updates compacted: the kept row has the keys of both.
+        let url = format!("/api/v1/ontology/objects/{}", art["id"].as_str().unwrap());
+        let (_, v2) = call(&server, "PUT", &url, &alice, org,
+            Some(json!({"title": "Engines", "properties": {"lang": "en", "pages": 1}, "expected_version": art["version"]}))).await;
+        call(&server, "PUT", &url, &alice, org,
+            Some(json!({"title": "Engines 2", "properties": {"lang": "en", "pages": 1}, "expected_version": v2["version"]}))).await;
+        pnex_backend::services::ontology::feed::compact(&db).await.unwrap();
+        let (_, p) = call(&server, "GET", "/api/v1/ontology/outbox/erp", &alice, org, None).await;
+        assert_eq!(summary(&p), vec![s("update", "article", "Engines 2")], "{p}");
+        assert_eq!(p["changes"][0]["keys"], json!(["lang", "title"]), "{p}");
+
+        // Changes purged unread: the next read starts a full copy, acknowledged to the end.
+        let (_, h) = call(&server, "GET", "/api/v1/ontology/changes/head", &alice, org, None).await;
+        let (tx, seq) = h["cursor"].as_str().unwrap().split_once('.').unwrap();
+        db.execute_unprepared(&format!(
+            "INSERT INTO ontology_change_marks (org_id, txid, seq) VALUES ({org}, '{tx}'::xid8, {})",
+            seq.parse::<i64>().unwrap() + 1
+        ))
+        .await
+        .unwrap();
+        let (st, r) = call(&server, "GET", "/api/v1/ontology/outbox/erp", &alice, org, None).await;
+        assert_eq!((st, &r["resync"]), (200, &json!(true)), "{r}");
+        assert_eq!(summary(&r), vec![s("update", "article", "Old"), s("update", "article", "Engines 2")], "{r}");
+        let (_, r2) = call(&server, "GET", "/api/v1/ontology/outbox/erp", &alice, org, None).await;
+        assert_eq!((&r2["resync"], summary(&r2)), (&json!(true), summary(&r)), "the copy goes on: {r2}");
+        let (st, a) = call(&server, "POST", "/api/v1/ontology/outbox/erp/ack", &alice, org,
+            Some(json!({"up_to": r["next"]}))).await;
+        assert_eq!(st, 200, "{a}");
+        let (_, done) = call(&server, "GET", "/api/v1/ontology/outbox/erp", &alice, org, None).await;
+        assert_eq!((&done["resync"], &done["changes"]), (&json!(false), &json!([])), "{done}");
+
+        // Following one more type; then removed.
+        let (st, u) = call(&server, "PUT", "/api/v1/ontology/outbox-consumers/erp", &alice, org,
+            Some(json!({"object_types": ["article", "author"]}))).await;
+        assert_eq!((st, &u["object_types"]), (200, &json!(["article", "author"])), "{u}");
+        let (st, l) = call(&server, "GET", "/api/v1/ontology/outbox-consumers", &alice, org, None).await;
+        assert_eq!((st, l["results"].as_array().map(|a| a.len())), (200, Some(1)), "{l}");
+        let (st, _) = call(&server, "DELETE", "/api/v1/ontology/outbox-consumers/erp", &alice, org, None).await;
+        assert_eq!(st, 204);
+        let (st, e) = call(&server, "GET", "/api/v1/ontology/outbox/erp", &alice, org, None).await;
+        assert_eq!((st, e["error"].as_str()), (404, Some("outbox-consumer-not-found")), "{e}");
     })
     .await;
 }

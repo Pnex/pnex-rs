@@ -177,6 +177,7 @@ pub fn app_routes() -> AppRoutes {
         .add_route(controllers::markets::routes())
         .add_route(controllers::market_decisions::routes())
         .add_route(controllers::ontology_feed::routes())
+        .add_route(controllers::ontology_outbox::routes())
         .add_route(controllers::apps::routes())
         .add_route(controllers::cases::routes())
         .add_route(controllers::ml_models::routes())

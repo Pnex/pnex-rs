@@ -10131,6 +10131,13 @@
             "description": "Object UUID, or link id.",
             "type": "string"
           },
+          "keys": {
+            "description": "The columns and property keys an update changed since the previous position\n(ontology.md D1061); empty for a create, a close or a delete.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "kind": {
             "$ref": "#/components/schemas/FeedKind"
           },
@@ -19390,6 +19397,77 @@
         ],
         "type": "object"
       },
+      "OutboxAck": {
+        "description": "`POST /ontology/outbox/{consumer}/ack`: the position applied up to.",
+        "properties": {
+          "up_to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "up_to"
+        ],
+        "type": "object"
+      },
+      "OutboxConsumer": {
+        "description": "A named reader of the org's changes (ontology.md D1061): the object and link types it\nfollows, and the cursor the server keeps for it.",
+        "properties": {
+          "cursor": {
+            "description": "The last position it acknowledged (`0` = nothing yet).",
+            "type": "string"
+          },
+          "key": {
+            "description": "Its name, e.g. `erp`: lowercase letters, digits, `-` and `_`.",
+            "type": "string"
+          },
+          "link_types": {
+            "description": "Link types it follows.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "object_types": {
+            "description": "Object types it follows.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "cursor",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "OutboxConsumerInput": {
+        "description": "Declares or changes a consumer: the types it follows.",
+        "properties": {
+          "key": {
+            "description": "Required on `POST`, ignored on `PUT` (the path names it).",
+            "type": "string"
+          },
+          "link_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "object_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
       "OutboxMail": {
         "properties": {
           "created_at": {
@@ -19461,6 +19539,36 @@
           "text",
           "origin",
           "created_at"
+        ],
+        "type": "object"
+      },
+      "OutboxPage": {
+        "description": "The changes after a consumer's cursor (`GET /ontology/outbox/{consumer}`).",
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/FeedEntry"
+            },
+            "type": "array"
+          },
+          "more": {
+            "description": "More changes are ready now.",
+            "type": "boolean"
+          },
+          "next": {
+            "description": "Position to acknowledge once these changes are applied.",
+            "type": "string"
+          },
+          "resync": {
+            "description": "Changes were purged before the consumer read them: this page starts a full copy\nfrom the beginning.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "changes",
+          "next",
+          "more",
+          "resync"
         ],
         "type": "object"
       },
@@ -23637,6 +23745,42 @@
             "description": "Items of this page.",
             "items": {
               "$ref": "#/components/schemas/OrgSystemRow"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
+      "Paginated_OutboxConsumer": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/OutboxConsumer"
             },
             "type": "array"
           }
@@ -83666,14 +83810,11 @@
           },
           {
             "description": "Language of the defaults: `en` (default) or `fr`.",
-            "in": "path",
+            "in": "query",
             "name": "lang",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": [
-                "string",
-                "null"
-              ]
+              "type": "string"
             }
           }
         ],
@@ -83778,7 +83919,7 @@
                 }
               }
             },
-            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `notify:write`): the caller's role does not grant it"
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `notify:delete`): the caller's role does not grant it"
           }
         },
         "security": [
@@ -88693,6 +88834,507 @@
           "ontology"
         ],
         "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/ontology/outbox-consumers": {
+      "get": {
+        "description": "The named readers of the org's changes: the object and link types each follows and its cursor. Any member.",
+        "operationId": "ontology_outbox_consumers_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_OutboxConsumer"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the outbox consumers",
+        "tags": [
+          "ontology"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "post": {
+        "description": "Declares a named reader of the org's changes and the types it follows. It starts at the current head: it reads the changes made from now on. Members who may write the ontology.",
+        "operationId": "ontology_outbox_consumers_create",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutboxConsumerInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboxConsumer"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid` on `key`, `object_types` or `link_types`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology:write`): the caller's role does not grant it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`outbox-consumer-taken`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Declare an outbox consumer",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
+    "/api/v1/ontology/outbox-consumers/{key}": {
+      "delete": {
+        "description": "Removes the consumer and its cursor; the changes stay in the feed. Members who may delete in the ontology.",
+        "operationId": "ontology_outbox_consumers_delete",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Consumer key",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology:delete`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`outbox-consumer-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove an outbox consumer",
+        "tags": [
+          "ontology"
+        ]
+      },
+      "put": {
+        "description": "Replaces the object and link types the consumer follows; its cursor stays. Members who may write the ontology.",
+        "operationId": "ontology_outbox_consumers_update",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Consumer key",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutboxConsumerInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboxConsumer"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid` on `object_types` or `link_types`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`outbox-consumer-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change the types an outbox consumer follows",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
+    "/api/v1/ontology/outbox/{key}": {
+      "get": {
+        "description": "The changes of the types the consumer follows after its cursor, oldest first, each once per page with its current state and the keys it changed. Acknowledge `next` once applied. `resync: true` = changes were purged unread: this page starts a full copy. For an application's service account, only the types of its scope. Any member, service accounts included.",
+        "operationId": "ontology_outbox_read",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Consumer key",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Changes per page, 1 to 1000 (default 500).",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboxPage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`outbox-consumer-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the changes waiting for an outbox consumer",
+        "tags": [
+          "ontology"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/ontology/outbox/{key}/ack": {
+      "post": {
+        "description": "Moves the consumer's cursor to `up_to` (a `next` it read): never back, never past the newest change. Members who may write the ontology, service accounts included.",
+        "operationId": "ontology_outbox_ack",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Consumer key",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutboxAck"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboxConsumer"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid` on `up_to`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`outbox-consumer-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Acknowledge the changes an outbox consumer applied",
+        "tags": [
+          "ontology"
+        ]
       }
     },
     "/api/v1/ontology/packs": {

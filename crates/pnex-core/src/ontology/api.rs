@@ -430,6 +430,10 @@ pub struct FeedEntry {
     pub id: String,
     /// Object type, or link type.
     pub type_key: String,
+    /// The columns and property keys an update changed since the previous position
+    /// (ontology.md D1061); empty for a create, a close or a delete.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub keys: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub object: Option<ObjectView>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1694,4 +1698,57 @@ mod pack_setting_tests {
             Some("max_length:20000")
         );
     }
+}
+
+/// A named reader of the org's changes (ontology.md D1061): the object and link types it
+/// follows, and the cursor the server keeps for it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutboxConsumer {
+    /// Its name, e.g. `erp`: lowercase letters, digits, `-` and `_`.
+    pub key: String,
+    /// Object types it follows.
+    #[serde(default)]
+    pub object_types: Vec<String>,
+    /// Link types it follows.
+    #[serde(default)]
+    pub link_types: Vec<String>,
+    /// The last position it acknowledged (`0` = nothing yet).
+    pub cursor: String,
+    #[cfg_attr(feature = "openapi", schema(format = DateTime))]
+    pub updated_at: String,
+}
+
+/// Declares or changes a consumer: the types it follows.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutboxConsumerInput {
+    /// Required on `POST`, ignored on `PUT` (the path names it).
+    #[serde(default)]
+    pub key: String,
+    #[serde(default)]
+    pub object_types: Vec<String>,
+    #[serde(default)]
+    pub link_types: Vec<String>,
+}
+
+/// The changes after a consumer's cursor (`GET /ontology/outbox/{consumer}`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutboxPage {
+    pub changes: Vec<FeedEntry>,
+    /// Position to acknowledge once these changes are applied.
+    pub next: String,
+    /// More changes are ready now.
+    pub more: bool,
+    /// Changes were purged before the consumer read them: this page starts a full copy
+    /// from the beginning.
+    pub resync: bool,
+}
+
+/// `POST /ontology/outbox/{consumer}/ack`: the position applied up to.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutboxAck {
+    pub up_to: String,
 }

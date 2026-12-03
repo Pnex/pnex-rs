@@ -268,6 +268,10 @@ pub const EXPOSED: &[&str] = &[
     "notify_templates_update",
     "ontology_changes_head",
     "ontology_changes_list",
+    "ontology_outbox_consumers_create",
+    "ontology_outbox_consumers_list",
+    "ontology_outbox_consumers_update",
+    "ontology_outbox_read",
     "ontology_links_close",
     "ontology_links_create",
     "ontology_links_update",
@@ -466,6 +470,9 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
     (
         "destructive: deletes, purges or archives data (D245)",
         &[
+            "ontology_outbox_consumers_delete",
+            // Acknowledging makes the consumer skip the changes: they are lost to it.
+            "ontology_outbox_ack",
             "rules_delete",
             "agents_delete",
             "agent_skills_delete",

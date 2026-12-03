@@ -25,6 +25,7 @@ pub mod link_types;
 pub mod links;
 pub mod objects;
 pub mod opposition;
+pub mod outbox;
 pub mod packs;
 pub mod proposal_routing;
 pub mod proposals;

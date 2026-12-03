@@ -70,6 +70,7 @@ pub mod notify;
 pub mod oauth2;
 pub mod ontology;
 pub mod ontology_feed;
+pub mod ontology_outbox;
 pub mod orgs;
 pub mod ota;
 pub mod pagination;

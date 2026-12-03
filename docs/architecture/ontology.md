@@ -716,11 +716,15 @@ Choix de Shan (2026-12-03). La boîte d'envoi donne à un outil externe tous les
 qu'il suit, sans perte. Le canal `ontology_trigger` reste au mieux, sans rejeu : il réveille un flow,
 mais une synchro sortante (`direction: out`, D369) ne peut pas compter sur lui.
 
+La boîte d'envoi repose sur le flux des changements D435 (`external-apps.md`), et non sur une
+seconde file (choix de Shan, 2026-12-03).
+
 **Concepts.**
-- **Boîte d'envoi** (`ontology_outbox`) : la file durable des changements d'objets et de liens d'une org.
-- **Consommateur** : un lecteur nommé de la boîte (ex. `odoo`), avec ses types d'objets et de liens et
-  son curseur.
-- **Curseur** : l'id de la dernière ligne que le consommateur a acquittée.
+- **Boîte d'envoi** : le flux des changements D435 (`ontology_changes`), lu par des consommateurs.
+- **Consommateur** : un lecteur nommé du flux (ex. `erp`), avec ses types d'objets et de liens et
+  son curseur. Le serveur garde le curseur.
+- **Curseur** : la dernière position du flux que le consommateur a acquittée.
+- **Clés changées** : les colonnes et les clés de propriétés qu'une mise à jour a changées.
 
 ```mermaid
 sequenceDiagram
@@ -728,42 +732,49 @@ sequenceDiagram
   participant DB as PostgreSQL
   participant C as Consommateur (route ou nœud)
   W->>DB: objet ou lien écrit
-  DB->>DB: trigger : ligne de boîte si un consommateur suit le type
+  DB->>DB: trigger D435 : ligne du flux, avec les clés changées
   C->>DB: lire après le curseur
-  DB-->>C: changements (ids, action, clés changées)
-  C->>DB: relire l'état courant, pousser vers l'outil externe
-  C->>DB: acquitter jusqu'à l'id n
+  DB-->>C: changements (état courant, clés changées)
+  C->>C: pousser vers l'outil externe
+  C->>DB: acquitter jusqu'à la position n
 ```
 
-Un trigger PostgreSQL sur `objects` et `resource_edges` écrit la ligne. Il couvre ainsi toutes les voies
-d'écriture : service, pipelines, tables natives. La ligne s'écrit dans la transaction de l'écriture :
-pas de changement sans sa ligne, pas de ligne sans son changement. Le consommateur relit l'état courant
-de l'objet ou du lien. La boîte ne copie aucune valeur, donc un effacement (D610) n'a rien à y nettoyer.
+Les triggers de D435 sur `objects` et `resource_edges` couvrent toutes les voies d'écriture. La ligne
+s'écrit dans la transaction de l'écriture. Le flux ne copie aucune valeur, donc un effacement (D610)
+n'a rien à y nettoyer. Le compactage de D435 garde la dernière ligne d'un objet. Cette ligne reçoit
+l'union des clés changées des lignes qu'elle remplace (choix de Shan, 2026-12-03).
 
 **Exigences.**
-1. Une ligne doit porter : l'org, l'action (`created`, `updated`, `archived`, `opened`, `closed`), le
-   type, l'id de l'objet ou du lien, les clés changées, la date. Elle ne doit porter aucune valeur.
-2. Le trigger doit écrire une ligne seulement si un consommateur de l'org suit le type.
-3. Un consommateur doit lire les lignes après son curseur, dans l'ordre des ids, par pages bornées.
-4. Un acquit doit avancer le curseur, jamais le reculer.
-5. Une ligne doit partir quand tous les consommateurs de son type l'ont acquittée, et au plus tard
-   après 30 jours.
-6. Un consommateur dont le curseur précède une ligne purgée sans acquit doit recevoir `resync: true` :
-   il doit refaire une synchro complète.
-7. La lecture doit demander `ontology:read`, la déclaration d'un consommateur et l'acquit `ontology:write`.
-8. Un nœud de flow « Boîte d'envoi » doit lire et acquitter par le même service que la route.
-9. Un consommateur qui pousse vers un outil externe doit passer par la porte de validation (D563) si
-   la politique de l'org le demande. La demande arrive alors dans la boîte « À valider »
-   (`proposals.md`). La boîte d'envoi reste séparée des propositions (choix de Shan, 2026-12-03).
+1. Une ligne de mise à jour doit porter ses clés changées. Une création, une fermeture ou une
+   suppression porte une liste vide.
+2. Un consommateur doit commencer à la tête du flux. Une copie complète se lit par
+   `GET /api/v1/ontology/changes?since=0`.
+3. Un consommateur doit lire seulement les types qu'il suit, dans l'ordre du flux, par pages bornées.
+4. Un acquit doit avancer le curseur, jamais le reculer, jamais au-delà de la tête.
+5. Si une ligne a été purgée avant l'acquit, la lecture doit rendre `resync: true` et repartir de
+   `0`. La copie complète finit quand l'acquit atteint la tête.
+6. La tête du flux ne doit jamais précéder la marque de purge. Sinon, un lecteur à la tête recevrait
+   toujours 410.
+7. La lecture doit demander `ontology:read`. La déclaration et l'acquit demandent `ontology:write`, la
+   suppression `ontology:delete`.
+8. Le compte de service d'une application doit lire seulement son périmètre (D433), masqué par
+   classification (D443).
+9. Un nœud de flow « Boîte d'envoi » doit lire et acquitter par le même service que la route.
+10. Un consommateur qui pousse vers un outil externe doit passer par la porte de validation (D563) si
+    la politique de l'org le demande. La boîte d'envoi reste séparée des propositions (choix de Shan,
+    2026-12-03).
 
 **Interfaces.**
 - `GET /api/v1/ontology/outbox-consumers`, `POST`, `PUT /{key}`, `DELETE /{key}` : déclarer les
-  consommateurs (clé, types d'objets, types de liens).
-- `GET /api/v1/ontology/outbox/{consumer}?limit=` : les changements après le curseur, avec `resync`.
-- `POST /api/v1/ontology/outbox/{consumer}/ack` (`{ "up_to": <id> }`) : avancer le curseur.
+  consommateurs (clé, `object_types`, `link_types`). 50 consommateurs au plus par org.
+- `GET /api/v1/ontology/outbox/{key}?limit=` : les changements après le curseur, avec `keys` et
+  `resync`.
+- `POST /api/v1/ontology/outbox/{key}/ack` (`{ "up_to": "<next>" }`) : avancer le curseur.
+- MCP : la lecture et la déclaration sont exposées. L'acquit et la suppression sont exclus, car un
+  acquit fait perdre des changements au consommateur.
 
 **Reste à faire.**
-- O1 : tables, trigger, service, routes, purge. O2 : nœud de flow. O3 : écran des consommateurs.
+- O2 : nœud de flow. O3 : écran des consommateurs.
 
 ## Annexe A — Ontologie et stockage graphe
 
@@ -1115,8 +1126,8 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **D369** : l'onglet Provenance montre les identités externes d'un objet. Un membre qui a
   `ontology:delete` peut en retirer une, après confirmation. Écrire une identité à la main reste
   réservé à l'API (choix de Shan, 2026-12-03). Dans l'onglet Liens, une ligne se déplie et charge
-  les identités de son lien. La boîte d'envoi des changements sortants (D1061) n'est pas encore
-  codée. La référence d'un objet vers
+  les identités de son lien. La boîte d'envoi des changements sortants (D1061) a ses routes. Son
+  nœud de flow et son écran restent à faire. La référence d'un objet vers
   un objet d'une autre org par clé naturelle (`legal-research.md` §3.4) est un autre concept, le
   « Renvoi » (« Cross-reference », choix de Shan, 2026-12-03). Il n'est pas encore codé.
 - **D1056** : depuis `crm` 4.4.0, `lead.phone` a `normalize: phone`, sans migration (choix de Shan,

@@ -1029,6 +1029,24 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("oauth2_sso", Access::Public),
     ("oauth2_token", Access::Public),
     ("ontology_export", Access::Org("ontology:read")),
+    ("ontology_outbox_ack", Access::Org("ontology:write")),
+    (
+        "ontology_outbox_consumers_create",
+        Access::Org("ontology:write"),
+    ),
+    (
+        "ontology_outbox_consumers_delete",
+        Access::Org("ontology:delete"),
+    ),
+    (
+        "ontology_outbox_consumers_list",
+        Access::Org("ontology:read"),
+    ),
+    (
+        "ontology_outbox_consumers_update",
+        Access::Org("ontology:write"),
+    ),
+    ("ontology_outbox_read", Access::Org("ontology:read")),
     ("ontology_import", Access::Org("ontology.schema:write")),
     (
         "ontology_link_types_create",

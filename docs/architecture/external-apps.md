@@ -205,7 +205,7 @@ Livrée, avec paramètres en valeur seulement et contrôle du périmètre. Les a
 
 ### D435 — Un journal des changements en base, à curseur monotone
 
-Livrée. Journal compacté, rétention de 30 jours, puis copie complète. Le journal O2 (D184) reste la provenance détaillée, sans servir à synchroniser.
+Livrée. Journal compacté, rétention de 30 jours, puis copie complète. Le journal O2 (D184) reste la provenance détaillée, sans servir à synchroniser. Une mise à jour porte ses clés changées. Les consommateurs nommés de la boîte d'envoi lisent ce journal (`ontology.md` D1061).
 
 ### D436 — Les médias se recopient par leurs routes existantes
 

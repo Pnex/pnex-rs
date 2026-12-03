@@ -86,6 +86,7 @@ pub(super) async fn set_notice_settings(
 }
 
 #[derive(Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
 pub(super) struct LangQuery {
     /// Language of the defaults: `en` (default) or `fr`.
     #[serde(default)]

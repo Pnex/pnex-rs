@@ -90,6 +90,7 @@ pub fn spec() -> utoipa::openapi::OpenApi {
         controllers::markets::openapi(),
         controllers::market_decisions::openapi(),
         controllers::ontology_feed::openapi(),
+        controllers::ontology_outbox::openapi(),
         controllers::apps::openapi(),
         controllers::cases::openapi(),
         controllers::flows::openapi(),
