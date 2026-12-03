@@ -28,8 +28,8 @@ const FOR_TICKET: &str = "merge_request_for";
 
 async fn schema_with_pack(db: &DatabaseConnection, org_id: i64) -> Result<OrgSchema> {
     let schema = ontology::schema(db, org_id).await?;
-    // The newest type of the pack: an org on an older version gets the upgrade.
-    if schema.object_type(MERGE_REQUEST).is_some() {
+    // The newest link type of the pack (1.3.0): an org on an older version gets the upgrade.
+    if schema.link_type("work_item_opened_by").is_some() {
         return Ok(schema);
     }
     let pack = packs::shipped()

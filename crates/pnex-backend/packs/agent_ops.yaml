@@ -5,11 +5,14 @@
 # "which run produced this file, and which ones read it". Steps and lines stay in O2.
 # Since 1.2.0 (D1055) the ticket a chain works on is an object too, whatever its tracker
 # (Jira, GitLab, GitHub): its runs, its merge requests and its comments link to it.
+# Since 1.3.0 (ontology.md D1056, Shan 2026-12-03) the account that opened a ticket is
+# the generic identifier of `investigation` (kind `account`, its profile address).
 key: agent_ops
 name: Agent operations
 names: {fr: "Opérations des agents"}
-version: "1.2.0"
+version: "1.3.0"
 description: Environments, agents, their runs, the files those runs took and left, the tickets they work on and their merge requests.
+requires: [investigation]
 descriptions: {fr: "Les environnements, les agents, leurs exécutions, les fichiers que ces exécutions ont pris et laissés, les tickets qu'elles traitent et leurs demandes de fusion."}
 types:
   - key: agent_environment
@@ -155,6 +158,14 @@ link_types:
     inverse_names: {fr: "a pour demande de fusion"}
     from_types: [agent_merge_request]
     to_types: [work_item]
+    one_target: true
+  - key: work_item_opened_by
+    name: was opened by
+    names: {fr: "a été ouvert par"}
+    inverse_name: opened
+    inverse_names: {fr: "a ouvert"}
+    from_types: [work_item]
+    to_types: [identifier]
     one_target: true
   - key: comment_on_work_item
     name: comments

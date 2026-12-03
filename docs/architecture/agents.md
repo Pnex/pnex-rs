@@ -579,6 +579,8 @@ Les tables restent la source de vérité des états. Le service projette l'objet
 
 Depuis le pack 1.2.0, le ticket d'une chaîne est un objet `work_item`, identifié par son URL, quel que soit l'outil de tickets (D1055). La projection crée le ticket s'il manque et relie l'exécution (`run_works_on`) et chaque demande de fusion (`merge_request_for`) à lui. L'objet `agent_merge_request` garde sa branche. Un flow qui lit l'outil de tickets tient à jour l'état, le type, l'étape agent et les commentaires (`work_item_comment`). La frise du ticket montre ainsi l'ouverture, les commentaires humains et agents, les exécutions et les demandes de fusion.
 
+Depuis le pack 1.3.0, le compte qui a ouvert un ticket est un `identifier` du pack `investigation`, de nature `account`, dont la valeur est l'adresse du profil sur l'outil de tickets (choix de Shan, 2026-12-03). Le lien `work_item_opened_by` relie le ticket à ce compte. Une personne est reliée à son compte par `uses_identifier`. Le pack `agent_ops` dépend donc du pack `investigation`. Aucun pack ne crée de type de compte propre à un outil.
+
 ### 3.17 Recette locale (D760)
 
 La chaîne complète tourne sur le poste, sans faux runner, par la CLI `pnex` seule.

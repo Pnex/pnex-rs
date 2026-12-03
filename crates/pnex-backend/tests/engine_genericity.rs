@@ -113,8 +113,9 @@ const COUPLED: &[(&str, &[&str], &str)] = &[
             "work_item",
             "run_works_on",
             "merge_request_for",
+            "work_item_opened_by",
         ],
-        "the fabric projects its ended runs into its own pack (agents.md D708, D761, D1055)",
+        "the fabric projects its ended runs into its own pack (agents.md D708, D761, D1055); its newest link marks the version to upgrade to",
     ),
     ("pnex-core/src/vision.rs", &["person"], "COCO class name"),
     (
