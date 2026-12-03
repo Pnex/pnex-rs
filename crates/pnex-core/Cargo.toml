@@ -62,7 +62,7 @@ quick-xml = { version = "0.42", optional = true }
 # Raw LZMA of Dukascopy tick files (markets-research.md D820), MIT, pure Rust.
 lzma-rs = { version = "0.3", optional = true }
 lopdf = { version = "0.47", default-features = false, optional = true }
-calamine = { version = "0.38", optional = true }
+calamine = { version = "0.39", optional = true }
 # Fingerprints of erased values (`datasets::fingerprint`); also the digest of the
 # chunked frame in the Noise golden vectors. Pure Rust, dropped from the wasm bundle
 # when unused.
