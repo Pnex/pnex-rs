@@ -472,6 +472,7 @@ pub(super) fn FunctionEditor(fn_id: i64, can_write: bool, on_back: Callback<()>)
                 FunctionVersionsDrawer {
                     fn_id,
                     current_version: detail_version,
+                    can_write,
                     on_close: move |_| versions_open.set(false),
                     on_load: move |(loaded_code, loaded_sig): (String, FunctionSignature)| {
                         code.set(loaded_code);

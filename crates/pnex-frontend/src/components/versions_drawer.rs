@@ -19,6 +19,8 @@ pub struct VersionRow {
     pub created_at: String,
     /// `None` for a kind whose versions carry no provenance.
     pub provenance: Option<pnex_core::provenance::Provenance>,
+    /// The note its author left, if any.
+    pub note: Option<String>,
 }
 
 /// Line diff of two YAML texts (each line a paragraph of `text_diff`).
@@ -44,7 +46,9 @@ pub fn VersionsDrawer(
     approve: Option<(&'static str, String)>,
     on_close: EventHandler<()>,
     on_open: EventHandler<VersionRow>,
-    on_restore: EventHandler<i32>,
+    /// `None` for a kind without restore: Open loads a version, a save makes it current.
+    #[props(default)]
+    on_restore: Option<EventHandler<i32>>,
 ) -> Element {
     let restore = restore_label.unwrap_or_else(|| t!("web-sites-version-restore").to_string());
     let mut cursor = use_signal(|| None::<i32>);
@@ -140,6 +144,9 @@ pub fn VersionsDrawer(
                                     "{short_time(&v.created_at)}"
                                 }
                             }
+                            if let Some(note) = v.note.clone() {
+                                p { class: "text-xs text-slate", "{note}" }
+                            }
                             if let Some(p) = v.provenance.clone() {
                                 p { class: "text-xs text-slate",
                                     crate::components::provenance::ProvenanceLine {
@@ -173,7 +180,7 @@ pub fn VersionsDrawer(
                                         },
                                         {t!("web-sites-version-compare")}
                                     }
-                                    if can_write {
+                                    if let Some(on_restore) = on_restore.filter(|_| can_write) {
                                         button {
                                             class: BTN_SECONDARY_SM,
                                             onclick: {

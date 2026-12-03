@@ -345,6 +345,7 @@ fn SkillEditor(id: String, open: Signal<Option<String>>, reload: Signal<u32>) ->
                         yaml: v.body.clone(),
                         created_at: v.created_at.clone(),
                         provenance: Some(v.provenance.clone()),
+                        note: None,
                     })
                     .collect()
             })

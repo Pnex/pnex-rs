@@ -364,6 +364,7 @@ pub(super) fn AgentEditor(
                 yaml: serde_json::to_string_pretty(&v.spec).unwrap_or_default(),
                 created_at: v.created_at.clone(),
                 provenance: Some(v.provenance.clone()),
+                note: None,
             })
             .collect())),
         Some(Some(Err(e))) => Some(Err(e.clone())),

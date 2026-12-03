@@ -179,6 +179,7 @@ pub(super) fn EnvironmentEditor(env_id: String, on_back: Callback<()>) -> Elemen
                 yaml: source_text(&v.source),
                 created_at: v.summary.created_at.clone(),
                 provenance: Some(v.summary.provenance.clone()),
+                note: None,
             })
             .collect())),
         Some(Some(Err(e))) => Some(Err(e.clone())),

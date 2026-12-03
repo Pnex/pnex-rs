@@ -318,6 +318,7 @@ pub fn PipelineStudio(id: String) -> Element {
                         yaml: v.document,
                         created_at: v.created_at,
                         provenance: Some(v.provenance),
+                        note: None,
                     })
                     .collect()
             })

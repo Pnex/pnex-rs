@@ -5,7 +5,7 @@
 
 use pnex_core::{
     CreateFunction, FunctionDetail, FunctionSummary, FunctionTestRequest, FunctionTestResponse,
-    FunctionValidateRequest, FunctionValidateResponse, FunctionVersionSummary, Paginated,
+    FunctionValidateRequest, FunctionValidateResponse, FunctionVersionSummary,
     SaveFunctionVersion,
 };
 
@@ -68,22 +68,8 @@ pub async fn save_version(
     .await
 }
 
-/// `GET /api/v1/functions/{id}/versions` — history, version_number DESC.
-pub async fn versions(
-    id: i64,
-    limit: i64,
-    offset: i64,
-) -> Result<Paginated<FunctionVersionSummary>, ApiError> {
-    client::request(
-        reqwest::Method::GET,
-        &format!("/api/v1/functions/{id}/versions?limit={limit}&offset={offset}"),
-        None,
-    )
-    .await
-}
-
-/// Every version of a function (all pages): the version picker of the
-/// flow inspector must offer any pinned version.
+/// Every version of a function (all pages), newest first: the versions
+/// drawer and the version picker of the flow inspector.
 pub async fn versions_all(id: i64) -> Result<Vec<FunctionVersionSummary>, ApiError> {
     client::request_all(&format!("/api/v1/functions/{id}/versions")).await
 }

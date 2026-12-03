@@ -30,6 +30,7 @@ pub(super) fn VersionsDrawer(
                     yaml: v.yaml,
                     created_at: v.created_at,
                     provenance: Some(v.provenance),
+                    note: None,
                 })
                 .collect()
         })
