@@ -71,6 +71,19 @@ const RULES: &[Rule] = &[
         use_instead: "agent validateur",
         allowed_keys: &[],
     },
+    // ontology.md D369: a tool outside PneX that gives its own ids is an external system.
+    Rule {
+        scope: Scope::Fr,
+        term: "système tiers",
+        use_instead: "système externe",
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "third-party system",
+        use_instead: "external system",
+        allowed_keys: &[],
+    },
     // analysis.md D831: a computed block of a page is a live block.
     Rule {
         scope: Scope::Fr,

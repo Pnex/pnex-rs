@@ -1039,11 +1039,9 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **Packs (D368)** : pas de fusion d'une fonction ou d'un flow modifié par l'org avec la version du
   pack, c'est l'une ou l'autre. Le nœud JavaScript ne lit pas les réglages.
 - **D369** : un lien ne se retrouve pas encore par sa propre identité externe dans `link_upsert`,
-  seules ses extrémités le peuvent. La liste « Retrouvé par » du nœud `object_upsert` ne propose ni
-  `@external` ni `@linked` (D1057). L'inspecteur de `link_upsert` n'a pas de champ `source_key` ni
-  `target_key`. Aucun écran ne montre les
-  identités externes. Les événements sortants de toute écriture (extension de D356) ne sont pas
-  faits. Question : la référence d'un objet vers un objet d'une autre org par clé naturelle
+  seules ses extrémités le peuvent. L'onglet Provenance montre les identités externes d'un objet,
+  mais aucun écran ne les modifie, et aucun écran ne montre celles d'un lien. Les événements
+  sortants de toute écriture (extension de D356) ne sont pas faits. Question : la référence d'un objet vers un objet d'une autre org par clé naturelle
   (`legal-research.md` §3.4) est un autre concept. Shan doit choisir son nom.
 - **D1056** : un flow n'a pas de conversion `phone:<pays>`. `lead.phone` du pack `crm`, saisi
   dans l'UI sans pays, n'a donc pas `normalize: phone`.

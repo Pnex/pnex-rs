@@ -2,8 +2,10 @@ use super::helpers::*;
 use super::*;
 
 use crate::components::ui::FIELD_LABEL;
+use pnex_core::ontology::external::EXTERNAL_KEY_PREFIX;
 use pnex_core::ontology::flow::{
-    LinkUpsertConfig, ObjectUpsertConfig, OntologyAggregateConfig, OntologyQueryConfig, QueryOutput,
+    LinkUpsertConfig, ObjectUpsertConfig, OntologyAggregateConfig, OntologyQueryConfig,
+    QueryOutput, LINKED_KEY_PREFIX,
 };
 
 // ─────────────── ontology nodes (partners.md D312) ───────────────
@@ -324,6 +326,28 @@ pub(super) fn ObjectUpsertForm(
                 .collect()
         })
         .unwrap_or_default();
+    // Link types this object can be found by (D1057), read from its side.
+    let links = use_resource(|| async { api::ontology::link_types().await.unwrap_or_default() });
+    let linked: Vec<(String, String)> = links
+        .read()
+        .clone()
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|l| {
+            let source = l.def.from_types.contains(&initial.object_type);
+            (source || l.def.to_types.contains(&initial.object_type)).then(|| {
+                (
+                    format!("{LINKED_KEY_PREFIX}{}", l.def.key),
+                    crate::components::ontology::link_label(Some(&l.def), &l.def.key, !source),
+                )
+            })
+        })
+        .collect();
+    let external = initial
+        .key
+        .strip_prefix(EXTERNAL_KEY_PREFIX)
+        .map(str::to_string);
+    let is_external = external.is_some();
     let base = initial.clone();
     let mut patch = move |next: ObjectUpsertConfig| {
         patch_selected(&mut cx, move |node: &mut FlowNode| {
@@ -335,7 +359,8 @@ pub(super) fn ObjectUpsertForm(
     let mut p1 = patch;
     let mut p2 = patch;
     let mut p3 = patch;
-    let (b1, b2, b3) = (base.clone(), base.clone(), base.clone());
+    let mut p4 = patch;
+    let (b1, b2, b3, b4) = (base.clone(), base.clone(), base.clone(), base.clone());
     rsx! {
         div { class: "space-y-3",
             p { class: "text-xs text-gray-500", {t!("flows-object-upsert-help")} }
@@ -382,6 +407,32 @@ pub(super) fn ObjectUpsertForm(
                         selected: k == initial.key,
                         "{k}"
                     }
+                }
+                option { value: EXTERNAL_KEY_PREFIX, selected: is_external,
+                    {t!("flows-object-upsert-key-external")}
+                }
+                for (k, label) in linked {
+                    option {
+                        key: "{k}",
+                        value: "{k}",
+                        selected: k == initial.key,
+                        {t!("flows-object-upsert-key-linked", link : label)}
+                    }
+                }
+            }
+            if let Some(system) = external {
+                label { class: FIELD_LABEL, {t!("flows-object-upsert-system")} }
+                input {
+                    class: SELECT,
+                    "data-testid": "object-upsert-system",
+                    disabled: !can_write,
+                    value: "{system}",
+                    onchange: move |e| {
+                        p4(ObjectUpsertConfig {
+                            key: format!("{EXTERNAL_KEY_PREFIX}{}", e.value().trim()),
+                            ..b4.clone()
+                        });
+                    },
                 }
             }
             label { class: "flex items-center gap-2 text-sm text-gray-700",
@@ -440,6 +491,29 @@ pub(super) fn LinkUpsertForm(
     let b3 = base.clone();
     let mut p4 = patch;
     let b4 = base.clone();
+    let mut p5 = patch;
+    let b5 = base.clone();
+    let mut p6 = patch;
+    let b6 = base.clone();
+    // Empty: the end is named by its object id.
+    let end_key = |system: String| {
+        let system = system.trim();
+        if system.is_empty() {
+            String::new()
+        } else {
+            format!("{EXTERNAL_KEY_PREFIX}{system}")
+        }
+    };
+    let source_system = initial
+        .source_key
+        .strip_prefix(EXTERNAL_KEY_PREFIX)
+        .unwrap_or("")
+        .to_string();
+    let target_system = initial
+        .target_key
+        .strip_prefix(EXTERNAL_KEY_PREFIX)
+        .unwrap_or("")
+        .to_string();
     rsx! {
         div { class: "space-y-3",
             p { class: "text-xs text-gray-500", {t!("flows-link-upsert-help")} }
@@ -505,6 +579,32 @@ pub(super) fn LinkUpsertForm(
                     },
                 }
                 {t!("flows-link-upsert-propose")}
+            }
+            label { class: FIELD_LABEL, {t!("flows-link-upsert-source-system")} }
+            input {
+                class: SELECT,
+                "data-testid": "link-upsert-source-system",
+                disabled: !can_write,
+                value: "{source_system}",
+                onchange: move |e| {
+                    p5(LinkUpsertConfig {
+                        source_key: end_key(e.value()),
+                        ..b5.clone()
+                    });
+                },
+            }
+            label { class: FIELD_LABEL, {t!("flows-link-upsert-target-system")} }
+            input {
+                class: SELECT,
+                "data-testid": "link-upsert-target-system",
+                disabled: !can_write,
+                value: "{target_system}",
+                onchange: move |e| {
+                    p6(LinkUpsertConfig {
+                        target_key: end_key(e.value()),
+                        ..b6.clone()
+                    });
+                },
             }
             label { class: FIELD_LABEL, {t!("flows-link-upsert-keep-best")} }
             input {

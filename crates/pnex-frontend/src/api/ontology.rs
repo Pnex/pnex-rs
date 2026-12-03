@@ -314,6 +314,13 @@ pub struct Changes {
     pub changes: Vec<ChangeView>,
 }
 
+/// The ids an object carries in outside systems (D369).
+pub async fn external_ids(
+    id: &str,
+) -> Result<Vec<pnex_core::ontology::external::ExternalIdView>, ApiError> {
+    client::request_all(&format!("{BASE}/objects/{id}/external-ids")).await
+}
+
 pub async fn changes(id: &str) -> Result<Changes, ApiError> {
     match client::request_all(&format!("{BASE}/objects/{id}/changes")).await {
         Ok(changes) => Ok(Changes {

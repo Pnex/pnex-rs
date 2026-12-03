@@ -280,6 +280,8 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Une cible et ce dont elle dépend, exécutés dans l'ordre (D575) | Exécution enchaînée | Chained run | pas « build » (= compilation de firmware) |
 | Condition sur les lignes d'une écriture avant sa validation (D576) | Contrôle | Check | — |
 | Accès enregistré à une base ou une API externe, ou point d'arrivée d'appels signés, identifiants au coffre (D352, D791) | Connecteur | Connector | pas « connexion » (= se connecter), pas « source » |
+| Outil hors de PneX qui donne ses propres identifiants (`erp`, `crm`) (ontology.md D369) | Système externe | External system | pas « système tiers », pas « outil tiers » |
+| Couple (système externe, identifiant) d'un objet ou d'un lien (ontology.md D369) | Identité externe | External identity | distincte de l'« identifiant externe » d'une plage (ranges) |
 | Connecteur qui reçoit les appels signés d'un autre système (D795) | Webhook | Webhook | pas « crochet », pas « point de terminaison » |
 | Compartiment de l'org porté par une table ou un objet : il faut une habilitation pour chacun (D798) | Marquage | Marking | pas « étiquette » (= classement libre D288), pas « label de sécurité » |
 | Droit d'un membre à lire des données marquées, pour une finalité, jusqu'à une échéance (D799) | Habilitation | Clearance | pas « autorisation » (= permission d'un rôle), pas « accréditation » |

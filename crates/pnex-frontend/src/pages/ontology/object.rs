@@ -336,6 +336,7 @@ pub fn OntologyObject(id: String) -> Element {
                 } else if tab() == "figures" {
                     super::observations::ObservationsPanel { id: o.id.clone() }
                 } else if tab() == "provenance" {
+                    ExternalIdsPanel { id: o.id.clone() }
                     ProvenancePanel { id: o.id.clone() }
                 } else if tab() == "gallery" {
                     crate::components::ontology::gallery::Gallery { object: o.clone(), can_write: can_write && !closed }
@@ -1367,6 +1368,41 @@ fn IntroFinder(id: String, link_types: Vec<LinkTypeView>) -> Element {
                 }
             }
             {result}
+        }
+    }
+}
+
+/// Under which ids outside systems know this object (D369); nothing when none.
+#[component]
+fn ExternalIdsPanel(id: String) -> Element {
+    let ids = use_resource(move || {
+        let id = id.clone();
+        async move { api::ontology::external_ids(&id).await }
+    });
+    let read = ids.read();
+    let Some(Ok(rows)) = &*read else {
+        return rsx! {};
+    };
+    if rows.is_empty() {
+        return rsx! {};
+    }
+    rsx! {
+        div { class: SECTION, "data-testid": "onto-external-ids",
+            h3 { class: "text-sm font-medium text-gray-900", {t!("onto-external-ids")} }
+            ul { class: "divide-y divide-gray-100",
+                for e in rows.iter() {
+                    li {
+                        key: "{e.system}",
+                        class: "flex flex-wrap gap-2 py-2 text-sm",
+                        span { class: "font-medium text-gray-900", "{e.system}" }
+                        span { class: "break-all font-mono text-xs text-gray-700", "{e.external_id}" }
+                        span { class: "text-xs text-gray-500",
+                            {t!("onto-external-direction", direction : e.direction.wire())}
+                        }
+                        span { class: "font-mono text-xs text-gray-500", {short_time(&e.synced_at)} }
+                    }
+                }
+            }
         }
     }
 }

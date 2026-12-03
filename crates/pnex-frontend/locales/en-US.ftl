@@ -3867,6 +3867,9 @@ flows-ontology-descending = Descending order
 flows-object-upsert-help = msg.payload holds the properties to write; the object is found by the key below (created when absent). msg.title sets the title. Never a system type.
 flows-object-upsert-key = Found by
 flows-object-upsert-key-id = Its id (msg.object_id or msg.object.id)
+flows-object-upsert-key-external = Its identity in an external system (msg.external_id)
+flows-object-upsert-key-linked = Its « { $link } » link with the object msg.linked_id
+flows-object-upsert-system = External system (e.g. erp)
 flows-object-upsert-skip-existing = Create only: leave an existing object as it is
 flows-object-upsert-propose = Propose the object or its changes to a human (To validate page) instead of writing them
 flows-link-upsert-help = msg.payload = source_id, target_id (object ids), and optionally attributes and valid_from.
@@ -3893,6 +3896,8 @@ flows-link-upsert-type = Link type
 flows-link-upsert-close = Close the link instead of opening it
 flows-link-upsert-skip-closed = Never reopen a link already closed between these two objects (a rejected candidate is not proposed again)
 flows-link-upsert-propose = Propose the link to a human (To validate page) instead of writing it
+flows-link-upsert-source-system = External system of the source (msg.payload.source_external_id); empty: msg.payload.source_id
+flows-link-upsert-target-system = External system of the target (msg.payload.target_external_id); empty: msg.payload.target_id
 flows-link-upsert-keep-best = Attribute that only rises (e.g. score): an open link keeps its attributes when the message brings a lower value
 flows-action-trigger-help = One message per invocation: payload = the parameters, msg.object = the object, msg.action = who and when.
 flows-action-trigger-action = Action
@@ -5241,6 +5246,12 @@ onto-replace-sensor = Replace the sensor
 onto-segment = { $device } ({ $metric }): { $from } → { $to }
 onto-provenance-unavailable = History unavailable (OpenObserve not configured or no data).
 onto-provenance-empty = No change logged.
+onto-external-ids = External identities
+onto-external-direction = { $direction ->
+    [in] received from the system
+    [out] sent to the system
+   *[both] both ways
+}
 onto-open-object = Object page
 onto-types = Object types
 onto-types-subtitle = Your organization's schema: system types, pack types, your types

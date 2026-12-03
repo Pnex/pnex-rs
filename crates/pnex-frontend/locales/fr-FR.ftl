@@ -3866,6 +3866,9 @@ flows-ontology-descending = Ordre décroissant
 flows-object-upsert-help = msg.payload porte les propriétés à écrire ; l'objet est retrouvé par la clé ci-dessous (créé s'il n'existe pas). msg.title fixe le titre. Jamais un type système.
 flows-object-upsert-key = Retrouvé par
 flows-object-upsert-key-id = Son identifiant (msg.object_id ou msg.object.id)
+flows-object-upsert-key-external = Son identité dans un système externe (msg.external_id)
+flows-object-upsert-key-linked = Son lien « { $link } » avec l'objet msg.linked_id
+flows-object-upsert-system = Système externe (ex. erp)
 flows-object-upsert-skip-existing = Créer seulement : laisser tel quel un objet existant
 flows-object-upsert-propose = Proposer l'objet ou ses changements à un humain (page « À valider ») au lieu de les écrire
 flows-link-upsert-help = msg.payload = source_id, target_id (identifiants d'objets), et au besoin attributes et valid_from.
@@ -3892,6 +3895,8 @@ flows-link-upsert-type = Type de lien
 flows-link-upsert-close = Fermer le lien au lieu de l'ouvrir
 flows-link-upsert-skip-closed = Ne jamais rouvrir un lien déjà fermé pour ces deux objets (un candidat rejeté n'est pas reproposé)
 flows-link-upsert-propose = Proposer le lien à un humain (page « À valider ») au lieu de l'écrire
+flows-link-upsert-source-system = Système externe de la source (msg.payload.source_external_id) ; vide : msg.payload.source_id
+flows-link-upsert-target-system = Système externe de la cible (msg.payload.target_external_id) ; vide : msg.payload.target_id
 flows-link-upsert-keep-best = Attribut qui ne fait que monter (ex. score) : un lien ouvert garde ses attributs si le message apporte une valeur plus basse
 flows-action-trigger-help = Un message par déclenchement : payload = les paramètres, msg.object = l'objet, msg.action = qui et quand.
 flows-action-trigger-action = Action
@@ -5240,6 +5245,12 @@ onto-replace-sensor = Remplacer le capteur
 onto-segment = { $device } ({ $metric }) : { $from } → { $to }
 onto-provenance-unavailable = Historique indisponible (OpenObserve non configuré ou sans données).
 onto-provenance-empty = Aucune modification journalisée.
+onto-external-ids = Identités externes
+onto-external-direction = { $direction ->
+    [in] reçue du système
+    [out] envoyée au système
+   *[both] dans les deux sens
+}
 onto-open-object = Page objet
 onto-types = Types d'objets
 onto-types-subtitle = Le schéma de votre organisation : types système, types de packs, vos types
