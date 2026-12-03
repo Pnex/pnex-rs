@@ -49,6 +49,9 @@ pub fn VersionsDrawer(
     /// `None` for a kind without restore: Open loads a version, a save makes it current.
     #[props(default)]
     on_restore: Option<EventHandler<i32>>,
+    /// Shown above the versions (a publication block).
+    #[props(default)]
+    children: Element,
 ) -> Element {
     let restore = restore_label.unwrap_or_else(|| t!("web-sites-version-restore").to_string());
     let mut cursor = use_signal(|| None::<i32>);
@@ -110,6 +113,7 @@ pub fn VersionsDrawer(
                         "✕"
                     }
                 }
+                {children}
                 if n > 1 {
                     div { class: "px-4 pt-3",
                         div { class: BAR,
