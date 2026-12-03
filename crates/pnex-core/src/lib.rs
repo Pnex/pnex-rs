@@ -105,6 +105,9 @@ pub use flow::*;
 pub mod tour;
 pub use tour::*;
 
+/// In-app notices shown by the bell (D1067).
+pub mod notice;
+
 /// Media annotations (D55–D60) — versioned layers anchored on
 /// `media_asset_id`, weak targets resolved at read; doctrine
 /// `docs/architecture/vision.md` §3.7.

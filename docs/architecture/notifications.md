@@ -10,7 +10,9 @@
 
 Une notification transmet un événement de PneX à un système externe : seuil dépassé, device hors ligne, fin d'un job. Un admin d'org configure des canaux (ntfy, e-mail, Telegram, Slack, Discord, webhook, bus websocket) et des modèles de message. Un flow envoie par le nœud `pnex_notify`, qui rend un modèle et l'envoie sur un ou plusieurs canaux. Le backend, les boutons Test et le nœud passent tous par la même crate `pnex-notify`. Chaque envoi va au journal des envois, dans OpenObserve.
 
-Hors périmètre : les alertes d'infrastructure (OpenObserve envoie déjà ses propres alertes), la couverture de 60 services (5 à 7 canaux suffisent), les préférences par utilisateur (l'exploitation est au niveau de l'org).
+Un avis personnel (D1067) peut aussi partir hors de l'app : par e-mail au membre, ou dans le canal partagé de son équipe (D1068). Le membre peut couper son e-mail sur son profil.
+
+Hors périmètre : les alertes d'infrastructure (OpenObserve envoie déjà ses propres alertes), la couverture de 60 services (5 à 7 canaux suffisent).
 
 ## 2. Concepts
 
@@ -197,6 +199,10 @@ Le nœud peut lire l'adresse dans le message (`to_field`). Seul un canal SMTP ma
 9. Une var de modèle nommée `trigger` doit lever `notify_trigger_conflict` quand le trigger est câblé (D68).
 10. Le canal websocket doit refuser l'envoi sans `PNEX_NOTIFY_INTERNAL_TOKEN` côté serveur (fermé par défaut).
 11. Une évolution de `FieldSpec` doit rester additive : le front construit ses formulaires depuis `GET /kinds`.
+12. Un avis hors de l'app doit être une ligne de `notice_sends`, reprise par le balayage jusqu'à 5 essais. Chaque essai va au journal des envois (`source` = `notice`).
+13. L'e-mail d'un avis doit partir par le canal `smtp` choisi par l'org, sinon par l'e-mail système. Il doit partir à l'adresse du compte, dans la langue du profil (anglais par défaut).
+14. Un membre qui a coupé `notice_email` ne doit recevoir aucun e-mail d'avis. La cloche doit rester active.
+15. La liste des avis d'un sujet ne doit pas montrer la cause d'un échec : elle reste dans le journal des envois.
 
 ## 5. Décisions
 
@@ -220,6 +226,8 @@ Le nœud peut lire l'adresse dans le message (`to_field`). Seul un canal SMTP ma
 | D209 | Pièce jointe PDF | Un PDF de `page_pdf` part en pièce jointe SMTP (`vision.md`). |
 | D313 | Destinataire tiré du message | `to_field` sur canal SMTP `dynamic_recipients`, plafonds, adresse hachée (`partners.md`). |
 | D315 | Webhook signé | Mode `hmac` du canal `webhook` (`partners.md`). |
+| D1067 | Centre d'avis dans l'app | Un avis personnel va dans `user_notices` (membre × org), que toute source peut remplir. Une cloche dans la barre du haut montre les non-lus. Elle relit à l'ouverture, puis toutes les 60 s. L'heure de lecture sert au journal des avis d'une proposition (`proposals.md` D1063). Un avis est gardé 90 jours. |
+| D1068 | Avis hors de l'app | Un envoi est une ligne de `notice_sends`, reprise par un balayage chaque minute (5 essais, délai doublé) et journalisée. E-mail du membre : canal `smtp` de l'org (`organizations.notice_channel_id`), sinon l'e-mail système. Message d'équipe : `iam_teams.channel_id`. Texte : modèle de l'org (`notify_templates.purpose`), sinon le défaut du code dans la langue du profil. Préférence du membre : `user_profiles.notice_email`. |
 
 Renvois : D42 (couche org), D14 (enveloppe de liste), D72 (rétention O2).
 
@@ -265,6 +273,37 @@ DELETE /api/v1/notify/templates/{id}
 POST   /api/v1/notify/templates/{id}/preview    {vars?} → rendu, jamais d'envoi
 ```
 
+Routes du membre (`X-Org-Id`, D1067) : ses avis seulement.
+
+```
+GET    /api/v1/notices                          ?unread → Paginated<NoticeView>  (notices:read)
+POST   /api/v1/notices/{id}/read                → 204, idempotent              (notices:write)
+POST   /api/v1/notices/read                     → 204, tous les non lus         (notices:write)
+```
+
+Routes des avis hors de l'app (D1068). Le canal de l'org demande `notify:manage` (Admin).
+
+```
+GET    /api/v1/notify/notice-settings             → {channel_id}, null = e-mail système
+PUT    /api/v1/notify/notice-settings             {channel_id} : un canal smtp de l'org
+GET    /api/v1/notify/notice-templates            ?lang → un texte par type d'avis
+PUT    /api/v1/notify/notice-templates/{purpose}  {subject, body} → texte de l'org
+DELETE /api/v1/notify/notice-templates/{purpose}  → 204, retour au défaut
+PATCH  /api/v1/profile                            {notice_email} : e-mail des avis du membre
+PATCH  /api/v1/iam/teams/{id}                     {channel_id} : canal partagé de l'équipe
+GET    /api/v1/proposals/{id}/notices             → Paginated<NoticeDelivery>
+```
+
+Routes de l'e-mail système (admin de plateforme, D1063). L'e-mail système est un canal `smtp` de la plateforme. Il est rangé sous la clé `system_mail` de `system_settings`. Ses secrets vont dans le coffre de la plateforme (sans org). Il ne garde pas de destinataire : chaque envoi donne le sien.
+
+```
+GET    /api/v1/system/mail                      → SystemMail, secrets masqués
+PUT    /api/v1/system/mail                      {config, enabled} → SystemMail ; secret null = gardé
+POST   /api/v1/system/mail/test                 → 204 vers l'adresse du compte ; 409 system-mail-unset
+```
+
+Un avis porte `kind` et `args`. L'UI rend le texte par la clé `notice-<kind>`. Code : `services/notices.rs`, `controllers/notices.rs`, `components/notice_bell.rs`, migration 000194.
+
 Routes internes du moteur (jeton de service, `Authorization: Bearer` ou `x-pnex-internal-token`) :
 
 ```
@@ -285,10 +324,12 @@ La page `/notifications` a trois onglets : **Canaux**, **Modèles**, **Journal d
 - **Modèles** : nom, sujet, corps, vars déclarées, boutons Aperçu et Test d'envoi.
 - **Journal des envois** : filtres canal, statut, source, période et texte. Une ligne s'ouvre sur l'erreur, le nœud et le modèle.
 
-L'inspecteur du nœud `pnex_notify` propose les canaux, le modèle, les vars (littéral ou `{{ msg.x }}`), `strict`, l'anti-spam et un aperçu sur un payload d'exemple. PneX n'a pas de centre de notifications dans l'app : le canal websocket sert les clients externes.
+L'inspecteur du nœud `pnex_notify` propose les canaux, le modèle, les vars (littéral ou `{{ msg.x }}`), `strict`, l'anti-spam et un aperçu sur un payload d'exemple. Le canal websocket sert les clients externes. La cloche (D1067) est dans le pied de la barre latérale. Elle montre le nombre d'avis non lus et ouvre la liste des 20 derniers. Un clic ouvre la page de l'avis et le marque lu.
 
 ## 7. Reste à faire
 
 - Canal `gotify` : en réserve, sans code. À faire quand un besoin arrive.
 - Webhooks entrants (lancer un flow par un appel HTTP externe) : point d'extension, sans lot.
 - Push natif FCM ou APNs : reporté. Il demande des identifiants de push par instance.
+- **D1067, D1068** : la seule source d'avis est D1063 (`proposals.md`).
+- **D1068** : un message d'équipe part en anglais, car une équipe n'a pas de langue. Un modèle de l'org remplace le texte dans toutes les langues. Le lien de l'e-mail est absolu seulement si `PNEX_PROD_HOST` est réglé.

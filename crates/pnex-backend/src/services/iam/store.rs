@@ -465,6 +465,9 @@ pub struct Team {
     pub description: String,
     /// User ids of the members, ascending.
     pub members: Vec<i64>,
+    /// The notify channel its shared notices go to (proposals.md D1063).
+    #[schema(value_type = Option<String>, format = "uuid")]
+    pub channel_id: Option<Uuid>,
     #[schema(value_type = String, format = DateTime)]
     pub created_at: DateTime<FixedOffset>,
 }
@@ -475,6 +478,7 @@ struct TeamRow {
     name: String,
     description: String,
     members: Value,
+    channel_id: Option<Uuid>,
     created_at: DateTime<FixedOffset>,
 }
 
@@ -485,12 +489,13 @@ impl From<TeamRow> for Team {
             name: t.name,
             description: t.description,
             members: serde_json::from_value(t.members).unwrap_or_default(),
+            channel_id: t.channel_id,
             created_at: t.created_at,
         }
     }
 }
 
-const TEAM_SELECT: &str = "SELECT t.id, t.name, t.description, t.created_at, \
+const TEAM_SELECT: &str = "SELECT t.id, t.name, t.description, t.channel_id, t.created_at, \
      coalesce(jsonb_agg(tm.user_id ORDER BY tm.user_id) FILTER (WHERE tm.user_id IS NOT NULL), '[]'::jsonb) AS members \
      FROM iam_teams t LEFT JOIN iam_team_members tm ON tm.team_id = t.id";
 
@@ -554,8 +559,29 @@ pub async fn update_team(
     id: Uuid,
     name: Option<&str>,
     description: Option<&str>,
+    channel_id: Option<Option<Uuid>>,
 ) -> Result<Team> {
     let current = get_team(db, org_id, id).await?;
+    let channel_id = match channel_id {
+        None => current.channel_id,
+        Some(None) => None,
+        // A channel of this org only.
+        Some(Some(c)) => {
+            let found = db
+                .query_one_raw(sql(
+                    "SELECT 1 FROM notify_channels WHERE org_id = $1 AND id = $2",
+                    vec![org_id.into(), c.into()],
+                ))
+                .await?;
+            if found.is_none() {
+                return Err(IamError::Invalid {
+                    field: "channel_id".into(),
+                    token: "invalid".into(),
+                });
+            }
+            Some(c)
+        }
+    };
     let name = match name {
         Some(n) => check_text("name", n, NAME_MAX, true)?,
         None => current.name,
@@ -565,8 +591,15 @@ pub async fn update_team(
         None => current.description,
     };
     db.execute_raw(sql(
-        "UPDATE iam_teams SET name = $3, description = $4 WHERE org_id = $1 AND id = $2",
-        vec![org_id.into(), id.into(), name.into(), description.into()],
+        "UPDATE iam_teams SET name = $3, description = $4, channel_id = $5 \
+         WHERE org_id = $1 AND id = $2",
+        vec![
+            org_id.into(),
+            id.into(),
+            name.into(),
+            description.into(),
+            channel_id.into(),
+        ],
     ))
     .await
     .map_err(team_write_error)?;

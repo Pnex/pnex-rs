@@ -1,0 +1,42 @@
+{
+  "proposal_request": {
+    "en": {
+      "subject": "[{{ org }}] A proposal awaits your decision: {{ title }}",
+      "body": "A proposal awaits your decision in {{ org }}: {{ title }}.\n{% if due %}Decide before {{ due }}.\n{% endif %}\nOpen it: {{ link }}"
+    },
+    "fr": {
+      "subject": "[{{ org }}] Une proposition attend votre décision : {{ title }}",
+      "body": "Une proposition attend votre décision dans {{ org }} : {{ title }}.\n{% if due %}Décidez avant le {{ due }}.\n{% endif %}\nOuvrir : {{ link }}"
+    }
+  },
+  "proposal_reminder": {
+    "en": {
+      "subject": "[{{ org }}] Reminder: {{ title }}",
+      "body": "A proposal still awaits your decision in {{ org }}: {{ title }}.\n{% if due %}Decide before {{ due }}.\n{% endif %}\nOpen it: {{ link }}"
+    },
+    "fr": {
+      "subject": "[{{ org }}] Relance : {{ title }}",
+      "body": "Une proposition attend toujours votre décision dans {{ org }} : {{ title }}.\n{% if due %}Décidez avant le {{ due }}.\n{% endif %}\nOuvrir : {{ link }}"
+    }
+  },
+  "proposal_escalated": {
+    "en": {
+      "subject": "[{{ org }}] Escalated to you: {{ title }}",
+      "body": "A proposal passed its due date and now awaits your decision in {{ org }}: {{ title }}.\n\nOpen it: {{ link }}"
+    },
+    "fr": {
+      "subject": "[{{ org }}] Escaladée vers vous : {{ title }}",
+      "body": "Une proposition a dépassé son échéance et attend maintenant votre décision dans {{ org }} : {{ title }}.\n\nOuvrir : {{ link }}"
+    }
+  },
+  "proposal_expired": {
+    "en": {
+      "subject": "[{{ org }}] Expired without a decision: {{ title }}",
+      "body": "A proposal expired without a decision in {{ org }}: {{ title }}. Nothing was written.\n\nOpen it: {{ link }}"
+    },
+    "fr": {
+      "subject": "[{{ org }}] Expirée sans décision : {{ title }}",
+      "body": "Une proposition a expiré sans décision dans {{ org }} : {{ title }}. Rien n'a été écrit.\n\nOuvrir : {{ link }}"
+    }
+  }
+}

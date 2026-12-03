@@ -3,8 +3,8 @@ id: flows
 title: Flows
 kind: feature
 pages: /flows
-nodes: inject, device_read, device_write, calc, metric, pnex_notify, debug, display, ontology_query, ontology_aggregate, object_upsert, link_upsert, check_record, document_text, sheet_write
-err_codes: access-denied, pin-already-assigned, flow-stale-version, flow-debug-disabled, flow-start-not-stopped, flow-no-deployed-version, flow-inject-not-deployed, flow-inject-node, flow-inject-unavailable, ai-flow-running, ontology-node-unknown, document-text-no-text, document-text-unreadable
+nodes: inject, device_read, device_write, calc, metric, pnex_notify, debug, display, ontology_query, ontology_aggregate, ontology_outbox_read, ontology_outbox_ack, object_upsert, link_upsert, check_record, document_text, sheet_write
+err_codes: access-denied, pin-already-assigned, flow-stale-version, flow-debug-disabled, flow-start-not-stopped, flow-no-deployed-version, flow-inject-not-deployed, flow-inject-node, flow-inject-unavailable, ai-flow-running, ontology-node-unknown, outbox-node-unset, outbox-consumer-not-found, document-text-no-text, document-text-unreadable
 tools: 
 tags: flow, flows, etl, automation, node-red, deploy, pipeline, nodes, debug, automatisation, déployer
 ---
@@ -42,3 +42,5 @@ The Flows page (Automation menu) lists the organization's flows: visual pipeline
 - The assistant can draft flows and edit only stopped flows; deploying, stopping and deleting stay human actions in the editor.
 - **Labels** are a plain search aid shared by the whole organization: chips `name` or `name:value` (lowercase letters, digits, `_`, `-`), on every object you can list (devices, media, dashboards, flows, 3D tours, sites and their folders, pages, cases and objects, functions, custom firmware, controls, streams, vision models, notification channels and templates, annotation layers, pipelines, agents, skills, environments, applications, rules). You see an object's labels only if you can read that kind of object. A label belongs to the object that carries it: it is never inherited from a folder. Filter any list with **Filter by label**: press Enter to add each label as a chip, several labels show only the objects carrying all of them (× or Backspace removes one). Or type `#value` (or `#name:value`) in the search box of the sidebar. In the flow editor, the **Labels** button of the toolbar edits the flow's labels (type `name:value`, Enter, then **Save**).
 - Viewers see flows read-only.
+
+To push the organization's changes to an outside tool without loss, use the Outbox node (ontology_outbox_read) then the Acknowledge outbox node (ontology_outbox_ack). The Outbox node reads the next page of changes of a consumer: the objects and links of the types it follows. Wire the push to the outside tool between the two nodes. The cursor moves only at the Acknowledge node, so a failed push gives the same page at the next read. The node lists the outbox consumers of the organization, each declared by the outside application it serves; the deploy refuses a node without one (outbox-node-unset) or with an unknown one (outbox-consumer-not-found).

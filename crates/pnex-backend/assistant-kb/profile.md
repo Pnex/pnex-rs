@@ -6,7 +6,7 @@ pages: /profile
 nodes: 
 err_codes: 
 tools: 
-tags: profile, account, connections, relations, linkedin, share, partage, language, langue, timezone, date format, theme, password, mot de passe, logout, sign out, version, certificate
+tags: profile, account, connections, relations, linkedin, share, partage, language, langue, timezone, date format, theme, notices, avis, e-mail, password, mot de passe, logout, sign out, version, certificate
 ---
 The Profile page holds your personal account settings: identity (read-only), preferences such as interface language, timezone and date format, password change, sign-out, and the app and server versions.
 
@@ -21,5 +21,6 @@ The Profile page holds your personal account settings: identity (read-only), pre
 
 ## Good to know
 - The theme (Light, Dark or Auto) is stored in your profile and applied to the whole interface.
+- **Also e-mail me my notices** (on by default): a notice addressed to you, such as a proposal awaiting your decision, also goes to your account e-mail, in the language chosen here. Untick it to keep only the bell; the bell always stays.
 - Preferences are personal: they do not change anything for other members of your organizations.
 - Organization settings (members, roles, LLM providers) are not here: they live in Organizations.

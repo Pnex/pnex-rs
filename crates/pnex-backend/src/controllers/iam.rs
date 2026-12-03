@@ -153,6 +153,17 @@ struct TeamUpdate {
     name: Option<String>,
     #[serde(default)]
     description: Option<String>,
+    /// The notify channel of its shared notices; `null` removes it (proposals.md D1063).
+    #[serde(default, deserialize_with = "some_uuid")]
+    #[schema(value_type = Option<String>, format = "uuid")]
+    channel_id: Option<Option<Uuid>>,
+}
+
+/// Absent (`None`) apart from an explicit `null` (`Some(None)`).
+fn some_uuid<'de, D: serde::Deserializer<'de>>(
+    d: D,
+) -> std::result::Result<Option<Option<Uuid>>, D::Error> {
+    Ok(Some(Option::<Uuid>::deserialize(d)?))
 }
 
 /// Member added to a team.
@@ -600,7 +611,7 @@ async fn teams_create(
     tag = "iam",
     operation_id = "iam_teams_update",
     summary = "Update a team",
-    description = "Renames a team or changes its description. Owner or admin.",
+    description = "Renames a team, changes its description or the notify channel of its shared notices (`channel_id`, a channel of the org; `null` removes it). Owner or admin.",
     params(("id" = String, Path, format = "uuid", description = "Team id")),
     request_body = TeamUpdate,
     responses(
@@ -623,6 +634,7 @@ async fn teams_update(
         id,
         input.name.as_deref(),
         input.description.as_deref(),
+        input.channel_id,
     )
     .await
     {

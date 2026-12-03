@@ -49,6 +49,43 @@ pub async fn type_versions(key: &str) -> Result<Vec<ObjectTypeVersionView>, ApiE
     client::request_all(&format!("{BASE}/types/{}/versions", urlencode(key))).await
 }
 
+pub async fn create_outbox_consumer(
+    input: &pnex_core::ontology::api::OutboxConsumerInput,
+) -> Result<pnex_core::ontology::api::OutboxConsumer, ApiError> {
+    client::request(
+        Method::POST,
+        &format!("{BASE}/outbox-consumers"),
+        body(input),
+    )
+    .await
+}
+
+pub async fn update_outbox_consumer(
+    key: &str,
+    input: &pnex_core::ontology::api::OutboxConsumerInput,
+) -> Result<pnex_core::ontology::api::OutboxConsumer, ApiError> {
+    client::request(
+        Method::PUT,
+        &format!("{BASE}/outbox-consumers/{}", urlencode(key)),
+        body(input),
+    )
+    .await
+}
+
+pub async fn delete_outbox_consumer(key: &str) -> Result<Option<()>, ApiError> {
+    client::request_opt(
+        Method::DELETE,
+        &format!("{BASE}/outbox-consumers/{}", urlencode(key)),
+        None,
+    )
+    .await
+}
+
+/// The outbox consumers of the org (ontology.md D1061).
+pub async fn outbox_consumers() -> Result<Vec<pnex_core::ontology::api::OutboxConsumer>, ApiError> {
+    client::request_all(&format!("{BASE}/outbox-consumers")).await
+}
+
 pub async fn link_types() -> Result<Vec<LinkTypeView>, ApiError> {
     client::request_all(&format!("{BASE}/link-types")).await
 }

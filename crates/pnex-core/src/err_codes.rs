@@ -289,6 +289,9 @@ pub const NOTIFY_CHANNEL_CONFIG_INVALID: &str = "notify-channel-config-invalid";
 pub const NOTIFY_CHANNEL_FIELD_REQUIRED: &str = "notify-channel-field-required";
 /// A test send failed upstream (`args.detail` = verbatim transport error).
 pub const NOTIFY_TEST_FAILED: &str = "notify-test-failed";
+/// The system mail is not configured, is turned off, or the member has no e-mail
+/// (proposals.md D1063).
+pub const SYSTEM_MAIL_UNSET: &str = "system-mail-unset";
 pub const CAPS_OUT_OF_RANGE: &str = "caps-out-of-range";
 pub const CAPS_FLASH_PINS: &str = "caps-flash-pins";
 pub const CAPS_PSRAM_PINS: &str = "caps-psram-pins";
@@ -633,6 +636,12 @@ pub const ONTOLOGY_ACTION_UNAVAILABLE: &str = "ontology-action-unavailable";
 pub const ONTOLOGY_CHANGES_UNAVAILABLE: &str = "ontology-changes-unavailable";
 /// The feed cursor is behind what compaction removed: copy again from 0.
 pub const CHANGES_CURSOR_EXPIRED: &str = "changes-cursor-expired";
+/// No outbox consumer of this key in the org (ontology.md D1061).
+pub const OUTBOX_CONSUMER_NOT_FOUND: &str = "outbox-consumer-not-found";
+/// An outbox consumer of this key exists already.
+pub const OUTBOX_CONSUMER_TAKEN: &str = "outbox-consumer-taken";
+/// An outbox node names no consumer.
+pub const OUTBOX_NODE_UNSET: &str = "outbox-node-unset";
 /// No application with this id in the org, or the caller is not one.
 pub const APP_NOT_FOUND: &str = "app-not-found";
 /// The application changed since it was read (`args.current`).
@@ -1331,6 +1340,9 @@ pub const ALL: &[&str] = &[
     ONTOLOGY_ACTION_UNAVAILABLE,
     ONTOLOGY_CHANGES_UNAVAILABLE,
     CHANGES_CURSOR_EXPIRED,
+    OUTBOX_CONSUMER_NOT_FOUND,
+    OUTBOX_CONSUMER_TAKEN,
+    OUTBOX_NODE_UNSET,
     APP_NOT_FOUND,
     APP_VERSION_CONFLICT,
     APP_OUT_OF_SCOPE,
@@ -1765,6 +1777,7 @@ pub const ALL: &[&str] = &[
     NOTIFY_CHANNEL_CONFIG_INVALID,
     NOTIFY_CHANNEL_FIELD_REQUIRED,
     NOTIFY_TEST_FAILED,
+    SYSTEM_MAIL_UNSET,
     CAPS_OUT_OF_RANGE,
     CAPS_FLASH_PINS,
     CAPS_PSRAM_PINS,

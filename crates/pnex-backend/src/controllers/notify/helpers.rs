@@ -52,7 +52,7 @@ pub(super) async fn secret_views(
     db: &DatabaseConnection,
     m: &notify_channels::Model,
 ) -> Result<std::collections::BTreeMap<String, pnex_core::SecretFieldView>> {
-    secrets::notify::views(db, m.org_id, &m.kind, &m.config)
+    secrets::notify::views(db, Some(m.org_id), &m.kind, &m.config)
         .await
         .map_err(|e| {
             tracing::error!(error = %e, "notify channel secret names");

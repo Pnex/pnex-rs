@@ -21,6 +21,8 @@ pub struct Model {
     /// Declared vars `[{name, example}]` — UI picker + preview fallback.
     #[sea_orm(column_type = "JsonBinary")]
     pub vars: Json,
+    /// The notice kind it gives the text of (proposals.md D1063); `None` = a flow template.
+    pub purpose: Option<String>,
     pub created_at: DateTimeWithTimeZone,
     pub updated_at: DateTimeWithTimeZone,
 }

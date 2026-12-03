@@ -6,7 +6,10 @@ use std::collections::HashSet;
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::ontology::page_render::text;
-use pnex_core::ontology::proposal::{DecisionKind, ProposalKind, ProposalStatus, ProposalView};
+use pnex_core::ontology::proposal::{
+    Assignee, AssigneeKind, AssigneeView, DecisionKind, ProposalKind, ProposalStatus, ProposalView,
+    RoutingUpdate,
+};
 
 use crate::api;
 use crate::app::Route;
@@ -25,12 +28,35 @@ use crate::components::ui::{
 use crate::state::access::can;
 use crate::state::toasts;
 
-const STATUSES: [ProposalStatus; 4] = [
+const STATUSES: [ProposalStatus; 5] = [
     ProposalStatus::Proposed,
     ProposalStatus::Accepted,
     ProposalStatus::Rejected,
     ProposalStatus::Superseded,
+    ProposalStatus::Expired,
 ];
+
+/// The assignee filter (D1063): everyone's, mine, or also my teams' and roles'.
+const ASSIGNED: [(Option<&str>, &str); 3] = [
+    (None, "proposals-assigned-all"),
+    (Some("me"), "proposals-assigned-me"),
+    (Some("my_teams"), "proposals-assigned-teams"),
+];
+
+/// An assignee's name: a managed role by its translated label.
+fn assignee_name(a: &AssigneeView) -> String {
+    let managed = ["viewer", "member", "admin", "owner"];
+    if a.kind == AssigneeKind::Role && managed.contains(&a.reference.as_str()) {
+        t!(&format!("access-managed-{}", a.reference)).to_string()
+    } else {
+        a.name.clone()
+    }
+}
+
+/// True once the due date has passed.
+fn overdue(due_at: &str) -> bool {
+    chrono::DateTime::parse_from_rfc3339(due_at).is_ok_and(|d| d < chrono::Utc::now())
+}
 
 /// The kind filter: kinds grouped as a reviewer thinks of them.
 #[derive(Clone, Copy, PartialEq)]
@@ -104,31 +130,43 @@ pub fn Proposals(origin: String) -> Element {
     let origin = (!origin.trim().is_empty()).then_some(origin);
     let mut status = use_signal(|| ProposalStatus::Proposed);
     let mut group = use_signal(|| Group::All);
+    let mut assigned = use_signal(|| None::<&'static str>);
     let mut page = use_signal(|| 0i64);
     let mut reload = use_signal(|| 0u32);
     let mut current = use_signal(|| None::<String>);
     let mut checked = use_signal(HashSet::<String>::new);
     let mut dialog = use_signal(|| None::<(ProposalView, DecisionKind)>);
     let mut batch_reject = use_signal(|| false);
+    let mut reassign = use_signal(|| None::<ProposalView>);
 
     let o = origin.clone();
     let rows = use_resource(move || {
         let o = o.clone();
-        let (s, g, p, _) = (status(), group(), page(), reload());
-        async move { api::proposals::page(s.as_str(), None, o.as_deref(), g.kinds(), p).await }
+        let (s, g, a, p, _) = (status(), group(), assigned(), page(), reload());
+        async move {
+            let q = api::proposals::Query {
+                origin: o.as_deref(),
+                kinds: g.kinds(),
+                assigned: a,
+                ..Default::default()
+            };
+            api::proposals::page(s.as_str(), q, p).await
+        }
     });
     let o = origin.clone();
     let counts = use_resource(move || {
         let o = o.clone();
-        let (g, _) = (group(), reload());
+        let (g, a, _) = (group(), assigned(), reload());
         async move {
+            let q = api::proposals::Query {
+                origin: o.as_deref(),
+                kinds: g.kinds(),
+                assigned: a,
+                ..Default::default()
+            };
             let mut out = Vec::new();
             for s in STATUSES {
-                out.push(
-                    api::proposals::count(s.as_str(), o.as_deref(), g.kinds())
-                        .await
-                        .ok(),
-                );
+                out.push(api::proposals::count(s.as_str(), q).await.ok());
             }
             out
         }
@@ -237,6 +275,24 @@ pub fn Proposals(origin: String) -> Element {
         )
         .secondary(),
         Column::new(
+            t!("proposals-col-assignee").to_string(),
+            |p: &ProposalView| {
+                let who = p.assignee.as_ref().map(assignee_name);
+                let due = p.due_at.clone();
+                let late = due.as_deref().is_some_and(overdue);
+                rsx! {
+                    span { class: "block text-sm text-ink wrap-anywhere",
+                        {who.unwrap_or_else(|| t!("proposals-assignee-none").to_string())}
+                    }
+                    if let Some(d) = due {
+                        span { class: if late { "block text-xs font-medium text-warn whitespace-nowrap" } else { "block text-xs text-slate whitespace-nowrap" },
+                            {t!("proposals-due", at : date_label(&d))}
+                        }
+                    }
+                }
+            },
+        ),
+        Column::new(
             t!("proposals-col-confidence").to_string(),
             |p: &ProposalView| {
                 rsx! {
@@ -304,6 +360,24 @@ pub fn Proposals(origin: String) -> Element {
                             }
                         }
                     }
+                    div {
+                        class: "flex flex-wrap gap-1.5",
+                        role: "group",
+                        "aria-label": t!("proposals-assigned"),
+                        for (value, key) in ASSIGNED {
+                            button {
+                                key: "{key}",
+                                class: if assigned() == value { "rounded-full border border-signal bg-signal-soft px-3 py-1 text-sm text-signal-800" } else { "rounded-full border border-line-strong bg-surface px-3 py-1 text-sm text-ink hover:bg-gray-50" },
+                                r#type: "button",
+                                aria_pressed: assigned() == value,
+                                onclick: move |_| {
+                                    assigned.set(value);
+                                    reset();
+                                },
+                                {t!(key)}
+                            }
+                        }
+                    }
                     if let Some(o) = origin.clone() {
                         span { class: "text-sm text-slate", {t!("proposals-origin-filter", origin : o)} }
                     }
@@ -368,6 +442,7 @@ pub fn Proposals(origin: String) -> Element {
                             can_decide,
                             on_accept: move |id: String| decide(id, DecisionKind::Accept),
                             on_dialog: move |v: (ProposalView, DecisionKind)| dialog.set(Some(v)),
+                            on_reassign: move |v: ProposalView| reassign.set(Some(v)),
                         }
                     }
                 }
@@ -380,6 +455,16 @@ pub fn Proposals(origin: String) -> Element {
                     on_done: move |_| {
                         dialog.set(None);
                         current.set(None);
+                        reload.with_mut(|n| *n += 1);
+                    },
+                }
+            }
+            if let Some(p) = reassign() {
+                Reassign {
+                    proposal: p,
+                    on_close: move |_| reassign.set(None),
+                    on_done: move |_| {
+                        reassign.set(None);
                         reload.with_mut(|n| *n += 1);
                     },
                 }
@@ -438,6 +523,7 @@ fn Detail(
     can_decide: bool,
     on_accept: EventHandler<String>,
     on_dialog: EventHandler<(ProposalView, DecisionKind)>,
+    on_reassign: EventHandler<ProposalView>,
 ) -> Element {
     let p = proposal;
     // An update shows today's values beside the proposed ones.
@@ -488,7 +574,10 @@ fn Detail(
         .and_then(serde_json::Value::as_str)
         .unwrap_or_default()
         .to_string();
-    let (a, fix, rej) = (p.id.clone(), p.clone(), p.clone());
+    let (a, fix, rej, hand) = (p.id.clone(), p.clone(), p.clone(), p.clone());
+    let who = p.assignee.as_ref().map(assignee_name);
+    let due = p.due_at.as_deref().map(|d| (date_label(d), overdue(d)));
+    let expires = p.expires_at.as_deref().map(date_label);
 
     rsx! {
         aside {
@@ -582,6 +671,26 @@ fn Detail(
                     }
                 }
                 section { class: "space-y-1",
+                    h3 { class: "text-sm font-semibold text-ink", {t!("proposals-col-assignee")} }
+                    p { class: "text-sm text-ink wrap-anywhere",
+                        {who.unwrap_or_else(|| t!("proposals-assignee-none").to_string())}
+                        if p.escalated {
+                            span { class: "ml-2 rounded bg-amber-50 px-1.5 py-0.5 text-xs text-amber-900",
+                                {t!("proposals-escalated")}
+                            }
+                        }
+                    }
+                    if let Some((d, late)) = due {
+                        p { class: if late { "text-xs font-medium text-warn" } else { "text-xs text-slate" },
+                            {t!("proposals-due", at : d)}
+                        }
+                    }
+                    if let Some(e) = expires {
+                        p { class: "text-xs text-slate", {t!("proposals-expires", at : e)} }
+                    }
+                }
+                NoticeLog { key: "{p.id}", id: p.id.clone() }
+                section { class: "space-y-1",
                     h3 { class: "text-sm font-semibold text-ink", {t!("proposals-col-origin")} }
                     p { class: "break-all font-mono text-xs text-slate", "{p.origin}" }
                     p { class: "text-xs text-slate", {t!("proposals-created-at", at : created)} }
@@ -629,6 +738,12 @@ fn Detail(
                             r#type: "button",
                             onclick: move |_| on_dialog.call((rej.clone(), DecisionKind::Reject)),
                             {t!("proposals-reject")}
+                        }
+                        button {
+                            class: BTN_SECONDARY_SM,
+                            r#type: "button",
+                            onclick: move |_| on_reassign.call(hand.clone()),
+                            {t!("proposals-reassign")}
                         }
                     } else {
                         Link {
@@ -692,5 +807,226 @@ fn BatchReject(ids: Vec<String>, on_close: EventHandler<()>, on_done: EventHandl
                 p { class: FIELD_HELP, {t!("proposals-reason-help")} }
             }
         }
+    }
+}
+
+/// Hand a proposal to a member, a team or a role of the org, and move its due date.
+#[component]
+fn Reassign(
+    proposal: ProposalView,
+    on_close: EventHandler<()>,
+    on_done: EventHandler<()>,
+) -> Element {
+    let current = proposal.assignee.clone();
+    let mut kind = use_signal(|| current.as_ref().map_or(AssigneeKind::User, |a| a.kind));
+    let mut reference = use_signal(|| {
+        current
+            .as_ref()
+            .map(|a| a.reference.clone())
+            .unwrap_or_default()
+    });
+    let mut due = use_signal(|| {
+        proposal
+            .due_at
+            .as_deref()
+            .and_then(|d| chrono::DateTime::parse_from_rfc3339(d).ok())
+            .map(|d| {
+                d.with_timezone(&chrono::Local)
+                    .format("%Y-%m-%dT%H:%M")
+                    .to_string()
+            })
+            .unwrap_or_default()
+    });
+    let mut busy = use_signal(|| false);
+    let choices = use_resource(move || async move {
+        let members = match crate::state::org::current() {
+            Some(id) => api::orgs::detail(id)
+                .await
+                .map(|d| {
+                    d.members
+                        .iter()
+                        .map(|m| (m.user_id.to_string(), crate::pages::access::member_label(m)))
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default(),
+            None => Vec::new(),
+        };
+        let teams = api::iam::teams()
+            .await
+            .map(|t| t.into_iter().map(|t| (t.id, t.name)).collect::<Vec<_>>())
+            .unwrap_or_default();
+        let roles = api::iam::roles()
+            .await
+            .map(|r| {
+                r.iter()
+                    .map(|r| (r.key.clone(), crate::pages::access::role_label(r)))
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default();
+        (members, teams, roles)
+    });
+    let options: Vec<(String, String)> = match (&*choices.read(), kind()) {
+        (Some((m, _, _)), AssigneeKind::User) => m.clone(),
+        (Some((_, t, _)), AssigneeKind::Team) => t.clone(),
+        (Some((_, _, r)), AssigneeKind::Role) => r.clone(),
+        (None, _) => Vec::new(),
+    };
+    let id = proposal.id.clone();
+    let submit = move |_| {
+        let id = id.clone();
+        let due_at = chrono::NaiveDateTime::parse_from_str(&due(), "%Y-%m-%dT%H:%M")
+            .ok()
+            .and_then(|n| n.and_local_timezone(chrono::Local).single())
+            .map(|d| d.to_rfc3339());
+        let update = RoutingUpdate {
+            assignee: Some(reference())
+                .filter(|r| !r.is_empty())
+                .map(|r| Assignee {
+                    kind: kind(),
+                    reference: r,
+                }),
+            due_at,
+        };
+        busy.set(true);
+        spawn(async move {
+            let done = api::proposals::routing(&id, &update).await;
+            busy.set(false);
+            match done {
+                Ok(_) => {
+                    toasts::success(t!("proposals-reassigned").to_string());
+                    on_done.call(());
+                }
+                Err(e) => toasts::error(e),
+            }
+        });
+    };
+    let kinds = [
+        (AssigneeKind::User, "proposals-assignee-user"),
+        (AssigneeKind::Team, "proposals-assignee-team"),
+        (AssigneeKind::Role, "proposals-assignee-role"),
+    ];
+    rsx! {
+        FormDialog {
+            title: t!("proposals-reassign").to_string(),
+            submit_label: t!("proposals-reassign-save").to_string(),
+            on_close: move |_| on_close.call(()),
+            on_submit: submit,
+            busy: busy(),
+            valid: !reference().is_empty() || !due().is_empty(),
+            div { class: "space-y-3",
+                label { class: FIELD_LABEL, r#for: "reassign-kind", {t!("proposals-assignee-kind")} }
+                select {
+                    id: "reassign-kind",
+                    class: INPUT,
+                    onchange: move |e| {
+                        if let Some(k) = AssigneeKind::parse(&e.value()) {
+                            kind.set(k);
+                            reference.set(String::new());
+                        }
+                    },
+                    for (k, key) in kinds {
+                        option {
+                            key: "{key}",
+                            value: k.as_str(),
+                            selected: kind() == k,
+                            {t!(key)}
+                        }
+                    }
+                }
+                label { class: FIELD_LABEL, r#for: "reassign-who", {t!("proposals-col-assignee")} }
+                select {
+                    id: "reassign-who",
+                    class: INPUT,
+                    onchange: move |e| reference.set(e.value()),
+                    option { value: "", selected: reference().is_empty(),
+                        {t!("proposals-assignee-pick")}
+                    }
+                    for (r, name) in options {
+                        option {
+                            key: "{r}",
+                            value: "{r}",
+                            selected: reference() == r,
+                            "{name}"
+                        }
+                    }
+                }
+                label { class: FIELD_LABEL, r#for: "reassign-due", {t!("proposals-due-label")} }
+                input {
+                    id: "reassign-due",
+                    class: INPUT,
+                    r#type: "datetime-local",
+                    value: "{due}",
+                    oninput: move |e| due.set(e.value()),
+                }
+                p { class: FIELD_HELP, {t!("proposals-due-help")} }
+            }
+        }
+    }
+}
+
+/// Who was told about the proposal: each member's bell, their e-mail, the team's
+/// channel, with the state of each (D1068). Hidden while empty.
+#[component]
+fn NoticeLog(id: String) -> Element {
+    let rows = use_resource(move || {
+        let id = id.clone();
+        async move { api::proposals::notices(&id).await.unwrap_or_default() }
+    });
+    let list = rows.read().clone().unwrap_or_default();
+    if list.is_empty() {
+        return rsx! {};
+    }
+    rsx! {
+        section { class: "space-y-2",
+            h3 { class: "text-sm font-semibold text-ink", {t!("proposals-notices")} }
+            ul { class: "divide-y divide-line rounded-md border border-line",
+                for (i, n) in list.into_iter().enumerate() {
+                    li {
+                        key: "{i}",
+                        class: "flex items-start justify-between gap-3 px-2.5 py-2 text-sm",
+                        div { class: "min-w-0",
+                            p { class: "text-ink wrap-anywhere", "{n.recipient}" }
+                            p { class: "text-xs text-slate",
+                                {notice_via(&n.via)}
+                                " · "
+                                {crate::components::notices_tab::kind_name(&n.kind)}
+                                " · "
+                                {date_label(n.done_at.as_deref().unwrap_or(&n.created_at))}
+                            }
+                        }
+                        span { class: notice_state_class(&n.state), {notice_state(&n.state)} }
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn notice_via(via: &str) -> String {
+    match via {
+        "app" => t!("proposals-notice-via-app").to_string(),
+        "email" => t!("proposals-notice-via-email").to_string(),
+        "team" => t!("proposals-notice-via-team").to_string(),
+        other => other.to_string(),
+    }
+}
+
+fn notice_state(state: &str) -> String {
+    match state {
+        "unread" => t!("proposals-notice-unread").to_string(),
+        "read" => t!("proposals-notice-read").to_string(),
+        "pending" => t!("proposals-notice-pending").to_string(),
+        "sent" => t!("proposals-notice-sent").to_string(),
+        "failed" => t!("proposals-notice-failed").to_string(),
+        "off" => t!("proposals-notice-off").to_string(),
+        other => other.to_string(),
+    }
+}
+
+fn notice_state_class(state: &str) -> &'static str {
+    match state {
+        "failed" => "shrink-0 rounded bg-red-50 px-1.5 py-0.5 text-xs text-alarm",
+        "pending" | "unread" => "shrink-0 rounded bg-amber-50 px-1.5 py-0.5 text-xs text-amber-900",
+        _ => "shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-slate",
     }
 }

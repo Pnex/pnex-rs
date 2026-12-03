@@ -413,10 +413,15 @@ pub(crate) async fn to_channel(
     };
     let sent = async {
         let ring = crate::controllers::secrets::keyring(ctx).map_err(|e| format!("{e:?}"))?;
-        let config =
-            crate::services::secrets::notify::sendable(&ctx.db, &ring, org_id, &m.kind, &m.config)
-                .await
-                .map_err(|e| format!("{e:?}"))?;
+        let config = crate::services::secrets::notify::sendable(
+            &ctx.db,
+            &ring,
+            Some(org_id),
+            &m.kind,
+            &m.config,
+        )
+        .await
+        .map_err(|e| format!("{e:?}"))?;
         let ch = pnex_notify::channel(&m.kind).ok_or("unknown channel kind")?;
         ch.send(&config, msg).await.map_err(|e| e.to_string())
     }

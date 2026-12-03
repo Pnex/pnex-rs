@@ -3537,6 +3537,51 @@
         ],
         "type": "string"
       },
+      "Assignee": {
+        "description": "Who a proposal is addressed to (D1063): a person, a team or a role of the org.",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/AssigneeKind"
+          },
+          "ref": {
+            "description": "User id (as text), team UUID or role key.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "ref"
+        ],
+        "type": "object"
+      },
+      "AssigneeKind": {
+        "enum": [
+          "user",
+          "team",
+          "role"
+        ],
+        "type": "string"
+      },
+      "AssigneeView": {
+        "description": "An assignee as the inbox shows it: its reference and its current name.",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/AssigneeKind"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "name"
+        ],
+        "type": "object"
+      },
       "Assignment": {
         "description": "A role given to a member or a team, over the whole org (I3).",
         "properties": {
@@ -10072,6 +10117,13 @@
           "id": {
             "description": "Object UUID, or link id.",
             "type": "string"
+          },
+          "keys": {
+            "description": "The columns and property keys an update changed since the previous position\n(ontology.md D1061); empty for a create, a close or a delete.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "kind": {
             "$ref": "#/components/schemas/FeedKind"
@@ -17663,6 +17715,152 @@
         ],
         "type": "object"
       },
+      "NoticeDelivery": {
+        "description": "One delivery of a notice about a subject (a proposal), for its panel.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "done_at": {
+            "description": "When it was read (`app`) or sent.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "description": "The notice kind, e.g. `proposal_reminder`.",
+            "type": "string"
+          },
+          "recipient": {
+            "description": "The member's or team's name.",
+            "type": "string"
+          },
+          "state": {
+            "description": "`app`: `unread` | `read`. Otherwise `pending` | `sent` | `failed` | `off`; the\ncause of a failure is in the delivery journal, never here.",
+            "type": "string"
+          },
+          "via": {
+            "description": "`app` (the bell), `email` (a member's e-mail) or `team` (a team's channel).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "via",
+          "recipient",
+          "state",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "NoticeSettings": {
+        "description": "Where an org sends the e-mail of personal notices (proposals.md D1063): one of its\n`smtp` channels, or the platform's system mail when `None`.",
+        "properties": {
+          "channel_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "NoticeTemplate": {
+        "description": "The text of one notice kind sent outside the app: the org's own, or the default.",
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "overridden": {
+            "description": "`true` when the org edited it; `false` = the default, in the asked language.",
+            "type": "boolean"
+          },
+          "purpose": {
+            "description": "The notice kind, e.g. `proposal_request`.",
+            "type": "string"
+          },
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "purpose",
+          "body",
+          "overridden"
+        ],
+        "type": "object"
+      },
+      "NoticeTemplateInput": {
+        "description": "An org's text for one notice kind (minijinja: `title`, `due`, `link`, `org`).",
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "type": "object"
+      },
+      "NoticeView": {
+        "description": "One notice as the bell lists it.",
+        "properties": {
+          "args": {
+            "additionalProperties": {},
+            "description": "The values the text shows (a title, a date); data, never markup.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "description": "What happened, e.g. `proposal_request`: the UI's text key is `notice-<kind>`.",
+            "type": "string"
+          },
+          "link": {
+            "description": "The app page it opens, e.g. `/proposals`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "read_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "args",
+          "created_at"
+        ],
+        "type": "object"
+      },
       "NotifyChannel": {
         "description": "Notification channel (destination). The `secret` fields of `config`\nare **never** returned (D54): `secrets_set` lists which are set.",
         "properties": {
@@ -19213,6 +19411,82 @@
         ],
         "type": "object"
       },
+      "OutboxAck": {
+        "description": "`POST /ontology/outbox/{consumer}/ack`: the position applied up to.",
+        "properties": {
+          "up_to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "up_to"
+        ],
+        "type": "object"
+      },
+      "OutboxConsumer": {
+        "description": "A named reader of the org's changes (ontology.md D1061): the object and link types it\nfollows, and the cursor the server keeps for it.",
+        "properties": {
+          "cursor": {
+            "description": "The last position it acknowledged (`0` = nothing yet).",
+            "type": "string"
+          },
+          "key": {
+            "description": "Its name, e.g. `erp`: lowercase letters, digits, `-` and `_`.",
+            "type": "string"
+          },
+          "link_types": {
+            "description": "Link types it follows.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "object_types": {
+            "description": "Object types it follows.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "pending": {
+            "description": "Changes waiting after the cursor, counted up to 10000.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "cursor",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "OutboxConsumerInput": {
+        "description": "Declares or changes a consumer: the types it follows.",
+        "properties": {
+          "key": {
+            "description": "Required on `POST`, ignored on `PUT` (the path names it).",
+            "type": "string"
+          },
+          "link_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "object_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
       "OutboxMail": {
         "properties": {
           "created_at": {
@@ -19284,6 +19558,36 @@
           "text",
           "origin",
           "created_at"
+        ],
+        "type": "object"
+      },
+      "OutboxPage": {
+        "description": "The changes after a consumer's cursor (`GET /ontology/outbox/{consumer}`).",
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/FeedEntry"
+            },
+            "type": "array"
+          },
+          "more": {
+            "description": "More changes are ready now.",
+            "type": "boolean"
+          },
+          "next": {
+            "description": "Position to acknowledge once these changes are applied.",
+            "type": "string"
+          },
+          "resync": {
+            "description": "Changes were purged before the consumer read them: this page starts a full copy\nfrom the beginning.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "changes",
+          "next",
+          "more",
+          "resync"
         ],
         "type": "object"
       },
@@ -22894,6 +23198,114 @@
         ],
         "type": "object"
       },
+      "Paginated_NoticeDelivery": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/NoticeDelivery"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
+      "Paginated_NoticeTemplate": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/NoticeTemplate"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
+      "Paginated_NoticeView": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/NoticeView"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
       "Paginated_NotifyChannel": {
         "description": "Envelope of a paginated list.",
         "properties": {
@@ -23352,6 +23764,42 @@
             "description": "Items of this page.",
             "items": {
               "$ref": "#/components/schemas/OrgSystemRow"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
+      "Paginated_OutboxConsumer": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/OutboxConsumer"
             },
             "type": "array"
           }
@@ -26413,6 +26861,12 @@
               "null"
             ]
           },
+          "notice_email": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "theme": {
             "type": [
               "string",
@@ -27032,7 +27486,8 @@
           "proposed",
           "accepted",
           "rejected",
-          "superseded"
+          "superseded",
+          "expired"
         ],
         "type": "string"
       },
@@ -27045,6 +27500,9 @@
               "string",
               "null"
             ]
+          },
+          "assignee": {
+            "$ref": "#/components/schemas/AssigneeView"
           },
           "confidence": {
             "format": "double",
@@ -27071,8 +27529,26 @@
               "null"
             ]
           },
+          "due_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "escalated": {
+            "description": "The due date passed and the proposal went to `escalate_to`.",
+            "type": "boolean"
+          },
           "evidence": {
             "type": "object"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "id": {
             "format": "uuid",
@@ -28266,6 +28742,22 @@
           "duration_s",
           "start_index"
         ],
+        "type": "object"
+      },
+      "RoutingUpdate": {
+        "description": "`PATCH /proposals/{id}/routing`: hand an open proposal to someone else, or change\nits dates. An absent field keeps its value.",
+        "properties": {
+          "assignee": {
+            "$ref": "#/components/schemas/Assignee"
+          },
+          "due_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
         "type": "object"
       },
       "RowIssue": {
@@ -31872,6 +32364,56 @@
         ],
         "type": "object"
       },
+      "SystemMail": {
+        "description": "The platform's system mail (proposals.md D1063): the SMTP channel PneX sends its\nown e-mails through, the default channel of every org. Secrets as in\n[`NotifyChannel`]: masked, with their vault references.",
+        "properties": {
+          "config": {
+            "description": "`smtp` channel config, secrets masked."
+          },
+          "configured": {
+            "description": "False until a platform admin saves it: no e-mail leaves PneX.",
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "secrets": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SecretFieldView"
+            },
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "secrets_set": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "configured",
+          "enabled",
+          "config",
+          "secrets_set"
+        ],
+        "type": "object"
+      },
+      "SystemMailInput": {
+        "description": "Body of `PUT /api/v1/system/mail`: an `smtp` channel config (an absent or `null`\nsecret keeps its value) and whether it sends.",
+        "properties": {
+          "config": {},
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "config"
+        ],
+        "type": "object"
+      },
       "SystemStatus": {
         "description": "`GET /api/v1/system/status` — platform-wide status (platform admin).",
         "properties": {
@@ -32102,6 +32644,14 @@
       "Team": {
         "description": "A team of org members.",
         "properties": {
+          "channel_id": {
+            "description": "The notify channel its shared notices go to (proposals.md D1063).",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "created_at": {
             "format": "date-time",
             "type": "string"
@@ -32169,6 +32719,14 @@
       "TeamUpdate": {
         "description": "Partial update of a team.",
         "properties": {
+          "channel_id": {
+            "description": "The notify channel of its shared notices; `null` removes it (proposals.md D1063).",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "description": {
             "type": [
               "string",
@@ -34076,6 +34634,10 @@
           },
           "language": {
             "type": "string"
+          },
+          "notice_email": {
+            "description": "Personal notices also go to the account e-mail (proposals.md D1063).",
+            "type": "boolean"
           },
           "preferences": {},
           "theme": {
@@ -69779,7 +70341,7 @@
         "x-pnex-as-of": "current_only"
       },
       "patch": {
-        "description": "Renames a team or changes its description. Owner or admin.",
+        "description": "Renames a team, changes its description or the notify channel of its shared notices (`channel_id`, a channel of the org; `null` removes it). Owner or admin.",
         "operationId": "iam_teams_update",
         "parameters": [
           {
@@ -82285,6 +82847,217 @@
         "x-pnex-as-of": "current_only"
       }
     },
+    "/api/v1/notices": {
+      "get": {
+        "description": "The caller's notices in the organization, newest first: a proposal asked of them, its reminder, escalation or expiry. Each carries a kind and its arguments; the app renders the text. Any member, for their own notices only.",
+        "operationId": "notices_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "`true`: only the unread ones (their count is the bell's number).",
+            "in": "query",
+            "name": "unread",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_NoticeView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `notices:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List my notices",
+        "tags": [
+          "notices"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/notices/read": {
+      "post": {
+        "description": "Marks every unread notice of the caller in the organization read. Any member.",
+        "operationId": "notices_read_all",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Read"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `notices:write`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark all my notices read",
+        "tags": [
+          "notices"
+        ]
+      }
+    },
+    "/api/v1/notices/{id}/read": {
+      "post": {
+        "description": "Marks one of the caller's notices read. Harmless to repeat; an id that is not the caller's changes nothing. Any member.",
+        "operationId": "notices_read",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Notice id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Read"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`id` not a UUID (`invalid-uuid`)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `notices:write`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark one of my notices read",
+        "tags": [
+          "notices"
+        ]
+      }
+    },
     "/api/v1/notify/channels": {
       "get": {
         "description": "Paginated, newest first. Secret configuration fields are never returned: `secrets_set` lists which are set and `secrets` gives their vault reference. `last_status`/`last_delivery_at` come from the delivery journal.",
@@ -83119,6 +83892,369 @@
           "notify"
         ],
         "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/notify/notice-settings": {
+      "get": {
+        "description": "The `smtp` channel of the org that sends the e-mail of personal notices (proposals awaiting a decision), or `null` for the platform's system mail.",
+        "operationId": "notify_notice_settings_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeSettings"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `notify:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read where the org e-mails personal notices",
+        "tags": [
+          "notify"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "put": {
+        "description": "Sets the `smtp` channel of the org that sends the e-mail of personal notices; `null` returns to the platform's system mail. Owner or admin.",
+        "operationId": "notify_notice_settings_set",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoticeSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeSettings"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid` on `channel_id`: not an `smtp` channel of the org"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `notify:manage`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Choose where the org e-mails personal notices",
+        "tags": [
+          "notify"
+        ]
+      }
+    },
+    "/api/v1/notify/notice-templates": {
+      "get": {
+        "description": "One text per notice kind: the org's own when it edited it, else the default in `lang`. Variables: `title`, `due`, `link`, `org`.",
+        "operationId": "notify_notice_templates_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Language of the defaults: `en` (default) or `fr`.",
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_NoticeTemplate"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `notify:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the texts of notices sent outside the app",
+        "tags": [
+          "notify"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/notify/notice-templates/{purpose}": {
+      "delete": {
+        "description": "Removes the org's own text for a notice kind: the default applies again. Idempotent.",
+        "operationId": "notify_notice_templates_reset",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Notice kind, e.g. `proposal_request`",
+            "in": "path",
+            "name": "purpose",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Reset"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid`: unknown `purpose`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `notify:delete`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Return a notice kind to its default text",
+        "tags": [
+          "notify"
+        ]
+      },
+      "put": {
+        "description": "Saves the org's own text for a notice kind, used in every language instead of the default. Variables: `title`, `due`, `link`, `org`.",
+        "operationId": "notify_notice_templates_set",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Notice kind, e.g. `proposal_request`",
+            "in": "path",
+            "name": "purpose",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoticeTemplateInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeTemplate"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid` (unknown `purpose`), `required` `body`, or `notify-template-render` (`args.detail`)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `notify:write`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit the text of a notice kind",
+        "tags": [
+          "notify"
+        ]
       }
     },
     "/api/v1/notify/templates": {
@@ -87938,6 +89074,507 @@
         "x-pnex-as-of": "current_only"
       }
     },
+    "/api/v1/ontology/outbox-consumers": {
+      "get": {
+        "description": "The named readers of the org's changes: the object and link types each follows and its cursor. Any member.",
+        "operationId": "ontology_outbox_consumers_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_OutboxConsumer"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the outbox consumers",
+        "tags": [
+          "ontology"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "post": {
+        "description": "Declares a named reader of the org's changes and the types it follows. It starts at the current head: it reads the changes made from now on. Members who may write the ontology.",
+        "operationId": "ontology_outbox_consumers_create",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutboxConsumerInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboxConsumer"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid` on `key`, `object_types` or `link_types`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology:write`): the caller's role does not grant it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`outbox-consumer-taken`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Declare an outbox consumer",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
+    "/api/v1/ontology/outbox-consumers/{key}": {
+      "delete": {
+        "description": "Removes the consumer and its cursor; the changes stay in the feed. Members who may delete in the ontology.",
+        "operationId": "ontology_outbox_consumers_delete",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Consumer key",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology:delete`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`outbox-consumer-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove an outbox consumer",
+        "tags": [
+          "ontology"
+        ]
+      },
+      "put": {
+        "description": "Replaces the object and link types the consumer follows; its cursor stays. Members who may write the ontology.",
+        "operationId": "ontology_outbox_consumers_update",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Consumer key",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutboxConsumerInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboxConsumer"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid` on `object_types` or `link_types`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`outbox-consumer-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change the types an outbox consumer follows",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
+    "/api/v1/ontology/outbox/{key}": {
+      "get": {
+        "description": "The changes of the types the consumer follows after its cursor, oldest first, each once per page with its current state and the keys it changed. Acknowledge `next` once applied. `resync: true` = changes were purged unread: this page starts a full copy. For an application's service account, only the types of its scope. Any member, service accounts included.",
+        "operationId": "ontology_outbox_read",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Consumer key",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Changes per page, 1 to 1000 (default 500).",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboxPage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`outbox-consumer-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the changes waiting for an outbox consumer",
+        "tags": [
+          "ontology"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/ontology/outbox/{key}/ack": {
+      "post": {
+        "description": "Moves the consumer's cursor to `up_to` (a `next` it read): never back, never past the newest change. Members who may write the ontology, service accounts included.",
+        "operationId": "ontology_outbox_ack",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Consumer key",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutboxAck"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboxConsumer"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid` on `up_to`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`outbox-consumer-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Acknowledge the changes an outbox consumer applied",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
     "/api/v1/ontology/packs": {
       "get": {
         "description": "The packs shipped with the server (ready-made types, link types and page templates) and the version the org installed, if any. Any org member.",
@@ -92447,7 +94084,7 @@
     },
     "/api/v1/profile": {
       "patch": {
-        "description": "Partial update of the authenticated user's preferences: `language` (en | fr, en-US/fr-FR accepted), `timezone` (max 50 chars), `date_format` (max 20 chars), `theme` (light | dark | auto). At least one field is required. Creates the profile with defaults if missing. Returns the updated profile block.",
+        "description": "Partial update of the authenticated user's preferences: `language` (en | fr, en-US/fr-FR accepted), `timezone` (max 50 chars), `date_format` (max 20 chars), `theme` (light | dark | auto), `notice_email` (personal notices also by e-mail). At least one field is required. Creates the profile with defaults if missing. Returns the updated profile block.",
         "operationId": "profile_update",
         "requestBody": {
           "content": {
@@ -92504,7 +94141,7 @@
     },
     "/api/v1/proposals": {
       "get": {
-        "description": "What imports, flows and detectors proposed to write and a human has to decide, newest first, by status (proposed by default), kind, origin prefix or object concerned. Any member.",
+        "description": "What imports, flows and detectors proposed to write and a human has to decide, newest first, by status (proposed by default), kind, origin prefix, object concerned or assignee (the caller, or also the caller's teams and roles). Any member.",
         "operationId": "proposals_list",
         "parameters": [
           {
@@ -92554,6 +94191,15 @@
             }
           },
           {
+            "description": "`me`: only those addressed to the caller; `my_teams`: also to the caller's teams\nand roles (D1063).",
+            "in": "query",
+            "name": "assigned",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "in": "query",
             "name": "limit",
             "required": false,
@@ -92591,7 +94237,7 @@
                 }
               }
             },
-            "description": "Unknown `status` or `kind`, or `object_id` not a UUID (`field-invalid`)"
+            "description": "Unknown `status`, `kind` or `assigned`, or `object_id` not a UUID (`field-invalid`)"
           },
           "401": {
             "content": {
@@ -92897,6 +94543,195 @@
           }
         ],
         "summary": "Accept or reject a proposal",
+        "tags": [
+          "proposals"
+        ]
+      }
+    },
+    "/api/v1/proposals/{id}/notices": {
+      "get": {
+        "description": "The notices about one proposal and their deliveries, newest first: each member's bell (read or not), their e-mail and the team's channel (pending, sent, failed or off). A failure's cause stays in the delivery journal. Any member.",
+        "operationId": "proposals_notices_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Proposal id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_NoticeDelivery"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `proposals:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List who was told about a proposal",
+        "tags": [
+          "proposals"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/proposals/{id}/routing": {
+      "patch": {
+        "description": "Changes who an open proposal is addressed to (a member, a team or a role of the organization) or its due date; an absent field keeps its value. A new due date restarts the escalation. Needs the right to decide proposals.",
+        "operationId": "proposals_routing_update",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Proposal id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutingUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Unknown member, team or role, or a date not in RFC 3339 (`field-invalid`)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `proposals:decide`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`proposal-decided`: decided, superseded or expired"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hand a proposal to someone else",
         "tags": [
           "proposals"
         ]
@@ -97586,6 +99421,179 @@
           }
         ],
         "summary": "Set the global limits of hosted agents",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/api/v1/system/mail": {
+      "get": {
+        "description": "Platform admin only. The SMTP channel PneX sends its own e-mails through (notices of proposals, by default for every org): its config with secrets masked, and whether it sends.",
+        "operationId": "system_mail_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemMail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`platform-admin-required`: not a platform admin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the system mail",
+        "tags": [
+          "system"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "put": {
+        "description": "Platform admin only. Saves the SMTP channel of the system mail. A typed secret is stored in the platform's vault; an absent or `null` secret keeps its value.",
+        "operationId": "system_mail_set",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SystemMailInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemMail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`notify-channel-config-invalid` (`args.detail`), `notify-channel-field-required` (`args.field`) or a vault error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`platform-admin-required`: not a platform admin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set the system mail",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/api/v1/system/mail/test": {
+      "post": {
+        "description": "Platform admin only. Sends a test e-mail through the saved system mail to the caller's own account address.",
+        "operationId": "system_mail_test",
+        "responses": {
+          "204": {
+            "description": "Sent"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`platform-admin-required`: not a platform admin"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`system-mail-unset`: not configured or turned off, or the caller has no e-mail"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`notify-test-failed` (`args.detail`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send a test of the system mail",
         "tags": [
           "system"
         ]

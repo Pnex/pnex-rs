@@ -110,6 +110,7 @@ async fn list(
     let mut filter = Filter {
         types: list_of(q.types.as_deref()),
         link_types: list_of(q.link_types.as_deref()),
+        ..Default::default()
     };
     // An application reads its scope, nothing else (D433).
     if let Some(sp) = org.auth.service.as_ref() {

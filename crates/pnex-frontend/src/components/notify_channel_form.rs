@@ -64,12 +64,16 @@ pub fn NotifyChannelForm(
     existing: Option<NotifyChannel>,
     on_close: Callback<()>,
     on_saved: Callback<()>,
+    /// The platform's system mail (D1063): no name, typed secrets only, saved on the
+    /// System page's route; its test is sent once saved.
+    #[props(default)]
+    system: bool,
 ) -> Element {
     let field_spec = kind_info.field_spec.clone();
     let kind = kind_info.kind.clone();
     let edit_id: Option<String> = existing.as_ref().map(|c| c.id.to_string());
     let is_edit = existing.is_some();
-    let can_manage = can_manage_secrets();
+    let can_manage = system || can_manage_secrets();
     let secret_drafts = use_signal::<SecretDrafts>(|| {
         existing
             .as_ref()
@@ -115,7 +119,7 @@ pub fn NotifyChannelForm(
             return;
         }
         let name_value = name().trim().to_string();
-        if name_value.is_empty() {
+        if name_value.is_empty() && !system {
             test_error.set(Some(t!("notify-error-name-required").to_string()));
             return;
         }
@@ -129,14 +133,19 @@ pub fn NotifyChannelForm(
         let edit_id = edit_id_save.clone();
         spawn(async move {
             let result = match edit_id.as_deref() {
-                None => api::notify::create_channel(&kind, &name_value, enabled(), config).await,
-                Some(id) => {
-                    api::notify::update_channel(id, &kind, &name_value, enabled(), config).await
-                }
+                _ if system => api::system::set_mail(config, enabled()).await.map(|_| ()),
+                None => api::notify::create_channel(&kind, &name_value, enabled(), config)
+                    .await
+                    .map(|_| ()),
+                Some(id) => api::notify::update_channel(id, &kind, &name_value, enabled(), config)
+                    .await
+                    .map(|_| ()),
             };
             match result {
                 Ok(_) => {
-                    toasts::success(if is_edit {
+                    toasts::success(if system {
+                        "toast-system-mail-saved"
+                    } else if is_edit {
                         "toast-notify-channel-updated"
                     } else {
                         "toast-notify-channel-created"
@@ -177,11 +186,11 @@ pub fn NotifyChannelForm(
 
     rsx! {
         crate::components::modal::Modal {
-            title: if is_edit { t!("notify-edit-channel-title").to_string() } else { t!("notify-new-channel-title").to_string() },
+            title: if system { t!("system-mail-title").to_string() } else if is_edit { t!("notify-edit-channel-title").to_string() } else { t!("notify-new-channel-title").to_string() },
             max_width: "max-w-lg".to_string(),
             on_close,
             div { class: "space-y-4",
-                div {
+                div { hidden: system,
                     label {
                         class: FIELD_LABEL,
                         r#for: "notify-field-channel-name",
@@ -195,14 +204,16 @@ pub fn NotifyChannelForm(
                     }
                 }
 
-                // Form generated from the backend field_spec.
-                for f in field_spec.clone() {
+                // Form generated from the backend field_spec. The system mail names
+                // its recipient at each send: no `to`.
+                for f in field_spec.clone().into_iter().filter(|f| !(system && f.id == "to")) {
                     if f.r#type == FieldType::Secret {
                         SecretSlot {
                             key: "{f.id}",
                             spec: f,
                             drafts: secret_drafts,
                             can_manage,
+                            type_only: system,
                         }
                     } else {
                         FieldInput { key: "{f.id}", spec: f, values }
@@ -234,6 +245,7 @@ pub fn NotifyChannelForm(
                 div { class: "flex justify-between gap-2 pt-2",
                     button {
                         class: "px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50",
+                        hidden: system,
                         disabled: testing(),
                         onclick: do_test,
                         {
@@ -266,7 +278,12 @@ pub fn NotifyChannelForm(
 /// draft signal (no `use_signal` in the parent's loop) and mirrors it into
 /// the form's shared map.
 #[component]
-fn SecretSlot(spec: FieldSpec, mut drafts: Signal<SecretDrafts>, can_manage: bool) -> Element {
+fn SecretSlot(
+    spec: FieldSpec,
+    mut drafts: Signal<SecretDrafts>,
+    can_manage: bool,
+    #[props(default)] type_only: bool,
+) -> Element {
     let id = spec.id.clone();
     let draft = use_signal(|| drafts.peek().get(&id).cloned().unwrap_or_default());
     let mirror_id = id.clone();
@@ -286,7 +303,12 @@ fn SecretSlot(spec: FieldSpec, mut drafts: Signal<SecretDrafts>, can_manage: boo
     });
     rsx! {
         div {
-            SecretField { label, draft, can_manage }
+            SecretField {
+                label,
+                draft,
+                can_manage,
+                type_only,
+            }
             if let Some(help) = help_key {
                 p { class: "text-xs text-gray-500 mt-1", {t!(help)} }
             }

@@ -48,6 +48,7 @@ pub fn Profile() -> Element {
     let mut timezone = use_signal(|| profile.timezone.clone());
     let mut date_format = use_signal(|| profile.date_format.clone().unwrap_or_default());
     let mut theme = use_signal(|| normalize_theme(profile.theme.as_str()));
+    let mut notice_email = use_signal(|| profile.notice_email);
 
     rsx! {
         crate::components::crud::layout::ListLayout {
@@ -118,6 +119,7 @@ pub fn Profile() -> Element {
                                     Some(date_format.cloned().trim().to_string())
                                 },
                                 theme: Some(theme.cloned()),
+                                notice_email: Some(notice_email()),
                             };
                             spawn(async move {
                                 match api::user::patch_profile(&patch).await {
@@ -203,6 +205,20 @@ pub fn Profile() -> Element {
                                         value: "auto",
                                         selected: theme() == "auto",
                                         {t!("profile-theme-auto")}
+                                    }
+                                }
+                            }
+                            label { class: "flex items-start gap-2 text-sm text-gray-700 sm:col-span-2",
+                                input {
+                                    r#type: "checkbox",
+                                    class: "mt-0.5",
+                                    checked: notice_email(),
+                                    onchange: move |e| notice_email.set(e.checked()),
+                                }
+                                span {
+                                    {t!("profile-notice-email")}
+                                    span { class: "block text-xs text-gray-500",
+                                        {t!("profile-notice-email-help")}
                                     }
                                 }
                             }

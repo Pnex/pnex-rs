@@ -75,6 +75,8 @@ impl std::fmt::Display for Cursor {
 pub struct Filter {
     pub types: Option<Vec<String>>,
     pub link_types: Option<Vec<String>>,
+    /// The reader is copying from `0`, begun after the purge: the mark does not apply.
+    pub copying: bool,
 }
 
 #[derive(FromQueryResult)]
@@ -86,6 +88,7 @@ struct Row {
     id: String,
     type_key: String,
     action: String,
+    keys: Vec<String>,
 }
 
 impl Row {
@@ -120,7 +123,7 @@ pub async fn page(
             Some(AccessMode::ReadOnly),
         )
         .await?;
-    if since != Cursor::default() {
+    if since != Cursor::default() && !filter.copying {
         let mark = txn
             .query_one_raw(stmt(
                 "SELECT 1 AS one FROM ontology_change_marks \
@@ -138,7 +141,7 @@ pub async fn page(
     }
     let rows = Row::find_by_statement(stmt(
         &format!(
-            "SELECT seq, txid::text AS txid, at, kind, id, type_key, action \
+            "SELECT seq, txid::text AS txid, at, kind, id, type_key, action, keys \
              FROM ontology_changes \
              WHERE org_id = $1 AND (txid, seq) > ($2::text::xid8, $3) AND {SETTLED} \
                AND (kind <> 'object' OR $7 OR type_key = ANY($4)) \
@@ -174,6 +177,38 @@ pub async fn page(
     })
 }
 
+/// Settled changes after `since` that `filter` keeps, counted up to `cap`.
+pub async fn pending(
+    db: &DatabaseConnection,
+    org_id: i64,
+    since: Cursor,
+    filter: &Filter,
+    cap: i64,
+) -> Result<i64, FeedError> {
+    let row = db
+        .query_one_raw(stmt(
+            &format!(
+                "SELECT count(*) AS n FROM (SELECT 1 FROM ontology_changes \
+                 WHERE org_id = $1 AND (txid, seq) > ($2::text::xid8, $3) AND {SETTLED} \
+                   AND (kind <> 'object' OR $7 OR type_key = ANY($4)) \
+                   AND (kind <> 'link' OR $8 OR type_key = ANY($5)) \
+                 LIMIT $6) s"
+            ),
+            vec![
+                org_id.into(),
+                since.txid.to_string().into(),
+                since.seq.into(),
+                filter.types.clone().unwrap_or_default().into(),
+                filter.link_types.clone().unwrap_or_default().into(),
+                cap.into(),
+                filter.types.is_none().into(),
+                filter.link_types.is_none().into(),
+            ],
+        ))
+        .await?;
+    Ok(row.and_then(|r| r.try_get("", "n").ok()).unwrap_or(0))
+}
+
 /// The newest settled position of the org (`0` when the feed is empty).
 pub async fn head(db: &DatabaseConnection, org_id: i64) -> Result<Cursor, FeedError> {
     head_in(db, org_id).await
@@ -182,7 +217,7 @@ pub async fn head(db: &DatabaseConnection, org_id: i64) -> Result<Cursor, FeedEr
 async fn head_in<C: ConnectionTrait>(db: &C, org_id: i64) -> Result<Cursor, FeedError> {
     let row = Row::find_by_statement(stmt(
         &format!(
-            "SELECT seq, txid::text AS txid, at, kind, id, type_key, action \
+            "SELECT seq, txid::text AS txid, at, kind, id, type_key, action, keys \
              FROM ontology_changes WHERE org_id = $1 AND {SETTLED} \
              ORDER BY txid DESC, seq DESC LIMIT 1"
         ),
@@ -190,7 +225,25 @@ async fn head_in<C: ConnectionTrait>(db: &C, org_id: i64) -> Result<Cursor, Feed
     ))
     .one(db)
     .await?;
-    Ok(row.map(|r| r.cursor()).unwrap_or_default())
+    let head = row.map(|r| r.cursor()).unwrap_or_default();
+    // A purged close can be newer than every kept row: the head is never behind the mark,
+    // or a reader at the head would expire forever.
+    let mark = db
+        .query_one_raw(stmt(
+            "SELECT txid::text AS txid, seq FROM ontology_change_marks WHERE org_id = $1",
+            vec![org_id.into()],
+        ))
+        .await?
+        .map(|r| Cursor {
+            txid: r
+                .try_get::<String>("", "txid")
+                .ok()
+                .and_then(|t| t.parse().ok())
+                .unwrap_or_default(),
+            seq: r.try_get("", "seq").unwrap_or_default(),
+        })
+        .unwrap_or_default();
+    Ok(head.max(mark))
 }
 
 /// The rows as entries: the last one of each object or link, with its
@@ -201,8 +254,13 @@ async fn entries<C: ConnectionTrait>(
     rows: &[Row],
 ) -> Result<Vec<FeedEntry>, FeedError> {
     let mut last: HashMap<(&str, &str), usize> = HashMap::new();
+    // The keys of every row of an object or link, given to its last one.
+    let mut keys: HashMap<(&str, &str), std::collections::BTreeSet<String>> = HashMap::new();
     for (i, r) in rows.iter().enumerate() {
         last.insert((r.kind.as_str(), r.id.as_str()), i);
+        keys.entry((r.kind.as_str(), r.id.as_str()))
+            .or_default()
+            .extend(r.keys.iter().cloned());
     }
     let kept: Vec<&Row> = rows
         .iter()
@@ -268,6 +326,10 @@ async fn entries<C: ConnectionTrait>(
                 link: (kind == FeedKind::Link)
                     .then(|| links_by_id.remove(&r.id))
                     .flatten(),
+                keys: keys
+                    .remove(&(r.kind.as_str(), r.id.as_str()))
+                    .map(|k| k.into_iter().collect())
+                    .unwrap_or_default(),
                 id: r.id.clone(),
                 type_key: r.type_key.clone(),
             }
@@ -279,7 +341,30 @@ async fn entries<C: ConnectionTrait>(
 /// link, then close and delete rows past the retention (their position
 /// becomes the org's mark). Returns the rows removed.
 pub async fn compact(db: &DatabaseConnection) -> Result<u64, DbErr> {
-    let superseded = db
+    // The kept row takes the keys of the rows it supersedes (D1061): both steps on one
+    // snapshot, so a row committed in between is neither merged nor superseded.
+    let snap = db
+        .begin_with_config(Some(IsolationLevel::RepeatableRead), None)
+        .await?;
+    snap.execute_raw(stmt(
+        &format!(
+            "WITH latest AS ( \
+                 SELECT DISTINCT ON (org_id, kind, id) org_id, kind, id, txid, seq \
+                 FROM ontology_changes WHERE {SETTLED} \
+                 ORDER BY org_id, kind, id, txid DESC, seq DESC \
+             ), merged AS ( \
+                 SELECT l.seq, array_agg(DISTINCT k ORDER BY k) AS keys FROM latest l \
+                 JOIN ontology_changes c ON c.org_id = l.org_id AND c.kind = l.kind \
+                   AND c.id = l.id AND (c.txid, c.seq) <= (l.txid, l.seq) \
+                 CROSS JOIN LATERAL unnest(c.keys) k GROUP BY l.seq \
+             ) \
+             UPDATE ontology_changes t SET keys = m.keys FROM merged m \
+             WHERE t.seq = m.seq AND t.keys IS DISTINCT FROM m.keys"
+        ),
+        vec![],
+    ))
+    .await?;
+    let superseded = snap
         .execute_raw(stmt(
             &format!(
                 "DELETE FROM ontology_changes c USING ontology_changes d \
@@ -290,6 +375,7 @@ pub async fn compact(db: &DatabaseConnection) -> Result<u64, DbErr> {
         ))
         .await?
         .rows_affected();
+    snap.commit().await?;
     let txn = db.begin().await?;
     txn.execute_raw(stmt(
         "WITH gone AS (

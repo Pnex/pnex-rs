@@ -12,6 +12,7 @@ use serde_json::{Map, Value};
 
 use super::aggregate::{check as check_aggregate, AggregateQuery, GroupKey, Metric};
 use super::api::{FilterOp, Hop, PropertyFilter, MAX_HOPS, QUERY_LIMIT_MAX};
+use super::proposal::Routing;
 use super::schema::valid_key;
 
 /// Filter values resolved by the runtime at each message: today's date
@@ -160,6 +161,9 @@ pub struct ObjectUpsertConfig {
     /// a human (proposals.md D375); nothing is written.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub propose: bool,
+    /// With `propose`: who decides and by when (proposals.md D1063).
+    #[serde(default, skip_serializing_if = "Routing::is_empty")]
+    pub routing: Routing,
     /// Country (ISO 3166 code) of the national phone numbers of a property
     /// (D1056): `{"phone": "FR"}` stores `06 12 34 56 78` as `+33612345678`.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -201,6 +205,9 @@ pub struct LinkUpsertConfig {
     /// an open link still gets its attributes.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub propose: bool,
+    /// With `propose`: who decides and by when (proposals.md D1063).
+    #[serde(default, skip_serializing_if = "Routing::is_empty")]
+    pub routing: Routing,
     /// Numeric attribute that only rises: an open link keeps its attributes
     /// when the message brings a lower value (a weaker candidate never
     /// degrades a confirmed link).
@@ -220,6 +227,17 @@ pub struct LinkUpsertConfig {
     /// identity (Shan, 2026-12-03). Empty: the link is the pair's.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub link_key: String,
+}
+
+/// A routing only goes with `propose` and keeps its delays in range (D1063).
+fn routing_fault(propose: bool, routing: &Routing) -> Option<String> {
+    if routing.is_empty() {
+        return None;
+    }
+    if !propose {
+        return Some("routing needs propose".into());
+    }
+    routing.check().map(|f| format!("invalid routing.{f}"))
 }
 
 fn bad(code: &'static str, message: &str) -> Option<(&'static str, String)> {
@@ -282,6 +300,9 @@ impl OntologyQueryConfig {
 
 impl ObjectUpsertConfig {
     pub fn check(&self) -> Option<(&'static str, String)> {
+        if let Some(m) = routing_fault(self.propose, &self.routing) {
+            return bad("object_upsert_invalid", &m);
+        }
         let key_ok = |k: &str| k.is_empty() || k == "id" || valid_key(k);
         let external = super::external::external_system(&self.key).is_some();
         let linked = linked_type(&self.key).is_some();
@@ -320,6 +341,9 @@ impl ObjectUpsertConfig {
 
 impl LinkUpsertConfig {
     pub fn check(&self) -> Option<(&'static str, String)> {
+        if let Some(m) = routing_fault(self.propose, &self.routing) {
+            return bad("link_upsert_invalid", &m);
+        }
         if !self.link_type.is_empty() && !valid_key(&self.link_type) {
             return bad("link_upsert_invalid", "invalid link type key");
         }
@@ -357,6 +381,46 @@ pub struct FlowNodeRef {
     pub flow_id: i64,
     pub version: i64,
     pub node_id: String,
+}
+
+/// `ontology_outbox_read` and `ontology_outbox_ack` (ontology.md D1061): the outbox
+/// consumer the node reads or acknowledges. `limit` is the page size of a read.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct OutboxNodeConfig {
+    #[serde(default)]
+    pub consumer: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub limit: Option<u32>,
+}
+
+impl OutboxNodeConfig {
+    /// Save validation: a node just dropped has no consumer yet.
+    pub fn check(&self) -> Option<(&'static str, String)> {
+        if self.limit.is_some_and(|l| !(1..=1000).contains(&l)) {
+            return bad(crate::err_codes::FIELD_INVALID, "limit: 1 to 1000");
+        }
+        None
+    }
+
+    /// Deploy validation; the consumer's existence is checked by the backend.
+    pub fn check_deployable(&self) -> Option<(&'static str, String)> {
+        if self.consumer.trim().is_empty() {
+            return bad(
+                crate::err_codes::OUTBOX_NODE_UNSET,
+                "pick an outbox consumer",
+            );
+        }
+        self.check()
+    }
+}
+
+/// `POST /internal/flow/ontology/outbox/{read,ack}`: the node, and for an ack the position
+/// applied up to (the `next` of a read).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FlowOutboxRequest {
+    pub node: FlowNodeRef,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub up_to: Option<String>,
 }
 
 /// `POST /internal/flow/ontology/query`: the filters with their values
@@ -578,6 +642,29 @@ mod tests {
     }
 
     #[test]
+    fn a_routing_goes_with_propose_and_valid_delays() {
+        let routed: ObjectUpsertConfig = serde_json::from_value(json!({
+            "object_type": "finding", "key": "id", "propose": true,
+            "routing": {"assignee": {"kind": "role", "ref": "admin"}, "due_in_s": 3600}
+        }))
+        .unwrap();
+        assert!(routed.check().is_none());
+        let unproposed = ObjectUpsertConfig {
+            propose: false,
+            ..routed.clone()
+        };
+        assert!(unproposed.check().is_some());
+        let mut late = routed.clone();
+        late.routing.expires_in_s = Some(60);
+        assert_eq!(late.check().unwrap().0, "object_upsert_invalid");
+        let link: LinkUpsertConfig = serde_json::from_value(json!({
+            "link_type": "web_site", "routing": {"due_in_s": 60}
+        }))
+        .unwrap();
+        assert!(link.check().is_some());
+    }
+
+    #[test]
     fn configs_are_checked() {
         let q: OntologyQueryConfig = serde_json::from_value(json!({
             "object_type": "procedure",
@@ -601,6 +688,7 @@ mod tests {
             key: "id".into(),
             skip_existing: false,
             propose: false,
+            routing: Default::default(),
             phone_countries: Default::default(),
         };
         let ext_filter: OntologyQueryConfig = serde_json::from_value(json!({
@@ -614,6 +702,7 @@ mod tests {
             key: key.into(),
             skip_existing: false,
             propose,
+            routing: Default::default(),
             phone_countries: Default::default(),
         };
         assert!(ext("@external:erp", false).check_deployable().is_none());

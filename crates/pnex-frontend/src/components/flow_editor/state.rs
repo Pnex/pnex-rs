@@ -54,6 +54,8 @@ pub enum PaletteKind {
     MailReceived,
     OntologyQuery,
     OntologyAggregate,
+    OutboxRead,
+    OutboxAck,
     ObjectUpsert,
     LinkUpsert,
     CheckRecord,
@@ -290,6 +292,12 @@ pub fn make_node(id: &str, kind: PaletteKind, pos: Position) -> FlowNode {
                 config: Default::default(),
             },
             PaletteKind::OntologyAggregate => FlowNodeKind::OntologyAggregate {
+                config: Default::default(),
+            },
+            PaletteKind::OutboxRead => FlowNodeKind::OntologyOutboxRead {
+                config: Default::default(),
+            },
+            PaletteKind::OutboxAck => FlowNodeKind::OntologyOutboxAck {
                 config: Default::default(),
             },
             PaletteKind::ObjectUpsert => FlowNodeKind::ObjectUpsert {

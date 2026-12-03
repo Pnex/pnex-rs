@@ -123,6 +123,9 @@ pub struct Team {
     #[serde(default)]
     pub description: String,
     pub members: Vec<i64>,
+    /// The notify channel of its shared notices (D1068).
+    #[serde(default)]
+    pub channel_id: Option<String>,
 }
 
 /// `GET /api/v1/iam/teams`.
@@ -137,8 +140,14 @@ pub async fn create_team(name: &str, description: &str) -> Result<Team, ApiError
 }
 
 /// `PATCH /api/v1/iam/teams/{id}`.
-pub async fn update_team(id: &str, name: &str, description: &str) -> Result<Team, ApiError> {
-    let body = json!({ "name": name, "description": description });
+/// `channel_id`: the shared channel of its notices, `None` = none.
+pub async fn update_team(
+    id: &str,
+    name: &str,
+    description: &str,
+    channel_id: Option<&str>,
+) -> Result<Team, ApiError> {
+    let body = json!({ "name": name, "description": description, "channel_id": channel_id });
     client::request(
         reqwest::Method::PATCH,
         &format!("/api/v1/iam/teams/{id}"),

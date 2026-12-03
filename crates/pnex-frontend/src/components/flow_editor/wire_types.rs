@@ -108,6 +108,8 @@ fn port_type(node: &FlowNode, port: usize) -> PortType {
         | FlowNodeKind::MailReceived { .. }
         | FlowNodeKind::OntologyQuery { .. }
         | FlowNodeKind::OntologyAggregate { .. }
+        | FlowNodeKind::OntologyOutboxRead { .. }
+        | FlowNodeKind::OntologyOutboxAck { .. }
         | FlowNodeKind::ObjectUpsert { .. }
         | FlowNodeKind::LinkUpsert { .. }
         | FlowNodeKind::CheckRecord { .. }

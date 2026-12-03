@@ -66,6 +66,11 @@ pub fn routes() -> Routes {
         .add("/internal/flow/ontology/link", post(flow_ontology_link))
         // Watch check runs of check_record nodes (partners.md D426).
         .add("/internal/flow/ontology/check", post(flow_ontology_check))
+        .add(
+            "/internal/flow/ontology/outbox/read",
+            post(flow_outbox_read),
+        )
+        .add("/internal/flow/ontology/outbox/ack", post(flow_outbox_ack))
         // Office documents of document_text / sheet_write nodes (D416, D420).
         .add("/internal/flow/document-text", post(flow_document_text))
         .add("/internal/flow/sheet-write", post(flow_sheet_write))
@@ -772,6 +777,66 @@ async fn flow_ontology_aggregate(
     }
     let r = crate::services::ontology::flow_nodes::aggregate(&ctx.db, &req).await;
     ontology_reply(req.node.org_id, r)
+}
+
+fn outbox_reply<T: serde::Serialize>(
+    org_id: i64,
+    r: std::result::Result<T, crate::services::ontology::flow_nodes::OutboxNodeError>,
+) -> Result<Response> {
+    use crate::services::ontology::flow_nodes::OutboxNodeError;
+    use crate::services::ontology::outbox::OutboxError;
+    let refused = |status: StatusCode, code: &str| {
+        tracing::warn!(org_id, code, "flow outbox call refused");
+        Ok((status, axum::Json(serde_json::json!({ "code": code }))).into_response())
+    };
+    match r {
+        Ok(v) => Ok(axum::Json(v).into_response()),
+        Err(OutboxNodeError::Node(e)) => ontology_reply::<()>(org_id, Err(e)),
+        Err(OutboxNodeError::Outbox(OutboxError::NotFound)) => refused(
+            StatusCode::NOT_FOUND,
+            pnex_core::err_codes::OUTBOX_CONSUMER_NOT_FOUND,
+        ),
+        Err(OutboxNodeError::Outbox(OutboxError::Invalid(..))) => {
+            refused(StatusCode::BAD_REQUEST, pnex_core::err_codes::FIELD_INVALID)
+        }
+        Err(OutboxNodeError::Outbox(e)) => {
+            tracing::warn!(org_id, error = %e, "flow outbox call failed");
+            Err(Error::InternalServerError)
+        }
+    }
+}
+
+/// `POST /internal/flow/ontology/outbox/read` — the next page of a node's outbox consumer
+/// (ontology.md D1061).
+async fn flow_outbox_read(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    axum::Json(req): axum::Json<pnex_core::ontology::flow::FlowOutboxRequest>,
+) -> Result<Response> {
+    if !flow_token_ok(&ctx, &headers) {
+        return Ok(StatusCode::UNAUTHORIZED.into_response());
+    }
+    if let Some(r) = fenced(&ctx, &headers, req.node.org_id).await {
+        return Ok(r);
+    }
+    let r = crate::services::ontology::flow_nodes::outbox_read(&ctx.db, &req).await;
+    outbox_reply(req.node.org_id, r)
+}
+
+/// `POST /internal/flow/ontology/outbox/ack` — moves a node's outbox consumer.
+async fn flow_outbox_ack(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    axum::Json(req): axum::Json<pnex_core::ontology::flow::FlowOutboxRequest>,
+) -> Result<Response> {
+    if !flow_token_ok(&ctx, &headers) {
+        return Ok(StatusCode::UNAUTHORIZED.into_response());
+    }
+    if let Some(r) = fenced(&ctx, &headers, req.node.org_id).await {
+        return Ok(r);
+    }
+    let r = crate::services::ontology::flow_nodes::outbox_ack(&ctx.db, &req).await;
+    outbox_reply(req.node.org_id, r)
 }
 
 /// `POST /internal/flow/mail/replay` — the stored mails a `mail_received`

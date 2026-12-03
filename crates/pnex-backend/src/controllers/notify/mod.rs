@@ -77,9 +77,10 @@ fn field_status(field: &str, msg: &str) -> Response {
 }
 
 // Submodules (pure code moves from the former single-file controller).
-mod channels;
+pub(crate) mod channels;
 mod deliveries;
 mod helpers;
+mod notices;
 mod templates;
 mod testing;
 
@@ -89,6 +90,7 @@ mod testing;
 use channels::*;
 use deliveries::*;
 use helpers::*;
+use notices::*;
 use templates::*;
 use testing::*;
 
@@ -116,6 +118,15 @@ pub fn routes() -> Routes {
                 .delete(delete_template),
         )
         .add("/templates/{id}/preview", post(preview_template))
+        .add(
+            "/notice-settings",
+            get(notice_settings).put(set_notice_settings),
+        )
+        .add("/notice-templates", get(notice_templates))
+        .add(
+            "/notice-templates/{purpose}",
+            axum::routing::put(set_notice_template).delete(reset_notice_template),
+        )
 }
 
 /// OpenAPI paths of this controller (merged by `crate::openapi::spec`).
@@ -136,7 +147,12 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         template_detail,
         update_template,
         delete_template,
-        preview_template
+        preview_template,
+        notice_settings,
+        set_notice_settings,
+        notice_templates,
+        set_notice_template,
+        reset_notice_template
     ))]
     struct Doc;
     <Doc as utoipa::OpenApi>::openapi()

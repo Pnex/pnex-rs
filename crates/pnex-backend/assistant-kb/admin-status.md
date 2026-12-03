@@ -4,9 +4,9 @@ title: Platform status
 kind: feature
 pages: /admin/status
 nodes: 
-err_codes: platform-admin-required, retention-out-of-range, retention-locked-by-plan, tier-unknown
+err_codes: platform-admin-required, retention-out-of-range, retention-locked-by-plan, tier-unknown, system-mail-unset, notify-test-failed
 tools: 
-tags: platform admin, subscription, tier, quota, table quota, quota de tables, abonnement, health, status, infrastructure, monitoring, retention, master key, rekey, hosted agents, agent limits, build memory, dependency cache, SBOM, limites des agents, uptime, disk, database, administrateur plateforme
+tags: platform admin, system mail, e-mail système, SMTP, subscription, tier, quota, table quota, quota de tables, abonnement, health, status, infrastructure, monitoring, retention, master key, rekey, hosted agents, agent limits, build memory, dependency cache, SBOM, limites des agents, uptime, disk, database, administrateur plateforme
 ---
 Platform status is the platform administrator's page: the health of every infrastructure component of the PNeX installation, the platform-wide telemetry retention settings per organization, and the secrets master-key rotation. It appears in the menu only for platform administrators; anyone else gets "Reserved to platform administrators".
 
@@ -33,3 +33,7 @@ The **Assistant conversations** card sets the platform retention of inactive ass
 ## Hosted agent limits
 
 The **Hosted agent limits** card sets, for every organization, the memory and disk of an environment build (a quantity such as `8Gi`), the largest input or output and all the outputs of a run (MiB), how long inputs and outputs, untouched dependency caches, SBOMs, scan results and logs are kept (1–3650 days), and the largest dependency cache (MiB). Each field shows its default, from the server configuration; **Fill in the defaults** puts them back in the form, **Save** applies the whole set. Changes apply to the next build, run or cleanup, without a restart. A value out of its bounds is shown under its field and nothing is saved.
+
+## System mail
+
+The **System mail** card sets the SMTP server PneX sends its own e-mails through: the notices of proposals, by default for every organization. **Configure** opens the SMTP form without a name nor recipients: each e-mail names its recipient. Its password is typed, then encrypted in the platform's vault; it never shows again, and an empty field keeps it. Untick **Enabled** to stop every e-mail of PneX. **Send a test to my address** sends one e-mail to your account address; it answers that the system mail is unset when it is not configured, turned off, or your account has no e-mail.

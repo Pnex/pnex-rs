@@ -927,6 +927,7 @@ impl Sink for DatasetSink<'_> {
                 confidence: text("confidence")
                     .and_then(|c| c.parse().ok())
                     .or(target.confidence),
+                routing: Default::default(),
             };
             if let Some(link) = text("link_type") {
                 let (Some(to_type), Some(to_by), Some(to_key)) =

@@ -145,7 +145,7 @@ pub(super) async fn test_draft(
     let plan = match secrets::notify::plan(
         &ctx.db,
         &ring,
-        org.org.id,
+        Some(org.org.id),
         &params.kind,
         &merged,
         (!org.can("secrets:write")).then_some(held.as_slice()),
@@ -241,7 +241,8 @@ pub(super) async fn test_channel(
         Err(e) => return vault_error(e),
     };
     let config =
-        match secrets::notify::sendable(&ctx.db, &ring, org.org.id, &m.kind, &m.config).await {
+        match secrets::notify::sendable(&ctx.db, &ring, Some(org.org.id), &m.kind, &m.config).await
+        {
             Ok(config) => config,
             Err(e) => return vault_error(e),
         };

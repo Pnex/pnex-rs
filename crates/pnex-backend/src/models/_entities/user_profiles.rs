@@ -18,6 +18,8 @@ pub struct Model {
     #[sea_orm(column_type = "JsonBinary", nullable)]
     pub preferences: Option<Json>,
     pub grafana_url: Option<String>,
+    /// Personal notices also go to the account e-mail (proposals.md D1063).
+    pub notice_email: bool,
     #[sea_orm(unique)]
     pub user_id: i64,
 }

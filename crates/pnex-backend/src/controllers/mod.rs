@@ -65,10 +65,12 @@ pub mod ml_models;
 pub mod mt5;
 pub mod navigations;
 /// Notifications (D49–D54) — CRUD channels/templates + test/preview/journal.
+pub mod notices;
 pub mod notify;
 pub mod oauth2;
 pub mod ontology;
 pub mod ontology_feed;
+pub mod ontology_outbox;
 pub mod orgs;
 pub mod ota;
 pub mod pagination;
@@ -88,6 +90,7 @@ pub mod secrets;
 pub mod stitch_jobs;
 /// System: O2 retention/cleanup + platform status (D72).
 pub mod system;
+pub mod system_mail;
 /// Topic taxonomies (media.md D168).
 pub mod taxonomies;
 pub mod thermo;

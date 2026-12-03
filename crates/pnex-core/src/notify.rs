@@ -347,3 +347,33 @@ mod tests {
         assert_eq!(spec.r#type, FieldType::Secret);
     }
 }
+
+/// The platform's system mail (proposals.md D1063): the SMTP channel PneX sends its
+/// own e-mails through, the default channel of every org. Secrets as in
+/// [`NotifyChannel`]: masked, with their vault references.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct SystemMail {
+    /// False until a platform admin saves it: no e-mail leaves PneX.
+    pub configured: bool,
+    pub enabled: bool,
+    /// `smtp` channel config, secrets masked.
+    pub config: serde_json::Value,
+    pub secrets_set: Vec<String>,
+    #[serde(default)]
+    pub secrets: std::collections::BTreeMap<String, crate::SecretFieldView>,
+}
+
+/// Body of `PUT /api/v1/system/mail`: an `smtp` channel config (an absent or `null`
+/// secret keeps its value) and whether it sends.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct SystemMailInput {
+    pub config: serde_json::Value,
+    #[serde(default = "enabled_default")]
+    pub enabled: bool,
+}
+
+fn enabled_default() -> bool {
+    true
+}

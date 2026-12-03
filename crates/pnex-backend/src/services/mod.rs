@@ -86,6 +86,8 @@ pub mod memory;
 pub mod mt5;
 pub mod network_connections;
 /// Notifications (D49–D54) — WS broker, journal, pruner, delivery.
+pub mod notice_sends;
+pub mod notices;
 pub mod notify;
 pub mod notify_journal;
 pub mod notify_recipients;
@@ -132,6 +134,7 @@ pub mod stitch;
 pub mod stop;
 pub mod storage_reconcile;
 pub mod surface_controls;
+pub mod system_mail;
 pub mod system_status;
 pub mod telemetry;
 /// Time ranges (media.md D169): CRUD, upsert, CSV/ICS import.

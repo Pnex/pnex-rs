@@ -29,6 +29,7 @@ use crate::state::{org, toasts};
 enum Tab {
     Channels,
     Templates,
+    Notices,
     Events,
 }
 
@@ -124,7 +125,7 @@ pub fn Notifications() -> Element {
             api::notify::list_templates_filtered(Some(&search), Some(&label)).await
         }
     });
-    let label_filter = (tab() != Tab::Events).then(|| {
+    let label_filter = (!matches!(tab(), Tab::Events | Tab::Notices)).then(|| {
         rsx! {
             FilterBar {
                 SearchInput {
@@ -162,6 +163,7 @@ pub fn Notifications() -> Element {
                     for tab_def in [
                         (Tab::Channels, "notify-tab-connect"),
                         (Tab::Templates, "notify-tab-templates"),
+                        (Tab::Notices, "notify-tab-notices"),
                         (Tab::Events, "notify-tab-events"),
                     ]
                     {
@@ -183,12 +185,12 @@ pub fn Notifications() -> Element {
             add_label: match tab() {
                 Tab::Channels => Some(t!("notify-new-channel").to_string()),
                 Tab::Templates => Some(t!("notify-new-template").to_string()),
-                Tab::Events => None,
+                Tab::Notices | Tab::Events => None,
             },
             on_add: move |_| match tab() {
                 Tab::Channels => pick_kind.set(true),
                 Tab::Templates => edit_template.set(Some(None)),
-                Tab::Events => {}
+                Tab::Notices | Tab::Events => {}
             },
             filters: label_filter,
             if org::current().is_none() {
@@ -216,6 +218,18 @@ pub fn Notifications() -> Element {
                             reload,
                             edit_template,
                             delete_target,
+                        }
+                    },
+                    Tab::Notices => rsx! {
+                        crate::components::notices_tab::NoticesTab {
+                            channels: channels
+                                .value()
+                                .read()
+                                .as_ref()
+                                .and_then(|r| r.as_ref().ok())
+                                .cloned()
+                                .unwrap_or_default(),
+                            can_write,
                         }
                     },
                     Tab::Events => rsx! {

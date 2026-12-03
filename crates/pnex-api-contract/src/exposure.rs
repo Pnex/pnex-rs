@@ -258,6 +258,9 @@ pub const EXPOSED: &[&str] = &[
     "notify_channels_list",
     "notify_deliveries_list",
     "notify_kinds",
+    "notify_notice_settings_get",
+    "notify_notice_templates_list",
+    "notify_notice_templates_set",
     "notify_templates_create",
     "notify_templates_get",
     "notify_templates_list",
@@ -265,6 +268,10 @@ pub const EXPOSED: &[&str] = &[
     "notify_templates_update",
     "ontology_changes_head",
     "ontology_changes_list",
+    "ontology_outbox_consumers_create",
+    "ontology_outbox_consumers_list",
+    "ontology_outbox_consumers_update",
+    "ontology_outbox_read",
     "ontology_links_close",
     "ontology_links_create",
     "ontology_links_update",
@@ -437,8 +444,12 @@ pub const EXPOSED: &[&str] = &[
     "mailboxes_messages_list",
     "mailboxes_outbox_list",
     "mailboxes_state",
+    "notices_list",
+    "notices_read",
+    "notices_read_all",
     "proposals_list",
     "proposals_get",
+    "proposals_notices_list",
     "proposals_file",
     "web_sites_list",
     "mt5_terminals_backfill",
@@ -459,6 +470,9 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
     (
         "destructive: deletes, purges or archives data (D245)",
         &[
+            "ontology_outbox_consumers_delete",
+            // Acknowledging makes the consumer skip the changes: they are lost to it.
+            "ontology_outbox_ack",
             "rules_delete",
             "agents_delete",
             "agent_skills_delete",
@@ -502,6 +516,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "media_versions_delete",
             "ml_models_delete",
             "notify_channels_delete",
+            "notify_notice_templates_reset",
             "notify_templates_delete",
             "ontology_link_types_delete",
             "ontology_objects_archive",
@@ -675,6 +690,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
     (
         "outward: sends a real message or opens a public link",
         &[
+            "notify_notice_settings_set",
             // A rule sends notifications once enabled (analysis.md D829).
             "rules_create",
             "rules_update",
@@ -696,7 +712,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
         ],
     ),
     (
-        "sign-off: approving a document version or deciding a proposal is a human act",
+        "sign-off: approving a document version, deciding a proposal or choosing who decides it is a human act",
         &[
             "agents_validator_rearm",
             "cases_proposals_reject",
@@ -705,6 +721,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "resources_versions_approve",
             "agent_skills_activate",
             "proposals_decide",
+            "proposals_routing_update",
         ],
     ),
     (
@@ -715,6 +732,9 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
         "platform: instance administration stays in the UI",
         &[
             "system_agent_limits_set",
+            "system_mail_get",
+            "system_mail_set",
+            "system_mail_test",
             "system_orgs_tier_set",
             "system_retention_default_set",
             "system_retention_history_set",

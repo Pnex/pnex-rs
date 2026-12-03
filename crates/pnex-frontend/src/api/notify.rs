@@ -274,3 +274,51 @@ mod tests {
         assert_eq!(vars[1].example, "{{ msg.device }}");
     }
 }
+
+/// `GET /api/v1/notify/notice-settings` — the org's channel of notice e-mails (D1068).
+pub async fn notice_settings() -> Result<pnex_core::notice::NoticeSettings, ApiError> {
+    client::request(reqwest::Method::GET, "/api/v1/notify/notice-settings", None).await
+}
+
+/// `PUT /api/v1/notify/notice-settings` — `None` = the system mail.
+pub async fn set_notice_settings(
+    channel_id: Option<uuid::Uuid>,
+) -> Result<pnex_core::notice::NoticeSettings, ApiError> {
+    client::request(
+        reqwest::Method::PUT,
+        "/api/v1/notify/notice-settings",
+        Some(serde_json::json!({ "channel_id": channel_id })),
+    )
+    .await
+}
+
+/// `GET /api/v1/notify/notice-templates?lang=` — one text per notice kind.
+pub async fn notice_templates(
+    lang: &str,
+) -> Result<Vec<pnex_core::notice::NoticeTemplate>, ApiError> {
+    client::request_all(&format!("/api/v1/notify/notice-templates?lang={lang}")).await
+}
+
+/// `PUT /api/v1/notify/notice-templates/{purpose}` — the org's own text.
+pub async fn set_notice_template(
+    purpose: &str,
+    subject: &str,
+    body: &str,
+) -> Result<pnex_core::notice::NoticeTemplate, ApiError> {
+    client::request(
+        reqwest::Method::PUT,
+        &format!("/api/v1/notify/notice-templates/{purpose}"),
+        Some(serde_json::json!({ "subject": subject, "body": body })),
+    )
+    .await
+}
+
+/// `DELETE /api/v1/notify/notice-templates/{purpose}` — back to the default.
+pub async fn reset_notice_template(purpose: &str) -> Result<(), ApiError> {
+    client::request(
+        reqwest::Method::DELETE,
+        &format!("/api/v1/notify/notice-templates/{purpose}"),
+        None,
+    )
+    .await
+}

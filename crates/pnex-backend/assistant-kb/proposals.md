@@ -6,7 +6,7 @@ pages: /proposals
 nodes: 
 err_codes: proposal-decided, proposal-own, ontology-version-conflict
 tools: 
-tags: batch, lot, keyboard, clavier, voice, voix, recognized voice, voix reconnue, automatic, automatique, rule, règle, to validate, à valider, proposal, proposition, accept, accepter, reject, rejeter, inbox, review, machine, community data, wikidata, candidate, candidat, decided by, décidé par, field note, note terrain, validator, valideur
+tags: assignee, destinataire, due date, échéance, escalation, escalade, expired, expirée, reassign, réassigner, mine, à moi, my teams, mes équipes, batch, lot, keyboard, clavier, voice, voix, recognized voice, voix reconnue, automatic, automatique, rule, règle, to validate, à valider, proposal, proposition, accept, accepter, reject, rejeter, inbox, review, machine, community data, wikidata, candidate, candidat, decided by, décidé par, field note, note terrain, validator, valideur
 ---
 Some writes come from a source that is not sure it is right: a group link from a community source, a website candidate, a value read by a model, a detection on the tracks of an investigation case. They do not enter the ontology on their own. They wait as **proposals** on the **To validate** page (Knowledge menu), and on the page of each object concerned.
 
@@ -20,15 +20,17 @@ Some writes come from a source that is not sure it is right: a group link from a
 - **Recognized voice**: a person recognized by their voice on an audio or video file (consented voice profile). It is listed here but decided on the file's review page, where you can hear it and move its span: **Listen and decide** opens it.
 - **Field note** (maintenance pack): a technician writes a note on an equipment, a part or a model, with photos, from the object page. It waits here; once accepted, it is a field note linked to the object, with its photos. Without network, the app keeps the note and sends it when the network is back.
 - **Rule**: an object a rule proposes when it fires (Automation › Rules), linked to the object or device that fired it. Nobody filed it: any member who may validate accepts it.
-- Filter by status: to validate, accepted, rejected, replaced (a newer proposal for the same thing replaced it before anyone decided). Each tab shows its count.
+- Filter by status: to validate, accepted, rejected, replaced (a newer proposal for the same thing replaced it before anyone decided), expired. Each tab shows its count.
 - Filter by kind: objects, links, agent actions, cases and voices, personal data.
 - **Detail panel**: click a row to open it beside the table: what changes (for a change, today's value beside the proposed one), the objects, the evidence, the origin and the decision.
 - **Batch**: tick several rows, then **Accept selection** or **Reject selection** (one reason for all). A proposal you filed stays to validate: another member accepts it.
+- **Asked of**: a proposal can be addressed to a member, a team or a role, with a due date. Filter **Mine** (addressed to you) or **My teams** (also to your teams and roles). Past its due date, an open proposal goes to the person or role named for escalation, once (**Escalated**). Past its expiry date, it becomes **Expired**: the same value may be proposed again. **Reassign** (members who may decide) hands it to someone else or moves its due date; a new due date restarts the escalation. A flow sets these with the routing of its *object upsert* or *link upsert* node (with propose).
+- **Told** (detail panel): who was told about the proposal and how: each member's **Bell** (read or unread), their **E-mail** and the **Team channel**, each pending, sent, failed or not sent. A member who turned their e-mail off on their profile gets only the bell. The cause of a failed send is in Notifications › Delivery log.
 - **Keyboard**: J and K move through the page, A accepts the open proposal, R opens its rejection.
 
 Viewers read the proposals but do not decide. A person never accepts a proposal they filed: another member does. The maintenance pack's proposals need the right to validate maintenance: an org can keep it to its referents with a custom role. The assistant never decides: it can only list them.
 
 ## Good to know
-- *proposal-decided*: someone already decided it the other way, or a newer proposal replaced it; refresh the list.
+- *proposal-decided*: someone already decided it the other way, a newer proposal replaced it, or it expired; refresh the list.
 - *proposal-own*: you filed this proposal; another member accepts it.
 - *ontology-version-conflict* on accepting a change: the object was edited since the value was read; the proposal stays to validate; reject it if it no longer applies.

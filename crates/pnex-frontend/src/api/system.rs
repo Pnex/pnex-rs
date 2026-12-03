@@ -153,3 +153,27 @@ pub async fn set_table_quota(org_id: i64, bytes: Option<u64>) -> Result<TableQuo
     )
     .await
 }
+
+/// `GET /api/v1/system/mail` — platform admin (D1063).
+pub async fn mail() -> Result<pnex_core::SystemMail, ApiError> {
+    client::request(reqwest::Method::GET, "/api/v1/system/mail", None).await
+}
+
+/// `PUT /api/v1/system/mail` — platform admin; a `null` secret keeps its value.
+pub async fn set_mail(
+    config: serde_json::Value,
+    enabled: bool,
+) -> Result<pnex_core::SystemMail, ApiError> {
+    client::request(
+        reqwest::Method::PUT,
+        "/api/v1/system/mail",
+        Some(serde_json::json!({ "config": config, "enabled": enabled })),
+    )
+    .await
+}
+
+/// `POST /api/v1/system/mail/test` — sends to the caller's own address.
+pub async fn test_mail() -> Result<(), ApiError> {
+    client::request_opt::<()>(reqwest::Method::POST, "/api/v1/system/mail/test", None).await?;
+    Ok(())
+}

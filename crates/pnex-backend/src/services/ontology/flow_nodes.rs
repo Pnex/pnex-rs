@@ -15,8 +15,8 @@ use pnex_core::ontology::api::{
     LinkInput, ObjectInput, OntologyQuery, PropertyFilter, QueryResult,
 };
 use pnex_core::ontology::flow::{
-    FlowLinkRequest, FlowNodeRef, FlowQueryReply, FlowQueryRequest, FlowQueryRow, FlowUpsertAck,
-    FlowUpsertRequest, LINKS_PER_ROW_MAX, WRITES_PER_MINUTE,
+    FlowLinkRequest, FlowNodeRef, FlowOutboxRequest, FlowQueryReply, FlowQueryRequest,
+    FlowQueryRow, FlowUpsertAck, FlowUpsertRequest, LINKS_PER_ROW_MAX, WRITES_PER_MINUTE,
 };
 use pnex_core::ontology::proposal::{ProposalInput, ProposalKind};
 use sea_orm::{
@@ -184,6 +184,50 @@ pub async fn aggregate(
         Redaction::NONE,
     )
     .await?)
+}
+
+/// `ontology_outbox_read` (ontology.md D1061): the next page of the node's consumer. A
+/// deployed flow reads what its deployer's org holds, as `query` does.
+pub async fn outbox_read(
+    db: &DatabaseConnection,
+    req: &FlowOutboxRequest,
+) -> std::result::Result<pnex_core::ontology::api::OutboxPage, OutboxNodeError> {
+    let FlowNodeKind::OntologyOutboxRead { config } = deployed(db, &req.node).await? else {
+        return Err(NodeError::NotDeployed.into());
+    };
+    let limit = u64::from(config.limit.unwrap_or(500));
+    Ok(super::outbox::read(db, req.node.org_id, &config.consumer, limit, None).await?)
+}
+
+/// `ontology_outbox_ack` (ontology.md D1061): moves the node's consumer to `up_to`.
+pub async fn outbox_ack(
+    db: &DatabaseConnection,
+    req: &FlowOutboxRequest,
+) -> std::result::Result<pnex_core::ontology::api::OutboxConsumer, OutboxNodeError> {
+    let FlowNodeKind::OntologyOutboxAck { config } = deployed(db, &req.node).await? else {
+        return Err(NodeError::NotDeployed.into());
+    };
+    let up_to = req.up_to.as_deref().unwrap_or_default();
+    Ok(super::outbox::ack(db, req.node.org_id, &config.consumer, up_to).await?)
+}
+
+/// A refused outbox node call: not deployed, or refused by the outbox service.
+#[derive(Debug)]
+pub enum OutboxNodeError {
+    Node(NodeError),
+    Outbox(super::outbox::OutboxError),
+}
+
+impl From<NodeError> for OutboxNodeError {
+    fn from(e: NodeError) -> Self {
+        Self::Node(e)
+    }
+}
+
+impl From<super::outbox::OutboxError> for OutboxNodeError {
+    fn from(e: super::outbox::OutboxError) -> Self {
+        Self::Outbox(e)
+    }
 }
 
 /// `ontology_query`: the node's filters, then the objects they select.
@@ -448,7 +492,7 @@ pub async fn upsert(
                 title,
                 values,
                 base_version: Some(o.version),
-                ..proposal(&actor, req)
+                ..proposal(&actor, req, &config.routing)
             };
             Ok(FlowUpsertAck {
                 proposed: true,
@@ -462,7 +506,7 @@ pub async fn upsert(
                 type_key: config.object_type.clone(),
                 title: Some(new_title(req, &config.key, &config.object_type)),
                 values: req.properties.clone(),
-                ..proposal(&actor, req)
+                ..proposal(&actor, req, &config.routing)
             };
             Ok(FlowUpsertAck {
                 created: false,
@@ -695,9 +739,15 @@ fn new_title(req: &FlowUpsertRequest, key: &str, object_type: &str) -> String {
         })
 }
 
-/// What every proposal of an upsert carries: who proposes, how sure, why.
-fn proposal(actor: &Actor, req: &FlowUpsertRequest) -> ProposalInput {
+/// What every proposal of an upsert carries: who proposes, how sure, why, and who
+/// decides by when (D1063).
+fn proposal(
+    actor: &Actor,
+    req: &FlowUpsertRequest,
+    routing: &pnex_core::ontology::proposal::Routing,
+) -> ProposalInput {
     ProposalInput {
+        routing: routing.clone(),
         origin: actor.source_ref.clone(),
         confidence: req.confidence.map(|c| c.clamp(0.0, 100.0)),
         evidence: req.evidence.clone(),
@@ -830,6 +880,7 @@ pub async fn link(
             origin: actor.source_ref.clone(),
             confidence: req.confidence.map(|c| c.clamp(0.0, 100.0)),
             evidence: req.evidence.clone(),
+            routing: config.routing.clone(),
             ..Default::default()
         };
         let id = match req.accept.as_deref() {
@@ -1059,6 +1110,33 @@ pub async fn deploy_violations(
                 message,
             )),
             None => needs.push((n.id.clone(), need)),
+        }
+    }
+    // Outbox nodes name a consumer of the org (D1061).
+    for n in &g.nodes {
+        let (FlowNodeKind::OntologyOutboxRead { config }
+        | FlowNodeKind::OntologyOutboxAck { config }) = &n.kind
+        else {
+            continue;
+        };
+        let problem = match config.check_deployable() {
+            Some(p) => Some(p),
+            None => match super::outbox::get(db, org_id, &config.consumer).await {
+                Ok(_) => None,
+                Err(super::outbox::OutboxError::NotFound) => Some((
+                    pnex_core::err_codes::OUTBOX_CONSUMER_NOT_FOUND,
+                    "the node names no outbox consumer of the organization".to_string(),
+                )),
+                Err(super::outbox::OutboxError::Db(e)) => return Err(e.into()),
+                Err(_) => None,
+            },
+        };
+        if let Some((code, message)) = problem {
+            out.push(pnex_core::FlowViolation::new(
+                Some(n.id.as_str()),
+                code,
+                message,
+            ));
         }
     }
     if needs.is_empty() {

@@ -701,3 +701,114 @@ async fn agent_limits_are_edited_by_platform_admins_and_apply_at_once() {
     })
     .await;
 }
+
+/// D1063: the system mail is edited by a platform admin only; its password goes to the
+/// platform's vault and never comes back; it stores no recipient; turned off, it sends
+/// nothing.
+#[tokio::test]
+#[serial]
+async fn system_mail_is_a_platform_channel_with_vaulted_secrets() {
+    with_app(|server, ctx, alice, bob| async move {
+        let (alice_id, _, _) = provision(&server, &alice).await;
+        provision(&server, &bob).await;
+        make_platform_admin(&ctx.db, alice_id).await;
+        let path = "/api/v1/system/mail";
+        use sea_orm::ConnectionTrait;
+        ctx.db
+            .execute_unprepared("DELETE FROM system_settings WHERE key = 'system_mail'")
+            .await
+            .unwrap();
+
+        let res = server
+            .get(path)
+            .add_header("Authorization", bearer(&bob))
+            .await;
+        assert_eq!(res.status_code(), 403);
+        let res = server
+            .get(path)
+            .add_header("Authorization", bearer(&alice))
+            .await;
+        assert_eq!(res.status_code(), 200);
+        assert_eq!(res.json::<serde_json::Value>()["configured"], false);
+
+        let config = |host: &str| {
+            serde_json::json!({
+                "config": {
+                    "host": host, "port": 587, "tls": "starttls", "username": "pnex",
+                    "password": {"value": "s3cret-pass"}, "from": "pnex@example.com",
+                    "to": ""
+                },
+                "enabled": false
+            })
+        };
+        let res = server
+            .put(path)
+            .add_header("Authorization", bearer(&bob))
+            .json(&config("smtp.example.com"))
+            .await;
+        assert_eq!(res.status_code(), 403);
+        let res = server
+            .put(path)
+            .add_header("Authorization", bearer(&alice))
+            .json(&config(""))
+            .await;
+        assert_eq!(res.status_code(), 400, "{}", res.text());
+        let res = server
+            .put(path)
+            .add_header("Authorization", bearer(&alice))
+            .json(&config("smtp.example.com"))
+            .await;
+        assert_eq!(res.status_code(), 200, "{}", res.text());
+        let text = res.text();
+        assert!(!text.contains("s3cret-pass"), "{text}");
+        let mail: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(mail["configured"], true);
+        assert_eq!(mail["secrets_set"], serde_json::json!(["password"]));
+        assert!(mail["config"].get("to").is_none(), "{mail}");
+
+        // Its password is a platform secret, not one of an org.
+        let owner = ctx
+            .db
+            .query_one_raw(sea_orm::Statement::from_string(
+                sea_orm::DbBackend::Postgres,
+                format!(
+                    "SELECT org_id FROM org_secrets WHERE id = '{}'",
+                    mail["secrets"]["password"]["secret_id"].as_str().unwrap()
+                ),
+            ))
+            .await
+            .unwrap()
+            .unwrap()
+            .try_get::<Option<i64>>("", "org_id")
+            .unwrap();
+        assert_eq!(owner, None);
+
+        // A null password keeps it; turned off, the test sends nothing.
+        let mut keep = config("smtp.example.com");
+        keep["config"]["password"] = serde_json::Value::Null;
+        let res = server
+            .put(path)
+            .add_header("Authorization", bearer(&alice))
+            .json(&keep)
+            .await;
+        assert_eq!(res.status_code(), 200);
+        assert_eq!(
+            res.json::<serde_json::Value>()["secrets_set"],
+            serde_json::json!(["password"])
+        );
+        let res = server
+            .post("/api/v1/system/mail/test")
+            .add_header("Authorization", bearer(&alice))
+            .await;
+        assert_eq!(res.status_code(), 409);
+        assert_eq!(
+            res.json::<serde_json::Value>()["error"],
+            "system-mail-unset"
+        );
+        ctx.db
+            .execute_unprepared("DELETE FROM system_settings WHERE key = 'system_mail'")
+            .await
+            .unwrap();
+    })
+    .await;
+}

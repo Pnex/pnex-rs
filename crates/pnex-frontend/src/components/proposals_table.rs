@@ -41,14 +41,12 @@ pub fn ProposalsTable(
         let (object, origin) = (object.clone(), origin.clone());
         let (p, _) = (page(), reload());
         async move {
-            api::proposals::page(
-                status.as_str(),
-                object.as_deref(),
-                origin.as_deref(),
-                &[],
-                p,
-            )
-            .await
+            let q = api::proposals::Query {
+                object_id: object.as_deref(),
+                origin: origin.as_deref(),
+                ..Default::default()
+            };
+            api::proposals::page(status.as_str(), q, p).await
         }
     });
     let can_decide = can("proposals:decide") && status == ProposalStatus::Proposed;
