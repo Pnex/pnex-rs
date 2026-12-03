@@ -237,6 +237,7 @@ async fn project_locked(db: &DatabaseConnection, org_id: i64, job: Uuid) -> Resu
         user_id: None,
         role: OrgMemberRole::Admin,
         source_ref: format!("environment-scan:{job}"),
+        ai: Default::default(),
     };
     let abbreviated = digest.get(..19).unwrap_or(&digest).to_string();
     let image_title = format!("{repository}@{abbreviated}");

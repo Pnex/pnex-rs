@@ -305,6 +305,18 @@ pub struct Actor {
     pub role: OrgMemberRole,
     /// D184 `source_ref`: `manual:<user>`, `import:<pack>`, `api:…`.
     pub source_ref: String,
+    /// AI mark and review of what this actor writes (D1066).
+    pub ai: AiMark,
+}
+
+/// AI mark of an object or link write (D1066), copied into its version.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct AiMark {
+    /// An LLM wrote it.
+    pub generated: bool,
+    pub model: Option<String>,
+    /// The person who accepted it (a proposal, the validation gate).
+    pub approved_by: Option<i64>,
 }
 
 impl Actor {
@@ -313,6 +325,7 @@ impl Actor {
             user_id: Some(user_id),
             role,
             source_ref: format!("manual:{user_id}"),
+            ai: AiMark::default(),
         }
     }
 }

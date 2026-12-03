@@ -485,6 +485,72 @@ pub fn spawn_writer(ctx: &AppContext) {
     });
 }
 
+/// Takes the queued version changes (D1066, table `version_journal` filled
+/// by a trigger on every versions table), oldest first, up to `BATCH_MAX`.
+/// Removed as read: the journal stays best effort.
+pub async fn drain_versions(db: &sea_orm::DatabaseConnection) -> std::result::Result<Vec<Change>, DbErr> {
+    let rows = db
+        .query_all_raw(sea_orm::Statement::from_string(
+            db.get_database_backend(),
+            format!(
+                "DELETE FROM version_journal WHERE seq IN (SELECT seq FROM version_journal \
+                 ORDER BY seq LIMIT {BATCH_MAX} FOR UPDATE SKIP LOCKED) \
+                 RETURNING seq, org_id, kind, object_id, action, source_ref, after"
+            ),
+        ))
+        .await?;
+    let mut out = rows
+        .iter()
+        .map(|r| {
+            Ok((
+                r.try_get::<i64>("", "seq")?,
+                Change {
+                    org_id: r.try_get("", "org_id")?,
+                    action: r.try_get("", "action")?,
+                    object_id: r.try_get("", "object_id")?,
+                    type_key: r.try_get("", "kind")?,
+                    source_ref: r.try_get("", "source_ref")?,
+                    before: Value::Null.into(),
+                    after: r.try_get::<Value>("", "after")?.into(),
+                },
+            ))
+        })
+        .collect::<std::result::Result<Vec<_>, DbErr>>()?;
+    out.sort_by_key(|(seq, _)| *seq);
+    Ok(out.into_iter().map(|(_, c)| c).collect())
+}
+
+/// Moves the queued version changes into the journal every 2 s, spawned
+/// at boot. Tests call [`drain_versions`].
+pub fn spawn_version_drain(ctx: &AppContext) {
+    let db = ctx.db.clone();
+    tokio::spawn(async move {
+        let mut drain = crate::services::drain::register();
+        loop {
+            tokio::select! {
+                _ = drain.stopped() => break,
+                _ = tokio::time::sleep(Duration::from_secs(2)) => {}
+            }
+            loop {
+                match drain_versions(&db).await {
+                    Ok(batch) if batch.is_empty() => break,
+                    Ok(batch) => {
+                        let full = batch.len() == BATCH_MAX;
+                        batch.into_iter().for_each(submit);
+                        if !full {
+                            break;
+                        }
+                    }
+                    Err(e) => {
+                        tracing::warn!(error = %e, "version journal not drained");
+                        break;
+                    }
+                }
+            }
+        }
+    });
+}
+
 /// History of an object, newest first. `None` = O2 absent or org never
 /// provisioned (the UI says "no history").
 pub async fn history(

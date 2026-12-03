@@ -438,6 +438,9 @@ pub async fn create_with<C: ConnectionTrait>(
         valid_from: Set(from),
         valid_to: Set(to),
         source_ref: Set(Some(actor.source_ref.clone())),
+        ai_generated: Set(actor.ai.generated),
+        ai_model: Set(actor.ai.model.clone()),
+        approved_by: Set(actor.ai.approved_by),
         ..Default::default()
     }
     .insert(db)
@@ -769,9 +772,10 @@ pub async fn create_many_with<C: ConnectionTrait>(
             .from_raw_sql(bulk_stmt(
                 "INSERT INTO resource_edges (org_id, relation, source_kind, source_id, \
                    target_kind, target_id, source_object_id, target_object_id, attributes, \
-                   valid_from, source_ref) \
+                   valid_from, source_ref, ai_generated, ai_model, approved_by) \
                  SELECT $1, u.relation, u.source_kind, u.source_id, u.target_kind, u.target_id, \
-                   u.source_object_id, u.target_object_id, u.attributes, u.valid_from, $2 \
+                   u.source_object_id, u.target_object_id, u.attributes, u.valid_from, $2, \
+                   $4, $5, $6 \
                  FROM jsonb_to_recordset($3::jsonb) AS u(relation text, source_kind text, \
                    source_id text, target_kind text, target_id text, source_object_id uuid, \
                    target_object_id uuid, attributes jsonb, valid_from timestamptz) \
@@ -780,6 +784,9 @@ pub async fn create_many_with<C: ConnectionTrait>(
                     org_id.into(),
                     actor.source_ref.clone().into(),
                     serde_json::to_value(&recs).unwrap_or_default().into(),
+                    actor.ai.generated.into(),
+                    actor.ai.model.clone().into(),
+                    actor.ai.approved_by.into(),
                 ],
             ))
             .all(db)

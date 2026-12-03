@@ -111,6 +111,7 @@ fn actor(r: &FlowNodeRef) -> Actor {
         user_id: None,
         role: OrgMemberRole::Member,
         source_ref: pnex_core::flow::flow_source_ref(r.flow_id, r.version, &r.node_id),
+        ai: Default::default(),
     }
 }
 

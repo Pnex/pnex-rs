@@ -271,6 +271,10 @@ impl Hooks for App {
         // Notify delivery journal → O2 (D86): background writer.
         crate::services::notify_journal::spawn_writer(ctx);
         crate::services::ontology::changes::spawn_writer(ctx);
+        // Versions outside the ontology join the journal (D1066). Tests drain it.
+        if ctx.environment != Environment::Test {
+            crate::services::ontology::changes::spawn_version_drain(ctx);
+        }
         crate::services::ontology::cases::watch::init_journal(ctx);
         // Change feed compaction (external-apps.md D435).
         crate::services::ontology::feed::spawn_compactor(ctx);

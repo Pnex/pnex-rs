@@ -579,6 +579,7 @@ async fn link_parts(
         user_id: None,
         role: crate::models::_entities::sea_orm_active_enums::OrgMemberRole::Member,
         source_ref: format!("proof:{page}"),
+        ai: Default::default(),
     };
     let link = |source: Uuid, link_type: String, target: Uuid, kind: &str| {
         let declared = |k: &str| {

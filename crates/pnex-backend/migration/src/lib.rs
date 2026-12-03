@@ -179,6 +179,8 @@ mod m20261203_000184_share_bases_per_member;
 mod m20261203_000185_pack_shipped_properties;
 mod m20261203_000186_label_purge_agent_kinds;
 mod m20261203_000187_version_provenance;
+mod m20261203_000188_version_journal;
+mod m20261203_000189_object_ai_mark;
 
 pub struct Migrator;
 
@@ -354,6 +356,8 @@ impl MigratorTrait for Migrator {
             Box::new(m20261203_000185_pack_shipped_properties::Migration),
             Box::new(m20261203_000186_label_purge_agent_kinds::Migration),
             Box::new(m20261203_000187_version_provenance::Migration),
+            Box::new(m20261203_000188_version_journal::Migration),
+            Box::new(m20261203_000189_object_ai_mark::Migration),
         ]
     }
 }

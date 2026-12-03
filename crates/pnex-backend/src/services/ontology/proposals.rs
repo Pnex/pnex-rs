@@ -730,8 +730,14 @@ pub async fn decide(
         match d.decision {
             DecisionKind::Accept => {
                 let values = d.values.clone().unwrap_or_else(|| p.values.clone());
+                // The person who accepts a proposal reviews it (D1066).
+                // shortcut: no AI mark, the proposal does not keep whether an LLM wrote it.
                 let by = Actor {
                     source_ref: format!("proposal:{id}"),
+                    ai: super::AiMark {
+                        approved_by: actor.user_id,
+                        ..Default::default()
+                    },
                     ..actor.clone()
                 };
                 let applied = apply(&txn, org_id, &by, &p, &raw, &values).await?;

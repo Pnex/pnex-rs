@@ -259,6 +259,7 @@ pub async fn forget_member<C: ConnectionTrait>(
             user_id: None,
             role: crate::models::_entities::sea_orm_active_enums::OrgMemberRole::Admin,
             source_ref: source_ref(&network),
+            ai: Default::default(),
         };
         stop(db, org_id, &actor, &network, user_id, person).await?;
     }

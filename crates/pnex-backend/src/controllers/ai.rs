@@ -781,6 +781,11 @@ async fn run_conversation_turn(
             user_id: Some(org.auth.user.id),
             role: org.role,
             source_ref: format!("assistant:{}", org.auth.user.id),
+            ai: crate::services::ontology::AiMark {
+                generated: true,
+                model: Some(cfg.model.clone()),
+                approved_by: None,
+            },
         }),
         frozen_at: conv.frozen_at,
     };

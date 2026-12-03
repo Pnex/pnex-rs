@@ -203,6 +203,34 @@ async fn pack_objects_validation_and_versions() {
         let (st, e) = call(&server, "PUT", &format!("/api/v1/ontology/objects/{id}"), &env.alice, org, Some(upd)).await;
         assert_eq!((st, e["error"].as_str()), (409, Some("ontology-version-conflict")));
 
+        // AI mark (D1066): an AI write marks the object and its version; a
+        // person's next write clears the mark.
+        {
+            use pnex_backend::models::_entities::sea_orm_active_enums::OrgMemberRole;
+            use pnex_backend::services::ontology::{objects, Actor, AiMark};
+            use sea_orm::ConnectionTrait;
+            env.db.execute_unprepared(&format!("UPDATE packs SET history = true WHERE org_id = {org} AND key = 'maintenance'")).await.unwrap();
+            let uuid = uuid::Uuid::parse_str(id).unwrap();
+            let ai = Actor {
+                ai: AiMark { generated: true, model: Some("m".into()), approved_by: None },
+                ..Actor::manual(1, OrgMemberRole::Owner)
+            };
+            let input = |v: i32, status: &str| serde_json::from_value(json!({"title": "P12 bis", "properties": {"serial": "S-12", "status": status}, "expected_version": v})).unwrap();
+            objects::update(&env.db, org, &ai, uuid, &input(2, "running")).await.unwrap();
+            let mark = |sql: String| {
+                let db = env.db.clone();
+                async move {
+                    let r = db.query_one_raw(sea_orm::Statement::from_string(sea_orm::DatabaseBackend::Postgres, sql)).await.unwrap().unwrap();
+                    (r.try_get::<bool>("", "ai_generated").unwrap(), r.try_get::<Option<String>>("", "ai_model").unwrap())
+                }
+            };
+            let last = format!("SELECT ai_generated, ai_model FROM object_versions WHERE object_id = '{id}' ORDER BY at DESC LIMIT 1");
+            assert_eq!(mark(format!("SELECT ai_generated, ai_model FROM objects WHERE id = '{id}'")).await, (true, Some("m".into())));
+            assert_eq!(mark(last.clone()).await, (true, Some("m".into())));
+            objects::update(&env.db, org, &Actor::manual(1, OrgMemberRole::Owner), uuid, &input(3, "maintenance")).await.unwrap();
+            assert_eq!(mark(last).await, (false, None));
+        }
+
         // Property query (GIN path) and title search.
         let (st, r) = call(&server, "POST", "/api/v1/ontology/query", &env.alice, org, Some(json!({"type_key": "pump", "filters": [{"key": "status", "op": "eq", "value": "maintenance"}]}))).await;
         assert_eq!((st, r["count"].as_i64()), (200, Some(1)), "{r}");

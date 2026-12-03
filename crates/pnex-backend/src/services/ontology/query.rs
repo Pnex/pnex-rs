@@ -73,9 +73,12 @@ fn objects_as_of(at: &str, known: &str) -> String {
         "(SELECT o.id, o.org_id, o.type_key, o.type_version, \
            COALESCE(v.title, o.title) AS title, o.native_id, \
            COALESCE(v.properties, o.properties) AS properties, o.source_ref, \
+           COALESCE(v.ai_generated, o.ai_generated) AS ai_generated, \
+           CASE WHEN v.title IS NULL THEN o.ai_model ELSE v.ai_model END AS ai_model, \
+           CASE WHEN v.title IS NULL THEN o.approved_by ELSE v.approved_by END AS approved_by, \
            o.valid_from, o.valid_to, o.version, o.created_at, o.updated_at, o.erased_at \
          FROM objects o LEFT JOIN LATERAL (\
-           SELECT title, properties FROM object_versions w \
+           SELECT title, properties, ai_generated, ai_model, approved_by FROM object_versions w \
            WHERE w.object_id = o.id AND w.at <= {at} ORDER BY w.at DESC LIMIT 1) v ON TRUE \
          WHERE (COALESCE(v.properties, o.properties) ->> {known}) IS NULL \
             OR (COALESCE(v.properties, o.properties) ->> {known})::timestamptz <= {at})"

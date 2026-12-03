@@ -1556,6 +1556,7 @@ pub(crate) async fn link_publisher_as(
         user_id: None,
         role: crate::models::_entities::sea_orm_active_enums::OrgMemberRole::Member,
         source_ref: source_ref.to_string(),
+        ai: Default::default(),
     };
     let input = pnex_core::ontology::api::LinkInput {
         link_type: published_by,

@@ -1315,6 +1315,14 @@ async fn an_ai_version_waits_for_another_person() {
         assert!(p["approved_by"].as_i64().is_some() && p["approved_at"].is_string(), "{p}");
         let (_, again) = call(&server, "POST", &approve, &env.bob, org, None).await;
         assert_eq!(again["approved_at"], p["approved_at"], "the first approval is kept");
+        // The creation and the approval reach the change journal (D1066).
+        let journal = pnex_backend::services::ontology::changes::drain_versions(&env.db).await.unwrap();
+        let mine: Vec<_> = journal
+            .iter()
+            .filter(|c| c.type_key == "flow" && c.object_id == id.to_string())
+            .map(|c| (c.org_id, c.action.as_str(), c.after.to_string().contains("\"number\":1")))
+            .collect();
+        assert_eq!(mine, [(org, "version.create", true), (org, "version.approve", true)]);
         let (st, e) = call(&server, "POST", "/api/v1/resources/device/1/versions/1/approve",
             &env.bob, org, None).await;
         assert_eq!((st, e["error"].as_str()), (400, Some("resource-kind-unknown")), "{e}");

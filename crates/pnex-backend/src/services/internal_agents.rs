@@ -406,6 +406,11 @@ async fn play(ctx: &AppContext, c: Claimed, journal: &mut Journal) -> Result<End
                 AgentRole::Member => OrgMemberRole::Member,
             },
             source_ref: format!("agent:{}", plan.agent_id),
+            ai: crate::services::ontology::AiMark {
+                generated: true,
+                model: Some(cfg.model.clone()),
+                approved_by: None,
+            },
         }),
         frozen_at: None,
     };
@@ -807,6 +812,11 @@ pub async fn accept_tool_call(
             user_id: Some(decider.user_id),
             role: decider.role,
             source_ref: format!("proposal:{id}"),
+            ai: crate::services::ontology::AiMark {
+                generated: true,
+                model: None,
+                approved_by: Some(decider.user_id),
+            },
         }),
         frozen_at: None,
     };

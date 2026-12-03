@@ -325,6 +325,7 @@ pub async fn write_rows(
         user_id: w.author,
         role,
         source_ref: w.source_ref.to_string(),
+        ai: Default::default(),
     };
     let lock =
         TenantLock::acquire(db, ns::ONTOLOGY_IMPORT, w.org_id, Duration::from_secs(600)).await?;

@@ -29,6 +29,10 @@ pub struct Model {
     pub valid_to: Option<DateTimeWithTimeZone>,
     /// Provenance (D184).
     pub source_ref: Option<String>,
+    /// AI mark and review of the last write (D1066).
+    pub ai_generated: bool,
+    pub ai_model: Option<String>,
+    pub approved_by: Option<i64>,
     /// Identities of both ends, resolved by a trigger on insert.
     pub source_object_id: Option<Uuid>,
     pub target_object_id: Option<Uuid>,

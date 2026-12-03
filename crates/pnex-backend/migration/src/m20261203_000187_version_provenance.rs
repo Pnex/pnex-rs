@@ -100,7 +100,29 @@ impl MigrationTrait for Migration {
         // Object and link versions are written by triggers: they copy the
         // source of the row.
         db.execute_unprepared(
-            "CREATE OR REPLACE FUNCTION object_versions_capture() RETURNS trigger
+            CAPTURE_SQL,
+        )
+        .await?;
+        // The server always writes the source: no default hides a missing one.
+        for t in TABLES {
+            db.execute_unprepared(&format!(
+                "ALTER TABLE {t} ALTER COLUMN source_ref DROP DEFAULT;"
+            ))
+            .await?;
+        }
+        Ok(())
+    }
+
+    async fn down(&self, _m: &SchemaManager) -> Result<(), DbErr> {
+        // The author columns cannot come back from `source_ref` without loss.
+        Err(DbErr::Migration(
+            "version_provenance is not reversible".into(),
+        ))
+    }
+}
+
+/// Capture triggers of object and link versions (restored by 000189 down).
+pub(crate) const CAPTURE_SQL: &str = "CREATE OR REPLACE FUNCTION object_versions_capture() RETURNS trigger
              LANGUAGE plpgsql AS $$
              BEGIN
                IF (TG_OP = 'INSERT'
@@ -145,23 +167,4 @@ impl MigrationTrait for Migration {
                  source_ref = 'unknown', ai_model = NULL
                WHERE edge_id = OLD.id;
                RETURN NULL;
-             END $$;",
-        )
-        .await?;
-        // The server always writes the source: no default hides a missing one.
-        for t in TABLES {
-            db.execute_unprepared(&format!(
-                "ALTER TABLE {t} ALTER COLUMN source_ref DROP DEFAULT;"
-            ))
-            .await?;
-        }
-        Ok(())
-    }
-
-    async fn down(&self, _m: &SchemaManager) -> Result<(), DbErr> {
-        // The author columns cannot come back from `source_ref` without loss.
-        Err(DbErr::Migration(
-            "version_provenance is not reversible".into(),
-        ))
-    }
-}
+             END $$;";
