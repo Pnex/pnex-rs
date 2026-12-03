@@ -336,7 +336,10 @@ pub fn OntologyObject(id: String) -> Element {
                 } else if tab() == "figures" {
                     super::observations::ObservationsPanel { id: o.id.clone() }
                 } else if tab() == "provenance" {
-                    ExternalIdsPanel { id: o.id.clone() }
+                    ExternalIdsPanel {
+                        id: o.id.clone(),
+                        can_delete: can_write && crate::state::access::can("ontology:delete"),
+                    }
                     ProvenancePanel { id: o.id.clone() }
                 } else if tab() == "gallery" {
                     crate::components::ontology::gallery::Gallery { object: o.clone(), can_write: can_write && !closed }
@@ -700,6 +703,7 @@ fn LinkRow(
     let open = link.valid_to.is_none();
     let id = link.id;
     let kind = key_label(&other.type_key);
+    let mut unfolded = use_signal(|| false);
     rsx! {
         li {
             class: "flex flex-wrap items-center gap-2 py-2",
@@ -724,6 +728,13 @@ fn LinkRow(
                     {t!("onto-link-history-partial")}
                 }
             }
+            button {
+                class: "text-xs text-gray-500 hover:text-gray-900",
+                "data-testid": "onto-link-external-ids-toggle",
+                aria_expanded: "{unfolded()}",
+                onclick: move |_| unfolded.toggle(),
+                {t!("onto-link-external-ids")}
+            }
             if can_write && open {
                 button {
                     class: "text-xs text-red-700 hover:underline",
@@ -742,6 +753,9 @@ fn LinkRow(
                     },
                     {t!("onto-close-link")}
                 }
+            }
+            if unfolded() {
+                LinkExternalIds { id }
             }
         }
     }
@@ -1381,11 +1395,13 @@ fn IntroFinder(id: String, link_types: Vec<LinkTypeView>) -> Element {
 
 /// Under which ids outside systems know this object (D369); nothing when none.
 #[component]
-fn ExternalIdsPanel(id: String) -> Element {
-    let ids = use_resource(move || {
+fn ExternalIdsPanel(id: String, can_delete: bool) -> Element {
+    let object = id.clone();
+    let mut ids = use_resource(move || {
         let id = id.clone();
         async move { api::ontology::external_ids(&id).await }
     });
+    let mut removing = use_signal(|| None::<(String, String)>);
     let read = ids.read();
     let Some(Ok(rows)) = &*read else {
         return rsx! {};
@@ -1393,20 +1409,85 @@ fn ExternalIdsPanel(id: String) -> Element {
     if rows.is_empty() {
         return rsx! {};
     }
+    let on_remove =
+        can_delete.then(|| Callback::new(move |e: (String, String)| removing.set(Some(e))));
     rsx! {
         div { class: SECTION, "data-testid": "onto-external-ids",
             h3 { class: "text-sm font-medium text-gray-900", {t!("onto-external-ids")} }
-            ul { class: "divide-y divide-gray-100",
-                for e in rows.iter() {
-                    li {
-                        key: "{e.system}",
-                        class: "flex flex-wrap gap-2 py-2 text-sm",
-                        span { class: "font-medium text-gray-900", "{e.system}" }
-                        span { class: "break-all font-mono text-xs text-gray-700", "{e.external_id}" }
-                        span { class: "text-xs text-gray-500",
-                            {t!("onto-external-direction", direction : e.direction.wire())}
+            ExternalIdsList { rows: rows.clone(), on_remove }
+        }
+        if let Some((system, external_id)) = removing() {
+            ConfirmDialog {
+                title: t!("onto-external-id-remove").to_string(),
+                message: t!("onto-external-id-remove-confirm", system : system.clone(), id : external_id)
+                    .to_string(),
+                confirm_label: t!("onto-external-id-remove").to_string(),
+                on_confirm: move |_| {
+                    let (object, system) = (object.clone(), system.clone());
+                    let done = t!("onto-external-id-removed").to_string();
+                    spawn(async move {
+                        match api::ontology::delete_external_id(&object, &system).await {
+                            Ok(_) => {
+                                toasts::success(done);
+                                ids.restart();
+                            }
+                            Err(e) => toasts::error(e),
                         }
-                        span { class: "font-mono text-xs text-gray-500", {short_time(&e.synced_at)} }
+                    });
+                    removing.set(None);
+                },
+                on_cancel: move |_| removing.set(None),
+            }
+        }
+    }
+}
+
+/// The identities of a link, loaded when its row unfolds.
+#[component]
+fn LinkExternalIds(id: i64) -> Element {
+    let ids = use_resource(move || async move { api::ontology::link_external_ids(id).await });
+    let read = ids.read();
+    let Some(Ok(rows)) = &*read else {
+        return rsx! {};
+    };
+    rsx! {
+        div { class: "basis-full pl-4", "data-testid": "onto-link-external-ids",
+            if rows.is_empty() {
+                p { class: "text-xs text-gray-500", {t!("onto-external-ids-none")} }
+            } else {
+                ExternalIdsList { rows: rows.clone(), on_remove: None }
+            }
+        }
+    }
+}
+
+#[component]
+fn ExternalIdsList(
+    rows: Vec<pnex_core::ontology::external::ExternalIdView>,
+    on_remove: Option<Callback<(String, String)>>,
+) -> Element {
+    rsx! {
+        ul { class: "divide-y divide-gray-100",
+            for e in rows.into_iter() {
+                li {
+                    key: "{e.system}",
+                    class: "flex flex-wrap items-center gap-2 py-2 text-sm",
+                    span { class: "font-medium text-gray-900", "{e.system}" }
+                    span { class: "break-all font-mono text-xs text-gray-700", "{e.external_id}" }
+                    span { class: "text-xs text-gray-500",
+                        {t!("onto-external-direction", direction : e.direction.wire())}
+                    }
+                    span { class: "font-mono text-xs text-gray-500", {short_time(&e.synced_at)} }
+                    if let Some(remove) = on_remove {
+                        button {
+                            class: "ml-auto text-xs text-red-700 hover:underline",
+                            "data-testid": "onto-external-id-remove",
+                            onclick: {
+                                let pair = (e.system.clone(), e.external_id.clone());
+                                move |_| remove.call(pair.clone())
+                            },
+                            {t!("onto-external-id-remove")}
+                        }
                     }
                 }
             }

@@ -137,6 +137,30 @@ test.describe('ontology', { tag: ['@ontology', '@i18n'] }, () => {
     const ids = page.getByTestId('onto-external-ids');
     await expect(ids).toContainText('erp');
     await expect(ids).toContainText(`S-${site.id}`);
+    // Removed by hand after a confirmation: the panel goes with its last identity.
+    await ids.getByTestId('onto-external-id-remove').click();
+    await page.getByRole('alertdialog').getByRole('button', { name: /remove/i }).click();
+    await expect(ids).toHaveCount(0);
+    const back = await api.get(`/ontology/objects/${site.id}/external-ids`);
+    expect(back.results).toHaveLength(0);
+  });
+
+  test('a link row unfolds to its external identities', async ({ app, page, api, prefix }) => {
+    const stamp = Date.now().toString(36);
+    const a = await api.post('/ontology/objects', { type_key: 'site', title: `${prefix} a ${stamp}`, properties: {} });
+    const b = await api.post('/ontology/objects', { type_key: 'site', title: `${prefix} b ${stamp}`, properties: {} });
+    // A link type of its own: the projects run side by side, each with its key.
+    const key = `e2e_feeds_${stamp}_${prefix}`.toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 60);
+    await api.post('/ontology/link-types', { key, name: 'feeds', from_types: ['site'], to_types: ['site'] });
+    const link = await api.post('/ontology/links', { link_type: key, source_id: a.id, target_id: b.id, attributes: {} });
+    await api.put(`/ontology/links/${link.id}/external-ids/erp`, { external_id: `L-${link.id}`, direction: 'in' });
+    await app.goto(`/ontology/object/${a.id}`);
+    await page.locator('[data-tab="links"]').click();
+    const toggle = page.getByTestId('onto-link-external-ids-toggle').first();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByTestId('onto-link-external-ids')).toContainText(`L-${link.id}`);
   });
 });
 

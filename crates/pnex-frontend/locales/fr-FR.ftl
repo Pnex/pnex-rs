@@ -5250,6 +5250,11 @@ onto-segment = { $device } ({ $metric }) : { $from } → { $to }
 onto-provenance-unavailable = Historique indisponible (OpenObserve non configuré ou sans données).
 onto-provenance-empty = Aucune modification journalisée.
 onto-external-ids = Identités externes
+onto-link-external-ids = Identités externes
+onto-external-ids-none = Aucune identité externe
+onto-external-id-remove = Retirer
+onto-external-id-remove-confirm = Retirer l'identité { $system } · { $id } ? La prochaine synchro de ce système peut la réécrire.
+onto-external-id-removed = Identité externe retirée
 onto-external-direction = { $direction ->
     [in] reçue du système
     [out] envoyée au système

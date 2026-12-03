@@ -320,6 +320,26 @@ pub async fn external_ids(
     client::request_all(&format!("{BASE}/objects/{id}/external-ids")).await
 }
 
+/// The ids a link carries in outside systems (D369).
+pub async fn link_external_ids(
+    id: i64,
+) -> Result<Vec<pnex_core::ontology::external::ExternalIdView>, ApiError> {
+    client::request_all(&format!("{BASE}/links/{id}/external-ids")).await
+}
+
+/// Removes an object's identity in one outside system (`ontology:delete`).
+pub async fn delete_external_id(object_id: &str, system: &str) -> Result<Option<()>, ApiError> {
+    client::request_opt(
+        Method::DELETE,
+        &format!(
+            "{BASE}/objects/{object_id}/external-ids/{}",
+            urlencode(system)
+        ),
+        None,
+    )
+    .await
+}
+
 pub async fn changes(id: &str) -> Result<Changes, ApiError> {
     match client::request_all(&format!("{BASE}/objects/{id}/changes")).await {
         Ok(changes) => Ok(Changes {

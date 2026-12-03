@@ -1056,8 +1056,10 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
   niveau. Le coût en écriture des index couvrants n'est pas mesuré.
 - **Packs (D368)** : pas de fusion d'une fonction ou d'un flow modifié par l'org avec la version du
   pack, c'est l'une ou l'autre. Le nœud JavaScript ne lit pas les réglages.
-- **D369** : l'onglet Provenance montre les identités externes d'un objet,
-  mais aucun écran ne les modifie, et aucun écran ne montre celles d'un lien. Les événements
+- **D369** : l'onglet Provenance montre les identités externes d'un objet. Un membre qui a
+  `ontology:delete` peut en retirer une, après confirmation. Écrire une identité à la main reste
+  réservé à l'API (choix de Shan, 2026-12-03). Dans l'onglet Liens, une ligne se déplie et charge
+  les identités de son lien. Les événements
   sortants de toute écriture (extension de D356) ne sont pas faits. La référence d'un objet vers
   un objet d'une autre org par clé naturelle (`legal-research.md` §3.4) est un autre concept, le
   « Renvoi » (« Cross-reference », choix de Shan, 2026-12-03). Il n'est pas encore codé.
