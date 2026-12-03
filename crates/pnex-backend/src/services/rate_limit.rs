@@ -7,8 +7,8 @@
 //! - **Client identity** = socket peer address. `X-Forwarded-For` /
 //!   `X-Real-IP` are only honoured when the peer itself is a trusted proxy
 //!   (`PNEX_TRUSTED_PROXIES` / `settings.rate_limit.trusted_proxies`,
-//!   default: loopback + private ranges, i.e. the ingress / docker / k8s
-//!   network). IPv6 clients are bucketed per /64.
+//!   default: loopback + private ranges + shared address space
+//!   100.64.0.0/10, i.e. the ingress / docker / k8s network). IPv6 clients are bucketed per /64.
 //! - Denials answer **429** with a registered error code and `Retry-After`.
 //!
 //! Rules are matched on the request path, first match wins (see [`RULES`]).
@@ -148,9 +148,10 @@ pub fn rule_for(path: &str) -> Option<&'static Rule> {
 pub struct TrustedProxies(Vec<(IpAddr, u8)>);
 
 /// Default trusted proxies: loopback + private networks (ingress, docker
-/// bridge, k8s pod network). Override with `PNEX_TRUSTED_PROXIES`.
+/// bridge, k8s pod network). 100.64.0.0/10 (RFC 6598) is the pod network of
+/// some managed k8s (Scaleway Kapsule). Override with `PNEX_TRUSTED_PROXIES`.
 pub const DEFAULT_TRUSTED_PROXIES: &str =
-    "127.0.0.0/8,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7";
+    "127.0.0.0/8,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10,fc00::/7";
 
 impl TrustedProxies {
     /// Parses a comma/space separated CIDR list (bare IPs = host routes).
@@ -559,6 +560,20 @@ mod tests {
             Some(ip("127.0.0.1"))
         );
         assert_eq!(client_ip(None, &xff("1.2.3.4"), &trusted), None);
+    }
+
+    #[test]
+    fn shared_address_space_ingress_is_trusted_by_default() {
+        let trusted = TrustedProxies::parse(DEFAULT_TRUSTED_PROXIES);
+        assert_eq!(
+            client_ip(Some(ip("100.64.3.7")), &xff("198.51.100.7"), &trusted),
+            Some(ip("198.51.100.7"))
+        );
+        // Just outside 100.64.0.0/10: not a proxy.
+        assert_eq!(
+            client_ip(Some(ip("100.128.0.1")), &xff("198.51.100.7"), &trusted),
+            Some(ip("100.128.0.1"))
+        );
     }
 
     #[test]
