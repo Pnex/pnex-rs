@@ -259,7 +259,7 @@ Une transition déclarée (D1062) écrit une ligne en base, dans la transaction 
 
 | Route | Effet | Permission | MCP |
 |---|---|---|---|
-| `GET /api/v1/proposals` | liste, filtres `status`, `origin` (préfixe), objet | `proposals:read` | exposé |
+| `GET /api/v1/proposals` | liste, filtres `status`, `kind` (liste à virgules), `origin` (préfixe), objet | `proposals:read` | exposé |
 | `GET /api/v1/proposals/{id}` | une proposition | `proposals:read` | exposé |
 | `POST /api/v1/proposals/{id}/decision` | `decision` (`accept` / `reject`), `reason`, `values` | `proposals:decide` | exclu (sign-off) |
 
@@ -268,14 +268,13 @@ Une transition déclarée (D1062) écrit une ligne en base, dans la transaction 
 - **Origines** : `import:<id>@<run>`, `flow:<id>@<version>:<node>`, `detector:<clé>`, `llm:<modèle>`, `agent:<id>`, `assistant`.
 - **Code d'erreur** : `proposal-decided`.
 - **Code** : `pnex_core::ontology::proposal`, `services/ontology/proposals.rs`, `controllers/proposals.rs`, migrations 000046 (table), 000047 (D376), 000049 (détections des dossiers).
-- **UI** : page « À valider » (`/proposals`, menu Connaissance, filtre par statut, origine passée par l'adresse), section des propositions ouvertes en tête de la page d'un objet. Fiche `assistant-kb/proposals.md`. Lexique : « Proposition » (`design-system.md` §7).
-- **Tests** : `tests/proposals.rs`, `ontology` `case_detections_are_proposed_and_reviewed_by_a_human`, `media_review` `voice_proposals_respect_what_people_decided`, `partner_watch`.
+- **UI** : page « À valider » (`/proposals`, menu Connaissance) : onglets par statut avec leur nombre, filtre par sorte, origine passée par l'adresse, panneau de détail (avant/après d'une modification, preuves, origine), décision en lot, clavier J/K/A/R ; section des propositions ouvertes en tête de la page d'un objet. Fiche `assistant-kb/proposals.md`. Lexique : « Proposition » (`design-system.md` §7).
+- **Tests** : `tests/proposals.rs`, `ontology` `case_detections_are_proposed_and_reviewed_by_a_human`, `media_review` `voice_proposals_respect_what_people_decided`, `partner_watch`, e2e `proposals.spec.ts`.
 
 ## 7. Reste à faire
 
 - Acceptation automatique (D377) pour `object_upsert` et pour les imports.
 - Entrée d'objet d'un mapping qui propose : à faire quand un cas réel le demande.
-- La boîte n'a pas de décision en lot ni de filtre par type. L'API filtre par objet, l'UI ne l'expose pas.
 - Choix de Shan : les défauts appliqués restent à confirmer.
   - **Q-P1** : un statut de tri reste une propriété métier, pas une proposition. Défaut appliqué.
   - **Q-P2** : les données communautaires (Wikidata) entrent en propositions. Défaut appliqué.
@@ -296,6 +295,7 @@ Une transition déclarée (D1062) écrit une ligne en base, dans la transaction 
   d'activation). D1063 doit en ajouter un, configuré par l'admin de la plateforme (D72), comme canal
   par défaut de chaque org. Le lot D1063 doit aussi lever la limite « pas de préférence par
   utilisateur » de `notifications.md`.
-- **Interface** : refonte de la boîte « À valider » en table et panneau de détail (avant/après,
-  preuves, chaîne d'origine, étape de la porte, destinataires et canaux, compteurs, filtres, lot, clavier). Maquette validée
-  par Shan le 2026-12-03. Ordre : l'écran sur le backend actuel, puis D1063, puis la boîte d'envoi D1061.
+- **Interface** : l'écran attend D1063 pour les colonnes « Échéance » et « Assignée à », le filtre
+  « À moi » et la section « Demandée à » du panneau. Il attend D1064 pour la liste des approbations.
+  La recherche dans la boîte n'existe pas encore. Ordre de Shan (2026-12-03) : D1063, puis la boîte
+  d'envoi D1061.

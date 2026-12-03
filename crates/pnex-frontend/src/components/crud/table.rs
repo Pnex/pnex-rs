@@ -158,6 +158,9 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
     /// rows). `None` = no selection column (default).
     #[props(default)]
     selected: Option<Signal<HashSet<String>>>,
+    /// Key of the row shown in a detail panel beside the table: highlighted.
+    #[props(default)]
+    active: Option<String>,
 ) -> Element {
     // Keys precomputed outside rsx (no `let` in rsx; the attribute
     // macro also requires a `PartialEq` on every props field,
@@ -212,10 +215,14 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
                     }
                 }
                 tbody { class: "bg-white divide-y divide-gray-200",
-                    for (key, sel_key, row) in keyed_rows.iter().map(|(k, r)| (k.clone(), k.clone(), *r)) {
+                    for (key, sel_key, row, is_active) in keyed_rows
+                        .iter()
+                        .map(|(k, r)| (k.clone(), k.clone(), *r, active.as_deref() == Some(k.as_str())))
+                    {
                         tr {
                             key: "{key}",
-                            class: if row_click.is_some() { "group hover:bg-gray-50 cursor-pointer" } else { "group hover:bg-gray-50" },
+                            aria_current: if is_active { "true" } else { "false" },
+                            class: if is_active { "group bg-signal-soft cursor-pointer" } else if row_click.is_some() { "group hover:bg-gray-50 cursor-pointer" } else { "group hover:bg-gray-50" },
                             onclick: move |_| {
                                 if let Some(cb) = row_click.as_ref() {
                                     cb.call(key.clone());

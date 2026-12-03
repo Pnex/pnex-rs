@@ -6,7 +6,7 @@ pages: /proposals
 nodes: 
 err_codes: proposal-decided, proposal-own, ontology-version-conflict
 tools: 
-tags: voice, voix, recognized voice, voix reconnue, automatic, automatique, rule, règle, to validate, à valider, proposal, proposition, accept, accepter, reject, rejeter, inbox, review, machine, community data, wikidata, candidate, candidat, decided by, décidé par, field note, note terrain, validator, valideur
+tags: batch, lot, keyboard, clavier, voice, voix, recognized voice, voix reconnue, automatic, automatique, rule, règle, to validate, à valider, proposal, proposition, accept, accepter, reject, rejeter, inbox, review, machine, community data, wikidata, candidate, candidat, decided by, décidé par, field note, note terrain, validator, valideur
 ---
 Some writes come from a source that is not sure it is right: a group link from a community source, a website candidate, a value read by a model, a detection on the tracks of an investigation case. They do not enter the ontology on their own. They wait as **proposals** on the **To validate** page (Knowledge menu), and on the page of each object concerned.
 
@@ -20,7 +20,11 @@ Some writes come from a source that is not sure it is right: a group link from a
 - **Recognized voice**: a person recognized by their voice on an audio or video file (consented voice profile). It is listed here but decided on the file's review page, where you can hear it and move its span: **Listen and decide** opens it.
 - **Field note** (maintenance pack): a technician writes a note on an equipment, a part or a model, with photos, from the object page. It waits here; once accepted, it is a field note linked to the object, with its photos. Without network, the app keeps the note and sends it when the network is back.
 - **Rule**: an object a rule proposes when it fires (Automation › Rules), linked to the object or device that fired it. Nobody filed it: any member who may validate accepts it.
-- Filter by status: to validate, accepted, rejected, replaced (a newer proposal for the same thing replaced it before anyone decided).
+- Filter by status: to validate, accepted, rejected, replaced (a newer proposal for the same thing replaced it before anyone decided). Each tab shows its count.
+- Filter by kind: objects, links, agent actions, cases and voices, personal data.
+- **Detail panel**: click a row to open it beside the table: what changes (for a change, today's value beside the proposed one), the objects, the evidence, the origin and the decision.
+- **Batch**: tick several rows, then **Accept selection** or **Reject selection** (one reason for all). A proposal you filed stays to validate: another member accepts it.
+- **Keyboard**: J and K move through the page, A accepts the open proposal, R opens its rejection.
 
 Viewers read the proposals but do not decide. A person never accepts a proposal they filed: another member does. The maintenance pack's proposals need the right to validate maintenance: an org can keep it to its referents with a custom role. The assistant never decides: it can only list them.
 

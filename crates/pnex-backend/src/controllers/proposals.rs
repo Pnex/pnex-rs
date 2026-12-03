@@ -36,6 +36,10 @@ struct ListQuery {
     origin: Option<String>,
     /// Only the proposals about this object (UUID).
     object_id: Option<String>,
+    /// Only these kinds, comma-separated: `object_create`, `object_update`, `link_create`,
+    /// `link_update`, `link_close`, `case_event`, `voice_span`, `object_erase`, `tool_call`,
+    /// `dataset_mark`.
+    kind: Option<String>,
     #[param(value_type = Option<i64>)]
     limit: Option<String>,
     #[param(value_type = Option<i64>)]
@@ -48,11 +52,11 @@ struct ListQuery {
     tag = "proposals",
     operation_id = "proposals_list",
     summary = "List proposals",
-    description = "What imports, flows and detectors proposed to write and a human has to decide, newest first, by status (proposed by default), origin prefix or object concerned. Any member.",
+    description = "What imports, flows and detectors proposed to write and a human has to decide, newest first, by status (proposed by default), kind, origin prefix or object concerned. Any member.",
     params(ListQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<ProposalView>),
-        (status = 400, description = "Unknown `status`, or `object_id` not a UUID (`field-invalid`)", body = crate::openapi::ErrorDetail)
+        (status = 400, description = "Unknown `status` or `kind`, or `object_id` not a UUID (`field-invalid`)", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -85,8 +89,30 @@ async fn list(
             }
         },
     };
+    let mut kinds = Vec::new();
+    for k in q
+        .kind
+        .as_deref()
+        .unwrap_or_default()
+        .split(',')
+        .map(str::trim)
+    {
+        if k.is_empty() {
+            continue;
+        }
+        match ProposalKind::parse(k) {
+            Some(k) => kinds.push(k),
+            None => {
+                return Ok(super::field_error(
+                    "kind",
+                    pnex_core::err_codes::FIELD_INVALID,
+                ))
+            }
+        }
+    }
     let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
     let filter = Filter {
+        kinds,
         status,
         origin: q.origin.filter(|o| !o.trim().is_empty()),
         object,

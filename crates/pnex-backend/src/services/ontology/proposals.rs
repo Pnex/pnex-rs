@@ -347,6 +347,8 @@ pub struct Filter {
     pub origin: Option<String>,
     /// Proposals about this object.
     pub object: Option<Uuid>,
+    /// Only these kinds; empty for all.
+    pub kinds: Vec<ProposalKind>,
 }
 
 async fn views<C: ConnectionTrait>(
@@ -414,13 +416,19 @@ pub async fn list(
         .map(|o| format!("{}%", o.replace('%', "\\%").replace('_', "\\_")));
     let filter = "p.org_id = $1 AND p.status = $2 \
          AND ($3::text IS NULL OR p.origin LIKE $3) \
-         AND ($4::uuid IS NULL OR $4 = ANY(p.refs))";
+         AND ($4::uuid IS NULL OR $4 = ANY(p.refs)) \
+         AND (cardinality($5::text[]) = 0 OR p.kind = ANY($5))";
     let args = |extra: Vec<sea_orm::Value>| {
         let mut v: Vec<sea_orm::Value> = vec![
             org_id.into(),
             status.into(),
             origin.clone().into(),
             f.object.into(),
+            f.kinds
+                .iter()
+                .map(|k| k.as_str().to_string())
+                .collect::<Vec<_>>()
+                .into(),
         ];
         v.extend(extra);
         v
@@ -437,7 +445,7 @@ pub async fn list(
         .query_all_raw(stmt(
             &format!(
                 "SELECT {COLUMNS} FROM {INBOX} p LEFT JOIN users u ON u.id = p.decided_by \
-                 WHERE {filter} ORDER BY p.created_at DESC, p.id LIMIT $5 OFFSET $6"
+                 WHERE {filter} ORDER BY p.created_at DESC, p.id LIMIT $6 OFFSET $7"
             ),
             args(vec![(limit as i64).into(), (offset as i64).into()]),
         ))

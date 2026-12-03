@@ -41,7 +41,14 @@ pub fn ProposalsTable(
         let (object, origin) = (object.clone(), origin.clone());
         let (p, _) = (page(), reload());
         async move {
-            api::proposals::page(status.as_str(), object.as_deref(), origin.as_deref(), p).await
+            api::proposals::page(
+                status.as_str(),
+                object.as_deref(),
+                origin.as_deref(),
+                &[],
+                p,
+            )
+            .await
         }
     });
     let can_decide = can("proposals:decide") && status == ProposalStatus::Proposed;
@@ -241,7 +248,7 @@ pub fn ProposalsTable(
 /// Reject with a reason, or accept with corrected text values (numbers and
 /// booleans stay as proposed).
 #[component]
-fn DecisionDialog(
+pub fn DecisionDialog(
     proposal: ProposalView,
     decision: DecisionKind,
     on_close: EventHandler<()>,
@@ -314,7 +321,7 @@ fn DecisionDialog(
 /// What the values column shows: a case detection by its detector and span
 /// (its key and members are internal; the members are in Objects).
 /// Where an agent's open request stands in the validation gate (agents.md D836).
-fn gate_note(p: &ProposalView) -> Option<String> {
+pub fn gate_note(p: &ProposalView) -> Option<String> {
     if p.kind != ProposalKind::ToolCall || p.status != ProposalStatus::Proposed {
         return None;
     }
@@ -341,7 +348,7 @@ fn gate_note(p: &ProposalView) -> Option<String> {
     )
 }
 
-fn shown_values(p: &ProposalView) -> serde_json::Map<String, serde_json::Value> {
+pub fn shown_values(p: &ProposalView) -> serde_json::Map<String, serde_json::Value> {
     if p.kind == ProposalKind::ToolCall {
         // The gate's own bookkeeping is shown as a sentence, not as values.
         let mut out = p.values.clone();

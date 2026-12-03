@@ -139,6 +139,13 @@ async fn proposals_wait_for_a_human_decision() {
         assert!(titles.contains(&"Mère"), "{l}");
         let (_, by_object) = call(&server, "GET", &format!("/api/v1/proposals?object_id={mother}"), &env.alice, org, None).await;
         assert_eq!(by_object["count"], 1);
+        // By kind: a link proposal is not an update; an unknown kind is refused.
+        let (_, by_kind) = call(&server, "GET", "/api/v1/proposals?kind=link_create,link_update", &env.alice, org, None).await;
+        assert_eq!(by_kind["count"], 1, "{by_kind}");
+        let (_, by_kind) = call(&server, "GET", "/api/v1/proposals?kind=object_update", &env.alice, org, None).await;
+        assert_eq!(by_kind["count"], 0, "{by_kind}");
+        let (st, _) = call(&server, "GET", "/api/v1/proposals?kind=nope", &env.alice, org, None).await;
+        assert_eq!(st, 400);
         // Nothing written before the decision.
         let (_, links) = call(&server, "GET", &format!("/api/v1/ontology/objects/{sub}/links"), &env.alice, org, None).await;
         assert!(!links.to_string().contains("subsidiary_of"), "{links}");
