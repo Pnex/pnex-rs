@@ -1033,9 +1033,8 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **Performance** : mesures sur 100 k objets (§8).
 - **Assistant** : deep-link de la trace vers l'objet écrit. La trace nomme l'objet.
 - **API** : `/api/v1/resources/*` n'est pas marqué déprécié (D191).
-- **Graphe** : l'UI n'affiche pas `truncated` sur un chemin trouvé, l'API et le MCP le rendent. Les
-  parcours de la requête D185 (`query.rs`) n'ont pas reçu la lecture niveau par niveau. Le coût en
-  écriture des index couvrants n'est pas mesuré.
+- **Graphe** : les parcours de la requête D185 (`query.rs`) n'ont pas reçu la lecture niveau par
+  niveau. Le coût en écriture des index couvrants n'est pas mesuré.
 - **Packs (D368)** : pas de fusion d'une fonction ou d'un flow modifié par l'org avec la version du
   pack, c'est l'une ou l'autre. Le nœud JavaScript ne lit pas les réglages.
 - **D369** : un lien ne se retrouve pas encore par sa propre identité externe dans `link_upsert`,

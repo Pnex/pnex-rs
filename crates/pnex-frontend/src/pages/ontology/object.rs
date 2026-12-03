@@ -1305,7 +1305,7 @@ fn BindSensor(
 #[component]
 fn IntroFinder(id: String, link_types: Vec<LinkTypeView>) -> Element {
     let mut start = use_signal(String::new);
-    let mut found = use_signal(|| None::<Vec<pnex_core::ontology::api::ObjectRef>>);
+    let mut found = use_signal(|| None::<pnex_core::ontology::api::ObjectPath>);
     let mut find = move |key: String| {
         start.set(key.clone());
         found.set(None);
@@ -1318,13 +1318,13 @@ fn IntroFinder(id: String, link_types: Vec<LinkTypeView>) -> Element {
             let links: Vec<&str> = keys.iter().map(String::as_str).collect();
             match api::ontology::path_from_links(&[key.as_str()], &to, &links).await {
                 Ok(p) => found.set(Some(p)),
-                Err(e) if e.status == Some(404) => found.set(Some(Vec::new())),
+                Err(e) if e.status == Some(404) => found.set(Some(Default::default())),
                 Err(e) => toasts::error(e),
             }
         });
     };
     let result = match found() {
-        Some(p) if p.is_empty() => rsx! {
+        Some(p) if p.path.is_empty() => rsx! {
             span { class: "text-gray-500",
                 {t!("cw-path-none", hops : pnex_core::ontology::api::MAX_HOPS)}
             }
@@ -1333,7 +1333,7 @@ fn IntroFinder(id: String, link_types: Vec<LinkTypeView>) -> Element {
             ol {
                 class: "flex flex-wrap items-center gap-1",
                 "data-testid": "intro-path",
-                for (i, step) in p.into_iter().enumerate() {
+                for (i, step) in p.path.iter().enumerate() {
                     li { key: "{i}",
                         if i > 0 {
                             span { class: "text-gray-400", "→ " }
@@ -1346,6 +1346,13 @@ fn IntroFinder(id: String, link_types: Vec<LinkTypeView>) -> Element {
                             "{step.title}"
                         }
                     }
+                }
+            }
+            if p.truncated {
+                span {
+                    class: "text-xs text-amber-700",
+                    "data-testid": "intro-path-truncated",
+                    {t!("onto-path-truncated")}
                 }
             }
         },

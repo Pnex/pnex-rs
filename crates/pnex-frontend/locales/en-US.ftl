@@ -5228,6 +5228,7 @@ onto-open-link = Open the link
 onto-links-empty = No link at that date.
 onto-graph-truncated = Partial view: this object has too many links to show them all.
 onto-impact-truncated = Incomplete list: too many links to walk.
+onto-path-truncated = Search cut short: a shorter path may exist.
 onto-since = since { $at }
 onto-close-link = Close
 onto-link-closed = Link closed (kept in the history)

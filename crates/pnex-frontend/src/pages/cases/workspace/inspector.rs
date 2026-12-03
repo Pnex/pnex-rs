@@ -772,6 +772,7 @@ fn AmountField(current: Option<Value>, disabled: bool, on_save: EventHandler<Val
 fn PathFinder(id: String, workspace: CaseWorkspace) -> Element {
     let ws = use_context::<Ws>();
     let mut none = use_signal(|| false);
+    let mut truncated = use_signal(|| false);
     let mut target = use_signal(String::new);
     // D338: an introduction follows the links between people only.
     let mut people_only = use_signal(|| false);
@@ -779,6 +780,7 @@ fn PathFinder(id: String, workspace: CaseWorkspace) -> Element {
         let to = target();
         let mut p = ws.path;
         none.set(false);
+        truncated.set(false);
         if to.is_empty() {
             p.set(Vec::new());
             return;
@@ -791,7 +793,10 @@ fn PathFinder(id: String, workspace: CaseWorkspace) -> Element {
         ws.spawn(async move {
             let links: Vec<&str> = keys.iter().map(String::as_str).collect();
             match crate::api::ontology::path(&from, &to, &links).await {
-                Ok(steps) => p.set(steps),
+                Ok(found) => {
+                    truncated.set(found.truncated);
+                    p.set(found.path);
+                }
                 Err(e) if e.status == Some(404) => {
                     p.set(Vec::new());
                     none.set(true);
@@ -850,6 +855,13 @@ fn PathFinder(id: String, workspace: CaseWorkspace) -> Element {
             if none() {
                 p { class: "text-xs text-slate",
                     {t!("cw-path-none", hops : pnex_core::ontology::api::MAX_HOPS)}
+                }
+            }
+            if shown && truncated() {
+                p {
+                    class: "text-xs text-amber-700",
+                    "data-testid": "cw-path-truncated",
+                    {t!("onto-path-truncated")}
                 }
             }
             if shown {

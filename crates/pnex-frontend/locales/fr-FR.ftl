@@ -5227,6 +5227,7 @@ onto-open-link = Ouvrir le lien
 onto-links-empty = Aucun lien à cette date.
 onto-graph-truncated = Vue partielle : cet objet a trop de liens pour les afficher tous.
 onto-impact-truncated = Liste incomplète : trop de liens à parcourir.
+onto-path-truncated = Recherche coupée : un chemin plus court peut exister.
 onto-since = depuis le { $at }
 onto-close-link = Fermer
 onto-link-closed = Lien fermé (conservé dans l'historique)

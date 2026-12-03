@@ -123,6 +123,21 @@ test.describe('ontology', { tag: ['@ontology', '@i18n'] }, () => {
     await page.getByRole('button', { name: new RegExp(`^${escapeRe(title)}`) }).click();
     await expect(page).toHaveURL(new RegExp(`/ontology/object/${site.id}`));
   });
+
+  test('the provenance tab lists the external identities of an object', async ({ app, page, api, prefix }) => {
+    const site = await api.post('/ontology/objects', {
+      type_key: 'site',
+      title: `${prefix} site ${Date.now().toString(36)}`,
+      properties: {},
+    });
+    // An identity names one live object: unique per object, the projects run side by side.
+    await api.put(`/ontology/objects/${site.id}/external-ids/erp`, { external_id: `S-${site.id}`, direction: 'in' });
+    await app.goto(`/ontology/object/${site.id}`);
+    await page.locator('[data-tab="provenance"]').click();
+    const ids = page.getByTestId('onto-external-ids');
+    await expect(ids).toContainText('erp');
+    await expect(ids).toContainText(`S-${site.id}`);
+  });
 });
 
 test.describe('type dashboards', { tag: ['@ontology', '@dashboards'] }, () => {

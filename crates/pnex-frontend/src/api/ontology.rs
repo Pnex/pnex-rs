@@ -232,7 +232,7 @@ pub async fn page_from_template(
 
 /// Shortest chain of links between two objects (both directions, bounded),
 /// along `links` only when not empty.
-pub async fn path(from: &str, to: &str, links: &[&str]) -> Result<Vec<ObjectRef>, ApiError> {
+pub async fn path(from: &str, to: &str, links: &[&str]) -> Result<ObjectPath, ApiError> {
     let only = if links.is_empty() {
         String::new()
     } else {
@@ -244,7 +244,7 @@ pub async fn path(from: &str, to: &str, links: &[&str]) -> Result<Vec<ObjectRef>
         None,
     )
     .await?;
-    Ok(found.path)
+    Ok(found)
 }
 
 /// Shortest introduction chain to `to` from whoever is at the source of an
@@ -253,8 +253,8 @@ pub async fn path_from_links(
     from_links: &[&str],
     to: &str,
     links: &[&str],
-) -> Result<Vec<ObjectRef>, ApiError> {
-    let found: ObjectPath = client::request(
+) -> Result<ObjectPath, ApiError> {
+    client::request(
         Method::GET,
         &format!(
             "{BASE}/path?from_links={}&to={to}&links={}",
@@ -263,8 +263,7 @@ pub async fn path_from_links(
         ),
         None,
     )
-    .await?;
-    Ok(found.path)
+    .await
 }
 
 pub async fn impact(id: &str, upstream: bool) -> Result<ObjectImpact, ApiError> {
