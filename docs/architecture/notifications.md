@@ -220,6 +220,7 @@ Le nœud peut lire l'adresse dans le message (`to_field`). Seul un canal SMTP ma
 | D209 | Pièce jointe PDF | Un PDF de `page_pdf` part en pièce jointe SMTP (`vision.md`). |
 | D313 | Destinataire tiré du message | `to_field` sur canal SMTP `dynamic_recipients`, plafonds, adresse hachée (`partners.md`). |
 | D315 | Webhook signé | Mode `hmac` du canal `webhook` (`partners.md`). |
+| D1067 | Centre d'avis dans l'app | Un avis personnel va dans `user_notices` (membre × org), que toute source peut remplir. Une cloche dans la barre du haut montre les non-lus. Elle relit à l'ouverture, puis toutes les 60 s. L'heure de lecture sert au journal des avis d'une proposition (`proposals.md` D1063). Acceptée le 2026-12-03, non codée. |
 
 Renvois : D42 (couche org), D14 (enveloppe de liste), D72 (rétention O2).
 
@@ -285,10 +286,13 @@ La page `/notifications` a trois onglets : **Canaux**, **Modèles**, **Journal d
 - **Modèles** : nom, sujet, corps, vars déclarées, boutons Aperçu et Test d'envoi.
 - **Journal des envois** : filtres canal, statut, source, période et texte. Une ligne s'ouvre sur l'erreur, le nœud et le modèle.
 
-L'inspecteur du nœud `pnex_notify` propose les canaux, le modèle, les vars (littéral ou `{{ msg.x }}`), `strict`, l'anti-spam et un aperçu sur un payload d'exemple. PneX n'a pas de centre de notifications dans l'app : le canal websocket sert les clients externes.
+L'inspecteur du nœud `pnex_notify` propose les canaux, le modèle, les vars (littéral ou `{{ msg.x }}`), `strict`, l'anti-spam et un aperçu sur un payload d'exemple. Le canal websocket sert les clients externes. Le centre d'avis de l'app (D1067) n'est pas encore codé.
 
 ## 7. Reste à faire
 
 - Canal `gotify` : en réserve, sans code. À faire quand un besoin arrive.
 - Webhooks entrants (lancer un flow par un appel HTTP externe) : point d'extension, sans lot.
 - Push natif FCM ou APNs : reporté. Il demande des identifiants de push par instance.
+- **D1067** : centre d'avis (`user_notices`, cloche, lecture toutes les 60 s). La source première est
+  le lot 2 de D1063 (`proposals.md`). Ce lot lève aussi la limite « pas de préférence par utilisateur »
+  du Résumé.
