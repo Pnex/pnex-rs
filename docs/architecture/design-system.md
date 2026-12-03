@@ -558,7 +558,10 @@ Un commentaire dans l'une de ces constructions rend le défaut visible (commenta
 
 ## 11. Reste à faire
 
-- D221 : le composant commun `components/versions_drawer.rs` sert seulement les documents YAML (compétences, agents hébergés, pipelines). Flows, tableaux de bord, visites, fonctions et annotations ont encore leur propre tiroir de versions. Page, média et type d'ontologie restent à couvrir.
+- D221 : trois affichages de versions restent hors du composant commun. Shan doit choisir pour chacun :
+  - les versions nommées d'une page ont un diff par blocs, une vue en lecture seule et l'export PDF. Le composant commun compare des lignes de texte ;
+  - les versions d'un média s'affichent en cartes sur sa fiche, par choix (`pages/media/mod.rs`) ;
+  - les versions figées d'un projet du Lab sont des exports de données, pas un historique d'édition.
 - D220 : `WindowPicker` partagé absent. `pages/streams/review.rs` porte un raccourci.
 - D224 : composant `Badge` partagé absent (`components/badges.rs` garde des badges par phase). `EmptyState` existe seulement en local dans `pages/lab/workspace.rs`.
 - D222 : éditeurs à migrer sur `EditorShell` : annotations, fonctions, firmware, Pages, Studio, type d'ontologie, pinout.
