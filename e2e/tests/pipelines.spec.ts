@@ -233,7 +233,7 @@ test.describe('pipelines', { tag: '@pipelines' }, () => {
     });
     await app.goto(`/pipelines/${made.id}`);
     await page.getByTestId(`table-node-${slug}_out`).click();
-    await expect(page.getByTestId('pipe-transform')).toBeVisible();
+    await expect(page.getByTestId('pipe-yaml')).toBeVisible();
     await expect(page.getByTestId('pipe-save')).toBeInViewport();
     await api.delete(`/pipelines/${made.id}`);
     await api.delete(`/datasets/${table.id}`);
@@ -427,7 +427,7 @@ test.describe('pipelines in French', { tag: ['@pipelines', '@i18n'] }, () => {
     await expect(page.getByTestId('table-sample')).toBeVisible();
     await app.goto(`/pipelines/${made.id}`);
     await page.getByTestId(`table-node-${slug}_i18n_out`).click();
-    await expect(page.getByLabel(t('pipe-sql'), { exact: true })).toBeVisible();
+    await expect(page.getByTestId('pipe-yaml')).toBeVisible();
     for (const tab of ['pipe-tab-code', 'pipe-tab-runs', 'pipe-tab-schedule']) {
       await page.getByRole('button', { name: t(tab) }).click();
     }
