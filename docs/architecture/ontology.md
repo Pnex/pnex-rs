@@ -765,6 +765,31 @@ de l'objet ou du lien. La boîte ne copie aucune valeur, donc un effacement (D61
 **Reste à faire.**
 - O1 : tables, trigger, service, routes, purge. O2 : nœud de flow. O3 : écran des consommateurs.
 
+### D1066 — Provenance, marque IA et revue sur toute version
+
+Choix de Shan, 2026-12-03. Constats : `docs/journal/audit-2026-12-03-traceability.md`.
+
+- Chaque table de versions porte `source_ref` (forme D184). Le serveur l'écrit depuis le principal,
+  jamais depuis la requête.
+- Une version écrite par un LLM porte `ai_generated` et son modèle (`ai_model`).
+- Une version porte son statut de revue, sur le modèle des Pages : `approved_by`, `approved_at`. La
+  porte de validation (D563) et les propositions (D367) l'écrivent à l'acceptation.
+- Le journal O2 `object_changes` reçoit aussi les versions des objets hors ontologie.
+- Le tiroir de versions commun (D221) montre la source, la marque IA et la revue. Les affichages de
+  versions propres migrent vers lui, un écran par commit.
+- Une étiquette système (`ia:`, `revue:`) est une vue de recherche de ces champs. Personne ne la
+  modifie à la main.
+- `source_ref` remplace `author` et `created_by` dans les tables de versions. L'UI résout le nom à
+  la lecture. Le contrat d'API change (`feat(api)!`).
+- Le périmètre couvre toutes les tables de versions. Un modèle (`ml_models`) reçoit sa table de
+  versions.
+- Une version écrite avant D1066 porte `source_ref = 'unknown'`, sans marque IA et sans revue.
+- Une version marquée IA et non revue ne se déploie pas, ne s'active pas et ne se publie pas.
+- Une personne qui a le droit d'écriture du type approuve une version IA. La personne qui a lancé
+  l'écriture IA ne l'approuve jamais.
+- Les versions des objets hors ontologie vont dans le même stream `object_changes`, avec `kind` et
+  `id`.
+
 ## Annexe A — Ontologie et stockage graphe
 
 ### A1. Principes
@@ -1128,3 +1153,10 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
   Vérifier qu'aucun extrait de code tiers n'est dans `research/`.
 - **Annexe C** : lots C-QR1 à C-UI (§C3).
 - **Questions de Shan** : §9 et B11.
+- **D1066** : décidé, pas encore codé. Ordre : `source_ref` et marque IA sur les 8 tables de
+  versions, statut de revue, `object_changes`, puis le tiroir commun et la migration des écrans.
+- **Étiquettes (SEC-97)** : les étiquettes d'un objet d'ontologie passent sous le type
+  `object:<type>`, avec une migration des étiquettes existantes (choix de Shan, 2026-12-03).
+- **Étiquettes des boîtes mail et des Tables** : l'API des étiquettes doit d'abord vérifier l'accès
+  propre à l'objet (boîte personnelle D453, marquage D801), puis les deux types reçoivent des
+  étiquettes (choix de Shan, 2026-12-03).
