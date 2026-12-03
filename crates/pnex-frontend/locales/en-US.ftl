@@ -608,9 +608,6 @@ flows-wire-remove-title = Cut this wire?
 flows-wire-remove-message = The wiring between the two nodes will be removed.
 flows-wire-remove = Cut
 
-flows-versions-title = Version history
-flows-versions-empty = No version
-flows-versions-load = Load
 flows-versions-deploy = Deploy
 flows-versions-deploy-confirm-title = Deploy this version?
 flows-versions-deploy-confirm-message = The runtime will reload this earlier version (no new version is created).

@@ -608,9 +608,6 @@ flows-wire-remove-title = Couper ce câble ?
 flows-wire-remove-message = Le câblage entre les deux nœuds sera supprimé.
 flows-wire-remove = Couper
 
-flows-versions-title = Historique des versions
-flows-versions-empty = Aucune version
-flows-versions-load = Charger
 flows-versions-deploy = Déployer
 flows-versions-deploy-confirm-title = Déployer cette version ?
 flows-versions-deploy-confirm-message = Le runtime rechargera cette version antérieure (aucune nouvelle version n'est créée).

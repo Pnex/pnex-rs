@@ -1,18 +1,17 @@
-//! Version history drawer — paginated list, loading into
-//! the editor, deploy of an older version (= server rollback).
+//! Versions of a flow in the common drawer (D221): Open loads a version
+//! into the editor, Compare diffs its graph, Deploy runs an older version
+//! (= server rollback, no new version).
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 
 use crate::api;
-use crate::components::badges::date_label;
 use crate::components::confirm::ConfirmDialog;
-use crate::components::gerbe::Gerbe;
+use crate::components::versions_drawer::{VersionRow, VersionsDrawer as Drawer};
 use crate::state::toasts;
 
-/// History side drawer. `on_loaded` passes the version to load
-/// into the editor (the graph is applied by `FlowEditor`); `on_deployed`
-/// is called after a successful deploy/rollback.
+/// `on_loaded` passes the version to load into the editor (the graph is
+/// applied by `FlowEditor`); `on_deployed` is called after a rollback.
 #[component]
 pub(crate) fn VersionsDrawer(
     flow_id: i64,
@@ -21,107 +20,59 @@ pub(crate) fn VersionsDrawer(
     on_loaded: Callback<pnex_core::FlowVersionDetail>,
     on_deployed: Callback<()>,
 ) -> Element {
-    let reload = use_signal(|| 0u32);
+    // Every version with its graph: Compare needs the text of both sides.
     let versions = use_resource(move || async move {
-        let _ = reload();
-        api::flows::versions(flow_id, 50, 0).await
+        let list = api::flows::versions(flow_id, 50, 0).await?.results;
+        let details = futures::future::join_all(
+            list.iter()
+                .map(|v| api::flows::version(flow_id, v.version_number)),
+        )
+        .await;
+        details.into_iter().collect::<Result<Vec<_>, _>>()
     });
-    let mut confirm_deploy = use_signal(|| None::<i64>);
+    let mut confirm_deploy = use_signal(|| None::<i32>);
     let mut deploying = use_signal(|| false);
-
-    let deploy_target = confirm_deploy();
-    let close = move |_| on_close.call(());
-
+    let all = match &*versions.value().read() {
+        Some(Ok(v)) => v.clone(),
+        _ => Vec::new(),
+    };
+    // Active = the deployed version, else the latest saved one.
+    let active = all
+        .iter()
+        .find(|v| v.deployed)
+        .or(all.first())
+        .map_or(0, |v| v.version_number as i32);
+    let rows = versions.value().read().clone().map(|r| {
+        r.map(|list| {
+            list.iter()
+                .map(|v| VersionRow {
+                    version: v.version_number as i32,
+                    yaml: serde_json::to_string_pretty(&v.graph).unwrap_or_default(),
+                    created_at: v.created_at.clone(),
+                    provenance: Some(v.provenance.clone()),
+                    note: v.note.clone(),
+                })
+                .collect()
+        })
+    });
     rsx! {
-        div { class: "fixed inset-0 z-40",
-            // Click outside the drawer → close.
-            div { class: "absolute inset-0", onclick: close }
-            aside { class: "pnex-drawer-in-right absolute inset-y-0 right-0 w-96 max-w-full bg-white shadow-xl border-l border-gray-200 flex flex-col",
-                div { class: "flex items-center justify-between px-4 py-3 border-b border-gray-200",
-                    h3 { class: "text-sm font-semibold text-gray-900", {t!("flows-versions-title")} }
-                    button {
-                        class: "text-gray-500 hover:text-gray-600",
-                        onclick: close,
-                        {"✕"}
-                    }
-                }
+        Drawer {
+            rows,
+            active_version: active,
+            can_write,
+            restore_label: Some(t!("flows-versions-deploy").to_string()),
+            approve: Some(("flow", flow_id.to_string())),
+            on_close: move |_| on_close.call(()),
+            on_open: move |row: VersionRow| {
+                if let Some(v) = all.iter().find(|v| v.version_number == i64::from(row.version))
                 {
-                    match &*versions.value().read() {
-                        Some(Ok(paged)) if paged.results.is_empty() => rsx! {
-                            p { class: "p-4 text-sm text-gray-500", {t!("flows-versions-empty")} }
-                        },
-                        Some(Ok(paged)) => rsx! {
-                            ul { class: "flex-1 overflow-y-auto divide-y divide-gray-100",
-                                for version in paged.results.clone() {
-                                    li { key: "{version.id}", class: "px-4 py-3 space-y-2",
-                                        div { class: "flex items-center gap-2",
-                                            span { class: "text-sm font-semibold text-gray-900",
-                                                {format!("v{}", version.version_number)}
-                                            }
-                                            if version.deployed {
-                                                span { class: "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800",
-                                                    {t!("flows-version-deployed-tag")}
-                                                }
-                                            }
-                                            span { class: "text-xs text-gray-500 ml-auto", {date_label(&version.created_at)} }
-                                        }
-                                        div { class: "text-xs text-gray-500",
-                                            crate::components::provenance::ProvenanceLine {
-                                                p: version.provenance.clone(),
-                                                approve: can_write.then(|| crate::components::provenance::ApproveTarget {
-                                                    kind: "flow",
-                                                    id: flow_id.to_string(),
-                                                    n: version.version_number,
-                                                }),
-                                            }
-                                            if let Some(note) = &version.note {
-                                                p { class: "mt-0.5 text-gray-600", {note.clone()} }
-                                            }
-                                        }
-                                        div { class: "flex items-center gap-2",
-                                            button {
-                                                class: "px-2 py-1 text-xs text-signal-700 bg-signal-50 border border-signal-200 rounded-lg hover:bg-signal-100 transition-colors",
-                                                onclick: move |_| {
-                                                    let flow_id = flow_id;
-                                                    let version_number = version.version_number;
-                                                    spawn(async move {
-                                                        match api::flows::version(flow_id, version_number).await {
-                                                            Ok(detail) => on_loaded.call(detail),
-                                                            Err(err) => toasts::error(err),
-                                                        }
-                                                    });
-                                                },
-                                                {t!("flows-versions-load")}
-                                            }
-                                            if can_write {
-                                                button {
-                                                    class: "px-2 py-1 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition-colors",
-                                                    onclick: move |_| confirm_deploy.set(Some(version.version_number)),
-                                                    {t!("flows-versions-deploy")}
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        },
-                        Some(Err(err)) => rsx! {
-                            div { class: "m-4 bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700",
-                                {err.message.clone()}
-                            }
-                        },
-                        None => rsx! {
-                            div { class: "flex-1 flex items-center justify-center",
-                                Gerbe { size: 36 }
-                            }
-                        },
-                    }
+                    on_loaded.call(v.clone());
                 }
-            }
+            },
+            on_restore: move |n: i32| confirm_deploy.set(Some(n)),
         }
-
         // Confirmation of deploying an older version (= rollback).
-        if let Some(version_number) = deploy_target {
+        if let Some(version_number) = confirm_deploy() {
             ConfirmDialog {
                 key: "deploy-{version_number}",
                 title: t!("flows-versions-deploy-confirm-title"),
@@ -134,7 +85,7 @@ pub(crate) fn VersionsDrawer(
                     }
                     deploying.set(true);
                     spawn(async move {
-                        match api::flows::rollback(flow_id, version_number).await {
+                        match api::flows::rollback(flow_id, i64::from(version_number)).await {
                             Ok(_) => {
                                 toasts::success("toast-flow-deployed");
                                 on_deployed.call(());
