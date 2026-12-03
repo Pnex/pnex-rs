@@ -36833,6 +36833,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "Part of the name (case-insensitive).",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -37338,7 +37347,7 @@
                 }
               }
             },
-            "description": "`agent-skill-version-conflict` (args `current`)"
+            "description": "`agent-skill-version-conflict` (args `current`); `version-needs-review`: an AI text not yet approved"
           },
           "422": {
             "content": {
@@ -38201,6 +38210,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "Part of the name (case-insensitive).",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -38784,7 +38802,7 @@
                 }
               }
             },
-            "description": "`agent-run-no-active-build`; in a chain (D716, D718): `agent-chain-closed`, `agent-chain-exhausted` (`args.reason`), `agent-chain-busy`, `agent-subject-taken` (`args.chain_id`)"
+            "description": "`agent-run-no-active-build`; `version-needs-review`: the agent record in force is an AI version not yet approved; in a chain (D716, D718): `agent-chain-closed`, `agent-chain-exhausted` (`args.reason`), `agent-chain-busy`, `agent-subject-taken` (`args.chain_id`)"
           }
         },
         "security": [
@@ -41844,6 +41862,15 @@
             "description": "Label filter `name` / `name:value` (D218), several comma-separated terms all required.",
             "in": "query",
             "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Part of the name (case-insensitive).",
+            "in": "query",
+            "name": "search",
             "required": false,
             "schema": {
               "type": "string"
@@ -56332,7 +56359,7 @@
     },
     "/api/v1/docs/{id}/versions/{n}/approve": {
       "post": {
-        "description": "Records the caller as approver of a frozen version (an AI report may leave the platform once approved). Idempotent: the first approval is kept. Owner, admin or member.",
+        "description": "Records the caller as approver of a frozen version (an AI report may leave the platform once approved). Idempotent: the first approval is kept. The person who launched an AI write never approves it. Owner, admin or member.",
         "operationId": "docs_versions_approve",
         "parameters": [
           {
@@ -56395,7 +56422,7 @@
                 }
               }
             },
-            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `docs:write`): the caller's role does not grant it"
+            "description": "`version-approver-is-launcher` · `access-denied` (`args.permission` = `docs:write`): the caller's role does not grant it"
           },
           "404": {
             "content": {
@@ -57494,6 +57521,15 @@
             "description": "Label filter `name` / `name:value` (D218), several comma-separated terms all required.",
             "in": "query",
             "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Part of the name (case-insensitive).",
+            "in": "query",
+            "name": "search",
             "required": false,
             "schema": {
               "type": "string"
@@ -59227,7 +59263,7 @@
                 }
               }
             },
-            "description": "`environment-build-unavailable`, `environment-build-no-write-secret` or `environment-build-running`"
+            "description": "`environment-build-unavailable`, `environment-build-no-write-secret`, `environment-build-running` or `version-needs-review` (an AI version not yet approved)"
           }
         },
         "security": [
@@ -63809,6 +63845,16 @@
             },
             "description": "Flow or version not found"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`version-needs-review`: an AI version not yet approved"
+          },
           "503": {
             "content": {
               "application/json": {
@@ -64223,6 +64269,16 @@
               }
             },
             "description": "Flow or version not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`version-needs-review`: an AI version not yet approved"
           },
           "503": {
             "content": {
@@ -90200,6 +90256,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "Part of the name (case-insensitive).",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -95031,6 +95096,113 @@
         "x-pnex-as-of": "current_only"
       }
     },
+    "/api/v1/resources/{kind}/{id}/versions/{n}/approve": {
+      "post": {
+        "description": "Records the caller as approver of a version of a versioned object (an AI version is deployed, activated or run once approved). Idempotent: the first approval is kept. The person who launched an AI write never approves it. Requires the write permission of the kind.",
+        "operationId": "resources_versions_approve",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Versioned kind: `flow`, `function`, `dashboard`, `tour`, `annotation_layer`, `media_asset`, `doc`, `object_type`, `taxonomy`, `lab_project`, `agent_skill`, `agent`, `environment`, `pipeline`",
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Object id within its kind",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Version number",
+            "in": "path",
+            "name": "n",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Provenance"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`resource-kind-unknown`: not a versioned kind"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` without the write permission of the kind; `version-approver-is-launcher` · `access-denied` (`args.permission` = `resources:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Unknown version, or an object of another org"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve a version",
+        "tags": [
+          "resources"
+        ]
+      }
+    },
     "/api/v1/rules": {
       "get": {
         "description": "The rules of the org by name, with whether each held at the last pass. Requires `rules:read`. Paginated (`limit`/`offset`), filtered by `label` (D218).",
@@ -95068,6 +95240,15 @@
             "description": "Label filter `name` / `name:value` (D218), several comma-separated terms all required.",
             "in": "query",
             "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Part of the name (case-insensitive).",
+            "in": "query",
+            "name": "search",
             "required": false,
             "schema": {
               "type": "string"

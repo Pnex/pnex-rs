@@ -752,6 +752,7 @@ pub(crate) async fn pin_write_owners_by_device(
         (status = 200, body = FlowDeployResult),
         (status = 400, description = "Deploy gate or engine pre-flight violations (pin/recorder exclusivity, unknown controls, actions, streams, taxonomies, range scopes, unresolved functions, unreadable graph, `engine_load`)", body = crate::openapi::ErrorDetail),
         (status = 404, description = "Flow or version not found", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`version-needs-review`: an AI version not yet approved", body = crate::openapi::ErrorDetail),
         (status = 503, description = "The flow runtime did not acknowledge (`flow-runtime`, `args.detail`); database unchanged", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -783,6 +784,7 @@ pub(super) async fn deploy(
         (status = 200, body = FlowDeployResult),
         (status = 400, description = "Deploy gate or engine pre-flight violations (pin/recorder exclusivity, unknown controls, actions, streams, taxonomies, range scopes, unresolved functions, unreadable graph, `engine_load`)", body = crate::openapi::ErrorDetail),
         (status = 404, description = "Flow or version not found", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`version-needs-review`: an AI version not yet approved", body = crate::openapi::ErrorDetail),
         (status = 503, description = "The flow runtime did not acknowledge (`flow-runtime`, `args.detail`); database unchanged", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -831,6 +833,15 @@ async fn deploy_version(
     else {
         return Err(Error::NotFound);
     };
+    // D1066: an AI version is deployed once a person approved it.
+    if version.ai_generated && version.approved_at.is_none() {
+        return Err(crate::controllers::coded_error(
+            axum::http::StatusCode::CONFLICT,
+            pnex_core::err_codes::VERSION_NEEDS_REVIEW,
+            "an AI version is deployed once a person approved it",
+            None,
+        ));
+    }
 
     // Cross-flow output-pin exclusivity (one write source per output): the
     // candidate must not write a (device, pin) already written by another

@@ -7,7 +7,7 @@ use dioxus_i18n::t;
 use super::env_editor::EnvironmentEditor;
 use crate::api;
 use crate::api::error::ApiError;
-use crate::components::crud::filters::{FilterBar, LabelFilterInput};
+use crate::components::crud::filters::{FilterBar, LabelFilterInput, SearchInput};
 use crate::components::crud::form::FormDialog;
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
@@ -75,11 +75,12 @@ pub(super) fn EnvironmentsTab(reload: Signal<u32>) -> Element {
     let mut adding = use_signal(|| false);
     // D218: label filter ("name" or "name:value"), applied server-side.
     let filter_label = use_signal(String::new);
+    let search = use_signal(String::new);
     let list = use_resource(move || {
-        let label = filter_label();
+        let (label, term) = (filter_label(), search());
         async move {
             let _ = reload();
-            api::hosted_agents::environments(&label).await
+            api::hosted_agents::environments(&label, &term).await
         }
     });
     // D218: own labels of the loaded rows.
@@ -172,6 +173,11 @@ pub(super) fn EnvironmentsTab(reload: Signal<u32>) -> Element {
             }
         }
         FilterBar {
+            SearchInput {
+                placeholder: t!("common-search-name").to_string(),
+                value: search,
+                on_submit: move |_| {},
+            }
             LabelFilterInput {
                 placeholder: t!("resources-label-filter-placeholder").to_string(),
                 value: filter_label,

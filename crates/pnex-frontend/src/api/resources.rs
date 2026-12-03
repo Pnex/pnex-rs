@@ -300,3 +300,17 @@ pub async fn location(
     )
     .await
 }
+
+/// Approves version `n` of a versioned object (ontology.md D1066).
+pub async fn approve_version(
+    kind: &str,
+    id: &str,
+    n: i64,
+) -> Result<pnex_core::provenance::Provenance, ApiError> {
+    client::request(
+        reqwest::Method::POST,
+        &format!("/api/v1/resources/{kind}/{id}/versions/{n}/approve"),
+        None,
+    )
+    .await
+}

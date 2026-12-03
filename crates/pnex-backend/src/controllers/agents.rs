@@ -70,6 +70,12 @@ fn agent_error(e: AgentError) -> Result<Response> {
             "The agent changed since it was read; reload it.",
             Some(serde_json::json!({ "current": current.to_string() })),
         ),
+        AgentError::NeedsReview => super::coded_error(
+            StatusCode::CONFLICT,
+            err_codes::VERSION_NEEDS_REVIEW,
+            "an AI version of the agent runs once a person approved it",
+            None,
+        ),
         AgentError::Quota { max } => super::coded_error(
             StatusCode::CONFLICT,
             err_codes::AGENT_QUOTA,
@@ -386,7 +392,7 @@ async fn versions(
         (status = 400, description = "`field-invalid` (`above_agent`, `undeclared`, `missing`)", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`agent-not-found`, `environment-not-found`, `agent-artifact-not-found`, `agent-chain-not-found`", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`agent-run-no-active-build`; in a chain (D716, D718): `agent-chain-closed`, `agent-chain-exhausted` (`args.reason`), `agent-chain-busy`, `agent-subject-taken` (`args.chain_id`)", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`agent-run-no-active-build`; `version-needs-review`: the agent record in force is an AI version not yet approved; in a chain (D716, D718): `agent-chain-closed`, `agent-chain-exhausted` (`args.reason`), `agent-chain-busy`, `agent-subject-taken` (`args.chain_id`)", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]

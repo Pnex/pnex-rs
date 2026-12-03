@@ -1127,12 +1127,63 @@ pub fn routes() -> Routes {
         .add("/search", get(search))
         .add("/{kind}/{id}/labels", get(get_labels).put(put_labels))
         .add("/{kind}/{id}/location", get(get_location))
+        .add("/{kind}/{id}/versions/{n}/approve", post(approve_version))
         .add(
             "/{kind}/{id}/containment",
             get(get_containment)
                 .put(put_containment)
                 .delete(delete_containment),
         )
+}
+
+/// `POST /api/v1/resources/{kind}/{id}/versions/{n}/approve` (D1066).
+#[utoipa::path(
+    post,
+    path = "/api/v1/resources/{kind}/{id}/versions/{n}/approve",
+    tag = "resources",
+    operation_id = "resources_versions_approve",
+    summary = "Approve a version",
+    description = "Records the caller as approver of a version of a versioned object (an AI version is deployed, activated or run once approved). Idempotent: the first approval is kept. The person who launched an AI write never approves it. Requires the write permission of the kind.",
+    params(
+        ("kind" = String, Path, description = "Versioned kind: `flow`, `function`, `dashboard`, `tour`, `annotation_layer`, `media_asset`, `doc`, `object_type`, `taxonomy`, `lab_project`, `agent_skill`, `agent`, `environment`, `pipeline`"),
+        ("id" = String, Path, description = "Object id within its kind"),
+        ("n" = i64, Path, description = "Version number")
+    ),
+    responses(
+        (status = 200, body = pnex_core::provenance::Provenance),
+        (status = 400, description = "`resource-kind-unknown`: not a versioned kind", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied` without the write permission of the kind; `version-approver-is-launcher`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "Unknown version, or an object of another org", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn approve_version(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path((kind, id, n)): Path<(String, String, i64)>,
+) -> Result<Response> {
+    use crate::services::provenance::{approve, write_permission, ReviewError};
+    let Some(perm) = write_permission(&kind) else {
+        return Ok(kind_unknown(&kind).into_response());
+    };
+    if !org.can(perm) {
+        return Err(crate::auth::access_denied(perm));
+    }
+    match approve(&ctx.db, org.org.id, &kind, &id, n, org.auth.user.id).await {
+        Ok(p) => format::json(p),
+        Err(ReviewError::NotFound) => Err(Error::NotFound),
+        Err(ReviewError::UnknownKind) => Ok(kind_unknown(&kind).into_response()),
+        Err(ReviewError::Launcher) => Err(super::coded_error(
+            StatusCode::FORBIDDEN,
+            err_codes::VERSION_APPROVER_IS_LAUNCHER,
+            "the person who launched an AI write never approves it",
+            None,
+        )),
+        Err(ReviewError::Db(e)) => {
+            tracing::error!(error = %e, "version approval failed");
+            Err(Error::InternalServerError)
+        }
+    }
 }
 
 /// OpenAPI paths of this controller (merged by `crate::openapi::spec`).
@@ -1155,7 +1206,8 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         get_location,
         get_containment,
         put_containment,
-        delete_containment
+        delete_containment,
+        approve_version
     ))]
     struct Doc;
     <Doc as utoipa::OpenApi>::openapi()

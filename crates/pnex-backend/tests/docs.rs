@@ -1270,3 +1270,57 @@ async fn approve_records_author_and_approver() {
     })
     .await;
 }
+
+/// D1066: an AI version of a flow is not deployed until approved; the person
+/// who launched the AI write never approves it, another writer does (once);
+/// a viewer and an unknown kind are refused.
+#[tokio::test]
+#[serial]
+async fn an_ai_version_waits_for_another_person() {
+    with_app(|server, env| async move {
+        use sea_orm::ConnectionTrait;
+        let org = personal_org(&server, &env.alice).await;
+        personal_org(&server, &env.bob).await;
+        let (st, flow) = call(&server, "POST", "/api/v1/flows", &env.alice, org,
+            Some(json!({ "name": "ai flow", "graph": { "nodes": [{"id": "i", "kind": "inject", "config": {"repeat_secs": 60}}] } }))).await;
+        assert_eq!(st, 201, "{flow}");
+        let id = flow["id"].as_i64().unwrap();
+        env.db
+            .execute_unprepared(&format!(
+                "UPDATE flow_versions SET ai_generated = true, ai_model = 'm', \
+                   source_ref = 'assistant:' || (SELECT id FROM users WHERE email = 'alice@example.com') \
+                 WHERE flow_id = {id}"
+            ))
+            .await
+            .unwrap();
+        let (st, e) = call(&server, "POST", &format!("/api/v1/flows/{id}/deploy"), &env.alice, org,
+            Some(json!({}))).await;
+        assert_eq!((st, e["error"].as_str()), (409, Some("version-needs-review")), "{e}");
+
+        let approve = format!("/api/v1/resources/flow/{id}/versions/1/approve");
+        let (st, e) = call(&server, "POST", &approve, &env.alice, org, None).await;
+        assert_eq!((st, e["error"].as_str()), (403, Some("version-approver-is-launcher")), "{e}");
+        add_viewer(&server, &env.alice, &env.bob, org).await;
+        let (st, e) = call(&server, "POST", &approve, &env.bob, org, None).await;
+        assert_eq!((st, e["error"].as_str()), (403, Some("access-denied")), "{e}");
+        env.db
+            .execute_unprepared(&format!(
+                "UPDATE organization_members SET role = 'member' WHERE org_id = {org} \
+                   AND user_id = (SELECT id FROM users WHERE email = 'bob@example.com')"
+            ))
+            .await
+            .unwrap();
+        let (st, p) = call(&server, "POST", &approve, &env.bob, org, None).await;
+        assert_eq!(st, 200, "{p}");
+        assert!(p["approved_by"].as_i64().is_some() && p["approved_at"].is_string(), "{p}");
+        let (_, again) = call(&server, "POST", &approve, &env.bob, org, None).await;
+        assert_eq!(again["approved_at"], p["approved_at"], "the first approval is kept");
+        let (st, e) = call(&server, "POST", "/api/v1/resources/device/1/versions/1/approve",
+            &env.bob, org, None).await;
+        assert_eq!((st, e["error"].as_str()), (400, Some("resource-kind-unknown")), "{e}");
+        let (st, _) = call(&server, "POST", &format!("/api/v1/resources/flow/{id}/versions/9/approve"),
+            &env.bob, org, None).await;
+        assert_eq!(st, 404);
+    })
+    .await;
+}

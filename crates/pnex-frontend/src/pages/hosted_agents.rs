@@ -8,7 +8,7 @@ use dioxus_i18n::t;
 use crate::api;
 use crate::api::error::ApiError;
 use crate::app::Route;
-use crate::components::crud::filters::{FilterBar, LabelFilterInput};
+use crate::components::crud::filters::{FilterBar, LabelFilterInput, SearchInput};
 use crate::components::crud::form::FormDialog;
 use crate::components::crud::layout::{ListLayout, DANGER_BTN};
 use crate::components::crud::pager::{ListPager, PAGE_SIZE};
@@ -165,12 +165,13 @@ fn AgentsTab(reload: Signal<u32>, adding: Signal<bool>, tab: Signal<Tab>) -> Ele
     let can_write = access::can("agents:write");
     // D218: label filter ("name" or "name:value"), applied server-side.
     let filter_label = use_signal(String::new);
+    let search = use_signal(String::new);
     let list = use_resource(move || {
         let offset = page() * PAGE_SIZE;
-        let label = filter_label();
+        let (label, term) = (filter_label(), search());
         async move {
             let _ = reload();
-            api::hosted_agents::agents(PAGE_SIZE, offset, &label).await
+            api::hosted_agents::agents(PAGE_SIZE, offset, &label, &term).await
         }
     });
     // D218: own labels of the page rows.
@@ -315,6 +316,12 @@ fn AgentsTab(reload: Signal<u32>, adding: Signal<bool>, tab: Signal<Tab>) -> Ele
             }
         }
         FilterBar {
+            SearchInput {
+                placeholder: t!("common-search-name").to_string(),
+                value: search,
+                on_submit: move |_| {},
+                page: Some(page),
+            }
             LabelFilterInput {
                 placeholder: t!("resources-label-filter-placeholder").to_string(),
                 value: filter_label,
@@ -355,7 +362,7 @@ fn NewAgent(adding: Signal<bool>, reload: Signal<u32>) -> Element {
     let mut busy = use_signal(|| false);
     let mut form_error = use_signal(|| Option::<ApiError>::None);
     let environments =
-        use_resource(move || async move { api::hosted_agents::environments("").await });
+        use_resource(move || async move { api::hosted_agents::environments("", "").await });
     let options: Vec<(String, String)> = match &*environments.value().read() {
         Some(Ok(p)) => p
             .results

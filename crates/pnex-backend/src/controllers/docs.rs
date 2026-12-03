@@ -652,10 +652,11 @@ async fn version_pdf(
     tag = "docs",
     operation_id = "docs_versions_approve",
     summary = "Approve a named version",
-    description = "Records the caller as approver of a frozen version (an AI report may leave the platform once approved). Idempotent: the first approval is kept. Owner, admin or member.",
+    description = "Records the caller as approver of a frozen version (an AI report may leave the platform once approved). Idempotent: the first approval is kept. The person who launched an AI write never approves it. Owner, admin or member.",
     params(("id" = String, Path, format = "uuid", description = "Page id"), ("n" = i64, Path, description = "Version number")),
     responses(
         (status = 200, body = pnex_core::pages::DocVersionSummary),
+        (status = 403, description = "`version-approver-is-launcher`", body = crate::openapi::ErrorDetail),
         (status = 404, body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -668,7 +669,21 @@ async fn approve_version(
     org: OrgContext,
     Path((id, n)): Path<(Uuid, i64)>,
 ) -> Result<Response> {
+    use crate::services::provenance::{approve, ReviewError};
     let d = find_doc(&ctx.db, org.org.id, id).await?;
+    match approve(&ctx.db, org.org.id, "doc", &d.id.to_string(), n, org.auth.user.id).await {
+        Ok(_) => {}
+        Err(ReviewError::NotFound) => return Err(Error::NotFound),
+        Err(ReviewError::Launcher) => {
+            return Err(super::coded_error(
+                axum::http::StatusCode::FORBIDDEN,
+                pnex_core::err_codes::VERSION_APPROVER_IS_LAUNCHER,
+                "the person who launched an AI write never approves it",
+                None,
+            ))
+        }
+        Err(_) => return Err(Error::InternalServerError),
+    }
     let v = doc_versions::Entity::find()
         .filter(doc_versions::Column::DocId.eq(d.id))
         .filter(doc_versions::Column::VersionNumber.eq(n))
@@ -676,16 +691,6 @@ async fn approve_version(
         .await
         .map_err(|_| Error::InternalServerError)?
         .ok_or(Error::NotFound)?;
-    let v = if v.approved_at.is_some() {
-        v
-    } else {
-        let mut a: doc_versions::ActiveModel = v.into();
-        a.approved_by = sea_orm::Set(Some(org.auth.user.id));
-        a.approved_at = sea_orm::Set(Some(chrono::Utc::now().into()));
-        sea_orm::ActiveModelTrait::update(a, &ctx.db)
-            .await
-            .map_err(|_| Error::InternalServerError)?
-    };
     Ok(format::json(DocVersionSummary {
         version_number: v.version_number,
         provenance: crate::version_provenance!(v),

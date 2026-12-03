@@ -64,10 +64,22 @@ pub fn source_label(source_ref: &str) -> String {
     }
 }
 
-/// The source, then the AI mark with its model, then the review.
+/// The version a [`ProvenanceLine`] may approve: its kind, object id and number.
+#[derive(Clone, PartialEq)]
+pub struct ApproveTarget {
+    pub kind: &'static str,
+    pub id: String,
+    pub n: i64,
+}
+
+/// The source, then the AI mark with its model, then the review. With
+/// `approve`, a person who may write the kind approves an AI version here.
 #[component]
-pub fn ProvenanceLine(p: Provenance) -> Element {
+pub fn ProvenanceLine(p: Provenance, #[props(default)] approve: Option<ApproveTarget>) -> Element {
     use_member_names();
+    let mut approved = use_signal(|| None::<Provenance>);
+    let p = approved().unwrap_or(p);
+    let pending = p.needs_review().then_some(approve).flatten();
     let reviewed = p.approved_at.as_ref().map(|at| {
         t!(
             "version-approved",
@@ -90,6 +102,29 @@ pub fn ProvenanceLine(p: Provenance) -> Element {
             } else if p.ai_generated {
                 span { class: "rounded bg-amber-50 px-1.5 text-amber-800",
                     {t!("version-ai-unreviewed")}
+                }
+            }
+            if let Some(target) = pending {
+                button {
+                    r#type: "button",
+                    class: "rounded border border-emerald-300 px-1.5 text-emerald-800 hover:bg-emerald-50",
+                    onclick: move |e| {
+                        e.stop_propagation();
+                        let target = target.clone();
+                        spawn(async move {
+                            match crate::api::resources::approve_version(
+                                    target.kind,
+                                    &target.id,
+                                    target.n,
+                                )
+                                .await
+                            {
+                                Ok(p) => approved.set(Some(p)),
+                                Err(e) => crate::state::toasts::error(e),
+                            }
+                        });
+                    },
+                    {t!("version-approve")}
                 }
             }
         }

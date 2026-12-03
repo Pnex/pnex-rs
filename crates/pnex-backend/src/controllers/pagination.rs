@@ -56,6 +56,8 @@ pub struct LabeledPageQuery {
     pub offset: Option<String>,
     /// Label filter `name` / `name:value` (D218), several comma-separated terms all required.
     pub label: Option<String>,
+    /// Part of the name (case-insensitive).
+    pub search: Option<String>,
 }
 
 impl LabeledPageQuery {
@@ -63,25 +65,40 @@ impl LabeledPageQuery {
         PageParams::from(self.limit.as_deref(), self.offset.as_deref())
     }
 
-    /// The `label` filter as envelope filters (kept in the page links).
+    /// The `label` and `search` filters as envelope filters (kept in the page links).
     pub fn filters(&self) -> Vec<(String, String)> {
-        self.label
-            .as_deref()
-            .filter(|l| !l.is_empty())
-            .map(|l| vec![("label".to_string(), l.to_string())])
-            .unwrap_or_default()
+        [("label", &self.label), ("search", &self.search)]
+            .into_iter()
+            .filter_map(|(k, v)| {
+                v.as_deref()
+                    .map(str::trim)
+                    .filter(|v| !v.is_empty())
+                    .map(|v| (k.to_string(), v.to_string()))
+            })
+            .collect()
     }
 
-    /// Uuid rows of `kind` that carry the labels; `None` without a filter.
+    /// Uuid rows of `kind` that carry the labels and whose name holds the
+    /// search; `None` without a filter.
     pub async fn uuids(
         &self,
         db: &sea_orm::DatabaseConnection,
         org_id: i64,
         kind: &str,
     ) -> Result<Option<Vec<uuid::Uuid>>, axum::response::Response> {
-        Ok(label_ids(db, org_id, self.label.as_deref(), kind)
-            .await?
-            .map(|ids| parse_ids(&ids)))
+        use axum::response::IntoResponse;
+        let labeled = label_ids(db, org_id, self.label.as_deref(), kind).await?;
+        let named = match self.search.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+            Some(term) => crate::services::resources::labels::name_ids(db, org_id, kind, term)
+                .await
+                .map_err(|_| axum::http::StatusCode::INTERNAL_SERVER_ERROR.into_response())?,
+            None => None,
+        };
+        let ids = match (labeled, named) {
+            (Some(a), Some(b)) => Some(a.into_iter().filter(|i| b.contains(i)).collect()),
+            (a, b) => a.or_else(|| b.map(|s| s.into_iter().collect())),
+        };
+        Ok(ids.map(|ids: Vec<String>| parse_ids(&ids)))
     }
 }
 

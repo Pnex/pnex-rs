@@ -1200,6 +1200,8 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("resources_labels_get", Access::Org("resources:read")),
     ("resources_labels_query", Access::Org("resources:read")),
     ("resources_labels_set", Access::Org("resources:write")),
+    // The write permission of the kind is checked too (D1066).
+    ("resources_versions_approve", Access::Org("resources:write")),
     ("resources_location_get", Access::Org("resources:read")),
     ("resources_search", Access::Org("resources:read")),
     ("search_global", Access::Org("search:read")),

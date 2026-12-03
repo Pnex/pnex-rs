@@ -169,6 +169,36 @@ fn label_only_table(kind: &str) -> Option<(&'static str, &'static str, &'static 
     })
 }
 
+/// Ids of the org rows of a label-only kind whose name holds `term`
+/// (case-insensitive); `None` for any other kind.
+pub async fn name_ids(
+    db: &DatabaseConnection,
+    org_id: i64,
+    kind: &str,
+    term: &str,
+) -> Result<Option<HashSet<String>>, DbErr> {
+    let Some((table, title, _)) = label_only_table(kind) else {
+        return Ok(None);
+    };
+    let pattern = format!(
+        "%{}%",
+        term.replace('\\', "\\\\").replace('%', "\\%").replace('_', "\\_")
+    );
+    let sql = format!("SELECT id::text AS id FROM {table} WHERE org_id = $1 AND {title} ILIKE $2");
+    let rows = db
+        .query_all_raw(sea_orm::Statement::from_sql_and_values(
+            db.get_database_backend(),
+            sql,
+            [org_id.into(), pattern.into()],
+        ))
+        .await?;
+    Ok(Some(
+        rows.iter()
+            .filter_map(|r| r.try_get::<String>("", "id").ok())
+            .collect(),
+    ))
+}
+
 /// Whether `id` is a row of the org for a label-only kind: `None` when the
 /// kind is not label-only (the caller checks the ontology registry).
 pub async fn label_only_exists(

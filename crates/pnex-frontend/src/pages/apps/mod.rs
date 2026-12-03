@@ -13,7 +13,7 @@ use pnex_core::apps::AppView;
 
 use crate::api;
 use crate::app::Route;
-use crate::components::crud::filters::{FilterBar, LabelFilterInput};
+use crate::components::crud::filters::{FilterBar, LabelFilterInput, SearchInput};
 use crate::components::crud::layout::ListLayout;
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
@@ -43,10 +43,11 @@ pub fn Apps() -> Element {
     let mut reload = use_signal(|| 0u32);
     // D218: label filter ("name" or "name:value"), applied server-side.
     let filter_label = use_signal(String::new);
+    let search = use_signal(String::new);
     let apps = use_resource(move || {
         let _ = reload();
-        let label = filter_label();
-        async move { api::apps::list(&label).await }
+        let (label, term) = (filter_label(), search());
+        async move { api::apps::list(&label, &term).await }
     });
     // D218: own labels of the loaded rows.
     let row_labels = use_row_labels(pnex_core::resources::KIND_APP, move || {
@@ -136,6 +137,11 @@ pub fn Apps() -> Element {
             on_refresh: move |_| reload.with_mut(|r| *r += 1),
             filters: rsx! {
                 FilterBar {
+                    SearchInput {
+                        placeholder: t!("common-search-name").to_string(),
+                        value: search,
+                        on_submit: move |_| {},
+                    }
                     LabelFilterInput {
                         placeholder: t!("resources-label-filter-placeholder").to_string(),
                         value: filter_label,
@@ -162,7 +168,7 @@ pub(crate) fn use_app_by_key(key: String) -> Resource<Option<AppView>> {
     use_resource(move || {
         let key = key.clone();
         async move {
-            api::apps::list("")
+            api::apps::list("", "")
                 .await
                 .ok()?
                 .into_iter()

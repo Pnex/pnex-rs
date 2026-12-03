@@ -81,6 +81,12 @@ fn skill_error(e: SkillError) -> Result<Response> {
             "The text holds what looks like a credential; a skill never carries a secret.",
             None,
         ),
+        SkillError::NeedsReview => super::coded_error(
+            StatusCode::CONFLICT,
+            err_codes::VERSION_NEEDS_REVIEW,
+            "an AI text is activated once a person approved it",
+            None,
+        ),
         SkillError::Db(e) => {
             tracing::error!(error = %e, "agent skill database error");
             Error::InternalServerError
@@ -369,7 +375,7 @@ async fn diff(
         (status = 200, body = AgentSkill),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`agent-skill-not-found`, `agent-skill-version-not-found`", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`agent-skill-version-conflict` (args `current`)", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`agent-skill-version-conflict` (args `current`); `version-needs-review`: an AI text not yet approved", body = crate::openapi::ErrorDetail),
         (status = 422, description = "`agent-skill-secret`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))

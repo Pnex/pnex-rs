@@ -66,7 +66,14 @@ pub fn VersionsDrawer(
                                             span { class: "text-xs text-gray-500 ml-auto", {date_label(&v.created_at)} }
                                         }
                                         div { class: "text-xs text-gray-500",
-                                            crate::components::provenance::ProvenanceLine { p: v.provenance.clone() }
+                                            crate::components::provenance::ProvenanceLine {
+                                                p: v.provenance.clone(),
+                                                approve: crate::state::access::can("dashboards:write").then(|| crate::components::provenance::ApproveTarget {
+                                                    kind: "dashboard",
+                                                    id: cx.dashboard_id.cloned(),
+                                                    n: v.version_number,
+                                                }),
+                                            }
                                         }
                                         div { class: "flex items-center gap-2",
                                             button {

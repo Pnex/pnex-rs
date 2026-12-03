@@ -39,6 +39,7 @@ pub(super) fn VersionsDrawer(
             rows,
             active_version,
             can_write,
+            approve: Some(("pipeline", recipe_id.clone())),
             error: error(),
             on_close,
             on_open: move |row: VersionRow| {

@@ -344,6 +344,7 @@ pub(super) fn EnvironmentEditor(env_id: String, on_back: Callback<()>) -> Elemen
                     rows,
                     active_version: latest,
                     can_write,
+                    approve: Some(("environment", env_id.clone())),
                     on_close: move |_| versions_open.set(false),
                     on_open: move |row: VersionRow| {
                         if let Some(v) = find_version(row.version, &open_list) {

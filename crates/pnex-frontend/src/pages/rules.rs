@@ -11,7 +11,7 @@ use pnex_core::rules::{Cmp, Rule, RuleCondition, RuleKind};
 use crate::api;
 use crate::api::error_i18n::localize;
 use crate::components::confirm::ConfirmDialog;
-use crate::components::crud::filters::{FilterBar, LabelFilterInput};
+use crate::components::crud::filters::{FilterBar, LabelFilterInput, SearchInput};
 use crate::components::crud::layout::{ListLayout, DANGER_BTN};
 use crate::components::crud::pager::{page_slice, ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
@@ -74,11 +74,12 @@ pub fn Rules() -> Element {
     let mut page = use_signal(|| 0i64);
     // D218: label filter ("name" or "name:value"), applied server-side.
     let filter_label = use_signal(String::new);
+    let search = use_signal(String::new);
     let list = use_resource(move || {
-        let label = filter_label();
+        let (label, term) = (filter_label(), search());
         async move {
             let _ = reload();
-            api::rules::list(&label).await
+            api::rules::list(&label, &term).await
         }
     });
     // D218: own labels of the loaded rows (whole list, paged client-side).
@@ -178,6 +179,12 @@ pub fn Rules() -> Element {
             on_refresh: move |_| reload.with_mut(|r| *r += 1),
             filters: rsx! {
                 FilterBar {
+                    SearchInput {
+                        placeholder: t!("common-search-name").to_string(),
+                        value: search,
+                        on_submit: move |_| {},
+                        page: Some(page),
+                    }
                     LabelFilterInput {
                         placeholder: t!("resources-label-filter-placeholder").to_string(),
                         value: filter_label,

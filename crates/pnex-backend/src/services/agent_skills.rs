@@ -30,6 +30,8 @@ pub enum SkillError {
     NameTaken,
     VersionConflict { current: i32 },
     Secret,
+    /// An AI text not yet approved (D1066).
+    NeedsReview,
     Db(DbErr),
 }
 
@@ -357,6 +359,9 @@ pub async fn activate(
     let text = version(db, org_id, id, body.number).await?;
     if holds_a_secret(&text.body) {
         return Err(SkillError::Secret);
+    }
+    if text.provenance.needs_review() {
+        return Err(SkillError::NeedsReview);
     }
     let txn = db.begin().await?;
     let done = txn

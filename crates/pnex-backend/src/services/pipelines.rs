@@ -1010,6 +1010,21 @@ async fn run_job(ctx: &AppContext, job: &Job) -> Result<(), (String, serde_json:
             serde_json::Value::Null,
         )
     };
+    // D1066: an AI version runs once a person approved it, whatever started the run.
+    if crate::services::provenance::needs_review(
+        &ctx.db,
+        "pipeline",
+        &job.pipeline_id.to_string(),
+        i64::from(job.version),
+    )
+    .await
+    .map_err(db_failure)?
+    {
+        return Err((
+            err_codes::VERSION_NEEDS_REVIEW.to_string(),
+            serde_json::Value::Null,
+        ));
+    }
     let document: String = ctx
         .db
         .query_one_raw(stmt(

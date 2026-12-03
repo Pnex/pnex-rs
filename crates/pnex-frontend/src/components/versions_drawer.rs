@@ -39,6 +39,9 @@ pub fn VersionsDrawer(
     /// Label of the restore verb, when the caller's word differs (skills: "Activate").
     #[props(default)]
     restore_label: Option<String>,
+    /// Kind and object id: a writer approves an AI version from its row (D1066).
+    #[props(default)]
+    approve: Option<(&'static str, String)>,
     on_close: EventHandler<()>,
     on_open: EventHandler<VersionRow>,
     on_restore: EventHandler<i32>,
@@ -139,7 +142,17 @@ pub fn VersionsDrawer(
                             }
                             if let Some(p) = v.provenance.clone() {
                                 p { class: "text-xs text-slate",
-                                    crate::components::provenance::ProvenanceLine { p }
+                                    crate::components::provenance::ProvenanceLine {
+                                        p,
+                                        approve: approve
+                                            .clone()
+                                            .filter(|_| can_write)
+                                            .map(|(kind, id)| crate::components::provenance::ApproveTarget {
+                                                kind,
+                                                id,
+                                                n: i64::from(v.version),
+                                            }),
+                                    }
                                 }
                             }
                             div { class: "flex flex-wrap gap-2",

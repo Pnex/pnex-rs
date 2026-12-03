@@ -23,8 +23,13 @@ fn body<T: serde::Serialize>(input: &T) -> Result<serde_json::Value, ApiError> {
 }
 
 /// `label`: D218 filter (`name` or `name:value`), empty = all.
-pub async fn agents(limit: i64, offset: i64, label: &str) -> Result<Paginated<Agent>, ApiError> {
-    let query = client::filter_query(&[("label", Some(label))]);
+pub async fn agents(
+    limit: i64,
+    offset: i64,
+    label: &str,
+    search: &str,
+) -> Result<Paginated<Agent>, ApiError> {
+    let query = client::filter_query(&[("label", Some(label)), ("search", Some(search))]);
     let sep = if query.is_empty() { '?' } else { '&' };
     client::request(
         reqwest::Method::GET,
@@ -188,8 +193,8 @@ pub async fn artifact_content(id: &str) -> Result<Vec<u8>, ApiError> {
 }
 
 /// `label`: D218 filter (`name` or `name:value`), empty = all.
-pub async fn environments(label: &str) -> Result<Paginated<Environment>, ApiError> {
-    let query = client::filter_query(&[("label", Some(label))]);
+pub async fn environments(label: &str, search: &str) -> Result<Paginated<Environment>, ApiError> {
+    let query = client::filter_query(&[("label", Some(label)), ("search", Some(search))]);
     let sep = if query.is_empty() { '?' } else { '&' };
     client::request(
         reqwest::Method::GET,

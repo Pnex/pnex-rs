@@ -8,7 +8,7 @@ use dioxus_i18n::t;
 use crate::api;
 use crate::api::error::ApiError;
 use crate::api::error_i18n::localize;
-use crate::components::crud::filters::{FilterBar, LabelFilterInput};
+use crate::components::crud::filters::{FilterBar, LabelFilterInput, SearchInput};
 use crate::components::crud::form::FormDialog;
 use crate::components::crud::layout::DANGER_BTN;
 use crate::components::crud::pager::{ListPager, PAGE_SIZE};
@@ -35,12 +35,13 @@ pub fn SkillsTab(reload: Signal<u32>) -> Element {
     let can_delete = access::can("agents:delete");
     // D218: label filter ("name" or "name:value"), applied server-side.
     let filter_label = use_signal(String::new);
+    let search = use_signal(String::new);
     let list = use_resource(move || {
         let offset = page() * PAGE_SIZE;
-        let label = filter_label();
+        let (label, term) = (filter_label(), search());
         async move {
             let _ = reload();
-            api::agent_skills::list(PAGE_SIZE, offset, &label).await
+            api::agent_skills::list(PAGE_SIZE, offset, &label, &term).await
         }
     });
     // D218: own labels of the page rows.
@@ -166,6 +167,12 @@ pub fn SkillsTab(reload: Signal<u32>) -> Element {
             }
         }
         FilterBar {
+            SearchInput {
+                placeholder: t!("common-search-name").to_string(),
+                value: search,
+                on_submit: move |_| {},
+                page: Some(page),
+            }
             LabelFilterInput {
                 placeholder: t!("resources-label-filter-placeholder").to_string(),
                 value: filter_label,
@@ -478,6 +485,7 @@ fn SkillEditor(id: String, open: Signal<Option<String>>, reload: Signal<u32>) ->
                 can_write,
                 error: restore_error(),
                 restore_label: Some(t!("agents-skill-activate").to_string()),
+                approve: Some(("agent_skill", id.clone())),
                 on_close: move |_| versions_open.set(false),
                 on_open,
                 on_restore: on_activate,
@@ -497,7 +505,7 @@ fn PinDialog(skill_id: String, version: i32, pinning: Signal<bool>) -> Element {
     let mut picked = use_signal(String::new);
     let mut busy = use_signal(|| false);
     let mut form_error = use_signal(|| Option::<ApiError>::None);
-    let agents = use_resource(move || async move { api::hosted_agents::agents(100, 0, "").await });
+    let agents = use_resource(move || async move { api::hosted_agents::agents(100, 0, "", "").await });
     let list: Vec<Agent> = match &*agents.value().read() {
         Some(Ok(p)) => p.results.clone(),
         _ => Vec::new(),

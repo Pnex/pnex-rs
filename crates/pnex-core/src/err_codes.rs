@@ -1137,6 +1137,13 @@ pub const TRACK_IMPORT_UNREADABLE: &str = "track-import-unreadable";
 /// Only the author edits a comment; the author or an admin deletes it.
 pub const DOC_COMMENT_NOT_AUTHOR: &str = "doc-comment-not-author";
 
+// ── Version review (ontology.md D1066) ───────────────────────────────────
+
+/// The person who launched an AI write never approves it.
+pub const VERSION_APPROVER_IS_LAUNCHER: &str = "version-approver-is-launcher";
+/// An AI version not yet approved is not deployed, activated nor run.
+pub const VERSION_NEEDS_REVIEW: &str = "version-needs-review";
+
 // ── Vision Lab (vision.md D198–D200) ─────────────────────
 
 pub const LAB_PROJECT_NOT_FOUND: &str = "lab-project-not-found";
@@ -1920,6 +1927,8 @@ pub const ALL: &[&str] = &[
     TIME_RANGE_SCOPE_UNKNOWN,
     // Pages
     DOC_COMMENT_NOT_AUTHOR,
+    VERSION_APPROVER_IS_LAUNCHER,
+    VERSION_NEEDS_REVIEW,
     CONNECTION_SHARE_PERSONAL_ORG,
 ];
 

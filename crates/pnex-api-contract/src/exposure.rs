@@ -702,6 +702,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "cases_proposals_reject",
             "cases_proposals_retain",
             "docs_versions_approve",
+            "resources_versions_approve",
             "agent_skills_activate",
             "proposals_decide",
         ],

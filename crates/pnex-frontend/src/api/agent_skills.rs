@@ -14,8 +14,13 @@ fn body<T: serde::Serialize>(input: &T) -> Result<serde_json::Value, ApiError> {
 }
 
 /// `label`: D218 filter (`name` or `name:value`), empty = all.
-pub async fn list(limit: i64, offset: i64, label: &str) -> Result<Paginated<AgentSkill>, ApiError> {
-    let query = client::filter_query(&[("label", Some(label))]);
+pub async fn list(
+    limit: i64,
+    offset: i64,
+    label: &str,
+    search: &str,
+) -> Result<Paginated<AgentSkill>, ApiError> {
+    let query = client::filter_query(&[("label", Some(label)), ("search", Some(search))]);
     let sep = if query.is_empty() { '?' } else { '&' };
     client::request(
         reqwest::Method::GET,

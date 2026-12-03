@@ -5574,6 +5574,8 @@ docs-slash-basic = Basic blocks
 docs-slash-empty = No results
 docs-add-block = Click to add a block below
 err-doc-comment-not-author = Only the author can change this comment.
+err-version-approver-is-launcher = You launched this AI write: another person must approve it.
+err-version-needs-review = An AI wrote this version. A person must approve it before this step.
 
 # Cases (cases.md)
 nav-cases = Cases
@@ -7705,4 +7707,5 @@ version-source-unknown = Unknown source
 version-source-other = Source: { $kind }
 version-ai = AI
 version-ai-unreviewed = To approve
+version-approve = Approve
 version-approved = Approved by { $by } on { $date }

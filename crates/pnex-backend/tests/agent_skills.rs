@@ -107,6 +107,12 @@ async fn every_text_is_a_draft_until_a_person_activates_it() {
         assert_eq!(skill["active_number"], Value::Null, "born a draft");
         let id = skill["id"].as_str().unwrap().to_string();
         let one = format!("/api/v1/agent-skills/{id}");
+        // The list searches the name, case-insensitively; `%` is a letter.
+        for (term, n) in [("REVIEW", 1), ("deploy", 0), ("%", 0)] {
+            let (_, found) = call(&server, &env.alice, org, "GET",
+                &format!("/api/v1/agent-skills?search={term}"), None).await;
+            assert_eq!(found["count"], n, "{term}: {found}");
+        }
 
         // Names are file names, unique in the org.
         for (name, status) in [("code-review", 409), ("Code Review", 400), ("a/b", 400)] {

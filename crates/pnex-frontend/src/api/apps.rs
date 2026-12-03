@@ -11,8 +11,8 @@ use crate::api::error::ApiError;
 use crate::api::media::urlencode;
 
 /// `GET /api/v1/apps`; `label`: D218 filter (`name` or `name:value`), empty = all.
-pub async fn list(label: &str) -> Result<Vec<AppView>, ApiError> {
-    let query = client::filter_query(&[("label", Some(label))]);
+pub async fn list(label: &str, search: &str) -> Result<Vec<AppView>, ApiError> {
+    let query = client::filter_query(&[("label", Some(label)), ("search", Some(search))]);
     client::request_all(&format!("/api/v1/apps{query}")).await
 }
 

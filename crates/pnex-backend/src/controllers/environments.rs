@@ -124,6 +124,13 @@ fn environment_error(e: EnvironmentError) -> Result<Response> {
                 "The registry of this environment has no write secret.",
             ),
         ),
+        EnvironmentError::NeedsReview => Error::CustomError(
+            StatusCode::CONFLICT,
+            ErrorDetail::new(
+                err_codes::VERSION_NEEDS_REVIEW,
+                "An AI version is built once a person approved it.",
+            ),
+        ),
         EnvironmentError::BuildRunning => Error::CustomError(
             StatusCode::CONFLICT,
             ErrorDetail::new(
@@ -436,7 +443,7 @@ async fn version(
         (status = 201, body = pnex_core::environments::EnvironmentBuild),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`environment-not-found` or `environment-version-not-found`", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`environment-build-unavailable`, `environment-build-no-write-secret` or `environment-build-running`", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`environment-build-unavailable`, `environment-build-no-write-secret`, `environment-build-running` or `version-needs-review` (an AI version not yet approved)", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]

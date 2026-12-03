@@ -66,7 +66,14 @@ pub(crate) fn VersionsDrawer(
                                             span { class: "text-xs text-gray-500 ml-auto", {date_label(&version.created_at)} }
                                         }
                                         div { class: "text-xs text-gray-500",
-                                            crate::components::provenance::ProvenanceLine { p: version.provenance.clone() }
+                                            crate::components::provenance::ProvenanceLine {
+                                                p: version.provenance.clone(),
+                                                approve: can_write.then(|| crate::components::provenance::ApproveTarget {
+                                                    kind: "flow",
+                                                    id: flow_id.to_string(),
+                                                    n: version.version_number,
+                                                }),
+                                            }
                                             if let Some(note) = &version.note {
                                                 p { class: "mt-0.5 text-gray-600", {note.clone()} }
                                             }

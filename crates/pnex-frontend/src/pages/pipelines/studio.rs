@@ -553,6 +553,7 @@ pub fn PipelineStudio(id: String) -> Element {
                 rows,
                 active_version: version().unwrap_or_default(),
                 can_write,
+                approve: Some(("pipeline", id())),
                 error: restore_error(),
                 on_close: move |_| versions_open.set(false),
                 on_open: move |v: VersionRow| {

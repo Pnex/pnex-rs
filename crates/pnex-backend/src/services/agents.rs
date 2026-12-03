@@ -40,6 +40,8 @@ pub enum AgentError {
         permission: String,
     },
     ProviderNotFound,
+    /// The record in force is an AI version not yet approved (D1066).
+    NeedsReview,
     Run(AgentRunError),
     Db(DbErr),
 }
@@ -509,6 +511,11 @@ async fn start_agent(
     start: &AgentRunStart,
 ) -> Result<pnex_core::agent_runs::AgentRun, AgentError> {
     let id = Uuid::parse_str(&agent.id).map_err(|e| DbErr::Custom(e.to_string()))?;
+    if crate::services::provenance::needs_review(db, "agent", &agent.id, i64::from(agent.version))
+        .await?
+    {
+        return Err(AgentError::NeedsReview);
+    }
     // A skill removed since the record was saved: said now, not missing from the sandbox.
     if let Some((field, token)) =
         crate::services::agent_skills::check_pins(db, org_id, &agent.spec.skills).await?

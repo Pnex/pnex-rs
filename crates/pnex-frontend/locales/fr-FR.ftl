@@ -5573,6 +5573,8 @@ docs-slash-basic = Blocs de base
 docs-slash-empty = Aucun résultat
 docs-add-block = Cliquez pour ajouter un bloc en dessous
 err-doc-comment-not-author = Seul l'auteur peut modifier ce commentaire.
+err-version-approver-is-launcher = Vous avez lancé cette écriture IA : une autre personne doit l'approuver.
+err-version-needs-review = Cette version a été écrite par une IA. Une personne doit l'approuver avant cette étape.
 
 # Cases (cases.md)
 nav-cases = Dossiers d'enquête
@@ -7701,4 +7703,5 @@ version-source-unknown = Source inconnue
 version-source-other = Source : { $kind }
 version-ai = IA
 version-ai-unreviewed = À approuver
+version-approve = Approuver
 version-approved = Approuvée par { $by } le { $date }

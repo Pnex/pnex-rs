@@ -56,6 +56,8 @@ pub enum EnvironmentError {
     ScanRefused {
         breaches: u32,
     },
+    /// An AI version not yet approved (D1066).
+    NeedsReview,
     Db(DbErr),
 }
 
@@ -503,6 +505,12 @@ pub async fn start_build(
     };
     if pnex_core::runners::spec_error(&spec).is_some() {
         return Err(EnvironmentError::BuildUnavailable);
+    }
+    // D1066: an AI version is built once a person approved it.
+    if crate::services::provenance::needs_review(db, "environment", &id.to_string(), i64::from(number))
+        .await?
+    {
+        return Err(EnvironmentError::NeedsReview);
     }
     let txn = db.begin().await?;
     // The row lock makes two simultaneous starts wait for each other.
