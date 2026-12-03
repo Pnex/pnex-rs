@@ -214,6 +214,12 @@ pub struct LinkUpsertConfig {
     /// Same for the target (`msg.payload.target_external_id`).
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub target_key: String,
+    /// `@external:<system>`: the link itself is named by
+    /// `msg.payload.link_external_id`, its id in that system (D369). A link
+    /// found between other ends is closed and the new pair takes the
+    /// identity (Shan, 2026-12-03). Empty: the link is the pair's.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub link_key: String,
 }
 
 fn bad(code: &'static str, message: &str) -> Option<(&'static str, String)> {
@@ -321,10 +327,16 @@ impl LinkUpsertConfig {
             return bad("link_upsert_invalid", "invalid keep_best attribute key");
         }
         let end_ok = |k: &str| k.is_empty() || super::external::external_system(k).is_some();
-        if !end_ok(&self.source_key) || !end_ok(&self.target_key) {
+        if !end_ok(&self.source_key) || !end_ok(&self.target_key) || !end_ok(&self.link_key) {
             return bad(
                 "link_upsert_invalid",
                 "an end key is empty or @external:<system>",
+            );
+        }
+        if !self.link_key.is_empty() && self.propose {
+            return bad(
+                "link_upsert_invalid",
+                "an @external link key does not take propose",
             );
         }
         None
@@ -420,6 +432,9 @@ pub struct FlowLinkRequest {
     pub source_external_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target_external_id: Option<String>,
+    /// The link's own id in the system of the node's `link_key`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub link_external_id: Option<String>,
     #[serde(default)]
     pub attributes: Map<String, Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -633,6 +648,15 @@ mod tests {
         };
         assert!(ends("@external:erp").check().is_none());
         assert!(ends("id").check().is_some());
+        let named = |link_key: &str, propose: bool| LinkUpsertConfig {
+            link_type: "works_at".into(),
+            link_key: link_key.into(),
+            propose,
+            ..Default::default()
+        };
+        assert!(named("@external:erp", false).check().is_none());
+        assert!(named("@external:erp", true).check().is_some());
+        assert!(named("erp", false).check().is_some());
     }
 
     #[test]

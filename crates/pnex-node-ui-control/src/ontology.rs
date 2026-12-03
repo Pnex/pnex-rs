@@ -640,6 +640,7 @@ fn link_request(node: FlowNodeRef, p: &Value) -> Option<FlowLinkRequest> {
         target_id,
         source_external_id,
         target_external_id,
+        link_external_id: ext("link_external_id"),
         attributes: p
             .get("attributes")
             .and_then(Value::as_object)
@@ -719,7 +720,12 @@ mod tests {
         .unwrap();
         assert_eq!(r.attributes["role"], json!("x"));
         assert!(link_request(node.clone(), &json!({"source_id": "a"})).is_none());
-        let r = link_request(node, &json!({"source_external_id": 42, "target_id": "b"})).unwrap();
+        let r = link_request(
+            node,
+            &json!({"source_external_id": 42, "target_id": "b", "link_external_id": "L-7"}),
+        )
+        .unwrap();
         assert_eq!(r.source_external_id.as_deref(), Some("42"));
+        assert_eq!(r.link_external_id.as_deref(), Some("L-7"));
     }
 }

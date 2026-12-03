@@ -3899,6 +3899,7 @@ flows-link-upsert-skip-closed = Ne jamais rouvrir un lien déjà fermé pour ces
 flows-link-upsert-propose = Proposer le lien à un humain (page « À valider ») au lieu de l'écrire
 flows-link-upsert-source-system = Système externe de la source (msg.payload.source_external_id) ; vide : msg.payload.source_id
 flows-link-upsert-target-system = Système externe de la cible (msg.payload.target_external_id) ; vide : msg.payload.target_id
+flows-link-upsert-link-system = Système externe du lien lui-même (msg.payload.link_external_id) : un lien trouvé entre d'autres extrémités est fermé, le nouveau reprend son identité ; vide : le lien de la paire
 flows-link-upsert-keep-best = Attribut qui ne fait que monter (ex. score) : un lien ouvert garde ses attributs si le message apporte une valeur plus basse
 flows-action-trigger-help = Un message par déclenchement : payload = les paramètres, msg.object = l'objet, msg.action = qui et quand.
 flows-action-trigger-action = Action

@@ -541,6 +541,8 @@ pub(super) fn LinkUpsertForm(
     let b5 = base.clone();
     let mut p6 = patch;
     let b6 = base.clone();
+    let mut p7 = patch;
+    let b7 = base.clone();
     // Empty: the end is named by its object id.
     let end_key = |system: String| {
         let system = system.trim();
@@ -557,6 +559,11 @@ pub(super) fn LinkUpsertForm(
         .to_string();
     let target_system = initial
         .target_key
+        .strip_prefix(EXTERNAL_KEY_PREFIX)
+        .unwrap_or("")
+        .to_string();
+    let link_system = initial
+        .link_key
         .strip_prefix(EXTERNAL_KEY_PREFIX)
         .unwrap_or("")
         .to_string();
@@ -649,6 +656,19 @@ pub(super) fn LinkUpsertForm(
                     p6(LinkUpsertConfig {
                         target_key: end_key(e.value()),
                         ..b6.clone()
+                    });
+                },
+            }
+            label { class: FIELD_LABEL, {t!("flows-link-upsert-link-system")} }
+            input {
+                class: SELECT,
+                "data-testid": "link-upsert-link-system",
+                disabled: !can_write || initial.propose,
+                value: "{link_system}",
+                onchange: move |e| {
+                    p7(LinkUpsertConfig {
+                        link_key: end_key(e.value()),
+                        ..b7.clone()
                     });
                 },
             }

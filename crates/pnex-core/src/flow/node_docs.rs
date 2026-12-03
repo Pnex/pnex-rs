@@ -590,6 +590,7 @@ pub const NODE_DOCS: &[NodeDoc] = &[
             ("keep_best", "numeric attribute that only rises (e.g. \"score\"): an open link keeps its attributes when the message brings a lower value, so a weaker candidate never degrades a confirmed link; empty = always update"),
             ("source_key", "empty (msg.payload.source_id, an object id) or \"@external:<system>\": the source is the object whose id in that outside system is msg.payload.source_external_id (text or number); unknown = not found"),
             ("target_key", "same for the target: msg.payload.target_id or msg.payload.target_external_id"),
+            ("link_key", "empty or \"@external:<system>\": the link itself is named by msg.payload.link_external_id, its id in that outside system; found between other ends it is closed and the new pair takes the identity; refuses propose"),
         ],
         notes: "msg.payload = {source_id, target_id, attributes?, valid_from?} (object ids), or source_external_id / target_external_id for an end keyed @external. Closing keeps the link in the history. Output: msg.link = the link (valid_to set when skip_closed answered a closed one). Cardinality rules of the link type apply (a second open link where only one is allowed is refused).",
     },

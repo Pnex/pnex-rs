@@ -748,14 +748,63 @@ pub async fn link(
         )
         .await?,
     );
-    let open = resource_edges::Entity::find()
-        .filter(resource_edges::Column::OrgId.eq(org))
-        .filter(resource_edges::Column::Relation.eq(&config.link_type))
-        .filter(resource_edges::Column::SourceObjectId.eq(src))
-        .filter(resource_edges::Column::TargetObjectId.eq(tgt))
-        .filter(resource_edges::Column::ValidTo.is_null())
-        .one(db)
-        .await?;
+    // D369: the link named by its own identity, when the node keys it so.
+    let identity = match pnex_core::ontology::external::external_system(&config.link_key) {
+        Some(system) => Some((
+            system,
+            req.link_external_id
+                .as_deref()
+                .and_then(pnex_core::ontology::external::external_id_of)
+                .ok_or_else(|| invalid("link_external_id", pnex_core::err_codes::FIELD_INVALID))?,
+        )),
+        None => None,
+    };
+    let named = match &identity {
+        Some((system, eid)) => named_link(db, org, &config.link_type, system, eid).await?,
+        None => None,
+    };
+    if let (Some(e), Some((system, eid)), false) = (&named, &identity, config.close) {
+        if (e.source_object_id, e.target_object_id) != (Some(src), Some(tgt)) {
+            // Moved in the outside system: the old pair closes, the new one takes
+            // the identity, in one transaction (Shan, 2026-12-03).
+            let id = e.id;
+            let input = link_input(&config.link_type, src, tgt, req);
+            let moved = super::changes::deferred(async {
+                let txn = db.begin().await?;
+                links::close(&txn, org, &actor, id, req.valid_from.as_deref()).await?;
+                let created = links::create(&txn, org, &actor, &input).await?;
+                super::external_ids::attach_new(
+                    &txn,
+                    org,
+                    super::external_ids::Target::Link(created.id),
+                    system,
+                    eid,
+                )
+                .await?;
+                txn.commit().await?;
+                super::changes::flush();
+                Ok::<_, OntologyError>(created)
+            })
+            .await?;
+            return Ok(view(moved));
+        }
+    }
+    let was_named = named.is_some();
+    let open = match named {
+        Some(e) => Some(e),
+        None => {
+            resource_edges::Entity::find()
+                .filter(resource_edges::Column::OrgId.eq(org))
+                .filter(resource_edges::Column::Relation.eq(&config.link_type))
+                .filter(resource_edges::Column::SourceObjectId.eq(src))
+                .filter(resource_edges::Column::TargetObjectId.eq(tgt))
+                .filter(resource_edges::Column::ValidTo.is_null())
+                .one(db)
+                .await?
+        }
+    };
+    // An open link of the pair that has no identity in that system yet takes it.
+    let unnamed = identity.is_some() && !was_named && open.is_some();
     if open.is_none() && config.skip_closed && !config.close {
         let closed = resource_edges::Entity::find()
             .filter(resource_edges::Column::OrgId.eq(org))
@@ -807,25 +856,73 @@ pub async fn link(
         (Some(e), false) => {
             let mut attrs = e.attributes.as_object().cloned().unwrap_or_default();
             attrs.extend(req.attributes.clone());
-            links::update(db, org, &actor, e.id, &attrs).await?
+            let v = links::update(db, org, &actor, e.id, &attrs).await?;
+            if let (true, Some((system, eid))) = (unnamed, &identity) {
+                let target = super::external_ids::Target::Link(v.id);
+                super::external_ids::attach_new(db, org, target, system, eid).await?;
+            }
+            v
         }
         (None, false) => {
-            links::create(
-                db,
-                org,
-                &actor,
-                &LinkInput {
-                    link_type: config.link_type.clone(),
-                    source_id: src.to_string(),
-                    target_id: tgt.to_string(),
-                    attributes: req.attributes.clone(),
-                    valid_from: req.valid_from.clone(),
-                    valid_to: None,
-                },
-            )
+            let input = link_input(&config.link_type, src, tgt, req);
+            let Some((system, eid)) = &identity else {
+                return Ok(view(links::create(db, org, &actor, &input).await?));
+            };
+            // The link and its identity, in one transaction (D369).
+            super::changes::deferred(async {
+                let txn = db.begin().await?;
+                let created = links::create(&txn, org, &actor, &input).await?;
+                super::external_ids::attach_new(
+                    &txn,
+                    org,
+                    super::external_ids::Target::Link(created.id),
+                    system,
+                    eid,
+                )
+                .await?;
+                txn.commit().await?;
+                super::changes::flush();
+                Ok::<_, OntologyError>(created)
+            })
             .await?
         }
     }))
+}
+
+fn link_input(link_type: &str, src: Uuid, tgt: Uuid, req: &FlowLinkRequest) -> LinkInput {
+    LinkInput {
+        link_type: link_type.to_string(),
+        source_id: src.to_string(),
+        target_id: tgt.to_string(),
+        attributes: req.attributes.clone(),
+        valid_from: req.valid_from.clone(),
+        valid_to: None,
+    }
+}
+
+/// The open link of this type an identity names, if any. A closed one gave
+/// its identity up (D369).
+async fn named_link(
+    db: &DatabaseConnection,
+    org: i64,
+    link_type: &str,
+    system: &str,
+    external_id: &str,
+) -> Result<Option<resource_edges::Model>> {
+    let id = match super::external_ids::resolve(db, org, system, external_id, true).await {
+        Ok(x) => x.link_id,
+        Err(OntologyError::NotFound) => return Ok(None),
+        Err(e) => return Err(e),
+    };
+    let Some(id) = id else {
+        return Ok(None);
+    };
+    Ok(resource_edges::Entity::find_by_id(id)
+        .filter(resource_edges::Column::OrgId.eq(org))
+        .filter(resource_edges::Column::Relation.eq(link_type))
+        .filter(resource_edges::Column::ValidTo.is_null())
+        .one(db)
+        .await?)
 }
 
 /// One end of a link: its object id, or its external id when `key` is

@@ -635,6 +635,12 @@ classDiagram
   `target_key` vaut `@external:<system>`. L'identifiant se lit dans `msg.payload.source_external_id`
   ou `msg.payload.target_external_id`. Une identité inconnue donne la même réponse qu'un id
   inconnu.
+- Le nœud `link_upsert` peut aussi nommer le lien lui-même : `link_key` vaut `@external:<system>`,
+  et l'identifiant se lit dans `msg.payload.link_external_id`. Une identité inconnue crée le lien
+  et son identité dans la même transaction. Un lien ouvert de la paire sans identité la reçoit.
+  Si le lien trouvé relie d'autres extrémités, le nœud le ferme et ouvre le lien de la nouvelle
+  paire, qui reprend l'identité, en une transaction (choix de Shan, 2026-12-03). Cette clé refuse
+  `propose`.
 - Un objet archivé ou un lien fermé cède son identité à la nouvelle cible. Une cible vivante la
   garde : l'écriture est refusée (`ontology-external-id-taken`).
 - Une synchro envoie la `version` qu'elle a lue dans `expected_version`. Si la version stockée est
@@ -1050,8 +1056,7 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
   niveau. Le coût en écriture des index couvrants n'est pas mesuré.
 - **Packs (D368)** : pas de fusion d'une fonction ou d'un flow modifié par l'org avec la version du
   pack, c'est l'une ou l'autre. Le nœud JavaScript ne lit pas les réglages.
-- **D369** : un lien ne se retrouve pas encore par sa propre identité externe dans `link_upsert`,
-  seules ses extrémités le peuvent. L'onglet Provenance montre les identités externes d'un objet,
+- **D369** : l'onglet Provenance montre les identités externes d'un objet,
   mais aucun écran ne les modifie, et aucun écran ne montre celles d'un lien. Les événements
   sortants de toute écriture (extension de D356) ne sont pas faits. La référence d'un objet vers
   un objet d'une autre org par clé naturelle (`legal-research.md` §3.4) est un autre concept, le

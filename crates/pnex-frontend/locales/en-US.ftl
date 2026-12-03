@@ -3900,6 +3900,7 @@ flows-link-upsert-skip-closed = Never reopen a link already closed between these
 flows-link-upsert-propose = Propose the link to a human (To validate page) instead of writing it
 flows-link-upsert-source-system = External system of the source (msg.payload.source_external_id); empty: msg.payload.source_id
 flows-link-upsert-target-system = External system of the target (msg.payload.target_external_id); empty: msg.payload.target_id
+flows-link-upsert-link-system = External system of the link itself (msg.payload.link_external_id): a link found between other ends is closed, the new one takes its identity; empty: the link of the pair
 flows-link-upsert-keep-best = Attribute that only rises (e.g. score): an open link keeps its attributes when the message brings a lower value
 flows-action-trigger-help = One message per invocation: payload = the parameters, msg.object = the object, msg.action = who and when.
 flows-action-trigger-action = Action

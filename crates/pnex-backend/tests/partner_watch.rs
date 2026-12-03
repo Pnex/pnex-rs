@@ -1605,6 +1605,7 @@ async fn deploy_ontology_nodes(db: &DatabaseConnection, org: i64) -> i64 {
             {"id": "x", "kind": "object_upsert", "config": {"object_type": "organization", "key": "@external:erp"}},
             {"id": "k", "kind": "object_upsert", "config": {"object_type": "organization", "key": "@linked:holds"}},
             {"id": "e", "kind": "link_upsert", "config": {"link_type": "accredited_for", "source_key": "@external:erp"}},
+            {"id": "n", "kind": "link_upsert", "config": {"link_type": "accredited_for", "link_key": "@external:erp"}},
             {"id": "l", "kind": "link_upsert", "config": {"link_type": "accredited_for"}},
             {"id": "s", "kind": "link_upsert", "config": {"link_type": "has_website", "skip_closed": true}},
             {"id": "p", "kind": "link_upsert", "config": {"link_type": "has_website", "skip_closed": true, "propose": true}},
@@ -1700,6 +1701,26 @@ async fn flow_nodes_write_as_their_deployed_node() {
         assert_eq!(st, 404);
         let (st, _) = internal(&server, "link", json!({"node": node("e"), "source_id": g["object"]["id"], "target_id": cert["id"]})).await;
         assert_eq!(st, 400, "an @external end needs its external id");
+        // A link named by its own external id: created with it, found again,
+        // and moved when the outside system moved it (Shan, 2026-12-03).
+        let (_, o4) = internal(&server, "upsert", json!({"node": node("u"), "title": "Four", "properties": {"siren": "444444444"}})).await;
+        let (_, o5) = internal(&server, "upsert", json!({"node": node("u"), "title": "Five", "properties": {"siren": "555555555"}})).await;
+        let named = |source: &Value| json!({"node": node("n"), "link_external_id": "L-1", "source_id": source["object"]["id"],
+                                            "target_id": cert["id"]});
+        let (st, n1) = internal(&server, "link", named(&o4)).await;
+        assert_eq!(st, 200, "{n1}");
+        let (st, n2) = internal(&server, "link", named(&o4)).await;
+        assert_eq!((st, n2["id"].clone()), (200, n1["id"].clone()), "{n2}");
+        let (st, n3) = internal(&server, "link", named(&o5)).await;
+        assert_eq!((st, n3["source"]["id"].clone()), (200, o5["object"]["id"].clone()), "{n3}");
+        assert_ne!(n3["id"], n1["id"]);
+        let (_, r) = call(&server, "GET", "/api/v1/ontology/external-ids?system=erp&external_id=L-1&kind=link", &env.alice, org, None).await;
+        assert_eq!(r["link_id"], n3["id"], "{r}");
+        let closed = env.db.execute_unprepared(&format!(
+            "SELECT 1 FROM resource_edges WHERE id = {} AND valid_to IS NOT NULL", n1["id"])).await.unwrap();
+        assert_eq!(closed.rows_affected(), 1, "the old pair is closed");
+        let (st, _) = internal(&server, "link", json!({"node": node("n"), "source_id": o4["object"]["id"], "target_id": cert["id"]})).await;
+        assert_eq!(st, 400, "an @external link key needs its external id");
 
         // `@linked:holds`: the organization holding the certification,
         // created with its link the first time, found the next.
