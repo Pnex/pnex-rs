@@ -718,6 +718,9 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
         "platform: instance administration stays in the UI",
         &[
             "system_agent_limits_set",
+            "system_mail_get",
+            "system_mail_set",
+            "system_mail_test",
             "system_orgs_tier_set",
             "system_retention_default_set",
             "system_retention_history_set",

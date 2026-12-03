@@ -145,7 +145,7 @@ pub(super) async fn channel_detail(
     Ok(format::json(channel_dto(&m, last.get(&m.id), views)).into_response())
 }
 
-pub(super) fn validate_channel_input(
+pub(crate) fn validate_channel_input(
     kind: &str,
     name: &str,
     config: &serde_json::Value,
@@ -257,7 +257,7 @@ pub(super) async fn create_channel(
     let plan = match secrets::notify::plan(
         &ctx.db,
         &ring,
-        org.org.id,
+        Some(org.org.id),
         &params.kind,
         &params.config,
         (!org.can("secrets:write")).then_some(&[][..]),
@@ -367,7 +367,7 @@ pub(super) async fn update_channel(
     let plan = match secrets::notify::plan(
         &ctx.db,
         &ring,
-        org.org.id,
+        Some(org.org.id),
         &params.kind,
         &merged,
         (!org.can("secrets:write")).then_some(held.as_slice()),

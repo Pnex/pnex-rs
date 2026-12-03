@@ -107,6 +107,9 @@ pub fn SecretField(
     /// Only an existing secret may be picked: the consumer stores a secret id, not a value.
     #[props(default)]
     pick_only: bool,
+    /// Only a typed value: no org secret to pick (the platform's system mail, D1063).
+    #[props(default)]
+    type_only: bool,
 ) -> Element {
     let mut draft = draft;
     let managers_only = !read_only && !can_manage;
@@ -228,11 +231,13 @@ pub fn SecretField(
                             {t!("secret-field-type")}
                         }
                     }
-                    button {
-                        r#type: "button",
-                        class: if mode() == Mode::Pick { TAB_ON } else { TAB },
-                        onclick: move |_| mode.set(Mode::Pick),
-                        {t!("secret-field-pick")}
+                    if !type_only {
+                        button {
+                            r#type: "button",
+                            class: if mode() == Mode::Pick { TAB_ON } else { TAB },
+                            onclick: move |_| mode.set(Mode::Pick),
+                            {t!("secret-field-pick")}
+                        }
                     }
                 }
                 if mode() == Mode::Type {

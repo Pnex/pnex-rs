@@ -89,6 +89,7 @@ pub mod secrets;
 pub mod stitch_jobs;
 /// System: O2 retention/cleanup + platform status (D72).
 pub mod system;
+pub mod system_mail;
 /// Topic taxonomies (media.md D168).
 pub mod taxonomies;
 pub mod thermo;

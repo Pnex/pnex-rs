@@ -132,6 +132,7 @@ pub mod stitch;
 pub mod stop;
 pub mod storage_reconcile;
 pub mod surface_controls;
+pub mod system_mail;
 pub mod system_status;
 pub mod telemetry;
 /// Time ranges (media.md D169): CRUD, upsert, CSV/ICS import.

@@ -107,6 +107,7 @@ pub fn spec() -> utoipa::openapi::OpenApi {
         controllers::mailboxes::openapi(),
         controllers::proposals::openapi(),
         controllers::notices::openapi(),
+        controllers::system_mail::openapi(),
         controllers::runners::openapi(),
         controllers::thermo::openapi(),
         controllers::fluid_mixtures::openapi(),

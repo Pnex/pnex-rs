@@ -59,14 +59,15 @@ pub fn held_bindings(kind: &str, config: &serde_json::Value) -> Vec<Binding> {
 
 /// Reads the secret fields of `merged` (the incoming config, after the
 /// "null = unchanged" merge with `existing`) and resolves the plaintext of
-/// each one for validation. A picked secret of another org is `NotFound`.
+/// each one for validation. A picked secret of another owner is `NotFound`.
+/// `owner` = the org, or `None` for the platform's system mail (D1063).
 /// `held` = bindings of the stored channel for a writer without
 /// `can_manage_secrets` (empty for a new channel), `None` for owner/admin:
 /// every reference must match one of them (R9).
 pub async fn plan<C: ConnectionTrait>(
     db: &C,
     ring: &Keyring,
-    org_id: i64,
+    owner: Option<i64>,
     kind: &str,
     merged: &serde_json::Value,
     held: Option<&[Binding]>,
@@ -102,7 +103,7 @@ pub async fn plan<C: ConnectionTrait>(
             binding::check(held, &[(field.clone(), id, dest)])?;
         }
         let plain = match &slot {
-            Slot::Ref(id) => store::reveal(db, ring, Some(org_id), *id).await?,
+            Slot::Ref(id) => store::reveal(db, ring, owner, *id).await?,
             Slot::Typed(v) => v.clone(),
         };
         values.push((field.clone(), plain));
@@ -193,31 +194,32 @@ pub async fn release<C: ConnectionTrait>(
 
 /// The channel config with its references replaced by their values
 /// (backend sends: Test buttons). Memory only — never store nor return it.
+/// `owner` = the org, or `None` for the platform's system mail.
 pub async fn sendable<C: ConnectionTrait>(
     db: &C,
     ring: &Keyring,
-    org_id: i64,
+    owner: Option<i64>,
     kind: &str,
     config: &serde_json::Value,
 ) -> Result<serde_json::Value, StoreError> {
     let mut values = Vec::new();
     for (field, id) in pnex_notify::secrets::secret_refs(kind, config) {
-        values.push((field, store::reveal(db, ring, Some(org_id), id).await?));
+        values.push((field, store::reveal(db, ring, owner, id).await?));
     }
     Ok(pnex_notify::secrets::with_values(config, &values))
 }
 
 /// `field → {secret_id, name}` of a channel config (read model of the
-/// form). A dangling reference is left out.
+/// form). A dangling reference is left out. `owner` as in [`sendable`].
 pub async fn views<C: ConnectionTrait>(
     db: &C,
-    org_id: i64,
+    owner: Option<i64>,
     kind: &str,
     config: &serde_json::Value,
 ) -> Result<std::collections::BTreeMap<String, pnex_core::SecretFieldView>, StoreError> {
     let refs = pnex_notify::secrets::secret_refs(kind, config);
     let ids: Vec<Uuid> = refs.iter().map(|(_, id)| *id).collect();
-    let names = store::names_of(db, Some(org_id), &ids).await?;
+    let names = store::names_of(db, owner, &ids).await?;
     Ok(refs
         .into_iter()
         .filter_map(|(field, id)| {

@@ -289,6 +289,9 @@ pub const NOTIFY_CHANNEL_CONFIG_INVALID: &str = "notify-channel-config-invalid";
 pub const NOTIFY_CHANNEL_FIELD_REQUIRED: &str = "notify-channel-field-required";
 /// A test send failed upstream (`args.detail` = verbatim transport error).
 pub const NOTIFY_TEST_FAILED: &str = "notify-test-failed";
+/// The system mail is not configured, is turned off, or the member has no e-mail
+/// (proposals.md D1063).
+pub const SYSTEM_MAIL_UNSET: &str = "system-mail-unset";
 pub const CAPS_OUT_OF_RANGE: &str = "caps-out-of-range";
 pub const CAPS_FLASH_PINS: &str = "caps-flash-pins";
 pub const CAPS_PSRAM_PINS: &str = "caps-psram-pins";
@@ -1758,6 +1761,7 @@ pub const ALL: &[&str] = &[
     NOTIFY_CHANNEL_CONFIG_INVALID,
     NOTIFY_CHANNEL_FIELD_REQUIRED,
     NOTIFY_TEST_FAILED,
+    SYSTEM_MAIL_UNSET,
     CAPS_OUT_OF_RANGE,
     CAPS_FLASH_PINS,
     CAPS_PSRAM_PINS,

@@ -31984,6 +31984,56 @@
         ],
         "type": "object"
       },
+      "SystemMail": {
+        "description": "The platform's system mail (proposals.md D1063): the SMTP channel PneX sends its\nown e-mails through, the default channel of every org. Secrets as in\n[`NotifyChannel`]: masked, with their vault references.",
+        "properties": {
+          "config": {
+            "description": "`smtp` channel config, secrets masked."
+          },
+          "configured": {
+            "description": "False until a platform admin saves it: no e-mail leaves PneX.",
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "secrets": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SecretFieldView"
+            },
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "secrets_set": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "configured",
+          "enabled",
+          "config",
+          "secrets_set"
+        ],
+        "type": "object"
+      },
+      "SystemMailInput": {
+        "description": "Body of `PUT /api/v1/system/mail`: an `smtp` channel config (an absent or `null`\nsecret keeps its value) and whether it sends.",
+        "properties": {
+          "config": {},
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "config"
+        ],
+        "type": "object"
+      },
       "SystemStatus": {
         "description": "`GET /api/v1/system/status` — platform-wide status (platform admin).",
         "properties": {
@@ -97684,6 +97734,179 @@
           }
         ],
         "summary": "Set the global limits of hosted agents",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/api/v1/system/mail": {
+      "get": {
+        "description": "Platform admin only. The SMTP channel PneX sends its own e-mails through (notices of proposals, by default for every org): its config with secrets masked, and whether it sends.",
+        "operationId": "system_mail_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemMail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`platform-admin-required`: not a platform admin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the system mail",
+        "tags": [
+          "system"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "put": {
+        "description": "Platform admin only. Saves the SMTP channel of the system mail. A typed secret is stored in the platform's vault; an absent or `null` secret keeps its value.",
+        "operationId": "system_mail_set",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SystemMailInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemMail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`notify-channel-config-invalid` (`args.detail`), `notify-channel-field-required` (`args.field`) or a vault error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`platform-admin-required`: not a platform admin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set the system mail",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/api/v1/system/mail/test": {
+      "post": {
+        "description": "Platform admin only. Sends a test e-mail through the saved system mail to the caller's own account address.",
+        "operationId": "system_mail_test",
+        "responses": {
+          "204": {
+            "description": "Sent"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`platform-admin-required`: not a platform admin"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`system-mail-unset`: not configured or turned off, or the caller has no e-mail"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`notify-test-failed` (`args.detail`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send a test of the system mail",
         "tags": [
           "system"
         ]

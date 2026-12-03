@@ -277,7 +277,7 @@ async fn send_channel(
             match crate::services::secrets::notify::sendable(
                 &ctx.db,
                 &ring,
-                org_id,
+                Some(org_id),
                 &channel.kind,
                 &channel.config,
             )

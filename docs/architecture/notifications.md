@@ -274,6 +274,14 @@ POST   /api/v1/notices/{id}/read                → 204, idempotent             
 POST   /api/v1/notices/read                     → 204, tous les non lus         (notices:write)
 ```
 
+Routes de l'e-mail système (admin de plateforme, D1063). L'e-mail système est un canal `smtp` de la plateforme. Il est rangé sous la clé `system_mail` de `system_settings`. Ses secrets vont dans le coffre de la plateforme (sans org). Il ne garde pas de destinataire : chaque envoi donne le sien.
+
+```
+GET    /api/v1/system/mail                      → SystemMail, secrets masqués
+PUT    /api/v1/system/mail                      {config, enabled} → SystemMail ; secret null = gardé
+POST   /api/v1/system/mail/test                 → 204 vers l'adresse du compte ; 409 system-mail-unset
+```
+
 Un avis porte `kind` et `args`. L'UI rend le texte par la clé `notice-<kind>`. Code : `services/notices.rs`, `controllers/notices.rs`, `components/notice_bell.rs`, migration 000188.
 
 Routes internes du moteur (jeton de service, `Authorization: Bearer` ou `x-pnex-internal-token`) :

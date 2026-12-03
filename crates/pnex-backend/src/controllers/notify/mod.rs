@@ -77,7 +77,7 @@ fn field_status(field: &str, msg: &str) -> Response {
 }
 
 // Submodules (pure code moves from the former single-file controller).
-mod channels;
+pub(crate) mod channels;
 mod deliveries;
 mod helpers;
 mod templates;

@@ -169,6 +169,7 @@ pub fn app_routes() -> AppRoutes {
         .add_route(controllers::mailboxes::routes())
         .add_route(controllers::proposals::routes())
         .add_route(controllers::notices::routes())
+        .add_route(controllers::system_mail::routes())
         .add_route(controllers::runners::routes())
         .add_route(controllers::lab::routes())
         .add_route(controllers::ontology::routes())

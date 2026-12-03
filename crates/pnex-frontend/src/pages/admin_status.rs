@@ -94,6 +94,7 @@ pub fn AdminStatus() -> Element {
                 crate::components::ai_retention::AiRetentionCard { platform: true }
             }
             AgentLimitsCard {}
+            SystemMailCard {}
             section { class: "mt-8 bg-white rounded-lg shadow p-5",
                 SecretsRekey {
                     stale: stale_secrets(&status.value().read()),
@@ -926,5 +927,115 @@ mod tests {
         assert_eq!(parse_gb("20"), Ok(Some(20 * 1024 * 1024 * 1024)));
         assert_eq!(parse_gb("1,5"), Ok(Some(1_610_612_736)));
         assert!(parse_gb("0").is_err() && parse_gb("-3").is_err() && parse_gb("x").is_err());
+    }
+}
+
+/// The platform's system mail (proposals.md D1063): the SMTP channel PneX sends its own
+/// e-mails through, the default of every org's notices.
+#[component]
+fn SystemMailCard() -> Element {
+    let mut reload = use_signal(|| 0u32);
+    let mut editing = use_signal(|| false);
+    let mut testing = use_signal(|| false);
+    let mail = use_resource(move || async move {
+        let _ = reload();
+        api::system::mail().await
+    });
+    let smtp = use_resource(|| async {
+        api::notify::kinds()
+            .await
+            .ok()
+            .and_then(|k| k.into_iter().find(|k| k.kind == "smtp"))
+    });
+    let state = match &*mail.value().read() {
+        Some(Ok(m)) => Some(m.clone()),
+        _ => None,
+    };
+    let status = match &state {
+        None => String::new(),
+        Some(m) if !m.configured => t!("system-mail-unset").to_string(),
+        Some(m) if !m.enabled => t!("system-mail-off").to_string(),
+        Some(m) => {
+            let from = m
+                .config
+                .get("from")
+                .and_then(|v| v.as_str())
+                .unwrap_or_default()
+                .to_string();
+            t!("system-mail-on", from : from).to_string()
+        }
+    };
+    let configured = state.as_ref().is_some_and(|m| m.configured && m.enabled);
+    // The form edits it as a channel without a name.
+    let existing = state
+        .as_ref()
+        .filter(|m| m.configured)
+        .map(|m| pnex_core::NotifyChannel {
+            id: Default::default(),
+            org_id: 0,
+            kind: "smtp".into(),
+            name: String::new(),
+            enabled: m.enabled,
+            config: m.config.clone(),
+            secrets_set: m.secrets_set.clone(),
+            secrets: m.secrets.clone(),
+            last_status: None,
+            last_delivery_at: None,
+            created_at: String::new(),
+            updated_at: String::new(),
+        });
+    let test = move |_| {
+        testing.set(true);
+        spawn(async move {
+            match api::system::test_mail().await {
+                Ok(()) => toasts::success("toast-system-mail-test-sent"),
+                Err(e) => toasts::error(e),
+            }
+            testing.set(false);
+        });
+    };
+    rsx! {
+        section { class: "mt-8 bg-white rounded-lg shadow p-5 space-y-4",
+            div {
+                h2 { class: "text-lg font-semibold text-gray-900", {t!("system-mail-title")} }
+                p { class: "text-sm text-gray-600", {t!("system-mail-help")} }
+            }
+            if let Some(Err(err)) = &*mail.value().read() {
+                p { class: "text-sm text-red-700", {api::error_i18n::localize(err)} }
+            }
+            p { class: "text-sm text-gray-900 wrap-anywhere", "{status}" }
+            div { class: "flex flex-wrap gap-2",
+                button {
+                    class: BTN_PRIMARY_SM,
+                    r#type: "button",
+                    disabled: smtp.read().as_ref().is_none_or(|k| k.is_none()),
+                    onclick: move |_| editing.set(true),
+                    {t!("system-mail-edit")}
+                }
+                if configured {
+                    button {
+                        class: BTN_SECONDARY_SM,
+                        r#type: "button",
+                        disabled: testing(),
+                        onclick: test,
+                        {t!("system-mail-test")}
+                    }
+                }
+            }
+        }
+        if editing() {
+            if let Some(Some(kind_info)) = smtp.read().clone() {
+                crate::components::notify_channel_form::NotifyChannelForm {
+                    kind_info,
+                    existing,
+                    system: true,
+                    on_close: move |_| editing.set(false),
+                    on_saved: move |_| {
+                        editing.set(false);
+                        reload.with_mut(|r| *r += 1);
+                    },
+                }
+            }
+        }
     }
 }
