@@ -6,7 +6,8 @@
 use sea_orm_migration::prelude::*;
 
 /// Native kinds keep their key (`pnex_core::resources::KINDS`).
-const NATIVE: &str = "'device', 'media_asset', 'dashboard', 'tour', 'map_pin', 'flow', 'doc', 'folder'";
+const NATIVE: &str =
+    "'device', 'media_asset', 'dashboard', 'tour', 'map_pin', 'flow', 'doc', 'folder'";
 
 #[derive(DeriveMigrationName)]
 pub struct Migration;

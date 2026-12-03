@@ -3265,20 +3265,58 @@ async fn an_import_keys_objects_by_their_external_id() {
 async fn an_org_type_named_rule_keeps_its_own_labels() {
     with_app(|server, env| async move {
         let org = personal_org(&server, &env.alice).await;
-        let (st, t) = call(&server, "POST", "/api/v1/ontology/types", &env.alice, org,
-            Some(json!({"def": {"key": "rule", "name": "Rule", "properties": []}}))).await;
+        let (st, t) = call(
+            &server,
+            "POST",
+            "/api/v1/ontology/types",
+            &env.alice,
+            org,
+            Some(json!({"def": {"key": "rule", "name": "Rule", "properties": []}})),
+        )
+        .await;
         assert_eq!(st, 201, "{t}");
         let o = object(&server, &env.alice, org, "rule", "R1", json!({})).await;
         let id = o["native_id"].as_str().unwrap();
         let labels = json!({"labels": {"zone": "north"}});
-        let (st, e) = call(&server, "PUT", &format!("/api/v1/resources/rule/{id}/labels"), &env.alice, org, Some(labels.clone())).await;
+        let (st, e) = call(
+            &server,
+            "PUT",
+            &format!("/api/v1/resources/rule/{id}/labels"),
+            &env.alice,
+            org,
+            Some(labels.clone()),
+        )
+        .await;
         assert_eq!(st, 404, "the bare kind is the rules table: {e}");
-        let (st, e) = call(&server, "PUT", &format!("/api/v1/resources/object:rule/{id}/labels"), &env.alice, org, Some(labels)).await;
+        let (st, e) = call(
+            &server,
+            "PUT",
+            &format!("/api/v1/resources/object:rule/{id}/labels"),
+            &env.alice,
+            org,
+            Some(labels),
+        )
+        .await;
         assert_eq!(st, 200, "{e}");
-        let (st, e) = call(&server, "PUT", &format!("/api/v1/resources/object:device/{id}/labels"), &env.alice, org, Some(json!({"labels": {}}))).await;
+        let (st, e) = call(
+            &server,
+            "PUT",
+            &format!("/api/v1/resources/object:device/{id}/labels"),
+            &env.alice,
+            org,
+            Some(json!({"labels": {}})),
+        )
+        .await;
         assert_eq!(st, 400, "a native type keeps its bare kind: {e}");
-        let (_, r) = call(&server, "POST", "/api/v1/ontology/query", &env.alice, org,
-            Some(json!({"type_key": "rule", "label": "zone:north"}))).await;
+        let (_, r) = call(
+            &server,
+            "POST",
+            "/api/v1/ontology/query",
+            &env.alice,
+            org,
+            Some(json!({"type_key": "rule", "label": "zone:north"})),
+        )
+        .await;
         assert_eq!(r["count"], 1, "{r}");
     })
     .await;

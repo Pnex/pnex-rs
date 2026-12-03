@@ -1218,7 +1218,14 @@ async fn model_create(
     org: OrgContext,
     Json(input): Json<AsrModelInput>,
 ) -> Result<Response> {
-    match models::create(&ctx, org.org.id, &format!("manual:{}", org.auth.user.id), &input).await {
+    match models::create(
+        &ctx,
+        org.org.id,
+        &format!("manual:{}", org.auth.user.id),
+        &input,
+    )
+    .await
+    {
         Ok(row) => model_view(&ctx, &row, StatusCode::CREATED).await,
         Err(e) => model_error(e),
     }
@@ -1249,7 +1256,15 @@ async fn model_update(
     Path(id): Path<Uuid>,
     Json(input): Json<AsrModelInput>,
 ) -> Result<Response> {
-    match models::update(&ctx, org.org.id, &format!("manual:{}", org.auth.user.id), id, &input).await {
+    match models::update(
+        &ctx,
+        org.org.id,
+        &format!("manual:{}", org.auth.user.id),
+        id,
+        &input,
+    )
+    .await
+    {
         Ok(row) => model_view(&ctx, &row, StatusCode::OK).await,
         Err(e) => model_error(e),
     }

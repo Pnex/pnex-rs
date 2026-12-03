@@ -65,21 +65,126 @@ struct Versioned {
 }
 
 const VERSIONED: [Versioned; 15] = [
-    Versioned { kind: "flow", versions: "flow_versions", parent: "flow_id", number: "version_number", parents: "flows", write: "flows:write" },
-    Versioned { kind: "function", versions: "function_versions", parent: "function_id", number: "version_number", parents: "functions", write: "functions:write" },
-    Versioned { kind: "dashboard", versions: "dashboard_versions", parent: "dashboard_id", number: "version_number", parents: "dashboards", write: "dashboards:write" },
-    Versioned { kind: "tour", versions: "tour_versions", parent: "tour_id", number: "version_number", parents: "tours", write: "tours:write" },
-    Versioned { kind: "annotation_layer", versions: "annotation_layer_versions", parent: "layer_id", number: "version_number", parents: "annotation_layers", write: "annotation-layers:write" },
-    Versioned { kind: "media_asset", versions: "media_versions", parent: "asset_id", number: "version_number", parents: "media_assets", write: "media:write" },
-    Versioned { kind: "doc", versions: "doc_versions", parent: "doc_id", number: "version_number", parents: "docs", write: "docs:write" },
-    Versioned { kind: "object_type", versions: "object_type_versions", parent: "object_type_id", number: "version", parents: "object_types", write: "ontology:write" },
-    Versioned { kind: "taxonomy", versions: "taxonomy_versions", parent: "taxonomy_id", number: "version", parents: "taxonomies", write: "taxonomies:write" },
-    Versioned { kind: "lab_project", versions: "lab_dataset_versions", parent: "project_id", number: "version", parents: "lab_projects", write: "lab:write" },
-    Versioned { kind: "agent_skill", versions: "agent_skill_versions", parent: "skill_id", number: "number", parents: "agent_skills", write: "agents:write" },
-    Versioned { kind: "agent", versions: "agent_versions", parent: "agent_id", number: "number", parents: "agents", write: "agents:write" },
-    Versioned { kind: "environment", versions: "environment_versions", parent: "environment_id", number: "number", parents: "environments", write: "environments:write" },
-    Versioned { kind: "pipeline", versions: "pipeline_versions", parent: "pipeline_id", number: "version", parents: "pipelines", write: "pipelines:write" },
-    Versioned { kind: "ml_model", versions: "ml_model_versions", parent: "model_id", number: "number", parents: "ml_models", write: "ml:write" },
+    Versioned {
+        kind: "flow",
+        versions: "flow_versions",
+        parent: "flow_id",
+        number: "version_number",
+        parents: "flows",
+        write: "flows:write",
+    },
+    Versioned {
+        kind: "function",
+        versions: "function_versions",
+        parent: "function_id",
+        number: "version_number",
+        parents: "functions",
+        write: "functions:write",
+    },
+    Versioned {
+        kind: "dashboard",
+        versions: "dashboard_versions",
+        parent: "dashboard_id",
+        number: "version_number",
+        parents: "dashboards",
+        write: "dashboards:write",
+    },
+    Versioned {
+        kind: "tour",
+        versions: "tour_versions",
+        parent: "tour_id",
+        number: "version_number",
+        parents: "tours",
+        write: "tours:write",
+    },
+    Versioned {
+        kind: "annotation_layer",
+        versions: "annotation_layer_versions",
+        parent: "layer_id",
+        number: "version_number",
+        parents: "annotation_layers",
+        write: "annotation-layers:write",
+    },
+    Versioned {
+        kind: "media_asset",
+        versions: "media_versions",
+        parent: "asset_id",
+        number: "version_number",
+        parents: "media_assets",
+        write: "media:write",
+    },
+    Versioned {
+        kind: "doc",
+        versions: "doc_versions",
+        parent: "doc_id",
+        number: "version_number",
+        parents: "docs",
+        write: "docs:write",
+    },
+    Versioned {
+        kind: "object_type",
+        versions: "object_type_versions",
+        parent: "object_type_id",
+        number: "version",
+        parents: "object_types",
+        write: "ontology:write",
+    },
+    Versioned {
+        kind: "taxonomy",
+        versions: "taxonomy_versions",
+        parent: "taxonomy_id",
+        number: "version",
+        parents: "taxonomies",
+        write: "taxonomies:write",
+    },
+    Versioned {
+        kind: "lab_project",
+        versions: "lab_dataset_versions",
+        parent: "project_id",
+        number: "version",
+        parents: "lab_projects",
+        write: "lab:write",
+    },
+    Versioned {
+        kind: "agent_skill",
+        versions: "agent_skill_versions",
+        parent: "skill_id",
+        number: "number",
+        parents: "agent_skills",
+        write: "agents:write",
+    },
+    Versioned {
+        kind: "agent",
+        versions: "agent_versions",
+        parent: "agent_id",
+        number: "number",
+        parents: "agents",
+        write: "agents:write",
+    },
+    Versioned {
+        kind: "environment",
+        versions: "environment_versions",
+        parent: "environment_id",
+        number: "number",
+        parents: "environments",
+        write: "environments:write",
+    },
+    Versioned {
+        kind: "pipeline",
+        versions: "pipeline_versions",
+        parent: "pipeline_id",
+        number: "version",
+        parents: "pipelines",
+        write: "pipelines:write",
+    },
+    Versioned {
+        kind: "ml_model",
+        versions: "ml_model_versions",
+        parent: "model_id",
+        number: "number",
+        parents: "ml_models",
+        write: "ml:write",
+    },
 ];
 
 fn versioned(kind: &str) -> Option<&'static Versioned> {
@@ -165,7 +270,10 @@ pub async fn approve(
             vec![org_id.into(), id.into(), n.into()],
         )
     };
-    let row = db.query_one_raw(read()).await?.ok_or(ReviewError::NotFound)?;
+    let row = db
+        .query_one_raw(read())
+        .await?
+        .ok_or(ReviewError::NotFound)?;
     let prov = from_row(&row)?;
     if prov.approved_at.is_some() {
         return Ok(prov);
@@ -182,7 +290,10 @@ pub async fn approve(
         vec![org_id.into(), id.into(), n.into(), approver.into()],
     ))
     .await?;
-    let row = db.query_one_raw(read()).await?.ok_or(ReviewError::NotFound)?;
+    let row = db
+        .query_one_raw(read())
+        .await?
+        .ok_or(ReviewError::NotFound)?;
     Ok(from_row(&row)?)
 }
 

@@ -88,7 +88,12 @@ impl LabeledPageQuery {
     ) -> Result<Option<Vec<uuid::Uuid>>, axum::response::Response> {
         use axum::response::IntoResponse;
         let labeled = label_ids(db, org_id, self.label.as_deref(), kind).await?;
-        let named = match self.search.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        let named = match self
+            .search
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
             Some(term) => crate::services::resources::labels::name_ids(db, org_id, kind, term)
                 .await
                 .map_err(|_| axum::http::StatusCode::INTERNAL_SERVER_ERROR.into_response())?,

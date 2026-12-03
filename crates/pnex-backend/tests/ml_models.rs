@@ -248,7 +248,12 @@ async fn registry_detects_with_a_real_model() {
 async fn a_model_keeps_versions_of_its_settings() {
     let base = common::spawn_mock_rauthy().await;
     unsafe { std::env::set_var("RAUTHY_URL", &base) };
-    let alice = common::valid_token(&base, "00000000-0000-0000-0000-00000000000a", "alice", "alice@example.com");
+    let alice = common::valid_token(
+        &base,
+        "00000000-0000-0000-0000-00000000000a",
+        "alice",
+        "alice@example.com",
+    );
     loco_rs::testing::request::request_with_config::<App, _, _>(
         RequestConfigBuilder::new().build(),
         move |server, ctx| async move {

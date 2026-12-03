@@ -1228,13 +1228,9 @@ insp-text = Texte
 insp-delete = Supprimer le widget
 insp-to-library = Enregistrer comme modèle
 ver-title = Historique
-ver-load = Charger
 ver-restore = Restaurer cette version
 ver-restore-confirm = Re-positionner la version live sur v{ $n } ? Aucune nouvelle version n'est créée.
 ver-restored = Version live re-positionnée sur v{ $n }
-ver-current = live
-ver-drawer-title = Historique des versions
-ver-empty = Aucune version
 
 # Mélanges de fluides personnalisés (CoolProp)
 nav-mixtures = Mélanges fluides

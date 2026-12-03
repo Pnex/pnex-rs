@@ -671,7 +671,16 @@ async fn approve_version(
 ) -> Result<Response> {
     use crate::services::provenance::{approve, ReviewError};
     let d = find_doc(&ctx.db, org.org.id, id).await?;
-    match approve(&ctx.db, org.org.id, "doc", &d.id.to_string(), n, org.auth.user.id).await {
+    match approve(
+        &ctx.db,
+        org.org.id,
+        "doc",
+        &d.id.to_string(),
+        n,
+        org.auth.user.id,
+    )
+    .await
+    {
         Ok(_) => {}
         Err(ReviewError::NotFound) => return Err(Error::NotFound),
         Err(ReviewError::Launcher) => {

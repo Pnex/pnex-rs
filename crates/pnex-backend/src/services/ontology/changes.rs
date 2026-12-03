@@ -488,7 +488,9 @@ pub fn spawn_writer(ctx: &AppContext) {
 /// Takes the queued version changes (D1066, table `version_journal` filled
 /// by a trigger on every versions table), oldest first, up to `BATCH_MAX`.
 /// Removed as read: the journal stays best effort.
-pub async fn drain_versions(db: &sea_orm::DatabaseConnection) -> std::result::Result<Vec<Change>, DbErr> {
+pub async fn drain_versions(
+    db: &sea_orm::DatabaseConnection,
+) -> std::result::Result<Vec<Change>, DbErr> {
     let rows = db
         .query_all_raw(sea_orm::Statement::from_string(
             db.get_database_backend(),

@@ -507,8 +507,13 @@ pub async fn start_build(
         return Err(EnvironmentError::BuildUnavailable);
     }
     // D1066: an AI version is built once a person approved it.
-    if crate::services::provenance::needs_review(db, "environment", &id.to_string(), i64::from(number))
-        .await?
+    if crate::services::provenance::needs_review(
+        db,
+        "environment",
+        &id.to_string(),
+        i64::from(number),
+    )
+    .await?
     {
         return Err(EnvironmentError::NeedsReview);
     }

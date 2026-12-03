@@ -1150,8 +1150,7 @@ async fn search(
             .map(|(kind, id)| SearchResultItem { kind, id })
             .collect();
     // A row the caller may not read leaves the answer (R2, D801).
-    let mut hidden =
-        std::collections::HashMap::<String, std::collections::HashSet<String>>::new();
+    let mut hidden = std::collections::HashMap::<String, std::collections::HashSet<String>>::new();
     for r in &results {
         if !hidden.contains_key(&r.kind) {
             let ids = svc::labels::hidden_ids(&ctx.db, org.org.id, org.auth.user.id, &r.kind)

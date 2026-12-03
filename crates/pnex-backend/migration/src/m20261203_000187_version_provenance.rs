@@ -99,10 +99,7 @@ impl MigrationTrait for Migration {
         .await?;
         // Object and link versions are written by triggers: they copy the
         // source of the row.
-        db.execute_unprepared(
-            CAPTURE_SQL,
-        )
-        .await?;
+        db.execute_unprepared(CAPTURE_SQL).await?;
         // The server always writes the source: no default hides a missing one.
         for t in TABLES {
             db.execute_unprepared(&format!(
@@ -122,7 +119,8 @@ impl MigrationTrait for Migration {
 }
 
 /// Capture triggers of object and link versions (restored by 000189 down).
-pub(crate) const CAPTURE_SQL: &str = "CREATE OR REPLACE FUNCTION object_versions_capture() RETURNS trigger
+pub(crate) const CAPTURE_SQL: &str =
+    "CREATE OR REPLACE FUNCTION object_versions_capture() RETURNS trigger
              LANGUAGE plpgsql AS $$
              BEGIN
                IF (TG_OP = 'INSERT'

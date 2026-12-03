@@ -422,8 +422,18 @@ pub(super) async fn plan(
     if let Some(raw) = q.label.as_deref().filter(|l| !l.trim().is_empty()) {
         let (filter, _) = pnex_core::resources::parse_label_filter(raw);
         let filter = filter.ok_or_else(|| invalid("label", FIELD_INVALID))?;
-        let kind = q.type_key.as_deref().and_then(|t| s.object_type(t)).map(|d| d.label_kind());
-        let hits = crate::services::resources::labels::ids_with_label(db, org_id, &filter, kind.as_deref()).await?;
+        let kind = q
+            .type_key
+            .as_deref()
+            .and_then(|t| s.object_type(t))
+            .map(|d| d.label_kind());
+        let hits = crate::services::resources::labels::ids_with_label(
+            db,
+            org_id,
+            &filter,
+            kind.as_deref(),
+        )
+        .await?;
         // A labels kind names the object's type (`object:<type>` or a native key).
         let prefix = pnex_core::ontology::OBJECT_LABEL_PREFIX;
         let kinds = sql.bind(

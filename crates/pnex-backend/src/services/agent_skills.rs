@@ -24,11 +24,16 @@ use uuid::Uuid;
 
 #[derive(Debug)]
 pub enum SkillError {
-    Invalid { field: String, token: String },
+    Invalid {
+        field: String,
+        token: String,
+    },
     NotFound,
     VersionNotFound,
     NameTaken,
-    VersionConflict { current: i32 },
+    VersionConflict {
+        current: i32,
+    },
     Secret,
     /// An AI text not yet approved (D1066).
     NeedsReview,

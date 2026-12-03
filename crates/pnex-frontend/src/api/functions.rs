@@ -5,8 +5,7 @@
 
 use pnex_core::{
     CreateFunction, FunctionDetail, FunctionSummary, FunctionTestRequest, FunctionTestResponse,
-    FunctionValidateRequest, FunctionValidateResponse, FunctionVersionSummary,
-    SaveFunctionVersion,
+    FunctionValidateRequest, FunctionValidateResponse, FunctionVersionSummary, SaveFunctionVersion,
 };
 
 use crate::api::client;

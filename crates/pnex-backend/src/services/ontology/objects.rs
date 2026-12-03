@@ -507,9 +507,18 @@ pub async fn update_in_with<C: ConnectionTrait>(
             objects::Column::SourceRef,
             Expr::value(actor.source_ref.clone()),
         )
-        .col_expr(objects::Column::AiGenerated, Expr::value(actor.ai.generated))
-        .col_expr(objects::Column::AiModel, Expr::value(actor.ai.model.clone()))
-        .col_expr(objects::Column::ApprovedBy, Expr::value(actor.ai.approved_by))
+        .col_expr(
+            objects::Column::AiGenerated,
+            Expr::value(actor.ai.generated),
+        )
+        .col_expr(
+            objects::Column::AiModel,
+            Expr::value(actor.ai.model.clone()),
+        )
+        .col_expr(
+            objects::Column::ApprovedBy,
+            Expr::value(actor.ai.approved_by),
+        )
         .col_expr(objects::Column::Version, Expr::value(expected + 1))
         .col_expr(objects::Column::UpdatedAt, Expr::value(now))
         .filter(objects::Column::Id.eq(id))

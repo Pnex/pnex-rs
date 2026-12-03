@@ -184,7 +184,9 @@ pub async fn name_ids(
     };
     let pattern = format!(
         "%{}%",
-        term.replace('\\', "\\\\").replace('%', "\\%").replace('_', "\\_")
+        term.replace('\\', "\\\\")
+            .replace('%', "\\%")
+            .replace('_', "\\_")
     );
     let sql = format!("SELECT id::text AS id FROM {table} WHERE org_id = $1 AND {title} ILIKE $2");
     let rows = db

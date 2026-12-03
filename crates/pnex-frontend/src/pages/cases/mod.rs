@@ -96,9 +96,11 @@ pub fn Cases() -> Element {
         }
     });
     // D218: own labels of the page rows (labels API keys objects by native id).
-    let row_labels = use_row_labels(pnex_core::ontology::LABEL_KIND_CASE, move || match &*list.value().read() {
-        Some(Ok(r)) => r.rows.iter().map(|r| r.object.native_id.clone()).collect(),
-        _ => Vec::new(),
+    let row_labels = use_row_labels(pnex_core::ontology::LABEL_KIND_CASE, move || {
+        match &*list.value().read() {
+            Some(Ok(r)) => r.rows.iter().map(|r| r.object.native_id.clone()).collect(),
+            _ => Vec::new(),
+        }
     });
     let mut create = move || {
         let title = draft().trim().to_string();
