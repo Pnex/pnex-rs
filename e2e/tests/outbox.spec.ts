@@ -1,0 +1,59 @@
+// Outbox tab (ontology.md D1061): declare a consumer of the pumps, see a change waiting
+// for it, change its types, then delete it. The key is derived from the test prefix:
+// consumers are not swept between runs.
+import { expect, test } from '../src/fixtures.ts';
+import { dialog } from '../src/pages/shell.ts';
+
+test.describe('outbox', { tag: ['@ontology', '@i18n'] }, () => {
+  test.beforeEach(async ({ api }) => {
+    await api.post('/ontology/packs/maintenance/install', {}).catch(() =>
+      api.post('/ontology/packs/maintenance/install', {}),
+    );
+  });
+
+  test('declares a consumer, shows its waiting change and deletes it', async ({
+    app,
+    page,
+    api,
+    prefix,
+    capture,
+  }) => {
+    const key = `${prefix.toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 50)}-erp`;
+
+    await app.goto('/ontology?tab=outbox');
+    await page.getByRole('button', { name: app.t('onto-outbox-new') }).click();
+    const form = dialog(page, app.t('onto-outbox-new'));
+    await form.getByLabel(app.t('onto-outbox-consumer')).fill(key);
+    const create = form.getByRole('button', { name: app.t('common-create') });
+    // No type picked yet: nothing to follow.
+    await expect(create).toBeDisabled();
+    await form.getByRole('checkbox', { name: /pump/ }).check();
+    await create.click();
+    const row = page.getByRole('row').filter({ hasText: key });
+    await expect(row.getByTestId('outbox-pending')).toHaveText('0');
+
+    // A pump made after the declaration waits for the consumer.
+    await api.post('/ontology/objects', {
+      type_key: 'pump',
+      title: `${prefix} outbox pump`,
+      properties: { serial: `S-${Date.now()}` },
+    });
+    await page.getByRole('button', { name: app.t('common-refresh') }).click();
+    await expect(row.getByTestId('outbox-pending')).toHaveText('1');
+    await capture('outbox-tab', { caption: 'A consumer with one change waiting' });
+
+    // Following one more type keeps the cursor.
+    await row.getByTestId('outbox-edit').click();
+    const edit = dialog(page, app.t('onto-outbox-edit'));
+    await expect(edit.getByLabel(app.t('onto-outbox-consumer'))).toBeDisabled();
+    await edit.getByRole('checkbox', { name: /line/ }).check();
+    await edit.getByRole('button', { name: app.t('common-save') }).click();
+    await expect(row).toContainText(/line/i);
+
+    await row.getByRole('button', { name: app.t('common-delete') }).click();
+    await dialog(page, app.t('onto-outbox-delete'))
+      .getByRole('button', { name: app.t('common-delete') })
+      .click();
+    await expect(page.getByRole('row').filter({ hasText: key })).toHaveCount(0);
+  });
+});
