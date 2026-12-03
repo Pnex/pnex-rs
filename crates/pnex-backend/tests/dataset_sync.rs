@@ -704,6 +704,103 @@ async fn saving_a_pipeline_declares_its_tables_identity() {
     .await;
 }
 
+/// An erasure with no Table declaring the property still leaves a fingerprint at
+/// org level: a Table that declares it later loses the person (D569, Shan 2026-12-03).
+#[tokio::test]
+#[serial]
+async fn an_erasure_before_any_table_reaches_a_later_one() {
+    with_app(|server, alice, ctx| async move {
+        let org = server
+            .get("/api/v1/user-info")
+            .add_header("Authorization", format!("Bearer {alice}"))
+            .await
+            .json::<Value>()["orgs"][0]["id"]
+            .as_i64()
+            .unwrap();
+        let api = Api { server: &server, token: &alice, org };
+        let (s, e) = api
+            .call("POST", "/api/v1/ontology/types", Some(json!({ "def": {
+                "key": "contact", "name": "Contact",
+                "properties": [{ "key": "email", "name": "Email", "kind": "text", "classification": "personal" }]
+            } })))
+            .await;
+        assert_eq!(s, 201, "{e}");
+        let (s, o) = api
+            .call("POST", "/api/v1/ontology/objects", Some(json!({
+                "type_key": "contact", "title": "Ann", "properties": { "email": "ann@example.com" }
+            })))
+            .await;
+        assert_eq!(s, 201, "{o}");
+        let (s, e) = api
+            .call("POST", &format!("/api/v1/ontology/objects/{}/erase", o["id"].as_str().unwrap()), Some(json!({})))
+            .await;
+        assert_eq!(s, 200, "{e}");
+        let kept = sql(&ctx.db, &format!(
+            "SELECT 1 AS x FROM dataset_erasures WHERE org_id = {org} AND dataset_id IS NULL \
+             AND property = 'email' AND done_at IS NOT NULL"
+        ))
+        .await;
+        assert_eq!(kept.len(), 1, "one org fingerprint, done: it blocks no run");
+
+        let store = pnex_backend::services::datasets::store_of(&ctx.config).unwrap();
+        let later = api.dataset("later").await;
+        api.load(&later, b"email\nann@example.com\nbob@example.com\n").await;
+        sql(&ctx.db, &format!(
+            "INSERT INTO dataset_identity_columns (dataset_id, column_name, type_key, property) \
+             VALUES ('{later}', 'email', 'contact', 'email')"
+        ))
+        .await;
+        pnex_backend::services::datasets::erasure::inherit(&ctx.db, org, later.parse().unwrap(), "email", "contact", "email")
+            .await
+            .unwrap();
+        while pnex_backend::services::datasets::erasure::erase_pass(&ctx.db, &store).await.unwrap() > 0 {}
+        let (_, v) = api.call("GET", &format!("/api/v1/datasets/{later}/sample"), None).await;
+        assert_eq!(v["rows"], json!([["bob@example.com"]]), "{v}");
+    })
+    .await;
+}
+
+/// A personal value read through `left:n` is refused at save: erasing one person
+/// would remove the rows of another who shares the cut value (D569, Shan 2026-12-03).
+#[tokio::test]
+#[serial]
+async fn saving_a_pipeline_refuses_a_cut_personal_value() {
+    with_app(|server, alice, _ctx| async move {
+        let org = server
+            .get("/api/v1/user-info")
+            .add_header("Authorization", format!("Bearer {alice}"))
+            .await
+            .json::<Value>()["orgs"][0]["id"]
+            .as_i64()
+            .unwrap();
+        let api = Api { server: &server, token: &alice, org };
+        let (s, e) = api
+            .call("POST", "/api/v1/ontology/types", Some(json!({ "def": {
+                "key": "contact", "name": "Contact",
+                "properties": [
+                    { "key": "code", "name": "Code", "kind": "text", "unique": true },
+                    { "key": "email", "name": "Email", "kind": "text", "classification": "personal" }
+                ]
+            } })))
+            .await;
+        assert_eq!(s, 201, "{e}");
+        let dataset = api.dataset("contacts").await;
+        api.load(&dataset, b"code;email\nC1;ann@example.com\n").await;
+        let cut = "objects:\n  - {as: c, type: contact, key: code, properties: {code: {from: code, convert: [\"left:2\"]}, email: {from: email, convert: [\"left:3\"]}}}\n";
+        let document = common::objects_pipeline("contacts", cut, false);
+        let (s, e) = api
+            .call("POST", "/api/v1/pipelines", Some(json!({ "name": "cut", "document": document })))
+            .await;
+        assert_eq!(s, 400, "{e}");
+        assert!(e.to_string().contains("identity_truncated"), "{e}");
+        assert!(e.to_string().contains("objects.0.properties.email"), "{e}");
+        // A cut value that is not personal stays allowed.
+        let fine = cut.replace(", convert: [\"left:3\"]", "");
+        api.pipeline("fine", "contacts", &fine, false).await;
+    })
+    .await;
+}
+
 /// Worker in between: a column derived under another form loses the person too,
 /// its history included. Needs `PNEX_WORKER_BIN`.
 #[tokio::test]

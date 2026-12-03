@@ -586,6 +586,9 @@ impl Schema<'_> {
 
 type FieldError = (String, String);
 
+/// Field token: a personal value read through `left:n`.
+pub const IDENTITY_TRUNCATED: &str = "identity_truncated";
+
 fn ferr(field: impl Into<String>, token: impl Into<String>) -> FieldError {
     (field.into(), token.into())
 }
@@ -602,6 +605,31 @@ fn check_field(at: &str, f: &FieldSpec) -> Result<(), FieldError> {
         return Err(ferr(format!("{at}.convert"), FIELD_INVALID));
     }
     Ok(())
+}
+
+/// The first personal value a mapping reads through `left:n` (pipelines.md D569,
+/// Shan 2026-12-03): two people may share the cut value, and erasing one would
+/// remove the rows of the other. Returns the object index and its field.
+pub fn truncated_identity<'a>(
+    m: &Mapping,
+    type_of: impl Fn(&str) -> Option<&'a ObjectTypeDef>,
+) -> Option<(usize, String)> {
+    let cut = |f: &FieldSpec| f.convert.iter().any(|c| matches!(c, Convert::Left(_)));
+    m.objects.iter().enumerate().find_map(|(i, o)| {
+        let t = type_of(&o.type_key)?;
+        if t.title_classification.is_personal() && o.title.as_ref().is_some_and(cut) {
+            return Some((i, "title".to_string()));
+        }
+        o.properties
+            .iter()
+            .find(|(k, f)| {
+                cut(f)
+                    && t.properties
+                        .iter()
+                        .any(|p| &p.key == *k && p.classification.is_personal())
+            })
+            .map(|(k, _)| (i, format!("properties.{k}")))
+    })
 }
 
 /// Checks a mapping against the org schema (field paths `objects.<i>.…`).
@@ -712,6 +740,9 @@ pub fn check(m: &Mapping, s: &Schema) -> Result<(), FieldError> {
         if t.native() && !pin && o.create {
             return Err(ferr(at("create"), FIELD_INVALID));
         }
+    }
+    if let Some((i, f)) = truncated_identity(m, |k| s.object_type(k)) {
+        return Err(ferr(format!("objects.{i}.{f}"), IDENTITY_TRUNCATED));
     }
     for (i, l) in m.links.iter().enumerate() {
         let at = |f: &str| format!("links.{i}.{f}");

@@ -2663,6 +2663,7 @@ err-video-retention-invalid = La rétention est limitée à 3650 jours
 err-video-stream-too-long = Le nom du flux est limité à 128 caractères
 err-range = Plage autorisée : { $value }
 err-invalid = Valeur invalide
+err-identity-truncated = Une valeur personnelle ne peut pas être tronquée (left) : effacer une personne retirerait les lignes d'une autre.
 cameras-title = Caméras
 cameras-subtitle = Direct, réglages de capture et enregistrements
 cameras-empty-title = Aucune caméra

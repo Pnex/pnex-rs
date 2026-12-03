@@ -2664,6 +2664,7 @@ err-video-retention-invalid = Retention must be at most 3650 days
 err-video-stream-too-long = Stream name is limited to 128 characters
 err-range = Allowed range: { $value }
 err-invalid = Invalid value
+err-identity-truncated = A personal value cannot be cut (left): erasing one person would remove the rows of another.
 cameras-title = Cameras
 cameras-subtitle = Live view, capture settings and recordings
 cameras-empty-title = No camera yet

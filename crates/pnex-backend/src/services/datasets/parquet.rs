@@ -265,7 +265,7 @@ pub async fn sample(
 pub type Targets = HashMap<Reader, HashSet<String>>;
 
 /// A column read as is, or through the mapping field (JSON of a `FieldSpec`) that
-/// converted it on import (`digits`, `left`, `concat`): the stored value is
+/// converted it on import (`digits`, `concat`): the stored value is
 /// what was fingerprinted, so the cell goes through the same conversion.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Reader {

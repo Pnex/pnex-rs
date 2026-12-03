@@ -6,8 +6,9 @@
 //! the transaction of the object, so neither can happen without the other. The row
 //! stays afterwards, holding a hash and not the value: each later load of the dataset
 //! leaves the person out, even from a source that still holds them. The hashes belong
-//! to the org: a deleted dataset leaves them, and a dataset that declares the same
-//! property later gets them (`inherit`).
+//! to the org: a deleted dataset leaves them, every erasure keeps one per value even
+//! when no dataset declares it, and a dataset that declares the same property later
+//! gets them (`inherit`).
 
 use std::collections::{BTreeMap, HashSet};
 use std::time::Duration;
@@ -188,6 +189,30 @@ pub async fn enqueue<C: ConnectionTrait>(
                 type_key.into(),
                 property.into(),
             ],
+        ))
+        .await?;
+    }
+    // The org keeps a fingerprint of each value, Table or not (Shan, 2026-12-03):
+    // a Table that declares the property later leaves the person out (`inherit`).
+    // Nothing to rewrite now, so the row is done at once.
+    let values = properties
+        .as_object()
+        .into_iter()
+        .flatten()
+        .filter_map(|(k, v)| match v {
+            serde_json::Value::String(s) => Some((k.as_str(), s.clone())),
+            serde_json::Value::Number(n) => Some((k.as_str(), n.to_string())),
+            _ => None,
+        })
+        .chain(std::iter::once((IDENTITY_TITLE, title.to_string())));
+    for (property, value) in values {
+        let Some(value) = fingerprint(&value) else {
+            continue;
+        };
+        db.execute_raw(stmt(
+            "INSERT INTO dataset_erasures (org_id, dataset_id, column_name, value, type_key, property, done_at) \
+             VALUES ($1, NULL, '', $2, $3, $4, now())",
+            vec![org_id.into(), value.into(), type_key.into(), property.into()],
         ))
         .await?;
     }

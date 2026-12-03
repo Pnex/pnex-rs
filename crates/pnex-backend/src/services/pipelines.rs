@@ -464,18 +464,31 @@ async fn declare_identity<C: ConnectionTrait>(
     };
     let schema = crate::services::ontology::schema(db, org_id).await?;
     let key = id.to_string();
-    for (from, target) in doc.steps.iter().filter_map(|s| match s {
-        Step::Write(w) => w.objects.as_ref().map(|o| (w.from.as_str(), o)),
+    for (step, from, target) in doc.steps.iter().enumerate().filter_map(|(i, s)| match s {
+        Step::Write(w) => w.objects.as_ref().map(|o| (i, w.from.as_str(), o)),
         _ => None,
     }) {
-        // shortcut: the columns are not traced through the query; each Table
-        // it reads declares those of the mapping it has.
-        let Some(Step::Sql(q)) = doc.steps.iter().find(|s| s.output() == Some(from)) else {
-            continue;
-        };
         let Some(m) =
             crate::services::pipeline_engine::store::objects_mapping(&key, target, &schema)
         else {
+            continue;
+        };
+        use pnex_core::ontology::import::{truncated_identity, IDENTITY_TRUNCATED};
+        if let Some((i, f)) = truncated_identity(&m, |k| schema.object_type(k)) {
+            // The mapping left out the types the org lacks: its index is not the document's.
+            let at = target
+                .objects
+                .iter()
+                .position(|o| o.alias == m.objects[i].alias)
+                .unwrap_or(i);
+            return Err(PipelineError::Document(vec![violation(
+                format!("steps.{step}.objects.objects.{at}.{f}"),
+                IDENTITY_TRUNCATED.into(),
+            )]));
+        }
+        // shortcut: the columns are not traced through the query; each Table
+        // it reads declares those of the mapping it has.
+        let Some(Step::Sql(q)) = doc.steps.iter().find(|s| s.output() == Some(from)) else {
             continue;
         };
         for table in q.tables.values() {

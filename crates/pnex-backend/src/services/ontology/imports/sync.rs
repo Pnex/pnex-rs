@@ -21,8 +21,9 @@ use crate::services::datasets::{parquet, ViewFile};
 const PLANNED_MAX: usize = 5_000_000;
 
 /// The column a field reads, with the field itself when it converts the cell
-/// (`digits`, `left`, `concat`): erasure converts the cell the same way. A
-/// conversion that can map many people to one value declares nothing.
+/// (`digits`, `concat`): erasure converts the cell the same way. A conversion
+/// that can map many people to one value declares nothing; `left` is refused
+/// at save (`import::truncated_identity`).
 fn identity_column(f: &FieldSpec) -> Option<(String, Option<&FieldSpec>)> {
     let plain = |c: &Convert| {
         matches!(
@@ -34,7 +35,7 @@ fn identity_column(f: &FieldSpec) -> Option<(String, Option<&FieldSpec>)> {
         || !f
             .convert
             .iter()
-            .all(|c| plain(c) || matches!(c, Convert::Digits | Convert::Left(_)))
+            .all(|c| plain(c) || matches!(c, Convert::Digits))
     {
         return None;
     }
