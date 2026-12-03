@@ -124,6 +124,11 @@ pub fn PacksTab(tabs: Element) -> Element {
                                         if !view.kept.is_empty() {
                                             toasts::info(kept_message(&view.kept));
                                         }
+                                        if !view.retired.is_empty() {
+                                            toasts::info(
+                                                t!("onto-pack-retired", names : view.retired.join(", ")).to_string(),
+                                            );
+                                        }
                                         reload.with_mut(|r| *r += 1);
                                         crate::state::roles::reload();
                                     }

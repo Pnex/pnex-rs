@@ -1152,6 +1152,13 @@ fn phone_e164(raw: &str, country: &str) -> Option<String> {
     phonenumber::is_valid(&n).then(|| n.format().mode(phonenumber::Mode::E164).to_string())
 }
 
+/// `raw` in E.164, a national number read as one of `country` (ISO 3166
+/// code): the country the number was entered in (D1056).
+pub fn national_phone(raw: &str, country: &str) -> Option<String> {
+    let ok = country.len() == 2 && country.bytes().all(|b| b.is_ascii_uppercase());
+    ok.then(|| phone_e164(raw, country)).flatten()
+}
+
 /// Without the `phone` feature (the wasm front) no number is converted.
 #[cfg(not(feature = "phone"))]
 fn phone_e164(_raw: &str, _country: &str) -> Option<String> {

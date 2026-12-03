@@ -6,6 +6,8 @@
 //! No `flatten` in the bodies (serde_json `arbitrary_precision`).
 
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
 use serde_json::{Map, Value};
 
 use super::aggregate::{check as check_aggregate, AggregateQuery, GroupKey, Metric};
@@ -158,6 +160,28 @@ pub struct ObjectUpsertConfig {
     /// a human (proposals.md D375); nothing is written.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub propose: bool,
+    /// Country (ISO 3166 code) of the national phone numbers of a property
+    /// (D1056): `{"phone": "FR"}` stores `06 12 34 56 78` as `+33612345678`.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub phone_countries: BTreeMap<String, String>,
+}
+
+impl ObjectUpsertConfig {
+    /// The message's text values of `phone_countries` properties, given
+    /// their country (`{number, country}`, D1056).
+    pub fn with_phone_countries(&self, properties: &Map<String, Value>) -> Map<String, Value> {
+        let mut out = properties.clone();
+        for (key, country) in &self.phone_countries {
+            if let Some(Value::String(n)) = out.get(key) {
+                let n = n.clone();
+                out.insert(
+                    key.clone(),
+                    serde_json::json!({ "number": n, "country": country }),
+                );
+            }
+        }
+        out
+    }
 }
 
 /// `link_upsert`: opens (or updates the attributes of) the link
@@ -260,6 +284,17 @@ impl ObjectUpsertConfig {
         }
         // A creation proposal carries no identity nor link: its acceptance
         // would create an object the next run cannot find.
+        let country_ok = |c: &String| c.len() == 2 && c.bytes().all(|b| b.is_ascii_uppercase());
+        if self
+            .phone_countries
+            .iter()
+            .any(|(k, c)| !valid_key(k) || !country_ok(c))
+        {
+            return bad(
+                "object_upsert_invalid",
+                "phone_countries: a property key and an ISO 3166 code",
+            );
+        }
         if (external || linked) && self.propose {
             return bad(
                 "object_upsert_invalid",
@@ -551,6 +586,7 @@ mod tests {
             key: "id".into(),
             skip_existing: false,
             propose: false,
+            phone_countries: Default::default(),
         };
         let ext_filter: OntologyQueryConfig = serde_json::from_value(json!({
             "object_type": "x", "filters": [{"key": "@external:erp", "op": "eq", "value": "42"}]
@@ -563,12 +599,26 @@ mod tests {
             key: key.into(),
             skip_existing: false,
             propose,
+            phone_countries: Default::default(),
         };
         assert!(ext("@external:erp", false).check_deployable().is_none());
         assert!(ext("@external:Erp", false).check().is_some());
         assert!(ext("@external:erp", true).check().is_some());
         assert!(ext("@linked:works_at", false).check_deployable().is_none());
         assert!(ext("@linked:Bad", false).check().is_some());
+        // D1056: a national number of a listed property goes with its country.
+        let mut phone = u.clone();
+        phone.phone_countries.insert("phone".into(), "FR".into());
+        assert!(phone.check().is_none());
+        let props = json!({"phone": "06 12 34 56 78", "name": "x"});
+        let out = phone.with_phone_countries(props.as_object().unwrap());
+        assert_eq!(
+            out["phone"],
+            json!({"number": "06 12 34 56 78", "country": "FR"})
+        );
+        assert_eq!(out["name"], json!("x"));
+        phone.phone_countries.insert("phone".into(), "fr".into());
+        assert!(phone.check().is_some());
         assert!(ext("@linked:works_at", true).check().is_some());
         assert!(LinkUpsertConfig {
             link_type: "Bad".into(),

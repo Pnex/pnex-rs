@@ -348,6 +348,19 @@ pub(super) fn ObjectUpsertForm(
         .strip_prefix(EXTERNAL_KEY_PREFIX)
         .map(str::to_string);
     let is_external = external.is_some();
+    // Phone properties of the type: their national numbers take a country (D1056).
+    let phones: Vec<String> = all
+        .iter()
+        .find(|t| t.def.key == initial.object_type)
+        .map(|t| {
+            t.def
+                .properties
+                .iter()
+                .filter(|p| p.normalize == Some(pnex_core::ontology::schema::Normalize::Phone))
+                .map(|p| p.key.clone())
+                .collect()
+        })
+        .unwrap_or_default();
     let base = initial.clone();
     let mut patch = move |next: ObjectUpsertConfig| {
         patch_selected(&mut cx, move |node: &mut FlowNode| {
@@ -360,7 +373,14 @@ pub(super) fn ObjectUpsertForm(
     let mut p2 = patch;
     let mut p3 = patch;
     let mut p4 = patch;
-    let (b1, b2, b3, b4) = (base.clone(), base.clone(), base.clone(), base.clone());
+    let mut p5 = patch;
+    let (b1, b2, b3, b4, b5) = (
+        base.clone(),
+        base.clone(),
+        base.clone(),
+        base.clone(),
+        base.clone(),
+    );
     rsx! {
         div { class: "space-y-3",
             p { class: "text-xs text-gray-500", {t!("flows-object-upsert-help")} }
@@ -433,6 +453,32 @@ pub(super) fn ObjectUpsertForm(
                             ..b4.clone()
                         });
                     },
+                }
+            }
+            for k in phones {
+                div { key: "{k}",
+                    label { class: FIELD_LABEL,
+                        {t!("flows-object-upsert-phone-country", property : k.clone())}
+                    }
+                    input {
+                        class: SELECT,
+                        maxlength: 2,
+                        placeholder: "FR",
+                        "data-testid": "object-upsert-phone-{k}",
+                        disabled: !can_write,
+                        value: "{initial.phone_countries.get(&k).cloned().unwrap_or_default()}",
+                        onchange: {
+                            let (k, b5) = (k.clone(), b5.clone());
+                            move |e: FormEvent| {
+                                let mut next = b5.clone();
+                                match e.value().trim().to_uppercase() {
+                                    c if c.is_empty() => next.phone_countries.remove(&k),
+                                    c => next.phone_countries.insert(k.clone(), c),
+                                };
+                                p5(next);
+                            }
+                        },
+                    }
                 }
             }
             label { class: "flex items-center gap-2 text-sm text-gray-700",

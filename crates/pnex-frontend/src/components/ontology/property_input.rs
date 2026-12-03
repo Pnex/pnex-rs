@@ -4,6 +4,7 @@
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
+use pnex_core::ontology::schema::Normalize;
 use pnex_core::ontology::{PropertyDef, PropertyKind};
 use serde_json::{json, Map, Value};
 
@@ -198,6 +199,9 @@ fn PropertyField(
         },
         PropertyKind::Money => rsx! {
             MoneyField { name: key.clone(), doc, current }
+        },
+        PropertyKind::Text { .. } if def.normalize == Some(Normalize::Phone) => rsx! {
+            PhoneField { name: key.clone(), doc, current }
         },
         kind => {
             let input_type = match kind {
@@ -399,6 +403,122 @@ fn MoneyField(name: String, doc: Signal<Map<String, Value>>, current: Option<Val
                     },
                 }
                 {t!("onto-money-estimated")}
+            }
+        }
+    }
+}
+
+/// ISO 3166-1 alpha-2 codes, the countries a phone number is entered in.
+const COUNTRIES: &[&str] = &[
+    "AD", "AE", "AF", "AG", "AI", "AL", "AM", "AO", "AQ", "AR", "AS", "AT", "AU", "AW", "AX", "AZ",
+    "BA", "BB", "BD", "BE", "BF", "BG", "BH", "BI", "BJ", "BL", "BM", "BN", "BO", "BQ", "BR", "BS",
+    "BT", "BV", "BW", "BY", "BZ", "CA", "CC", "CD", "CF", "CG", "CH", "CI", "CK", "CL", "CM", "CN",
+    "CO", "CR", "CU", "CV", "CW", "CX", "CY", "CZ", "DE", "DJ", "DK", "DM", "DO", "DZ", "EC", "EE",
+    "EG", "EH", "ER", "ES", "ET", "FI", "FJ", "FK", "FM", "FO", "FR", "GA", "GB", "GD", "GE", "GF",
+    "GG", "GH", "GI", "GL", "GM", "GN", "GP", "GQ", "GR", "GS", "GT", "GU", "GW", "GY", "HK", "HM",
+    "HN", "HR", "HT", "HU", "ID", "IE", "IL", "IM", "IN", "IO", "IQ", "IR", "IS", "IT", "JE", "JM",
+    "JO", "JP", "KE", "KG", "KH", "KI", "KM", "KN", "KP", "KR", "KW", "KY", "KZ", "LA", "LB", "LC",
+    "LI", "LK", "LR", "LS", "LT", "LU", "LV", "LY", "MA", "MC", "MD", "ME", "MF", "MG", "MH", "MK",
+    "ML", "MM", "MN", "MO", "MP", "MQ", "MR", "MS", "MT", "MU", "MV", "MW", "MX", "MY", "MZ", "NA",
+    "NC", "NE", "NF", "NG", "NI", "NL", "NO", "NP", "NR", "NU", "NZ", "OM", "PA", "PE", "PF", "PG",
+    "PH", "PK", "PL", "PM", "PN", "PR", "PS", "PT", "PW", "PY", "QA", "RE", "RO", "RS", "RU", "RW",
+    "SA", "SB", "SC", "SD", "SE", "SG", "SH", "SI", "SJ", "SK", "SL", "SM", "SN", "SO", "SR", "SS",
+    "ST", "SV", "SX", "SY", "SZ", "TC", "TD", "TF", "TG", "TH", "TJ", "TK", "TL", "TM", "TN", "TO",
+    "TR", "TT", "TV", "TW", "TZ", "UA", "UG", "UM", "US", "UY", "UZ", "VA", "VC", "VE", "VG", "VI",
+    "VN", "VU", "WF", "WS", "YE", "YT", "ZA", "ZM", "ZW",
+];
+
+/// Name of a country in the UI language; its code off a browser.
+fn country_name(code: &str) -> String {
+    #[cfg(target_arch = "wasm32")]
+    {
+        use wasm_bindgen::JsCast;
+        let named = || -> Option<String> {
+            let intl = js_sys::Reflect::get(&js_sys::global(), &"Intl".into()).ok()?;
+            let ctor = js_sys::Reflect::get(&intl, &"DisplayNames".into()).ok()?;
+            let opts = js_sys::Object::new();
+            js_sys::Reflect::set(&opts, &"type".into(), &"region".into()).ok()?;
+            let langs = js_sys::Array::of1(&crate::i18n::current_tag().into());
+            let names = js_sys::Reflect::construct(
+                ctor.dyn_ref::<js_sys::Function>()?,
+                &js_sys::Array::of2(&langs, &opts),
+            )
+            .ok()?;
+            let of: js_sys::Function = js_sys::Reflect::get(&names, &"of".into())
+                .ok()?
+                .dyn_into()
+                .ok()?;
+            of.call1(&names, &code.into()).ok()?.as_string()
+        };
+        named().unwrap_or_else(|| code.to_string())
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        code.to_string()
+    }
+}
+
+/// Phone entry (ontology.md D1056): a number in international form is stored
+/// as typed; a national one goes with the country picked here, and the
+/// server stores it in E.164.
+#[component]
+fn PhoneField(name: String, doc: Signal<Map<String, Value>>, current: Option<Value>) -> Element {
+    let (number0, country0) = match &current {
+        Some(Value::Object(o)) => (
+            o.get("number")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string(),
+            o.get("country").and_then(Value::as_str).map(str::to_string),
+        ),
+        v => (text_of(v.as_ref()), None),
+    };
+    // The region of the UI language (fr-FR → FR) until one is picked.
+    let region = crate::i18n::current_tag()
+        .rsplit('-')
+        .next()
+        .unwrap_or("FR")
+        .to_string();
+    let mut number = use_signal(|| number0);
+    let mut country = use_signal(|| country0.unwrap_or(region));
+    let apply = move |n: String, c: String| {
+        let t = n.trim();
+        let v = if t.is_empty() {
+            Value::Null
+        } else if t.starts_with('+') || t.starts_with("00") {
+            Value::String(t.to_string())
+        } else {
+            json!({ "number": t, "country": c })
+        };
+        set(doc, &name, v);
+    };
+    let a2 = apply.clone();
+    rsx! {
+        div { class: "flex flex-wrap items-center gap-2",
+            select {
+                class: "{INPUT} sm:w-56",
+                "data-testid": "phone-country",
+                "aria-label": t!("onto-phone-country"),
+                onchange: move |e| {
+                    country.set(e.value());
+                    a2(number(), e.value());
+                },
+                for c in COUNTRIES {
+                    option { key: "{c}", value: "{c}", selected: *c == country(),
+                        "{country_name(c)} ({c})"
+                    }
+                }
+            }
+            input {
+                r#type: "tel",
+                class: "{INPUT} sm:flex-1",
+                "data-testid": "phone-number",
+                "aria-label": t!("onto-phone-number"),
+                value: "{number}",
+                oninput: move |e| {
+                    number.set(e.value());
+                    apply(e.value(), country());
+                },
             }
         }
     }

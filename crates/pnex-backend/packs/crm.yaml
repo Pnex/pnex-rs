@@ -43,10 +43,12 @@
 # Since 4.0.0 a trade show is the neutral `show` of the `watch` pack; the
 # pack only adds its `list`. The figures of a show (cost, won, conversion,
 # return) and their flow are gone (breaking).
+# Since 4.4.0 (ontology.md D1056) a lead's phone is stored in E.164: the form
+# asks the country of a national number. Values stored before stay as they are.
 key: crm
 name: Sales follow-up
 names: {fr: "Suivi commercial"}
-version: "4.3.0"
+version: "4.4.0"
 requires: [prospecting_b2b, watch]
 description: "Opportunities of an account, their stages and qualification, the people involved, activities and follow-up plans, a morning digest. Questions: which opportunities had no activity for two weeks? What is due today? Which criteria are missing on this opportunity?"
 descriptions: {fr: "Les opportunités d'un compte, leurs étapes et leur qualification, les personnes impliquées, les activités et les plans de relance, un digest du matin. Questions : quelles opportunités n'ont eu aucune activité depuis deux semaines ? Qu'y a-t-il à faire aujourd'hui ? Quels critères manquent sur cette opportunité ?"}
@@ -710,7 +712,7 @@ types:
       - { key: contact_name, name: Contact, names: {fr: "Contact"}, kind: text, max_len: 255, classification: personal }
       # One lead per address, whatever brought it.
       - { key: email, name: E-mail, names: {fr: "E-mail"}, kind: text, max_len: 255, unique: true, normalize: email, classification: personal, contact_point: true }
-      - { key: phone, name: Phone, names: {fr: "Téléphone"}, kind: text, max_len: 64, classification: personal, contact_point: true }
+      - { key: phone, name: Phone, names: {fr: "Téléphone"}, kind: text, max_len: 64, normalize: phone, classification: personal, contact_point: true }
       - { key: message, name: Message, names: {fr: "Message"}, kind: text, max_len: 4000, classification: personal }
       - { key: received_on, name: Received on, names: {fr: "Reçue le"}, kind: date, indexed: true }
       - { key: disqualify_reason, name: Reason disqualified, names: {fr: "Motif d'écart"}, kind: text, max_len: 1000 }

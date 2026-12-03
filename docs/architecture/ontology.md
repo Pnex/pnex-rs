@@ -578,6 +578,13 @@ est la colonne `packs.display`, clé `type:<clé>/<propriété>` ou `link:<clé>
 `null` et reste retiré à la montée de version. Les pages générées (`page_render`) écrivent le
 libellé dans la langue de l'auteur.
 
+**Propriété retirée par le pack** (choix de Shan, 2026-12-03). La colonne `packs.shipped_properties`
+garde les propriétés et les attributs de lien que le pack a écrits à sa dernière installation. À la
+montée de version, une clé que le pack ne livre plus part du type si aucun objet ni lien de l'org,
+historique compris, n'a de valeur pour elle. Sinon, elle reste comme un ajout de l'org, et la réponse
+de l'installation la nomme dans `retired`. Une org installée avant cette colonne ne retire rien à sa
+première montée.
+
 **Fonctions et flows du pack.** Une montée de version écrit une nouvelle version d'une fonction ou
 d'un flow que l'org n'a pas modifié. Dès que l'org a sa propre version, le pack n'y touche plus.
 `PackView.kept` liste ces éléments modifiés. `POST /ontology/packs/{key}/take` écrit la version du
@@ -667,6 +674,10 @@ d'un modèle de page : `body` en anglais, `bodies.fr` pour le français, avec le
   (`+33612345678`). Le moteur refuse une valeur qui ne prend pas cette forme, par exemple un numéro
   sans indicatif pays. Le moteur ne devine jamais le pays : un import lit un numéro national avec
   le pays de sa source (conversion `phone:FR`).
+- Une valeur de téléphone peut aussi arriver sous la forme `{number, country}` (code ISO 3166) : le
+  moteur la stocke en E.164 avec ce pays (choix de Shan, 2026-12-03). Le champ téléphone de l'UI
+  envoie cette forme avec le pays choisi à côté du numéro. Le nœud `object_upsert` donne un pays par
+  propriété (`phone_countries`) aux valeurs texte du message.
 - `normalize: profile_url` donne l'adresse canonique d'un réseau de profils déclaré par un pack
   (D951). Sur un autre site, l'adresse passe en `https`, sans fragment ni `/` final.
 - `normalize_by` choisit la forme selon une énumération sœur. La `value` d'un identifiant suit son
@@ -1042,10 +1053,11 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
   mais aucun écran ne les modifie, et aucun écran ne montre celles d'un lien. Les événements
   sortants de toute écriture (extension de D356) ne sont pas faits. Question : la référence d'un objet vers un objet d'une autre org par clé naturelle
   (`legal-research.md` §3.4) est un autre concept. Shan doit choisir son nom.
-- **D1056** : un flow n'a pas de conversion `phone:<pays>`. `lead.phone` du pack `crm`, saisi
-  dans l'UI sans pays, n'a donc pas `normalize: phone`.
-- **Packs** : une montée de version ne retire pas une propriété que le pack a retirée. L'org la garde
-  comme un ajout à elle.
+- **D1056** : depuis `crm` 4.4.0, `lead.phone` a `normalize: phone`, sans migration (choix de Shan,
+  2026-12-03). Un lead dont le numéro stocké est national est refusé à sa prochaine modification,
+  jusqu'à ce que son numéro passe au format international.
+- **Packs** : une propriété qu'une extension (D306) ne livre plus part toujours du type, même avec
+  des valeurs. La règle de D368 (garder si des valeurs existent) ne s'y applique pas encore.
 - **Calendrier GMAO** : compteur (S2 en heures de marche), équipes et vue de charge, Gantt d'arrêt,
   flux `.ics`, proposer `start_maintenance` à l'ouverture d'une occurrence, jours en UTC.
 - **Étude GMAO** : jouer les 6 scénarios sur Atlas, Odoo et EventCalendar. Relire `modele-cible.md`.

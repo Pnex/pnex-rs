@@ -2,8 +2,8 @@
 
 use pnex_core::ontology::api::{
     ChangeView, LinkClose, LinkInput, LinkTypeView, LinkView, Neighborhood, ObjectImpact,
-    ObjectInput, ObjectPath, ObjectRef, ObjectTypeInput, ObjectTypeVersionView, ObjectTypeView,
-    ObjectView, OntologyQuery, PackView, QueryResult, SeriesView,
+    ObjectInput, ObjectPath, ObjectTypeInput, ObjectTypeVersionView, ObjectTypeView, ObjectView,
+    OntologyQuery, PackView, QueryResult, SeriesView,
 };
 use pnex_core::ontology::LinkTypeDef;
 use reqwest::Method;

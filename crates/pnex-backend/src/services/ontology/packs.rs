@@ -227,6 +227,7 @@ pub async fn list(db: &DatabaseConnection, org_id: i64) -> Result<Vec<PackView>>
             kept,
             differs,
             causal_stats,
+            retired: Vec::new(),
             key: p.key,
             name: p.name,
             version: p.version,
@@ -741,7 +742,10 @@ async fn install_locked(
         .filter(packs::Column::Key.eq(&pack.key))
         .one(db)
         .await?;
-    if installed.is_some_and(|p| p.version == pack.version) {
+    if installed
+        .as_ref()
+        .is_some_and(|p| p.version == pack.version)
+    {
         return Ok(PackView {
             descriptions: pack.descriptions.clone(),
             names: pack.names.clone(),
@@ -754,8 +758,14 @@ async fn install_locked(
             kept: Vec::new(),
             differs: Default::default(),
             causal_stats: Vec::new(),
+            retired: Vec::new(),
         });
     }
+    let before: Shipped = installed
+        .and_then(|p| p.shipped_properties)
+        .and_then(|v| serde_json::from_value(v).ok())
+        .unwrap_or_default();
+    let mut retired = Vec::new();
     // A pack is written against the shipped version of what it builds on:
     // an older dependency is upgraded first (a no-op when it is current).
     for key in &pack.requires {
@@ -824,6 +834,18 @@ async fn install_locked(
             Some(local) => keep_org_additions(t, local),
             None => t.clone(),
         };
+        let scope = format!("type:{}", t.key);
+        let shipped: Vec<&str> = t.properties.iter().map(|p| p.key.as_str()).collect();
+        retire(
+            db,
+            org_id,
+            &before,
+            &scope,
+            &shipped,
+            &mut def.properties,
+            &mut retired,
+        )
+        .await?;
         apply_display(&display, &format!("type:{}", t.key), &mut def.properties);
         types::update(
             db,
@@ -839,7 +861,7 @@ async fn install_locked(
     }
     install_extensions(db, org_id, user_id, pack).await?;
     for l in &pack.link_types {
-        install_link(db, org_id, &s, &pack.key, l).await?;
+        install_link(db, org_id, &s, &pack.key, l, &before, &mut retired).await?;
     }
     super::imports::install_copies(db, org_id, pack, &[]).await?;
     install_automation(db, org_id, user_id, pack, &[]).await?;
@@ -864,6 +886,7 @@ async fn install_locked(
             am.version = Set(pack.version.clone());
             am.history = Set(pack.history);
             am.installed_by = Set(user_id);
+            am.shipped_properties = Set(Some(shipped_properties(pack)));
             am.updated_at = Set(chrono::Utc::now().into());
             am.update(db).await?;
         }
@@ -875,6 +898,7 @@ async fn install_locked(
                 version: Set(pack.version.clone()),
                 history: Set(pack.history),
                 installed_by: Set(user_id),
+                shipped_properties: Set(Some(shipped_properties(pack))),
                 ..Default::default()
             }
             .insert(db)
@@ -893,7 +917,78 @@ async fn install_locked(
         kept,
         differs,
         causal_stats: Vec::new(),
+        retired,
     })
+}
+
+/// Property keys a pack ships, by `type:<key>` and `link:<key>` (D368).
+type Shipped = std::collections::BTreeMap<String, Vec<String>>;
+
+fn shipped_properties(pack: &Pack) -> Value {
+    let keys = |props: &[PropertyDef]| props.iter().map(|p| p.key.clone()).collect::<Vec<_>>();
+    let map: Shipped = pack
+        .types
+        .iter()
+        .map(|t| (format!("type:{}", t.key), keys(&t.properties)))
+        .chain(
+            pack.link_types
+                .iter()
+                .map(|l| (format!("link:{}", l.key), keys(&l.attributes))),
+        )
+        .collect();
+    serde_json::to_value(map).unwrap_or_default()
+}
+
+/// A property the last install shipped and this one does not leaves `props`
+/// when no object or link of the org, history included, holds a value for
+/// it; otherwise it stays as the org's own and is named in `retired`
+/// (`<scope key>.<property>`, Shan 2026-12-03).
+#[allow(clippy::too_many_arguments)]
+async fn retire(
+    db: &DatabaseConnection,
+    org_id: i64,
+    before: &Shipped,
+    scope: &str,
+    shipped: &[&str],
+    props: &mut Vec<PropertyDef>,
+    retired: &mut Vec<String>,
+) -> Result<()> {
+    let Some(old) = before.get(scope) else {
+        return Ok(());
+    };
+    let (sql, key) = match scope.split_once(':') {
+        Some(("type", k)) => (
+            "SELECT EXISTS (SELECT 1 FROM objects WHERE org_id = $1 AND type_key = $2 \
+               AND properties -> $3 IS NOT NULL AND properties -> $3 <> 'null'::jsonb) AS used",
+            k,
+        ),
+        Some(("link", k)) => (
+            "SELECT EXISTS (SELECT 1 FROM resource_edges WHERE org_id = $1 AND relation = $2 \
+               AND attributes -> $3 IS NOT NULL AND attributes -> $3 <> 'null'::jsonb) AS used",
+            k,
+        ),
+        _ => return Ok(()),
+    };
+    for gone in old.iter().filter(|k| !shipped.contains(&k.as_str())) {
+        if !props.iter().any(|p| &p.key == gone) {
+            continue;
+        }
+        let used = db
+            .query_one_raw(sea_orm::Statement::from_sql_and_values(
+                sea_orm::DatabaseBackend::Postgres,
+                sql,
+                vec![org_id.into(), key.into(), gone.clone().into()],
+            ))
+            .await?
+            .and_then(|r| r.try_get::<bool>("", "used").ok())
+            .unwrap_or(true);
+        if used {
+            retired.push(format!("{key}.{gone}"));
+        } else {
+            props.retain(|p| &p.key != gone);
+        }
+    }
+    Ok(())
 }
 
 /// Flows the pack wrote and no longer ships (web-presence.md D359: the
@@ -1271,6 +1366,8 @@ async fn install_link(
     s: &super::OrgSchema,
     pack_key: &str,
     l: &LinkTypeDef,
+    before: &Shipped,
+    retired: &mut Vec<String>,
 ) -> Result<()> {
     match s.links.iter().find(|(d, _, _)| d.key == l.key) {
         None => {
@@ -1278,6 +1375,18 @@ async fn install_link(
         }
         Some((local, v, Some(pk))) if pk == pack_key || hands_over(pk, pack_key) => {
             let mut def = keep_org_link_additions(l, local);
+            let shipped: Vec<&str> = l.attributes.iter().map(|p| p.key.as_str()).collect();
+            let scope = format!("link:{}", l.key);
+            retire(
+                db,
+                org_id,
+                before,
+                &scope,
+                &shipped,
+                &mut def.attributes,
+                retired,
+            )
+            .await?;
             let display = display_layer(db, org_id, pack_key).await?;
             apply_display(&display, &format!("link:{}", l.key), &mut def.attributes);
             link_types::update(

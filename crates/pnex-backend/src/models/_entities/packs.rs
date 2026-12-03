@@ -15,6 +15,9 @@ pub struct Model {
     pub version: String,
     /// The objects of its types keep every state (D914).
     pub history: bool,
+    /// Property keys the pack wrote at its last install, `type:<key>` or
+    /// `link:<key>` → keys (D368); `None` before the first such install.
+    pub shipped_properties: Option<Json>,
     pub installed_by: Option<i64>,
     pub created_at: DateTimeWithTimeZone,
     pub updated_at: DateTimeWithTimeZone,

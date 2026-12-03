@@ -19468,6 +19468,13 @@
           "names": {
             "$ref": "#/components/schemas/BTreeMap"
           },
+          "retired": {
+            "description": "Properties (`<type>.<key>`) this install no longer ships that still\nhold values: they stay as the org's own (D368). Install answer only.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "settings": {
             "description": "Settings of an installed pack (D368), empty otherwise.",
             "items": {

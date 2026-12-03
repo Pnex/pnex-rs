@@ -952,6 +952,10 @@ pub struct PackView {
     /// How each causal pair of the pack fared in the org's cases (D911).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub causal_stats: Vec<crate::rca::PairStats>,
+    /// Properties (`<type>.<key>`) this install no longer ships that still
+    /// hold values: they stay as the org's own (D368). Install answer only.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub retired: Vec<String>,
 }
 
 /// `POST /ontology/packs/{key}/take`: the pack's version of functions,

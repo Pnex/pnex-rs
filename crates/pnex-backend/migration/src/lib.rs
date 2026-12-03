@@ -176,6 +176,7 @@ mod m20261127_000181_flow_null_inputs;
 mod m20261130_000182_account_trades_account_id;
 mod m20261130_000183_external_ids;
 mod m20261203_000184_share_bases_per_member;
+mod m20261203_000185_pack_shipped_properties;
 
 pub struct Migrator;
 
@@ -348,6 +349,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261130_000182_account_trades_account_id::Migration),
             Box::new(m20261130_000183_external_ids::Migration),
             Box::new(m20261203_000184_share_bases_per_member::Migration),
+            Box::new(m20261203_000185_pack_shipped_properties::Migration),
         ]
     }
 }

@@ -322,6 +322,10 @@ pub async fn upsert(
     let FlowNodeKind::ObjectUpsert { config } = deployed(db, &req.node).await? else {
         return Err(NodeError::NotDeployed);
     };
+    let req = &FlowUpsertRequest {
+        properties: config.with_phone_countries(&req.properties),
+        ..req.clone()
+    };
     let org = req.node.org_id;
     let s = schema(db, org).await?;
     let def = s

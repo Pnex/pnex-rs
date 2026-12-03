@@ -1857,6 +1857,80 @@ async fn pack_upgrade_keeps_org_additions() {
 
 #[tokio::test]
 #[serial]
+async fn pack_upgrade_retires_a_dropped_property_unless_it_holds_values() {
+    with_app(|server, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let (st, p) = call(
+            &server,
+            "POST",
+            "/api/v1/ontology/packs/investigation/install",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert!(st < 300, "{p}");
+        // `role_label` holds a value, `wikidata` none: the next version drops both.
+        object(
+            &server,
+            &env.alice,
+            org,
+            "person",
+            "Held",
+            json!({"role_label": "Chair"}),
+        )
+        .await;
+        let yaml: String = include_str!("../packs/investigation.yaml")
+            .lines()
+            .filter(|l| {
+                !(l.contains("{ key: role_label,")
+                    || (l.contains("{ key: wikidata,") && !l.contains("unique: true")))
+            })
+            .map(|l| {
+                if l.starts_with("version: ") {
+                    "version: \"99.0.0\""
+                } else {
+                    l
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        let res = server
+            .post("/api/v1/ontology/import")
+            .add_header("Authorization", format!("Bearer {}", env.alice))
+            .add_header("X-Org-Id", org.to_string())
+            .bytes(yaml.into_bytes().into())
+            .await;
+        assert_eq!(res.status_code().as_u16(), 200, "{}", res.text());
+        let view: Value = res.json();
+        assert_eq!(view["retired"], json!(["person.role_label"]), "{view}");
+        let (_, t) = call(
+            &server,
+            "GET",
+            "/api/v1/ontology/types/person",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        let props: Vec<&str> = t["def"]["properties"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|p| p["key"].as_str())
+            .collect();
+        assert!(
+            props.contains(&"role_label")
+                && !props.contains(&"wikidata")
+                && props.contains(&"aliases"),
+            "{t}"
+        );
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
 async fn gallery_depicts_a_model_and_its_poses() {
     with_app(|server, env| async move {
         let org = personal_org(&server, &env.alice).await;

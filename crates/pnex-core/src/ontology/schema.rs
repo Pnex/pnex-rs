@@ -772,6 +772,23 @@ pub fn valid_http_url(s: &str) -> bool {
 
 fn check_value(d: &PropertyDef, v: &Value) -> Result<Value, String> {
     let invalid = || FIELD_INVALID.to_string();
+    // D1056: a phone number with the country it was entered in,
+    // `{number, country}`, is stored in E.164 (an identifier's value too:
+    // its kind then checks the form).
+    let phone = d.normalize == Some(Normalize::Phone) || d.normalize_by.is_some();
+    if let (PropertyKind::Text { .. }, true, Value::Object(o)) = (&d.kind, phone, v) {
+        let field = |k: &str| o.get(k).and_then(Value::as_str);
+        let (Some(number), Some(country)) = (field("number"), field("country")) else {
+            return Err(invalid());
+        };
+        // The wasm front cannot convert: the server checks the value.
+        if cfg!(not(feature = "phone")) {
+            return Ok(v.clone());
+        }
+        return super::import::national_phone(number, country)
+            .map(Value::String)
+            .ok_or_else(invalid);
+    }
     match (&d.kind, v) {
         (PropertyKind::Text { max_len }, Value::String(s)) => {
             let max = max_len.unwrap_or(TEXT_MAX_DEFAULT);
@@ -1046,6 +1063,24 @@ mod tests {
         // Without its country code a number is not one form: refused.
         for bad in ["06 12 34 56 78", "+33 6 12 ab", "+0612345678", "+123", ""] {
             assert_eq!(p(bad), "", "{bad}");
+        }
+    }
+
+    #[cfg(feature = "phone")]
+    #[test]
+    fn a_national_phone_takes_the_country_it_was_entered_in() {
+        let mut d = def("phone", PropertyKind::Text { max_len: Some(32) });
+        d.normalize = Some(Normalize::Phone);
+        let fr = json!({"number": "06 12 34 56 78", "country": "FR"});
+        assert_eq!(check_value(&d, &fr), Ok(json!("+33612345678")));
+        let be = json!({"number": "0470 12 34 56", "country": "BE"});
+        assert_eq!(check_value(&d, &be), Ok(json!("+32470123456")));
+        for bad in [
+            json!({"number": "06 12 34 56 78", "country": "fr"}),
+            json!({"number": "06 12", "country": "FR"}),
+            json!({"number": "06 12 34 56 78"}),
+        ] {
+            assert!(check_value(&d, &bad).is_err(), "{bad}");
         }
     }
 
