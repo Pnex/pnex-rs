@@ -230,10 +230,12 @@ sequenceDiagram
 
 Une proposition porte un `assignee` : une personne, une équipe (`iam.md`) ou un rôle. La boîte filtre
 « À moi » et « Mes équipes ». Une proposition peut porter `due_at`, une relance et un `escalate_to`.
-Les notifications (`notifications.md`) avertissent le décideur par un canal choisi : e-mail, message
-d'équipe, push mobile ou appel. Le canal vient de la préférence du destinataire. La règle qui crée
-la proposition peut imposer le canal d'une escalade. La proposition garde chaque avis : destinataire,
-canal, heure d'envoi et heure de lecture. Le panneau de détail montre ces avis. Une proposition peut porter
+Les notifications (`notifications.md`) avertissent le décideur. Un avis part sur un canal, configuré
+comme tout canal de l'org (`notify_channels` : e-mail, Slack, Telegram, ntfy, webhook…). Sans autre
+choix, l'avis part par l'e-mail système de la plateforme. L'admin de l'org peut choisir un de ses
+canaux à la place. Le destinataire choisit son canal parmi ceux de l'org, dans ses préférences. La
+règle qui crée la proposition peut imposer le canal d'une escalade. La proposition garde chaque avis :
+destinataire, canal, heure d'envoi et heure de lecture. Le panneau de détail montre ces avis. Une proposition peut porter
 `expires_at`. Passée cette date, elle prend le statut `expired`. Q-P4 change pour les propositions
 qui portent une date. Les autres n'expirent toujours pas.
 
@@ -282,10 +284,15 @@ Une transition déclarée (D1062) écrit une ligne en base, dans la transaction 
   - avec plusieurs approbateurs, un seul rejet rejette la proposition ;
   - une proposition `expired` peut être reproposée : son empreinte n'est pas bloquée, contrairement à un
     rejet ;
-  - le destinataire choisit le canal d'un avis dans ses préférences. La règle choisit seulement le canal
-    d'une escalade ;
+  - le canal d'un avis se configure comme tout canal de l'org. Le défaut est l'e-mail système de la
+    plateforme, que l'admin de l'org peut remplacer. Le destinataire choisit parmi les canaux de l'org.
+    La règle choisit seulement le canal d'une escalade ;
   - un avis à une équipe ou à un rôle part à chaque membre. La première décision clôt la demande pour
     tous.
+- **E-mail système** : le backend n'a pas d'expéditeur de plateforme (seul Rauthy envoie ses mails
+  d'activation). D1063 doit en ajouter un, configuré par l'admin de la plateforme (D72), comme canal
+  par défaut de chaque org. Le lot D1063 doit aussi lever la limite « pas de préférence par
+  utilisateur » de `notifications.md`.
 - **Interface** : refonte de la boîte « À valider » en table et panneau de détail (avant/après,
   preuves, chaîne d'origine, étape de la porte, destinataires et canaux, compteurs, filtres, lot, clavier). Maquette validée
   par Shan le 2026-12-03. Ordre : l'écran sur le backend actuel, puis D1063, puis la boîte d'envoi D1061.
