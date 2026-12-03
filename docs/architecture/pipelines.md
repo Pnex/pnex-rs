@@ -550,7 +550,7 @@ D317 retiré, D318 gardé, D319–D321 repris par les étapes du moteur, D322 ab
 Pipeline, Étape, Exécution, Connecteur et Table sont dans `design-system.md` §7 (« Traitement » retiré avec D934). Origine, Correspondance, Aperçu et Rejeu n'y sont pas.
 
 ### D569 — Table versionnée par transactions
-Parquet sur S3, catalogue `datasets`, `dataset_transactions`, `dataset_files`. Pas d'`update`. Catalogue maison plutôt qu'Iceberg.
+Parquet sur S3, catalogue `datasets`, `dataset_transactions`, `dataset_files`. Pas d'`update`. Le catalogue maison est remplacé par Iceberg (D1060), pas encore codé.
 
 ### D570 — Une ligne n'est pas forcément un objet
 Une entité utile monte dans l'ontologie, le reste demeure dans une table lue en SQL.
@@ -719,6 +719,12 @@ Un pack copie chaque import en pipeline d'org (choix de Shan, 2026-11-24) :
 - Un `write objects` peut n'écrire que des `observations:` sur des objets déjà présents.
 - Les objets écrits par un pipeline d'org portent les marquages des Tables que lit son `sql` (D802).
 
+### D1058 — Ballista pour les gros traitements
+Choix de Shan (2026-12-03). Certains traitements de plus d'un To demandent un échange de lignes entre machines : grosse jointure, `GROUP BY` à forte cardinalité, tri global. Ces traitements passent par Ballista, la forme répartie de DataFusion (Apache-2.0). Le SQL, la liste blanche et les règles de D572 restent les mêmes. Le worker seul (D573) garde les autres traitements, même au-delà d'un To : lecture, filtre et agrégat à peu de groupes. PneX n'utilise pas Spark (D553). La version de Ballista suit celle de DataFusion dans le worker. L'auteur du pipeline choisit le moteur réparti dans le document du pipeline. Le serveur ne bascule jamais seul (choix de Shan, 2026-12-03).
+
+### D1060 — Iceberg devient le catalogue des Tables
+Choix de Shan (2026-12-03), pas encore codé. Une Table devient une table Iceberg native. Son catalogue Iceberg vit dans PostgreSQL. Une transaction de Table devient un snapshot Iceberg. Un moteur externe lit alors les Tables sans copie. Le worker, Ballista et Arroyo lisent le même format. Cette décision remplace la partie « catalogue maison » de D569. Le reste de D569 tient : pas d'`update`, effacement, purge. La décision dépend de la mesure d'`iceberg-rust` (Q-O1).
+
 ## 6. Interfaces
 
 ### 6.1 Document d'un pipeline du moteur
@@ -829,6 +835,23 @@ tests:
 - Chart `pipelineWorker`, `NetworkPolicy` et `images.yml` jamais essayés sur un cluster.
 - Retirer à la main les anciens horaires des imports France Compétences de l'org 4 sur dev.pnex.io.
 - Jointure réelle 44,5 M × 38 M à mesurer sur dev.
+
+**Calcul réparti (D1058) :**
+
+- Sécurité : le serveur doit refuser le SQL sur le plan logique avant de l'envoyer au scheduler Ballista. Les executors restent sans secret ni réseau externe, avec un accès S3 seulement (D573).
+- Mémoire : chaque executor doit reprendre les réglages de §3.8.
+- Bascule : nommer le champ du document qui choisit le moteur réparti (D1058).
+- Déploiement : chart du scheduler et des executors, mise à l'échelle.
+- Dépendances : passer `cargo deny` sur l'arbre de Ballista avant l'ajout.
+- Banc : mesurer une jointure réelle de plusieurs To avant le premier usage.
+
+**Format des Tables (D1060) :**
+
+- Mesure : vérifier qu'`iceberg-rust` écrit, valide et lit des snapshots avec DataFusion 55, sur RustFS (Q-O5).
+- Lignage : porter `dataset_transaction_inputs` (D574) sur les snapshots.
+- Effacement : réécrire un fichier Parquet sans la personne doit produire un snapshot qui remplace l'ancien. Les anciens snapshots qui gardent la personne doivent être purgés (D569).
+- Droits : un moteur externe qui lit le catalogue ne doit jamais contourner les droits de l'org, les marquages (D802) ni l'effacement. Le mode d'accès externe reste à définir.
+- Migration : convertir les Tables existantes et leurs transactions, puis retirer `dataset_files`.
 
 **Connecteurs :**
 

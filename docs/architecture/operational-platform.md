@@ -59,6 +59,7 @@ et ne se vend jamais par comparaison à un éditeur nommé.
 Tout ce qui est requis pour faire tourner PneX est en Rust. Python et la JVM entrent seulement dans
 un **déploiement optionnel, séparé et débranchable** (D559), jamais comme dépendance du cœur. PneX
 n'embarque ni Spark ni Flink. Les transformations et le streaming passent par un moteur Rust (Q-O1).
+Les gros traitements répartis passent par Ballista (`pipelines.md` D1058).
 Les règles de licence (briques permissives) ne changent pas.
 
 ## 2. Ce qui manque, par lot
@@ -91,8 +92,8 @@ Ordre : OP1 → OP2 → OP3, puis OP5 et OP9. Le reste suit la demande client. L
 
 ### D554 — La Table devient une notion du noyau
 
-Une Table est versionnée par transactions sur S3, en Parquet. Le format ouvert Iceberg
-est retenu si `iceberg-rust` tient la mesure (Q-O1). Le catalogue est dans PostgreSQL. Un type
+Une Table est versionnée par transactions sur S3, en Parquet. Iceberg devient son format et son
+catalogue, dans PostgreSQL (`pipelines.md` D1060). Un type
 d'objet peut être adossé à une Table. Le stockage JSONB reste le défaut. L'exécution écrit le
 lignage, personne ne le déclare à la main.
 
@@ -197,6 +198,33 @@ Tâches de mise en conformité (D998-T1…T12) :
 | **T8** | PE5.5 : chaque règle d'org migrée est classée par couche avant migration | s'applique au lot PE5.5 |
 | **T9–T11** | T9 : audit des clés de mapping des imports. T10 : règle `ingest_vs_organize` dans `FLOW_AUTHORING_RULES`. T11 : section « Ingérer, manipuler, organiser » du `CLAUDE.md` | faits. Toutes les clés d'objet sont des identifiants de la source, aucun import ne rapproche par nom |
 | **T12** | Fermer ce tableau | reste T4 |
+
+### Gros volumes : quand un moteur réparti ou de flux sert
+
+Le worker DataFusion seul (D572) traite la plupart des volumes, même au-delà d'un To, s'il lit en flux. Trois outils Rust complètent le worker, chacun pour un besoin précis :
+
+- **Ballista** (D1058) : forme répartie de DataFusion. Il sert quand un traitement échange des lignes entre machines : grosse jointure, `GROUP BY` à forte cardinalité, tri global.
+- **Arroyo** (D1059) : SQL en flux sur Arrow et DataFusion, état sur S3. Il sert pour des fenêtres glissantes sur un fort débit continu.
+- **Apache Iggy** (Q-O7) : transport de messages persistant. Il sert quand Valkey pub/sub ne tient plus le débit ou la rétention.
+
+Aucun de ces outils n'est dans la JVM (D553). Tous sont sous licence Apache-2.0.
+
+| Domaine | Volume relevé | Outil utile | Raison |
+|---|---|---|---|
+| Positions de navires et d'avions (`markets-research.md` §3.10) | ADS-B : 87,5 M positions et 2 Go par jour, soit environ 730 Go par an | Ballista | Jointure d'un an de positions avec des zones ou des ports |
+| Positions en temps réel (Q-F7) | Débit continu, non mesuré | Arroyo | Passages de détroit, arrêts, densité par fenêtre |
+| Ticks MT5 en continu (D824) | Débit par terminal, non mesuré | Arroyo, puis Iggy | Agrégats en fenêtre au fil des ticks. Iggy si plusieurs terminaux saturent l'ingestion |
+| Jointure de Tables (`pipelines.md` §7) | 44,5 M × 38 M lignes | Worker seul d'abord | Mesure à faire sur dev. Ballista seulement si le worker échoue |
+| Presse GDELT (T7) | Environ 1 Go par run et par org | Aucun | Le volume vient de la copie par org, pas du calcul |
+| Exploitation IT (`it-operations.md` D1001) | Po chez le client | Aucun | PneX lit sur place. Il ne reçoit que des signaux et des résultats de requêtes |
+| Télémétrie des devices, captation média | Séries et journaux | Aucun | OpenObserve les garde (D86) |
+| Graphe de l'ontologie (`ontology.md`) | 30 M de liens mesurés | Aucun | Parcours de graphe, pas de calcul de Table. Apache AGE reste en réserve (D589) |
+
+Ballista et Arroyo lisent et écrivent sur S3. Leur usage dépend donc aussi de Q-O5 (tenue de RustFS).
+
+### D1059 — Flux : Arroyo seulement pour un résultat en secondes
+
+Choix de Shan (2026-12-03). Rien n'est codé. Si un résultat à la minute suffit, un pipeline incrémental fréquent et des flows traitent le besoin (D578). Si un client exige un résultat en quelques secondes sur un flux continu, PneX utilise Arroyo. Arroyo emploie le même SQL que le worker, avec les règles de D572. Il écrit dans des Tables et envoie des événements aux flows (`dataset_trigger`). Le premier client avec ce besoin ouvre le lot.
 
 ## 4. Bureautique (D558)
 
@@ -444,14 +472,16 @@ en sortie d'outil.
 
 ## 10. Questions ouvertes
 
-- **Q-O1** — Moteur de calcul Rust (DataFusion, Polars) et format (Iceberg, Delta) : à trancher au
-  PRD d'OP1 par un test de charge (`pipelines.md` §3.7, D569–D578, lot OP1.0).
+- **Q-O1** — Moteur : DataFusion (`pipelines.md` D572). Format : Iceberg (D1060, choix de Shan du
+  2026-12-03). Reste la mesure d'`iceberg-rust` avant le code.
 - **Q-O2** — Bureautique : cadre isolé ou portage de l'UI en Dioxus ? Le POC d'OP6 tranche.
 - **Q-O3** — Enquêtes sur des personnes : avis juridique et accès par finalité avant toute levée de
   l'exclusion.
 - **Q-O4** — Premier site pilote pour le mode fantôme d'OP10.
 - **Q-O5** — Stockage d'objets à grande échelle : RustFS tient-il les volumes d'OP1 ? Mesure avant
   engagement.
+- **Q-O7** — Transport de messages : à partir de quel débit ou de quelle rétention Apache Iggy remplace
+  Valkey pub/sub ?
 
 ## 11. État réel des lots
 

@@ -191,7 +191,7 @@ PE8 est le dernier lot du moteur de pipelines (`pipelines.md` §7). OP10 dépend
 | P2.37 | Audit du 2026-11-06 | Constats corrigés le 2026-11-07 (SEC-67 à SEC-79). | `docs/journal/audit-2026-11-06.md` |
 | P2.38 | Chaîne de livraison logicielle | PRD proposé. | `software-delivery.md` §7 |
 | P2.39 | Pièces et documentation | PD0–PD1d codés. | `parts-docs.md` §7 |
-| P2.40 | Exploitation IT et sécurité : topologie, impact, exposition | PRD proposé. Q-IT2, Q-IT3 tranchées, Q-IT1 et Q-IT4–Q-IT7 à trancher. | `it-operations.md` |
+| P2.40 | Exploitation IT et sécurité : topologie, impact, exposition | PRD proposé. Q-IT1–Q-IT5 et Q-IT7 tranchées, Q-IT6, Q-IT8, Q-IT9 à trancher. | `it-operations.md` |
 | P2.41 | Agents : traces, évaluations, reprise, boucle, budget | Proposé (D1031–D1037). | `agents.md` §3.19 |
 | P2.42 | Supervision des applications LLM tierces : jetons, coûts, usages hors charte | Rien de codé. Lot IT8, Q-IT8 et Q-IT9 à trancher. Les appels LLM de PneX sont déjà journalisés (`agent_llm_calls`, `ai_audit`). | `it-operations.md` |
 

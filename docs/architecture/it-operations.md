@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | **Proposé, rien n'est codé.** D1001–D1016 sont proposées. Q-IT2 et Q-IT3 sont tranchées, les autres questions attendent Shan. |
+| **Statut** | **Proposé, rien n'est codé.** D1001–D1016 sont proposées. Q-IT1 à Q-IT5 et Q-IT7 sont tranchées, les autres questions attendent Shan. |
 | **Numérotation** | D1001–D1030 réservées (D1001–D1016 utilisées), lots IT0–IT8, questions Q-IT1–Q-IT9. |
 | **Renvois** | `software-delivery.md` (D850–D866 : code → artefact → déploiement → CVE), `ontology.md` (D179 liens datés, D184 provenance, D190 packs), `pipelines.md` (OP1, OP2 connecteurs D791–D797), `cases.md` §3.6 (chaînes causales D904–D911), `analysis.md` (OP5), `agents.md` (D780–D786, porte D833–D840), `operational-platform.md` (D998), benchmark `docs/journal/bench/agents-ops-correlation.md` et ses fiches (Coroot, Keep, HolmesGPT, Cartography, NetBox) |
 
@@ -147,7 +147,7 @@ Nouveaux genres de connecteur (D555) : `elasticsearch` (couvre OpenSearch), `lok
 
 ### D1003 — Un pack `it_topology` (proposée)
 
-Types par couche et liens d'impact au §Interfaces. Les types `cluster`, `namespace`, `workload`, `environment` et `service` sont partagés avec `software_delivery` (Q-IT4).
+Types par couche et liens d'impact au §Interfaces. Les types `cluster`, `namespace`, `workload`, `environment` et `service` sont partagés avec `software_delivery`. Un pack commun les porte, et les deux packs en dépendent (Q-IT4).
 
 ### D1004 — Déclaré et découvert, les deux gardés (proposée)
 
@@ -243,12 +243,12 @@ Lots proposés. IT0 → IT2 forment le socle commun, puis deux pistes en parall�
 
 Questions pour Shan :
 
-- **Q-IT1** : premier store de logs à lire ? Elasticsearch/OpenSearch (le plus répandu), Splunk (grands comptes) ou Loki.
+- **Q-IT1** (tranchée par Shan le 2026-12-03) : Elasticsearch et OpenSearch d'abord, avec un seul lecteur. Splunk et Loki viennent ensuite.
 - **Q-IT2** (tranchée par Shan le 2026-11-24) : les deux. Lecteur NetBox et Nautobot, plus import CSV (D1015).
 - **Q-IT3** (tranchée par Shan le 2026-11-24) : plus tard, en lecture seule (LLDP, SNMP par l'agent edge). La comparaison du découvert avec le déclaré reste la valeur de PneX (D1004).
-- **Q-IT4** : un seul pack pour les types partagés avec `software_delivery`, ou deux packs reliés ?
-- **Q-IT5** : réception d'alertes en webhook (Alertmanager, SIEM) dès IT3, ou lecture seule d'abord ?
+- **Q-IT4** (tranchée par Shan le 2026-12-03) : un pack commun porte les types partagés. `it_topology` et `software_delivery` en dépendent. Le nom du pack reste à fixer.
+- **Q-IT5** (tranchée par Shan le 2026-12-03) : les alertes entrent par webhook signé (D795) dès IT3.
 - **Q-IT6** : règles Sigma lues comme format de règle de signal, ou hors périmètre ?
-- **Q-IT7** : contenu des logs envoyé au LLM du run d'enquête : jamais, extrait marqué, ou au choix de l'org ?
+- **Q-IT7** (tranchée par Shan le 2026-12-03) : au choix de l'org. Par défaut, le LLM du run d'enquête ne reçoit aucun contenu de log. Si l'org active le réglage, il reçoit un extrait borné, avec les marquages appliqués (D188), et seulement le LLM de l'org (D119).
 - **Q-IT8** : premier format de trace LLM lu par IT8 ? L'API d'un outil d'observabilité LLM (Langfuse, traces LangGraph), ou OTLP avec les conventions `gen_ai` d'OpenTelemetry.
 - **Q-IT9** : le texte des prompts et des réponses entre-t-il dans PneX, ou seulement les métadonnées (jetons, coût, modèle) ? Le texte peut porter des données personnelles (`governance.md`, marquages).
