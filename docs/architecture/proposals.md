@@ -184,9 +184,9 @@ Les liens en attente (`subsidiary_of` Wikidata, `has_website` proposés) sont de
 
 Au-dessus d'un seuil du pack, surchargeable par l'org (D368), une proposition est acceptée sans humain. Codé pour `link_upsert` seulement.
 
-### Décisions proposées : décision sur un processus (2026-12-03)
+### Décisions : décision sur un processus (2026-12-03)
 
-Statut : proposées par l'analyse du 2026-12-03, à valider par Shan, non codées. Une proposition couvre
+Statut : acceptées par Shan le 2026-12-03, non codées. Une proposition couvre
 une écriture incertaine. Ces décisions couvrent la décision sur une donnée vraie : un bon de travail,
 un incident, une opportunité. Elles gardent une seule boîte « À valider » et une seule table.
 
@@ -201,7 +201,7 @@ stateDiagram-v2
   planned --> cancelled
 ```
 
-#### D1062 — Transitions déclarées dans le pack (proposée)
+#### D1062 — Transitions déclarées dans le pack
 
 Une énumération d'un type peut déclarer ses `transitions`. Chaque transition donne :
 - `from` et `to` ;
@@ -214,7 +214,7 @@ Une transition avec `approval` ne change pas l'état. Elle crée une proposition
 `base_version`, dans la boîte commune. L'acceptation fait la transition. Sans `transitions`, une
 énumération reste libre, comme aujourd'hui.
 
-#### D1063 — Aiguillage et échéance (proposée)
+#### D1063 — Aiguillage et échéance
 
 ```mermaid
 sequenceDiagram
@@ -237,14 +237,14 @@ canal, heure d'envoi et heure de lecture. Le panneau de détail montre ces avis.
 `expires_at`. Passée cette date, elle prend le statut `expired`. Q-P4 change pour les propositions
 qui portent une date. Les autres n'expirent toujours pas.
 
-#### D1064 — Plusieurs approbateurs (proposée)
+#### D1064 — Plusieurs approbateurs
 
 Une proposition peut exiger N approbations distinctes, avec un ordre imposé ou non. Chaque approbation
 est une ligne datée, avec son auteur et son motif. Le demandeur et sa chaîne de délégation ne
 peuvent pas approuver (séparation, D563). La proposition est acceptée à la N-ième approbation.
 `chain` (D563) devient un cas de cette règle : un validateur, puis une personne.
 
-#### D1065 — Trace durable des transitions (proposée)
+#### D1065 — Trace durable des transitions
 
 Une transition déclarée (D1062) écrit une ligne en base, dans la transaction de l'écriture : objet,
 `from`, `to`, auteur, date, motif, proposition éventuelle. L'historique d'étape au mieux dans O2
@@ -276,16 +276,16 @@ Une transition déclarée (D1062) écrit une ligne en base, dans la transaction 
   - **Q-P2** : les données communautaires (Wikidata) entrent en propositions. Défaut appliqué.
   - **Q-P4** : une proposition sans réponse n'expire pas. Défaut appliqué, sans filtre d'ancienneté dans la boîte.
   - **Q-P5** : « Corriger et accepter » vaut pour les propriétés. Défaut appliqué.
-- **D1062–D1065** (proposées, 2026-12-03) : à valider par Shan, puis à découper en lots. Questions :
-  - un pipeline qui recopie l'état d'un outil source (D998) passe-t-il outre les transitions ? Défaut
-    proposé : oui, car la source affirme l'état ;
-  - avec plusieurs approbateurs, un seul rejet rejette-t-il la proposition ? Défaut proposé : oui ;
-  - une proposition `expired` peut-elle être reproposée ? Défaut proposé : oui, l'empreinte n'est pas
-    bloquée, contrairement à un rejet ;
-  - qui choisit le canal d'un avis ? Défaut proposé : le destinataire dans ses préférences, la règle
-    seulement pour l'escalade ;
-  - un avis à une équipe ou à un rôle part-il à chaque membre ? Défaut proposé : oui, et la première
-    décision clôt la demande pour tous.
+- **D1062–D1065** (acceptées le 2026-12-03, non codées). Réponses de Shan :
+  - un pipeline qui recopie l'état d'un outil source (D998) passe outre les transitions, car la source
+    affirme l'état ;
+  - avec plusieurs approbateurs, un seul rejet rejette la proposition ;
+  - une proposition `expired` peut être reproposée : son empreinte n'est pas bloquée, contrairement à un
+    rejet ;
+  - le destinataire choisit le canal d'un avis dans ses préférences. La règle choisit seulement le canal
+    d'une escalade ;
+  - un avis à une équipe ou à un rôle part à chaque membre. La première décision clôt la demande pour
+    tous.
 - **Interface** : refonte de la boîte « À valider » en table et panneau de détail (avant/après,
-  preuves, chaîne d'origine, étape de la porte, destinataires et canaux, compteurs, filtres, lot, clavier). Maquette publiée
-  le 2026-12-03, en attente de l'avis de Shan.
+  preuves, chaîne d'origine, étape de la porte, destinataires et canaux, compteurs, filtres, lot, clavier). Maquette validée
+  par Shan le 2026-12-03. Ordre : l'écran sur le backend actuel, puis D1063, puis la boîte d'envoi D1061.
