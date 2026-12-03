@@ -30,6 +30,20 @@ struct Rule {
 }
 
 const RULES: &[Rule] = &[
+    // notifications.md D1067: what the bell shows is a notice; a notification goes out on
+    // a channel (Notifications page).
+    Rule {
+        scope: Scope::Fr,
+        term: "notification non lue",
+        use_instead: "avis non lu",
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "unread notification",
+        use_instead: "unread notice",
+        allowed_keys: &[],
+    },
     // SEC-72: nobody is added to an org, they are invited and accept.
     // A team gains members directly (`iam-`).
     Rule {

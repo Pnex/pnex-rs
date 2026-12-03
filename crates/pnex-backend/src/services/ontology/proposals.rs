@@ -195,11 +195,12 @@ pub async fn propose_by<C: ConnectionTrait>(
             "INSERT INTO proposals (id, org_id, kind, type_key, target_id, source_id, \
                link_target_id, title, vals, base_version, evidence, refs, origin, confidence, \
                slot, fingerprint, link_type, author_id, links, assignee_kind, assignee_ref, \
-               due_at, expires_at, escalate_kind, escalate_ref) \
+               due_at, expires_at, escalate_kind, escalate_ref, remind_at) \
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, \
                $18, $19, $20, $21, now() + make_interval(secs => $22::float8), \
-               now() + make_interval(secs => $23::float8), $24, $25) \
-             ON CONFLICT (org_id, fingerprint) DO NOTHING RETURNING id",
+               now() + make_interval(secs => $23::float8), $24, $25, \
+               now() + make_interval(secs => $26::float8)) \
+             ON CONFLICT (org_id, fingerprint) DO NOTHING RETURNING id, due_at",
             vec![
                 id.into(),
                 org_id.into(),
@@ -228,10 +229,11 @@ pub async fn propose_by<C: ConnectionTrait>(
                 p.routing.expires_in_s.map(|s| s as f64).into(),
                 escalate.map(|a| a.kind.as_str()).into(),
                 escalate.map(|a| a.reference.trim().to_string()).into(),
+                p.routing.remind_in_s.map(|s| s as f64).into(),
             ],
         ))
         .await?;
-    if inserted.is_none() {
+    let Some(inserted) = inserted else {
         if !p.evidence.is_null() {
             db.execute_raw(stmt(
                 "UPDATE proposals SET evidence = $3, confidence = coalesce($4, confidence) \
@@ -246,13 +248,30 @@ pub async fn propose_by<C: ConnectionTrait>(
             .await?;
         }
         return Ok(None);
-    }
+    };
     db.execute_raw(stmt(
         "UPDATE proposals SET status = 'superseded' \
          WHERE org_id = $1 AND slot = $2 AND status = 'proposed' AND id <> $3",
         vec![org_id.into(), slot.into(), id.into()],
     ))
     .await?;
+    if let Some(a) = assignee {
+        let due = inserted
+            .try_get::<Option<sea_orm::prelude::DateTimeWithTimeZone>>("", "due_at")
+            .ok()
+            .flatten();
+        let title = p.title.clone().unwrap_or_else(|| p.type_key.clone());
+        proposal_routing::tell(
+            db,
+            org_id,
+            "proposal_request",
+            a.kind,
+            &a.reference,
+            &title,
+            due,
+        )
+        .await;
+    }
     Ok(Some(id))
 }
 

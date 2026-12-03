@@ -199,6 +199,17 @@ pub async fn update(
         ))
         .await?;
     if done.rows_affected() == 1 {
+        // The new assignee is told, as when the proposal was filed.
+        if u.assignee.is_some() {
+            let row = db
+                .query_one_raw(stmt(
+                    "SELECT org_id, assignee_kind, assignee_ref, coalesce(title, type_key) AS title, \
+                       due_at FROM proposals WHERE id = $1",
+                    vec![id.into()],
+                ))
+                .await?;
+            tell_rows(db, "proposal_request", &row.into_iter().collect::<Vec<_>>()).await;
+        }
         return Ok(());
     }
     // Missing in this org, or no longer open.
@@ -217,34 +228,151 @@ pub async fn update(
 /// What one pass did.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Swept {
+    pub reminded: u64,
     pub expired: u64,
     pub escalated: u64,
 }
 
-/// Expires the open proposals past `expires_at` (their fingerprint is freed: the same
-/// value may be proposed again), then hands those past `due_at` to `escalate_to`,
-/// once. Idempotent: several servers may run it at once.
+/// The members a notice to an assignee reaches: the member, a team's members, or
+/// whoever holds the role (by membership, or assigned to them or to their team).
+pub async fn users_of<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    kind: AssigneeKind,
+    reference: &str,
+) -> Result<Vec<i64>> {
+    let r = reference.trim();
+    let rows = match kind {
+        AssigneeKind::User => return Ok(r.parse().map(|u| vec![u]).unwrap_or_default()),
+        AssigneeKind::Team => {
+            let Ok(team) = Uuid::parse_str(r) else {
+                return Ok(Vec::new());
+            };
+            db.query_all_raw(stmt(
+                "SELECT tm.user_id FROM iam_team_members tm JOIN iam_teams t ON t.id = tm.team_id \
+                 WHERE t.org_id = $1 AND t.id = $2",
+                vec![org_id.into(), team.into()],
+            ))
+            .await?
+        }
+        AssigneeKind::Role => {
+            db.query_all_raw(stmt(
+                "SELECT user_id FROM organization_members WHERE org_id = $1 AND role::text = $2 \
+                 UNION SELECT a.user_id FROM iam_assignments a \
+                   LEFT JOIN iam_roles r ON r.id = a.role_id \
+                   WHERE a.org_id = $1 AND a.user_id IS NOT NULL \
+                     AND coalesce(a.managed_role, r.key) = $2 \
+                 UNION SELECT tm.user_id FROM iam_assignments a \
+                   JOIN iam_team_members tm ON tm.team_id = a.team_id \
+                   LEFT JOIN iam_roles r ON r.id = a.role_id \
+                   WHERE a.org_id = $1 AND coalesce(a.managed_role, r.key) = $2",
+                vec![org_id.into(), r.into()],
+            ))
+            .await?
+        }
+    };
+    Ok(rows
+        .iter()
+        .filter_map(|row| row.try_get::<i64>("", "user_id").ok())
+        .collect())
+}
+
+/// Puts a notice (`notice` = `proposal_request`, `proposal_reminder`…) in the bell of
+/// each member the assignee reaches. Never fails the proposal: a failure is logged.
+pub async fn tell<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    notice: &str,
+    kind: AssigneeKind,
+    reference: &str,
+    title: &str,
+    due_at: Option<sea_orm::prelude::DateTimeWithTimeZone>,
+) {
+    let told = async {
+        let users = users_of(db, org_id, kind, reference).await?;
+        let mut args = serde_json::Map::new();
+        args.insert("title".into(), title.into());
+        if let Some(d) = due_at {
+            args.insert("due_at".into(), d.to_rfc3339().into());
+        }
+        crate::services::notices::notify(db, org_id, &users, notice, &args, Some("/proposals"))
+            .await
+            .map_err(OntologyError::from)
+    }
+    .await;
+    if let Err(e) = told {
+        tracing::warn!(error = %e, notice, "proposal notice not written");
+    }
+}
+
+/// Tells the assignee of each row a sweep returned.
+async fn tell_rows<C: ConnectionTrait>(db: &C, notice: &str, rows: &[sea_orm::QueryResult]) {
+    for row in rows {
+        let (Ok(org_id), Ok(Some(kind)), Ok(Some(reference)), Ok(title)) = (
+            row.try_get::<i64>("", "org_id"),
+            row.try_get::<Option<String>>("", "assignee_kind"),
+            row.try_get::<Option<String>>("", "assignee_ref"),
+            row.try_get::<String>("", "title"),
+        ) else {
+            continue;
+        };
+        let Some(kind) = AssigneeKind::parse(&kind) else {
+            continue;
+        };
+        let due = row
+            .try_get::<Option<sea_orm::prelude::DateTimeWithTimeZone>>("", "due_at")
+            .ok()
+            .flatten();
+        tell(db, org_id, notice, kind, &reference, &title, due).await;
+    }
+}
+
+/// Reminds the assignees whose reminder time passed, expires the open proposals past
+/// `expires_at` (their fingerprint is freed: the same value may be proposed again),
+/// then hands those past `due_at` to `escalate_to`, once; each step tells the assignee.
+/// Idempotent and safe on several servers: a row is claimed by the update that
+/// returns it.
 pub async fn sweep<C: ConnectionTrait>(db: &C) -> Result<Swept> {
+    const RETURNING: &str =
+        "RETURNING org_id, assignee_kind, assignee_ref, coalesce(title, type_key) AS title, due_at";
+    let reminded = db
+        .query_all_raw(stmt(
+            &format!(
+                "UPDATE proposals SET reminded_at = now() \
+                 WHERE status = 'proposed' AND remind_at <= now() AND reminded_at IS NULL {RETURNING}"
+            ),
+            vec![],
+        ))
+        .await?;
+    tell_rows(db, "proposal_reminder", &reminded).await;
     let expired = db
-        .execute_raw(stmt(
-            "UPDATE proposals SET status = 'expired', \
-               fingerprint = fingerprint || '|expired:' || id::text \
-             WHERE status = 'proposed' AND expires_at <= now()",
+        .query_all_raw(stmt(
+            &format!(
+                "UPDATE proposals SET status = 'expired', \
+                   fingerprint = fingerprint || '|expired:' || id::text \
+                 WHERE status = 'proposed' AND expires_at <= now() {RETURNING}"
+            ),
             vec![],
         ))
-        .await?
-        .rows_affected();
+        .await?;
+    tell_rows(db, "proposal_expired", &expired).await;
     let escalated = db
-        .execute_raw(stmt(
-            "UPDATE proposals SET assignee_kind = escalate_kind, assignee_ref = escalate_ref, \
-               escalated_at = now() \
-             WHERE status = 'proposed' AND due_at <= now() AND escalated_at IS NULL \
-               AND escalate_kind IS NOT NULL",
+        .query_all_raw(stmt(
+            &format!(
+                "UPDATE proposals SET assignee_kind = escalate_kind, assignee_ref = escalate_ref, \
+                   escalated_at = now() \
+                 WHERE status = 'proposed' AND due_at <= now() AND escalated_at IS NULL \
+                   AND escalate_kind IS NOT NULL {RETURNING}"
+            ),
             vec![],
         ))
-        .await?
-        .rows_affected();
-    Ok(Swept { expired, escalated })
+        .await?;
+    tell_rows(db, "proposal_escalated", &escalated).await;
+    Ok(Swept {
+        reminded: reminded.len() as u64,
+        expired: expired.len() as u64,
+        escalated: escalated.len() as u64,
+    })
 }
 
 /// The sweep, once a minute.

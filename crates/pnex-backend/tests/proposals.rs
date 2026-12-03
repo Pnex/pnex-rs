@@ -402,13 +402,14 @@ async fn a_routed_proposal_reaches_its_assignee_escalates_and_expires() {
             reference: r.into(),
         };
 
-        // To a team, due in an hour, then to the admins.
+        // To a team, reminded in half an hour, due in an hour, then to the owners.
         let routed = ProposalInput {
             routing: Routing {
                 assignee: Some(to(AssigneeKind::Team, &team_id)),
                 due_in_s: Some(3_600),
+                remind_in_s: Some(1_800),
                 expires_in_s: Some(7_200),
-                escalate_to: Some(to(AssigneeKind::Role, "admin")),
+                escalate_to: Some(to(AssigneeKind::Role, "owner")),
             },
             ..group_link(&a, &b, "wikidata")
         };
@@ -450,6 +451,21 @@ async fn a_routed_proposal_reaches_its_assignee_escalates_and_expires() {
         };
         assert_eq!(count("me").await, 0);
         assert_eq!(count("my_teams").await, 1);
+        // Alice, in the team, has it in her bell.
+        let kinds = || {
+            let server = &server;
+            let token = env.alice.clone();
+            async move {
+                let (_, l) = call(server, "GET", "/api/v1/notices", &token, org, None).await;
+                l["results"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|n| n["kind"].as_str().unwrap().to_string())
+                    .collect::<Vec<_>>()
+            }
+        };
+        assert_eq!(kinds().await, ["proposal_request"]);
         let (st, _) = call(
             &server,
             "GET",
@@ -530,7 +546,24 @@ async fn a_routed_proposal_reaches_its_assignee_escalates_and_expires() {
         .await;
         assert_eq!(st, 400, "{e}");
 
-        // Past due: to the admins, once.
+        // Reminder time: one reminder, once.
+        sql(
+            &env.db,
+            &format!(
+                "UPDATE proposals SET remind_at = now() - interval '1 minute' WHERE id = '{id}'"
+            ),
+        )
+        .await;
+        assert_eq!(
+            sweep(&env.db).await.unwrap(),
+            Swept {
+                reminded: 1,
+                ..Default::default()
+            }
+        );
+        assert_eq!(sweep(&env.db).await.unwrap(), Swept::default());
+
+        // Past due: to the owners, once.
         sql(
             &env.db,
             &format!("UPDATE proposals SET due_at = now() - interval '1 minute' WHERE id = '{id}'"),
@@ -539,8 +572,8 @@ async fn a_routed_proposal_reaches_its_assignee_escalates_and_expires() {
         assert_eq!(
             sweep(&env.db).await.unwrap(),
             Swept {
-                expired: 0,
-                escalated: 1
+                escalated: 1,
+                ..Default::default()
             }
         );
         assert_eq!(sweep(&env.db).await.unwrap(), Swept::default());
@@ -555,7 +588,7 @@ async fn a_routed_proposal_reaches_its_assignee_escalates_and_expires() {
         .await;
         assert_eq!(
             (p["assignee"]["ref"].clone(), p["escalated"].clone()),
-            (json!("admin"), json!(true)),
+            (json!("owner"), json!(true)),
             "{p}"
         );
 
@@ -602,10 +635,175 @@ async fn a_routed_proposal_reaches_its_assignee_escalates_and_expires() {
         )
         .await;
         assert_eq!(l["count"], 1);
+        // Alice was told at each step, newest first: her reassignment to herself too.
+        assert_eq!(
+            kinds().await,
+            [
+                "proposal_expired",
+                "proposal_escalated",
+                "proposal_reminder",
+                "proposal_request",
+                "proposal_request"
+            ]
+        );
         assert!(
             propose(&env.db, org, &routed).await.unwrap().is_some(),
             "an expired fingerprint is free again"
         );
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
+async fn notices_reach_members_only_and_stay_private() {
+    with_app(|server, env| async move {
+        let org = server
+            .get("/api/v1/user-info")
+            .add_header("Authorization", format!("Bearer {}", env.alice))
+            .await
+            .json::<Value>()["orgs"][0]["id"]
+            .as_i64()
+            .unwrap();
+        let id_of = |email: &'static str| {
+            let db = env.db.clone();
+            async move {
+                db.query_one_raw(Statement::from_string(
+                    DbBackend::Postgres,
+                    format!("SELECT id FROM users WHERE email = '{email}'"),
+                ))
+                .await
+                .unwrap()
+                .unwrap()
+                .try_get::<i64>("", "id")
+                .unwrap()
+            }
+        };
+        let (st, _) = call(&server, "GET", "/api/v1/user-info", &env.bob, org, None).await;
+        assert_eq!(st, 200);
+        let (alice, bob) = (
+            id_of("alice@example.com").await,
+            id_of("bob@example.com").await,
+        );
+        let args = json!({"title": "Pump P-1"}).as_object().unwrap().clone();
+        // Bob is not a member yet: only alice is told.
+        let told = pnex_backend::services::notices::notify(
+            &env.db,
+            org,
+            &[alice, bob],
+            "proposal_request",
+            &args,
+            Some("/proposals"),
+        )
+        .await
+        .unwrap();
+        assert_eq!(told, vec![alice]);
+        pnex_backend::services::notices::notify(
+            &env.db,
+            org,
+            &[alice],
+            "proposal_expired",
+            &args,
+            None,
+        )
+        .await
+        .unwrap();
+        let (st, l) = call(
+            &server,
+            "GET",
+            "/api/v1/notices?unread=true",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!((st, l["count"].clone()), (200, json!(2)), "{l}");
+        assert_eq!(l["results"][0]["kind"], "proposal_expired");
+        assert_eq!(l["results"][1]["args"]["title"], "Pump P-1");
+
+        // Bob joins: he sees none of alice's, and may not mark them read.
+        common::join_org(
+            &server,
+            &env.alice,
+            &env.bob,
+            org,
+            "bob@example.com",
+            "viewer",
+        )
+        .await;
+        let (_, l) = call(&server, "GET", "/api/v1/notices", &env.bob, org, None).await;
+        assert_eq!(l["count"], 0);
+        let first = call(&server, "GET", "/api/v1/notices", &env.alice, org, None)
+            .await
+            .1["results"][0]["id"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        let (st, _) = call(
+            &server,
+            "POST",
+            &format!("/api/v1/notices/{first}/read"),
+            &env.bob,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!(st, 204);
+        let (_, l) = call(
+            &server,
+            "GET",
+            "/api/v1/notices?unread=true",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!(l["count"], 2, "bob's read changes nothing of alice's");
+
+        // Alice reads one, then all.
+        let (st, _) = call(
+            &server,
+            "POST",
+            &format!("/api/v1/notices/{first}/read"),
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!(st, 204);
+        let (_, l) = call(
+            &server,
+            "GET",
+            "/api/v1/notices?unread=true",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!(l["count"], 1);
+        let (st, _) = call(
+            &server,
+            "POST",
+            "/api/v1/notices/read",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!(st, 204);
+        let (_, l) = call(&server, "GET", "/api/v1/notices", &env.alice, org, None).await;
+        assert_eq!(l["count"], 2);
+        assert!(l["results"][0]["read_at"].is_string() && l["results"][1]["read_at"].is_string());
+        let (st, _) = call(
+            &server,
+            "POST",
+            "/api/v1/notices/not-a-uuid/read",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!(st, 400);
     })
     .await;
 }

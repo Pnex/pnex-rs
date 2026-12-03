@@ -6330,6 +6330,7 @@ iam-service-mail-shared = Shared mailboxes
 iam-service-media = Media
 iam-service-memory = Flow memory
 iam-service-ml = Models
+iam-service-notices = Notices
 iam-service-notify = Notifications
 iam-service-ontology = Ontology
 iam-service-ontology-schema = Ontology schema
@@ -6606,6 +6607,20 @@ proposals-assignee-user = Member
 proposals-assignee-team = Team
 proposals-assignee-role = Role
 proposals-assignee-pick = Choose…
+notices = Notices
+notices-title = { $count ->
+    [0] Notices, none unread
+    [one] Notices, 1 unread
+   *[other] Notices, { $count } unread
+}
+notices-read-all = Mark all read
+notices-loading = Loading…
+notices-empty = No notices.
+notice-proposal-request = Proposal to validate: { $title }
+notice-proposal-reminder = Reminder, due { $due }: { $title }
+notice-proposal-escalated = Proposal escalated to you: { $title }
+notice-proposal-expired = Proposal expired: { $title }
+notice-other = New notice
 proposals-confidence-none = n/a
 proposals-confidence-of = Producer's confidence: { $value } out of 100
 proposals-detail = Proposal detail

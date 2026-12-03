@@ -771,6 +771,7 @@ fn SidebarFooter(rail: bool, on_navigate: Option<Callback<()>>) -> Element {
     let logout_btn = "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-mark hover:bg-surface transition-colors";
     rsx! {
         div { class: "space-y-2 border-t border-line p-3",
+            crate::components::notice_bell::NoticeBell { rail }
             if crate::state::ai::visible() {
                 button {
                     class: if rail { "flex w-full items-center justify-center rounded-md py-2 text-slate hover:bg-surface hover:text-ink" } else { "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-ink hover:bg-surface" },

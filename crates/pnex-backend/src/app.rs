@@ -168,6 +168,7 @@ pub fn app_routes() -> AppRoutes {
         .add_route(controllers::web_search::routes())
         .add_route(controllers::mailboxes::routes())
         .add_route(controllers::proposals::routes())
+        .add_route(controllers::notices::routes())
         .add_route(controllers::runners::routes())
         .add_route(controllers::lab::routes())
         .add_route(controllers::ontology::routes())
@@ -330,6 +331,8 @@ impl Hooks for App {
         crate::services::pipeline_engine::store::spawn(ctx);
         // Expiry and escalation of open proposals (proposals.md D1063).
         crate::services::ontology::proposal_routing::spawn(ctx);
+        // Purge of old in-app notices (notifications.md D1067).
+        crate::services::notices::spawn(ctx);
         // Runs of the orgs' own pipelines (pipelines.md D934). Tests take
         // them one by one with `pipelines::run_next`.
         if ctx.environment != Environment::Test {

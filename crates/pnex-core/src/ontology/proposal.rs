@@ -193,6 +193,9 @@ pub struct Routing {
     /// Seconds until the decision is due.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub due_in_s: Option<i64>,
+    /// Seconds until a reminder goes to the assignee; before `due_in_s`, which it needs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remind_in_s: Option<i64>,
     /// Seconds until the proposal expires without a decision.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expires_in_s: Option<i64>,
@@ -206,8 +209,8 @@ impl Routing {
         *self == Self::default()
     }
 
-    /// The field at fault, if any: delays in range, expiry not before the due date,
-    /// an escalation only with a due date.
+    /// The field at fault, if any: delays in range, a reminder before the due date,
+    /// expiry not before the due date, an escalation only with a due date.
     pub fn check(&self) -> Option<&'static str> {
         let in_range = |d: Option<i64>| d.is_none_or(|d| d > 0 && d <= ROUTING_DELAY_MAX_S);
         if !in_range(self.due_in_s) {
@@ -215,6 +218,13 @@ impl Routing {
         }
         if !in_range(self.expires_in_s) {
             return Some("expires_in_s");
+        }
+        if !in_range(self.remind_in_s)
+            || self
+                .remind_in_s
+                .is_some_and(|r| self.due_in_s.is_none_or(|d| r >= d))
+        {
+            return Some("remind_in_s");
         }
         if let (Some(d), Some(e)) = (self.due_in_s, self.expires_in_s) {
             if e < d {
@@ -402,10 +412,24 @@ mod tests {
         let ok = Routing {
             assignee: Some(team.clone()),
             due_in_s: Some(3_600),
+            remind_in_s: Some(1_800),
             expires_in_s: Some(7_200),
             escalate_to: Some(team.clone()),
         };
         assert_eq!(ok.check(), None);
+        // A reminder comes before the due date, never without one.
+        for remind in [3_600, 7_000] {
+            let late = Routing {
+                remind_in_s: Some(remind),
+                ..ok.clone()
+            };
+            assert_eq!(late.check(), Some("remind_in_s"));
+        }
+        let alone = Routing {
+            remind_in_s: Some(60),
+            ..Default::default()
+        };
+        assert_eq!(alone.check(), Some("remind_in_s"));
         assert!(Routing::default().is_empty());
         let bad = |r: Routing| r.check();
         assert_eq!(
@@ -432,6 +456,7 @@ mod tests {
         assert_eq!(
             bad(Routing {
                 due_in_s: None,
+                remind_in_s: None,
                 expires_in_s: None,
                 ..ok.clone()
             }),

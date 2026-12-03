@@ -16,6 +16,8 @@ impl MigrationTrait for Migration {
                    ADD COLUMN assignee_ref  text,
                    ADD COLUMN due_at        timestamptz,
                    ADD COLUMN expires_at    timestamptz,
+                   ADD COLUMN remind_at     timestamptz,
+                   ADD COLUMN reminded_at   timestamptz,
                    ADD COLUMN escalate_kind text,
                    ADD COLUMN escalate_ref  text,
                    ADD COLUMN escalated_at  timestamptz,
@@ -55,7 +57,7 @@ impl MigrationTrait for Migration {
                    DROP CONSTRAINT proposals_escalate,
                    DROP COLUMN assignee_kind, DROP COLUMN assignee_ref, DROP COLUMN due_at,
                    DROP COLUMN expires_at, DROP COLUMN escalate_kind, DROP COLUMN escalate_ref,
-                   DROP COLUMN escalated_at;",
+                   DROP COLUMN escalated_at, DROP COLUMN remind_at, DROP COLUMN reminded_at;",
             )
             .await?;
         Ok(())

@@ -65,6 +65,7 @@ pub mod ml_models;
 pub mod mt5;
 pub mod navigations;
 /// Notifications (D49–D54) — CRUD channels/templates + test/preview/journal.
+pub mod notices;
 pub mod notify;
 pub mod oauth2;
 pub mod ontology;

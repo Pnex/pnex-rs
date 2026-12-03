@@ -272,7 +272,7 @@ Une transition déclarée (D1062) écrit une ligne en base, dans la transaction 
 | `PATCH /api/v1/proposals/{id}/routing` | `assignee` (`{kind, ref}`), `due_at` ; un champ absent reste | `proposals:decide` | exclu (sign-off) |
 
 - **Filtre `assigned`** : `me` (au membre appelant), `my_teams` (aussi à ses équipes et à ses rôles).
-- **Routage d'un producteur** : `routing` = `{assignee, due_in_s, expires_in_s, escalate_to}`, dans `ProposalInput` et dans la configuration des nœuds `object_upsert` et `link_upsert` (avec `propose`). Le service `proposal_routing` balaie l'échéance et l'expiration chaque minute.
+- **Routage d'un producteur** : `routing` = `{assignee, due_in_s, remind_in_s, expires_in_s, escalate_to}`, dans `ProposalInput` et dans la configuration des nœuds `object_upsert` et `link_upsert` (avec `propose`). Le service `proposal_routing` balaie la relance, l'échéance et l'expiration chaque minute. Chaque étape, l'envoi et une réassignation mettent un avis dans la cloche du destinataire (`notifications.md` D1067). Un avis à une équipe ou à un rôle part à chaque membre.
 
 - **Kinds** : `object_create`, `object_update`, `link_create`, `link_update`, `link_close`, `case_event`, `voice_span` (lu, jamais stocké), `object_erase`, `tool_call`, `dataset_mark`.
 - **Statuts** : `proposed`, `accepted`, `rejected`, `superseded`, `expired`.
@@ -318,6 +318,7 @@ Une transition déclarée (D1062) écrit une ligne en base, dans la transaction 
   d'activation). Le lot 2 de D1063 doit en ajouter un, édité dans la page Système (D72), comme canal
   par défaut de chaque org. Le lot D1063 doit aussi lever la limite « pas de préférence par
   utilisateur » de `notifications.md`.
+- **Lot 2 de D1063, reste** : l'e-mail par le canal de l'org (e-mail système par défaut), les modèles, les préférences du membre, le canal d'une équipe. Les avis de la cloche sont codés.
 - **Interface** : l'écran attend le lot 2 de D1063 pour la liste des avis du panneau, et D1064 pour la
   liste des approbations. Une règle d'org (`rules.md`) ne fixe pas encore de routage : seuls les nœuds
   `object_upsert` et `link_upsert` et les producteurs du code le font. Une cible de pipeline qui
