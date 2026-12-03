@@ -21,6 +21,7 @@ struct Env {
     alice: String,
     bob: String,
     db: DatabaseConnection,
+    ring: pnex_backend::services::secrets::Keyring,
 }
 
 async fn with_app<F, Fut>(f: F)
@@ -54,6 +55,8 @@ where
                     alice,
                     bob,
                     db: ctx.db.clone(),
+                    ring: pnex_backend::services::secrets::Keyring::from_config(&ctx.config)
+                        .unwrap(),
                 },
             )
             .await;
@@ -694,6 +697,7 @@ async fn notices_reach_members_only_and_stay_private() {
             "proposal_request",
             &args,
             Some("/proposals"),
+            None,
         )
         .await
         .unwrap();
@@ -704,6 +708,7 @@ async fn notices_reach_members_only_and_stay_private() {
             &[alice],
             "proposal_expired",
             &args,
+            None,
             None,
         )
         .await
@@ -804,6 +809,376 @@ async fn notices_reach_members_only_and_stay_private() {
         )
         .await;
         assert_eq!(st, 400);
+    })
+    .await;
+}
+
+/// A minimal SMTP server: answers every command and keeps `(recipients, data)` of each
+/// message.
+async fn fake_smtp() -> (
+    u16,
+    std::sync::Arc<tokio::sync::Mutex<Vec<(String, String)>>>,
+) {
+    use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let seen = std::sync::Arc::new(tokio::sync::Mutex::new(Vec::new()));
+    let keep = seen.clone();
+    tokio::spawn(async move {
+        loop {
+            let Ok((sock, _)) = listener.accept().await else {
+                return;
+            };
+            let keep = keep.clone();
+            tokio::spawn(async move {
+                let (r, mut w) = sock.into_split();
+                let mut lines = BufReader::new(r).lines();
+                let _ = w.write_all(b"220 test\r\n").await;
+                let (mut rcpt, mut data, mut in_data) = (String::new(), String::new(), false);
+                while let Ok(Some(line)) = lines.next_line().await {
+                    if in_data {
+                        if line == "." {
+                            in_data = false;
+                            keep.lock().await.push((rcpt.clone(), data.clone()));
+                            let _ = w.write_all(b"250 queued\r\n").await;
+                        } else {
+                            data.push_str(&line);
+                            data.push('\n');
+                        }
+                        continue;
+                    }
+                    let up = line.to_ascii_uppercase();
+                    let reply: &[u8] = if up.starts_with("DATA") {
+                        in_data = true;
+                        b"354 go\r\n"
+                    } else if up.starts_with("QUIT") {
+                        let _ = w.write_all(b"221 bye\r\n").await;
+                        return;
+                    } else {
+                        if up.starts_with("RCPT") {
+                            rcpt.push_str(&line);
+                        }
+                        b"250 ok\r\n"
+                    };
+                    let _ = w.write_all(reply).await;
+                }
+            });
+        }
+    });
+    (port, seen)
+}
+
+/// D1063: a notice leaves by the org's e-mail channel to the member, in their language,
+/// with the org's text when it has one, and by the team's shared channel; a member may
+/// turn their e-mail off; the proposal lists who was told.
+#[tokio::test]
+#[serial]
+async fn notices_leave_by_email_and_by_the_team_channel() {
+    with_app(|server, env| async move {
+        let org = server
+            .get("/api/v1/user-info")
+            .add_header("Authorization", format!("Bearer {}", env.alice))
+            .await
+            .json::<Value>()["orgs"][0]["id"]
+            .as_i64()
+            .unwrap();
+        let (st, _) = call(
+            &server,
+            "POST",
+            "/api/v1/ontology/packs/prospecting_b2b/install",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!(st, 200);
+        let mut ids = Vec::new();
+        for title in ["A", "B"] {
+            let (st, o) = call(
+                &server,
+                "POST",
+                "/api/v1/ontology/objects",
+                &env.alice,
+                org,
+                Some(json!({"type_key": "organization", "title": title, "properties": {}})),
+            )
+            .await;
+            assert_eq!(st, 201, "{o}");
+            ids.push(o["id"].as_str().unwrap().to_string());
+        }
+        let (port, seen) = fake_smtp().await;
+        let (st, ch) = call(
+            &server,
+            "POST",
+            "/api/v1/notify/channels",
+            &env.alice,
+            org,
+            Some(
+                json!({"kind": "smtp", "name": "mail", "enabled": true, "config": {
+                    "host": "127.0.0.1", "port": port, "tls": "none",
+                    "from": "pnex@example.com", "to": "team@example.com"
+                }}),
+            ),
+        )
+        .await;
+        assert_eq!(st, 201, "{ch}");
+        let channel = ch["id"].as_str().unwrap().to_string();
+        // Only an smtp channel of the org is accepted.
+        let (st, _) = call(
+            &server,
+            "PUT",
+            "/api/v1/notify/notice-settings",
+            &env.alice,
+            org,
+            Some(json!({"channel_id": uuid::Uuid::new_v4()})),
+        )
+        .await;
+        assert_eq!(st, 400);
+        let (st, _) = call(
+            &server,
+            "PUT",
+            "/api/v1/notify/notice-settings",
+            &env.alice,
+            org,
+            Some(json!({"channel_id": channel})),
+        )
+        .await;
+        assert_eq!(st, 200);
+        let (st, team) = call(
+            &server,
+            "POST",
+            "/api/v1/iam/teams",
+            &env.alice,
+            org,
+            Some(json!({"name": "Planners"})),
+        )
+        .await;
+        assert_eq!(st, 201);
+        let team_id = team["id"].as_str().unwrap().to_string();
+        let (st, t) = call(
+            &server,
+            "PATCH",
+            &format!("/api/v1/iam/teams/{team_id}"),
+            &env.alice,
+            org,
+            Some(json!({"channel_id": channel})),
+        )
+        .await;
+        assert_eq!(
+            (st, t["channel_id"].as_str()),
+            (200, Some(channel.as_str())),
+            "{t}"
+        );
+        let alice: i64 = env
+            .db
+            .query_one_raw(Statement::from_string(
+                DbBackend::Postgres,
+                "SELECT id FROM users WHERE email = 'alice@example.com'",
+            ))
+            .await
+            .unwrap()
+            .unwrap()
+            .try_get("", "id")
+            .unwrap();
+        sql(
+            &env.db,
+            &format!(
+                "INSERT INTO iam_team_members (team_id, user_id) VALUES ('{team_id}', {alice})"
+            ),
+        )
+        .await;
+        let (st, _) = call(
+            &server,
+            "PATCH",
+            "/api/v1/profile",
+            &env.alice,
+            org,
+            Some(json!({"language": "fr"})),
+        )
+        .await;
+        assert_eq!(st, 200);
+        // The org's text, used in every language; a broken one is refused.
+        let (st, e) = call(
+            &server,
+            "PUT",
+            "/api/v1/notify/notice-templates/proposal_request",
+            &env.alice,
+            org,
+            Some(json!({"subject": "Own {{ title", "body": "b"})),
+        )
+        .await;
+        assert_eq!(
+            (st, e["error"].as_str()),
+            (400, Some("notify-template-render")),
+            "{e}"
+        );
+        let (st, _) = call(
+            &server,
+            "PUT",
+            "/api/v1/notify/notice-templates/proposal_request",
+            &env.alice,
+            org,
+            Some(json!({"subject": "Own {{ title }}", "body": "In {{ org }}"})),
+        )
+        .await;
+        assert_eq!(st, 200);
+        let (_, list) = call(
+            &server,
+            "GET",
+            "/api/v1/notify/notice-templates?lang=fr",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        let rows = list["results"].as_array().unwrap();
+        assert_eq!(rows.len(), 4, "{list}");
+        let request = rows
+            .iter()
+            .find(|r| r["purpose"] == "proposal_request")
+            .unwrap();
+        assert_eq!(request["overridden"], true);
+        let reminder = rows
+            .iter()
+            .find(|r| r["purpose"] == "proposal_reminder")
+            .unwrap();
+        assert!(
+            reminder["subject"].as_str().unwrap().contains("Relance"),
+            "{reminder}"
+        );
+        // Flow templates do not list them.
+        let (_, flow_tpls) = call(
+            &server,
+            "GET",
+            "/api/v1/notify/templates",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!(flow_tpls["count"], 0, "{flow_tpls}");
+
+        let routed = ProposalInput {
+            title: Some("Pump P-9".into()),
+            routing: Routing {
+                assignee: Some(Assignee {
+                    kind: AssigneeKind::Team,
+                    reference: team_id.clone(),
+                }),
+                ..Default::default()
+            },
+            ..group_link(&ids[0], &ids[1], "wikidata")
+        };
+        let id = propose(&env.db, org, &routed).await.unwrap().expect("new");
+        let tried = pnex_backend::services::notice_sends::sweep(&env.db, &env.ring)
+            .await
+            .unwrap();
+        assert_eq!(tried, 2);
+        let mails = seen.lock().await.clone();
+        assert_eq!(mails.len(), 2, "{mails:?}");
+        let to_alice = mails
+            .iter()
+            .find(|(r, _)| r.contains("alice@example.com"))
+            .unwrap();
+        assert!(
+            to_alice.1.contains("Subject: Own Pump P-9"),
+            "{}",
+            to_alice.1
+        );
+        assert!(
+            mails.iter().any(|(r, _)| r.contains("team@example.com")),
+            "{mails:?}"
+        );
+
+        // Back to the default, in French; alice turns her e-mail off: only the bell.
+        let st = server
+            .delete("/api/v1/notify/notice-templates/proposal_request")
+            .add_header("Authorization", format!("Bearer {}", env.alice))
+            .add_header("X-Org-Id", org.to_string())
+            .await
+            .status_code();
+        assert_eq!(st, 204);
+        let (st, _) = call(
+            &server,
+            "PATCH",
+            &format!("/api/v1/proposals/{id}/routing"),
+            &env.alice,
+            org,
+            Some(json!({"assignee": {"kind": "user", "ref": alice.to_string()}})),
+        )
+        .await;
+        assert_eq!(st, 200);
+        pnex_backend::services::notice_sends::sweep(&env.db, &env.ring)
+            .await
+            .unwrap();
+        let mails = seen.lock().await.clone();
+        assert_eq!(mails.len(), 3);
+        assert!(
+            mails[2].1.contains("Une proposition attend votre d"),
+            "{}",
+            mails[2].1
+        );
+        let (st, _) = call(
+            &server,
+            "PATCH",
+            "/api/v1/profile",
+            &env.alice,
+            org,
+            Some(json!({"notice_email": false})),
+        )
+        .await;
+        assert_eq!(st, 200);
+        let (st, _) = call(
+            &server,
+            "PATCH",
+            &format!("/api/v1/proposals/{id}/routing"),
+            &env.alice,
+            org,
+            Some(json!({"assignee": {"kind": "user", "ref": alice.to_string()}})),
+        )
+        .await;
+        assert_eq!(st, 200);
+        assert_eq!(
+            pnex_backend::services::notice_sends::sweep(&env.db, &env.ring)
+                .await
+                .unwrap(),
+            0
+        );
+
+        let (st, log) = call(
+            &server,
+            "GET",
+            &format!("/api/v1/proposals/{id}/notices"),
+            &env.bob,
+            org,
+            None,
+        )
+        .await;
+        assert!(st == 403 || st == 404, "bob is not a member: {st} {log}");
+        let (st, log) = call(
+            &server,
+            "GET",
+            &format!("/api/v1/proposals/{id}/notices"),
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!(st, 200, "{log}");
+        let rows = log["results"].as_array().unwrap();
+        let count = |via: &str| rows.iter().filter(|r| r["via"] == via).count();
+        assert_eq!(
+            (count("app"), count("email"), count("team")),
+            (3, 2, 1),
+            "{log}"
+        );
+        assert!(
+            rows.iter()
+                .filter(|r| r["via"] != "app")
+                .all(|r| r["state"] == "sent"),
+            "{log}"
+        );
+        assert!(!log.to_string().contains("team@example.com"));
     })
     .await;
 }

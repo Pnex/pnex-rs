@@ -258,6 +258,9 @@ pub const EXPOSED: &[&str] = &[
     "notify_channels_list",
     "notify_deliveries_list",
     "notify_kinds",
+    "notify_notice_settings_get",
+    "notify_notice_templates_list",
+    "notify_notice_templates_set",
     "notify_templates_create",
     "notify_templates_get",
     "notify_templates_list",
@@ -442,6 +445,7 @@ pub const EXPOSED: &[&str] = &[
     "notices_read_all",
     "proposals_list",
     "proposals_get",
+    "proposals_notices_list",
     "proposals_file",
     "web_sites_list",
     "mt5_terminals_backfill",
@@ -505,6 +509,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "media_versions_delete",
             "ml_models_delete",
             "notify_channels_delete",
+            "notify_notice_templates_reset",
             "notify_templates_delete",
             "ontology_link_types_delete",
             "ontology_objects_archive",
@@ -678,6 +683,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
     (
         "outward: sends a real message or opens a public link",
         &[
+            "notify_notice_settings_set",
             // A rule sends notifications once enabled (analysis.md D829).
             "rules_create",
             "rules_update",

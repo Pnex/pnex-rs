@@ -264,6 +264,7 @@ pub async fn propose_by<C: ConnectionTrait>(
         proposal_routing::tell(
             db,
             org_id,
+            id,
             "proposal_request",
             a.kind,
             &a.reference,

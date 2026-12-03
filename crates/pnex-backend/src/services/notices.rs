@@ -25,14 +25,15 @@ pub async fn notify<C: ConnectionTrait>(
     kind: &str,
     args: &Map<String, Value>,
     link: Option<&str>,
+    subject: Option<&str>,
 ) -> Result<Vec<i64>, DbErr> {
     if users.is_empty() {
         return Ok(Vec::new());
     }
     let rows = db
         .query_all_raw(stmt(
-            "INSERT INTO user_notices (id, org_id, user_id, kind, args, link) \
-             SELECT gen_random_uuid(), $1, m.user_id, $3, $4, $5 FROM organization_members m \
+            "INSERT INTO user_notices (id, org_id, user_id, kind, args, link, subject) \
+             SELECT gen_random_uuid(), $1, m.user_id, $3, $4, $5, $6 FROM organization_members m \
              WHERE m.org_id = $1 AND m.user_id = ANY($2) \
              RETURNING user_id",
             vec![
@@ -41,6 +42,7 @@ pub async fn notify<C: ConnectionTrait>(
                 kind.into(),
                 Value::Object(args.clone()).into(),
                 link.map(str::to_string).into(),
+                subject.map(str::to_string).into(),
             ],
         ))
         .await?;
@@ -129,7 +131,9 @@ pub fn spawn(ctx: &AppContext) {
             tick.tick().await;
             let purge = db
                 .execute_raw(stmt(
-                    "DELETE FROM user_notices WHERE created_at < now() - make_interval(days => $1)",
+                    "DELETE FROM user_notices WHERE created_at < now() - make_interval(days => $1); \
+                     DELETE FROM notice_sends WHERE state <> 'pending' \
+                       AND created_at < now() - make_interval(days => $1)",
                     vec![KEEP_DAYS.into()],
                 ))
                 .await;

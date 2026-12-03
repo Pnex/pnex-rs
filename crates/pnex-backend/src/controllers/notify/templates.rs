@@ -39,7 +39,10 @@ pub(super) async fn list_templates(
     Query(q): Query<ListQuery>,
 ) -> Result<Response> {
     let page = pagination::PageParams::from(q.limit.as_deref(), q.offset.as_deref());
-    let mut select = NotifyTemplates::find().filter(notify_templates::Column::OrgId.eq(org.org.id));
+    let mut select = NotifyTemplates::find()
+        .filter(notify_templates::Column::OrgId.eq(org.org.id))
+        // The texts of notices are edited in their own section.
+        .filter(notify_templates::Column::Purpose.is_null());
     if let Some(pat) = pagination::sql_search_pattern(q.search.as_deref()) {
         select = select.filter(pagination::sql_contains(
             (notify_templates::Entity, notify_templates::Column::Name),

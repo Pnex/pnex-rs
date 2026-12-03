@@ -17701,6 +17701,106 @@
         ],
         "type": "object"
       },
+      "NoticeDelivery": {
+        "description": "One delivery of a notice about a subject (a proposal), for its panel.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "done_at": {
+            "description": "When it was read (`app`) or sent.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "description": "The notice kind, e.g. `proposal_reminder`.",
+            "type": "string"
+          },
+          "recipient": {
+            "description": "The member's or team's name.",
+            "type": "string"
+          },
+          "state": {
+            "description": "`app`: `unread` | `read`. Otherwise `pending` | `sent` | `failed` | `off`; the\ncause of a failure is in the delivery journal, never here.",
+            "type": "string"
+          },
+          "via": {
+            "description": "`app` (the bell), `email` (a member's e-mail) or `team` (a team's channel).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "via",
+          "recipient",
+          "state",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "NoticeSettings": {
+        "description": "Where an org sends the e-mail of personal notices (proposals.md D1063): one of its\n`smtp` channels, or the platform's system mail when `None`.",
+        "properties": {
+          "channel_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "NoticeTemplate": {
+        "description": "The text of one notice kind sent outside the app: the org's own, or the default.",
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "overridden": {
+            "description": "`true` when the org edited it; `false` = the default, in the asked language.",
+            "type": "boolean"
+          },
+          "purpose": {
+            "description": "The notice kind, e.g. `proposal_request`.",
+            "type": "string"
+          },
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "purpose",
+          "body",
+          "overridden"
+        ],
+        "type": "object"
+      },
+      "NoticeTemplateInput": {
+        "description": "An org's text for one notice kind (minijinja: `title`, `due`, `link`, `org`).",
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "type": "object"
+      },
       "NoticeView": {
         "description": "One notice as the bell lists it.",
         "properties": {
@@ -22971,6 +23071,78 @@
         ],
         "type": "object"
       },
+      "Paginated_NoticeDelivery": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/NoticeDelivery"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
+      "Paginated_NoticeTemplate": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/NoticeTemplate"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
       "Paginated_NoticeView": {
         "description": "Envelope of a paginated list.",
         "properties": {
@@ -26523,6 +26695,12 @@
           "language": {
             "type": [
               "string",
+              "null"
+            ]
+          },
+          "notice_email": {
+            "type": [
+              "boolean",
               "null"
             ]
           },
@@ -32257,6 +32435,14 @@
       "Team": {
         "description": "A team of org members.",
         "properties": {
+          "channel_id": {
+            "description": "The notify channel its shared notices go to (proposals.md D1063).",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "created_at": {
             "format": "date-time",
             "type": "string"
@@ -32324,6 +32510,14 @@
       "TeamUpdate": {
         "description": "Partial update of a team.",
         "properties": {
+          "channel_id": {
+            "description": "The notify channel of its shared notices; `null` removes it (proposals.md D1063).",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "description": {
             "type": [
               "string",
@@ -34247,6 +34441,10 @@
           },
           "language": {
             "type": "string"
+          },
+          "notice_email": {
+            "description": "Personal notices also go to the account e-mail (proposals.md D1063).",
+            "type": "boolean"
           },
           "preferences": {},
           "theme": {
@@ -69789,7 +69987,7 @@
         "x-pnex-as-of": "current_only"
       },
       "patch": {
-        "description": "Renames a team or changes its description. Owner or admin.",
+        "description": "Renames a team, changes its description or the notify channel of its shared notices (`channel_id`, a channel of the org; `null` removes it). Owner or admin.",
         "operationId": "iam_teams_update",
         "parameters": [
           {
@@ -83314,6 +83512,372 @@
         "x-pnex-as-of": "current_only"
       }
     },
+    "/api/v1/notify/notice-settings": {
+      "get": {
+        "description": "The `smtp` channel of the org that sends the e-mail of personal notices (proposals awaiting a decision), or `null` for the platform's system mail.",
+        "operationId": "notify_notice_settings_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeSettings"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `notify:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read where the org e-mails personal notices",
+        "tags": [
+          "notify"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "put": {
+        "description": "Sets the `smtp` channel of the org that sends the e-mail of personal notices; `null` returns to the platform's system mail. Owner or admin.",
+        "operationId": "notify_notice_settings_set",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoticeSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeSettings"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid` on `channel_id`: not an `smtp` channel of the org"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `notify:manage`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Choose where the org e-mails personal notices",
+        "tags": [
+          "notify"
+        ]
+      }
+    },
+    "/api/v1/notify/notice-templates": {
+      "get": {
+        "description": "One text per notice kind: the org's own when it edited it, else the default in `lang`. Variables: `title`, `due`, `link`, `org`.",
+        "operationId": "notify_notice_templates_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Language of the defaults: `en` (default) or `fr`.",
+            "in": "path",
+            "name": "lang",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_NoticeTemplate"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `notify:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the texts of notices sent outside the app",
+        "tags": [
+          "notify"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/notify/notice-templates/{purpose}": {
+      "delete": {
+        "description": "Removes the org's own text for a notice kind: the default applies again. Idempotent.",
+        "operationId": "notify_notice_templates_reset",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Notice kind, e.g. `proposal_request`",
+            "in": "path",
+            "name": "purpose",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Reset"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid`: unknown `purpose`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `notify:write`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Return a notice kind to its default text",
+        "tags": [
+          "notify"
+        ]
+      },
+      "put": {
+        "description": "Saves the org's own text for a notice kind, used in every language instead of the default. Variables: `title`, `due`, `link`, `org`.",
+        "operationId": "notify_notice_templates_set",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Notice kind, e.g. `proposal_request`",
+            "in": "path",
+            "name": "purpose",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoticeTemplateInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeTemplate"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid` (unknown `purpose`), `required` `body`, or `notify-template-render` (`args.detail`)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `notify:write`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit the text of a notice kind",
+        "tags": [
+          "notify"
+        ]
+      }
+    },
     "/api/v1/notify/templates": {
       "get": {
         "description": "Paginated, newest first. Templates are minijinja subject/body pairs with declared variables.",
@@ -92612,7 +93176,7 @@
     },
     "/api/v1/profile": {
       "patch": {
-        "description": "Partial update of the authenticated user's preferences: `language` (en | fr, en-US/fr-FR accepted), `timezone` (max 50 chars), `date_format` (max 20 chars), `theme` (light | dark | auto). At least one field is required. Creates the profile with defaults if missing. Returns the updated profile block.",
+        "description": "Partial update of the authenticated user's preferences: `language` (en | fr, en-US/fr-FR accepted), `timezone` (max 50 chars), `date_format` (max 20 chars), `theme` (light | dark | auto), `notice_email` (personal notices also by e-mail). At least one field is required. Creates the profile with defaults if missing. Returns the updated profile block.",
         "operationId": "profile_update",
         "requestBody": {
           "content": {
@@ -93074,6 +93638,86 @@
         "tags": [
           "proposals"
         ]
+      }
+    },
+    "/api/v1/proposals/{id}/notices": {
+      "get": {
+        "description": "The notices about one proposal and their deliveries, newest first: each member's bell (read or not), their e-mail and the team's channel (pending, sent, failed or off). A failure's cause stays in the delivery journal. Any member.",
+        "operationId": "proposals_notices_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Proposal id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_NoticeDelivery"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `proposals:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List who was told about a proposal",
+        "tags": [
+          "proposals"
+        ],
+        "x-pnex-as-of": "current_only"
       }
     },
     "/api/v1/proposals/{id}/routing": {

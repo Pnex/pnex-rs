@@ -24,3 +24,56 @@ pub struct NoticeView {
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub read_at: Option<String>,
 }
+
+/// Where an org sends the e-mail of personal notices (proposals.md D1063): one of its
+/// `smtp` channels, or the platform's system mail when `None`.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct NoticeSettings {
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(value_type = Option<String>, format = "uuid"))]
+    pub channel_id: Option<uuid::Uuid>,
+}
+
+/// The text of one notice kind sent outside the app: the org's own, or the default.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct NoticeTemplate {
+    /// The notice kind, e.g. `proposal_request`.
+    pub purpose: String,
+    #[serde(default)]
+    pub subject: Option<String>,
+    pub body: String,
+    /// `true` when the org edited it; `false` = the default, in the asked language.
+    pub overridden: bool,
+}
+
+/// An org's text for one notice kind (minijinja: `title`, `due`, `link`, `org`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct NoticeTemplateInput {
+    #[serde(default)]
+    pub subject: Option<String>,
+    pub body: String,
+}
+
+/// One delivery of a notice about a subject (a proposal), for its panel.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct NoticeDelivery {
+    /// The notice kind, e.g. `proposal_reminder`.
+    pub kind: String,
+    /// `app` (the bell), `email` (a member's e-mail) or `team` (a team's channel).
+    pub via: String,
+    /// The member's or team's name.
+    pub recipient: String,
+    /// `app`: `unread` | `read`. Otherwise `pending` | `sent` | `failed` | `off`; the
+    /// cause of a failure is in the delivery journal, never here.
+    pub state: String,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub created_at: String,
+    /// When it was read (`app`) or sent.
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub done_at: Option<String>,
+}

@@ -17,12 +17,15 @@ impl MigrationTrait for Migration {
                     kind       text NOT NULL,
                     args       jsonb NOT NULL DEFAULT '{}',
                     link       text,
+                    subject    text,
                     created_at timestamptz NOT NULL DEFAULT now(),
                     read_at    timestamptz
                  );
                  CREATE INDEX user_notices_inbox ON user_notices (user_id, org_id, created_at DESC);
                  CREATE INDEX user_notices_unread ON user_notices (user_id, org_id)
-                   WHERE read_at IS NULL;",
+                   WHERE read_at IS NULL;
+                 CREATE INDEX user_notices_subject ON user_notices (org_id, subject)
+                   WHERE subject IS NOT NULL;",
             )
             .await?;
         Ok(())

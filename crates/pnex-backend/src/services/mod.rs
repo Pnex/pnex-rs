@@ -86,6 +86,7 @@ pub mod memory;
 pub mod mt5;
 pub mod network_connections;
 /// Notifications (D49–D54) — WS broker, journal, pruner, delivery.
+pub mod notice_sends;
 pub mod notices;
 pub mod notify;
 pub mod notify_journal;

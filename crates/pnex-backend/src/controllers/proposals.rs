@@ -27,6 +27,7 @@ pub fn routes() -> Routes {
         .add("/proposals/{id}", get(detail))
         .add("/proposals/{id}/decision", post(decide))
         .add("/proposals/{id}/routing", patch(routing))
+        .add("/proposals/{id}/notices", get(notices))
 }
 
 #[derive(Debug, Deserialize, utoipa::IntoParams)]
@@ -489,10 +490,48 @@ async fn accept_tool_call(
     }
 }
 
+#[utoipa::path(
+    get,
+    path = "/api/v1/proposals/{id}/notices",
+    tag = "proposals",
+    operation_id = "proposals_notices_list",
+    summary = "List who was told about a proposal",
+    description = "The notices about one proposal and their deliveries, newest first: each member's bell (read or not), their e-mail and the team's channel (pending, sent, failed or off). A failure's cause stays in the delivery journal. Any member.",
+    params(("id" = String, Path, format = "uuid", description = "Proposal id")),
+    responses(
+        (status = 200, body = pnex_core::Paginated<pnex_core::notice::NoticeDelivery>),
+        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn notices(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+) -> Result<Response> {
+    let id = parse_uuid(&id)?;
+    if let Err(e) = proposals::get(&ctx.db, org.org.id, id).await {
+        return onto_error(e);
+    }
+    let rows =
+        crate::services::notice_sends::of_subject(&ctx.db, org.org.id, &format!("proposal:{id}"))
+            .await
+            .map_err(|_| Error::InternalServerError)?;
+    let count = rows.len() as i64;
+    Ok(format::json(pagination::envelope(
+        &format!("/api/v1/proposals/{id}/notices"),
+        &[],
+        PageParams::from(None, None),
+        count,
+        rows,
+    ))
+    .into_response())
+}
+
 pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
     #[openapi(
-        paths(list, file, detail, decide, routing),
+        paths(list, file, detail, decide, routing, notices),
         components(schemas(
             FileProposal,
             FileLink,

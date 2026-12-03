@@ -334,6 +334,7 @@ impl Hooks for App {
         crate::services::ontology::proposal_routing::spawn(ctx);
         // Purge of old in-app notices (notifications.md D1067).
         crate::services::notices::spawn(ctx);
+        crate::services::notice_sends::spawn(ctx);
         // Runs of the orgs' own pipelines (pipelines.md D934). Tests take
         // them one by one with `pipelines::run_next`.
         if ctx.environment != Environment::Test {

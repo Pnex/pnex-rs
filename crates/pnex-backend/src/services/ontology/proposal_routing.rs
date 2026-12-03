@@ -203,8 +203,8 @@ pub async fn update(
         if u.assignee.is_some() {
             let row = db
                 .query_one_raw(stmt(
-                    "SELECT org_id, assignee_kind, assignee_ref, coalesce(title, type_key) AS title, \
-                       due_at FROM proposals WHERE id = $1",
+                    "SELECT id, org_id, assignee_kind, assignee_ref, \
+                       coalesce(title, type_key) AS title, due_at FROM proposals WHERE id = $1",
                     vec![id.into()],
                 ))
                 .await?;
@@ -279,9 +279,11 @@ pub async fn users_of<C: ConnectionTrait>(
 
 /// Puts a notice (`notice` = `proposal_request`, `proposal_reminder`…) in the bell of
 /// each member the assignee reaches. Never fails the proposal: a failure is logged.
+#[allow(clippy::too_many_arguments)]
 pub async fn tell<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
+    proposal: Uuid,
     notice: &str,
     kind: AssigneeKind,
     reference: &str,
@@ -295,9 +297,34 @@ pub async fn tell<C: ConnectionTrait>(
         if let Some(d) = due_at {
             args.insert("due_at".into(), d.to_rfc3339().into());
         }
-        crate::services::notices::notify(db, org_id, &users, notice, &args, Some("/proposals"))
-            .await
-            .map_err(OntologyError::from)
+        let subject = format!("proposal:{proposal}");
+        let link = Some("/proposals");
+        let told = crate::services::notices::notify(
+            db,
+            org_id,
+            &users,
+            notice,
+            &args,
+            link,
+            Some(&subject),
+        )
+        .await?;
+        let team = match kind {
+            AssigneeKind::Team => Uuid::parse_str(reference).ok(),
+            _ => None,
+        };
+        crate::services::notice_sends::enqueue(
+            db,
+            org_id,
+            &told,
+            team,
+            notice,
+            &args,
+            link,
+            Some(&subject),
+        )
+        .await
+        .map_err(OntologyError::from)
     }
     .await;
     if let Err(e) = told {
@@ -308,7 +335,8 @@ pub async fn tell<C: ConnectionTrait>(
 /// Tells the assignee of each row a sweep returned.
 async fn tell_rows<C: ConnectionTrait>(db: &C, notice: &str, rows: &[sea_orm::QueryResult]) {
     for row in rows {
-        let (Ok(org_id), Ok(Some(kind)), Ok(Some(reference)), Ok(title)) = (
+        let (Ok(id), Ok(org_id), Ok(Some(kind)), Ok(Some(reference)), Ok(title)) = (
+            row.try_get::<Uuid>("", "id"),
             row.try_get::<i64>("", "org_id"),
             row.try_get::<Option<String>>("", "assignee_kind"),
             row.try_get::<Option<String>>("", "assignee_ref"),
@@ -323,7 +351,7 @@ async fn tell_rows<C: ConnectionTrait>(db: &C, notice: &str, rows: &[sea_orm::Qu
             .try_get::<Option<sea_orm::prelude::DateTimeWithTimeZone>>("", "due_at")
             .ok()
             .flatten();
-        tell(db, org_id, notice, kind, &reference, &title, due).await;
+        tell(db, org_id, id, notice, kind, &reference, &title, due).await;
     }
 }
 
@@ -334,7 +362,8 @@ async fn tell_rows<C: ConnectionTrait>(db: &C, notice: &str, rows: &[sea_orm::Qu
 /// returns it.
 pub async fn sweep<C: ConnectionTrait>(db: &C) -> Result<Swept> {
     const RETURNING: &str =
-        "RETURNING org_id, assignee_kind, assignee_ref, coalesce(title, type_key) AS title, due_at";
+        "RETURNING id, org_id, assignee_kind, assignee_ref, coalesce(title, type_key) AS title, \
+         due_at";
     let reminded = db
         .query_all_raw(stmt(
             &format!(

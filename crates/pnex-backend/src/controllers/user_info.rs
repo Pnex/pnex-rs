@@ -38,6 +38,7 @@ fn profile_json(profile: &user_profiles::Model) -> serde_json::Value {
         "theme": api_theme(profile.theme),
         "preferences": profile.preferences,
         "grafana_url": profile.grafana_url,
+        "notice_email": profile.notice_email,
     })
 }
 
@@ -176,6 +177,7 @@ pub struct ProfilePatch {
     pub timezone: Option<String>,
     pub date_format: Option<String>,
     pub theme: Option<String>,
+    pub notice_email: Option<bool>,
 }
 
 /// Accepted language (UI short forms, normalized for storage): en, fr.
@@ -206,7 +208,7 @@ fn parse_theme(input: &str) -> Option<UiTheme> {
     tag = "profile",
     operation_id = "profile_update",
     summary = "Update the caller's profile preferences",
-    description = "Partial update of the authenticated user's preferences: `language` (en | fr, en-US/fr-FR accepted), `timezone` (max 50 chars), `date_format` (max 20 chars), `theme` (light | dark | auto). At least one field is required. Creates the profile with defaults if missing. Returns the updated profile block.",
+    description = "Partial update of the authenticated user's preferences: `language` (en | fr, en-US/fr-FR accepted), `timezone` (max 50 chars), `date_format` (max 20 chars), `theme` (light | dark | auto), `notice_email` (personal notices also by e-mail). At least one field is required. Creates the profile with defaults if missing. Returns the updated profile block.",
     request_body = pnex_core::ProfilePatch,
     responses(
         (status = 200, body = pnex_core::UserProfile),
@@ -223,11 +225,12 @@ async fn update_profile(
         && patch.timezone.is_none()
         && patch.date_format.is_none()
         && patch.theme.is_none()
+        && patch.notice_email.is_none()
     {
         return Err(crate::controllers::coded_error(
             axum::http::StatusCode::BAD_REQUEST,
             pnex_core::err_codes::PROFILE_PATCH_EMPTY,
-            "at least one field is required (language, timezone, date_format, theme)",
+            "at least one field is required (language, timezone, date_format, theme, notice_email)",
             None,
         ));
     }
@@ -310,6 +313,9 @@ async fn update_profile(
     }
     if let Some(theme) = theme {
         active.theme = sea_orm::Set(theme);
+    }
+    if let Some(on) = patch.notice_email {
+        active.notice_email = sea_orm::Set(on);
     }
     let updated = active
         .update(&ctx.db)

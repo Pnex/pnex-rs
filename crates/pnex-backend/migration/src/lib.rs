@@ -179,6 +179,7 @@ mod m20261203_000184_share_bases_per_member;
 mod m20261203_000185_pack_shipped_properties;
 mod m20261203_000187_proposal_routing;
 mod m20261203_000188_user_notices;
+mod m20261203_000189_notice_sends;
 
 pub struct Migrator;
 
@@ -354,6 +355,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261203_000185_pack_shipped_properties::Migration),
             Box::new(m20261203_000187_proposal_routing::Migration),
             Box::new(m20261203_000188_user_notices::Migration),
+            Box::new(m20261203_000189_notice_sends::Migration),
         ]
     }
 }

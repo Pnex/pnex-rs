@@ -173,6 +173,13 @@ pub struct UserProfile {
     pub preferences: Option<serde_json::Value>,
     #[serde(default)]
     pub grafana_url: Option<String>,
+    /// Personal notices also go to the account e-mail (proposals.md D1063).
+    #[serde(default = "notice_email_default")]
+    pub notice_email: bool,
+}
+
+fn notice_email_default() -> bool {
+    true
 }
 
 /// Org membership of a user, as returned by user-info.
@@ -293,6 +300,8 @@ pub struct ProfilePatch {
     pub date_format: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub theme: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notice_email: Option<bool>,
 }
 
 /// Body of `POST /api/v1/orgs`.
