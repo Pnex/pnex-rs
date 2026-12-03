@@ -184,6 +184,69 @@ Les liens en attente (`subsidiary_of` Wikidata, `has_website` proposés) sont de
 
 Au-dessus d'un seuil du pack, surchargeable par l'org (D368), une proposition est acceptée sans humain. Codé pour `link_upsert` seulement.
 
+### Décisions proposées : décision sur un processus (2026-12-03)
+
+Statut : proposées par l'analyse du 2026-12-03, à valider par Shan, non codées. Une proposition couvre
+une écriture incertaine. Ces décisions couvrent la décision sur une donnée vraie : un bon de travail,
+un incident, une opportunité. Elles gardent une seule boîte « À valider » et une seule table.
+
+```mermaid
+stateDiagram-v2
+  requested --> planned : rôle planner, approbation 1 personne
+  planned --> in_progress : technicien assigné
+  in_progress --> done : compte rendu exigé
+  in_progress --> on_hold
+  on_hold --> in_progress
+  requested --> cancelled
+  planned --> cancelled
+```
+
+#### D1062 — Transitions déclarées dans le pack (proposée)
+
+Une énumération d'un type peut déclarer ses `transitions`. Chaque transition donne :
+- `from` et `to` ;
+- `permission` : la permission ou le rôle qui la fait ;
+- `requires` : les propriétés qui doivent avoir une valeur ;
+- `approval` : facultatif, le nombre d'approbateurs et leur rôle (D1064).
+
+Le serveur refuse un changement d'état hors des transitions déclarées (`ontology-transition-refused`).
+Une transition avec `approval` ne change pas l'état. Elle crée une proposition `object_update` sur
+`base_version`, dans la boîte commune. L'acceptation fait la transition. Sans `transitions`, une
+énumération reste libre, comme aujourd'hui.
+
+#### D1063 — Aiguillage et échéance (proposée)
+
+```mermaid
+sequenceDiagram
+  participant P as Proposition
+  participant N as Notifications
+  participant D as Décideur
+  P->>P: assignee = personne, équipe ou rôle
+  P->>N: avis au décideur
+  P->>P: due_at atteint sans décision
+  P->>N: relance, puis escalade vers escalate_to
+  D->>P: accepter ou rejeter
+```
+
+Une proposition porte un `assignee` : une personne, une équipe (`iam.md`) ou un rôle. La boîte filtre
+« À moi » et « Mes équipes ». Une proposition peut porter `due_at`, une relance et un `escalate_to`.
+Les notifications (`notifications.md`) avertissent le décideur. Une proposition peut porter
+`expires_at`. Passée cette date, elle prend le statut `expired`. Q-P4 change pour les propositions
+qui portent une date. Les autres n'expirent toujours pas.
+
+#### D1064 — Plusieurs approbateurs (proposée)
+
+Une proposition peut exiger N approbations distinctes, avec un ordre imposé ou non. Chaque approbation
+est une ligne datée, avec son auteur et son motif. Le demandeur et sa chaîne de délégation ne
+peuvent pas approuver (séparation, D563). La proposition est acceptée à la N-ième approbation.
+`chain` (D563) devient un cas de cette règle : un validateur, puis une personne.
+
+#### D1065 — Trace durable des transitions (proposée)
+
+Une transition déclarée (D1062) écrit une ligne en base, dans la transaction de l'écriture : objet,
+`from`, `to`, auteur, date, motif, proposition éventuelle. L'historique d'étape au mieux dans O2
+(D722) reste pour les énumérations sans `transitions`.
+
 ## 6. Interfaces
 
 | Route | Effet | Permission | MCP |
@@ -210,3 +273,11 @@ Au-dessus d'un seuil du pack, surchargeable par l'org (D368), une proposition es
   - **Q-P2** : les données communautaires (Wikidata) entrent en propositions. Défaut appliqué.
   - **Q-P4** : une proposition sans réponse n'expire pas. Défaut appliqué, sans filtre d'ancienneté dans la boîte.
   - **Q-P5** : « Corriger et accepter » vaut pour les propriétés. Défaut appliqué.
+- **D1062–D1065** (proposées, 2026-12-03) : à valider par Shan, puis à découper en lots. Questions :
+  - un pipeline qui recopie l'état d'un outil source (D998) passe-t-il outre les transitions ? Défaut
+    proposé : oui, car la source affirme l'état ;
+  - avec plusieurs approbateurs, un seul rejet rejette-t-il la proposition ? Défaut proposé : oui ;
+  - une proposition `expired` peut-elle être reproposée ? Défaut proposé : oui, l'empreinte n'est pas
+    bloquée, contrairement à un rejet.
+- **Interface** : refonte de la boîte « À valider » en table et panneau de détail (avant/après,
+  preuves, chaîne d'origine, étape de la porte, compteurs, filtres, lot, clavier). Maquette d'abord.

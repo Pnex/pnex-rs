@@ -752,6 +752,9 @@ de l'objet ou du lien. La boîte ne copie aucune valeur, donc un effacement (D61
    il doit refaire une synchro complète.
 7. La lecture doit demander `ontology:read`, la déclaration d'un consommateur et l'acquit `ontology:write`.
 8. Un nœud de flow « Boîte d'envoi » doit lire et acquitter par le même service que la route.
+9. Un consommateur qui pousse vers un outil externe doit passer par la porte de validation (D563) si
+   la politique de l'org le demande. La demande arrive alors dans la boîte « À valider »
+   (`proposals.md`). La boîte d'envoi reste séparée des propositions (choix de Shan, 2026-12-03).
 
 **Interfaces.**
 - `GET /api/v1/ontology/outbox-consumers`, `POST`, `PUT /{key}`, `DELETE /{key}` : déclarer les
