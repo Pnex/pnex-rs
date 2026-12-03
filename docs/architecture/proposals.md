@@ -230,7 +230,10 @@ sequenceDiagram
 
 Une proposition porte un `assignee` : une personne, une équipe (`iam.md`) ou un rôle. La boîte filtre
 « À moi » et « Mes équipes ». Une proposition peut porter `due_at`, une relance et un `escalate_to`.
-Les notifications (`notifications.md`) avertissent le décideur. Une proposition peut porter
+Les notifications (`notifications.md`) avertissent le décideur par un canal choisi : e-mail, message
+d'équipe, push mobile ou appel. Le canal vient de la préférence du destinataire. La règle qui crée
+la proposition peut imposer le canal d'une escalade. La proposition garde chaque avis : destinataire,
+canal, heure d'envoi et heure de lecture. Le panneau de détail montre ces avis. Une proposition peut porter
 `expires_at`. Passée cette date, elle prend le statut `expired`. Q-P4 change pour les propositions
 qui portent une date. Les autres n'expirent toujours pas.
 
@@ -278,6 +281,11 @@ Une transition déclarée (D1062) écrit une ligne en base, dans la transaction 
     proposé : oui, car la source affirme l'état ;
   - avec plusieurs approbateurs, un seul rejet rejette-t-il la proposition ? Défaut proposé : oui ;
   - une proposition `expired` peut-elle être reproposée ? Défaut proposé : oui, l'empreinte n'est pas
-    bloquée, contrairement à un rejet.
+    bloquée, contrairement à un rejet ;
+  - qui choisit le canal d'un avis ? Défaut proposé : le destinataire dans ses préférences, la règle
+    seulement pour l'escalade ;
+  - un avis à une équipe ou à un rôle part-il à chaque membre ? Défaut proposé : oui, et la première
+    décision clôt la demande pour tous.
 - **Interface** : refonte de la boîte « À valider » en table et panneau de détail (avant/après,
-  preuves, chaîne d'origine, étape de la porte, compteurs, filtres, lot, clavier). Maquette d'abord.
+  preuves, chaîne d'origine, étape de la porte, destinataires et canaux, compteurs, filtres, lot, clavier). Maquette publiée
+  le 2026-12-03, en attente de l'avis de Shan.
