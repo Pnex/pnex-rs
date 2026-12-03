@@ -314,11 +314,16 @@ Une transition déclarée (D1062) écrit une ligne en base, dans la transaction 
     aucune relance ne part ;
   - le canal partagé d'une équipe se règle sur l'équipe (page Équipes). Un rôle n'a pas de canal
     partagé : chaque membre reçoit son avis personnel.
-- **E-mail système** : le backend n'a pas d'expéditeur de plateforme (seul Rauthy envoie ses mails
-  d'activation). Le lot 2 de D1063 doit en ajouter un, édité dans la page Système (D72), comme canal
-  par défaut de chaque org. Le lot D1063 doit aussi lever la limite « pas de préférence par
-  utilisateur » de `notifications.md`.
-- **Lot 2 de D1063, reste** : l'e-mail par le canal de l'org (e-mail système par défaut), les modèles, les préférences du membre, le canal d'une équipe. Les avis de la cloche sont codés.
+- **Lot 2 de D1063, reste** : l'e-mail par le canal de l'org, les modèles, la préférence du membre,
+  le canal d'une équipe. La cloche et l'e-mail système sont codés. Réponses de Shan (2026-12-03) :
+  - l'admin de l'org choisit le canal des avis personnels dans une section « Avis » de la page
+    Notifications : l'e-mail système (par défaut) ou un canal `smtp` de l'org ;
+  - un membre peut couper l'e-mail de ses avis sur son profil. La cloche reste toujours active ;
+  - les quatre modèles (demande, relance, escalade, expiration) ont un défaut dans le code. Le premier
+    « Modifier » crée la ligne de l'org dans `notify_templates`, « Rétablir » la supprime ;
+  - l'e-mail part dans la langue du membre. L'UI enregistre cette langue sur le compte. Sans langue
+    enregistrée, l'e-mail part en anglais.
+  - Le lot doit aussi lever la limite « pas de préférence par utilisateur » de `notifications.md`.
 - **Interface** : l'écran attend le lot 2 de D1063 pour la liste des avis du panneau, et D1064 pour la
   liste des approbations. Une règle d'org (`rules.md`) ne fixe pas encore de routage : seuls les nœuds
   `object_upsert` et `link_upsert` et les producteurs du code le font. Une cible de pipeline qui
