@@ -498,6 +498,7 @@ async fn the_flow_node_computes_what_it_declares() {
         .await
         .unwrap();
         let version = flow_versions::ActiveModel {
+            source_ref: Set("test".into()),
             flow_id: Set(flow.id),
             version_number: Set(1),
             graph: Set(graph),

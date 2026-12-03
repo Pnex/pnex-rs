@@ -304,6 +304,7 @@ fn summary_of(r: &QueryResult) -> Result<EnvironmentVersionSummary, DbErr> {
         number: r.try_get("", "number")?,
         fingerprint: r.try_get("", "fingerprint")?,
         created_at: r.try_get("", "created_at")?,
+        provenance: crate::services::provenance::from_row(r)?,
     })
 }
 
@@ -339,20 +340,26 @@ pub async fn create_version(
         .query_one_raw(stmt(
             &format!(
                 "INSERT INTO environment_versions \
-                   (environment_id, number, dockerfile, files, build_args, fingerprint, created_by) \
-                 VALUES ($1, $2, $3, $4, $5, $6, $7) \
-                 RETURNING number, fingerprint, \
-                   to_char(created_at AT TIME ZONE 'UTC', {ISO}) AS created_at"
+                   (environment_id, number, dockerfile, files, build_args, fingerprint, \
+                    {cols}) \
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) \
+                 RETURNING number, fingerprint, {cols}, \
+                   to_char(created_at AT TIME ZONE 'UTC', {ISO}) AS created_at",
+                cols = crate::services::provenance::COLUMNS
             ),
-            vec![
+            [
                 id.into(),
                 number.into(),
                 input.source.dockerfile.clone().into(),
                 serde_json::json!(input.source.files).into(),
                 serde_json::json!(input.source.build_args).into(),
                 print.into(),
-                by.into(),
-            ],
+            ]
+            .into_iter()
+            .chain(crate::services::provenance::values(
+                &pnex_core::provenance::Provenance::manual(by),
+            ))
+            .collect(),
         ))
         .await?
         .ok_or_else(|| DbErr::Custom("version not inserted".into()))?;
@@ -377,10 +384,11 @@ pub async fn list_versions(
     let rows = db
         .query_all_raw(stmt(
             &format!(
-                "SELECT number, fingerprint, \
+                "SELECT number, fingerprint, {cols}, \
                    to_char(created_at AT TIME ZONE 'UTC', {ISO}) AS created_at \
                  FROM environment_versions WHERE environment_id = $1 \
-                 ORDER BY number DESC LIMIT $2 OFFSET $3"
+                 ORDER BY number DESC LIMIT $2 OFFSET $3",
+                cols = crate::services::provenance::COLUMNS
             ),
             vec![id.into(), limit.into(), offset.into()],
         ))
@@ -401,9 +409,10 @@ pub async fn get_version(
     let row = db
         .query_one_raw(stmt(
             &format!(
-                "SELECT number, fingerprint, dockerfile, files, build_args, \
+                "SELECT number, fingerprint, dockerfile, files, build_args, {cols}, \
                    to_char(created_at AT TIME ZONE 'UTC', {ISO}) AS created_at \
-                 FROM environment_versions WHERE environment_id = $1 AND number = $2"
+                 FROM environment_versions WHERE environment_id = $1 AND number = $2",
+                cols = crate::services::provenance::COLUMNS
             ),
             vec![id.into(), number.into()],
         ))

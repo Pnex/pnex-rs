@@ -163,6 +163,7 @@ fn trimmed(v: Option<&str>) -> Option<String> {
 pub async fn start(
     db: &DatabaseConnection,
     org_id: i64,
+    source_ref: &str,
     input: &MediaUploadInput,
 ) -> Result<MediaUpload, UploadError> {
     let invalid = |field: &str, token: &str| UploadError::Invalid {
@@ -189,8 +190,9 @@ pub async fn start(
     };
     let row = db
         .query_one_raw(stmt(
-            "INSERT INTO media_uploads (org_id, asset_id, filename, name, kind, content_type, note) \
-             SELECT $1, $2, $3, $4, $5, $6, $7 \
+            "INSERT INTO media_uploads (org_id, asset_id, filename, name, kind, content_type, note, \
+               source_ref) \
+             SELECT $1, $2, $3, $4, $5, $6, $7, $9 \
              WHERE (SELECT count(*) FROM media_uploads \
                     WHERE org_id = $1 AND state IN ('open', 'ready', 'joining')) < $8 \
              RETURNING id",
@@ -203,6 +205,7 @@ pub async fn start(
                 trimmed(input.content_type.as_deref()).into(),
                 trimmed(input.note.as_deref()).into(),
                 ACTIVE_MAX.into(),
+                source_ref.into(),
             ],
         ))
         .await?
@@ -322,6 +325,7 @@ pub async fn join_next(ctx: &AppContext, store: &S3Store) -> Result<bool, Upload
                OR (state = 'joining' AND heartbeat_at < now() - interval '10 minutes') \
                ORDER BY updated_at FOR UPDATE SKIP LOCKED LIMIT 1) \
              RETURNING id, org_id, asset_id, filename, name, kind, content_type, note, attempts, \
+               source_ref, \
                (SELECT count(*) FROM jsonb_object_keys(parts))::int AS part_count, \
                (SELECT coalesce(sum(value::bigint), 0) FROM jsonb_each_text(parts))::bigint AS total",
             vec![],
@@ -484,6 +488,7 @@ async fn join(
         key,
         size: total,
         sha256: hex::encode(hasher.finalize()),
+        prov: pnex_core::provenance::Provenance::source(row.try_get::<String>("", "source_ref")?),
         sniff,
     };
     if let Err(e) = record_version(ctx, org_id, &asset, stored, media_store).await {

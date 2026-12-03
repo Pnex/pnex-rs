@@ -460,6 +460,7 @@ async fn delete_409_if_a_deployed_flow_references_it() {
         .await
         .expect("flow inserted");
         let version = pnex_backend::models::_entities::flow_versions::ActiveModel {
+            source_ref: sea_orm::Set("test".into()),
             flow_id: sea_orm::Set(flow.id),
             version_number: sea_orm::Set(1),
             graph: sea_orm::Set(function_flow_graph(flow.id, fn_id)),

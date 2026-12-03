@@ -1145,8 +1145,8 @@ pub struct SiteRecipe {
 pub struct SiteRecipeVersion {
     pub version: i32,
     pub yaml: String,
-    /// E-mail of the author, when known.
-    pub author: Option<String>,
+    #[serde(flatten)]
+    pub provenance: crate::provenance::Provenance,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
     pub created_at: String,
 }

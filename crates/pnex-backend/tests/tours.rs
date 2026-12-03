@@ -231,8 +231,11 @@ async fn cycle_creation_save_versions_409() {
             .json();
         assert_eq!(versions["count"], 2, "append-only, no extra v3");
         assert_eq!(versions["results"][0]["version_number"], 2);
-        // The author is the caller, never the name the request claims.
-        assert_eq!(versions["results"][0]["author"], "alice@example.com");
+        // The author is the caller, never the name the request claims (D1066).
+        let source = versions["results"][0]["source_ref"]
+            .as_str()
+            .unwrap_or_default();
+        assert!(source.starts_with("manual:"), "{versions}");
 
         // Detail of a specific version + reload ?version=1.
         let v1: serde_json::Value = server

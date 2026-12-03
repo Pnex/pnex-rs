@@ -116,7 +116,7 @@ impl Task for SeedDemo {
                 flow_id: Set(flow.id),
                 version_number: Set(1),
                 graph: Set(serde_json::json!({"nodes": []})),
-                author: Set(Some("seed_demo".to_string())),
+                source_ref: Set("seed_demo".to_string()),
                 note: Set(Some("demo flow".to_string())),
                 ..Default::default()
             }
@@ -154,6 +154,7 @@ impl Task for SeedDemo {
                     {"name": "heating", "ty": "number", "desc": "1 when heating is requested, 0 otherwise"},
                 ])),
                 note: Set(Some("seed_demo".to_string())),
+                source_ref: Set("seed_demo".to_string()),
                 ..Default::default()
             }
             .insert(db)
@@ -187,7 +188,7 @@ impl Task for SeedDemo {
                     "scenes": [],
                     "links": []
                 })),
-                author: Set(Some("seed_demo".to_string())),
+                source_ref: Set("seed_demo".to_string()),
                 note: Set(Some("seed_demo".to_string())),
                 ..Default::default()
             }
@@ -213,7 +214,7 @@ impl Task for SeedDemo {
                 dashboard_id: Set(dashboard.id),
                 version_number: Set(1),
                 layout: Set(serde_json::json!({"widgets": []})),
-                author: Set(Some("seed_demo".to_string())),
+                source_ref: Set("seed_demo".to_string()),
                 ..Default::default()
             }
             .insert(db)
@@ -252,6 +253,7 @@ impl Task for SeedDemo {
                 size_bytes: Set(DEMO_PNG.len() as i64),
                 storage_key: Set(key),
                 sha256: Set(Some(sha256_hex(DEMO_PNG))),
+                source_ref: Set("seed_demo".to_string()),
                 ..Default::default()
             }
             .insert(db)

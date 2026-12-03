@@ -190,7 +190,13 @@ async fn documents_versions_and_runs() {
         .await;
         assert_eq!(v["count"], 2);
         assert_eq!(v["results"][1]["document"], doc());
-        assert_eq!(v["results"][0]["author"], "alice@example.com", "{v}");
+        assert!(
+            v["results"][0]["source_ref"]
+                .as_str()
+                .unwrap_or_default()
+                .starts_with("manual:"),
+            "{v}"
+        );
 
         // A draft is checked without being saved, with the same answers as a save.
         let check = "/api/v1/pipelines/validate";
@@ -241,7 +247,13 @@ async fn documents_versions_and_runs() {
         )
         .await;
         assert_eq!(again["count"], 2, "a check saves nothing");
-        assert_eq!(v["results"][1]["author"], "alice@example.com", "{v}");
+        assert!(
+            v["results"][1]["source_ref"]
+                .as_str()
+                .unwrap_or_default()
+                .starts_with("manual:"),
+            "{v}"
+        );
 
         // A run is queued for the worker, once.
         let runs = format!("{path}/runs");
@@ -861,7 +873,7 @@ async fn an_org_pipeline_writes_objects_against_its_kept_base() {
         // The version's author is gone: its writes stop.
         sql(
             &ctx,
-            "UPDATE pipeline_versions SET author_id = NULL WHERE pipeline_id = $1::uuid",
+            "UPDATE pipeline_versions SET source_ref = 'unknown' WHERE pipeline_id = $1::uuid",
             vec![id.clone().into()],
         )
         .await;
@@ -900,13 +912,13 @@ async fn a_pack_copies_its_imports_into_org_pipelines() {
         let name = "Trade show or association list (file)";
         let row = sql(
             &ctx,
-            "SELECT p.id::text, p.pack, v.author_id::text FROM pipelines p \
+            "SELECT p.id::text, p.pack, v.source_ref FROM pipelines p \
              JOIN pipeline_versions v ON v.pipeline_id = p.id WHERE p.org_id = $1 AND p.name = $2",
             vec![org.into(), name.into()],
         )
         .await;
         assert_eq!(row[0][1], "prospecting_b2b");
-        assert_eq!(row[0][2], Value::Null, "written by the pack");
+        assert!(row[0][2].as_str().unwrap_or_default().starts_with("pack:prospecting_b2b@"), "written by the pack: {row:?}");
         let id = row[0][0].as_str().unwrap().to_string();
 
         // The member sends the file into the Table named after the import;

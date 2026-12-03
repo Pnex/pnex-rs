@@ -474,7 +474,7 @@ async fn create_type(
         types::create(
             &ctx.db,
             org.org.id,
-            Some(org.auth.user.id),
+            &pnex_core::provenance::Provenance::manual(org.auth.user.id),
             &input.def,
             None,
         )
@@ -505,7 +505,16 @@ async fn update_type(
     Path(key): Path<String>,
     Json(input): Json<ObjectTypeInput>,
 ) -> Result<Response> {
-    reply(types::update(&ctx.db, org.org.id, &key, Some(org.auth.user.id), &input).await)
+    reply(
+        types::update(
+            &ctx.db,
+            org.org.id,
+            &key,
+            &pnex_core::provenance::Provenance::manual(org.auth.user.id),
+            &input,
+        )
+        .await,
+    )
 }
 
 #[utoipa::path(

@@ -975,16 +975,18 @@ impl Sink for DatasetSink<'_> {
                 let row = self
                     .db
                     .query_one_raw(stmt(
-                        "SELECT v.author_id, v.document, p.pack FROM pipeline_versions v \
+                        "SELECT v.source_ref, v.document, p.pack FROM pipeline_versions v \
                          JOIN pipelines p ON p.id = v.pipeline_id \
                          WHERE v.pipeline_id = $1 AND v.version = $2",
                         vec![id.into(), version.into()],
                     ))
                     .await
                     .map_err(|_| fail("storage", json!({ "what": "objects" })))?;
+                // Only a person's source names an author: any other has no rights of its own.
                 let author = row
                     .as_ref()
-                    .and_then(|r| r.try_get::<Option<i64>>("", "author_id").ok().flatten());
+                    .and_then(|r| r.try_get::<String>("", "source_ref").ok())
+                    .and_then(|s| pnex_core::provenance::user_of(&s));
                 let packed = row
                     .as_ref()
                     .and_then(|r| r.try_get::<Option<String>>("", "pack").ok().flatten())

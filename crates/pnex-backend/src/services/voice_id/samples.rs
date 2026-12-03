@@ -34,11 +34,22 @@ pub async fn add(
     content_type: &str,
     bytes: axum::body::Bytes,
     span: (u32, u32),
+    prov: &pnex_core::provenance::Provenance,
 ) -> Result<voice_samples::Model> {
     if !media_sniff::accepts(AUDIO_KIND, filename, &bytes) {
         return Err(VoiceIdError::AudioUnsupported);
     }
-    add_checked(ctx, org_id, profile_id, filename, content_type, bytes, span).await
+    add_checked(
+        ctx,
+        org_id,
+        profile_id,
+        filename,
+        content_type,
+        bytes,
+        span,
+        prov,
+    )
+    .await
 }
 
 /// [`add`] of bytes whose format is already known: a file of the media
@@ -51,6 +62,7 @@ async fn add_checked(
     content_type: &str,
     bytes: axum::body::Bytes,
     span: (u32, u32),
+    prov: &pnex_core::provenance::Provenance,
 ) -> Result<voice_samples::Model> {
     let profile = profiles::find(&ctx.db, org_id, profile_id).await?;
     let (start, secs) = span;
@@ -86,6 +98,7 @@ async fn add_checked(
             content_type: "audio/wav".into(),
             note: None,
             bytes: clip.wav.clone().into(),
+            prov: prov.clone(),
         },
         &settings,
     )
@@ -121,6 +134,7 @@ pub async fn add_from_media(
     org_id: i64,
     profile_id: Uuid,
     asset_id: Uuid,
+    prov: &pnex_core::provenance::Provenance,
 ) -> Result<Vec<voice_samples::Model>> {
     use pnex_core::media_review::AttributionStatus;
     let profile = profiles::find(&ctx.db, org_id, profile_id).await?;
@@ -170,6 +184,7 @@ pub async fn add_from_media(
                 &version.content_type,
                 bytes.clone(),
                 ((start / 1000) as u32, secs),
+                prov,
             )
             .await?,
         );

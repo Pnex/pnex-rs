@@ -11,6 +11,8 @@ pub(crate) struct IncomingVersion {
     pub note: Option<String>,
     /// Ref-counted body: moved to the store without copying.
     pub bytes: axum::body::Bytes,
+    /// Who wrote the version (D1066).
+    pub prov: pnex_core::provenance::Provenance,
 }
 
 /// Writes a new version: **storage first, DB next** (an orphan blob
@@ -33,6 +35,7 @@ pub(crate) async fn write_version(
         content_type,
         note,
         bytes,
+        prov,
     } = incoming;
     // Per-version metadata (GPano); the content must fit the asset's kind.
     let sniff = media_sniff::detect(&filename, &bytes)
@@ -59,6 +62,7 @@ pub(crate) async fn write_version(
             size: bytes.len() as i64,
             sha256: sha,
             sniff,
+            prov,
         },
         store,
     )
@@ -90,6 +94,8 @@ pub(crate) struct StoredVersion {
     pub size: i64,
     pub sha256: String,
     pub sniff: crate::services::media_sniff::Sniff,
+    /// Who wrote the version (D1066).
+    pub prov: pnex_core::provenance::Provenance,
 }
 
 /// Records a stored version and makes it current; on DB failure the blob is deleted
@@ -110,6 +116,7 @@ pub(crate) async fn record_version(
         size,
         sha256: sha,
         sniff,
+        prov,
     } = stored;
     let version = media_versions::ActiveModel {
         id: Set(Uuid::new_v4()),
@@ -131,6 +138,11 @@ pub(crate) async fn record_version(
         sha256: Set(Some(sha)),
         metadata: Set(sniff.metadata),
         note: Set(note),
+        source_ref: Set(prov.source_ref.clone()),
+        ai_generated: Set(prov.ai_generated),
+        ai_model: Set(prov.ai_model.clone()),
+        approved_by: Set(prov.approved_by),
+        approved_at: Set(crate::services::provenance::approved_at(&prov)),
         ..Default::default()
     };
     let txn = ctx

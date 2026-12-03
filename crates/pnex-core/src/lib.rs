@@ -192,6 +192,8 @@ pub mod media_upload;
 pub mod pipeline;
 /// Pipeline documents and DTOs (pipelines.md D571).
 pub mod pipelines;
+/// Provenance, AI mark and review of a version (ontology.md D1066).
+pub mod provenance;
 pub mod rules;
 /// Topic taxonomies (media.md D168): versioned topics, keyword
 /// classifier, `topic_classify` node config.

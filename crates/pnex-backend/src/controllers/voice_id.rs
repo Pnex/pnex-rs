@@ -358,7 +358,15 @@ async fn add_samples_from_media(
     Path(id): Path<Uuid>,
     Json(input): Json<FromMediaInput>,
 ) -> Result<Response> {
-    match samples::add_from_media(&ctx, org.org.id, id, input.asset_id).await {
+    match samples::add_from_media(
+        &ctx,
+        org.org.id,
+        id,
+        input.asset_id,
+        &pnex_core::provenance::Provenance::manual(org.auth.user.id),
+    )
+    .await
+    {
         Ok(_) => match profiles::find(&ctx.db, org.org.id, id).await {
             Ok(p) => respond(&ctx, &org, StatusCode::CREATED, p).await,
             Err(e) => fail(e),
@@ -394,7 +402,18 @@ async fn add_sample(
     let name = pnex_firmware_builder::sanitize_segment(q.name.trim());
     let ct = q.content_type.unwrap_or_default();
     let secs = q.duration.unwrap_or(CLIP_MAX_SECS).clamp(1, CLIP_MAX_SECS);
-    match samples::add(&ctx, org.org.id, id, &name, &ct, body, (q.start, secs)).await {
+    match samples::add(
+        &ctx,
+        org.org.id,
+        id,
+        &name,
+        &ct,
+        body,
+        (q.start, secs),
+        &pnex_core::provenance::Provenance::manual(org.auth.user.id),
+    )
+    .await
+    {
         Ok(row) => match profiles::find(&ctx.db, org.org.id, row.profile_id).await {
             Ok(p) => respond(&ctx, &org, StatusCode::CREATED, p).await,
             Err(e) => fail(e),

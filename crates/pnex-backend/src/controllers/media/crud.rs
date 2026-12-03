@@ -93,6 +93,7 @@ pub(super) async fn upload(
             content_type: content_type_of(&q),
             note: None,
             bytes: body,
+            prov: pnex_core::provenance::Provenance::manual(org.auth.user.id),
         },
         &settings,
     )

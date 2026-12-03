@@ -206,6 +206,8 @@ pub struct AgentVersion {
     pub spec: AgentSpec,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub created_at: String,
+    #[serde(flatten)]
+    pub provenance: crate::provenance::Provenance,
 }
 
 /// A run started from an agent: the files for its declared inputs, and limits that may only

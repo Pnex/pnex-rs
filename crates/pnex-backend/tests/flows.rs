@@ -888,6 +888,7 @@ async fn flow_with_retired_node_reads_lists_and_deletes() {
             { "id": "n2", "kind": "debug", "config": {} }
         ]});
         flow_versions::ActiveModel {
+            source_ref: Set("test".into()),
             flow_id: Set(flow_id),
             version_number: Set(2),
             graph: Set(stored),

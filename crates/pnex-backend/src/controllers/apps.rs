@@ -368,7 +368,15 @@ async fn build(
     Path(id): Path<Uuid>,
     Json(input): Json<AppBuildInput>,
 ) -> Result<Response> {
-    match apps::build(&ctx, org.org.id, id, &input, &org.auth.user.email).await {
+    match apps::build(
+        &ctx,
+        org.org.id,
+        id,
+        &input,
+        &pnex_core::provenance::Provenance::manual(org.auth.user.id),
+    )
+    .await
+    {
         Ok(a) => format::json(a),
         Err(e) => app_error(e),
     }

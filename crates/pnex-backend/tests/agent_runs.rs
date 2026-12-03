@@ -1889,8 +1889,8 @@ async fn deployed_flow(
         .unwrap();
     let graph = json!({ "nodes": nodes }).to_string().replace('\'', "''");
     db.execute_unprepared(&format!(
-        "INSERT INTO flow_versions (flow_id, version_number, graph, created_at, updated_at) \
-           VALUES ({flow}, 1, '{graph}', now(), now()); \
+        "INSERT INTO flow_versions (flow_id, version_number, graph, source_ref, created_at, updated_at) \
+           VALUES ({flow}, 1, '{graph}', 'test', now(), now()); \
          UPDATE flows SET deployed_version_id = (SELECT id FROM flow_versions WHERE flow_id = {flow}), \
            deployed_by = {} WHERE id = {flow}",
         user.map_or("NULL".to_string(), |u| u.to_string())

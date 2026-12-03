@@ -60,10 +60,9 @@ pub struct Account {
 }
 
 impl Account {
-    pub fn decider(&self) -> Decider<'_> {
+    pub fn decider(&self) -> Decider {
         Decider {
             user_id: self.user_id,
-            email: &self.name,
             role: self.role,
             grants: self.grants.clone(),
         }

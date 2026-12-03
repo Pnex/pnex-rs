@@ -584,8 +584,11 @@ async fn an_edit_takes_the_schedule_and_a_former_member_stays_unnamed() {
         )
         .await;
         let (_, v) = alice.call("GET", &format!("{path}/versions"), None).await;
-        assert_eq!(v["results"][0]["author"], Value::Null, "{v}");
-        assert_eq!(v["results"][1]["author"], "alice@example.com", "{v}");
+        // D1066: a version keeps its author's id after they leave; the UI names them.
+        let bob_ref = v["results"][0]["source_ref"].as_str().unwrap_or_default();
+        let alice_ref = v["results"][1]["source_ref"].as_str().unwrap_or_default();
+        assert!(bob_ref.starts_with("manual:") && alice_ref.starts_with("manual:"), "{v}");
+        assert_ne!(bob_ref, alice_ref, "{v}");
     })
     .await;
 }

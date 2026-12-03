@@ -5544,9 +5544,7 @@ docs-version-save = Save
 docs-version-view = View
 docs-version-diff = Compare with previous
 docs-version-restore = Restore
-docs-version-by-flow = written by a flow
 docs-version-ai-review = Holds AI text · review it before it is sent
-docs-version-approved = Approved by { $by } on { $date }
 docs-version-approve = Approve
 docs-version-pdf = PDF
 docs-version-pdf-help = Download this version as a PDF (A4, page numbers)
@@ -7697,3 +7695,14 @@ scan-unsupported = This browser does not read QR codes. Use the phone's camera: 
 scan-denied = The camera is refused. Allow it in the browser or app settings, then try again.
 scan-not-pnex = This code is not a PNEX tag.
 scan-again = Try again
+
+## Provenance of a version (D1066)
+version-source-assistant = Assistant, for { $name }
+version-source-flow = Flow #{ $id }
+version-source-agent = Agent
+version-source-pack = Pack { $key }
+version-source-unknown = Unknown source
+version-source-other = Source: { $kind }
+version-ai = AI
+version-ai-unreviewed = To approve
+version-approved = Approved by { $by } on { $date }

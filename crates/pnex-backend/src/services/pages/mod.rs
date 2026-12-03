@@ -209,13 +209,12 @@ pub async fn write_server(
 }
 
 /// Who froze a named version.
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Default)]
 pub struct VersionAuthor {
-    pub user_id: Option<i64>,
+    /// Source, AI mark and review (D1066).
+    pub prov: pnex_core::provenance::Provenance,
     /// Flow that wrote the page (`page_write`, D209).
     pub flow_id: Option<i64>,
-    /// The content holds AI-generated text (D210).
-    pub ai_generated: bool,
 }
 
 /// Freezes the current content as named version `label`; returns it.
@@ -224,7 +223,7 @@ pub async fn create_version(
     doc_id: Uuid,
     org_id: i64,
     label: &str,
-    user_id: Option<i64>,
+    prov: &pnex_core::provenance::Provenance,
 ) -> Result<doc_versions::Model, PageError> {
     create_version_by(
         db,
@@ -232,7 +231,7 @@ pub async fn create_version(
         org_id,
         label,
         VersionAuthor {
-            user_id,
+            prov: prov.clone(),
             ..Default::default()
         },
     )
@@ -268,9 +267,12 @@ pub async fn create_version_by(
         version_number: Set(last.unwrap_or(0) + 1),
         label: Set(label.to_string()),
         snapshot: Set(state),
-        created_by: Set(by.user_id),
         flow_id: Set(by.flow_id),
-        ai_generated: Set(by.ai_generated),
+        source_ref: Set(by.prov.source_ref.clone()),
+        ai_generated: Set(by.prov.ai_generated),
+        ai_model: Set(by.prov.ai_model.clone()),
+        approved_by: Set(by.prov.approved_by),
+        approved_at: Set(crate::services::provenance::approved_at(&by.prov)),
         ..Default::default()
     }
     .insert(&txn)

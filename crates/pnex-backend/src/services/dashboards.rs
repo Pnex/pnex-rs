@@ -261,7 +261,7 @@ pub async fn create_dashboard(
     name: &str,
     description: Option<String>,
     layout: Option<&DashboardLayout>,
-    author: Option<String>,
+    prov: &pnex_core::provenance::Provenance,
 ) -> Result<(dashboards::Model, i64), DashboardWriteError> {
     let default_layout = DashboardLayout {
         canvas: pnex_core::CanvasSpec {
@@ -278,7 +278,7 @@ pub async fn create_dashboard(
     validate_dashboard_write(name, layout)?;
     refuse_app_widgets(layout)?;
     check_objects_sources(db, org_id, layout).await?;
-    insert_dashboard(db, org_id, name, description, layout, author, None).await
+    insert_dashboard(db, org_id, name, description, layout, prov, None).await
 }
 
 /// A screen of an application as a pack ships it (app-builder.md D513): the
@@ -289,9 +289,10 @@ pub async fn create_screen(
     app_id: uuid::Uuid,
     name: &str,
     layout: &DashboardLayout,
+    prov: &pnex_core::provenance::Provenance,
 ) -> Result<(dashboards::Model, i64), DashboardWriteError> {
     validate_dashboard_write(name, layout)?;
-    insert_dashboard(db, org_id, name, None, layout, None, Some(app_id)).await
+    insert_dashboard(db, org_id, name, None, layout, prov, Some(app_id)).await
 }
 
 async fn insert_dashboard(
@@ -300,7 +301,7 @@ async fn insert_dashboard(
     name: &str,
     description: Option<String>,
     layout: &DashboardLayout,
-    author: Option<String>,
+    prov: &pnex_core::provenance::Provenance,
     app_id: Option<uuid::Uuid>,
 ) -> Result<(dashboards::Model, i64), DashboardWriteError> {
     let txn = db.begin().await.map_err(|_| DashboardWriteError::Db)?;
@@ -320,7 +321,11 @@ async fn insert_dashboard(
         dashboard_id: Set(dashboard.id),
         version_number: Set(1),
         layout: Set(serde_json::to_value(&layout).map_err(|_| DashboardWriteError::Db)?),
-        author: Set(author),
+        source_ref: Set(prov.source_ref.clone()),
+        ai_generated: Set(prov.ai_generated),
+        ai_model: Set(prov.ai_model.clone()),
+        approved_by: Set(prov.approved_by),
+        approved_at: Set(crate::services::provenance::approved_at(prov)),
         ..Default::default()
     }
     .insert(&txn)
@@ -361,7 +366,7 @@ pub async fn append_version(
     expected_version_number: i64,
     layout: &DashboardLayout,
     new_name: Option<String>,
-    author: Option<String>,
+    prov: &pnex_core::provenance::Provenance,
 ) -> Result<(dashboards::Model, i64), DashboardWriteError> {
     let name_for_validation = new_name.as_deref().unwrap_or(&dashboard.name);
     validate_dashboard_write(name_for_validation, layout)?;
@@ -449,7 +454,11 @@ pub async fn append_version(
         dashboard_id: Set(dashboard.id),
         version_number: Set(latest + 1),
         layout: Set(serde_json::to_value(&layout).map_err(|_| DashboardWriteError::Db)?),
-        author: Set(author),
+        source_ref: Set(prov.source_ref.clone()),
+        ai_generated: Set(prov.ai_generated),
+        ai_model: Set(prov.ai_model.clone()),
+        approved_by: Set(prov.approved_by),
+        approved_at: Set(crate::services::provenance::approved_at(prov)),
         ..Default::default()
     }
     .insert(&txn)

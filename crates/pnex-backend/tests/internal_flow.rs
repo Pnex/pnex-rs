@@ -82,6 +82,7 @@ async fn deploy_ai_nodes(ctx: &loco_rs::app::AppContext, org: i64) {
     .await
     .unwrap();
     let version = flow_versions::ActiveModel {
+        source_ref: Set("test".into()),
         flow_id: Set(flow.id),
         version_number: Set(1),
         graph: Set(serde_json::json!({ "nodes": [

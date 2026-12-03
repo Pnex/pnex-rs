@@ -524,7 +524,7 @@ fn version_view(v: &lab_dataset_versions::Model) -> LabDatasetVersion {
         note: v.note.clone(),
         stats: serde_json::from_value(v.stats.clone()).unwrap_or_default(),
         created_at: v.created_at.to_rfc3339(),
-        created_by: v.created_by.clone(),
+        provenance: crate::version_provenance!(v),
     }
 }
 
@@ -613,7 +613,11 @@ pub async fn freeze(
         note: Set(pnex_core::vision_ai::clip(note.trim(), 500)),
         snapshot: Set(serde_json::to_value(&snap).unwrap_or_default()),
         stats: Set(serde_json::to_value(&stats).unwrap_or_default()),
-        created_by: Set(user.to_string()),
+        source_ref: Set(format!("manual:{user}")),
+        ai_generated: Set(false),
+        ai_model: Set(None),
+        approved_by: Set(None),
+        approved_at: Set(None),
         created_at: Set(chrono::Utc::now().fixed_offset()),
     }
     .insert(&txn)
@@ -633,6 +637,7 @@ pub async fn import_recording(
     org_id: i64,
     project: Uuid,
     req: &lab::LabRecordingImport,
+    prov: &pnex_core::provenance::Provenance,
 ) -> Res<Vec<LabImage>> {
     use crate::models::_entities::{device_registries, video_segments};
     use crate::services::media::MediaSettings;
@@ -740,7 +745,9 @@ pub async fn import_recording(
             frame_ms: t_ms,
             review: None,
         };
-        if let Some(img) = store_frame(ctx, &settings, org_id, project, &source, frame).await? {
+        if let Some(img) =
+            store_frame(ctx, &settings, org_id, project, &source, frame, prov).await?
+        {
             out.push(img);
         }
     }
@@ -778,6 +785,7 @@ async fn store_frame(
     project: Uuid,
     source: &str,
     frame: Frame<'_>,
+    prov: &pnex_core::provenance::Provenance,
 ) -> Res<Option<LabImage>> {
     use crate::controllers::media::{write_version, IncomingVersion};
     let db = &ctx.db;
@@ -802,6 +810,7 @@ async fn store_frame(
             content_type: "image/jpeg".into(),
             note: None,
             bytes: axum::body::Bytes::copy_from_slice(frame.jpeg),
+            prov: prov.clone(),
         },
         settings,
     )
@@ -853,6 +862,7 @@ pub async fn import_video(
     org_id: i64,
     project: Uuid,
     req: &lab::LabVideoImport,
+    prov: &pnex_core::provenance::Provenance,
 ) -> Res<Vec<LabImage>> {
     use crate::services::media::MediaSettings;
     let db = &ctx.db;
@@ -934,7 +944,9 @@ pub async fn import_video(
             frame_ms: t_ms,
             review: None,
         };
-        if let Some(img) = store_frame(ctx, &settings, org_id, project, &source, frame).await? {
+        if let Some(img) =
+            store_frame(ctx, &settings, org_id, project, &source, frame, prov).await?
+        {
             out.push(img);
         }
     }
@@ -1012,9 +1024,13 @@ pub async fn review(ctx: &loco_rs::app::AppContext, req: &lab::LabReviewRequest)
         frame_ms: req.ts_ms,
         review: Some(proposals),
     };
-    let img = store_frame(ctx, &settings, req.org_id, project.id, &source, frame)
-        .await?
-        .ok_or_else(|| LabError::db(sea_orm::DbErr::Custom("review frame not stored".into())))?;
+    // shortcut: the review request names no flow node; lot D1066-1b adds it.
+    let prov = pnex_core::provenance::Provenance::source("flow");
+    let img = store_frame(
+        ctx, &settings, req.org_id, project.id, &source, frame, &prov,
+    )
+    .await?
+    .ok_or_else(|| LabError::db(sea_orm::DbErr::Custom("review frame not stored".into())))?;
     touch_project(db, project.id).await?;
     Ok(img)
 }

@@ -148,6 +148,8 @@ pub struct EnvironmentVersionSummary {
     pub fingerprint: String,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub created_at: String,
+    #[serde(flatten)]
+    pub provenance: crate::provenance::Provenance,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

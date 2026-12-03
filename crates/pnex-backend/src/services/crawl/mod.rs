@@ -348,6 +348,7 @@ async fn keep_text(
             content_type: "text/markdown".into(),
             note: None,
             bytes: markdown.into_bytes().into(),
+            prov: pnex_core::provenance::Provenance::source(format!("crawl:{}", c.mission_id)),
         },
         &settings,
     )

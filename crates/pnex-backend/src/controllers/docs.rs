@@ -449,10 +449,11 @@ async fn versions(
         .columns([
             doc_versions::Column::VersionNumber,
             doc_versions::Column::Label,
-            doc_versions::Column::CreatedBy,
             doc_versions::Column::CreatedAt,
-            doc_versions::Column::AiGenerated,
             doc_versions::Column::FlowId,
+            doc_versions::Column::SourceRef,
+            doc_versions::Column::AiGenerated,
+            doc_versions::Column::AiModel,
             doc_versions::Column::ApprovedBy,
             doc_versions::Column::ApprovedAt,
         ])
@@ -464,22 +465,14 @@ async fn versions(
         .all(&ctx.db)
         .await
         .map_err(|_| Error::InternalServerError)?;
-    let names = user_names(
-        &ctx.db,
-        rows.iter().flat_map(|v| [v.created_by, v.approved_by]),
-    )
-    .await?;
     let results: Vec<DocVersionSummary> = rows
         .iter()
         .map(|v| DocVersionSummary {
             version_number: v.version_number,
             label: v.label.clone(),
-            created_by: v.created_by.and_then(|u| names.get(&u).cloned()),
             created_at: v.created_at.to_rfc3339(),
-            ai_generated: v.ai_generated,
             flow_id: v.flow_id,
-            approved_by: v.approved_by.and_then(|u| names.get(&u).cloned()),
-            approved_at: v.approved_at.map(|t| t.to_rfc3339()),
+            provenance: crate::version_provenance!(v),
         })
         .collect();
     Ok(format::json(pagination::envelope(
@@ -525,10 +518,11 @@ pub(crate) async fn user_names(
 struct VersionHead {
     version_number: i64,
     label: String,
-    created_by: Option<i64>,
     created_at: sea_orm::prelude::DateTimeWithTimeZone,
-    ai_generated: bool,
     flow_id: Option<i64>,
+    source_ref: String,
+    ai_generated: bool,
+    ai_model: Option<String>,
     approved_by: Option<i64>,
     approved_at: Option<sea_orm::prelude::DateTimeWithTimeZone>,
 }
@@ -561,27 +555,24 @@ async fn create_version(
         Ok(t) => t,
         Err(resp) => return Ok(*resp),
     };
-    let v = pages::create_version(&ctx.db, d.id, d.org_id, &label, Some(org.auth.user.id))
-        .await
-        .map_err(|e| {
-            tracing::warn!(doc_id = %d.id, error = %e, "pages: version not created");
-            Error::InternalServerError
-        })?;
+    let v = pages::create_version(
+        &ctx.db,
+        d.id,
+        d.org_id,
+        &label,
+        &pnex_core::provenance::Provenance::manual(org.auth.user.id),
+    )
+    .await
+    .map_err(|e| {
+        tracing::warn!(doc_id = %d.id, error = %e, "pages: version not created");
+        Error::InternalServerError
+    })?;
     let dto = DocVersionSummary {
         version_number: v.version_number,
         label: v.label,
-        created_by: Some(
-            org.auth
-                .user
-                .full_name
-                .clone()
-                .unwrap_or(org.auth.user.email.clone()),
-        ),
         created_at: v.created_at.to_rfc3339(),
-        ai_generated: v.ai_generated,
         flow_id: v.flow_id,
-        approved_by: None,
-        approved_at: None,
+        provenance: crate::version_provenance!(v),
     };
     Ok((StatusCode::CREATED, format::json(dto)).into_response())
 }
@@ -695,18 +686,12 @@ async fn approve_version(
             .await
             .map_err(|_| Error::InternalServerError)?
     };
-    // O75: author and approver are resolved like the list, whoever calls.
-    let names = user_names(&ctx.db, [v.created_by, v.approved_by]).await?;
-    let name = |uid: Option<i64>| uid.and_then(|u| names.get(&u).cloned());
     Ok(format::json(DocVersionSummary {
         version_number: v.version_number,
+        provenance: crate::version_provenance!(v),
         label: v.label,
-        created_by: name(v.created_by),
         created_at: v.created_at.to_rfc3339(),
-        ai_generated: v.ai_generated,
         flow_id: v.flow_id,
-        approved_by: name(v.approved_by),
-        approved_at: v.approved_at.map(|t| t.to_rfc3339()),
     })
     .into_response())
 }

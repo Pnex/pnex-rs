@@ -188,31 +188,18 @@ fn VersionRow(
             }
         });
     };
-    let approved = version.approved_at.as_ref().map(|at| {
-        let by = version.approved_by.clone().unwrap_or_default();
-        t!("docs-version-approved", by : by, date : super::short_date(at)).to_string()
-    });
-    let needs_review = version.ai_generated && approved.is_none();
+    let needs_review = version.provenance.needs_review();
     rsx! {
         li { class: "rounded border border-gray-100 p-2",
             div { class: "font-medium text-gray-900", "v{n} · {version.label}" }
             div { class: "text-xs text-gray-500",
                 {super::short_date(&version.created_at)}
-                if let Some(by) = version.created_by.clone() {
-                    " · {by}"
-                }
-                if version.flow_id.is_some() {
-                    " · "
-                    {t!("docs-version-by-flow")}
-                }
+                " · "
+                crate::components::provenance::ProvenanceLine { p: version.provenance.clone() }
             }
             if needs_review {
                 div { class: "mt-1 inline-block rounded bg-amber-50 px-1.5 py-0.5 text-xs text-amber-800",
                     {t!("docs-version-ai-review")}
-                }
-            } else if let Some(text) = approved {
-                div { class: "mt-1 inline-block rounded bg-emerald-50 px-1.5 py-0.5 text-xs text-emerald-800",
-                    "{text}"
                 }
             }
             div { class: "mt-1 flex flex-wrap gap-2 text-xs",

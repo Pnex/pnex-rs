@@ -273,7 +273,7 @@ pub async fn create_annotation_layer(
     media_asset_id: Option<Uuid>,
     tour_id: Option<Uuid>,
     description: Option<String>,
-    author: Option<String>,
+    prov: &pnex_core::provenance::Provenance,
     note: Option<String>,
 ) -> Result<(annotation_layers::Model, i64), AnnotationLayerWriteError> {
     validate_layer_write(name, &AnnotationDoc::default())?;
@@ -335,7 +335,11 @@ pub async fn create_annotation_layer(
         version_number: Set(1),
         doc: Set(serde_json::to_value(AnnotationDoc::default())
             .map_err(|_| AnnotationLayerWriteError::Db)?),
-        author: Set(author),
+        source_ref: Set(prov.source_ref.clone()),
+        ai_generated: Set(prov.ai_generated),
+        ai_model: Set(prov.ai_model.clone()),
+        approved_by: Set(prov.approved_by),
+        approved_at: Set(crate::services::provenance::approved_at(prov)),
         note: Set(note),
         ..Default::default()
     }
@@ -364,7 +368,7 @@ pub async fn append_annotation_layer_version(
     expected_version_number: i64,
     doc: &AnnotationDoc,
     new_name: Option<String>,
-    author: Option<String>,
+    prov: &pnex_core::provenance::Provenance,
     note: Option<String>,
 ) -> Result<(annotation_layers::Model, i64, AnnotationDoc), AnnotationLayerWriteError> {
     let name_for_validation = new_name.as_deref().unwrap_or(&layer.name);
@@ -446,7 +450,11 @@ pub async fn append_annotation_layer_version(
         layer_id: Set(layer.id),
         version_number: Set(latest + 1),
         doc: Set(serde_json::to_value(doc).map_err(|_| AnnotationLayerWriteError::Db)?),
-        author: Set(author),
+        source_ref: Set(prov.source_ref.clone()),
+        ai_generated: Set(prov.ai_generated),
+        ai_model: Set(prov.ai_model.clone()),
+        approved_by: Set(prov.approved_by),
+        approved_at: Set(crate::services::provenance::approved_at(prov)),
         note: Set(note),
         ..Default::default()
     }

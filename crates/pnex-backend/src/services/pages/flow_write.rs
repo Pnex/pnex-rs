@@ -112,9 +112,13 @@ pub async fn write(
         req.org_id,
         &label,
         VersionAuthor {
-            user_id: None,
+            // shortcut: no node nor model yet; lot D1066-1b adds `flow:<id>@<version>:<node>`.
+            prov: pnex_core::provenance::Provenance {
+                source_ref: format!("flow:{}", req.flow_id),
+                ai_generated: req.ai_generated,
+                ..Default::default()
+            },
             flow_id: (req.flow_id > 0).then_some(req.flow_id),
-            ai_generated: req.ai_generated,
         },
     )
     .await?;
@@ -223,6 +227,8 @@ pub async fn export_pdf(
             content_type: "application/pdf".into(),
             note: None,
             bytes: axum::body::Bytes::from(rendered.bytes),
+            // shortcut: the request names no flow node; lot D1066-1b adds it.
+            prov: pnex_core::provenance::Provenance::source(format!("flow:{}", req.flow_id)),
         },
         &settings,
     )

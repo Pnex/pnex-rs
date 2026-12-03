@@ -856,6 +856,7 @@ pub async fn install_copies(
     take: &[String],
 ) -> Result<()> {
     let imports_left = imports_left(db).await?;
+    let pack_ref = format!("pack:{}@{}", pack.key, pack.version);
     for p in &pack.imports {
         // An org installed before D1050 holds it as an import until its migration.
         let held = imports_left
@@ -901,8 +902,9 @@ pub async fn install_copies(
                     .ok_or(OntologyError::NotFound)?
                     .try_get("", "id")?;
                 tx.execute_raw(stmt(
-                    "INSERT INTO pipeline_versions (pipeline_id, version, document) VALUES ($1, 1, $2)",
-                    vec![id.into(), document.into()],
+                    "INSERT INTO pipeline_versions (pipeline_id, version, document, source_ref) \
+                     VALUES ($1, 1, $2, $3)",
+                    vec![id.into(), document.into(), pack_ref.clone().into()],
                 ))
                 .await?;
             }
@@ -925,8 +927,14 @@ pub async fn install_copies(
                 ))
                 .await?;
                 tx.execute_raw(stmt(
-                    "INSERT INTO pipeline_versions (pipeline_id, version, document) VALUES ($1, $2, $3)",
-                    vec![id.into(), (version + 1).into(), document.into()],
+                    "INSERT INTO pipeline_versions (pipeline_id, version, document, source_ref) \
+                     VALUES ($1, $2, $3, $4)",
+                    vec![
+                        id.into(),
+                        (version + 1).into(),
+                        document.into(),
+                        pack_ref.clone().into(),
+                    ],
                 ))
                 .await?;
             }

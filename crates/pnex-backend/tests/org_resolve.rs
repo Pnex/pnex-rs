@@ -95,6 +95,7 @@ async fn deploy(db: &DatabaseConnection, org: i64, nodes: Value) -> i64 {
     .await
     .unwrap();
     let version = flow_versions::ActiveModel {
+        source_ref: Set("test".into()),
         flow_id: Set(flow.id),
         version_number: Set(1),
         graph: Set(json!({ "nodes": nodes })),

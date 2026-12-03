@@ -439,9 +439,14 @@ pub async fn create(
         .ok_or(PipelineError::NameTaken)?;
     let id: Uuid = row.try_get("", "id")?;
     tx.execute_raw(stmt(
-        "INSERT INTO pipeline_versions (pipeline_id, version, document, author_id) \
-         VALUES ($1, 1, $2, $3)",
-        vec![id.into(), document.into(), author.into()],
+        "INSERT INTO pipeline_versions (pipeline_id, version, document, source_ref, ai_generated, \
+           ai_model, approved_by, approved_at) VALUES ($1, 1, $2, $3, $4, $5, $6, $7)",
+        [id.into(), document.into()]
+            .into_iter()
+            .chain(crate::services::provenance::values(
+                &pnex_core::provenance::Provenance::manual(author),
+            ))
+            .collect(),
     ))
     .await?;
     declare_identity(&tx, org_id, id, &doc).await?;
@@ -586,14 +591,14 @@ pub async fn update(
         });
     }
     tx.execute_raw(stmt(
-        "INSERT INTO pipeline_versions (pipeline_id, version, document, author_id) \
-         VALUES ($1, $2, $3, $4)",
-        vec![
-            id.into(),
-            (expected_version + 1).into(),
-            document.into(),
-            author.into(),
-        ],
+        "INSERT INTO pipeline_versions (pipeline_id, version, document, source_ref, ai_generated, \
+           ai_model, approved_by, approved_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+        [id.into(), (expected_version + 1).into(), document.into()]
+            .into_iter()
+            .chain(crate::services::provenance::values(
+                &pnex_core::provenance::Provenance::manual(author),
+            ))
+            .collect(),
     ))
     .await?;
     declare_identity(&tx, org_id, id, &doc).await?;
@@ -649,24 +654,20 @@ pub async fn versions(
     )
     .await?;
     let sql = format!(
-        "SELECT v.version, v.document, u.email AS author, {} FROM pipeline_versions v \
-         LEFT JOIN organization_members m ON m.user_id = v.author_id AND m.org_id = $4 \
-         LEFT JOIN users u ON u.id = m.user_id WHERE v.pipeline_id = $1 \
-         ORDER BY v.version DESC LIMIT $2 OFFSET $3",
+        "SELECT v.version, v.document, {}, {} FROM pipeline_versions v \
+         WHERE v.pipeline_id = $1 ORDER BY v.version DESC LIMIT $2 OFFSET $3",
+        crate::services::provenance::COLUMNS,
         "to_char(v.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS created_at"
     );
     let rows = db
-        .query_all_raw(stmt(
-            &sql,
-            vec![id.into(), limit.into(), offset.into(), org_id.into()],
-        ))
+        .query_all_raw(stmt(&sql, vec![id.into(), limit.into(), offset.into()]))
         .await?;
     let mut items = Vec::with_capacity(rows.len());
     for r in &rows {
         items.push(PipelineVersion {
             version: r.try_get("", "version")?,
             document: r.try_get("", "document")?,
-            author: r.try_get("", "author")?,
+            provenance: crate::services::provenance::from_row(r)?,
             created_at: r.try_get("", "created_at")?,
         });
     }

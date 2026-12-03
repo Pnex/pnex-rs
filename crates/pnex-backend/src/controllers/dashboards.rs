@@ -316,7 +316,7 @@ async fn create(
         &params.name,
         params.description,
         params.layout.as_ref(),
-        Some(org.auth.user.email.clone()),
+        &pnex_core::provenance::Provenance::manual(org.auth.user.id),
     )
     .await
     {
@@ -395,7 +395,7 @@ async fn update(
         params.expected_version_number,
         &params.layout,
         params.name,
-        Some(org.auth.user.email.clone()),
+        &pnex_core::provenance::Provenance::manual(org.auth.user.id),
     )
     .await
     {
@@ -490,25 +490,39 @@ async fn versions(
         .await
         .map_err(|_| Error::InternalServerError)? as i64;
     // One page of the history, without the (large) layout column.
-    let rows: Vec<(i64, Option<String>, sea_orm::prelude::DateTimeWithTimeZone)> = base
+    #[derive(sea_orm::FromQueryResult)]
+    struct Row {
+        version_number: i64,
+        created_at: sea_orm::prelude::DateTimeWithTimeZone,
+        source_ref: String,
+        ai_generated: bool,
+        ai_model: Option<String>,
+        approved_by: Option<i64>,
+        approved_at: Option<sea_orm::prelude::DateTimeWithTimeZone>,
+    }
+    let rows: Vec<Row> = base
         .select_only()
         .column(dashboard_versions::Column::VersionNumber)
-        .column(dashboard_versions::Column::Author)
         .column(dashboard_versions::Column::CreatedAt)
+        .column(dashboard_versions::Column::SourceRef)
+        .column(dashboard_versions::Column::AiGenerated)
+        .column(dashboard_versions::Column::AiModel)
+        .column(dashboard_versions::Column::ApprovedBy)
+        .column(dashboard_versions::Column::ApprovedAt)
         .order_by_desc(dashboard_versions::Column::VersionNumber)
         .offset(page.offset as u64)
         .limit(page.limit as u64)
-        .into_tuple()
+        .into_model::<Row>()
         .all(&ctx.db)
         .await
         .map_err(|_| Error::InternalServerError)?;
     let results: Vec<VizDashboardVersion> = rows
         .into_iter()
-        .map(|(version_number, author, created_at)| VizDashboardVersion {
-            version_number,
-            current: version_number == dashboard.current_version_number,
-            author,
-            created_at: created_at.to_rfc3339(),
+        .map(|v| VizDashboardVersion {
+            version_number: v.version_number,
+            current: v.version_number == dashboard.current_version_number,
+            provenance: crate::version_provenance!(v),
+            created_at: v.created_at.to_rfc3339(),
         })
         .collect();
     Ok(format::json(pagination::envelope(
@@ -563,7 +577,7 @@ async fn version_detail(
         version_number,
         current: version_number == dashboard.current_version_number,
         layout,
-        author: version.author,
+        provenance: crate::version_provenance!(version),
         created_at: version.created_at.to_rfc3339(),
     })
     .into_response())

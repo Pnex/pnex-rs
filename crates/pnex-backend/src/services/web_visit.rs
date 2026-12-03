@@ -165,7 +165,18 @@ pub async fn run(
     let mut reply = visit(&req.url, config.legal_page).await;
     if config.screenshot && reply.port == NODE_PORT_OK {
         // A capture that fails leaves the visit as it is.
-        match capture(ctx, org_id, &reply.final_url).await {
+        match capture(
+            ctx,
+            org_id,
+            &reply.final_url,
+            &pnex_core::provenance::Provenance::source(pnex_core::flow::flow_source_ref(
+                req.node.flow_id,
+                req.node.version,
+                &req.node.node_id,
+            )),
+        )
+        .await
+        {
             Ok(id) => reply.screenshot_asset_id = id.to_string(),
             Err(e) => tracing::warn!(org_id, error = %e, "web visit capture skipped"),
         }
@@ -175,7 +186,12 @@ pub async fn run(
 
 /// The page captured by the org's browser, else the platform one, as an image of its media
 /// library (quota of the org's storage).
-async fn capture(ctx: &AppContext, org_id: i64, url: &str) -> Result<uuid::Uuid, String> {
+async fn capture(
+    ctx: &AppContext,
+    org_id: i64,
+    url: &str,
+    prov: &pnex_core::provenance::Provenance,
+) -> Result<uuid::Uuid, String> {
     use crate::models::_entities::media_assets;
     use sea_orm::{ActiveModelTrait, Set};
     let ring = crate::services::secrets::Keyring::from_config(&ctx.config).ok();
@@ -207,6 +223,7 @@ async fn capture(ctx: &AppContext, org_id: i64, url: &str) -> Result<uuid::Uuid,
             content_type: "image/jpeg".into(),
             note: None,
             bytes: shot.into(),
+            prov: prov.clone(),
         },
         &settings,
     )

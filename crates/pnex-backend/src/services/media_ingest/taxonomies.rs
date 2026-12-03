@@ -52,6 +52,7 @@ pub fn version_view(v: &taxonomy_versions::Model) -> TaxonomyVersion {
         topics: topics_of(v),
         note: v.note.clone().unwrap_or_default(),
         created_at: v.created_at.to_rfc3339(),
+        provenance: crate::version_provenance!(v),
     }
 }
 
@@ -259,7 +260,7 @@ pub async fn add_version(
     db: &DatabaseConnection,
     org_id: i64,
     id: Uuid,
-    user_id: Option<i64>,
+    prov: &pnex_core::provenance::Provenance,
     input: &TaxonomyVersionInput,
 ) -> Result<taxonomy_versions::Model, TaxonomyError> {
     let topics = check_topics(&input.topics).map_err(|(f, t)| invalid(&f, t))?;
@@ -295,7 +296,11 @@ pub async fn add_version(
         version: Set(next),
         topics: Set(serde_json::to_value(&topics).unwrap_or_default()),
         note: Set((!note.is_empty()).then(|| note.to_string())),
-        created_by: Set(user_id),
+        source_ref: Set(prov.source_ref.clone()),
+        ai_generated: Set(prov.ai_generated),
+        ai_model: Set(prov.ai_model.clone()),
+        approved_by: Set(prov.approved_by),
+        approved_at: Set(crate::services::provenance::approved_at(prov)),
         created_at: Set(chrono::Utc::now().into()),
     }
     .insert(&txn)

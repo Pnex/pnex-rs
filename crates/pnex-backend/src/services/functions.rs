@@ -112,6 +112,7 @@ pub(crate) fn ports_of<T: serde::de::DeserializeOwned>(col: Option<&serde_json::
 pub async fn create_function(
     db: &DatabaseConnection,
     org_id: i64,
+    prov: &pnex_core::provenance::Provenance,
     input: &CreateFunction,
 ) -> Result<(functions::Model, function_versions::Model), FunctionWriteError> {
     let name = validate_name(Some(&input.name))?;
@@ -144,6 +145,11 @@ pub async fn create_function(
         inputs: Set(inputs),
         outputs: Set(outputs),
         note: Set(clean_optional(&input.note)),
+        source_ref: Set(prov.source_ref.clone()),
+        ai_generated: Set(prov.ai_generated),
+        ai_model: Set(prov.ai_model.clone()),
+        approved_by: Set(prov.approved_by),
+        approved_at: Set(crate::services::provenance::approved_at(prov)),
         ..Default::default()
     }
     .insert(&txn)
@@ -181,6 +187,7 @@ pub(crate) async fn latest_version<C: sea_orm::ConnectionTrait>(
 pub async fn save_new_version(
     db: &DatabaseConnection,
     function_row: functions::Model,
+    prov: &pnex_core::provenance::Provenance,
     input: &SaveFunctionVersion,
 ) -> Result<(functions::Model, Option<function_versions::Model>), FunctionWriteError> {
     let name = if input.name.is_some() {
@@ -254,6 +261,11 @@ pub async fn save_new_version(
             inputs: Set(inputs),
             outputs: Set(outputs),
             note: Set(clean_optional(&input.note)),
+            source_ref: Set(prov.source_ref.clone()),
+            ai_generated: Set(prov.ai_generated),
+            ai_model: Set(prov.ai_model.clone()),
+            approved_by: Set(prov.approved_by),
+            approved_at: Set(crate::services::provenance::approved_at(prov)),
             ..Default::default()
         }
         .insert(&txn)

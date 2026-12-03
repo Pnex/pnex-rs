@@ -3664,7 +3664,7 @@ async fn point_in_time_reads_never_show_a_canary() {
                 db: &ctx.db,
                 org_id: org,
                 grants: pnex_backend::services::iam::Grants::managed(&OrgMemberRole::Owner),
-                author: None,
+                prov: Default::default(),
                 o2: None,
                 config: None,
                 app: None,

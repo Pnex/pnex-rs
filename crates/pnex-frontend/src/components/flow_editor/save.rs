@@ -7,7 +7,6 @@ use pnex_core::{validate_graph, UpdateFlow};
 use super::cx::EditorCx;
 use super::{geometry, state};
 use crate::api;
-use crate::state::session;
 use crate::state::toasts;
 
 /// Save state and callback: `(saving, conflict, propose_deploy, save)`.
@@ -57,7 +56,6 @@ pub(super) fn use_save(
             expected_version_number: saved_version(),
             graph: graph(),
             name,
-            author: session::user().map(|user| user.username),
             note: None,
         };
         spawn(async move {
@@ -152,7 +150,6 @@ pub(super) fn conflict_overwrite(
                 expected_version_number: server.latest_version_number,
                 graph: graph.peek().clone(),
                 name: None,
-                author: session::user().map(|user| user.username),
                 note: None,
             };
             match api::flows::update(flow_id, params).await {

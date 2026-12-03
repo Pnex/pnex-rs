@@ -51,6 +51,8 @@ pub struct ObjectTypeVersionView {
     pub def: ObjectTypeDef,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
     pub created_at: String,
+    #[serde(flatten)]
+    pub provenance: crate::provenance::Provenance,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

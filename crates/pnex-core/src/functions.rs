@@ -562,6 +562,8 @@ pub struct FunctionVersionSummary {
     /// Full code of this version — the history drawer restores ANY past
     /// version into the editor (append-only: saving then creates v+1).
     pub code: String,
+    #[serde(flatten)]
+    pub provenance: crate::provenance::Provenance,
 }
 
 /// Creation: the function and its version 1, in one transaction.

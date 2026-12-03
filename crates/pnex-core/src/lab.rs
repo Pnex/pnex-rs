@@ -796,8 +796,8 @@ pub struct LabDatasetVersion {
     pub stats: LabStats,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
     pub created_at: String,
-    #[serde(default)]
-    pub created_by: String,
+    #[serde(flatten)]
+    pub provenance: crate::provenance::Provenance,
 }
 
 /// COCO detection annotations of one split (`None` = every image), boxes

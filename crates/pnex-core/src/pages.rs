@@ -185,22 +185,13 @@ pub struct PatchDoc {
 pub struct DocVersionSummary {
     pub version_number: i64,
     pub label: String,
-    /// Display name of the author, if still known.
-    pub created_by: Option<String>,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
     pub created_at: String,
-    /// Holds AI-generated text (D210).
-    #[serde(default)]
-    pub ai_generated: bool,
     /// Flow that wrote it (`page_write`, D209).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub flow_id: Option<i64>,
-    /// Display name of who approved it, once approved.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub approved_by: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "openapi", schema(format = DateTime))]
-    pub approved_at: Option<String>,
+    #[serde(flatten)]
+    pub provenance: crate::provenance::Provenance,
 }
 
 /// `POST /api/v1/docs/{id}/versions`: freezes the current content.

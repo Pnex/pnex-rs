@@ -362,7 +362,6 @@ pub fn create_flow_draft(control: &UiControl, device_slug: &str, target: &DraftT
         name: t!("controls-flow-name", label : control_label(control)).to_string(),
         device_id: None,
         graph: flow_draft(control.id, device_slug, target),
-        author: None,
         note: None,
     };
     let done = t!("controls-flow-created").to_string();

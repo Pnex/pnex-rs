@@ -204,7 +204,7 @@ pub async fn versions(
         .map(|v| pnex_core::site_recipe::SiteRecipeVersion {
             version: v.version,
             yaml: v.document,
-            author: v.author,
+            provenance: v.provenance,
             created_at: v.created_at,
         })
         .collect())

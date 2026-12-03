@@ -767,7 +767,6 @@ fn NewSetModal(
                                         media_asset_id: media,
                                         tour_id: tour,
                                         description: None,
-                                        author: None,
                                         note: None,
                                     })
                                     .await

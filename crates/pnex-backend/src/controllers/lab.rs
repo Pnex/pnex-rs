@@ -387,7 +387,14 @@ async fn import_recording(
     Path(id): Path<Uuid>,
     Json(req): Json<LabRecordingImport>,
 ) -> Result<Response> {
-    let added = lab::import_recording(&ctx, org.org.id, id, &req).await;
+    let added = lab::import_recording(
+        &ctx,
+        org.org.id,
+        id,
+        &req,
+        &pnex_core::provenance::Provenance::manual(org.auth.user.id),
+    )
+    .await;
     reply(added.map(|images| pnex_core::lab::LabImagesAdded { images }))
 }
 
@@ -492,7 +499,14 @@ async fn import_video(
     Path(id): Path<Uuid>,
     Json(req): Json<LabVideoImport>,
 ) -> Result<Response> {
-    let added = lab::import_video(&ctx, org.org.id, id, &req).await;
+    let added = lab::import_video(
+        &ctx,
+        org.org.id,
+        id,
+        &req,
+        &pnex_core::provenance::Provenance::manual(org.auth.user.id),
+    )
+    .await;
     reply(added.map(|images| pnex_core::lab::LabImagesAdded { images }))
 }
 

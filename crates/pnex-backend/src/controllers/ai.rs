@@ -770,7 +770,10 @@ async fn run_conversation_turn(
         db: &ctx.db,
         org_id: org.org.id,
         grants: org.grants.clone(),
-        author: Some(org.auth.user.email.clone()).filter(|e| !e.trim().is_empty()),
+        prov: pnex_core::provenance::Provenance::assistant(
+            org.auth.user.id,
+            Some(cfg.model.clone()),
+        ),
         o2: o2_client.as_ref(),
         config: Some(&ctx.config),
         app: Some(ctx),

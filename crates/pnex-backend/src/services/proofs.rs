@@ -372,6 +372,7 @@ async fn store_media(
             content_type: content_type.into(),
             note: None,
             bytes: body,
+            prov: pnex_core::provenance::Provenance::source(format!("proof:{proof_id}")),
         },
         &settings,
     )

@@ -359,8 +359,14 @@ async fn insert(
         }
     })?;
     txn.execute_raw(stmt(
-        "INSERT INTO agent_versions (agent_id, number, spec, created_by) VALUES ($1, 1, $2, $3)",
-        vec![id.into(), spec.into(), caller_id.into()],
+        "INSERT INTO agent_versions (agent_id, number, spec, source_ref, ai_generated, ai_model, \
+           approved_by, approved_at) VALUES ($1, 1, $2, $3, $4, $5, $6, $7)",
+        [id.into(), spec.into()]
+            .into_iter()
+            .chain(crate::services::provenance::values(
+                &pnex_core::provenance::Provenance::manual(caller_id),
+            ))
+            .collect(),
     ))
     .await?;
     txn.commit().await?;
@@ -405,8 +411,14 @@ pub async fn update(
         });
     }
     txn.execute_raw(stmt(
-        "INSERT INTO agent_versions (agent_id, number, spec, created_by) VALUES ($1, $2, $3, $4)",
-        vec![id.into(), next.into(), spec.into(), caller_id.into()],
+        "INSERT INTO agent_versions (agent_id, number, spec, source_ref, ai_generated, ai_model, \
+           approved_by, approved_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+        [id.into(), next.into(), spec.into()]
+            .into_iter()
+            .chain(crate::services::provenance::values(
+                &pnex_core::provenance::Provenance::manual(caller_id),
+            ))
+            .collect(),
     ))
     .await?;
     txn.commit().await?;
@@ -422,8 +434,10 @@ pub async fn versions(
     let rows = db
         .query_all_raw(stmt(
             &format!(
-                "SELECT number, spec, to_char(created_at AT TIME ZONE 'UTC', {ISO}) AS created_at \
-                 FROM agent_versions WHERE agent_id = $1 ORDER BY number DESC"
+                "SELECT number, spec, {cols}, \
+                   to_char(created_at AT TIME ZONE 'UTC', {ISO}) AS created_at \
+                 FROM agent_versions WHERE agent_id = $1 ORDER BY number DESC",
+                cols = crate::services::provenance::COLUMNS
             ),
             vec![id.into()],
         ))
@@ -435,6 +449,7 @@ pub async fn versions(
                 spec: serde_json::from_value(r.try_get("", "spec")?)
                     .map_err(|e| DbErr::Custom(e.to_string()))?,
                 created_at: r.try_get("", "created_at")?,
+                provenance: crate::services::provenance::from_row(r)?,
             })
         })
         .collect::<Result<_, DbErr>>()

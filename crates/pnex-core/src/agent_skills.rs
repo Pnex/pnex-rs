@@ -47,6 +47,8 @@ pub struct AgentSkillVersion {
     pub created_at: String,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub activated_at: Option<String>,
+    #[serde(flatten)]
+    pub provenance: crate::provenance::Provenance,
 }
 
 /// A new skill, its text as a first draft.

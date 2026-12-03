@@ -2818,7 +2818,7 @@ async fn recurrence_occurrences_are_materialized_and_kept_by_history() {
                 db: &env.db,
                 org_id: org,
                 grants: pnex_backend::services::iam::Grants::managed(&role),
-                author: None,
+                prov: Default::default(),
                 o2: None,
                 config: None,
                 app: None,

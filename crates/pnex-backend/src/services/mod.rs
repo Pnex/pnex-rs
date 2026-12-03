@@ -103,6 +103,7 @@ pub mod pipelines;
 pub mod pois;
 pub mod profiles;
 pub mod proofs;
+pub mod provenance;
 pub mod provisioning;
 pub mod qr_tags;
 /// Cross-pod rate limiting of unauthenticated / sensitive routes.

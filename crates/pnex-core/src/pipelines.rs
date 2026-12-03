@@ -213,8 +213,8 @@ pub struct PipelineUpdate {
 pub struct PipelineVersion {
     pub version: i32,
     pub document: String,
-    /// Who saved it; absent once that account is gone.
-    pub author: Option<String>,
+    #[serde(flatten)]
+    pub provenance: crate::provenance::Provenance,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub created_at: String,
 }

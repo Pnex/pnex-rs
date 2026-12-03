@@ -318,9 +318,10 @@ async fn dashboard_save_never_overwrites_a_concurrent_restore() {
     with_app(|server, auth, ctx| async move {
         use pnex_backend::services::dashboards::{self, DashboardWriteError};
         let org = personal_org(&server, &auth).await;
-        let (d1, _) = dashboards::create_dashboard(&ctx.db, org, "race", None, None, None)
-            .await
-            .expect("create");
+        let (d1, _) =
+            dashboards::create_dashboard(&ctx.db, org, "race", None, None, &Default::default())
+                .await
+                .expect("create");
         let layout = pnex_core::DashboardLayout {
             canvas: pnex_core::CanvasSpec {
                 width: 1600,
@@ -331,16 +332,18 @@ async fn dashboard_save_never_overwrites_a_concurrent_restore() {
             wires: vec![],
             ..Default::default()
         };
-        let (d2, v2) = dashboards::append_version(&ctx.db, &d1, 1, &layout, None, None)
-            .await
-            .expect("v2");
+        let (d2, v2) =
+            dashboards::append_version(&ctx.db, &d1, 1, &layout, None, &Default::default())
+                .await
+                .expect("v2");
         assert_eq!(v2, 2);
         // Another pod restores v1 while this handler still holds `d2`
         // (pointer 2 in memory): the stale save must be a conflict.
         dashboards::restore_version(&ctx.db, &d2, 1)
             .await
             .expect("restore");
-        let res = dashboards::append_version(&ctx.db, &d2, 2, &layout, None, None).await;
+        let res =
+            dashboards::append_version(&ctx.db, &d2, 2, &layout, None, &Default::default()).await;
         assert!(
             matches!(
                 res,
@@ -367,9 +370,18 @@ async fn concurrent_flow_saves_conflict_instead_of_500() {
             user_id: None,
             can_write_secrets: false,
         };
-        let (f, _, _) = flow::create_flow(&ctx.db, org, "race", &graph, None, None, None, &by)
-            .await
-            .expect("create");
+        let (f, _, _) = flow::create_flow(
+            &ctx.db,
+            org,
+            "race",
+            &graph,
+            None,
+            &Default::default(),
+            None,
+            &by,
+        )
+        .await
+        .expect("create");
         let mut wins = 0;
         let mut conflicts = 0;
         let results = futures_util::future::join_all((0..6).map(|_| {
@@ -382,7 +394,7 @@ async fn concurrent_flow_saves_conflict_instead_of_500() {
                     user_id: None,
                     can_write_secrets: false,
                 };
-                flow::append_version(&db, &f, 1, &graph, None, None, None, &by).await
+                flow::append_version(&db, &f, 1, &graph, None, &Default::default(), None, &by).await
             }
         }))
         .await;

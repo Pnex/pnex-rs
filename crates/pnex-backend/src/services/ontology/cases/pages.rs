@@ -88,7 +88,15 @@ pub async fn on_concluded(db: &DatabaseConnection, org_id: i64, actor: &Actor, p
     let Some(doc) = doc else {
         return;
     };
-    if let Err(e) = pages::create_version(db, doc, org_id, CONCLUSION_LABEL, actor.user_id).await {
+    if let Err(e) = pages::create_version(
+        db,
+        doc,
+        org_id,
+        CONCLUSION_LABEL,
+        &pnex_core::provenance::Provenance::source(actor.source_ref.clone()),
+    )
+    .await
+    {
         tracing::warn!(doc_id = %doc, error = %e, "cases: conclusion page not versioned");
     }
 }

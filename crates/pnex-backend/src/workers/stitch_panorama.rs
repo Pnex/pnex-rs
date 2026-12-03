@@ -243,6 +243,7 @@ impl StitchPanoramaWorker {
                 content_type: "image/jpeg".to_string(),
                 note: Some(format!("server stitch {out_width} (Take 360 V2)")),
                 bytes: stitched.jpeg.into(),
+                prov: pnex_core::provenance::Provenance::source(format!("stitch:{}", job.id)),
             },
             &self.media,
         )

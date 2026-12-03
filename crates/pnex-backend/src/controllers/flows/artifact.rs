@@ -662,9 +662,15 @@ mod tests {
             note: String::new(),
             expected_version: 0,
         };
-        taxonomies::add_version(&db, own, t.id, None, &version)
-            .await
-            .expect("version");
+        taxonomies::add_version(
+            &db,
+            own,
+            t.id,
+            &pnex_core::provenance::Provenance::source("test"),
+            &version,
+        )
+        .await
+        .expect("version");
         let entry = |org: i64, v: i32| {
             serde_json::json!({
                 "type": "pnex-topic-classify", "taxonomy_id": t.id.to_string(),

@@ -450,7 +450,7 @@ pub async fn build(
     org_id: i64,
     id: Uuid,
     input: &AppBuildInput,
-    author: &str,
+    prov: &pnex_core::provenance::Provenance,
 ) -> Result<AppView> {
     let db = &ctx.db;
     let current = get(db, org_id, id).await?;
@@ -480,12 +480,7 @@ pub async fn build(
             Some(k) => (k.dashboard_id.clone(), k.published_version),
             None => {
                 let (d, _) = crate::services::dashboards::create_dashboard(
-                    db,
-                    org_id,
-                    &name,
-                    None,
-                    None,
-                    Some(author.to_string()),
+                    db, org_id, &name, None, None, prov,
                 )
                 .await
                 .map_err(|_| DbErr::Custom("screen not created".into()))?;
@@ -885,6 +880,7 @@ pub async fn install_shipped(
     org_id: i64,
     user_id: Option<i64>,
     shipped: &pnex_core::apps::PackApp,
+    prov: &pnex_core::provenance::Provenance,
 ) -> Result<bool> {
     if key_taken(db, org_id, &shipped.key, None).await? {
         return Ok(false);
@@ -927,7 +923,7 @@ pub async fn install_shipped(
             return Err(AppError::Violations(violations));
         }
         let (d, version) =
-            crate::services::dashboards::create_screen(db, org_id, id, &s.name, &s.layout)
+            crate::services::dashboards::create_screen(db, org_id, id, &s.name, &s.layout, prov)
                 .await
                 .map_err(|e| match e {
                     crate::services::dashboards::DashboardWriteError::Violations(v) => {

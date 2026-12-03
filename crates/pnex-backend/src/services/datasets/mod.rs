@@ -1121,11 +1121,12 @@ pub async fn write_stream(
     let by = match read.pipeline {
         Some((pipeline, version)) => db
             .query_one_raw(stmt(
-                "SELECT author_id FROM pipeline_versions WHERE pipeline_id = $1 AND version = $2",
+                "SELECT source_ref FROM pipeline_versions WHERE pipeline_id = $1 AND version = $2",
                 vec![pipeline.into(), version.into()],
             ))
             .await?
-            .and_then(|r| r.try_get::<Option<i64>>("", "author_id").ok().flatten()),
+            .and_then(|r| r.try_get::<String>("", "source_ref").ok())
+            .and_then(|s| pnex_core::provenance::user_of(&s)),
         None => None,
     };
     let transaction_id = begin(db, org_id, id, kind, by).await?;

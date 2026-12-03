@@ -17,6 +17,8 @@ pub(super) struct MediaVersionDto {
     current: bool,
     #[schema(format = DateTime)]
     created_at: String,
+    #[serde(flatten)]
+    provenance: pnex_core::provenance::Provenance,
 }
 
 pub(super) fn version_dto(v: &media_versions::Model, current_id: Option<Uuid>) -> MediaVersionDto {
@@ -31,6 +33,7 @@ pub(super) fn version_dto(v: &media_versions::Model, current_id: Option<Uuid>) -
         note: v.note.clone(),
         current: Some(v.id) == current_id,
         created_at: v.created_at.to_rfc3339(),
+        provenance: crate::version_provenance!(v),
     }
 }
 

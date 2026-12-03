@@ -390,7 +390,12 @@ async fn play(ctx: &AppContext, c: Claimed, journal: &mut Journal) -> Result<End
         db,
         org_id: c.org_id,
         grants,
-        author: Some(format!("agent: {}", plan.agent_name)),
+        prov: pnex_core::provenance::Provenance {
+            source_ref: format!("agent:{}", plan.agent_id),
+            ai_generated: true,
+            ai_model: Some(cfg.model.clone()),
+            ..Default::default()
+        },
         o2: o2.as_ref(),
         config: Some(&ctx.config),
         app: Some(ctx),
@@ -736,9 +741,8 @@ impl From<DbErr> for AcceptError {
 }
 
 /// Who decides a tool call, as the HTTP decision gives it.
-pub struct Decider<'a> {
+pub struct Decider {
     pub user_id: i64,
-    pub email: &'a str,
     pub role: OrgMemberRole,
     pub grants: crate::services::iam::Grants,
 }
@@ -750,7 +754,7 @@ pub struct Decider<'a> {
 pub async fn accept_tool_call(
     ctx: &AppContext,
     org_id: i64,
-    decider: Decider<'_>,
+    decider: Decider,
     id: Uuid,
     reason: Option<String>,
 ) -> Result<ProposalView, AcceptError> {
@@ -789,7 +793,13 @@ pub async fn accept_tool_call(
         db,
         org_id,
         grants: decider.grants,
-        author: Some(decider.email.to_string()).filter(|e| !e.trim().is_empty()),
+        // An agent wrote the call; the person who accepts it reviews it.
+        prov: pnex_core::provenance::Provenance {
+            source_ref: format!("proposal:{id}"),
+            ai_generated: true,
+            approved_by: Some(decider.user_id),
+            ..Default::default()
+        },
         o2: o2.as_ref(),
         config: Some(&ctx.config),
         app: Some(ctx),

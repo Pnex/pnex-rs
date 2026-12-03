@@ -96,7 +96,8 @@ pub struct Flow {
 pub struct FlowVersionSummary {
     pub id: i64,
     pub version_number: i64,
-    pub author: Option<String>,
+    #[serde(flatten)]
+    pub provenance: crate::provenance::Provenance,
     pub note: Option<String>,
     pub deployed: bool,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
@@ -109,7 +110,8 @@ pub struct FlowVersionSummary {
 pub struct FlowVersionDetail {
     pub id: i64,
     pub version_number: i64,
-    pub author: Option<String>,
+    #[serde(flatten)]
+    pub provenance: crate::provenance::Provenance,
     pub note: Option<String>,
     pub deployed: bool,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
@@ -131,9 +133,6 @@ pub struct CreateFlow {
     pub device_id: Option<i64>,
     pub graph: FlowGraph,
     #[serde(default)]
-    /// Ignored: the server records the caller as the author.
-    pub author: Option<String>,
-    #[serde(default)]
     pub note: Option<String>,
 }
 
@@ -147,9 +146,6 @@ pub struct UpdateFlow {
     pub graph: FlowGraph,
     #[serde(default)]
     pub name: Option<String>,
-    #[serde(default)]
-    /// Ignored: the server records the caller as the author.
-    pub author: Option<String>,
     #[serde(default)]
     pub note: Option<String>,
 }

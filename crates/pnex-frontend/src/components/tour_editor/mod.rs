@@ -33,7 +33,6 @@ use crate::components::ui::{
     BTN_DANGER_SOLID, BTN_PRIMARY, BTN_PRIMARY_SM, BTN_SECONDARY, BTN_SECONDARY_SM,
 };
 use crate::components::ui::{FIELD_LABEL, INPUT};
-use crate::state::session;
 use crate::state::toasts;
 
 /// Gesture in progress (flat state machine — a single active variant).
@@ -194,7 +193,6 @@ pub fn TourEditor(
             expected_version_number: saved_version(),
             doc: doc(),
             name,
-            author: session::user().map(|user| user.username),
             note: None,
         };
         let id = tour_id_save.clone();
@@ -268,7 +266,6 @@ pub fn TourEditor(
                 expected_version_number: server.latest_version_number,
                 doc: doc.peek().clone(),
                 name: None,
-                author: session::user().map(|user| user.username),
                 note: None,
             };
             match api::tours::update(&id, params).await {

@@ -462,6 +462,7 @@ async fn execute(ctx: &loco_rs::app::AppContext, id: Uuid) -> Result<(), RunErr>
             content_type: "application/octet-stream".into(),
             note: None,
             bytes: axum::body::Bytes::from(outcome.onnx),
+            prov: pnex_core::provenance::Provenance::source(format!("training:{id}")),
         },
         &settings,
     )

@@ -260,8 +260,7 @@ async fn create(
         media_asset_id,
         tour_id,
         params.description,
-        // The author is the caller, never what the request claims.
-        Some(org.auth.user.email.clone()),
+        &pnex_core::provenance::Provenance::manual(org.auth.user.id),
         params.note,
     )
     .await
@@ -542,8 +541,7 @@ async fn update(
             params.expected_version_number,
             &params.doc,
             params.name,
-            // The author is the caller, never what the request claims.
-            Some(org.auth.user.email.clone()),
+            &pnex_core::provenance::Provenance::manual(org.auth.user.id),
             params.note,
         )
         .await
@@ -656,7 +654,7 @@ async fn versions(
             pnex_core::AnnotationLayerVersionSummary {
                 id: v.id.to_string(),
                 version_number: v.version_number,
-                author: v.author,
+                provenance: crate::version_provenance!(v),
                 note: v.note,
                 published,
                 created_at: v.created_at.to_rfc3339(),
@@ -713,7 +711,7 @@ async fn version_detail(
     Ok(format::json(pnex_core::AnnotationLayerVersionDetail {
         id: version.id.to_string(),
         version_number: version.version_number,
-        author: version.author,
+        provenance: crate::version_provenance!(version),
         note: version.note,
         published: layer.published_version_id == Some(version.id),
         created_at: version.created_at.to_rfc3339(),

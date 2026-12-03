@@ -783,10 +783,16 @@ Choix de Shan, 2026-12-03. Constats : `docs/journal/audit-2026-12-03-traceabilit
   la lecture. Le contrat d'API change (`feat(api)!`).
 - Le périmètre couvre toutes les tables de versions. Un modèle (`ml_models`) reçoit sa table de
   versions.
-- Une version écrite avant D1066 porte `source_ref = 'unknown'`, sans marque IA et sans revue.
-- Une version marquée IA et non revue ne se déploie pas, ne s'active pas et ne se publie pas.
+- Une version écrite avant D1066 garde son auteur connu : `created_by` devient `manual:<id>`, un
+  `author` qui est l'e-mail d'un utilisateur aussi. Sinon, elle porte `source_ref = 'unknown'`.
+  Elle n'a ni marque IA ni revue.
+- Une version marquée IA et non revue ne se déploie pas, ne s'active pas et ne se publie pas. Ce
+  blocage vaut pour les types qui ont cette étape : flow, compétence, agent, environnement, règle de
+  site, pipeline, Page, app. Pour les autres types, la sauvegarde rend la version courante : la
+  version montre seulement sa marque IA et sa revue.
 - Une personne qui a le droit d'écriture du type approuve une version IA. La personne qui a lancé
-  l'écriture IA ne l'approuve jamais.
+  l'écriture IA ne l'approuve jamais : `<user>` pour `assistant:<user>`, la personne qui a déployé
+  la version du flow pour `flow:<id>@<version>:<node>`.
 - Les versions des objets hors ontologie vont dans le même stream `object_changes`, avec `kind` et
   `id`.
 

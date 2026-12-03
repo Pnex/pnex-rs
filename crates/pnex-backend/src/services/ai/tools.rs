@@ -30,8 +30,8 @@ pub struct ToolDeps<'a> {
     /// What the member holds in the org: the engine checks each tool's
     /// registry permission against it before running the tool (iam.md D291).
     pub grants: crate::services::iam::Grants,
-    /// Author recorded in `flow_versions.author`.
-    pub author: Option<String>,
+    /// Provenance of the versions the tools write (D1066).
+    pub prov: pnex_core::provenance::Provenance,
     /// Resolved O2 client (`None` = degraded telemetry).
     pub o2: Option<&'a crate::services::openobserve::client::Client>,
     /// App config (live caches, flow cluster); `None` in unit tests.
@@ -1086,7 +1086,7 @@ async fn create_flow(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOutcome, T
         &name,
         &graph,
         device_id,
-        deps.author.clone(),
+        &deps.prov,
         Some("created by the AI assistant".into()),
         &ASSISTANT_WRITER,
     )
@@ -1134,7 +1134,7 @@ async fn update_flow(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOutcome, T
         expected_version,
         &graph,
         None,
-        deps.author.clone(),
+        &deps.prov,
         note.or_else(|| Some("changed by the AI assistant".into())),
         &ASSISTANT_WRITER,
     )
@@ -1313,7 +1313,7 @@ mod tests {
             grants: crate::services::iam::Grants::managed(
                 &crate::models::_entities::sea_orm_active_enums::OrgMemberRole::Owner,
             ),
-            author: None,
+            prov: Default::default(),
             o2: None,
             config: None,
             app: None,

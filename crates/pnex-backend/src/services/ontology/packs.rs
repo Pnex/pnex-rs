@@ -311,11 +311,12 @@ async fn automation_edited(
         .query_all_raw(sea_orm::Statement::from_sql_and_values(
             sea_orm::DatabaseBackend::Postgres,
             "SELECT f.name FROM flows f \
-             JOIN LATERAL (SELECT author FROM flow_versions v WHERE v.flow_id = f.id \
-                           ORDER BY version_number DESC LIMIT 1) l ON true \
+             JOIN LATERAL (SELECT split_part(source_ref, '@', 1) AS src FROM flow_versions v \
+                           WHERE v.flow_id = f.id ORDER BY version_number DESC LIMIT 1) l ON true \
              WHERE f.org_id = $1 AND f.name IN (SELECT jsonb_array_elements_text($2)) \
-               AND l.author IS DISTINCT FROM $3 \
-               AND EXISTS (SELECT 1 FROM flow_versions v WHERE v.flow_id = f.id AND v.author = $3)",
+               AND l.src <> $3 \
+               AND EXISTS (SELECT 1 FROM flow_versions v WHERE v.flow_id = f.id \
+                           AND split_part(v.source_ref, '@', 1) = $3)",
             vec![
                 org_id.into(),
                 names(pack.flows.iter().map(|f| f.name.as_str()).collect()).into(),
@@ -817,7 +818,17 @@ async fn install_locked(
                 times: Default::default(),
                 ..t.clone()
             };
-            types::create(db, org_id, user_id, &stub, Some(&pack.key)).await?;
+            types::create(
+                db,
+                org_id,
+                &pnex_core::provenance::Provenance::source(format!(
+                    "pack:{}@{}",
+                    pack.key, pack.version
+                )),
+                &stub,
+                Some(&pack.key),
+            )
+            .await?;
         }
     }
     for t in &pack.types {
@@ -851,7 +862,10 @@ async fn install_locked(
             db,
             org_id,
             &t.key,
-            user_id,
+            &pnex_core::provenance::Provenance::source(format!(
+                "pack:{}@{}",
+                pack.key, pack.version
+            )),
             &ObjectTypeInput {
                 def,
                 expected_version: Some(current),
@@ -859,7 +873,7 @@ async fn install_locked(
         )
         .await?;
     }
-    install_extensions(db, org_id, user_id, pack, &mut retired).await?;
+    install_extensions(db, org_id, pack, &mut retired).await?;
     for l in &pack.link_types {
         install_link(db, org_id, &s, &pack.key, l, &before, &mut retired).await?;
     }
@@ -867,7 +881,7 @@ async fn install_locked(
     install_automation(db, org_id, user_id, pack, &[]).await?;
     drop_unshipped_flows(db, org_id, pack).await?;
     for app in &pack.apps {
-        crate::services::apps::install_shipped(db, org_id, user_id, app)
+        crate::services::apps::install_shipped(db, org_id, user_id, app, &pnex_core::provenance::Provenance::source(format!("pack:{}@{}", pack.key, pack.version)))
             .await
             .map_err(|e| {
                 tracing::error!(pack = %pack.key, app = %app.key, error = %e, "shipped application refused");
@@ -1004,7 +1018,7 @@ async fn drop_unshipped_flows(db: &DatabaseConnection, org_id: i64, pack: &Pack)
                AND NOT (f.name = ANY($2)) \
                AND EXISTS (SELECT 1 FROM flow_versions v WHERE v.flow_id = f.id) \
                AND NOT EXISTS (SELECT 1 FROM flow_versions v WHERE v.flow_id = f.id \
-                               AND v.author IS DISTINCT FROM $3)",
+                               AND split_part(v.source_ref, '@', 1) <> $3)",
             vec![
                 org_id.into(),
                 shipped
@@ -1040,7 +1054,6 @@ async fn drop_unshipped_flows(db: &DatabaseConnection, org_id: i64, pack: &Pack)
 async fn install_extensions(
     db: &DatabaseConnection,
     org_id: i64,
-    user_id: Option<i64>,
     pack: &Pack,
     retired: &mut Vec<String>,
 ) -> Result<()> {
@@ -1076,7 +1089,10 @@ async fn install_extensions(
             db,
             org_id,
             &e.type_key,
-            user_id,
+            &pnex_core::provenance::Provenance::source(format!(
+                "pack:{}@{}",
+                pack.key, pack.version
+            )),
             &ObjectTypeInput {
                 def: ObjectTypeDef {
                     properties: props,
@@ -1220,6 +1236,7 @@ async fn install_automation(
                     let (_, saved) = crate::services::functions::save_new_version(
                         db,
                         row,
+                        &pnex_core::provenance::Provenance::source(format!("pack:{}@{}", pack.key, pack.version)),
                         &pnex_core::SaveFunctionVersion {
                             expected_version_number: v.map_or(0, |v| v.version_number),
                             code: Some(f.code.clone()),
@@ -1242,6 +1259,7 @@ async fn install_automation(
                 let (row, v) = crate::services::functions::create_function(
                     db,
                     org_id,
+                    &pnex_core::provenance::Provenance::source(format!("pack:{}@{}", pack.key, pack.version)),
                     &pnex_core::CreateFunction {
                         name: f.name.clone(),
                         language: f.language,
@@ -1264,7 +1282,9 @@ async fn install_automation(
             known.insert(f.name.clone(), (id, v.version_number, v.inputs, v.outputs));
         }
     }
-    let author = format!("pack:{}", pack.key);
+    let prov =
+        pnex_core::provenance::Provenance::source(format!("pack:{}@{}", pack.key, pack.version));
+    let own = format!("pack:{}", pack.key);
     let writer = crate::services::secrets::flow::GraphWriter {
         ring: None,
         user_id,
@@ -1292,7 +1312,7 @@ async fn install_automation(
             && !take.contains(&f.name)
             && !latest
                 .as_ref()
-                .is_some_and(|v| v.author.as_deref() == Some(author.as_str()))
+                .is_some_and(|v| v.source_ref.split('@').next() == Some(own.as_str()))
         {
             continue;
         }
@@ -1316,7 +1336,7 @@ async fn install_automation(
                     v.version_number,
                     &graph,
                     None,
-                    Some(author.clone()),
+                    &prov,
                     note,
                     &writer,
                 )
@@ -1324,14 +1344,7 @@ async fn install_automation(
             }
             _ => {
                 crate::services::flow::create_flow(
-                    db,
-                    org_id,
-                    &f.name,
-                    &graph,
-                    None,
-                    Some(author.clone()),
-                    note,
-                    &writer,
+                    db, org_id, &f.name, &graph, None, &prov, note, &writer,
                 )
                 .await
             }

@@ -26,7 +26,7 @@ use crate::components::icons;
 use crate::components::labels_editor::{use_row_labels, LabelChips};
 use crate::components::loading_overlay::LoadingOverlay;
 use crate::components::ui::INPUT;
-use crate::state::{org, session, toasts};
+use crate::state::{org, toasts};
 
 #[component]
 pub fn Flows(id: String) -> Element {
@@ -216,7 +216,6 @@ pub fn Flows(id: String) -> Element {
                         name: default_name("flows-default-name"),
                         device_id: None,
                         graph: starter_graph(),
-                        author: session::user().map(|user| user.username),
                         note: None,
                     };
                     spawn(async move {

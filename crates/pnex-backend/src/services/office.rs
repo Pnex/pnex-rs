@@ -183,6 +183,8 @@ pub async fn sheet_write(
                 .into(),
             note: None,
             bytes: axum::body::Bytes::from(bytes),
+            // shortcut: the request names no flow node; lot D1066-1b adds it.
+            prov: pnex_core::provenance::Provenance::source("flow"),
         },
         &settings,
     )

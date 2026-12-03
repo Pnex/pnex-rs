@@ -51,6 +51,7 @@ async fn deploy(db: &DatabaseConnection, org: i64, recipe_id: &str) -> i64 {
     .await
     .unwrap();
     let version = flow_versions::ActiveModel {
+        source_ref: Set("test".into()),
         flow_id: Set(flow.id),
         version_number: Set(1),
         graph: Set(json!({ "nodes": [
@@ -303,7 +304,7 @@ async fn the_assistant_tries_and_proposes_rules_without_saving() {
             db: &ctx.db,
             org_id: org,
             grants: pnex_backend::services::iam::Grants::managed(&role),
-            author: None,
+            prov: Default::default(),
             o2: None,
             config: Some(&ctx.config),
             app: Some(&ctx),

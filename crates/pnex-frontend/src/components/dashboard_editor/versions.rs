@@ -65,8 +65,8 @@ pub fn VersionsDrawer(
                                             }
                                             span { class: "text-xs text-gray-500 ml-auto", {date_label(&v.created_at)} }
                                         }
-                                        if let Some(author) = &v.author {
-                                            div { class: "text-xs text-gray-500", {author.clone()} }
+                                        div { class: "text-xs text-gray-500",
+                                            crate::components::provenance::ProvenanceLine { p: v.provenance.clone() }
                                         }
                                         div { class: "flex items-center gap-2",
                                             button {

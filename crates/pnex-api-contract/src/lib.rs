@@ -79,7 +79,11 @@ pub mod as_of;
 /// `platform` and `account_id`: `/markets/account-trades` and its import take
 /// them in place of `account`, an `AccountTrade` carries them in place of
 /// `account_ref`; the import answers the account object as `object_id`.
-pub const CONTRACT: u32 = 16;
+/// 17 (2026-12-03, ontology.md D1066): every version carries its provenance
+/// (`source_ref`, `ai_generated`, `ai_model`, `approved_by` as a user id,
+/// `approved_at`) in place of `author` and `created_by`; flow, tour and
+/// annotation layer writes no longer take `author`.
+pub const CONTRACT: u32 = 17;
 
 /// Routes under this prefix act on the org of their `{id}`, which must also be
 /// the `X-Org-Id` (SEC-75): generated clients send the path org there instead

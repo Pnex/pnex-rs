@@ -316,6 +316,7 @@ async fn publish(
             content_type: content_type.into(),
             note: Some(format!("run {run_id}")),
             bytes: bytes.into(),
+            prov: pnex_core::provenance::Provenance::source(format!("import:{run_id}")),
         },
         &settings,
     )

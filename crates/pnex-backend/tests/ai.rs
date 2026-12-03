@@ -803,7 +803,7 @@ async fn update_flow_only_on_a_stopped_flow() {
             can_write_secrets: false,
         };
         let res = pnex_backend::services::flow::append_version_if_stopped(
-            &ctx.db, &stale, 2, &graph, None, None, None, &writer,
+            &ctx.db, &stale, 2, &graph, None, &Default::default(), None, &writer,
         )
         .await;
         assert!(

@@ -355,9 +355,10 @@ pub async fn create_function(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOu
         outputs: ports_arg(args, "outputs")?.unwrap_or_default(),
         note: Some("created by the assistant".into()),
     };
-    let (f, v) = crate::services::functions::create_function(deps.db, deps.org_id, &input)
-        .await
-        .map_err(function_error)?;
+    let (f, v) =
+        crate::services::functions::create_function(deps.db, deps.org_id, &deps.prov, &input)
+            .await
+            .map_err(function_error)?;
     outcome(json!({ "function_id": f.id, "name": f.name, "version": v.version_number }))
 }
 
@@ -383,7 +384,7 @@ pub async fn update_function(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOu
                 .to_string(),
         ),
     };
-    let (f, v) = crate::services::functions::save_new_version(deps.db, f, &input)
+    let (f, v) = crate::services::functions::save_new_version(deps.db, f, &deps.prov, &input)
         .await
         .map_err(function_error)?;
     outcome(json!({
@@ -658,7 +659,7 @@ pub async fn create_taxonomy_version(
         deps.db,
         deps.org_id,
         id,
-        None,
+        &deps.prov,
         &input,
     )
     .await

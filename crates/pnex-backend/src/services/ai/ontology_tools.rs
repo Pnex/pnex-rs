@@ -496,16 +496,15 @@ pub async fn save_object_type(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolO
         .get("expected_version")
         .and_then(Value::as_i64)
         .map(|v| v as i32);
-    let user = a.user_id;
     let view = match expected {
-        None => types::create(deps.db, deps.org_id, user, &def, None).await,
+        None => types::create(deps.db, deps.org_id, &deps.prov, &def, None).await,
         Some(v) => {
             let key = def.key.clone();
             types::update(
                 deps.db,
                 deps.org_id,
                 &key,
-                user,
+                &deps.prov,
                 &ObjectTypeInput {
                     def,
                     expected_version: Some(v),

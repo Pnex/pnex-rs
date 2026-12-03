@@ -228,7 +228,14 @@ async fn create(
     org: OrgContext,
     Json(input): Json<CreateFunction>,
 ) -> Result<Response> {
-    let (f, version) = match create_function(&ctx.db, org.org.id, &input).await {
+    let (f, version) = match create_function(
+        &ctx.db,
+        org.org.id,
+        &pnex_core::provenance::Provenance::manual(org.auth.user.id),
+        &input,
+    )
+    .await
+    {
         Ok(pair) => pair,
         Err(e) => return Ok(write_error_response(e)),
     };
@@ -340,7 +347,14 @@ async fn save_version(
             None,
         ));
     }
-    let (f, new_version) = match save_new_version(&ctx.db, f, &input).await {
+    let (f, new_version) = match save_new_version(
+        &ctx.db,
+        f,
+        &pnex_core::provenance::Provenance::manual(org.auth.user.id),
+        &input,
+    )
+    .await
+    {
         Ok(pair) => pair,
         Err(e) => return Ok(write_error_response(e)),
     };
@@ -395,6 +409,7 @@ async fn versions(
             outputs: serde_json::from_value(v.outputs.clone()).unwrap_or_default(),
             created_at: v.created_at.to_rfc3339(),
             code: v.code.clone(),
+            provenance: crate::version_provenance!(v),
         })
         .collect();
     Ok(format::json(pagination::envelope(

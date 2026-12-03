@@ -15,7 +15,14 @@ pub struct Model {
     pub version: i32,
     #[sea_orm(column_type = "JsonBinary")]
     pub definition: Json,
-    pub created_by: Option<i64>,
+    /// D184 source of the version (D1066).
+    #[sea_orm(column_type = "Text")]
+    pub source_ref: String,
+    pub ai_generated: bool,
+    #[sea_orm(column_type = "Text", nullable)]
+    pub ai_model: Option<String>,
+    pub approved_by: Option<i64>,
+    pub approved_at: Option<DateTimeWithTimeZone>,
     pub created_at: DateTimeWithTimeZone,
 }
 

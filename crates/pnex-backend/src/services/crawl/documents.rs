@@ -186,6 +186,7 @@ pub(crate) async fn store(
             content_type: content_type.to_string(),
             note: None,
             bytes: axum::body::Bytes::from(body),
+            prov: pnex_core::provenance::Provenance::source(format!("crawl:{org_id}")),
         },
         &settings,
     )

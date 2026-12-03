@@ -519,7 +519,8 @@ pub struct AnnotationLayerVersionSummary {
     #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
     pub id: String,
     pub version_number: i64,
-    pub author: Option<String>,
+    #[serde(flatten)]
+    pub provenance: crate::provenance::Provenance,
     pub note: Option<String>,
     pub published: bool,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
@@ -533,7 +534,8 @@ pub struct AnnotationLayerVersionDetail {
     #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
     pub id: String,
     pub version_number: i64,
-    pub author: Option<String>,
+    #[serde(flatten)]
+    pub provenance: crate::provenance::Provenance,
     pub note: Option<String>,
     pub published: bool,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
@@ -557,9 +559,6 @@ pub struct CreateAnnotationLayer {
     #[serde(default)]
     pub description: Option<String>,
     #[serde(default)]
-    /// Ignored: the server records the caller as the author.
-    pub author: Option<String>,
-    #[serde(default)]
     pub note: Option<String>,
 }
 
@@ -571,9 +570,6 @@ pub struct UpdateAnnotationLayer {
     pub doc: AnnotationDoc,
     #[serde(default)]
     pub name: Option<String>,
-    #[serde(default)]
-    /// Ignored: the server records the caller as the author.
-    pub author: Option<String>,
     #[serde(default)]
     pub note: Option<String>,
 }

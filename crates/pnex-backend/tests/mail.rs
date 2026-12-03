@@ -560,7 +560,7 @@ async fn the_assistant_reads_only_the_mails_of_its_member() {
             db: &env.db,
             org_id: org,
             grants: pnex_backend::services::iam::Grants::managed(&role),
-            author: None,
+            prov: Default::default(),
             o2: None,
             config: Some(&env.config),
             app: None,

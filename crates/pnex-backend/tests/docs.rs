@@ -1185,11 +1185,11 @@ async fn flow_writes_pages_and_versions_get_approved() {
     .await;
 }
 
-/// O75: approving a version written by someone else resolves both names,
-/// the author's and the approver's, like the list does.
+/// D1066: a version names its author as `manual:<user>` and its approver
+/// by user id, in the approval answer and in the list alike.
 #[tokio::test]
 #[serial]
-async fn approve_resolves_author_and_approver() {
+async fn approve_records_author_and_approver() {
     with_app(|server, env| async move {
         let org_a = personal_org(&server, &env.alice).await;
         personal_org(&server, &env.bob).await;
@@ -1224,11 +1224,13 @@ async fn approve_resolves_author_and_approver() {
         )
         .await;
         assert_eq!(st, 200, "{approved}");
-        let author = approved["created_by"].as_str().expect("author resolved");
-        let approver = approved["approved_by"].as_str().expect("approver resolved");
-        assert_ne!(author, approver, "{approved}");
+        let author = approved["source_ref"].as_str().expect("author").to_string();
+        assert!(author.starts_with("manual:"), "{approved}");
+        let approver = approved["approved_by"].as_i64().expect("approver");
+        assert_ne!(author, format!("manual:{approver}"), "{approved}");
+        assert!(approved["approved_at"].is_string(), "{approved}");
         let (_, list) = call(&server, "GET", &path, &env.alice, org_a, None).await;
-        assert_eq!(list["results"][0]["created_by"], author, "{list}");
+        assert_eq!(list["results"][0]["source_ref"], author.as_str(), "{list}");
         assert_eq!(list["results"][0]["approved_by"], approver, "{list}");
     })
     .await;

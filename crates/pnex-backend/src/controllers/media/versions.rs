@@ -72,6 +72,7 @@ pub(super) async fn add_version(
             content_type,
             note: q.note.filter(|n| !n.trim().is_empty()),
             bytes: body,
+            prov: pnex_core::provenance::Provenance::manual(org.auth.user.id),
         },
         &settings,
     )

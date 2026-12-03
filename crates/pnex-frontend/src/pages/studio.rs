@@ -21,7 +21,7 @@ use crate::components::icons;
 use crate::components::labels_editor::{use_row_labels, LabelChips};
 use crate::components::ui::BTN_DANGER;
 use crate::state::tours::OPEN_TOUR;
-use crate::state::{org, session, toasts};
+use crate::state::{org, toasts};
 
 #[component]
 pub fn Studio() -> Element {
@@ -187,7 +187,6 @@ pub fn Studio() -> Element {
                     let params = pnex_core::CreateTour {
                         name: default_name("studio-default-name"),
                         description: None,
-                        author: session::user().map(|user| user.username),
                         note: None,
                     };
                     spawn(async move {

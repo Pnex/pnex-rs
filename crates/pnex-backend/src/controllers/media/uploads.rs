@@ -77,7 +77,14 @@ pub(super) async fn upload_start(
     if kind.is_some_and(|k| MediaKind::parse(k).is_none()) {
         return Ok(field_status("kind", pnex_core::err_codes::FIELD_INVALID));
     }
-    match media_uploads::start(&ctx.db, org.org.id, &input).await {
+    match media_uploads::start(
+        &ctx.db,
+        org.org.id,
+        &format!("manual:{}", org.auth.user.id),
+        &input,
+    )
+    .await
+    {
         Ok(u) => Ok((StatusCode::CREATED, Json(u)).into_response()),
         Err(e) => upload_error(e),
     }

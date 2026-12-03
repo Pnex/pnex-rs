@@ -17,7 +17,8 @@ pub struct VersionRow {
     pub version: i32,
     pub yaml: String,
     pub created_at: String,
-    pub author: Option<String>,
+    /// `None` for a kind whose versions carry no provenance.
+    pub provenance: Option<pnex_core::provenance::Provenance>,
 }
 
 /// Line diff of two YAML texts (each line a paragraph of `text_diff`).
@@ -136,8 +137,10 @@ pub fn VersionsDrawer(
                                     "{short_time(&v.created_at)}"
                                 }
                             }
-                            if let Some(a) = v.author.clone() {
-                                p { class: "text-xs text-slate", "{a}" }
+                            if let Some(p) = v.provenance.clone() {
+                                p { class: "text-xs text-slate",
+                                    crate::components::provenance::ProvenanceLine { p }
+                                }
                             }
                             div { class: "flex flex-wrap gap-2",
                                 button {

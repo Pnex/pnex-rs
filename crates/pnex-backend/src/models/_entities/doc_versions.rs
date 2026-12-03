@@ -14,12 +14,16 @@ pub struct Model {
     pub label: String,
     #[sea_orm(column_type = "VarBinary(StringLen::None)")]
     pub snapshot: Vec<u8>,
-    pub created_by: Option<i64>,
+    /// D184 source of the version (D1066).
+    #[sea_orm(column_type = "Text")]
+    pub source_ref: String,
     pub created_at: DateTimeWithTimeZone,
     /// Holds AI-generated text (D210: leaves PneX approved by default).
     pub ai_generated: bool,
     /// Flow that wrote it (`page_write`, D209), else `None`.
     pub flow_id: Option<i64>,
+    #[sea_orm(column_type = "Text", nullable)]
+    pub ai_model: Option<String>,
     pub approved_by: Option<i64>,
     pub approved_at: Option<DateTimeWithTimeZone>,
 }

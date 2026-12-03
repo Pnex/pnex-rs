@@ -1089,6 +1089,7 @@ pub async fn store_page(
             content_type: "text/markdown".into(),
             note: None,
             bytes: markdown.into_bytes().into(),
+            prov: pnex_core::provenance::Provenance::source(format!("agent:{}", agent.device_id)),
         },
         &settings,
     )
@@ -1383,6 +1384,7 @@ pub async fn store_video(
             content_type: format!("video/{ext}"),
             note: None,
             bytes,
+            prov: pnex_core::provenance::Provenance::source(format!("agent:{}", agent.device_id)),
         },
         &settings,
     )
@@ -1695,6 +1697,7 @@ pub async fn store_live_part(
             content_type: "video/webm".into(),
             note: None,
             bytes,
+            prov: pnex_core::provenance::Provenance::source(format!("agent:{}", agent.device_id)),
         },
         &settings,
     )

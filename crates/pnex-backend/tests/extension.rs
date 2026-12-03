@@ -1580,6 +1580,7 @@ async fn deploy_contact_upsert(db: &sea_orm::DatabaseConnection, org: i64) -> i6
     .await
     .unwrap();
     let version = flow_versions::ActiveModel {
+        source_ref: Set("test".into()),
         flow_id: Set(flow.id),
         version_number: Set(1),
         graph: Set(json!({ "nodes": [
@@ -2056,6 +2057,7 @@ async fn deploy_nodes(db: &sea_orm::DatabaseConnection, org: i64, user: i64, nod
     .await
     .unwrap();
     let version = flow_versions::ActiveModel {
+        source_ref: Set("test".into()),
         flow_id: Set(flow.id),
         version_number: Set(1),
         graph: Set(json!({ "nodes": nodes })),

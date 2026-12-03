@@ -49,6 +49,8 @@ pub struct TaxonomyVersion {
     pub note: String,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
     pub created_at: String,
+    #[serde(flatten)]
+    pub provenance: crate::provenance::Provenance,
 }
 
 /// A taxonomy with its current version (absent before the first one).

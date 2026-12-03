@@ -143,7 +143,7 @@ fn check(s: &OrgSchema, def: &ObjectTypeDef) -> Result<()> {
 pub async fn create(
     db: &DatabaseConnection,
     org_id: i64,
-    user_id: Option<i64>,
+    prov: &pnex_core::provenance::Provenance,
     def: &ObjectTypeDef,
     pack_key: Option<&str>,
 ) -> Result<ObjectTypeView> {
@@ -167,7 +167,7 @@ pub async fn create(
         Some(sea_orm::SqlErr::UniqueConstraintViolation(_)) => OntologyError::KeyTaken,
         _ => e.into(),
     })?;
-    insert_version(&txn, org_id, row.id, 1, def, user_id).await?;
+    insert_version(&txn, org_id, row.id, 1, def, prov).await?;
     txn.commit().await?;
     Ok(ObjectTypeView {
         def: def.clone(),
@@ -183,7 +183,7 @@ async fn insert_version<C: ConnectionTrait>(
     type_id: Uuid,
     version: i32,
     def: &ObjectTypeDef,
-    user_id: Option<i64>,
+    prov: &pnex_core::provenance::Provenance,
 ) -> Result<()> {
     object_type_versions::ActiveModel {
         id: Set(Uuid::new_v4()),
@@ -191,7 +191,11 @@ async fn insert_version<C: ConnectionTrait>(
         object_type_id: Set(type_id),
         version: Set(version),
         definition: Set(serde_json::to_value(def).unwrap_or_default()),
-        created_by: Set(user_id),
+        source_ref: Set(prov.source_ref.clone()),
+        ai_generated: Set(prov.ai_generated),
+        ai_model: Set(prov.ai_model.clone()),
+        approved_by: Set(prov.approved_by),
+        approved_at: Set(crate::services::provenance::approved_at(prov)),
         ..Default::default()
     }
     .insert(db)
@@ -205,7 +209,7 @@ pub async fn update(
     db: &DatabaseConnection,
     org_id: i64,
     key: &str,
-    user_id: Option<i64>,
+    prov: &pnex_core::provenance::Provenance,
     input: &ObjectTypeInput,
 ) -> Result<ObjectTypeView> {
     if input.def.key != key {
@@ -213,7 +217,7 @@ pub async fn update(
     }
     let s = schema(db, org_id).await?;
     if let Some(sys) = s.object_type(key).filter(|t| t.system) {
-        return extend_system(db, org_id, sys.clone(), &s, user_id, input).await;
+        return extend_system(db, org_id, sys.clone(), &s, prov, input).await;
     }
     check(&s, &input.def)?;
     let Some(expected) = input.expected_version else {
@@ -243,7 +247,7 @@ pub async fn update(
             current: row.current_version,
         });
     }
-    insert_version(&txn, org_id, row.id, next, &input.def, user_id).await?;
+    insert_version(&txn, org_id, row.id, next, &input.def, prov).await?;
     txn.commit().await?;
     let owner = s
         .types
@@ -264,7 +268,7 @@ async fn extend_system(
     org_id: i64,
     mut def: ObjectTypeDef,
     s: &OrgSchema,
-    user_id: Option<i64>,
+    prov: &pnex_core::provenance::Provenance,
     input: &ObjectTypeInput,
 ) -> Result<ObjectTypeView> {
     pnex_core::ontology::schema::check_defs(&input.def.properties, "properties", &|k| s.knows(k))?;
@@ -283,7 +287,7 @@ async fn extend_system(
             }
             .insert(&txn)
             .await?;
-            insert_version(&txn, org_id, row.id, 1, &def, user_id).await?;
+            insert_version(&txn, org_id, row.id, 1, &def, prov).await?;
         }
         Err(OntologyError::NotFound) => return Err(OntologyError::VersionConflict { current: 0 }),
         Err(e) => return Err(e),
@@ -302,7 +306,7 @@ async fn extend_system(
                     current: row.current_version,
                 });
             }
-            insert_version(&txn, org_id, row.id, expected + 1, &def, user_id).await?;
+            insert_version(&txn, org_id, row.id, expected + 1, &def, prov).await?;
         }
     }
     txn.commit().await?;
@@ -326,6 +330,7 @@ pub async fn versions(
         .filter_map(|v| {
             Some(ObjectTypeVersionView {
                 version: v.version,
+                provenance: crate::version_provenance!(v),
                 def: serde_json::from_value(v.definition).ok()?,
                 created_at: v.created_at.to_rfc3339(),
             })

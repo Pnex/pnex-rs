@@ -5543,9 +5543,7 @@ docs-version-save = Enregistrer
 docs-version-view = Voir
 docs-version-diff = Comparer à la précédente
 docs-version-restore = Restaurer
-docs-version-by-flow = écrite par un flow
 docs-version-ai-review = Contient du texte IA · à relire avant tout envoi
-docs-version-approved = Approuvée par { $by } le { $date }
 docs-version-approve = Approuver
 docs-version-pdf = PDF
 docs-version-pdf-help = Télécharger cette version en PDF (A4, numéros de page)
@@ -7693,3 +7691,14 @@ scan-unsupported = Ce navigateur ne lit pas les codes QR. Utilisez l'appareil ph
 scan-denied = La caméra est refusée. Autorisez-la dans les réglages du navigateur ou de l'app, puis réessayez.
 scan-not-pnex = Ce code n'est pas une étiquette PNEX.
 scan-again = Réessayer
+
+## Provenance of a version (D1066)
+version-source-assistant = Assistant, pour { $name }
+version-source-flow = Flow #{ $id }
+version-source-agent = Agent
+version-source-pack = Pack { $key }
+version-source-unknown = Source inconnue
+version-source-other = Source : { $kind }
+version-ai = IA
+version-ai-unreviewed = À approuver
+version-approved = Approuvée par { $by } le { $date }

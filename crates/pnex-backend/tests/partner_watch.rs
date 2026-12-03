@@ -678,7 +678,7 @@ async fn web_presence_takes_websites_over() {
         let flow_id = format!("SELECT id FROM flows WHERE org_id = {org} AND name = 'Web presence · find websites'");
         for sql in [
             format!("UPDATE function_versions SET code = code || E'\\n# older' WHERE function_id = ({})", fv("pw_score")),
-            format!("INSERT INTO function_versions (created_at, updated_at, function_id, org_id, version_number, code, inputs, outputs, note) SELECT now(), now(), function_id, org_id, version_number + 1, code || E'\\n# mine', inputs, outputs, 'my fix' FROM function_versions WHERE function_id = ({}) ORDER BY version_number DESC LIMIT 1", fv("pw_link")),
+            format!("INSERT INTO function_versions (created_at, updated_at, function_id, org_id, version_number, code, inputs, outputs, note, source_ref) SELECT now(), now(), function_id, org_id, version_number + 1, code || E'\\n# mine', inputs, outputs, 'my fix', 'manual:1' FROM function_versions WHERE function_id = ({}) ORDER BY version_number DESC LIMIT 1", fv("pw_link")),
             format!("UPDATE flow_versions SET graph = jsonb_set(graph, '{{nodes}}', '[]') WHERE flow_id = ({flow_id})"),
         ] {
             env.db.execute_unprepared(&sql).await.unwrap();
@@ -712,7 +712,7 @@ async fn web_presence_takes_websites_over() {
         let last_fn = |name: &str| format!("SELECT version_number AS n, code AS t FROM function_versions WHERE function_id = ({}) ORDER BY version_number DESC LIMIT 1", fv(name));
         assert_eq!(latest(last_fn("pw_score")).await, (2, code_of("pw_score")), "unedited function upgraded");
         assert!(latest(last_fn("pw_link")).await.1.ends_with("# mine"), "edited function kept");
-        let (n, author) = latest(format!("SELECT version_number AS n, author AS t FROM flow_versions WHERE flow_id = ({flow_id}) ORDER BY version_number DESC LIMIT 1")).await;
+        let (n, author) = latest(format!("SELECT version_number AS n, split_part(source_ref, '@', 1) AS t FROM flow_versions WHERE flow_id = ({flow_id}) ORDER BY version_number DESC LIMIT 1")).await;
         assert_eq!((n, author.as_str()), (2, "pack:web_presence"), "unedited flow upgraded");
         install(&server, &env.alice, org, "web_presence").await;
         assert_eq!(latest(last_fn("pw_score")).await.0, 2, "a same-version reinstall writes nothing");
@@ -1254,11 +1254,11 @@ async fn pack_upgrade_follows_untouched_copies() {
         use sea_orm::{ActiveModelTrait, Set};
         let retired = json!({"nodes": [{"id": "resolve", "kind": "ingest", "config": {"step": "source_resolve"}}]});
         let mut ids = Vec::new();
-        for (name, author) in [("Ingestion France Compétences", Some("pack:quali_watch")), ("Mine", None)] {
+        for (name, source) in [("Ingestion France Compétences", "pack:quali_watch@1.4.0"), ("Mine", "manual:1")] {
             let f = flows::ActiveModel { name: Set(name.into()), status: Set("draft".into()), org_id: Set(org), ..Default::default() }
                 .insert(&env.db).await.unwrap();
-            flow_versions::ActiveModel { flow_id: Set(f.id), version_number: Set(1), graph: Set(retired.clone()),
-                author: Set(author.map(str::to_string)), ..Default::default() }
+            flow_versions::ActiveModel { source_ref: Set(source.into()), flow_id: Set(f.id), version_number: Set(1), graph: Set(retired.clone()),
+                ..Default::default() }
                 .insert(&env.db).await.unwrap();
             ids.push(f.id);
         }
@@ -1595,6 +1595,7 @@ async fn deploy_ontology_nodes(db: &DatabaseConnection, org: i64) -> i64 {
     .await
     .unwrap();
     let version = flow_versions::ActiveModel {
+        source_ref: Set("test".into()),
         flow_id: Set(flow.id),
         version_number: Set(1),
         graph: Set(json!({ "nodes": [
@@ -1877,6 +1878,7 @@ async fn message_recipients_need_an_admin_flag_and_respect_the_caps() {
         .await
         .unwrap();
         let version = flow_versions::ActiveModel {
+            source_ref: Set("test".into()),
             flow_id: Set(flow.id),
             version_number: Set(1),
             graph: Set(json!({ "nodes": [
@@ -2738,6 +2740,7 @@ async fn deploy_graph(db: &DatabaseConnection, org: i64, nodes: Value) -> i64 {
     .await
     .unwrap();
     let version = flow_versions::ActiveModel {
+        source_ref: Set("test".into()),
         flow_id: Set(flow.id),
         version_number: Set(1),
         graph: Set(json!({ "nodes": nodes })),
@@ -2973,6 +2976,7 @@ async fn deploy_check_record(db: &DatabaseConnection, org: i64) -> i64 {
     .await
     .unwrap();
     let version = flow_versions::ActiveModel {
+        source_ref: Set("test".into()),
         flow_id: Set(flow.id),
         version_number: Set(1),
         graph: Set(json!({ "nodes": [{"id": "k", "kind": "check_record"}] })),
@@ -3090,6 +3094,7 @@ async fn deploy_nodes(db: &DatabaseConnection, org: i64, nodes: Value) -> i64 {
     .await
     .unwrap();
     let version = flow_versions::ActiveModel {
+        source_ref: Set("test".into()),
         flow_id: Set(flow.id),
         version_number: Set(1),
         graph: Set(json!({ "nodes": nodes })),

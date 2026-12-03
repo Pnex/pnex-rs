@@ -257,7 +257,15 @@ async fn add_version(
     Path(id): Path<Uuid>,
     Json(input): Json<TaxonomyVersionInput>,
 ) -> Result<Response> {
-    match taxonomies::add_version(&ctx.db, org.org.id, id, Some(org.auth.user.id), &input).await {
+    match taxonomies::add_version(
+        &ctx.db,
+        org.org.id,
+        id,
+        &pnex_core::provenance::Provenance::manual(org.auth.user.id),
+        &input,
+    )
+    .await
+    {
         Ok(v) => Ok((
             StatusCode::CREATED,
             format::json(taxonomies::version_view(&v)),

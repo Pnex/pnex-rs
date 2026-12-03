@@ -131,6 +131,7 @@ pub async fn save_as_media(
             content_type: found.content_type,
             note: None,
             bytes: found.bytes.into(),
+            prov: pnex_core::provenance::Provenance::manual(caller.user_id),
         },
         &settings,
     )

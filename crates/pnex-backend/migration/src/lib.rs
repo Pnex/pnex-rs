@@ -178,6 +178,7 @@ mod m20261130_000183_external_ids;
 mod m20261203_000184_share_bases_per_member;
 mod m20261203_000185_pack_shipped_properties;
 mod m20261203_000186_label_purge_agent_kinds;
+mod m20261203_000187_version_provenance;
 
 pub struct Migrator;
 
@@ -352,6 +353,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261203_000184_share_bases_per_member::Migration),
             Box::new(m20261203_000185_pack_shipped_properties::Migration),
             Box::new(m20261203_000186_label_purge_agent_kinds::Migration),
+            Box::new(m20261203_000187_version_provenance::Migration),
         ]
     }
 }

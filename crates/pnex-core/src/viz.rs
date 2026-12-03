@@ -1528,8 +1528,8 @@ pub struct VizDashboardVersion {
     /// The version `current_version_number` points to (a restore moves
     /// this pointer, it creates no version).
     pub current: bool,
-    /// Author (email of the saving user).
-    pub author: Option<String>,
+    #[serde(flatten)]
+    pub provenance: crate::provenance::Provenance,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
     pub created_at: String,
 }
@@ -1541,7 +1541,8 @@ pub struct VizDashboardVersionDetail {
     pub version_number: i64,
     pub current: bool,
     pub layout: DashboardLayout,
-    pub author: Option<String>,
+    #[serde(flatten)]
+    pub provenance: crate::provenance::Provenance,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
     pub created_at: String,
 }

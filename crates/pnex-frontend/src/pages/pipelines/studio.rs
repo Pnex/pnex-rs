@@ -317,7 +317,7 @@ pub fn PipelineStudio(id: String) -> Element {
                         version: v.version,
                         yaml: v.document,
                         created_at: v.created_at,
-                        author: v.author,
+                        provenance: Some(v.provenance),
                     })
                     .collect()
             })

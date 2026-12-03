@@ -345,7 +345,6 @@ pub fn AnnotationLayerPanel(
                                             expected_version_number: expected,
                                             doc,
                                             name: None,
-                                            author: None,
                                             note: None,
                                         },
                                     )
@@ -519,7 +518,6 @@ pub fn AnnotationLayerPanel(
                                                     expected_version_number: expected,
                                                     doc,
                                                     name: None,
-                                                    author: None,
                                                     note: None,
                                                 },
                                             )

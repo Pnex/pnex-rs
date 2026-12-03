@@ -30,8 +30,7 @@ pub(super) async fn create(
         &params.name,
         &params.graph,
         params.device_id,
-        // The author is the caller, never what the request claims.
-        Some(org.auth.user.email.clone()),
+        &pnex_core::provenance::Provenance::manual(org.auth.user.id),
         params.note,
         &graph_writer(&org, ring.as_ref()),
     )
@@ -273,8 +272,7 @@ pub(super) async fn update(
         params.expected_version_number,
         &params.graph,
         params.name,
-        // The author is the caller, never what the request claims.
-        Some(org.auth.user.email.clone()),
+        &pnex_core::provenance::Provenance::manual(org.auth.user.id),
         params.note,
         &graph_writer(&org, ring.as_ref()),
     )
@@ -414,39 +412,46 @@ pub(super) async fn versions(
     let count = sea_orm::PaginatorTrait::count(base.clone(), &ctx.db)
         .await
         .map_err(|_| Error::InternalServerError)? as i64;
-    type Row = (
-        i64,
-        i64,
-        Option<String>,
-        Option<String>,
-        sea_orm::prelude::DateTimeWithTimeZone,
-    );
+    #[derive(sea_orm::FromQueryResult)]
+    struct Row {
+        id: i64,
+        version_number: i64,
+        note: Option<String>,
+        created_at: sea_orm::prelude::DateTimeWithTimeZone,
+        source_ref: String,
+        ai_generated: bool,
+        ai_model: Option<String>,
+        approved_by: Option<i64>,
+        approved_at: Option<sea_orm::prelude::DateTimeWithTimeZone>,
+    }
     let rows: Vec<Row> = base
         .select_only()
         .column(flow_versions::Column::Id)
         .column(flow_versions::Column::VersionNumber)
-        .column(flow_versions::Column::Author)
         .column(flow_versions::Column::Note)
         .column(flow_versions::Column::CreatedAt)
+        .column(flow_versions::Column::SourceRef)
+        .column(flow_versions::Column::AiGenerated)
+        .column(flow_versions::Column::AiModel)
+        .column(flow_versions::Column::ApprovedBy)
+        .column(flow_versions::Column::ApprovedAt)
         .order_by_desc(flow_versions::Column::VersionNumber)
         .offset(page.offset as u64)
         .limit(page.limit as u64)
-        .into_tuple()
+        .into_model::<Row>()
         .all(&ctx.db)
         .await
         .map_err(|_| Error::InternalServerError)?;
     let results: Vec<pnex_core::FlowVersionSummary> = rows
         .into_iter()
-        .map(
-            |(vid, version_number, author, note, created_at)| pnex_core::FlowVersionSummary {
-                id: vid,
-                version_number,
-                author,
-                note,
-                deployed: flow.deployed_version_id == Some(vid),
-                created_at: created_at.to_rfc3339(),
-            },
-        )
+        .map(|v| pnex_core::FlowVersionSummary {
+            id: v.id,
+            version_number: v.version_number,
+            provenance: crate::version_provenance!(v),
+            note: v.note,
+            deployed: flow.deployed_version_id == Some(v.id),
+            created_at: v.created_at.to_rfc3339(),
+        })
         .collect();
     Ok(format::json(pagination::envelope(
         &format!("/api/v1/flows/{id}/versions"),
@@ -506,7 +511,7 @@ pub(super) async fn version_detail(
     Ok(format::json(pnex_core::FlowVersionDetail {
         id: version.id,
         version_number: version.version_number,
-        author: version.author,
+        provenance: crate::version_provenance!(version),
         note: version.note,
         deployed: flow.deployed_version_id == Some(version.id),
         created_at: version.created_at.to_rfc3339(),

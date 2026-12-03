@@ -80,10 +80,11 @@ fn view(r: &QueryResult) -> Result<AgentSkill, DbErr> {
 
 fn version_select() -> String {
     format!(
-        "SELECT number, body, sha256, \
+        "SELECT number, body, sha256, {cols}, \
            to_char(created_at AT TIME ZONE 'UTC', {ISO}) AS created_at, \
            to_char(activated_at AT TIME ZONE 'UTC', {ISO}) AS activated_at \
-         FROM agent_skill_versions"
+         FROM agent_skill_versions",
+        cols = crate::services::provenance::COLUMNS
     )
 }
 
@@ -96,6 +97,7 @@ fn version_view(r: &QueryResult) -> Result<AgentSkillVersion, DbErr> {
         activated: activated_at.is_some(),
         created_at: r.try_get("", "created_at")?,
         activated_at,
+        provenance: crate::services::provenance::from_row(r)?,
     })
 }
 
@@ -194,14 +196,19 @@ pub async fn create(
         }
     })?;
     txn.execute_raw(stmt(
-        "INSERT INTO agent_skill_versions (skill_id, number, body, sha256, created_by) \
-         VALUES ($1, 1, $2, $3, $4)",
-        vec![
+        "INSERT INTO agent_skill_versions (skill_id, number, body, sha256, source_ref, \
+           ai_generated, ai_model, approved_by, approved_at) \
+         VALUES ($1, 1, $2, $3, $4, $5, $6, $7, $8)",
+        [
             id.into(),
             body.body.clone().into(),
             sha256(&body.body).into(),
-            caller_id.into(),
-        ],
+        ]
+        .into_iter()
+        .chain(crate::services::provenance::values(
+            &pnex_core::provenance::Provenance::manual(caller_id),
+        ))
+        .collect(),
     ))
     .await?;
     txn.commit().await?;
@@ -246,15 +253,20 @@ pub async fn update(
     }
     if let Some(text) = &body.body {
         txn.execute_raw(stmt(
-            "INSERT INTO agent_skill_versions (skill_id, number, body, sha256, created_by) \
-             VALUES ($1, $2, $3, $4, $5)",
-            vec![
+            "INSERT INTO agent_skill_versions (skill_id, number, body, sha256, source_ref, \
+               ai_generated, ai_model, approved_by, approved_at) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+            [
                 id.into(),
                 next.into(),
                 text.clone().into(),
                 sha256(text).into(),
-                caller_id.into(),
-            ],
+            ]
+            .into_iter()
+            .chain(crate::services::provenance::values(
+                &pnex_core::provenance::Provenance::manual(caller_id),
+            ))
+            .collect(),
         ))
         .await?;
     }

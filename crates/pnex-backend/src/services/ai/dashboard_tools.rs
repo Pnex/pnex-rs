@@ -329,7 +329,7 @@ pub async fn create_dashboard(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolO
             .and_then(Value::as_str)
             .map(str::to_string),
         layout.as_ref(),
-        deps.author.clone(),
+        &deps.prov,
     )
     .await
     .map_err(write_error)?;
@@ -356,12 +356,7 @@ pub async fn update_dashboard(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolO
     unbind_new_widgets(&mut layout, &existing);
     let name = args.get("name").and_then(Value::as_str).map(str::to_string);
     let (d, version) = crate::services::dashboards::append_version(
-        deps.db,
-        &d,
-        expected,
-        &layout,
-        name,
-        deps.author.clone(),
+        deps.db, &d, expected, &layout, name, &deps.prov,
     )
     .await
     .map_err(write_error)?;

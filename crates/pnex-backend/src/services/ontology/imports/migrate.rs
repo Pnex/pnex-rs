@@ -215,9 +215,18 @@ async fn one(
     ))
     .await?;
     tx.execute_raw(stmt(
-        "INSERT INTO pipeline_versions (pipeline_id, version, document, author_id) \
+        "INSERT INTO pipeline_versions (pipeline_id, version, document, source_ref) \
          VALUES ($1, 1, $2, $3)",
-        vec![id.into(), document.into(), author.into()],
+        vec![
+            id.into(),
+            document.into(),
+            match (from_pack, author) {
+                (true, _) => format!("pack:{}", row.pack_key.clone().unwrap_or_default()),
+                (false, Some(a)) => format!("manual:{a}"),
+                (false, None) => "unknown".to_string(),
+            }
+            .into(),
+        ],
     ))
     .await?;
     let from = diff::source_like(row.id);

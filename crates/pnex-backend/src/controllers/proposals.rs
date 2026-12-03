@@ -408,7 +408,6 @@ async fn accept_tool_call(
         });
     let decider = Decider {
         user_id: org.auth.user.id,
-        email: &org.auth.user.email,
         role: org.role,
         grants: org.grants.clone(),
     };

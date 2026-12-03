@@ -1234,43 +1234,50 @@
         "type": "object"
       },
       "AgentSkillVersion": {
-        "description": "One text of a skill. A draft until a person activates it.",
-        "properties": {
-          "activated": {
-            "description": "It was activated once: agents may pin it.",
-            "type": "boolean"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Provenance"
           },
-          "activated_at": {
-            "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "body": {
-            "type": "string"
-          },
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "number": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "sha256": {
-            "description": "`sha256:<hex>` of the body.",
-            "type": "string"
+          {
+            "properties": {
+              "activated": {
+                "description": "It was activated once: agents may pin it.",
+                "type": "boolean"
+              },
+              "activated_at": {
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "body": {
+                "type": "string"
+              },
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "number": {
+                "format": "int32",
+                "type": "integer"
+              },
+              "sha256": {
+                "description": "`sha256:<hex>` of the body.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "number",
+              "body",
+              "sha256",
+              "activated",
+              "created_at"
+            ],
+            "type": "object"
           }
-        },
-        "required": [
-          "number",
-          "body",
-          "sha256",
-          "activated",
-          "created_at"
         ],
-        "type": "object"
+        "description": "One text of a skill. A draft until a person activates it."
       },
       "AgentSpec": {
         "description": "What an agent runs, versioned: every change is a new version.",
@@ -1451,25 +1458,32 @@
         "type": "object"
       },
       "AgentVersion": {
-        "properties": {
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Provenance"
           },
-          "number": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "spec": {
-            "$ref": "#/components/schemas/AgentSpec"
+          {
+            "properties": {
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "number": {
+                "format": "int32",
+                "type": "integer"
+              },
+              "spec": {
+                "$ref": "#/components/schemas/AgentSpec"
+              }
+            },
+            "required": [
+              "number",
+              "spec",
+              "created_at"
+            ],
+            "type": "object"
           }
-        },
-        "required": [
-          "number",
-          "spec",
-          "created_at"
-        ],
-        "type": "object"
+        ]
       },
       "AggregateBuckets": {
         "description": "Bucket definition: `{\"ranges\": RangeBuckets}` or `{\"slices\": SliceBuckets}`.",
@@ -2529,86 +2543,88 @@
         "type": "object"
       },
       "AnnotationLayerVersionDetail": {
-        "description": "One version in detail (audit, editor reload).",
-        "properties": {
-          "author": {
-            "type": [
-              "string",
-              "null"
-            ]
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Provenance"
           },
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "doc": {
-            "$ref": "#/components/schemas/AnnotationDoc"
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "note": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "published": {
-            "type": "boolean"
-          },
-          "version_number": {
-            "format": "int64",
-            "type": "integer"
+          {
+            "properties": {
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "doc": {
+                "$ref": "#/components/schemas/AnnotationDoc"
+              },
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "published": {
+                "type": "boolean"
+              },
+              "version_number": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "version_number",
+              "published",
+              "created_at",
+              "doc"
+            ],
+            "type": "object"
           }
-        },
-        "required": [
-          "id",
-          "version_number",
-          "published",
-          "created_at",
-          "doc"
         ],
-        "type": "object"
+        "description": "One version in detail (audit, editor reload)."
       },
       "AnnotationLayerVersionSummary": {
-        "description": "History entry (like `TourVersionSummary`).",
-        "properties": {
-          "author": {
-            "type": [
-              "string",
-              "null"
-            ]
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Provenance"
           },
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "note": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "published": {
-            "type": "boolean"
-          },
-          "version_number": {
-            "format": "int64",
-            "type": "integer"
+          {
+            "properties": {
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "published": {
+                "type": "boolean"
+              },
+              "version_number": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "version_number",
+              "published",
+              "created_at"
+            ],
+            "type": "object"
           }
-        },
-        "required": [
-          "id",
-          "version_number",
-          "published",
-          "created_at"
         ],
-        "type": "object"
+        "description": "History entry (like `TourVersionSummary`)."
       },
       "AppBuildInput": {
         "description": "What the builder of an application changes (Q-B1): the scope and the\npermitted actions stay with [`AppInput`].",
@@ -7111,13 +7127,6 @@
       "CreateAnnotationLayer": {
         "description": "`POST /api/v1/annotation-layers`: the layer declares its media\n(`media_asset_id`) or its tour (`tour_id`); every item of the document\nmust be anchored there.",
         "properties": {
-          "author": {
-            "description": "Ignored: the server records the caller as the author.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "description": {
             "type": [
               "string",
@@ -7365,13 +7374,6 @@
       "CreateFlow": {
         "description": "Creation: the flow and its version 1 in one transaction. `Serialize`\nserves the frontend (the editor builds the typed request).",
         "properties": {
-          "author": {
-            "description": "Ignored: the server records the caller as the author.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "device_id": {
             "format": "int64",
             "type": [
@@ -7526,13 +7528,6 @@
       "CreateTour": {
         "description": "`POST /api/v1/tours`.",
         "properties": {
-          "author": {
-            "description": "Ignored: the server records the caller as the author.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "description": {
             "type": [
               "string",
@@ -9165,59 +9160,41 @@
         "type": "object"
       },
       "DocVersionSummary": {
-        "description": "One named version (P5).",
-        "properties": {
-          "ai_generated": {
-            "description": "Holds AI-generated text (D210).",
-            "type": "boolean"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Provenance"
           },
-          "approved_at": {
-            "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "approved_by": {
-            "description": "Display name of who approved it, once approved.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "created_by": {
-            "description": "Display name of the author, if still known.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "flow_id": {
-            "description": "Flow that wrote it (`page_write`, D209).",
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "label": {
-            "type": "string"
-          },
-          "version_number": {
-            "format": "int64",
-            "type": "integer"
+          {
+            "properties": {
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "flow_id": {
+                "description": "Flow that wrote it (`page_write`, D209).",
+                "format": "int64",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "version_number": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "version_number",
+              "label",
+              "created_at"
+            ],
+            "type": "object"
           }
-        },
-        "required": [
-          "version_number",
-          "label",
-          "created_at"
         ],
-        "type": "object"
+        "description": "One named version (P5)."
       },
       "EdgeCreate": {
         "properties": {
@@ -9572,27 +9549,34 @@
         "description": "A new version, on the latest one that was read."
       },
       "EnvironmentVersionSummary": {
-        "description": "A version in a list, without its source.",
-        "properties": {
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Provenance"
           },
-          "fingerprint": {
-            "description": "SHA-256 of the source: what a build and a run refer to.",
-            "type": "string"
-          },
-          "number": {
-            "format": "int32",
-            "type": "integer"
+          {
+            "properties": {
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "fingerprint": {
+                "description": "SHA-256 of the source: what a build and a run refer to.",
+                "type": "string"
+              },
+              "number": {
+                "format": "int32",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "number",
+              "fingerprint",
+              "created_at"
+            ],
+            "type": "object"
           }
-        },
-        "required": [
-          "number",
-          "fingerprint",
-          "created_at"
         ],
-        "type": "object"
+        "description": "A version in a list, without its source."
       },
       "ErrorDetail": {
         "description": "Error body of every non-2xx answer: machine `error` code (frontend key\n`err-<code>`), canonical English `description`, optional `errors`:\n`args` (interpolation strings), `fields` (`field-invalid`: field →\nmachine token) or `violations` (`*-invalid` documents). Mirrors\n`loco_rs::controller::ErrorDetail`.",
@@ -10862,93 +10846,95 @@
         "type": "object"
       },
       "FlowVersionDetail": {
-        "description": "One version with its graph.",
-        "properties": {
-          "author": {
-            "type": [
-              "string",
-              "null"
-            ]
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Provenance"
           },
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "deployed": {
-            "type": "boolean"
-          },
-          "graph": {
-            "$ref": "#/components/schemas/FlowGraph"
-          },
-          "id": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "note": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "unreadable_nodes": {
-            "description": "Stored nodes left out of `graph` because they no longer read\n(`flow-node-retired`, `flow-node-unreadable`); saving drops them.",
-            "items": {
-              "$ref": "#/components/schemas/FlowViolation"
+          {
+            "properties": {
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "deployed": {
+                "type": "boolean"
+              },
+              "graph": {
+                "$ref": "#/components/schemas/FlowGraph"
+              },
+              "id": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "unreadable_nodes": {
+                "description": "Stored nodes left out of `graph` because they no longer read\n(`flow-node-retired`, `flow-node-unreadable`); saving drops them.",
+                "items": {
+                  "$ref": "#/components/schemas/FlowViolation"
+                },
+                "type": "array"
+              },
+              "version_number": {
+                "format": "int64",
+                "type": "integer"
+              }
             },
-            "type": "array"
-          },
-          "version_number": {
-            "format": "int64",
-            "type": "integer"
+            "required": [
+              "id",
+              "version_number",
+              "deployed",
+              "created_at",
+              "graph"
+            ],
+            "type": "object"
           }
-        },
-        "required": [
-          "id",
-          "version_number",
-          "deployed",
-          "created_at",
-          "graph"
         ],
-        "type": "object"
+        "description": "One version with its graph."
       },
       "FlowVersionSummary": {
-        "description": "Version summary (paginated history, without the graph).",
-        "properties": {
-          "author": {
-            "type": [
-              "string",
-              "null"
-            ]
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Provenance"
           },
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "deployed": {
-            "type": "boolean"
-          },
-          "id": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "note": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "version_number": {
-            "format": "int64",
-            "type": "integer"
+          {
+            "properties": {
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "deployed": {
+                "type": "boolean"
+              },
+              "id": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "version_number": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "version_number",
+              "deployed",
+              "created_at"
+            ],
+            "type": "object"
           }
-        },
-        "required": [
-          "id",
-          "version_number",
-          "deployed",
-          "created_at"
         ],
-        "type": "object"
+        "description": "Version summary (paginated history, without the graph)."
       },
       "FlowViolation": {
         "description": "Graph validation violation (refused with a 400 by the API).",
@@ -11685,50 +11671,57 @@
         "type": "object"
       },
       "FunctionVersionSummary": {
-        "description": "One version of a function (history drawer, and the version picker of\nthe flow inspector, which takes the interface snapshot from here).",
-        "properties": {
-          "code": {
-            "description": "Full code of this version — the history drawer restores ANY past\nversion into the editor (append-only: saving then creates v+1).",
-            "type": "string"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Provenance"
           },
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "id": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "inputs": {
-            "items": {
-              "$ref": "#/components/schemas/FunctionInput"
+          {
+            "properties": {
+              "code": {
+                "description": "Full code of this version — the history drawer restores ANY past\nversion into the editor (append-only: saving then creates v+1).",
+                "type": "string"
+              },
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "id": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "inputs": {
+                "items": {
+                  "$ref": "#/components/schemas/FunctionInput"
+                },
+                "type": "array"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "outputs": {
+                "items": {
+                  "$ref": "#/components/schemas/FunctionOutput"
+                },
+                "type": "array"
+              },
+              "version_number": {
+                "format": "int64",
+                "type": "integer"
+              }
             },
-            "type": "array"
-          },
-          "note": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "outputs": {
-            "items": {
-              "$ref": "#/components/schemas/FunctionOutput"
-            },
-            "type": "array"
-          },
-          "version_number": {
-            "format": "int64",
-            "type": "integer"
+            "required": [
+              "id",
+              "version_number",
+              "created_at",
+              "code"
+            ],
+            "type": "object"
           }
-        },
-        "required": [
-          "id",
-          "version_number",
-          "created_at",
-          "code"
         ],
-        "type": "object"
+        "description": "One version of a function (history drawer, and the version picker of\nthe flow inspector, which takes the interface snapshot from here)."
       },
       "GateMode": {
         "description": "Who decides a write of an internal agent (D563, D833).",
@@ -13091,36 +13084,40 @@
         "type": "object"
       },
       "LabDatasetVersion": {
-        "description": "A dataset version (`GET /api/v1/lab/projects/{id}/versions`).",
-        "properties": {
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Provenance"
           },
-          "created_by": {
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "note": {
-            "type": "string"
-          },
-          "stats": {
-            "$ref": "#/components/schemas/LabStats"
-          },
-          "version": {
-            "format": "int32",
-            "type": "integer"
+          {
+            "properties": {
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              },
+              "stats": {
+                "$ref": "#/components/schemas/LabStats"
+              },
+              "version": {
+                "format": "int32",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "version",
+              "stats",
+              "created_at"
+            ],
+            "type": "object"
           }
-        },
-        "required": [
-          "id",
-          "version",
-          "stats",
-          "created_at"
         ],
-        "type": "object"
+        "description": "A dataset version (`GET /api/v1/lab/projects/{id}/versions`)."
       },
       "LabImage": {
         "description": "An image of a project (`GET /api/v1/lab/projects/{id}/images`).",
@@ -16198,57 +16195,64 @@
         "type": "string"
       },
       "MediaVersionDto": {
-        "description": "One version of a media asset.",
-        "properties": {
-          "content_type": {
-            "type": "string"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Provenance"
           },
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "current": {
-            "type": "boolean"
-          },
-          "filename": {
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "metadata": {},
-          "note": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "sha256": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "size_bytes": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "version_number": {
-            "format": "int64",
-            "type": "integer"
+          {
+            "properties": {
+              "content_type": {
+                "type": "string"
+              },
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "current": {
+                "type": "boolean"
+              },
+              "filename": {
+                "type": "string"
+              },
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "metadata": {},
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "size_bytes": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "version_number": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "version_number",
+              "filename",
+              "content_type",
+              "size_bytes",
+              "current",
+              "created_at"
+            ],
+            "type": "object"
           }
-        },
-        "required": [
-          "id",
-          "version_number",
-          "filename",
-          "content_type",
-          "size_bytes",
-          "current",
-          "created_at"
         ],
-        "type": "object"
+        "description": "One version of a media asset."
       },
       "MemberRoleUpdated": {
         "description": "Answer of `PATCH /api/v1/orgs/{id}/members/{user_id}`.",
@@ -18268,25 +18272,32 @@
         "type": "object"
       },
       "ObjectTypeVersionView": {
-        "properties": {
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Provenance"
           },
-          "def": {
-            "$ref": "#/components/schemas/ObjectTypeDef"
-          },
-          "version": {
-            "format": "int32",
-            "type": "integer"
+          {
+            "properties": {
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "def": {
+                "$ref": "#/components/schemas/ObjectTypeDef"
+              },
+              "version": {
+                "format": "int32",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "version",
+              "def",
+              "created_at"
+            ],
+            "type": "object"
           }
-        },
-        "required": [
-          "version",
-          "def",
-          "created_at"
-        ],
-        "type": "object"
+        ]
       },
       "ObjectTypeView": {
         "description": "An object type as listed: system types carry version 0.",
@@ -25838,32 +25849,32 @@
         "type": "object"
       },
       "PipelineVersion": {
-        "properties": {
-          "author": {
-            "description": "Who saved it; absent once that account is gone.",
-            "type": [
-              "string",
-              "null"
-            ]
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Provenance"
           },
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "document": {
-            "type": "string"
-          },
-          "version": {
-            "format": "int32",
-            "type": "integer"
+          {
+            "properties": {
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "document": {
+                "type": "string"
+              },
+              "version": {
+                "format": "int32",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "version",
+              "document",
+              "created_at"
+            ],
+            "type": "object"
           }
-        },
-        "required": [
-          "version",
-          "document",
-          "created_at"
-        ],
-        "type": "object"
+        ]
       },
       "PlacementPatchPayload": {
         "description": "D43: body of `PATCH /pois/placements/{id}`: location and/or move\n(detaching goes through `DELETE /pois/placements/{id}`).",
@@ -27113,6 +27124,45 @@
           "evidence",
           "origin",
           "created_at"
+        ],
+        "type": "object"
+      },
+      "Provenance": {
+        "description": "Who wrote a version, whether an LLM wrote it, and who reviewed it.\nThe server sets it from the principal, never from the request.",
+        "properties": {
+          "ai_generated": {
+            "description": "An LLM wrote this version.",
+            "type": "boolean"
+          },
+          "ai_model": {
+            "description": "The model that wrote it, when `ai_generated`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "approved_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "approved_by": {
+            "description": "User id of the reviewer.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "source_ref": {
+            "description": "D184 form: `manual:<user>`, `assistant:<user>`,\n`flow:<id>@<version>:<node>`, `import:<job>`, `pack:<key>@<version>`,\nor `unknown` for a version written before D1066.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_ref"
         ],
         "type": "object"
       },
@@ -31992,32 +32042,39 @@
         "type": "object"
       },
       "TaxonomyVersion": {
-        "description": "One append-only version of a taxonomy.",
-        "properties": {
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Provenance"
           },
-          "note": {
-            "type": "string"
-          },
-          "topics": {
-            "items": {
-              "$ref": "#/components/schemas/Topic"
+          {
+            "properties": {
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              },
+              "topics": {
+                "items": {
+                  "$ref": "#/components/schemas/Topic"
+                },
+                "type": "array"
+              },
+              "version": {
+                "format": "int32",
+                "type": "integer"
+              }
             },
-            "type": "array"
-          },
-          "version": {
-            "format": "int32",
-            "type": "integer"
+            "required": [
+              "version",
+              "topics",
+              "created_at"
+            ],
+            "type": "object"
           }
-        },
-        "required": [
-          "version",
-          "topics",
-          "created_at"
         ],
-        "type": "object"
+        "description": "One append-only version of a taxonomy."
       },
       "TaxonomyVersionInput": {
         "description": "Body of a new version: written on top of `expected_version` (optimistic\nconcurrency, 409 `taxonomy-version-conflict` otherwise).",
@@ -33360,86 +33417,88 @@
         "type": "object"
       },
       "TourVersionDetail": {
-        "description": "One version in detail (audit, editor reload).",
-        "properties": {
-          "author": {
-            "type": [
-              "string",
-              "null"
-            ]
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Provenance"
           },
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "doc": {
-            "$ref": "#/components/schemas/TourDoc"
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "note": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "published": {
-            "type": "boolean"
-          },
-          "version_number": {
-            "format": "int64",
-            "type": "integer"
+          {
+            "properties": {
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "doc": {
+                "$ref": "#/components/schemas/TourDoc"
+              },
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "published": {
+                "type": "boolean"
+              },
+              "version_number": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "version_number",
+              "published",
+              "created_at",
+              "doc"
+            ],
+            "type": "object"
           }
-        },
-        "required": [
-          "id",
-          "version_number",
-          "published",
-          "created_at",
-          "doc"
         ],
-        "type": "object"
+        "description": "One version in detail (audit, editor reload)."
       },
       "TourVersionSummary": {
-        "description": "History entry (like `FlowVersionSummary`).",
-        "properties": {
-          "author": {
-            "type": [
-              "string",
-              "null"
-            ]
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Provenance"
           },
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "note": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "published": {
-            "type": "boolean"
-          },
-          "version_number": {
-            "format": "int64",
-            "type": "integer"
+          {
+            "properties": {
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "published": {
+                "type": "boolean"
+              },
+              "version_number": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "version_number",
+              "published",
+              "created_at"
+            ],
+            "type": "object"
           }
-        },
-        "required": [
-          "id",
-          "version_number",
-          "published",
-          "created_at"
         ],
-        "type": "object"
+        "description": "History entry (like `FlowVersionSummary`)."
       },
       "TrackImport": {
         "description": "An imported track, kept as case evidence.",
@@ -33731,13 +33790,6 @@
       "UpdateAnnotationLayer": {
         "description": "`PATCH /api/v1/annotation-layers/{id}`: append-only save, optimistic 409.",
         "properties": {
-          "author": {
-            "description": "Ignored: the server records the caller as the author.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "doc": {
             "$ref": "#/components/schemas/AnnotationDoc"
           },
@@ -33816,13 +33868,6 @@
       "UpdateFlow": {
         "description": "Saves a new version (append-only). Optimistic concurrency:\n`expected_version_number` must be the current version, else 409 — two\neditors never overwrite each other.",
         "properties": {
-          "author": {
-            "description": "Ignored: the server records the caller as the author.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "expected_version_number": {
             "format": "int64",
             "type": "integer"
@@ -33904,13 +33949,6 @@
       "UpdateTour": {
         "description": "`PATCH /api/v1/tours/{id}`: append-only save with optimistic concurrency.",
         "properties": {
-          "author": {
-            "description": "Ignored: the server records the caller as the author.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "doc": {
             "$ref": "#/components/schemas/TourDoc"
           },
@@ -34277,66 +34315,67 @@
         "type": "object"
       },
       "VizDashboardVersion": {
-        "description": "One entry of the version history.",
-        "properties": {
-          "author": {
-            "description": "Author (email of the saving user).",
-            "type": [
-              "string",
-              "null"
-            ]
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Provenance"
           },
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "current": {
-            "description": "The version `current_version_number` points to (a restore moves\nthis pointer, it creates no version).",
-            "type": "boolean"
-          },
-          "version_number": {
-            "format": "int64",
-            "type": "integer"
+          {
+            "properties": {
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "current": {
+                "description": "The version `current_version_number` points to (a restore moves\nthis pointer, it creates no version).",
+                "type": "boolean"
+              },
+              "version_number": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "version_number",
+              "current",
+              "created_at"
+            ],
+            "type": "object"
           }
-        },
-        "required": [
-          "version_number",
-          "current",
-          "created_at"
         ],
-        "type": "object"
+        "description": "One entry of the version history."
       },
       "VizDashboardVersionDetail": {
-        "description": "One version with its layout (history preview).",
-        "properties": {
-          "author": {
-            "type": [
-              "string",
-              "null"
-            ]
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Provenance"
           },
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "current": {
-            "type": "boolean"
-          },
-          "layout": {
-            "$ref": "#/components/schemas/DashboardLayout"
-          },
-          "version_number": {
-            "format": "int64",
-            "type": "integer"
+          {
+            "properties": {
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "current": {
+                "type": "boolean"
+              },
+              "layout": {
+                "$ref": "#/components/schemas/DashboardLayout"
+              },
+              "version_number": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "version_number",
+              "current",
+              "layout",
+              "created_at"
+            ],
+            "type": "object"
           }
-        },
-        "required": [
-          "version_number",
-          "current",
-          "layout",
-          "created_at"
         ],
-        "type": "object"
+        "description": "One version with its layout (history preview)."
       },
       "VizWidget": {
         "description": "A widget template of the org library.",
