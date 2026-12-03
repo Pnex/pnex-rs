@@ -321,3 +321,57 @@ pub async fn needs_review(
         .await?;
     Ok(row.is_some_and(|r| r.try_get::<bool>("", "pending").unwrap_or(false)))
 }
+
+/// Listable kinds without versions, each with its reason (audit U5). A new
+/// listable kind is versioned in [`VERSIONED`] or named here.
+#[cfg(test)]
+const UNVERSIONED: [(&str, &str); 12] = [
+    (
+        "device",
+        "a physical asset: its state and builds are its history",
+    ),
+    ("map_pin", "a point and a name, no document"),
+    ("folder", "a container: a name and an emoji"),
+    ("control", "a live setpoint, not a document"),
+    ("media_stream", "a live source (a camera), not a document"),
+    (
+        "notify_channel",
+        "a delivery address and its secret, not a document",
+    ),
+    ("mailbox", "a connection to a mail server, not a document"),
+    ("dataset", "its versions are its transactions (OP1)"),
+    ("app", "pending: the app builder is paused"),
+    ("rule", "pending: ontology.md, Reste à faire"), // english-guard: allow (doc section title)
+    ("notify_template", "pending: ontology.md, Reste à faire"), // english-guard: allow (doc section title)
+    (
+        "firmware_project",
+        "pending: revisions carry no provenance (ontology.md)",
+    ),
+];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use pnex_core::resources::{KINDS, LABEL_ONLY_KINDS};
+
+    /// Every listable kind carries labels (it is in a label list), and is
+    /// versioned with provenance or exempted with its reason.
+    #[test]
+    fn every_listable_kind_is_versioned_or_exempted() {
+        for kind in KINDS.iter().chain(LABEL_ONLY_KINDS.iter()) {
+            let exempt = UNVERSIONED.iter().find(|(k, _)| k == kind);
+            match (versioned(kind), exempt) {
+                (Some(_), None) => {}
+                (None, Some((_, why))) => assert!(!why.is_empty(), "{kind}: empty reason"),
+                (Some(_), Some(_)) => panic!("{kind} is versioned: drop its exemption"),
+                (None, None) => panic!("{kind}: add it to VERSIONED or UNVERSIONED with a reason"),
+            }
+        }
+        for (kind, _) in UNVERSIONED {
+            assert!(
+                KINDS.contains(&kind) || LABEL_ONLY_KINDS.contains(&kind),
+                "{kind} is not a listable kind: drop its exemption"
+            );
+        }
+    }
+}

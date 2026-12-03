@@ -1171,9 +1171,12 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **Questions de Shan** : §9 et B11.
 - **D1066** : `source_ref`, marque IA, revue, ligne de provenance du tiroir, approbation par type,
   blocage, journal des versions hors ontologie, marque IA des objets et des liens, et versions de
-  `ml_models` sont codés. Reste : étiquettes système `ia:` et `revue:`, migration des écrans de
-  versions vers le tiroir commun. Une proposition acceptée ne garde pas encore la marque IA de son
-  auteur.
+  `ml_models` sont codés. Reste : étiquettes système `ia:` et `revue:`. Une proposition acceptée ne
+  garde pas encore la marque IA de son auteur.
+- **Types listables sans versions** : la garde `every_listable_kind_is_versioned_or_exempted`
+  (`services/provenance.rs`) exempte chaque type sans versions avec sa raison. Trois types
+  attendent des versions : `rule`, `notify_template`, et `firmware_project` (ses révisions n'ont pas
+  de provenance). Le type `app` attend la reprise de l'app builder.
 - **Question de Shan (D1066)** : les clés d'étiquettes système doivent être en anglais (règle des
   identifiants). Faut-il `ai:` et `review:` à la place de `ia:` et `revue:` ? Quelles valeurs
   (`review:pending`, `review:approved`) ? L'étiquette système attend cette réponse.
