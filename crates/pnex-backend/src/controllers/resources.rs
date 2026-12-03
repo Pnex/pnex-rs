@@ -99,6 +99,11 @@ async fn require_label_target(
     kind: &str,
     id: &str,
 ) -> Result<()> {
+    if let Some(perm) = svc::labels::label_only_read_permission(kind) {
+        if !org.can(perm) {
+            return Err(crate::auth::access_denied(perm));
+        }
+    }
     match svc::labels::label_only_exists(&ctx.db, org.org.id, kind, id)
         .await
         .map_err(|_| Error::InternalServerError)?
@@ -143,6 +148,7 @@ fn labels_dto(kind: &str, id: &str, labels: &pnex_core::resources::LabelSet) -> 
     responses(
         (status = 200, body = LabelsDto),
         (status = 400, description = "Unknown kind", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`: a label-only kind (a function, a pipeline, an agent) the caller cannot read", body = crate::openapi::ErrorDetail),
         (status = 404, description = "Unknown resource or resource of another org", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -173,6 +179,7 @@ async fn get_labels(
     responses(
         (status = 200, body = LabelsDto),
         (status = 400, description = "`field-invalid` on `labels` (`required`, `invalid`: not an object, bad name or value, too many) or `resource-kind-unknown`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`: a label-only kind (a function, a pipeline, an agent) the caller cannot read", body = crate::openapi::ErrorDetail),
         (status = 404, description = "Unknown resource or resource of another org", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -241,7 +248,8 @@ struct LabelsQueryBody {
     request_body = LabelsQueryBody,
     responses(
         (status = 200, body = LabelsBatch),
-        (status = 400, description = "`field-invalid`: `kind` (`invalid`) or `ids` above 200 (`max_length:200`)", body = crate::openapi::ErrorDetail)
+        (status = 400, description = "`field-invalid`: `kind` (`invalid`) or `ids` above 200 (`max_length:200`)", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`: a label-only kind (a function, a pipeline, an agent) the caller cannot read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -255,6 +263,11 @@ async fn labels_query(
         .map_err(|_| Error::InternalServerError)?;
     if !labelable(&reg, &body.kind) {
         return Ok(field_status("kind", err_codes::FIELD_INVALID));
+    }
+    if let Some(perm) = svc::labels::label_only_read_permission(&body.kind) {
+        if !org.can(perm) {
+            return Err(crate::auth::access_denied(perm));
+        }
     }
     if body.ids.len() > LABELS_QUERY_MAX {
         return Ok(field_status(

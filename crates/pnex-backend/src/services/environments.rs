@@ -158,22 +158,26 @@ pub async fn get(
 pub async fn list(
     db: &DatabaseConnection,
     org_id: i64,
+    only: Option<Vec<Uuid>>,
     limit: i64,
     offset: i64,
 ) -> Result<(i64, Vec<Environment>), EnvironmentError> {
     let total = db
         .query_one_raw(stmt(
-            "SELECT count(*) AS n FROM environments WHERE org_id = $1",
-            vec![org_id.into()],
+            "SELECT count(*) AS n FROM environments WHERE org_id = $1 AND ($2::uuid[] IS NULL OR id = ANY($2))",
+            vec![org_id.into(), only.clone().into()],
         ))
         .await?
         .map_or(Ok(0), |r| r.try_get("", "n"))?;
     let sql = format!(
-        "{} WHERE org_id = $1 ORDER BY name LIMIT $2 OFFSET $3",
+        "{} WHERE org_id = $1 AND ($4::uuid[] IS NULL OR id = ANY($4)) ORDER BY name LIMIT $2 OFFSET $3",
         select()
     );
     let rows = db
-        .query_all_raw(stmt(&sql, vec![org_id.into(), limit.into(), offset.into()]))
+        .query_all_raw(stmt(
+            &sql,
+            vec![org_id.into(), limit.into(), offset.into(), only.into()],
+        ))
         .await?;
     Ok((total, rows.iter().map(view).collect::<Result<_, _>>()?))
 }

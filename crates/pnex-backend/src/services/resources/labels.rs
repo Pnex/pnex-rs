@@ -136,19 +136,35 @@ async fn find_row_id(
 }
 // ─────────────────────────── label-only kinds ───────────────────────────
 
-/// (table, title column) of a label-only kind (D218); `None` for any
-/// other kind. Static map: names never come from the request.
-fn label_only_table(kind: &str) -> Option<(&'static str, &'static str)> {
+/// Permission that reads a label-only kind: its labels and its name are
+/// shown only to a caller who can read the kind itself (R2).
+pub fn label_only_read_permission(kind: &str) -> Option<&'static str> {
+    label_only_table(kind).map(|(_, _, perm)| perm)
+}
+
+/// (table, title column, read permission) of a label-only kind (D218);
+/// `None` for any other kind. Static map: names never come from the request.
+fn label_only_table(kind: &str) -> Option<(&'static str, &'static str, &'static str)> {
     use pnex_core::resources as r;
     Some(match kind {
-        k if k == r::KIND_FUNCTION => ("functions", "name"),
-        k if k == r::KIND_FIRMWARE_PROJECT => ("firmware_projects", "name"),
-        k if k == r::KIND_CONTROL => ("controls", "label"),
-        k if k == r::KIND_MEDIA_STREAM => ("media_streams", "name"),
-        k if k == r::KIND_ML_MODEL => ("ml_models", "name"),
-        k if k == r::KIND_NOTIFY_CHANNEL => ("notify_channels", "name"),
-        k if k == r::KIND_NOTIFY_TEMPLATE => ("notify_templates", "name"),
-        k if k == r::KIND_ANNOTATION_LAYER => ("annotation_layers", "name"),
+        k if k == r::KIND_FUNCTION => ("functions", "name", "functions:read"),
+        k if k == r::KIND_FIRMWARE_PROJECT => {
+            ("firmware_projects", "name", "firmware-projects:read")
+        }
+        k if k == r::KIND_CONTROL => ("controls", "label", "controls:read"),
+        k if k == r::KIND_MEDIA_STREAM => ("media_streams", "name", "media:read"),
+        k if k == r::KIND_ML_MODEL => ("ml_models", "name", "ml:read"),
+        k if k == r::KIND_NOTIFY_CHANNEL => ("notify_channels", "name", "notify:read"),
+        k if k == r::KIND_NOTIFY_TEMPLATE => ("notify_templates", "name", "notify:read"),
+        k if k == r::KIND_ANNOTATION_LAYER => {
+            ("annotation_layers", "name", "annotation-layers:read")
+        }
+        k if k == r::KIND_PIPELINE => ("pipelines", "name", "pipelines:read"),
+        k if k == r::KIND_AGENT_SKILL => ("agent_skills", "name", "agents:read"),
+        k if k == r::KIND_AGENT => ("agents", "name", "agents:read"),
+        k if k == r::KIND_ENVIRONMENT => ("environments", "name", "environments:read"),
+        k if k == r::KIND_APP => ("apps", "name", "apps:read"),
+        k if k == r::KIND_RULE => ("rules", "name", "rules:read"),
         _ => return None,
     })
 }
@@ -161,7 +177,7 @@ pub async fn label_only_exists(
     kind: &str,
     id: &str,
 ) -> Result<Option<bool>, DbErr> {
-    let Some((table, _)) = label_only_table(kind) else {
+    let Some((table, _, _)) = label_only_table(kind) else {
         return Ok(None);
     };
     let sql = format!("SELECT 1 AS hit FROM {table} WHERE org_id = $1 AND id::text = $2 LIMIT 1");
@@ -181,7 +197,7 @@ pub async fn label_only_name(
     kind: &str,
     id: &str,
 ) -> Result<Option<String>, DbErr> {
-    let Some((table, title)) = label_only_table(kind) else {
+    let Some((table, title, _)) = label_only_table(kind) else {
         return Ok(None);
     };
     let sql =
@@ -394,5 +410,18 @@ mod tests {
             assert!(label_only_table(kind).is_some(), "{kind}");
         }
         assert!(label_only_table(pnex_core::resources::KIND_DEVICE).is_none());
+    }
+
+    #[test]
+    fn every_label_only_kind_reads_with_a_registered_permission() {
+        for kind in pnex_core::resources::LABEL_ONLY_KINDS {
+            let perm = super::label_only_read_permission(kind).expect("label-only");
+            assert!(
+                pnex_api_contract::iam::PERMISSIONS
+                    .iter()
+                    .any(|(p, _)| *p == perm),
+                "{kind}: {perm}"
+            );
+        }
     }
 }

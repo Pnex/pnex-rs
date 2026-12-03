@@ -13,10 +13,13 @@ fn body<T: serde::Serialize>(input: &T) -> Result<serde_json::Value, ApiError> {
     serde_json::to_value(input).map_err(|e| ApiError::new(e.to_string()))
 }
 
-pub async fn list(limit: i64, offset: i64) -> Result<Paginated<AgentSkill>, ApiError> {
+/// `label`: D218 filter (`name` or `name:value`), empty = all.
+pub async fn list(limit: i64, offset: i64, label: &str) -> Result<Paginated<AgentSkill>, ApiError> {
+    let query = client::filter_query(&[("label", Some(label))]);
+    let sep = if query.is_empty() { '?' } else { '&' };
     client::request(
         reqwest::Method::GET,
-        &format!("/api/v1/agent-skills?limit={limit}&offset={offset}"),
+        &format!("/api/v1/agent-skills{query}{sep}limit={limit}&offset={offset}"),
         None,
     )
     .await

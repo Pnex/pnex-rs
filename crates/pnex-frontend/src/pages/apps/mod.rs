@@ -13,9 +13,11 @@ use pnex_core::apps::AppView;
 
 use crate::api;
 use crate::app::Route;
+use crate::components::crud::filters::{FilterBar, LabelFilterInput};
 use crate::components::crud::layout::ListLayout;
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
+use crate::components::labels_editor::{use_row_labels, LabelChips, LabelsButton};
 use crate::components::ui::BTN_SECONDARY_SM;
 
 /// The screen an application opens on.
@@ -39,9 +41,19 @@ pub(crate) fn home_of(app: &AppView) -> Option<String> {
 pub fn Apps() -> Element {
     let navigator = use_navigator();
     let mut reload = use_signal(|| 0u32);
+    // D218: label filter ("name" or "name:value"), applied server-side.
+    let filter_label = use_signal(String::new);
     let apps = use_resource(move || {
         let _ = reload();
-        async move { api::apps::list().await }
+        let label = filter_label();
+        async move { api::apps::list(&label).await }
+    });
+    // D218: own labels of the loaded rows.
+    let row_labels = use_row_labels(pnex_core::resources::KIND_APP, move || {
+        match &*apps.value().read() {
+            Some(Ok(all)) => all.iter().map(|a| a.id.clone()).collect(),
+            _ => Vec::new(),
+        }
     });
     let can_build = crate::state::access::can("apps:build");
     let can_declare = crate::state::access::can("apps:write");
@@ -60,9 +72,11 @@ pub fn Apps() -> Element {
     };
     let is_empty = matches!(&state, Some(Ok(()))) && rows.is_empty();
     let columns = vec![
-        Column::new(t!("apps-col-app").to_string(), |a: &AppView| {
+        Column::new(t!("apps-col-app").to_string(), move |a: &AppView| {
+            let labels = row_labels.get(&a.id).cloned().unwrap_or_default();
             rsx! {
                 div { class: "text-sm font-medium text-ink", {crate::components::ontology::tr(&a.name, &a.names)} }
+                LabelChips { labels }
                 if !a.description.is_empty() {
                     p { class: "text-xs text-slate", {a.description.clone()} }
                 }
@@ -74,6 +88,12 @@ pub fn Apps() -> Element {
         Column::new(t!("common-actions").to_string(), move |a: &AppView| {
             rsx! {
                 div { class: "flex justify-end gap-2",
+                    LabelsButton {
+                        kind: pnex_core::resources::KIND_APP.to_string(),
+                        id: a.id.clone(),
+                        can_write: can_declare,
+                        on_changed: move |_| reload.with_mut(|r| *r += 1),
+                    }
                     if let Some(screen) = home_of(a) {
                         Link {
                             class: BTN_SECONDARY_SM,
@@ -114,6 +134,15 @@ pub fn Apps() -> Element {
                     });
             },
             on_refresh: move |_| reload.with_mut(|r| *r += 1),
+            filters: rsx! {
+                FilterBar {
+                    LabelFilterInput {
+                        placeholder: t!("resources-label-filter-placeholder").to_string(),
+                        value: filter_label,
+                        on_submit: move |_| reload.with_mut(|r| *r += 1),
+                    }
+                }
+            },
             ListStates {
                 state,
                 is_empty,
@@ -133,7 +162,7 @@ pub(crate) fn use_app_by_key(key: String) -> Resource<Option<AppView>> {
     use_resource(move || {
         let key = key.clone();
         async move {
-            api::apps::list()
+            api::apps::list("")
                 .await
                 .ok()?
                 .into_iter()

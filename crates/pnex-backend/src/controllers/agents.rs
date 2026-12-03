@@ -112,10 +112,11 @@ struct PageQuery {
     tag = "agents",
     operation_id = "agents_list",
     summary = "List the agents of the org",
-    description = "Each agent with its identity, role and the current version of its record. Requires `agents:read`. Paginated (`limit`/`offset`).",
-    params(PageQuery),
+    description = "Each agent with its identity, role and the current version of its record. Requires `agents:read`. Paginated (`limit`/`offset`), filtered by `label` (D218).",
+    params(pagination::LabeledPageQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<Agent>),
+        (status = 400, description = "Invalid `label` filter", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -123,15 +124,22 @@ struct PageQuery {
 async fn list(
     State(ctx): State<AppContext>,
     org: OrgContext,
-    Query(q): Query<PageQuery>,
+    Query(q): Query<pagination::LabeledPageQuery>,
 ) -> Result<Response> {
     let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
-    let (count, rows) = agents::list(&ctx.db, org.org.id, page.limit, page.offset)
+    let only = match q
+        .uuids(&ctx.db, org.org.id, pnex_core::resources::KIND_AGENT)
+        .await
+    {
+        Ok(only) => only,
+        Err(resp) => return Ok(resp),
+    };
+    let (count, rows) = agents::list(&ctx.db, org.org.id, only, page.limit, page.offset)
         .await
         .map_err(Error::DB)?;
     format::json(pagination::envelope(
         "/api/v1/agents",
-        &[],
+        &q.filters(),
         page,
         count,
         rows,

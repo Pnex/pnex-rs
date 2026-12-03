@@ -470,6 +470,13 @@ async fn internal_endpoint_needs_the_token_and_the_org() {
         // Origins of the UI are refused.
         let (st, _) = post(Some(TOKEN), body(org_a, flow_a, &s, "manual")).await;
         assert_eq!(st, 400);
+        // The node id goes into the provenance: empty or free text is refused.
+        for bad in ["", "a b", "x:y", &"n".repeat(65)] {
+            let mut b = body(org_a, flow_a, &s, "detected");
+            b["node_id"] = json!(bad);
+            let (st, e) = post(Some(TOKEN), b).await;
+            assert_eq!((st, e["node_id"].as_str()), (400, Some("invalid")), "{bad}");
+        }
 
         let (st, ack) = post(Some(TOKEN), body(org_a, flow_a, &s, "detected")).await;
         assert_eq!(st, 200, "{ack}");
@@ -483,7 +490,7 @@ async fn internal_endpoint_needs_the_token_and_the_org() {
         assert_eq!(page["count"], 1, "{page}");
         let r = &page["results"][0];
         assert_eq!(r["origin"], "detected");
-        assert_eq!(r["source_ref"], format!("flow:{flow_a}@3"));
+        assert_eq!(r["source_ref"], format!("flow:{flow_a}@3:r"));
         // The payload's scope is ignored: the range is the node's stream's.
         assert_eq!(r["scope_kind"], "stream");
         assert_eq!(r["scope_id"], s);

@@ -78,10 +78,16 @@ pub const KIND_ML_MODEL: &str = "ml_model";
 pub const KIND_NOTIFY_CHANNEL: &str = "notify_channel";
 pub const KIND_NOTIFY_TEMPLATE: &str = "notify_template";
 pub const KIND_ANNOTATION_LAYER: &str = "annotation_layer";
+pub const KIND_PIPELINE: &str = "pipeline";
+pub const KIND_AGENT_SKILL: &str = "agent_skill";
+pub const KIND_AGENT: &str = "agent";
+pub const KIND_ENVIRONMENT: &str = "environment";
+pub const KIND_APP: &str = "app";
+pub const KIND_RULE: &str = "rule";
 
 /// Label-only kinds (the ontology types — [`KINDS`] and org types — are
 /// labelable too, through the registry).
-pub const LABEL_ONLY_KINDS: [&str; 8] = [
+pub const LABEL_ONLY_KINDS: [&str; 14] = [
     KIND_FUNCTION,
     KIND_FIRMWARE_PROJECT,
     KIND_CONTROL,
@@ -90,6 +96,12 @@ pub const LABEL_ONLY_KINDS: [&str; 8] = [
     KIND_NOTIFY_CHANNEL,
     KIND_NOTIFY_TEMPLATE,
     KIND_ANNOTATION_LAYER,
+    KIND_PIPELINE,
+    KIND_AGENT_SKILL,
+    KIND_AGENT,
+    KIND_ENVIRONMENT,
+    KIND_APP,
+    KIND_RULE,
 ];
 
 // ─────────────────────────── relations ───────────────────────────

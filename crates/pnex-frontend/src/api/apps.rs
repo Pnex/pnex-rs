@@ -10,9 +10,10 @@ use crate::api::client;
 use crate::api::error::ApiError;
 use crate::api::media::urlencode;
 
-/// `GET /api/v1/apps`.
-pub async fn list() -> Result<Vec<AppView>, ApiError> {
-    client::request_all("/api/v1/apps").await
+/// `GET /api/v1/apps`; `label`: D218 filter (`name` or `name:value`), empty = all.
+pub async fn list(label: &str) -> Result<Vec<AppView>, ApiError> {
+    let query = client::filter_query(&[("label", Some(label))]);
+    client::request_all(&format!("/api/v1/apps{query}")).await
 }
 
 /// `POST /api/v1/apps`, or `PUT /api/v1/apps/{id}` on its version.

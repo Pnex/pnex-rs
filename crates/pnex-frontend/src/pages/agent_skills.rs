@@ -8,12 +8,14 @@ use dioxus_i18n::t;
 use crate::api;
 use crate::api::error::ApiError;
 use crate::api::error_i18n::localize;
+use crate::components::crud::filters::{FilterBar, LabelFilterInput};
 use crate::components::crud::form::FormDialog;
 use crate::components::crud::layout::DANGER_BTN;
 use crate::components::crud::pager::{ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::editor_shell::{Chip, EditorShell, EditorStatus, StatusTone};
+use crate::components::labels_editor::{use_row_labels, LabelChips, LabelsButton};
 use crate::components::ui::{BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_LABEL, INPUT};
 use crate::components::versions_drawer::{VersionRow, VersionsDrawer};
 use crate::state::access;
@@ -24,19 +26,30 @@ use pnex_core::agents::{Agent, AgentUpdate};
 
 #[component]
 pub fn SkillsTab(reload: Signal<u32>) -> Element {
-    let page = use_signal(|| 0i64);
+    let mut page = use_signal(|| 0i64);
     let mut adding = use_signal(|| false);
     let mut open = use_signal(|| Option::<String>::None);
     let mut error = use_signal(|| Option::<ApiError>::None);
     let mut confirm_delete = use_signal(|| Option::<String>::None);
     let can_write = access::can("agents:write");
     let can_delete = access::can("agents:delete");
+    // D218: label filter ("name" or "name:value"), applied server-side.
+    let filter_label = use_signal(String::new);
     let list = use_resource(move || {
         let offset = page() * PAGE_SIZE;
+        let label = filter_label();
         async move {
             let _ = reload();
-            api::agent_skills::list(PAGE_SIZE, offset).await
+            api::agent_skills::list(PAGE_SIZE, offset, &label).await
         }
+    });
+    // D218: own labels of the page rows.
+    let row_labels = use_row_labels(pnex_core::resources::KIND_AGENT_SKILL, move || match &*list
+        .value()
+        .read()
+    {
+        Some(Ok(p)) => p.results.iter().map(|s| s.id.clone()).collect(),
+        _ => Vec::new(),
     });
     let (state, is_empty, count, rows) = match &*list.value().read() {
         None => (None, false, 0, Vec::new()),
@@ -44,15 +57,20 @@ pub fn SkillsTab(reload: Signal<u32>) -> Element {
         Some(Err(e)) => (Some(Err(e.clone())), false, 0, Vec::new()),
     };
     let columns = vec![
-        Column::new(t!("agents-skill-col-name").to_string(), |s: &AgentSkill| {
-            let description = s.description.clone();
-            rsx! {
-                div { class: "text-sm font-medium text-ink font-mono", {s.name.clone()} }
-                if !description.is_empty() {
-                    div { class: "text-xs text-slate mt-0.5", {description} }
+        Column::new(
+            t!("agents-skill-col-name").to_string(),
+            move |s: &AgentSkill| {
+                let description = s.description.clone();
+                let labels = row_labels.get(&s.id).cloned().unwrap_or_default();
+                rsx! {
+                    div { class: "text-sm font-medium text-ink font-mono", {s.name.clone()} }
+                    LabelChips { labels }
+                    if !description.is_empty() {
+                        div { class: "text-xs text-slate mt-0.5", {description} }
+                    }
                 }
-            }
-        }),
+            },
+        ),
         Column::new(
             t!("agents-skill-col-active").to_string(),
             |s: &AgentSkill| {
@@ -77,9 +95,19 @@ pub fn SkillsTab(reload: Signal<u32>) -> Element {
         Column::new(t!("common-actions").to_string(), move |s: &AgentSkill| {
             let id = s.id.clone();
             let confirm_id = id.clone();
+            let label_id = id.clone();
             rsx! {
-                if can_delete {
-                    div { onclick: move |e| e.stop_propagation(),
+                // The row opens the editor: a click here (or in a modal) stays here.
+                div {
+                    class: "flex items-center justify-end gap-2",
+                    onclick: move |e| e.stop_propagation(),
+                    LabelsButton {
+                        kind: pnex_core::resources::KIND_AGENT_SKILL.to_string(),
+                        id: label_id,
+                        can_write,
+                        on_changed: move |_| reload.with_mut(|r| *r += 1),
+                    }
+                    if can_delete {
                         if confirm_delete() == Some(confirm_id.clone()) {
                             button {
                                 class: DANGER_BTN,
@@ -135,6 +163,13 @@ pub fn SkillsTab(reload: Signal<u32>) -> Element {
         if let Some(err) = error() {
             div { class: "bg-red-50 border border-red-200 rounded-lg p-4 text-sm text-red-700 mb-6",
                 {localize(&err)}
+            }
+        }
+        FilterBar {
+            LabelFilterInput {
+                placeholder: t!("resources-label-filter-placeholder").to_string(),
+                value: filter_label,
+                on_submit: move |_| page.set(0),
             }
         }
         ListStates {
@@ -462,7 +497,7 @@ fn PinDialog(skill_id: String, version: i32, pinning: Signal<bool>) -> Element {
     let mut picked = use_signal(String::new);
     let mut busy = use_signal(|| false);
     let mut form_error = use_signal(|| Option::<ApiError>::None);
-    let agents = use_resource(move || async move { api::hosted_agents::agents(100, 0).await });
+    let agents = use_resource(move || async move { api::hosted_agents::agents(100, 0, "").await });
     let list: Vec<Agent> = match &*agents.value().read() {
         Some(Ok(p)) => p.results.clone(),
         _ => Vec::new(),

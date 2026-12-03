@@ -503,7 +503,7 @@ pub(super) fn AgentEditor(
 fn GeneralSection(draft: Signal<Draft>) -> Element {
     let mut draft = draft;
     let environments =
-        use_resource(move || async move { api::hosted_agents::environments().await });
+        use_resource(move || async move { api::hosted_agents::environments("").await });
     let envs: Vec<(String, String)> = match &*environments.value().read() {
         Some(Ok(p)) => p
             .results
@@ -791,7 +791,7 @@ fn ToolRow(tool: AgentToolInfo, checked: bool, disabled: bool, draft: Signal<Dra
 #[component]
 fn ValidatorField(draft: Signal<Draft>, self_id: String) -> Element {
     let mut draft = draft;
-    let agents = use_resource(move || async move { api::hosted_agents::agents(200, 0).await });
+    let agents = use_resource(move || async move { api::hosted_agents::agents(200, 0, "").await });
     let choices: Vec<(String, String)> = match &*agents.read() {
         Some(Ok(p)) => p
             .results

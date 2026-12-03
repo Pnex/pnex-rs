@@ -7,9 +7,11 @@ use dioxus_i18n::t;
 use super::env_editor::EnvironmentEditor;
 use crate::api;
 use crate::api::error::ApiError;
+use crate::components::crud::filters::{FilterBar, LabelFilterInput};
 use crate::components::crud::form::FormDialog;
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
+use crate::components::labels_editor::{use_row_labels, LabelChips, LabelsButton};
 use crate::components::ui::{BTN_PRIMARY, BTN_SECONDARY_SM, FIELD_LABEL, INPUT};
 use crate::state::access;
 use crate::state::toasts;
@@ -71,10 +73,24 @@ fn IsolationCell(env: Environment, reload: Signal<u32>) -> Element {
 pub(super) fn EnvironmentsTab(reload: Signal<u32>) -> Element {
     let mut editing = use_signal(|| Option::<String>::None);
     let mut adding = use_signal(|| false);
-    let list = use_resource(move || async move {
-        let _ = reload();
-        api::hosted_agents::environments().await
+    // D218: label filter ("name" or "name:value"), applied server-side.
+    let filter_label = use_signal(String::new);
+    let list = use_resource(move || {
+        let label = filter_label();
+        async move {
+            let _ = reload();
+            api::hosted_agents::environments(&label).await
+        }
     });
+    // D218: own labels of the loaded rows.
+    let row_labels = use_row_labels(pnex_core::resources::KIND_ENVIRONMENT, move || match &*list
+        .value()
+        .read()
+    {
+        Some(Ok(p)) => p.results.iter().map(|e| e.id.clone()).collect(),
+        _ => Vec::new(),
+    });
+    let can_write = access::can("environments:write");
     if let Some(env_id) = editing() {
         return rsx! {
             EnvironmentEditor {
@@ -93,10 +109,12 @@ pub(super) fn EnvironmentsTab(reload: Signal<u32>) -> Element {
         Some(Err(e)) => (Some(Err(e.clone())), false, Vec::new()),
     };
     let columns = vec![
-        Column::new(t!("agents-col-name").to_string(), |e: &Environment| {
+        Column::new(t!("agents-col-name").to_string(), move |e: &Environment| {
             let description = e.description.clone();
+            let labels = row_labels.get(&e.id).cloned().unwrap_or_default();
             rsx! {
                 div { class: "text-sm font-medium text-ink", {e.name.clone()} }
+                LabelChips { labels }
                 if !description.is_empty() {
                     div { class: "text-xs text-slate mt-0.5", {description} }
                 }
@@ -122,11 +140,20 @@ pub(super) fn EnvironmentsTab(reload: Signal<u32>) -> Element {
         ),
         Column::new(t!("common-actions").to_string(), move |e: &Environment| {
             let id = e.id.clone();
+            let label_id = id.clone();
             rsx! {
-                button {
-                    class: BTN_SECONDARY_SM,
-                    onclick: move |_| editing.set(Some(id.clone())),
-                    {t!("agents-env-open")}
+                div { class: "flex items-center justify-end gap-2",
+                    LabelsButton {
+                        kind: pnex_core::resources::KIND_ENVIRONMENT.to_string(),
+                        id: label_id,
+                        can_write,
+                        on_changed: move |_| reload.with_mut(|r| *r += 1),
+                    }
+                    button {
+                        class: BTN_SECONDARY_SM,
+                        onclick: move |_| editing.set(Some(id.clone())),
+                        {t!("agents-env-open")}
+                    }
                 }
             }
         })
@@ -138,10 +165,17 @@ pub(super) fn EnvironmentsTab(reload: Signal<u32>) -> Element {
         }
         div { class: "flex flex-wrap items-end justify-between gap-3 mb-4",
             ScanPolicyCard {}
-            if access::can("environments:write") {
+            if can_write {
                 button { class: BTN_PRIMARY, onclick: move |_| adding.set(true),
                     {t!("agents-env-new")}
                 }
+            }
+        }
+        FilterBar {
+            LabelFilterInput {
+                placeholder: t!("resources-label-filter-placeholder").to_string(),
+                value: filter_label,
+                on_submit: move |_| reload.with_mut(|r| *r += 1),
             }
         }
         ListStates {

@@ -7112,6 +7112,7 @@
         "description": "`POST /api/v1/annotation-layers`: the layer declares its media\n(`media_asset_id`) or its tour (`tour_id`); every item of the document\nmust be anchored there.",
         "properties": {
           "author": {
+            "description": "Ignored: the server records the caller as the author.",
             "type": [
               "string",
               "null"
@@ -7365,6 +7366,7 @@
         "description": "Creation: the flow and its version 1 in one transaction. `Serialize`\nserves the frontend (the editor builds the typed request).",
         "properties": {
           "author": {
+            "description": "Ignored: the server records the caller as the author.",
             "type": [
               "string",
               "null"
@@ -7525,6 +7527,7 @@
         "description": "`POST /api/v1/tours`.",
         "properties": {
           "author": {
+            "description": "Ignored: the server records the caller as the author.",
             "type": [
               "string",
               "null"
@@ -33729,6 +33732,7 @@
         "description": "`PATCH /api/v1/annotation-layers/{id}`: append-only save, optimistic 409.",
         "properties": {
           "author": {
+            "description": "Ignored: the server records the caller as the author.",
             "type": [
               "string",
               "null"
@@ -33813,6 +33817,7 @@
         "description": "Saves a new version (append-only). Optimistic concurrency:\n`expected_version_number` must be the current version, else 409 — two\neditors never overwrite each other.",
         "properties": {
           "author": {
+            "description": "Ignored: the server records the caller as the author.",
             "type": [
               "string",
               "null"
@@ -33900,6 +33905,7 @@
         "description": "`PATCH /api/v1/tours/{id}`: append-only save with optimistic concurrency.",
         "properties": {
           "author": {
+            "description": "Ignored: the server records the caller as the author.",
             "type": [
               "string",
               "null"
@@ -36749,7 +36755,7 @@
     },
     "/api/v1/agent-skills": {
       "get": {
-        "description": "Each skill with the number of its newest text and of its active one. Requires `agents:read`. Paginated (`limit`/`offset`).",
+        "description": "Each skill with the number of its newest text and of its active one. Requires `agents:read`. Paginated (`limit`/`offset`), filtered by `label` (D218).",
         "operationId": "agent_skills_list",
         "parameters": [
           {
@@ -36779,6 +36785,15 @@
               "format": "int64",
               "type": "integer"
             }
+          },
+          {
+            "description": "Label filter `name` / `name:value` (D218), several comma-separated terms all required.",
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -36791,6 +36806,16 @@
               }
             },
             "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `label` filter"
           },
           "401": {
             "content": {
@@ -38098,7 +38123,7 @@
     },
     "/api/v1/agents": {
       "get": {
-        "description": "Each agent with its identity, role and the current version of its record. Requires `agents:read`. Paginated (`limit`/`offset`).",
+        "description": "Each agent with its identity, role and the current version of its record. Requires `agents:read`. Paginated (`limit`/`offset`), filtered by `label` (D218).",
         "operationId": "agents_list",
         "parameters": [
           {
@@ -38128,6 +38153,15 @@
               "format": "int64",
               "type": "integer"
             }
+          },
+          {
+            "description": "Label filter `name` / `name:value` (D218), several comma-separated terms all required.",
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -38140,6 +38174,16 @@
               }
             },
             "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `label` filter"
           },
           "401": {
             "content": {
@@ -41726,7 +41770,7 @@
     },
     "/api/v1/apps": {
       "get": {
-        "description": "Applications declared in the org (external programs built on the ontology), sorted by name, paginated. Any org member.",
+        "description": "Applications declared in the org (external programs built on the ontology), sorted by name, paginated, filtered by `label` (D218). Any org member.",
         "operationId": "apps_list",
         "parameters": [
           {
@@ -41756,6 +41800,15 @@
               "format": "int64",
               "type": "integer"
             }
+          },
+          {
+            "description": "Label filter `name` / `name:value` (D218), several comma-separated terms all required.",
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -41768,6 +41821,16 @@
               }
             },
             "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `label` filter"
           },
           "401": {
             "content": {
@@ -57357,7 +57420,7 @@
     },
     "/api/v1/environments": {
       "get": {
-        "description": "Environments agents can run in. Requires `environments:read`. Paginated (`limit`/`offset`).",
+        "description": "Environments agents can run in. Requires `environments:read`. Paginated (`limit`/`offset`), filtered by `label` (D218).",
         "operationId": "environments_list",
         "parameters": [
           {
@@ -57387,6 +57450,15 @@
               "format": "int64",
               "type": "integer"
             }
+          },
+          {
+            "description": "Label filter `name` / `name:value` (D218), several comma-separated terms all required.",
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -57399,6 +57471,16 @@
               }
             },
             "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `label` filter"
           },
           "401": {
             "content": {
@@ -90040,7 +90122,7 @@
     },
     "/api/v1/pipelines": {
       "get": {
-        "description": "Pipelines of the org by name, with their current document. Requires `pipelines:read`. Paginated (`limit`/`offset`).",
+        "description": "Pipelines of the org by name, with their current document. Requires `pipelines:read`. Paginated (`limit`/`offset`), filtered by `label` (D218).",
         "operationId": "pipelines_list",
         "parameters": [
           {
@@ -90070,6 +90152,15 @@
               "format": "int64",
               "type": "integer"
             }
+          },
+          {
+            "description": "Label filter `name` / `name:value` (D218), several comma-separated terms all required.",
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -90082,6 +90173,16 @@
               }
             },
             "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `label` filter"
           },
           "401": {
             "content": {
@@ -94180,7 +94281,7 @@
                 }
               }
             },
-            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `resources:read`): the caller's role does not grant it"
+            "description": "`access-denied`: a label-only kind (a function, a pipeline, an agent) the caller cannot read · `access-denied` (`args.permission` = `resources:read`): the caller's role does not grant it"
           }
         },
         "security": [
@@ -94665,7 +94766,7 @@
                 }
               }
             },
-            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `resources:read`): the caller's role does not grant it"
+            "description": "`access-denied`: a label-only kind (a function, a pipeline, an agent) the caller cannot read · `access-denied` (`args.permission` = `resources:read`): the caller's role does not grant it"
           },
           "404": {
             "content": {
@@ -94769,7 +94870,7 @@
                 }
               }
             },
-            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `resources:write`): the caller's role does not grant it"
+            "description": "`access-denied`: a label-only kind (a function, a pipeline, an agent) the caller cannot read · `access-denied` (`args.permission` = `resources:write`): the caller's role does not grant it"
           },
           "404": {
             "content": {
@@ -94893,7 +94994,7 @@
     },
     "/api/v1/rules": {
       "get": {
-        "description": "The rules of the org by name, with whether each held at the last pass. Requires `rules:read`. Paginated (`limit`/`offset`).",
+        "description": "The rules of the org by name, with whether each held at the last pass. Requires `rules:read`. Paginated (`limit`/`offset`), filtered by `label` (D218).",
         "operationId": "rules_list",
         "parameters": [
           {
@@ -94923,6 +95024,15 @@
               "format": "int64",
               "type": "integer"
             }
+          },
+          {
+            "description": "Label filter `name` / `name:value` (D218), several comma-separated terms all required.",
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -94935,6 +95045,16 @@
               }
             },
             "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `label` filter"
           },
           "401": {
             "content": {

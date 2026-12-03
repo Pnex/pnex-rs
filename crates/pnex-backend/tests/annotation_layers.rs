@@ -131,7 +131,7 @@ async fn save_layer(
         .json(&serde_json::json!({
             "expected_version_number": expected,
             "doc": doc,
-            "author": "alice"
+            "author": "someone else"
         }))
         .await
 }
@@ -296,7 +296,8 @@ async fn cycle_creation_save_versions_409() {
             .json();
         assert_eq!(versions["count"], 2);
         assert_eq!(versions["results"][0]["version_number"], 2);
-        assert_eq!(versions["results"][0]["author"], "alice");
+        // The author is the caller, never the name the request claims.
+        assert_eq!(versions["results"][0]["author"], "alice@example.com");
         let v1: serde_json::Value = server
             .get(&format!("/api/v1/annotation-layers/{layer_id}/versions/1"))
             .add_header("Authorization", bearer(&env.alice))

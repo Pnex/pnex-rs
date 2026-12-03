@@ -11,10 +11,12 @@ use pnex_core::rules::{Cmp, Rule, RuleCondition, RuleKind};
 use crate::api;
 use crate::api::error_i18n::localize;
 use crate::components::confirm::ConfirmDialog;
+use crate::components::crud::filters::{FilterBar, LabelFilterInput};
 use crate::components::crud::layout::{ListLayout, DANGER_BTN};
 use crate::components::crud::pager::{page_slice, ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
+use crate::components::labels_editor::{use_row_labels, LabelChips, LabelsButton};
 use crate::components::ui::BTN_SECONDARY_SM;
 use crate::state::access::can;
 
@@ -69,10 +71,22 @@ pub fn Rules() -> Element {
     let mut editing = use_signal(|| None::<Rule>);
     let mut replaying = use_signal(|| None::<Rule>);
     let mut removing = use_signal(|| None::<Rule>);
-    let page = use_signal(|| 0i64);
-    let list = use_resource(move || async move {
-        let _ = reload();
-        api::rules::list().await
+    let mut page = use_signal(|| 0i64);
+    // D218: label filter ("name" or "name:value"), applied server-side.
+    let filter_label = use_signal(String::new);
+    let list = use_resource(move || {
+        let label = filter_label();
+        async move {
+            let _ = reload();
+            api::rules::list(&label).await
+        }
+    });
+    // D218: own labels of the loaded rows (whole list, paged client-side).
+    let row_labels = use_row_labels(pnex_core::resources::KIND_RULE, move || {
+        match &*list.read() {
+            Some(Ok(all)) => all.iter().map(|r| r.id.clone()).collect(),
+            _ => Vec::new(),
+        }
     });
     let types = use_resource(|| async { api::ontology::types().await.unwrap_or_default() });
     let names: HashMap<String, String> = types
@@ -97,9 +111,11 @@ pub fn Rules() -> Element {
     let can_delete = can("rules:delete");
     let found = all.clone();
     let columns = vec![
-        Column::new(t!("pipe-col-name").to_string(), |r: &Rule| {
+        Column::new(t!("pipe-col-name").to_string(), move |r: &Rule| {
+            let labels = row_labels.get(&r.id).cloned().unwrap_or_default();
             rsx! {
                 span { class: "font-medium text-ink break-words", "{r.name}" }
+                LabelChips { labels }
             }
         }),
         Column::new(t!("rules-col-watches").to_string(), move |r: &Rule| {
@@ -113,8 +129,18 @@ pub fn Rules() -> Element {
         }),
         Column::new(String::new(), move |r: &Rule| {
             let (for_replay, for_remove) = (r.clone(), r.clone());
+            let id = r.id.clone();
             rsx! {
                 span { class: "inline-flex flex-col items-stretch gap-2 md:flex-row md:items-center",
+                    // The row opens the editor: a click here (or in the modal) stays here.
+                    span { onclick: move |e: MouseEvent| e.stop_propagation(),
+                        LabelsButton {
+                            kind: pnex_core::resources::KIND_RULE.to_string(),
+                            id,
+                            can_write,
+                            on_changed: move |_| reload.with_mut(|r| *r += 1),
+                        }
+                    }
                     button {
                         class: BTN_SECONDARY_SM,
                         r#type: "button",
@@ -150,6 +176,18 @@ pub fn Rules() -> Element {
             add_label: Some(t!("rules-add").to_string()),
             on_add: move |_| adding.set(true),
             on_refresh: move |_| reload.with_mut(|r| *r += 1),
+            filters: rsx! {
+                FilterBar {
+                    LabelFilterInput {
+                        placeholder: t!("resources-label-filter-placeholder").to_string(),
+                        value: filter_label,
+                        on_submit: move |_| {
+                            page.set(0);
+                            reload.with_mut(|r| *r += 1);
+                        },
+                    }
+                }
+            },
             ListStates {
                 state,
                 is_empty: all.is_empty(),

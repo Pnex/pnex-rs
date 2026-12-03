@@ -46,6 +46,45 @@ impl PageQuery {
     }
 }
 
+/// `limit`/`offset` query of a paginated list with a label filter (D218).
+#[derive(Debug, Default, serde::Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct LabeledPageQuery {
+    #[param(value_type = Option<i64>)]
+    pub limit: Option<String>,
+    #[param(value_type = Option<i64>)]
+    pub offset: Option<String>,
+    /// Label filter `name` / `name:value` (D218), several comma-separated terms all required.
+    pub label: Option<String>,
+}
+
+impl LabeledPageQuery {
+    pub fn page(&self) -> PageParams {
+        PageParams::from(self.limit.as_deref(), self.offset.as_deref())
+    }
+
+    /// The `label` filter as envelope filters (kept in the page links).
+    pub fn filters(&self) -> Vec<(String, String)> {
+        self.label
+            .as_deref()
+            .filter(|l| !l.is_empty())
+            .map(|l| vec![("label".to_string(), l.to_string())])
+            .unwrap_or_default()
+    }
+
+    /// Uuid rows of `kind` that carry the labels; `None` without a filter.
+    pub async fn uuids(
+        &self,
+        db: &sea_orm::DatabaseConnection,
+        org_id: i64,
+        kind: &str,
+    ) -> Result<Option<Vec<uuid::Uuid>>, axum::response::Response> {
+        Ok(label_ids(db, org_id, self.label.as_deref(), kind)
+            .await?
+            .map(|ids| parse_ids(&ids)))
+    }
+}
+
 /// Requested page, after clamping.
 #[derive(Debug, Clone, Copy)]
 pub struct PageParams {

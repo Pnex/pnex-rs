@@ -9,6 +9,8 @@ tags: pipeline, table, dataset, step, étape, working table, table de travail, t
 ---
 The Pipelines page (Sources › Pipelines) holds versioned **tables**, the **pipelines** that compute them in SQL, the **chained runs** and the **connectors**.
 
+**Filter by label** narrows the list; the **Labels** button of a row edits the labels of a pipeline.
+
 ## Tables
 A table keeps its past versions. Create one and load a CSV from its page (5 GB at most, sent in parts, then converted in the background): the file becomes a new version, and readers see it only once it is complete. The page shows the first rows with how full each column is, each version with its checks (**Read this version** shows the rows as they were), the lineage (what the table reads and what reads it) and the expected freshness: past that many hours without a new version, the organization is warned. A table an import still fills, until the import becomes a pipeline, cannot be written by a CSV or a pipeline (*dataset-reserved*).
 

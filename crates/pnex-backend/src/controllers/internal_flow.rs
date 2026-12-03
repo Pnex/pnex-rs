@@ -1331,14 +1331,15 @@ async fn flow_ai_decide(
 /// untrusted: the flow must be one of `org_id`, the scope is resolved in
 /// that org (a foreign stream answers 404 `time-range-scope-unknown`), the
 /// origin is one a flow may write, and the fields go through the same
-/// check as the HTTP API. Provenance `flow:<id>@<version>` is built here.
+/// check as the HTTP API. Provenance `flow:<id>@<version>:<node>` is built here.
 async fn flow_time_range(
     State(ctx): State<AppContext>,
     headers: HeaderMap,
     axum::Json(req): axum::Json<pnex_core::time_range::RangeUpsertRequest>,
 ) -> Result<Response> {
     use crate::services::time_ranges::{self, RangeError, Writer};
-    use pnex_core::time_range::{flow_ref, RangeOrigin, RangeUpsertAck};
+    use pnex_core::flow::flow_source_ref;
+    use pnex_core::time_range::{RangeOrigin, RangeUpsertAck};
     if !flow_token_ok(&ctx, &headers) {
         return Ok(StatusCode::UNAUTHORIZED.into_response());
     }
@@ -1378,13 +1379,27 @@ async fn flow_time_range(
         )
             .into_response());
     }
+    // The node id goes into the provenance: bounded, never free text.
+    if req.node_id.is_empty()
+        || req.node_id.len() > 64
+        || !req
+            .node_id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.'))
+    {
+        return Ok((
+            StatusCode::BAD_REQUEST,
+            axum::Json(serde_json::json!({ "node_id": pnex_core::err_codes::FIELD_INVALID })),
+        )
+            .into_response());
+    }
     let result =
         match time_ranges::resolve_scope(&ctx.db, req.org_id, &req.scope_kind, &req.scope_id).await
         {
             Ok(scope) => {
                 let writer = Writer {
                     origin,
-                    source_ref: Some(flow_ref(req.flow_id, req.version)),
+                    source_ref: Some(flow_source_ref(req.flow_id, req.version, &req.node_id)),
                 };
                 time_ranges::upsert(&ctx.db, req.org_id, &scope, &input, &writer).await
             }

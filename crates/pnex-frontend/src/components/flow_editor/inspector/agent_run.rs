@@ -21,7 +21,7 @@ pub(super) fn AgentRunForm(
     can_write: bool,
 ) -> Element {
     let agents = use_resource(|| async {
-        api::hosted_agents::agents(200, 0)
+        api::hosted_agents::agents(200, 0, "")
             .await
             .map(|p| p.results)
             .unwrap_or_default()
@@ -236,7 +236,7 @@ pub(super) fn AgentRunFinishedForm(
     can_write: bool,
 ) -> Element {
     let agents = use_resource(|| async {
-        api::hosted_agents::agents(200, 0)
+        api::hosted_agents::agents(200, 0, "")
             .await
             .map(|p| p.results)
             .unwrap_or_default()

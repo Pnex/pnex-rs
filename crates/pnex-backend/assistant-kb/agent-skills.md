@@ -12,6 +12,8 @@ A skill is a text of the organization that an agent reads at each run: how to re
 
 The Skills tab of the Agents page lists them. Opening one shows its text in the editor, with its versions.
 
+**Filter by label** narrows the list; the **Labels** button of a row edits the labels of a skill.
+
 ## Drafts and activation
 - Every save is a new draft, and so is an imported file. No agent ever reads a draft.
 - A person who can change agents (an admin) activates a version from Versions, after comparing it with the active one. Nothing is activated automatically, not even a text an agent wrote: a skill is read by every run, so a bad text would act on all of them.

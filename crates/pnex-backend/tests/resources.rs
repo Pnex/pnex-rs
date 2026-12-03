@@ -1314,3 +1314,136 @@ async fn label_only_kind_filter_search_and_purge() {
     })
     .await;
 }
+
+/// A rule carries labels (D218): its list filters on them, the search shows
+/// it, and a member whose role cannot read rules sees neither (R2).
+#[tokio::test]
+#[serial]
+async fn rule_labels_follow_the_rules_read_permission() {
+    use sea_orm::ConnectionTrait;
+    with_app(|server, db, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        personal_org(&server, &env.bob).await;
+        common::join_org(
+            &server,
+            &env.alice,
+            &env.bob,
+            org,
+            "bob@example.com",
+            "member",
+        )
+        .await;
+        let rule = uuid::Uuid::new_v4();
+        db.execute_raw(sea_orm::Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Postgres,
+            "INSERT INTO rules (id, org_id, name, condition) VALUES ($1, $2, 'Big deals', \
+             '{\"kind\": \"objects\", \"type_key\": \"deal\", \"filters\": []}')",
+            [rule.into(), org.into()],
+        ))
+        .await
+        .unwrap();
+        let path = format!("/api/v1/resources/rule/{rule}/labels");
+        let res = jput(
+            &server,
+            &env.alice,
+            org,
+            &path,
+            serde_json::json!({"labels": {"desk": "sales"}}),
+        )
+        .await;
+        assert_eq!(res.status_code(), 200, "{}", res.text());
+
+        let count = |q: &'static str| {
+            let server = &server;
+            let alice = env.alice.clone();
+            async move {
+                jget(server, &alice, org, q)
+                    .await
+                    .json::<serde_json::Value>()["count"]
+                    .clone()
+            }
+        };
+        assert_eq!(count("/api/v1/rules?label=desk:sales").await, 1);
+        assert_eq!(count("/api/v1/rules?label=desk:ops").await, 0);
+        let label_hits = |token: String| {
+            let server = &server;
+            async move {
+                let found: serde_json::Value =
+                    jget(server, &token, org, "/api/v1/search?q=%23sales")
+                        .await
+                        .json();
+                found["groups"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|g| g["entity_type"] == "label")
+                    .map_or(0, |g| g["results"].as_array().unwrap().len())
+            }
+        };
+        assert_eq!(label_hits(env.alice.clone()).await, 1);
+        assert_eq!(label_hits(env.bob.clone()).await, 1, "a member reads rules");
+
+        // A role without `rules:read`: no labels, no name in the search.
+        let bob_id: i64 = db
+            .query_one_raw(sea_orm::Statement::from_sql_and_values(
+                sea_orm::DatabaseBackend::Postgres,
+                "SELECT id FROM users WHERE email = 'bob@example.com'",
+                [],
+            ))
+            .await
+            .unwrap()
+            .unwrap()
+            .try_get("", "id")
+            .unwrap();
+        let role = jpost(
+            &server,
+            &env.alice,
+            org,
+            "/api/v1/iam/roles",
+            serde_json::json!({
+                "key": "no-rules", "name": "No rules",
+                "statements": [{"effect": "deny", "permissions": ["rules:read"]}]
+            }),
+        )
+        .await;
+        assert_eq!(role.status_code(), 201, "{}", role.text());
+        let role_id = role.json::<serde_json::Value>()["id"].clone();
+        let res = jpost(
+            &server,
+            &env.alice,
+            org,
+            "/api/v1/iam/assignments",
+            serde_json::json!({"user_id": bob_id, "role_id": role_id}),
+        )
+        .await;
+        assert_eq!(res.status_code(), 201, "{}", res.text());
+        let res = jget(&server, &env.bob, org, &path).await;
+        assert_eq!(res.status_code(), 403, "{}", res.text());
+        assert_eq!(res.json::<serde_json::Value>()["error"], "access-denied");
+        assert_eq!(label_hits(env.bob.clone()).await, 0);
+        let res = jpost(
+            &server,
+            &env.bob,
+            org,
+            "/api/v1/resources/labels/query",
+            serde_json::json!({"kind": "rule", "ids": [rule.to_string()]}),
+        )
+        .await;
+        assert_eq!(res.status_code(), 403, "{}", res.text());
+
+        // Deleting the rule drops its labels (database trigger).
+        db.execute_raw(sea_orm::Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Postgres,
+            "DELETE FROM rules WHERE id = $1",
+            [rule.into()],
+        ))
+        .await
+        .unwrap();
+        assert_eq!(
+            count("/api/v1/resources/search?label=desk:sales").await,
+            0,
+            "labels purged"
+        );
+    })
+    .await;
+}

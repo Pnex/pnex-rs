@@ -549,7 +549,7 @@ async fn fetch_documents(
 /// whole label, plain text a contained one. Subtitle = the labels.
 async fn fetch_labels(
     db: &DatabaseConnection,
-    org_id: i64,
+    org: &OrgContext,
     term: &str,
     candidate_limit: u64,
 ) -> Fetched {
@@ -561,6 +561,7 @@ async fn fetch_labels(
     if needle.is_empty() {
         return Ok(Vec::new());
     }
+    let org_id = org.org.id;
     let hits = labels::search_labeled(db, org_id, needle, exact, candidate_limit).await?;
     if hits.is_empty() {
         return Ok(Vec::new());
@@ -568,6 +569,10 @@ async fn fetch_labels(
     let reg = registry::for_org(db, org_id).await?;
     let mut out = Vec::new();
     for (kind, id, set) in hits {
+        // A kind the caller cannot read stays hidden, name and labels (R2).
+        if labels::label_only_read_permission(&kind).is_some_and(|p| !org.can(p)) {
+            continue;
+        }
         let name = match labels::label_only_name(db, org_id, &kind, &id).await? {
             Some(n) => Some(n),
             None => match reg.entry(&kind) {
@@ -648,7 +653,7 @@ async fn search(
     let org_id = org.org.id;
 
     let (labels, dev, poi, tour, media, docs, layer, func, flow, dash, refs, objs) = tokio::join!(
-        fetch_labels(&ctx.db, org_id, term, candidate_limit),
+        fetch_labels(&ctx.db, &org, term, candidate_limit),
         fetch_devices(&ctx.db, org_id, &patterns, prefix_token, candidate_limit),
         fetch_pois(&ctx.db, org_id, &patterns, prefix_token, candidate_limit),
         fetch_tours(&ctx.db, org_id, &patterns, prefix_token, candidate_limit),

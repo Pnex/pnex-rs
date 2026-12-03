@@ -16,7 +16,6 @@ use std::collections::HashMap;
 use uuid::Uuid;
 
 use super::coded_error;
-use super::ontology::{paged, PageQuery};
 use crate::auth::OrgContext;
 use crate::services::apps::{self, AppError};
 
@@ -99,18 +98,33 @@ const INPUT_400: &str = "`field-invalid`: `key` (`required`, `invalid`, `unique`
     tag = "apps",
     operation_id = "apps_list",
     summary = "List the applications",
-    description = "Applications declared in the org (external programs built on the ontology), sorted by name, paginated. Any org member.",
-    params(PageQuery),
-    responses((status = 200, body = pnex_core::Paginated<AppView>)),
+    description = "Applications declared in the org (external programs built on the ontology), sorted by name, paginated, filtered by `label` (D218). Any org member.",
+    params(super::pagination::LabeledPageQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<AppView>),
+        (status = 400, description = "Invalid `label` filter", body = crate::openapi::ErrorDetail)
+    ),
     security(("bearer" = [], "org" = []))
 )]
 async fn list(
     State(ctx): State<AppContext>,
     org: OrgContext,
-    Query(q): Query<PageQuery>,
+    Query(q): Query<super::pagination::LabeledPageQuery>,
 ) -> Result<Response> {
+    let only = match q
+        .uuids(&ctx.db, org.org.id, pnex_core::resources::KIND_APP)
+        .await
+    {
+        Ok(only) => only,
+        Err(resp) => return Ok(resp),
+    };
     match apps::list(&ctx.db, org.org.id).await {
-        Ok(rows) => paged("/api/v1/apps", &[], &q, Ok(rows)),
+        Ok(mut rows) => {
+            if let Some(ids) = only {
+                rows.retain(|a| a.id.parse().is_ok_and(|id| ids.contains(&id)));
+            }
+            super::pagination::paged("/api/v1/apps", &q.filters(), q.page(), rows)
+        }
         Err(e) => app_error(e),
     }
 }

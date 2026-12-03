@@ -131,6 +131,7 @@ pub struct CreateFlow {
     pub device_id: Option<i64>,
     pub graph: FlowGraph,
     #[serde(default)]
+    /// Ignored: the server records the caller as the author.
     pub author: Option<String>,
     #[serde(default)]
     pub note: Option<String>,
@@ -147,6 +148,7 @@ pub struct UpdateFlow {
     #[serde(default)]
     pub name: Option<String>,
     #[serde(default)]
+    /// Ignored: the server records the caller as the author.
     pub author: Option<String>,
     #[serde(default)]
     pub note: Option<String>,

@@ -22,10 +22,13 @@ fn body<T: serde::Serialize>(input: &T) -> Result<serde_json::Value, ApiError> {
     serde_json::to_value(input).map_err(|e| ApiError::new(e.to_string()))
 }
 
-pub async fn agents(limit: i64, offset: i64) -> Result<Paginated<Agent>, ApiError> {
+/// `label`: D218 filter (`name` or `name:value`), empty = all.
+pub async fn agents(limit: i64, offset: i64, label: &str) -> Result<Paginated<Agent>, ApiError> {
+    let query = client::filter_query(&[("label", Some(label))]);
+    let sep = if query.is_empty() { '?' } else { '&' };
     client::request(
         reqwest::Method::GET,
-        &format!("/api/v1/agents?limit={limit}&offset={offset}"),
+        &format!("/api/v1/agents{query}{sep}limit={limit}&offset={offset}"),
         None,
     )
     .await
@@ -184,10 +187,13 @@ pub async fn artifact_content(id: &str) -> Result<Vec<u8>, ApiError> {
     .await
 }
 
-pub async fn environments() -> Result<Paginated<Environment>, ApiError> {
+/// `label`: D218 filter (`name` or `name:value`), empty = all.
+pub async fn environments(label: &str) -> Result<Paginated<Environment>, ApiError> {
+    let query = client::filter_query(&[("label", Some(label))]);
+    let sep = if query.is_empty() { '?' } else { '&' };
     client::request(
         reqwest::Method::GET,
-        "/api/v1/environments?limit=100&offset=0",
+        &format!("/api/v1/environments{query}{sep}limit=100&offset=0"),
         None,
     )
     .await

@@ -1098,6 +1098,18 @@ fn open_hit(
                 k if k == r::KIND_FOLDER => {
                     navigator.push(Route::Sites {});
                 }
+                k if k == r::KIND_PIPELINE => {
+                    navigator.push(Route::PipelineStudio { id: hit.id.clone() });
+                }
+                k if k == r::KIND_AGENT || k == r::KIND_AGENT_SKILL || k == r::KIND_ENVIRONMENT => {
+                    navigator.push(Route::HostedAgents {});
+                }
+                k if k == r::KIND_APP => {
+                    navigator.push(Route::Apps {});
+                }
+                k if k == r::KIND_RULE => {
+                    navigator.push(Route::Rules {});
+                }
                 "case" => {
                     navigator.push(Route::CaseWorkspace { id: hit.id.clone() });
                 }

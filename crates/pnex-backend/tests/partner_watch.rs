@@ -1656,7 +1656,7 @@ async fn flow_nodes_write_as_their_deployed_node() {
 
         let (st, a) = internal(&server, "upsert", json!({"node": node("u"), "title": "ACME", "properties": {"siren": "123456789"}})).await;
         assert_eq!((st, a["created"].clone()), (200, json!(true)), "{a}");
-        assert_eq!(a["object"]["source_ref"], format!("flow:{flow}@1"));
+        assert_eq!(a["object"]["source_ref"], format!("flow:{flow}@1:u"));
         let (st, b) = internal(&server, "upsert", json!({"node": node("u"), "properties": {"siren": "123456789", "nda": "11111111111"}})).await;
         assert_eq!((st, b["created"].clone()), (200, json!(false)), "{b}");
         assert_eq!(b["object"]["id"], a["object"]["id"]);
@@ -3022,7 +3022,7 @@ async fn check_runs_feed_watch_cases_only_on_change() {
         assert_eq!(ws["case"]["properties"]["watch_state"], "ok");
         assert_eq!(ws["parents"][0]["title"], "Watch RS0101", "opened under its parent");
         assert_eq!(ws["checks"][0]["runs_since_change"], 3, "{ws}");
-        assert_eq!(ws["checks"][0]["source_ref"], format!("flow:{flow}@1"));
+        assert_eq!(ws["checks"][0]["source_ref"], format!("flow:{flow}@1:k"));
 
         // A change closes the open event and opens a new one.
         let finding = json!([{"code": "ADM-02", "version": 1, "result": "finding", "finding_id": beta["id"]}]);

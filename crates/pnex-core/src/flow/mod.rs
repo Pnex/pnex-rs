@@ -54,3 +54,9 @@ pub use validate::*;
 
 /// Header carrying the flow runtime service token (nodes → backend `/internal`).
 pub const FLOW_TOKEN_HEADER: &str = "x-pnex-flow-token";
+
+/// Provenance of a write made by a deployed flow node (D184):
+/// `flow:<id>@<version>:<node>`, so a fact names the node that wrote it.
+pub fn flow_source_ref(flow_id: i64, version: i64, node_id: &str) -> String {
+    format!("flow:{flow_id}@{version}:{node_id}")
+}

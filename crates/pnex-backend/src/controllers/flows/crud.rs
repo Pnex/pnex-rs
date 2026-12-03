@@ -30,7 +30,8 @@ pub(super) async fn create(
         &params.name,
         &params.graph,
         params.device_id,
-        params.author,
+        // The author is the caller, never what the request claims.
+        Some(org.auth.user.email.clone()),
         params.note,
         &graph_writer(&org, ring.as_ref()),
     )
@@ -272,7 +273,8 @@ pub(super) async fn update(
         params.expected_version_number,
         &params.graph,
         params.name,
-        params.author,
+        // The author is the caller, never what the request claims.
+        Some(org.auth.user.email.clone()),
         params.note,
         &graph_writer(&org, ring.as_ref()),
     )

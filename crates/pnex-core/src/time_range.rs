@@ -97,11 +97,6 @@ pub fn is_http_url(raw: &str) -> bool {
         .is_ok_and(|u| matches!(u.scheme(), "http" | "https") && u.host_str().is_some())
 }
 
-/// Provenance of a range written by a flow (D184).
-pub fn flow_ref(flow_id: i64, version: i64) -> String {
-    format!("flow:{flow_id}@{version}")
-}
-
 /// Read DTO of a range. Timestamps are RFC 3339.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -369,7 +364,6 @@ mod tests {
             assert_eq!(RangeOrigin::from_wire(o.wire()), Some(o));
         }
         assert_eq!(ScopeKind::from_wire("org"), Some(ScopeKind::Org));
-        assert_eq!(flow_ref(4, 2), "flow:4@2");
     }
 
     #[test]

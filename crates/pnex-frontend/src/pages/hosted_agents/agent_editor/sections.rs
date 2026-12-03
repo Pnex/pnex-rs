@@ -457,7 +457,7 @@ pub(super) fn CachesSection(draft: Signal<Draft>) -> Element {
 #[component]
 pub(super) fn SkillsSection(pins: Vec<SkillPin>, on_skills: Callback<()>) -> Element {
     let skills = use_resource(move || async move {
-        api::agent_skills::list(100, 0)
+        api::agent_skills::list(100, 0, "")
             .await
             .map(|p| p.results)
             .unwrap_or_default()

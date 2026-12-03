@@ -260,7 +260,8 @@ async fn create(
         media_asset_id,
         tour_id,
         params.description,
-        params.author,
+        // The author is the caller, never what the request claims.
+        Some(org.auth.user.email.clone()),
         params.note,
     )
     .await
@@ -541,7 +542,8 @@ async fn update(
             params.expected_version_number,
             &params.doc,
             params.name,
-            params.author,
+            // The author is the caller, never what the request claims.
+            Some(org.auth.user.email.clone()),
             params.note,
         )
         .await

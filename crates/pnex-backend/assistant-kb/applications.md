@@ -13,6 +13,8 @@ An **application** gathers work screens on the organization's objects: search, r
 ## Reading one
 **Applications** in the menu lists those with a published screen, for every member. An application gives no right: its screens show what your role already allows, narrowed to its scope. *Filter to fill in* means a variable has no value yet: fill the input of the screen, pick a row of a table, or click a bar of a chart that writes it.
 
+**Filter by label** narrows the list; the **Labels** button of a row edits the labels of an application.
+
 ## Declaring and building
 An owner or admin declares it on the **Access** page, tab Applications: its key, its **scope** (object types) and the **actions** its screens may invoke, written `type.action`. A builder then opens **Build**: **Screens** (name, order, home, then *Edit the screen* for the canvas), **Variables** (values passed between widgets, for this session only) and **Object sets** (a type, filters, a sort; a filter value starting with a dollar, like `$lang`, is a parameter a variable fills).
 

@@ -172,10 +172,11 @@ impl PageQuery {
     tag = "pipelines",
     operation_id = "pipelines_list",
     summary = "List the pipelines",
-    description = "Pipelines of the org by name, with their current document. Requires `pipelines:read`. Paginated (`limit`/`offset`).",
-    params(PageQuery),
+    description = "Pipelines of the org by name, with their current document. Requires `pipelines:read`. Paginated (`limit`/`offset`), filtered by `label` (D218).",
+    params(pagination::LabeledPageQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<pnex_core::pipelines::Pipeline>),
+        (status = 400, description = "Invalid `label` filter", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -183,13 +184,20 @@ impl PageQuery {
 async fn list(
     State(ctx): State<AppContext>,
     org: OrgContext,
-    Query(q): Query<PageQuery>,
+    Query(q): Query<pagination::LabeledPageQuery>,
 ) -> Result<Response> {
     let page = q.page();
-    match pipelines::list(&ctx.db, org.org.id, page.limit, page.offset).await {
+    let only = match q
+        .uuids(&ctx.db, org.org.id, pnex_core::resources::KIND_PIPELINE)
+        .await
+    {
+        Ok(only) => only,
+        Err(resp) => return Ok(resp),
+    };
+    match pipelines::list(&ctx.db, org.org.id, only, page.limit, page.offset).await {
         Ok((count, rows)) => format::json(pagination::envelope(
             "/api/v1/pipelines",
-            &[],
+            &q.filters(),
             page,
             count,
             rows,

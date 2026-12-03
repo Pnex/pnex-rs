@@ -3,7 +3,7 @@
 //! deployed node, whose config is read from the *deployed* version of the
 //! flow (never from the request); the writes go through the services the
 //! HTTP controller uses (same validations, same 409), as the flow
-//! (`flow:<id>@<version>`, member role: an admin-only type stays out of
+//! (`flow:<id>@<version>:<node>`, member role: an admin-only type stays out of
 //! reach), never on a native system type, within a per-org write budget.
 
 use std::collections::HashMap;
@@ -110,7 +110,7 @@ fn actor(r: &FlowNodeRef) -> Actor {
     Actor {
         user_id: None,
         role: OrgMemberRole::Member,
-        source_ref: format!("flow:{}@{}", r.flow_id, r.version),
+        source_ref: pnex_core::flow::flow_source_ref(r.flow_id, r.version, &r.node_id),
     }
 }
 

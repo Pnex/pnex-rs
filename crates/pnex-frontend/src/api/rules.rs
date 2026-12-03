@@ -6,8 +6,10 @@ use reqwest::Method;
 use super::client;
 use super::error::ApiError;
 
-pub async fn list() -> Result<Vec<Rule>, ApiError> {
-    client::request_all("/api/v1/rules").await
+/// `label`: D218 filter (`name` or `name:value`), empty = all.
+pub async fn list(label: &str) -> Result<Vec<Rule>, ApiError> {
+    let query = client::filter_query(&[("label", Some(label))]);
+    client::request_all(&format!("/api/v1/rules{query}")).await
 }
 
 pub async fn save(id: Option<&str>, input: &RuleInput) -> Result<Rule, ApiError> {

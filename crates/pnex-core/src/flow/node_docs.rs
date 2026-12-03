@@ -480,7 +480,7 @@ pub const NODE_DOCS: &[NodeDoc] = &[
             ("on", "list of \"object\", \"link\", \"proposal\"; empty = [\"object\"]"),
             ("properties", "object events only when one of these properties changed; empty = any change"),
             ("link_types", "link events and link proposals only for these link types; empty = any"),
-            ("origin", "proposal events only for this origin (a flow's proposals carry flow:<id>@<version>); empty = any"),
+            ("origin", "proposal events only for this origin (a flow's proposals carry flow:<id>@<version>:<node>; flow:<id>@<version> or flow:<id> also matches its nodes); empty = any"),
             ("skip_own", "bool: skip the events the flow's own writes caused (avoids loops)"),
         ],
         notes: "Message: payload = {event, action, object_id, object_type, changed, link_type, other_id, origin, proposal_id, source_ref, ts_ms}, topic = event. action is object.create / object.update / link.open / link.close…, or accepted / rejected for a proposal. The message never carries the object's values: read them with ontology_query (filter id = $msg.payload.object_id) so the flow always acts on the current state. Organizing the ontology (matching, attaching, proposing again when the data changes) belongs in flows started this way, not in pipelines (D998). Best effort: events missed while the flow is stopped are not replayed, and a very large import may drop some.",

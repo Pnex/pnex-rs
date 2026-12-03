@@ -21,12 +21,13 @@ use pnex_core::pipelines::{Build, BuildState, BuildStep, BuildStepState, Pipelin
 use crate::api;
 use crate::api::error_i18n::{localize, localize_code};
 use crate::app::Route;
-use crate::components::crud::filters::{FilterBar, SearchInput};
+use crate::components::crud::filters::{FilterBar, LabelFilterInput, SearchInput};
 use crate::components::crud::form::FormDialog;
 use crate::components::crud::layout::ListLayout;
 use crate::components::crud::pager::{page_slice, ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
+use crate::components::labels_editor::{use_row_labels, LabelChips, LabelsButton};
 use crate::components::modal::Modal;
 use crate::components::ontology::short_time;
 use crate::components::ui::{
@@ -242,10 +243,23 @@ fn PipelineList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
     let mut busy = use_signal(|| false);
     let mut error = use_signal(|| None::<String>);
     let navigator = use_navigator();
-    let list = use_resource(move || async move {
-        let _ = reload();
-        api::pipelines::list().await
+    // D218: label filter ("name" or "name:value"), applied server-side.
+    let filter_label = use_signal(String::new);
+    let list = use_resource(move || {
+        let label = filter_label();
+        async move {
+            let _ = reload();
+            api::pipelines::list(&label).await
+        }
     });
+    // D218: own labels of the loaded rows (whole list, paged here).
+    let row_labels = use_row_labels(pnex_core::resources::KIND_PIPELINE, move || {
+        match &*list.read() {
+            Some(Ok(all)) => all.iter().map(|p| p.id.clone()).collect(),
+            _ => Vec::new(),
+        }
+    });
+    let can_write = can("pipelines:write");
     let tables = use_resource(move || async move {
         let _ = reload();
         api::pipelines::tables().await
@@ -257,8 +271,12 @@ fn PipelineList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
     };
     let (count, rows) = page_of(all, |p: &Pipeline| &p.name, &search(), page());
     let columns = vec![
-        Column::new(t!("pipe-col-name").to_string(), |p: &Pipeline| {
-            rsx! { "{p.name}" }
+        Column::new(t!("pipe-col-name").to_string(), move |p: &Pipeline| {
+            let labels = row_labels.get(&p.id).cloned().unwrap_or_default();
+            rsx! {
+                "{p.name}"
+                LabelChips { labels }
+            }
         })
         .with_td_class("font-medium text-gray-900"),
         Column::new(t!("pipe-col-version").to_string(), |p: &Pipeline| {
@@ -270,6 +288,22 @@ fn PipelineList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
         Column::new(t!("pipe-col-updated").to_string(), |p: &Pipeline| {
             rsx! { "{short_time(&p.updated_at)}" }
         }),
+        Column::new(String::new(), move |p: &Pipeline| {
+            let id = p.id.clone();
+            rsx! {
+                // The row opens the studio: a click here (or in the modal) stays here.
+                span { onclick: move |e: MouseEvent| e.stop_propagation(),
+                    LabelsButton {
+                        kind: pnex_core::resources::KIND_PIPELINE.to_string(),
+                        id,
+                        can_write,
+                        on_changed: move |_| reload.with_mut(|r| *r += 1),
+                    }
+                }
+            }
+        })
+        .header_sr_only()
+        .actions(),
     ];
     let table_names: Vec<String> = match &*tables.read() {
         Some(Ok(v)) => v.iter().map(|t: &Dataset| t.name.clone()).collect(),
@@ -300,6 +334,11 @@ fn PipelineList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
                     value: search,
                     on_submit: move |_| page.set(0),
                     page: Some(page),
+                }
+                LabelFilterInput {
+                    placeholder: t!("resources-label-filter-placeholder").to_string(),
+                    value: filter_label,
+                    on_submit: move |_| page.set(0),
                 }
             }
             ListStates {

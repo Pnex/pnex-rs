@@ -66,15 +66,6 @@ fn may_propose(org: &OrgContext, input: &RuleInput) -> Result<()> {
     Ok(())
 }
 
-#[derive(serde::Deserialize, utoipa::IntoParams)]
-#[into_params(parameter_in = Query)]
-struct PageQuery {
-    #[param(value_type = Option<i64>)]
-    limit: Option<String>,
-    #[param(value_type = Option<i64>)]
-    offset: Option<String>,
-}
-
 /// `GET /api/v1/rules`
 #[utoipa::path(
     get,
@@ -82,10 +73,11 @@ struct PageQuery {
     tag = "rules",
     operation_id = "rules_list",
     summary = "List the rules",
-    description = "The rules of the org by name, with whether each held at the last pass. Requires `rules:read`. Paginated (`limit`/`offset`).",
-    params(PageQuery),
+    description = "The rules of the org by name, with whether each held at the last pass. Requires `rules:read`. Paginated (`limit`/`offset`), filtered by `label` (D218).",
+    params(pagination::LabeledPageQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<pnex_core::rules::Rule>),
+        (status = 400, description = "Invalid `label` filter", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -93,13 +85,20 @@ struct PageQuery {
 async fn list(
     State(ctx): State<AppContext>,
     org: OrgContext,
-    Query(q): Query<PageQuery>,
+    Query(q): Query<pagination::LabeledPageQuery>,
 ) -> Result<Response> {
     let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
-    match rules::list(&ctx.db, org.org.id, page.limit, page.offset).await {
+    let only = match q
+        .uuids(&ctx.db, org.org.id, pnex_core::resources::KIND_RULE)
+        .await
+    {
+        Ok(only) => only,
+        Err(resp) => return Ok(resp),
+    };
+    match rules::list(&ctx.db, org.org.id, only, page.limit, page.offset).await {
         Ok((count, rows)) => format::json(pagination::envelope(
             "/api/v1/rules",
-            &[],
+            &q.filters(),
             page,
             count,
             rows,

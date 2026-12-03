@@ -99,7 +99,11 @@ impl OntologyTriggerConfig {
             }
             ON_LINK => self.link_types.is_empty() || self.link_types.contains(&ev.link_type),
             ON_PROPOSAL => {
-                (self.origin.is_empty() || ev.origin == self.origin)
+                (self.origin.is_empty()
+                    // `flow:7@3` also matches `flow:7@3:<node>`, `flow:7` every version.
+                    || ev.origin.strip_prefix(self.origin.as_str()).is_some_and(|rest| {
+                        rest.is_empty() || rest.starts_with(':') || rest.starts_with('@')
+                    }))
                     && (self.link_types.is_empty() || self.link_types.contains(&ev.link_type))
             }
             _ => false,
@@ -117,10 +121,9 @@ impl OntologyTriggerConfig {
             .iter()
             .all(|l| l.len() <= KEYS_MAX && l.iter().all(|k| valid_key(k)));
         let origin_ok = self.origin.len() <= 128
-            && self
-                .origin
-                .chars()
-                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '.' | '-' | '/'));
+            && self.origin.chars().all(|c| {
+                c.is_ascii_alphanumeric() || matches!(c, '_' | '.' | '-' | '/' | ':' | '@')
+            });
         if bad(&self.object_type) || !on_ok || !lists_ok || !origin_ok || self.on.len() > 3 {
             return Some((
                 "ontology_trigger_invalid",
@@ -190,6 +193,25 @@ mod tests {
         proposal.link_type = "uses_identifier".into();
         assert!(cfg.matches(&proposal, ""));
         assert!(!cfg.matches(&ev(ON_OBJECT), ""));
+    }
+
+    #[test]
+    fn origin_matches_a_flow_by_version_or_node() {
+        let cfg = |origin: &str| OntologyTriggerConfig {
+            object_type: "person".into(),
+            on: vec![ON_PROPOSAL.into()],
+            origin: origin.into(),
+            ..Default::default()
+        };
+        let mut p = ev(ON_PROPOSAL);
+        p.origin = "flow:7@3:n1".into();
+        assert!(cfg("flow:7@3:n1").check().is_none());
+        assert!(cfg("flow:7@3:n1").matches(&p, ""));
+        assert!(cfg("flow:7@3").matches(&p, ""));
+        assert!(cfg("flow:7").matches(&p, ""));
+        assert!(!cfg("flow:7@3:n").matches(&p, ""));
+        assert!(!cfg("flow:70").matches(&p, ""));
+        assert!(!cfg("flow:7@4").matches(&p, ""));
     }
 
     #[test]

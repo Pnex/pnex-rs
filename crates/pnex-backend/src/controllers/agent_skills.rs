@@ -113,10 +113,11 @@ struct DiffQuery {
     tag = "agents",
     operation_id = "agent_skills_list",
     summary = "List the skills of the org",
-    description = "Each skill with the number of its newest text and of its active one. Requires `agents:read`. Paginated (`limit`/`offset`).",
-    params(PageQuery),
+    description = "Each skill with the number of its newest text and of its active one. Requires `agents:read`. Paginated (`limit`/`offset`), filtered by `label` (D218).",
+    params(pagination::LabeledPageQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<AgentSkill>),
+        (status = 400, description = "Invalid `label` filter", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -124,15 +125,22 @@ struct DiffQuery {
 async fn list(
     State(ctx): State<AppContext>,
     org: OrgContext,
-    Query(q): Query<PageQuery>,
+    Query(q): Query<pagination::LabeledPageQuery>,
 ) -> Result<Response> {
     let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
-    let (count, rows) = agent_skills::list(&ctx.db, org.org.id, page.limit, page.offset)
+    let only = match q
+        .uuids(&ctx.db, org.org.id, pnex_core::resources::KIND_AGENT_SKILL)
+        .await
+    {
+        Ok(only) => only,
+        Err(resp) => return Ok(resp),
+    };
+    let (count, rows) = agent_skills::list(&ctx.db, org.org.id, only, page.limit, page.offset)
         .await
         .map_err(Error::DB)?;
     format::json(pagination::envelope(
         "/api/v1/agent-skills",
-        &[],
+        &q.filters(),
         page,
         count,
         rows,

@@ -39,8 +39,10 @@ async fn delete_at(path: &str) -> Result<(), ApiError> {
         .map(|_| ())
 }
 
-pub async fn list() -> Result<Vec<Pipeline>, ApiError> {
-    client::request_all("/api/v1/pipelines").await
+/// `label`: D218 filter (`name` or `name:value`), empty = all.
+pub async fn list(label: &str) -> Result<Vec<Pipeline>, ApiError> {
+    let query = client::filter_query(&[("label", Some(label))]);
+    client::request_all(&format!("/api/v1/pipelines{query}")).await
 }
 
 pub async fn get(id: &str) -> Result<Pipeline, ApiError> {

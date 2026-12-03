@@ -33,7 +33,7 @@ fn view(p: Pipeline) -> Option<SiteRecipe> {
 
 /// Every rule of the org: its pipelines that are site rules.
 pub async fn all() -> Result<Vec<SiteRecipe>, ApiError> {
-    Ok(pipelines::list()
+    Ok(pipelines::list("")
         .await?
         .into_iter()
         .filter_map(view)

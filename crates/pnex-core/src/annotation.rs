@@ -557,6 +557,7 @@ pub struct CreateAnnotationLayer {
     #[serde(default)]
     pub description: Option<String>,
     #[serde(default)]
+    /// Ignored: the server records the caller as the author.
     pub author: Option<String>,
     #[serde(default)]
     pub note: Option<String>,
@@ -571,6 +572,7 @@ pub struct UpdateAnnotationLayer {
     #[serde(default)]
     pub name: Option<String>,
     #[serde(default)]
+    /// Ignored: the server records the caller as the author.
     pub author: Option<String>,
     #[serde(default)]
     pub note: Option<String>,

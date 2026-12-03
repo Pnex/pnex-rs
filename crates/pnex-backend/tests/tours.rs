@@ -169,7 +169,7 @@ async fn save_tour(
         .json(&serde_json::json!({
             "expected_version_number": expected,
             "doc": doc,
-            "author": "alice"
+            "author": "someone else"
         }))
         .await
 }
@@ -231,7 +231,8 @@ async fn cycle_creation_save_versions_409() {
             .json();
         assert_eq!(versions["count"], 2, "append-only, no extra v3");
         assert_eq!(versions["results"][0]["version_number"], 2);
-        assert_eq!(versions["results"][0]["author"], "alice");
+        // The author is the caller, never the name the request claims.
+        assert_eq!(versions["results"][0]["author"], "alice@example.com");
 
         // Detail of a specific version + reload ?version=1.
         let v1: serde_json::Value = server

@@ -128,7 +128,7 @@ flowchart LR
   r[GET /objects/id/evidence] --> f
 ```
 
-Chaque objet et chaque lien porte `source_ref` (`import:<id>@<run>`, `flow:<id>@<version>`, `user:<id>`, `pack <key> <version>`). Le flux et les ensembles d'objets le rendent tel quel.
+Chaque objet et chaque lien porte `source_ref` (`import:<id>@<run>`, `flow:<id>@<version>:<node>`, `user:<id>`, `pack <key> <version>`). Le flux et les ensembles d'objets le rendent tel quel.
 
 `GET /api/v1/ontology/objects/{id}/evidence` rend les médias atteints par des liens de preuve ouverts, en deux sauts au plus. Chaque média porte sa version courante, son SHA-256, sa taille, son type, les liens suivis (`via`) et sa pièce (`screenshot`, `html`, `text`). Une pièce de preuve web porte aussi son scellement (`seq`, SHA-256 du manifeste et du précédent).
 

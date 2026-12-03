@@ -174,10 +174,11 @@ struct PageQuery {
     tag = "environments",
     operation_id = "environments_list",
     summary = "List the environments",
-    description = "Environments agents can run in. Requires `environments:read`. Paginated (`limit`/`offset`).",
-    params(PageQuery),
+    description = "Environments agents can run in. Requires `environments:read`. Paginated (`limit`/`offset`), filtered by `label` (D218).",
+    params(pagination::LabeledPageQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<pnex_core::environments::Environment>),
+        (status = 400, description = "Invalid `label` filter", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -185,13 +186,20 @@ struct PageQuery {
 async fn list(
     State(ctx): State<AppContext>,
     org: OrgContext,
-    Query(q): Query<PageQuery>,
+    Query(q): Query<pagination::LabeledPageQuery>,
 ) -> Result<Response> {
     let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
-    match environments::list(&ctx.db, org.org.id, page.limit, page.offset).await {
+    let only = match q
+        .uuids(&ctx.db, org.org.id, pnex_core::resources::KIND_ENVIRONMENT)
+        .await
+    {
+        Ok(only) => only,
+        Err(resp) => return Ok(resp),
+    };
+    match environments::list(&ctx.db, org.org.id, only, page.limit, page.offset).await {
         Ok((count, rows)) => format::json(pagination::envelope(
             "/api/v1/environments",
-            &[],
+            &q.filters(),
             page,
             count,
             rows,

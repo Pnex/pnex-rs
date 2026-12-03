@@ -29,7 +29,7 @@ pub(crate) fn AppsTab(reload: Signal<u32>, add: Signal<AddRequest>, can_write: b
     use_add_request(add, move || editing.set(Some(None)));
     let apps = use_resource(move || {
         let _ = reload();
-        async move { api::apps::list().await }
+        async move { api::apps::list("").await }
     });
     let (state, is_empty, rows) = match &*apps.value().read() {
         None => (None, false, Vec::new()),

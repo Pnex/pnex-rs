@@ -399,7 +399,7 @@ flowchart TD
   open --> att
 ```
 
-Le nœud `check_record` consigne un passage (D426). Le message porte le contrôle, le sujet, la portée, les règles avec leur résultat (`ok`, `finding`, `unknown`), les objets et la clé du case. Le serveur prend la provenance `flow:<id>@<version>` dans la version déployée. Il vérifie chaque identifiant dans l'org du nœud et refuse un identifiant inconnu. Le résultat du passage est le pire de ses règles. Le budget d'écriture est celui d'`object_upsert` : 600 écritures par minute et par org.
+Le nœud `check_record` consigne un passage (D426). Le message porte le contrôle, le sujet, la portée, les règles avec leur résultat (`ok`, `finding`, `unknown`), les objets et la clé du case. Le serveur prend la provenance `flow:<id>@<version>:<node>` dans la version déployée. Il vérifie chaque identifiant dans l'org du nœud et refuse un identifiant inconnu. Le résultat du passage est le pire de ses règles. Le budget d'écriture est celui d'`object_upsert` : 600 écritures par minute et par org.
 
 L'empreinte hache le contrôle, le sujet, la portée et les règles triées (D427). Elle seule décide d'un changement. Un passage identique met seulement à jour `check_states`. Un changement ferme l'événement courant et en ouvre un, période ouverte, dans une transaction sous verrou. `check_states` est un état de travail, exception consignée à K1 : un objet coûterait une version par passage. Une montée de version de règle change l'empreinte et se voit donc dans la chronologie.
 

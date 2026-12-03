@@ -435,6 +435,7 @@ pub struct CreateTour {
     #[serde(default)]
     pub description: Option<String>,
     #[serde(default)]
+    /// Ignored: the server records the caller as the author.
     pub author: Option<String>,
     #[serde(default)]
     pub note: Option<String>,
@@ -449,6 +450,7 @@ pub struct UpdateTour {
     #[serde(default)]
     pub name: Option<String>,
     #[serde(default)]
+    /// Ignored: the server records the caller as the author.
     pub author: Option<String>,
     #[serde(default)]
     pub note: Option<String>,

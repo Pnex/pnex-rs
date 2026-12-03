@@ -8,11 +8,13 @@ use dioxus_i18n::t;
 use crate::api;
 use crate::api::error::ApiError;
 use crate::app::Route;
+use crate::components::crud::filters::{FilterBar, LabelFilterInput};
 use crate::components::crud::form::FormDialog;
 use crate::components::crud::layout::{ListLayout, DANGER_BTN};
 use crate::components::crud::pager::{ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
+use crate::components::labels_editor::{use_row_labels, LabelChips, LabelsButton};
 use crate::components::ui::{FIELD_LABEL, INPUT, TAB, TAB_ACTIVE, TAB_BAR};
 use crate::state::access;
 use crate::state::toasts;
@@ -153,18 +155,29 @@ pub fn HostedAgents() -> Element {
 #[component]
 fn AgentsTab(reload: Signal<u32>, adding: Signal<bool>, tab: Signal<Tab>) -> Element {
     let mut tab = tab;
-    let page = use_signal(|| 0i64);
+    let mut page = use_signal(|| 0i64);
     let mut editing = use_signal(|| Option::<String>::None);
     let mut error = use_signal(|| Option::<ApiError>::None);
     let mut confirm_delete = use_signal(|| Option::<String>::None);
     let mut starting = use_signal(|| Option::<Agent>::None);
     let can_delete = access::can("agents:delete");
     let can_run = access::can("agents:run");
+    let can_write = access::can("agents:write");
+    // D218: label filter ("name" or "name:value"), applied server-side.
+    let filter_label = use_signal(String::new);
     let list = use_resource(move || {
         let offset = page() * PAGE_SIZE;
+        let label = filter_label();
         async move {
             let _ = reload();
-            api::hosted_agents::agents(PAGE_SIZE, offset).await
+            api::hosted_agents::agents(PAGE_SIZE, offset, &label).await
+        }
+    });
+    // D218: own labels of the page rows.
+    let row_labels = use_row_labels(pnex_core::resources::KIND_AGENT, move || {
+        match &*list.value().read() {
+            Some(Ok(p)) => p.results.iter().map(|a| a.id.clone()).collect(),
+            _ => Vec::new(),
         }
     });
     let (state, is_empty, count, rows) = match &*list.value().read() {
@@ -173,10 +186,12 @@ fn AgentsTab(reload: Signal<u32>, adding: Signal<bool>, tab: Signal<Tab>) -> Ele
         Some(Err(e)) => (Some(Err(e.clone())), false, 0, Vec::new()),
     };
     let mut columns = vec![
-        Column::new(t!("agents-col-name").to_string(), |a: &Agent| {
+        Column::new(t!("agents-col-name").to_string(), move |a: &Agent| {
             let description = a.description.clone();
+            let labels = row_labels.get(&a.id).cloned().unwrap_or_default();
             rsx! {
                 div { class: "text-sm font-medium text-ink", {a.name.clone()} }
+                LabelChips { labels }
                 if !description.is_empty() {
                     div { class: "text-xs text-slate mt-0.5", {description} }
                 }
@@ -219,8 +234,15 @@ fn AgentsTab(reload: Signal<u32>, adding: Signal<bool>, tab: Signal<Tab>) -> Ele
             let id = a.id.clone();
             let confirm_id = id.clone();
             let open_id = id.clone();
+            let label_id = id.clone();
             rsx! {
                 div { class: "flex gap-1",
+                    LabelsButton {
+                        kind: pnex_core::resources::KIND_AGENT.to_string(),
+                        id: label_id,
+                        can_write,
+                        on_changed: move |_| reload.with_mut(|r| *r += 1),
+                    }
                     button {
                         class: "px-3 py-1 text-sm border border-gray-300 rounded-lg hover:bg-gray-50",
                         onclick: move |_| editing.set(Some(open_id.clone())),
@@ -292,6 +314,13 @@ fn AgentsTab(reload: Signal<u32>, adding: Signal<bool>, tab: Signal<Tab>) -> Ele
                 {crate::api::error_i18n::localize(&err)}
             }
         }
+        FilterBar {
+            LabelFilterInput {
+                placeholder: t!("resources-label-filter-placeholder").to_string(),
+                value: filter_label,
+                on_submit: move |_| page.set(0),
+            }
+        }
         ListStates {
             state,
             is_empty,
@@ -326,7 +355,7 @@ fn NewAgent(adding: Signal<bool>, reload: Signal<u32>) -> Element {
     let mut busy = use_signal(|| false);
     let mut form_error = use_signal(|| Option::<ApiError>::None);
     let environments =
-        use_resource(move || async move { api::hosted_agents::environments().await });
+        use_resource(move || async move { api::hosted_agents::environments("").await });
     let options: Vec<(String, String)> = match &*environments.value().read() {
         Some(Ok(p)) => p
             .results
