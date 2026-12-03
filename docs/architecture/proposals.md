@@ -234,7 +234,10 @@ Les notifications (`notifications.md`) avertissent le décideur. Un avis part su
 comme tout canal de l'org (`notify_channels` : e-mail, Slack, Telegram, ntfy, webhook…). Sans autre
 choix, l'avis part par l'e-mail système de la plateforme. L'admin de l'org peut choisir un de ses
 canaux à la place. Le destinataire choisit son canal parmi ceux de l'org, dans ses préférences. La
-règle qui crée la proposition peut imposer le canal d'une escalade. La proposition garde chaque avis :
+règle qui crée la proposition peut imposer le canal d'une escalade. Un avis se rend par un modèle de
+message (`notify_templates`). PneX livre quatre modèles par défaut : demande, relance, escalade et
+expiration. L'org peut les modifier comme ses autres modèles. Un modèle reçoit la sorte, le titre,
+l'échéance et le lien vers la proposition, jamais une valeur proposée. La proposition garde chaque avis :
 destinataire, canal, heure d'envoi et heure de lecture. Le panneau de détail montre ces avis. Une proposition peut porter
 `expires_at`. Passée cette date, elle prend le statut `expired`. Q-P4 change pour les propositions
 qui portent une date. Les autres n'expirent toujours pas.
