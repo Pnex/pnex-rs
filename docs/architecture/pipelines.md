@@ -499,7 +499,7 @@ L'état d'un pipeline se calcule à la lecture, depuis quatre sources :
 
 Un pipeline peut avoir plusieurs positions : une par étape `connector` et une pour son énumération suivie. La réponse les rend dans une liste, chacune avec sa sorte (`kind`). Une sorte de source nouvelle ajoute une sorte de position. Elle ne change pas les autres.
 
-Un élément `waiting` (navigation D995) compte comme restant. Une file d'éléments demandés (axe `asked`) reçoit des éléments en continu : `catching_up` dit seulement qu'il en reste. `next_run_at` vient de l'horaire : la fin du dernier run plus `schedule` pour un pipeline de pack, l'horaire D575 pour un pipeline d'org. Un pipeline de pack en rattrapage repart au balayage suivant (D1084).
+Un élément `waiting` (navigation D995) compte comme restant. Une file d'éléments demandés (axe `asked`) reçoit des éléments en continu : `catching_up` dit seulement qu'il en reste. `next_run_at` vient de l'horaire : la fin du dernier run plus `schedule` pour un pipeline de pack, l'horaire D575 pour un pipeline d'org. Un pipeline en rattrapage, de pack ou d'org, repart au balayage suivant (D1084).
 
 ```mermaid
 sequenceDiagram
@@ -537,7 +537,7 @@ flowchart LR
   pace[Cadence de l'hôte D938] --> items
 ```
 
-Le document déclare `concurrency: { runs, items }`, 1 et 1 par défaut. L'admin plateforme fixe pour chaque org un plafond de runs simultanés et un plafond d'éléments simultanés par run. Par défaut, ils valent 2 et 4. Le parallélisme effectif est le plus petit des deux valeurs. Aucune variable d'environnement ne le règle. Les runs de tous les pipelines d'une org, de pack et d'org, comptent dans son plafond.
+Le document déclare `concurrency: { runs, items }`, 1 et 1 par défaut. Pour un pipeline de pack, une org peut seulement baisser la valeur du document. L'admin plateforme fixe pour chaque org un plafond de runs simultanés et un plafond d'éléments simultanés par run. Par défaut, ils valent 2 et 4. Le parallélisme effectif est le plus petit des deux valeurs. Aucune variable d'environnement ne le règle. Les runs de tous les pipelines d'une org, de pack et d'org, comptent dans son plafond.
 
 Deux runs d'un même pipeline ne prennent jamais le même élément : un run réserve ses éléments avant de les lire. Une écriture `replace: true` ou une étape `connector` à curseur exige `runs: 1`. Sinon, la validation refuse le document (`concurrency_conflict`). La cadence de l'hôte borne toujours les appels : huit éléments simultanés vers un hôte à `every: 10s` font un appel toutes les 10 s.
 
@@ -946,13 +946,15 @@ Une partition est complète quand aucun élément n'est `pending`, `waiting` ni 
 `POST …/items/retry` remet à prendre les éléments `failed` d'un pipeline, avec un filtre facultatif par `code` et par partition. La route demande `pipelines:run`. Elle ne lance pas de run : le prochain run prend ces éléments. Le MCP la garde `EXCLUDED` (motif sortant).
 
 ### D1084 — Un pipeline en rattrapage enchaîne ses runs
-Choix de Shan (2026-12-04). Un pipeline de pack a parfois des éléments jamais demandés. Si aucune pause d'hôte n'est active, le balayage suivant le relance alors, sans attendre `schedule`. `every`, la pause D938 et le parallélisme D1086 bornent toujours la cadence. Un pipeline à jour revient à `schedule`. Raison : `schedule` se compte depuis la fin du run. Une reprise de plusieurs milliers de fichiers plafonnait sinon à un run par période d'horaire.
+Choix de Shan (2026-12-04), étendu aux deux sortes le même jour. Un pipeline en `catching_up` (§3.15), de pack ou d'org, est relancé au balayage suivant si aucune pause d'hôte n'est active. Il n'attend pas `schedule` ni l'horaire D575. `every`, la pause D938 et le parallélisme D1086 bornent toujours la cadence. Un pipeline à jour revient à son horaire. Raison : `schedule` se compte depuis la fin du run. Une reprise de plusieurs milliers de fichiers plafonnait sinon à un run par période d'horaire.
 
 ### D1085 — La version du pack entre au lignage
 Choix de Shan (2026-12-04). Une transaction écrite par un pipeline de pack garde la version du pack installé dans son lignage (D574). Un pipeline d'org garde déjà sa version. Un client relie ainsi chaque transaction au YAML qui l'a écrite.
 
 ### D1086 — Parallélisme par pipeline, plafond par org
 Choix de Shan (2026-12-04). Le verrou d'un run par org (`PIPELINE_RUN`) disparaît. Le document déclare `concurrency: { runs, items }`, 1 et 1 par défaut. L'admin plateforme fixe le plafond de chaque org (`PUT /system/orgs/{org_id}/pipeline-concurrency`), 2 runs et 4 éléments par défaut, comme le quota de Tables (SEC-82). Le plus petit l'emporte. Aucune variable d'environnement. Raison : un petit serveur et un grand cluster ne débitent pas pareil, et le code d'une org est non fiable : sans plafond, une org sature les pods et l'egress partagés. Un run réserve ses éléments. `replace: true` et un curseur de connecteur exigent `runs: 1` (`concurrency_conflict`).
+
+Pipeline de pack, choix de Shan (2026-12-04) : l'auteur du pack déclare `concurrency` dans le document, car il connaît ce que la source tolère. Une org peut seulement baisser cette valeur pour elle (`PUT /pipelines/packs/{pack}/{key}/concurrency`). Le plafond de l'org borne le tout.
 
 ### D1087 — Semaine, trimestre et axe de progression
 Choix de Shan (2026-12-04). Les périodes d'un axe sont `hour`, `day`, `week` (semaine ISO, `2026-W49`), `month`, `quarter` (`2026-Q4`) et `year`. L'axe de progression est l'axe de périodes au pas le plus large. Les autres axes de périodes entrent dans la case : une case jour compte ses heures. Le document peut nommer un autre axe par `progress: <as>` sur l'énumération. Une partition est faite des axes qui ne sont pas des périodes.
@@ -1043,6 +1045,7 @@ Routes d'observation et de graphe (D1076–D1089). `{ref}` vaut `{id}` pour un p
 | `GET /api/v1/pipelines/{ref}/errors` | Échecs groupés par `code`, avec les éléments concernés |
 | `POST /api/v1/pipelines/{ref}/items/retry` | Remet à prendre les éléments en échec (`pipelines:run`, MCP `EXCLUDED`) |
 | `GET /api/v1/pipelines/lineage?node=&depth=` | Lignage de l'org : nœuds, arêtes, état, nœuds cachés comptés (`pipelines:read`) |
+| `PUT /api/v1/pipelines/packs/{pack}/{key}/concurrency` | Baisse le parallélisme d'un pipeline de pack pour l'org, jamais au-dessus du document (`pipelines:write`) |
 | `PUT /api/v1/system/orgs/{org_id}/pipeline-concurrency` | Plafond de parallélisme d'une org (admin plateforme) |
 
 Forme de `GET …/progress` (schéma de travail, noms à figer au codage). Trois exemples, un par sorte de position :
@@ -1183,8 +1186,6 @@ Chaque lot va jusqu'à sa forme finale, sans code provisoire. Le premier lot a c
 
 - Lexique : « Avancement », « Couverture », « Complet jusqu'à », « Rattrapage », « Parallélisme », « Lignage » vont au lexique (`design-system.md` §7) et dans `lexicon_guard.rs`.
 - Graphe d'étapes : choisir la façon de réécrire un seul bloc YAML sans perdre les commentaires, et la source du formulaire de l'inspecteur (schéma du document).
-- Question pour Shan : D1084 enchaîne les runs des pipelines de pack. Un pipeline d'org en rattrapage passe par l'horaire D575 et n'enchaîne pas. Étendre D1084 aux pipelines d'org ?
-- Question pour Shan : qui règle le parallélisme d'un pipeline de pack, son auteur dans le document, ou l'org à l'installation ?
 
 **Limites de structure (audit du 2026-12-04, choix de Shan : questions ouvertes) :**
 
