@@ -967,6 +967,12 @@ Choix de Shan (2026-12-04). Le verrou d'un run par org (`PIPELINE_RUN`) dispara�
 
 Pipeline de pack, choix de Shan (2026-12-04) : l'auteur du pack déclare `concurrency` dans le document, car il connaît ce que la source tolère. Une org peut seulement baisser cette valeur pour elle (`PUT /pipelines/packs/{pack}/{key}/concurrency`). Le plafond de l'org borne le tout.
 
+Mise en œuvre (lot 2, 2026-12-04) :
+- **Admission** : un run ouvre sa ligne de journal sous un verrou court de l'org, si l'org et le pipeline ont un créneau libre. Sans créneau, le balayage des packs passe le pipeline jusqu'au tour suivant, un job d'org revient en file, et un run demandé par une route attend 30 s au plus.
+- **Écriture d'une Table** : une Table n'a qu'une transaction ouverte à la fois. Les lectures et les collectes tournent donc en parallèle, mais l'ajout et le commit dans une même Table prennent un verrou de cette Table, commun à tous les pods.
+- **Réservation** : `pipeline_reservations` garde l'élément et son run. La réservation d'un run fini ou perdu est ignorée et remplacée.
+- **Plafond de l'org** : il est stocké comme le quota de Tables, dans `system_settings`, par org.
+
 ### D1087 — Semaine, trimestre et axe de progression
 Choix de Shan (2026-12-04). Les périodes d'un axe sont `hour`, `day`, `week` (semaine ISO, `2026-W49`), `month`, `quarter` (`2026-Q4`) et `year`. L'axe de progression est l'axe de périodes au pas le plus large. Les autres axes de périodes entrent dans la case : une case jour compte ses heures. Le document peut nommer un autre axe par `progress: <as>` sur l'énumération. Une partition est faite des axes qui ne sont pas des périodes.
 
@@ -1057,7 +1063,9 @@ Routes d'observation et de graphe (D1076–D1089). `{ref}` vaut `{id}` pour un p
 | `POST /api/v1/pipelines/{ref}/items/retry` | Remet à prendre les éléments en échec (`pipelines:run`, MCP `EXCLUDED`) |
 | `GET /api/v1/lineage/{node}` | Amont et aval d'un objet, un niveau, groupés par sorte, avec l'état, les comptes et les voisins cachés comptés. `{node}` vaut `source:…`, `pipeline:{ref}`, `table:{id}`, `type:{key}` ou `flow:{id}` |
 | `GET /api/v1/lineage/{node}/neighbors?direction=&kind=` | Un groupe de voisins, `Paginated<LineageNode>` |
+| `GET /api/v1/pipelines/packs/{pack}/{key}/concurrency` | Parallélisme d'un pipeline de pack : valeur du document, valeur baissée par l'org, valeur effective (`pipelines:read`) |
 | `PUT /api/v1/pipelines/packs/{pack}/{key}/concurrency` | Baisse le parallélisme d'un pipeline de pack pour l'org, jamais au-dessus du document (`pipelines:write`) |
+| `GET /api/v1/system/orgs/{org_id}/pipeline-concurrency` | Plafond de parallélisme d'une org (admin plateforme) |
 | `PUT /api/v1/system/orgs/{org_id}/pipeline-concurrency` | Plafond de parallélisme d'une org (admin plateforme) |
 
 Forme de `GET …/progress` (schéma de travail, noms à figer au codage). Trois exemples, un par sorte de position :
