@@ -161,6 +161,11 @@ impl Spool {
         }
     }
 
+    /// Bytes pushed so far.
+    pub fn len(&self) -> u64 {
+        self.total
+    }
+
     pub fn finish(self) -> Blob {
         match self.disk {
             Some(f) => Blob::Disk(f.into_temp_path(), self.total),

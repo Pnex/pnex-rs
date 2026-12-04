@@ -458,7 +458,7 @@ async fn start_step(
             "INSERT INTO pipeline_jobs (org_id, pipeline_id, version, trigger, started_by) \
              SELECT org_id, id, version, 'build', $3 FROM pipelines \
              WHERE org_id = $1 AND id = $2 \
-             ON CONFLICT (pipeline_id) WHERE state IN ('queued', 'running') DO NOTHING \
+             ON CONFLICT (pipeline_id) WHERE state = 'queued' DO NOTHING \
              RETURNING id",
             vec![org_id.into(), id.into(), author.into()],
         ))

@@ -41,6 +41,8 @@ pub struct Kept {
 pub struct Next {
     pub value: String,
     pub full: bool,
+    /// The read stopped at its cap: the rows past `value` wait (D1090).
+    pub capped: bool,
 }
 
 fn refused(code: &'static str) -> Failure {
@@ -81,7 +83,7 @@ pub async fn keep(
         if next.value.is_empty() {
             // Nothing new: one more incremental read, the value stays.
             db.execute_raw(stmt(
-                "UPDATE pipeline_cursors SET runs = runs + 1, updated_at = now() \
+                "UPDATE pipeline_cursors SET runs = runs + 1, capped = false, updated_at = now() \
                  WHERE org_id = $1 AND pipeline = $2 AND step = $3",
                 vec![org.into(), pipeline.into(), step.as_str().into()],
             ))
@@ -89,17 +91,18 @@ pub async fn keep(
             continue;
         }
         db.execute_raw(stmt(
-            "INSERT INTO pipeline_cursors (org_id, pipeline, step, value, runs, advanced_at) \
-             VALUES ($1, $2, $3, $4, CASE WHEN $5 THEN 0 ELSE 1 END, now()) \
+            "INSERT INTO pipeline_cursors (org_id, pipeline, step, value, runs, advanced_at, capped) \
+             VALUES ($1, $2, $3, $4, CASE WHEN $5 THEN 0 ELSE 1 END, now(), $6) \
              ON CONFLICT (org_id, pipeline, step) DO UPDATE SET value = EXCLUDED.value, \
                runs = CASE WHEN $5 THEN 0 ELSE pipeline_cursors.runs + 1 END, updated_at = now(), \
-               advanced_at = now()",
+               advanced_at = now(), capped = EXCLUDED.capped",
             vec![
                 org.into(),
                 pipeline.into(),
                 step.as_str().into(),
                 next.value.as_str().into(),
                 next.full.into(),
+                next.capped.into(),
             ],
         ))
         .await?;
@@ -109,6 +112,8 @@ pub async fn keep(
 
 /// The value this run reads past: the start on a full read, the kept one otherwise.
 struct Read {
+    /// Past the cap, stop between two cursor values instead of failing (D1090).
+    slices: bool,
     full: bool,
     from: String,
 }
@@ -119,6 +124,7 @@ pub async fn read(
     org: i64,
     c: &Connector,
     kept: Kept,
+    slices: bool,
 ) -> Result<(Blob, Option<Next>), Failure> {
     let Some(ring) = crate::services::markets::keyring() else {
         return Err(refused(err_codes::CONNECTOR_UNREACHABLE));
@@ -126,6 +132,7 @@ pub async fn read(
     let read = c.cursor.as_ref().map(|cur| {
         let full = cur.full(kept.value.as_deref(), kept.runs);
         Read {
+            slices,
             full,
             from: if full {
                 cur.start.clone()
@@ -164,7 +171,15 @@ fn checked_query(c: &Connector) -> Result<String, Failure> {
 }
 
 fn too_large() -> Failure {
-    fail("too_large", json!({ "max": MAX_BYTES }))
+    fail("too_large", json!({ "max": cap() }))
+}
+
+/// Bytes a database read gives at most; lowered by tests only.
+#[doc(hidden)]
+pub static READ_CAP: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(MAX_BYTES);
+
+fn cap() -> u64 {
+    READ_CAP.load(std::sync::atomic::Ordering::Relaxed)
 }
 
 /// One read-only statement on a PostgreSQL connector, copied out as CSV.
@@ -200,52 +215,106 @@ async fn pg(
         .prepare(sqlx::AssertSqlSafe(query.clone()).into_sql_str())
         .await
         .map_err(|e| invalid_sql(&e))?;
-    let copy = format!("COPY ({query}\n) TO STDOUT (FORMAT csv, HEADER true)");
-    let mut out = Spool::new(MAX_BYTES);
-    {
-        let mut stream = conn.copy_out_raw(&copy).await.map_err(|e| {
-            tracing::info!(error = %e, "connector query failed");
-            refused(err_codes::CONNECTOR_QUERY_INVALID)
-        })?;
-        loop {
-            match stream.try_next().await {
-                Ok(Some(chunk)) => out.push(&chunk)?,
-                Ok(None) => break,
-                Err(e) => {
-                    tracing::info!(error = %e, "connector query stopped");
-                    return Err(refused(err_codes::CONNECTOR_QUERY_INVALID));
-                }
-            }
+    let Some((cur, read)) = c.cursor.as_ref().zip(read) else {
+        let out = pg_copy(&mut conn, &query, cap()).await?;
+        let _ = conn.close().await;
+        return Ok((out, None));
+    };
+    let ident = sqlx::query_scalar::<_, String>("SELECT quote_ident($1::text)")
+        .bind(&cur.column)
+        .fetch_one(&mut conn)
+        .await
+        .map_err(|_| refused(err_codes::CONNECTOR_UNREACHABLE))?;
+    let cursor_failed = |e: sqlx::Error| {
+        tracing::info!(error = %e, "connector cursor not read");
+        fail(
+            err_codes::CONNECTOR_QUERY_INVALID,
+            json!({ "cursor": cur.column }),
+        )
+    };
+    // Where a slice ends, measured first: a COPY stopped midway leaves the
+    // connection unusable. The rows' text measures their CSV within a few quotes.
+    let cut = if read.slices {
+        let budget = cap() / 10 * 8;
+        let sql = format!(
+            "WITH s AS (SELECT q.{ident}::text AS v, sum(octet_length(q::text)) \
+             OVER (ORDER BY q.{ident}) AS b FROM ({query}\n) q) \
+             SELECT (SELECT v FROM s WHERE b <= {budget} ORDER BY b DESC LIMIT 1) AS cut, \
+             EXISTS (SELECT 1 FROM s WHERE b > {budget}) AS over"
+        );
+        let (cut, over) = sqlx::query_as::<_, (Option<String>, bool)>(sqlx::AssertSqlSafe(sql))
+            .fetch_one(&mut conn)
+            .await
+            .map_err(cursor_failed)?;
+        match (over, cut) {
+            (false, _) => None,
+            // One value alone holds more than the cap: no slice keeps every row.
+            (true, None) => return Err(too_large()),
+            (true, Some(cut)) => Some(cut),
         }
-    }
-    let next = match (&c.cursor, read) {
-        (Some(cur), Some(read)) => {
-            let ident = sqlx::query_scalar::<_, String>("SELECT quote_ident($1::text)")
-                .bind(&cur.column)
-                .fetch_one(&mut conn)
-                .await
-                .map_err(|_| refused(err_codes::CONNECTOR_UNREACHABLE))?;
+    } else {
+        None
+    };
+    let next = match cut {
+        None => {
+            let out = pg_copy(&mut conn, &query, cap()).await?;
             let sql = format!("SELECT max(q.{ident})::text FROM ({query}\n) q");
             let top = sqlx::query_scalar::<_, Option<String>>(sqlx::AssertSqlSafe(sql))
                 .fetch_one(&mut conn)
                 .await
-                .map_err(|e| {
-                    tracing::info!(error = %e, "connector cursor not read");
-                    fail(
-                        err_codes::CONNECTOR_QUERY_INVALID,
-                        json!({ "cursor": cur.column }),
-                    )
-                })?;
-            let _ = (&mut conn).execute("COMMIT").await;
-            Some(Next {
-                value: top.unwrap_or_default(),
-                full: read.full,
-            })
+                .map_err(cursor_failed)?;
+            (
+                out,
+                Next {
+                    value: top.unwrap_or_default(),
+                    full: read.full,
+                    capped: false,
+                },
+            )
         }
-        _ => None,
+        Some(cut) => {
+            let lit = sqlx::query_scalar::<_, String>("SELECT quote_literal($1::text)")
+                .bind(&cut)
+                .fetch_one(&mut conn)
+                .await
+                .map_err(|_| refused(err_codes::CONNECTOR_UNREACHABLE))?;
+            let slice =
+                format!("SELECT * FROM ({query}\n) q WHERE q.{ident} <= {lit} ORDER BY q.{ident}");
+            let out = pg_copy(&mut conn, &slice, cap()).await?;
+            (
+                out,
+                Next {
+                    value: cut,
+                    full: read.full,
+                    capped: true,
+                },
+            )
+        }
     };
+    let (out, next) = next;
+    let _ = (&mut conn).execute("COMMIT").await;
     let _ = conn.close().await;
-    Ok((out.finish(), next))
+    Ok((out, Some(next)))
+}
+
+/// Copies the rows of `query` out as CSV, `cap` bytes at most.
+async fn pg_copy(conn: &mut sqlx::PgConnection, query: &str, cap: u64) -> Result<Blob, Failure> {
+    let copy = format!("COPY ({query}\n) TO STDOUT (FORMAT csv, HEADER true)");
+    let mut out = Spool::new(cap);
+    let mut stream = conn.copy_out_raw(&copy).await.map_err(|e| {
+        tracing::info!(error = %e, "connector query failed");
+        refused(err_codes::CONNECTOR_QUERY_INVALID)
+    })?;
+    loop {
+        match stream.try_next().await {
+            Ok(Some(chunk)) => out.push(&chunk)?,
+            Ok(None) => return Ok(out.finish()),
+            Err(e) => {
+                tracing::info!(error = %e, "connector query stopped");
+                return Err(refused(err_codes::CONNECTOR_QUERY_INVALID));
+            }
+        }
+    }
 }
 
 /// One read-only statement on a MySQL connector, its rows as CSV (D792). No COPY:
@@ -287,10 +356,29 @@ async fn mysql(
         Ok(_) => return Err(refused(err_codes::CONNECTOR_QUERY_INVALID)),
         Err(e) => return Err(invalid_sql(&e)),
     };
-    let mut out = Spool::new(MAX_BYTES);
+    let ident = c
+        .cursor
+        .as_ref()
+        .map(|cur| format!("`{}`", cur.column.replace('`', "``")));
+    let at = c
+        .cursor
+        .as_ref()
+        .and_then(|cur| names.iter().position(|n| *n == cur.column));
+    // In cursor order: a slice ends between two values (D1090).
+    let rows_query = match (&ident, &read) {
+        (Some(ident), Some(_)) => format!("SELECT * FROM ({query}\n) q ORDER BY q.{ident}"),
+        _ => query.clone(),
+    };
+    let mut slicer = Slicer::new(
+        rest::csv_line(&names),
+        cap(),
+        read.as_ref()
+            .is_some_and(|r| r.slices)
+            .then_some(at)
+            .flatten(),
+    );
     {
-        let mut chunk = rest::csv_line(&names);
-        let mut stream = sqlx::raw_sql(sqlx::AssertSqlSafe(query.clone())).fetch(&mut conn);
+        let mut stream = sqlx::raw_sql(sqlx::AssertSqlSafe(rows_query)).fetch(&mut conn);
         loop {
             let row = match stream.try_next().await {
                 Ok(row) => row,
@@ -299,49 +387,129 @@ async fn mysql(
                     return Err(refused(err_codes::CONNECTOR_QUERY_INVALID));
                 }
             };
-            if let Some(row) = &row {
-                let cells = (0..row.len()).map(|i| {
+            let Some(row) = row else { break };
+            let cells: Vec<String> = (0..row.len())
+                .map(|i| {
                     row.try_get_unchecked::<Option<Vec<u8>>, _>(i)
                         .ok()
                         .flatten()
                         .map(|b| String::from_utf8_lossy(&b).into_owned())
                         .unwrap_or_default()
-                });
-                chunk.push_str(&rest::csv_line(cells));
-            }
-            if chunk.len() >= 1 << 20 || (row.is_none() && !chunk.is_empty()) {
-                out.push(chunk.as_bytes())?;
-                chunk.clear();
-            }
-            if row.is_none() {
+                })
+                .collect();
+            if !slicer.push(&cells)? {
                 break;
             }
         }
     }
-    let next = match (&c.cursor, read) {
-        (Some(cur), Some(read)) => {
-            let ident = format!("`{}`", cur.column.replace('`', "``"));
-            let sql = format!("SELECT CAST(MAX(q.{ident}) AS CHAR) FROM ({query}\n) q");
-            let top = sqlx::query_scalar::<_, Option<String>>(sqlx::AssertSqlSafe(sql))
-                .fetch_one(&mut conn)
-                .await
-                .map_err(|e| {
-                    tracing::info!(error = %e, "connector cursor not read");
-                    fail(
-                        err_codes::CONNECTOR_QUERY_INVALID,
-                        json!({ "cursor": cur.column }),
-                    )
-                })?;
+    let (out, cut) = slicer.finish()?;
+    let next = match (&c.cursor, ident, read) {
+        (Some(cur), Some(ident), Some(read)) => {
+            let capped = cut.is_some();
+            let value = match cut {
+                Some(v) => v,
+                None => {
+                    let sql = format!("SELECT CAST(MAX(q.{ident}) AS CHAR) FROM ({query}\n) q");
+                    sqlx::query_scalar::<_, Option<String>>(sqlx::AssertSqlSafe(sql))
+                        .fetch_one(&mut conn)
+                        .await
+                        .map_err(|e| {
+                            tracing::info!(error = %e, "connector cursor not read");
+                            fail(
+                                err_codes::CONNECTOR_QUERY_INVALID,
+                                json!({ "cursor": cur.column }),
+                            )
+                        })?
+                        .unwrap_or_default()
+                }
+            };
             let _ = (&mut conn).execute("COMMIT").await;
             Some(Next {
-                value: top.unwrap_or_default(),
+                capped,
+                value,
                 full: read.full,
             })
         }
         _ => None,
     };
     let _ = conn.close().await;
-    Ok((out.finish(), next))
+    Ok((out, next))
+}
+
+/// Rows written as CSV up to a cap. With a cursor column, a read past the
+/// cap keeps the rows before the value it reached and stops (D1090).
+struct Slicer {
+    out: Spool,
+    /// Rows of earlier cursor values, not yet in `out`.
+    done: String,
+    /// Rows of the current cursor value.
+    group: String,
+    value: Option<String>,
+    /// The last value whose rows are all kept.
+    kept: Option<String>,
+    cap: u64,
+    cursor: Option<usize>,
+    capped: bool,
+}
+
+impl Slicer {
+    fn new(header: String, cap: u64, cursor: Option<usize>) -> Self {
+        Slicer {
+            out: Spool::new(cap),
+            done: header,
+            group: String::new(),
+            value: None,
+            kept: None,
+            cap,
+            cursor,
+            capped: false,
+        }
+    }
+
+    fn size(&self) -> u64 {
+        self.out.len() + (self.done.len() + self.group.len()) as u64
+    }
+
+    /// Adds a row; `false`: the cap is reached, the read stops there.
+    fn push(&mut self, cells: &[String]) -> Result<bool, Failure> {
+        let line = rest::csv_line(cells);
+        match self.cursor {
+            None => self.done.push_str(&line),
+            Some(at) => {
+                let v = cells.get(at).cloned().unwrap_or_default();
+                if self.value.as_ref() != Some(&v) {
+                    // A new value: the rows of the one before are whole.
+                    self.done.push_str(&std::mem::take(&mut self.group));
+                    self.kept = self.value.replace(v);
+                }
+                if self.size() + line.len() as u64 > self.cap {
+                    // One value alone holds more than the cap: no slice keeps every row.
+                    if self.kept.is_none() {
+                        return Err(too_large());
+                    }
+                    self.group.clear();
+                    self.capped = true;
+                    return Ok(false);
+                }
+                self.group.push_str(&line);
+            }
+        }
+        if self.done.len() >= 1 << 20 {
+            self.out.push(self.done.as_bytes())?;
+            self.done.clear();
+        }
+        Ok(true)
+    }
+
+    /// The CSV, and the value it stopped after when capped.
+    fn finish(mut self) -> Result<(Blob, Option<String>), Failure> {
+        self.done.push_str(&self.group);
+        self.out.push(self.done.as_bytes())?;
+        Ok((
+            self.out.finish(),
+            self.capped.then_some(self.kept).flatten(),
+        ))
+    }
 }
 
 /// Reads a REST API page after page into one CSV (D793).
@@ -460,6 +628,7 @@ async fn rest(
         ));
     }
     let next = read.map(|r| Next {
+        capped: false,
         value: top,
         full: r.full,
     });
@@ -547,6 +716,7 @@ async fn inbox(
         }
     }
     let next = Next {
+        capped: false,
         value: if last > from {
             last.to_string()
         } else {
@@ -555,4 +725,61 @@ async fn inbox(
         full: kept.value.is_none(),
     };
     Ok((out.finish(), Some(next)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn row(code: &str, v: &str) -> Vec<String> {
+        vec![code.to_string(), v.to_string()]
+    }
+
+    fn text(b: Blob) -> String {
+        match b {
+            Blob::Mem(m) => String::from_utf8(m).unwrap(),
+            _ => unreachable!("small reads stay in memory"),
+        }
+    }
+
+    #[test]
+    fn a_slice_ends_between_two_cursor_values() {
+        // Header 13 bytes, rows 6 each: room for the header and four rows.
+        let mut s = Slicer::new("code,updated\n".into(), 37, Some(1));
+        let mut taken = 0;
+        for (c, v) in [
+            ("A1", "1"),
+            ("B1", "1"),
+            ("C2", "2"),
+            ("D2", "2"),
+            ("E3", "3"),
+        ] {
+            if !s.push(&row(c, v)).unwrap() {
+                break;
+            }
+            taken += 1;
+        }
+        assert_eq!(taken, 4);
+        let (out, cut) = s.finish().unwrap();
+        assert_eq!(cut.as_deref(), Some("2"));
+        assert_eq!(text(out), "code,updated\nA1,1\r\nB1,1\r\nC2,2\r\nD2,2\r\n");
+
+        // The cap falls inside the second value: its rows wait whole.
+        let mut s = Slicer::new("code,updated\n".into(), 30, Some(1));
+        for (c, v) in [("A1", "1"), ("B2", "2"), ("C2", "2"), ("D2", "2")] {
+            if !s.push(&row(c, v)).unwrap() {
+                break;
+            }
+        }
+        let (out, cut) = s.finish().unwrap();
+        assert_eq!(
+            (text(out).as_str(), cut.as_deref()),
+            ("code,updated\nA1,1\r\n", Some("1"))
+        );
+
+        // One value alone past the cap: no slice keeps all its rows.
+        let mut s = Slicer::new("code,updated\n".into(), 20, Some(1));
+        assert!(s.push(&row("A1", "1")).unwrap());
+        assert_eq!(s.push(&row("B1", "1")).unwrap_err().code, "too_large");
+    }
 }

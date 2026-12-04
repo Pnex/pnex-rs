@@ -957,6 +957,65 @@ async fn a_pipeline_reads_a_mysql_database_under_tls() {
         .unwrap();
 }
 
+/// D1090: a cursor read past its cap keeps the rows before the value it
+/// reached, ends capped, and the next run reads on from there.
+#[tokio::test]
+#[serial]
+async fn a_cursor_read_past_its_cap_goes_on_in_slices() {
+    use pnex_backend::services::pipeline_engine::connector::READ_CAP;
+    use std::sync::atomic::Ordering;
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        let db = &ctx.db;
+        sql(db, "DROP TABLE IF EXISTS outside_slices").await;
+        sql(db, "CREATE TABLE outside_slices (code text, updated int)").await;
+        // Two rows share the first value: a slice never splits them.
+        sql(db, "INSERT INTO outside_slices VALUES ('A1', 1), ('B1', 1), ('C2', 2), ('D3', 3), ('E4', 4), ('F5', 5), ('G6', 6), ('H7', 7), ('I8', 8)").await;
+        let (s, c) = api
+            .call("POST", "/api/v1/connectors", Some(connector_body("erp")))
+            .await;
+        assert_eq!(s, 201, "{c}");
+        let document = "key: slices\nsteps:\n  - connector: {as: raw, name: erp, query: \"SELECT code, updated FROM outside_slices WHERE updated > {{cursor}}\", cursor: {column: updated, start: '0'}}\n  - read: {as: rows, from: raw, format: csv}\n  - write: {from: rows, table: {name: Slices}}\ntests:\n  - given: {\"connector:raw\": \"code,updated\\nA1,1\\n\"}\n    expect: {rows: {rows: 1}}\n";
+        let id = api.save("slices", document).await;
+        let kept = || async {
+            sql(
+                db,
+                &format!("SELECT value, capped FROM pipeline_cursors WHERE org_id = {org} AND pipeline = '{id}'"),
+            )
+            .await
+            .first()
+            .map(|r| {
+                (
+                    r.try_get::<String>("", "value").unwrap(),
+                    r.try_get::<bool>("", "capped").unwrap(),
+                )
+            })
+        };
+        // 58 bytes of CSV: past a 40-byte cap.
+        READ_CAP.store(40, Ordering::Relaxed);
+        let r = api.run(&ctx, &id).await;
+        assert_eq!(r["state"], "done", "{r}");
+        assert_eq!(kept().await, Some(("4".into(), true)));
+        let (_, p) = api
+            .call("GET", &format!("/api/v1/pipelines/{id}/progress"), None)
+            .await;
+        assert_eq!(p["state"], "catching_up", "{p}");
+        let r = api.run(&ctx, &id).await;
+        READ_CAP.store(pnex_core::ingest::DOWNLOAD_MAX_BYTES, Ordering::Relaxed);
+        assert_eq!(r["state"], "done", "{r}");
+        assert_eq!(kept().await, Some(("8".into(), false)));
+        let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
+        assert_eq!(table_rows(&list, "Slices"), 9, "{list}");
+        sql(db, "DROP TABLE outside_slices").await;
+    })
+    .await;
+}
+
 /// The `connector` step: an org's pipeline reads its database into a table,
 /// then only what is past the cursor its last successful run kept.
 #[tokio::test]

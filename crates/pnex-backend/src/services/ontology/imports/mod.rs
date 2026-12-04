@@ -840,6 +840,7 @@ fn copy_of(
             after: Vec::new(),
             requires: Vec::new(),
             tests: Vec::new(),
+            concurrency: None,
         },
     };
     doc.name = p.name.clone();

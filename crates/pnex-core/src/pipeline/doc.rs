@@ -58,6 +58,46 @@ pub struct Document {
     pub requires: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tests: Vec<TestCase>,
+    /// Runs and items at once, 1 and 1 when absent, bounded by the org's
+    /// cap (D1086).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub concurrency: Option<Concurrency>,
+}
+
+/// What a document allows at once (D1086).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(deny_unknown_fields)]
+pub struct Concurrency {
+    /// Runs of the pipeline at once.
+    #[serde(default = "one")]
+    pub runs: u32,
+    /// Items one run reads at once.
+    #[serde(default = "one")]
+    pub items: u32,
+}
+
+fn one() -> u32 {
+    1
+}
+
+impl Default for Concurrency {
+    fn default() -> Self {
+        Concurrency { runs: 1, items: 1 }
+    }
+}
+
+/// The most a document may declare; the org's cap bounds it further.
+pub const CONCURRENCY_MAX: u32 = 64;
+
+impl Concurrency {
+    /// The smaller of each part: a document, an org's lower value, a cap.
+    pub fn min(self, other: Concurrency) -> Concurrency {
+        Concurrency {
+            runs: self.runs.min(other.runs),
+            items: self.items.min(other.items),
+        }
+    }
 }
 
 /// One closed step (D936).
@@ -1121,6 +1161,15 @@ pub fn duration_ms(s: &str) -> Option<u64> {
 }
 
 impl Document {
+    /// Whether a write replaces a Table: a read cut in slices would keep
+    /// only the last one (D1090).
+    pub fn replaces(&self) -> bool {
+        self.steps.iter().any(|s| match s {
+            Step::Write(w) => w.table.as_ref().is_some_and(|t| t.replace),
+            _ => false,
+        })
+    }
+
     /// Empty when the document can run.
     /// The `unpack` (tar) and `read` a streamed fetch feeds, each the only
     /// step reading the table before it, the read with its columns declared.
@@ -1186,6 +1235,22 @@ impl Document {
             })
         {
             bad("object_hosts".into(), "invalid");
+        }
+        if let Some(c) = self.concurrency {
+            for (part, n) in [("runs", c.runs), ("items", c.items)] {
+                if !(1..=CONCURRENCY_MAX).contains(&n) {
+                    bad(
+                        format!("concurrency.{part}"),
+                        &format!("range:1..{CONCURRENCY_MAX}"),
+                    );
+                }
+            }
+            // Both read in order: two runs would read the same rows (D1086).
+            let ordered =
+                self.replaces() || self.steps.iter().any(|s| matches!(s, Step::Connector(_)));
+            if c.runs > 1 && ordered {
+                bad("concurrency.runs".into(), "concurrency_conflict");
+            }
         }
         if self.steps.is_empty() {
             bad("steps".into(), "required");
@@ -2161,6 +2226,44 @@ mod tests {
             [
                 "steps.0.connector.name required",
                 "steps.0.connector.cursor invalid"
+            ]
+        );
+    }
+
+    /// D1086: in-order reads take one run at a time; parts stay in range.
+    #[test]
+    fn concurrency_needs_one_run_for_ordered_reads() {
+        let doc = |extra: &str, write: &str| -> Document {
+            serde_json::from_value(
+                serde_json::from_str::<serde_json::Value>(&format!(
+                    r#"{{"key": "t", "hosts": ["x.example.org"], {extra}
+                    "steps": [{{"fetch": {{"as": "page", "url": "https://x.example.org/a"}}}},
+                              {{"write": {{"from": "page", "table": {write}}}}}]}}"#
+                ))
+                .unwrap(),
+            )
+            .unwrap()
+        };
+        let tokens = |d: &Document| {
+            d.violations()
+                .into_iter()
+                .filter(|v| v.path.starts_with("concurrency"))
+                .map(|v| format!("{} {}", v.path, v.token))
+                .collect::<Vec<_>>()
+        };
+        let append = r#"{"name": "t", "replace": false}"#;
+        let replace = r#"{"name": "t", "replace": true}"#;
+        assert!(tokens(&doc(r#""concurrency": {"runs": 4, "items": 8},"#, append)).is_empty());
+        assert_eq!(
+            tokens(&doc(r#""concurrency": {"runs": 2},"#, replace)),
+            ["concurrency.runs concurrency_conflict"]
+        );
+        assert!(tokens(&doc(r#""concurrency": {"items": 8},"#, replace)).is_empty());
+        assert_eq!(
+            tokens(&doc(r#""concurrency": {"runs": 0, "items": 65},"#, append)),
+            [
+                "concurrency.runs range:1..64",
+                "concurrency.items range:1..64"
             ]
         );
     }

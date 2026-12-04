@@ -43,6 +43,13 @@ const RULES: &[Rule] = &[
         use_instead: "catching up",
         allowed_keys: &[],
     },
+    // pipelines.md D1086: runs and items of a pipeline at once.
+    Rule {
+        scope: Scope::Fr,
+        term: "concurrence",
+        use_instead: "parallélisme",
+        allowed_keys: &[],
+    },
     // ontology.md D1069: what PneX writes to an external system after an acceptance.
     Rule {
         scope: Scope::Fr,

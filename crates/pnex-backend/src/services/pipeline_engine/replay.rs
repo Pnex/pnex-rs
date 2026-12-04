@@ -145,7 +145,11 @@ fn csv_text(bytes: &[u8]) -> Result<Arc<Batches>, Failure> {
 }
 
 impl Sink for Memory {
-    async fn connector(&mut self, c: &pnex_core::pipeline::doc::Connector) -> Result<Row, Failure> {
+    async fn connector(
+        &mut self,
+        c: &pnex_core::pipeline::doc::Connector,
+        _slices: bool,
+    ) -> Result<Row, Failure> {
         let csv = self.4.get(&c.as_).cloned().ok_or_else(|| {
             fail(
                 "fixture_missing",

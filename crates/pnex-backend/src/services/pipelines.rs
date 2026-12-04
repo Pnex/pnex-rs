@@ -687,11 +687,27 @@ pub async fn start_run(
     if !missing.is_empty() {
         return Err(PipelineError::MarkingRequired(missing));
     }
+    // As many runs as the pipeline may hold at once, queued ones included (D1086).
+    let doc = checked(&pipeline.document)?;
+    let (allowed, _) =
+        crate::services::pipeline_engine::concurrency::effective(db, org_id, &id.to_string(), &doc)
+            .await?;
+    let active: i64 = db
+        .query_one_raw(stmt(
+            "SELECT count(*) AS n FROM pipeline_jobs WHERE pipeline_id = $1 \
+             AND state IN ('queued', 'running')",
+            vec![id.into()],
+        ))
+        .await?
+        .map_or(Ok(0), |r| r.try_get("", "n"))?;
+    if active >= i64::from(allowed.runs) {
+        return Err(PipelineError::RunActive);
+    }
     let row = db
         .query_one_raw(stmt(
             "INSERT INTO pipeline_jobs (org_id, pipeline_id, version, trigger, started_by, asked) \
              VALUES ($1, $2, $3, 'manual', $4, $5) \
-             ON CONFLICT (pipeline_id) WHERE state IN ('queued', 'running') DO NOTHING \
+             ON CONFLICT (pipeline_id) WHERE state = 'queued' DO NOTHING \
              RETURNING id",
             vec![
                 org_id.into(),
@@ -892,9 +908,9 @@ async fn sweep_dead(db: &DatabaseConnection) -> Result<(), DbErr> {
     Ok(())
 }
 
-/// Takes a queued run of an org with no run in progress and no erasure
-/// pending (a run started now could read rows about to be erased). The org
-/// served least recently goes first.
+/// Takes a queued run of an org with room under its cap (D1086) and no
+/// erasure pending (a run started now could read rows about to be erased).
+/// The org served least recently goes first.
 async fn claim(db: &DatabaseConnection) -> Result<Option<Job>, DbErr> {
     let row = db
         .query_one_raw(stmt(
@@ -902,24 +918,21 @@ async fn claim(db: &DatabaseConnection) -> Result<Option<Job>, DbErr> {
              heartbeat_at = now(), started_at = coalesce(started_at, now()) \
              WHERE id = ( \
                SELECT j.id FROM pipeline_jobs j \
-               WHERE j.state = 'queued' AND NOT EXISTS ( \
-                 SELECT 1 FROM pipeline_jobs r WHERE r.org_id = j.org_id AND r.state = 'running') \
+               WHERE j.state = 'queued' AND ( \
+                 SELECT count(*) FROM pipeline_runs r WHERE r.org_id = j.org_id \
+                   AND r.state = 'running' AND r.heartbeat_at > now() - interval '2 minutes') \
+                 < COALESCE((SELECT (s.value::jsonb->>'runs')::int FROM system_settings s \
+                   WHERE s.key = 'pipeline_concurrency:' || j.org_id), $1) \
                AND NOT EXISTS ( \
                  SELECT 1 FROM dataset_erasures e WHERE e.org_id = j.org_id AND e.done_at IS NULL) \
                ORDER BY (SELECT max(l.started_at) FROM pipeline_jobs l WHERE l.org_id = j.org_id) \
                  NULLS FIRST, j.created_at \
                FOR UPDATE OF j SKIP LOCKED LIMIT 1 \
              ) RETURNING id, org_id, pipeline_id, version, attempts, started_by, asked",
-            vec![],
+            vec![(crate::services::pipeline_engine::concurrency::ORG_DEFAULT.runs as i32).into()],
         ))
         .await;
-    let row = match row {
-        Ok(r) => r,
-        // Two servers took two runs of one org: the unique index stopped the
-        // second, its run stays queued.
-        Err(e) if e.to_string().contains("duplicate key") => return Ok(None),
-        Err(e) => return Err(e),
-    };
+    let row = row?;
     row.map(|r| {
         Ok(Job {
             id: r.try_get("", "id")?,
@@ -1184,6 +1197,18 @@ pub async fn run_next(ctx: &AppContext) -> Result<bool, DbErr> {
     };
     let outcome = run_job(ctx, &job).await;
     beat.abort();
+    // No room for it after all (another server admitted a run first): back to
+    // the queue, the attempt not counted.
+    if matches!(&outcome, Err((code, _)) if code == crate::services::pipeline_engine::store::BUSY) {
+        ctx.db
+            .execute_raw(stmt(
+                "UPDATE pipeline_jobs SET state = 'queued', attempts = attempts - 1 \
+                 WHERE id = $1 AND state = 'running' AND attempts = $2",
+                vec![job.id.into(), job.attempts.into()],
+            ))
+            .await?;
+        return Ok(false);
+    }
     let (state, code, args) = match outcome {
         Ok(()) => ("done", None, None),
         Err((code, args)) => {
@@ -1208,19 +1233,25 @@ pub async fn run_next(ctx: &AppContext) -> Result<bool, DbErr> {
     Ok(true)
 }
 
+/// Runs of org pipelines one server takes at once; each org's cap and
+/// each pipeline's admit them (D1086).
+const QUEUE_WORKERS: usize = 8;
+
 /// The queue of the org pipelines' runs, polled every 2 seconds.
 pub fn spawn(ctx: &AppContext) {
-    let ctx = ctx.clone();
-    tokio::spawn(async move {
-        loop {
-            match run_next(&ctx).await {
-                Ok(true) => continue,
-                Ok(false) => {}
-                Err(e) => tracing::warn!(error = %e, "pipeline queue pass stopped"),
+    for _ in 0..QUEUE_WORKERS {
+        let ctx = ctx.clone();
+        tokio::spawn(async move {
+            loop {
+                match run_next(&ctx).await {
+                    Ok(true) => continue,
+                    Ok(false) => {}
+                    Err(e) => tracing::warn!(error = %e, "pipeline queue pass stopped"),
+                }
+                tokio::time::sleep(Duration::from_secs(2)).await;
             }
-            tokio::time::sleep(Duration::from_secs(2)).await;
-        }
-    });
+        });
+    }
 }
 
 /// The progress of an org pipeline (D1076): its next run is its own

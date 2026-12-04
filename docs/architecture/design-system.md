@@ -282,6 +282,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | État d'un pipeline, ce qu'il a lu de ses sources et quand il finit (pipelines.md D1078) | Avancement | Progress | pas « progression » |
 | État d'un pipeline dont la source a encore à donner (D1078, D1084) | Rattrapage | Catching up | pas « backfill » |
 | Dernière période avant laquelle une partition n'a plus rien à lire (D1087) | Complet jusqu'à | Complete through | — |
+| Runs d'un pipeline à la fois et éléments lus à la fois par un run (D1086) | Parallélisme | Concurrency | pas « concurrence » (= rivalité) |
 | Condition sur les lignes d'une écriture avant sa validation (D576) | Contrôle | Check | — |
 | Accès enregistré à une base ou une API externe, ou point d'arrivée d'appels signés, identifiants au coffre (D352, D791) | Connecteur | Connector | pas « connexion » (= se connecter), pas « source » |
 | Outil hors de PneX qui donne ses propres identifiants (`erp`, `crm`) (ontology.md D369) | Système externe | External system | pas « système tiers », pas « outil tiers » |

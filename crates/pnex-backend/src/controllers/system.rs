@@ -67,6 +67,10 @@ pub fn routes() -> Routes {
             "/orgs/{org_id}/dataset-quota",
             get(dataset_quota_get).put(dataset_quota_put),
         )
+        .add(
+            "/orgs/{org_id}/pipeline-concurrency",
+            get(pipeline_concurrency_get).put(pipeline_concurrency_put),
+        )
         .add("/tiers", get(tiers_list))
         .add("/agent-limits", get(agent_limits_get).put(agent_limits_put))
         .add("/status", get(status))
@@ -85,6 +89,8 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         connector_hosts_put,
         dataset_quota_get,
         dataset_quota_put,
+        pipeline_concurrency_get,
+        pipeline_concurrency_put,
         o2_streams,
         o2_stream_delete,
         o2_stream_delete_range,
@@ -498,6 +504,102 @@ async fn dataset_quota_put(
         .map_err(db_err)?;
     tracing::info!(by = admin.0.user.id, org_id, bytes = ?body.bytes, "dataset quota set");
     format::json(dataset_quota_of(&ctx, org_id).await?)
+}
+
+/// The cap on an org's pipelines at once (D1086).
+#[derive(Debug, serde::Serialize, utoipa::ToSchema)]
+pub struct OrgConcurrency {
+    /// Value set by a platform admin, `null` when the default applies.
+    pub cap: Option<pnex_core::pipeline::doc::Concurrency>,
+    /// The deployment default.
+    pub default: pnex_core::pipeline::doc::Concurrency,
+}
+
+/// A new cap on an org's pipelines (D1086).
+#[derive(Debug, serde::Deserialize, utoipa::ToSchema)]
+pub struct OrgConcurrencyUpdate {
+    /// Runs of the org's pipelines at once and items one run reads at once
+    /// (1 to 64); `null` returns to the default.
+    pub cap: Option<pnex_core::pipeline::doc::Concurrency>,
+}
+
+async fn pipeline_concurrency_of(ctx: &AppContext, org_id: i64) -> Result<OrgConcurrency> {
+    use crate::services::pipeline_engine::concurrency;
+    Ok(OrgConcurrency {
+        cap: concurrency::org_cap_set(&ctx.db, org_id)
+            .await
+            .map_err(db_err)?,
+        default: concurrency::ORG_DEFAULT,
+    })
+}
+
+/// `GET /api/v1/system/orgs/{org_id}/pipeline-concurrency` — platform admin.
+#[utoipa::path(
+    get,
+    path = "/api/v1/system/orgs/{org_id}/pipeline-concurrency",
+    tag = "system",
+    operation_id = "system_pipeline_concurrency_get",
+    summary = "Read an org's pipeline concurrency cap",
+    description = "Platform admin only. The cap on runs of this org's pipelines at once and on items one run reads at once (null = the default), and the default.",
+    params(("org_id" = i64, Path, description = "Organization id")),
+    responses(
+        (status = 200, body = OrgConcurrency),
+        (status = 403, description = "`platform-admin-required`: not a platform admin", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = []))
+)]
+async fn pipeline_concurrency_get(
+    _admin: PlatformAdmin,
+    State(ctx): State<AppContext>,
+    Path(org_id): Path<i64>,
+) -> Result<Response> {
+    format::json(pipeline_concurrency_of(&ctx, org_id).await?)
+}
+
+/// `PUT /api/v1/system/orgs/{org_id}/pipeline-concurrency` — platform admin.
+#[utoipa::path(
+    put,
+    path = "/api/v1/system/orgs/{org_id}/pipeline-concurrency",
+    tag = "system",
+    operation_id = "system_pipeline_concurrency_set",
+    summary = "Set an org's pipeline concurrency cap",
+    description = "Platform admin only, never an org admin: anyone who signs up owns an org and would raise its own. Sets the runs of this org's pipelines at once and the items one run reads at once; null returns to the default. Runs in progress keep their value.",
+    params(("org_id" = i64, Path, description = "Organization id")),
+    request_body = OrgConcurrencyUpdate,
+    responses(
+        (status = 200, body = OrgConcurrency),
+        (status = 400, description = "`field-invalid`: `cap.runs` or `cap.items` outside 1 to 64 (`range:1..64`)", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`platform-admin-required`: not a platform admin", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = []))
+)]
+async fn pipeline_concurrency_put(
+    admin: PlatformAdmin,
+    State(ctx): State<AppContext>,
+    Path(org_id): Path<i64>,
+    Json(body): Json<OrgConcurrencyUpdate>,
+) -> Result<Response> {
+    use pnex_core::pipeline::doc::CONCURRENCY_MAX;
+    if let Some(c) = body.cap {
+        for (field, v) in [("cap.runs", c.runs), ("cap.items", c.items)] {
+            if !(1..=CONCURRENCY_MAX).contains(&v) {
+                return Ok(super::field_error(
+                    field,
+                    &format!("range:1..{CONCURRENCY_MAX}"),
+                ));
+            }
+        }
+    }
+    crate::services::pipeline_engine::concurrency::set_org_cap(
+        &ctx.db,
+        org_id,
+        body.cap,
+        admin.0.user.id,
+    )
+    .await
+    .map_err(db_err)?;
+    tracing::info!(by = admin.0.user.id, org_id, cap = ?body.cap, "pipeline concurrency cap set");
+    format::json(pipeline_concurrency_of(&ctx, org_id).await?)
 }
 
 // ───────────────────────────── O2 cleanup ─────────────────────────────

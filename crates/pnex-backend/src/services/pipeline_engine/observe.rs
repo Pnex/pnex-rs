@@ -12,7 +12,7 @@ use pnex_core::pipelines::{
     PipelineItemPlace, PipelineProgress, PipelineReason, PipelineRunEnd, PipelineRunSummary,
     PipelineState, Position, Rate, TableCommit, Throughput,
 };
-use sea_orm::{ConnectionTrait, DatabaseConnection, DbErr, Statement};
+use sea_orm::{ConnectionTrait, DatabaseConnection, DbErr, Statement, TransactionTrait};
 use serde_json::{json, Map, Value};
 use uuid::Uuid;
 
@@ -30,7 +30,7 @@ const BEAT: Duration = Duration::from_secs(5);
 /// The journal line of a run in progress; its heartbeat writes the run's
 /// counts until it is closed.
 pub struct RunLine {
-    id: Uuid,
+    pub id: Uuid,
     pub live: Arc<Mutex<Live>>,
     beat: tokio::task::JoinHandle<()>,
 }
@@ -42,28 +42,56 @@ impl Drop for RunLine {
     }
 }
 
-/// Opens the journal line of a run (D1077). A line of the same pipeline
-/// whose pod stopped beating ends `lost`.
+/// Runs a new run may join: the pipeline's and the org's (D1086).
+#[derive(Debug, Clone, Copy)]
+pub struct Admission {
+    pub runs: u32,
+    pub org_runs: u32,
+}
+
+/// Opens the journal line of a run (D1077) when the pipeline and the org
+/// have room for one more run (D1086); `None` when they do not. A line of
+/// the org whose pod stopped beating ends `lost` first.
 pub async fn open(
     db: &DatabaseConnection,
     org: i64,
     pipeline: &str,
     version: &str,
-) -> Result<RunLine, DbErr> {
-    db.execute_raw(stmt(
+    allowed: Admission,
+) -> Result<Option<RunLine>, DbErr> {
+    // One admission at a time per org, held only while counting (D1086).
+    let tx = db.begin().await?;
+    crate::services::db_lock::xact_lock(&tx, crate::services::db_lock::ns::PIPELINE_RUN, org)
+        .await?;
+    tx.execute_raw(stmt(
         "UPDATE pipeline_runs SET state = 'lost', finished_at = heartbeat_at \
-         WHERE org_id = $1 AND pipeline = $2 AND state = 'running' \
-           AND heartbeat_at < now() - make_interval(secs => $3)",
-        vec![org.into(), pipeline.into(), (LOST_AFTER_SECS as f64).into()],
+         WHERE org_id = $1 AND state = 'running' \
+           AND heartbeat_at < now() - make_interval(secs => $2)",
+        vec![org.into(), (LOST_AFTER_SECS as f64).into()],
     ))
     .await?;
+    let counts = tx
+        .query_one_raw(stmt(
+            "SELECT count(*) AS org_runs, count(*) FILTER (WHERE pipeline = $2) AS runs \
+             FROM pipeline_runs WHERE org_id = $1 AND state = 'running'",
+            vec![org.into(), pipeline.into()],
+        ))
+        .await?;
+    let (org_runs, runs): (i64, i64) = match &counts {
+        Some(r) => (r.try_get("", "org_runs")?, r.try_get("", "runs")?),
+        None => (0, 0),
+    };
+    if org_runs >= i64::from(allowed.org_runs) || runs >= i64::from(allowed.runs) {
+        return Ok(None);
+    }
     let id = Uuid::new_v4();
-    db.execute_raw(stmt(
+    tx.execute_raw(stmt(
         "INSERT INTO pipeline_runs (id, org_id, pipeline, version, state, started_at, heartbeat_at) \
          VALUES ($1, $2, $3, $4, 'running', now(), now())",
         vec![id.into(), org.into(), pipeline.into(), version.into()],
     ))
     .await?;
+    tx.commit().await?;
     let live = Arc::new(Mutex::new(Live::default()));
     let (db, shared) = (db.clone(), live.clone());
     let beat = tokio::spawn(async move {
@@ -91,7 +119,7 @@ pub async fn open(
             }
         }
     });
-    Ok(RunLine { id, live, beat })
+    Ok(Some(RunLine { id, live, beat }))
 }
 
 /// The host a push back came from: a 429, a 503 or a dropped connection.
@@ -509,13 +537,16 @@ async fn connectors(
             .await?;
         let kept = db
             .query_one_raw(stmt(
-                "SELECT value, runs, advanced_at FROM pipeline_cursors \
+                "SELECT value, runs, advanced_at, capped FROM pipeline_cursors \
                  WHERE org_id = $1 AND pipeline = $2 AND step = $3",
                 vec![org.into(), pipeline.into(), c.as_.clone().into()],
             ))
             .await?;
         let value: Option<String> = kept.as_ref().map(|k| k.try_get("", "value")).transpose()?;
         let runs: i32 = kept.as_ref().map_or(Ok(0), |k| k.try_get("", "runs"))?;
+        let capped: bool = kept
+            .as_ref()
+            .map_or(Ok(false), |k| k.try_get("", "capped"))?;
         let advanced: Option<DateTime<Utc>> = kept
             .as_ref()
             .map(|k| k.try_get("", "advanced_at"))
@@ -562,8 +593,7 @@ async fn connectors(
                     column: cur.column.clone(),
                     value,
                     advanced_at: advanced.map(iso),
-                    // A database or REST read never stops at a cap: past its bounds it fails.
-                    capped: false,
+                    capped,
                     next_full_read_at,
                 }));
             }
@@ -756,6 +786,7 @@ pub async fn read(
     };
 
     let tables = tables(db, org, doc).await?;
+    let (concurrency, _) = super::concurrency::effective(db, org, pipeline, doc).await?;
     let current_item = run
         .as_ref()
         .filter(|_| running)
@@ -782,6 +813,7 @@ pub async fn read(
         positions,
         throughput,
         tables,
+        concurrency,
     })
 }
 

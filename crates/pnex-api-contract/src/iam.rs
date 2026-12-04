@@ -519,6 +519,14 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("pipelines_probe", Access::Org("pipelines:run")),
     ("pipelines_pack_partitions", Access::Org("datasets:read")),
     ("pipelines_pack_progress", Access::Org("datasets:read")),
+    (
+        "pipelines_pack_concurrency_get",
+        Access::Org("pipelines:read"),
+    ),
+    (
+        "pipelines_pack_concurrency_set",
+        Access::Org("pipelines:write"),
+    ),
     ("pipelines_partitions", Access::Org("datasets:read")),
     ("pipelines_progress", Access::Org("datasets:read")),
     ("pipelines_runs_get", Access::Org("pipelines:read")),
@@ -604,6 +612,8 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("system_connector_hosts_set", Access::Platform),
     ("system_dataset_quota_get", Access::Platform),
     ("system_dataset_quota_set", Access::Platform),
+    ("system_pipeline_concurrency_get", Access::Platform),
+    ("system_pipeline_concurrency_set", Access::Platform),
     ("system_agent_limits_get", Access::Platform),
     ("system_agent_limits_set", Access::Platform),
     ("data_builds_get", Access::Org("pipelines:read")),

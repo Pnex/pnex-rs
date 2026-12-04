@@ -6672,6 +6672,25 @@
         ],
         "type": "object"
       },
+      "Concurrency": {
+        "additionalProperties": false,
+        "description": "What a document allows at once (D1086).",
+        "properties": {
+          "items": {
+            "description": "Items one run reads at once.",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "runs": {
+            "description": "Runs of the pipeline at once.",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "ConnectionShare": {
         "description": "Whether the caller shares their own connections of a network with the\norg (crm.md D999). Off by default.",
         "properties": {
@@ -19245,6 +19264,33 @@
         ],
         "type": "object"
       },
+      "OrgConcurrency": {
+        "description": "The cap on an org's pipelines at once (D1086).",
+        "properties": {
+          "cap": {
+            "$ref": "#/components/schemas/Concurrency",
+            "description": "Value set by a platform admin, `null` when the default applies."
+          },
+          "default": {
+            "$ref": "#/components/schemas/Concurrency",
+            "description": "The deployment default."
+          }
+        },
+        "required": [
+          "default"
+        ],
+        "type": "object"
+      },
+      "OrgConcurrencyUpdate": {
+        "description": "A new cap on an org's pipelines (D1086).",
+        "properties": {
+          "cap": {
+            "$ref": "#/components/schemas/Concurrency",
+            "description": "Runs of the org's pipelines at once and items one run reads at once\n(1 to 64); `null` returns to the default."
+          }
+        },
+        "type": "object"
+      },
       "OrgCreated": {
         "description": "Answer of `POST /api/v1/orgs` and of an accepted invitation (shaped\nlike `OrgSummary`).",
         "properties": {
@@ -19991,6 +20037,38 @@
           "discarded"
         ],
         "type": "string"
+      },
+      "PackConcurrency": {
+        "description": "What runs of a pack pipeline may use at once (D1086).",
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/Concurrency",
+            "description": "What the pipeline's document declares."
+          },
+          "effective": {
+            "$ref": "#/components/schemas/Concurrency",
+            "description": "What a run uses: the smallest of the document, the lower value and the org's cap."
+          },
+          "lowered": {
+            "$ref": "#/components/schemas/Concurrency",
+            "description": "The lower value the org set, `null` when none."
+          }
+        },
+        "required": [
+          "document",
+          "effective"
+        ],
+        "type": "object"
+      },
+      "PackConcurrencyUpdate": {
+        "description": "A lower value for a pack pipeline (D1086).",
+        "properties": {
+          "concurrency": {
+            "$ref": "#/components/schemas/Concurrency",
+            "description": "At most the document's value; `null` returns to it."
+          }
+        },
+        "type": "object"
       },
       "PackSetting": {
         "description": "A point of a pack the org may set (ontology.md D368).",
@@ -93150,6 +93228,199 @@
         ]
       }
     },
+    "/api/v1/pipelines/packs/{pack}/{key}/concurrency": {
+      "get": {
+        "description": "Runs at once and items one run reads at once: the document's value, the lower value the org set and the value a run uses. Requires `pipelines:read`.",
+        "operationId": "pipelines_pack_concurrency_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Pack key",
+            "in": "path",
+            "name": "pack",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Pipeline key in the pack",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackConcurrency"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `pipelines:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`pipeline-not-found`: no such pipeline, or the org did not install its pack"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the concurrency of a pack pipeline",
+        "tags": [
+          "pipelines"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "put": {
+        "description": "Sets a lower value for this org's runs of a pack pipeline, never above the document's; `null` returns to the document's value. Requires `pipelines:write`.",
+        "operationId": "pipelines_pack_concurrency_set",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Pack key",
+            "in": "path",
+            "name": "pack",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Pipeline key in the pack",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackConcurrencyUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackConcurrency"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid`: `concurrency.runs` or `concurrency.items` below 1 or above the document (`max:<n>`)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `pipelines:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`pipeline-not-found`: no such pipeline, or the org did not install its pack"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lower the concurrency of a pack pipeline",
+        "tags": [
+          "pipelines"
+        ]
+      }
+    },
     "/api/v1/pipelines/packs/{pack}/{key}/partitions": {
       "get": {
         "description": "The partitions of a pack pipeline's tracked enumeration, in the same form as an org pipeline's. Requires `datasets:read` and a clearance for every marking of the Tables it writes. Paginated (`limit`/`offset`).",
@@ -101732,6 +102003,143 @@
           }
         ],
         "summary": "Set an org's table storage quota",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/api/v1/system/orgs/{org_id}/pipeline-concurrency": {
+      "get": {
+        "description": "Platform admin only. The cap on runs of this org's pipelines at once and on items one run reads at once (null = the default), and the default.",
+        "operationId": "system_pipeline_concurrency_get",
+        "parameters": [
+          {
+            "description": "Organization id",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgConcurrency"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`platform-admin-required`: not a platform admin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read an org's pipeline concurrency cap",
+        "tags": [
+          "system"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "put": {
+        "description": "Platform admin only, never an org admin: anyone who signs up owns an org and would raise its own. Sets the runs of this org's pipelines at once and the items one run reads at once; null returns to the default. Runs in progress keep their value.",
+        "operationId": "system_pipeline_concurrency_set",
+        "parameters": [
+          {
+            "description": "Organization id",
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrgConcurrencyUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgConcurrency"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid`: `cap.runs` or `cap.items` outside 1 to 64 (`range:1..64`)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`platform-admin-required`: not a platform admin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set an org's pipeline concurrency cap",
         "tags": [
           "system"
         ]

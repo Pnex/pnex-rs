@@ -287,6 +287,11 @@ fn ProgressView(pipeline_id: String, p: PipelineProgress) -> Element {
     let good = p.state == PipelineState::UpToDate;
     let bad = p.state == PipelineState::Failed;
     let has_items = p.positions.iter().any(|x| matches!(x, Position::Items(_)));
+    // A connector reads in order: its pipeline runs once at a time (D1086).
+    let ordered = p
+        .positions
+        .iter()
+        .any(|x| matches!(x, Position::Cursor(_) | Position::Inbox(_)));
     // Under ten an hour, the decimal keeps a slow pipeline from reading 0.
     let per_hour = p.throughput.h24.items;
     let rate = if per_hour < 10.0 {
@@ -357,6 +362,24 @@ fn ProgressView(pipeline_id: String, p: PipelineProgress) -> Element {
                             InboxView { i: b.clone() }
                         },
                     }
+                }
+            }
+            section { class: "space-y-1 border-t border-line pt-3",
+                p { class: "text-sm font-medium", {t!("pipe-progress-concurrency")} }
+                dl { class: "space-y-1",
+                    Fact {
+                        label: t!("pipe-progress-concurrency-runs").to_string(),
+                        value: p.concurrency.runs.to_string(),
+                    }
+                    if has_items {
+                        Fact {
+                            label: t!("pipe-progress-concurrency-items").to_string(),
+                            value: p.concurrency.items.to_string(),
+                        }
+                    }
+                }
+                if ordered {
+                    p { class: FIELD_HELP, {t!("pipe-progress-concurrency-ordered")} }
                 }
             }
             if !p.tables.is_empty() {

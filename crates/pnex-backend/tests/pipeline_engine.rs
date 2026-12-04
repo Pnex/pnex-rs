@@ -223,6 +223,25 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
         let page = res.json::<Value>();
         assert_eq!((page["count"].as_i64(), &page["results"][0]["label"]), (Some(1), &json!("EURUSD")));
 
+        // D1086: an org may lower a pack pipeline's concurrency, never raise it.
+        let path = "/api/v1/pipelines/packs/markets/histdata_m1/concurrency";
+        let c = get(path.into()).await.json::<Value>();
+        assert_eq!((&c["document"], &c["lowered"], &c["effective"]), (&json!({ "runs": 1, "items": 1 }), &Value::Null, &json!({ "runs": 1, "items": 1 })), "{c}");
+        let put = |body: Value| {
+            server
+                .put(path)
+                .add_header("Authorization", auth.clone())
+                .add_header("X-Org-Id", org.to_string())
+                .json(&body)
+        };
+        let res = put(json!({ "concurrency": { "runs": 2, "items": 1 } })).await;
+        assert_eq!(res.status_code(), 400, "{}", res.text());
+        assert_eq!(res.json::<Value>()["errors"]["fields"]["concurrency.runs"], "max:1");
+        let res = put(json!({ "concurrency": { "runs": 1, "items": 1 } })).await;
+        assert_eq!(res.json::<Value>()["lowered"], json!({ "runs": 1, "items": 1 }));
+        let res = put(json!({ "concurrency": null })).await;
+        assert_eq!(res.json::<Value>()["lowered"], Value::Null);
+
         // R2: without `datasets:read` the progress is refused.
         let me = get("/api/v1/user-info".into()).await.json::<Value>()["id"].clone();
         let post = |path: &'static str, body: Value| {
@@ -235,7 +254,7 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
         let role = post(
             "/api/v1/iam/roles",
             json!({ "key": "no-tables", "name": "No tables",
-                    "statements": [{ "effect": "deny", "permissions": ["datasets:read"] }] }),
+                    "statements": [{ "effect": "deny", "permissions": ["datasets:read", "pipelines:write"] }] }),
         )
         .await
         .json::<Value>();
@@ -246,6 +265,9 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
             assert_eq!(res.status_code(), 403, "{}", res.text());
             assert_eq!(res.json::<Value>()["errors"]["args"]["permission"], "datasets:read");
         }
+        let res = put(json!({ "concurrency": null })).await;
+        assert_eq!(res.status_code(), 403, "{}", res.text());
+        assert_eq!(res.json::<Value>()["errors"]["args"]["permission"], "pipelines:write");
     })
     .await;
 }
@@ -561,6 +583,63 @@ async fn a_table_write_spares_import_tables_erasures_and_cells() {
         .expect("the cast fails");
         assert!(!f.args.to_string().contains("552081317"), "{}", f.args);
         worker.abort();
+    })
+    .await;
+}
+
+/// D1086: a run is admitted while its pipeline and its org have room, and
+/// an item a live run reserved is not read by another one.
+#[tokio::test]
+#[serial]
+async fn runs_are_admitted_under_the_caps_and_reserve_their_items() {
+    use pnex_backend::services::pipeline_engine::{concurrency, observe};
+    with_app(|server, ctx, token| async move {
+        let org = server
+            .get("/api/v1/user-info")
+            .add_header("Authorization", format!("Bearer {token}"))
+            .await
+            .json::<Value>()["orgs"][0]["id"]
+            .as_i64()
+            .unwrap();
+        let db = &ctx.db;
+        let room = observe::Admission {
+            runs: 1,
+            org_runs: 2,
+        };
+        let open = |p: &'static str| observe::open(db, org, p, "1", room);
+        let a = open("t/a").await.unwrap().expect("room for a first run");
+        assert!(
+            open("t/a").await.unwrap().is_none(),
+            "the pipeline holds one run"
+        );
+        let b = open("t/b").await.unwrap().expect("the org holds two");
+        assert!(open("t/c").await.unwrap().is_none(), "the org is full");
+
+        let keys = |k: &[&str]| k.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let mine = concurrency::reserve(db, org, "t/a", a.id, &keys(&["x", "y"]))
+            .await
+            .unwrap();
+        assert_eq!(mine, ["x", "y"]);
+        let theirs = concurrency::reserve(db, org, "t/a", b.id, &keys(&["y", "z"]))
+            .await
+            .unwrap();
+        assert_eq!(theirs, ["z"], "y is held by a live run");
+        // The run that held y ended: its reservation is taken over.
+        db.execute_unprepared(&format!(
+            "UPDATE pipeline_runs SET state = 'done' WHERE id = '{}'",
+            a.id
+        ))
+        .await
+        .unwrap();
+        let theirs = concurrency::reserve(db, org, "t/a", b.id, &keys(&["y"]))
+            .await
+            .unwrap();
+        assert_eq!(theirs, ["y"]);
+        assert!(
+            open("t/c").await.unwrap().is_some(),
+            "a's end freed a place"
+        );
+        concurrency::release(db, b.id).await.unwrap();
     })
     .await;
 }

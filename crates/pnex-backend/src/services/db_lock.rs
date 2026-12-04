@@ -45,9 +45,12 @@ pub mod ns {
     /// Price history passes of one org (markets-research.md D808): two
     /// passes would load the same partition twice.
     pub const MARKET_HISTORY: i32 = 0x504e_000e;
-    /// Pipeline runs of one org (pipelines.md D937): two runs would
-    /// read the same rows of the registry before either writes them.
+    /// Admission of the pipeline runs of one org (pipelines.md D1086): held
+    /// while a run counts the runs already there and opens its line.
     pub const PIPELINE_RUN: i32 = 0x504e_000f;
+    /// Writes of the pipelines to one Table (pipelines.md D1086): a Table
+    /// holds one open transaction, so concurrent writers take turns.
+    pub const TABLE_WRITE: i32 = 0x504e_0010;
 }
 
 /// Advisory lock key used by the boot migration (single int8 form).

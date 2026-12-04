@@ -5,6 +5,7 @@
 //! pass recorded answers and memory.
 
 pub mod blob;
+pub mod concurrency;
 pub mod connector;
 mod files;
 pub mod flow_ask;
@@ -223,8 +224,35 @@ pub trait Sink {
     /// Asks these rows again of the pipeline once the run ends; the rows.
     async fn ask(&mut self, rows: Vec<Map<String, Value>>) -> Result<u64, Failure>;
 
+    /// Reserves the items for this run, in their order; the ones no other
+    /// live run holds (D1086).
+    async fn reserve(&mut self, keys: Vec<String>) -> Result<Vec<String>, Failure> {
+        Ok(keys)
+    }
+
+    /// A sink of its own for one more item read at once; `None`: one item
+    /// at a time (D1086).
+    fn fork(&self) -> Option<Self>
+    where
+        Self: Sized,
+    {
+        None
+    }
+
+    /// Takes back what a fork kept for the end of the run.
+    fn join(&mut self, _fork: Self)
+    where
+        Self: Sized,
+    {
+    }
+
     /// Reads a connector of the org (D352): one row, `name` and its CSV file.
-    async fn connector(&mut self, c: &pnex_core::pipeline::doc::Connector) -> Result<Row, Failure> {
+    /// `slices`: a cursor read past its cap stops between two values (D1090).
+    async fn connector(
+        &mut self,
+        c: &pnex_core::pipeline::doc::Connector,
+        _slices: bool,
+    ) -> Result<Row, Failure> {
         Err(fail(
             "step_unsupported",
             json!({ "step": "connector", "as": c.as_ }),
@@ -430,6 +458,8 @@ pub struct Inputs {
     pub asked: Vec<Map<String, Value>>,
     /// What the run did so far, read by its heartbeat (D1077).
     pub live: Option<Arc<std::sync::Mutex<Live>>>,
+    /// Items read at once (D1086); 0 or 1: one at a time.
+    pub items_at_once: usize,
 }
 
 /// A run in progress: its current item and its counts (D1077).
@@ -1413,7 +1443,9 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                 };
                 Table::Rows(self.fetch(f, input).await?)
             }
-            Step::Connector(c) => Table::Rows(vec![self.sink.connector(c).await?]),
+            Step::Connector(c) => {
+                Table::Rows(vec![self.sink.connector(c, !self.doc.replaces()).await?])
+            }
             Step::Extract(e) => {
                 let (e, input) = (e.clone(), Self::rows(tables, &e.from)?.to_vec());
                 Table::Rows(blocking(move || files::extract(&e, &input)).await?)
@@ -1839,6 +1871,68 @@ pub fn progress(
     out
 }
 
+/// What one tracked item's pass gave, with what it kept for the run.
+struct ItemPass {
+    key: String,
+    cols: Map<String, Value>,
+    place: (String, Option<String>),
+    result: Result<u64, Failure>,
+    fresh_shas: HashMap<String, String>,
+    keep: Option<HashMap<String, Vec<Table>>>,
+    journal: Option<Vec<StepRecord>>,
+}
+
+/// Runs the document's steps for one tracked item on `sink`.
+#[allow(clippy::too_many_arguments)]
+async fn item_pass<T: Transport, S: Sink, Q: sql::SqlRunner>(
+    doc: &Document,
+    inputs: &Inputs,
+    transport: &T,
+    sink: &mut S,
+    sql: &Q,
+    e: &pnex_core::pipeline::doc::Enumerate,
+    key: String,
+    row: Row,
+    place: (String, Option<String>),
+    keep_on: bool,
+    journal_on: bool,
+) -> ItemPass {
+    let mut keep = keep_on.then(HashMap::<String, Vec<Table>>::new);
+    let mut journal = journal_on.then(Vec::new);
+    if let Some(k) = keep.as_mut() {
+        k.entry(e.as_.clone())
+            .or_default()
+            .push(Table::Rows(vec![row.clone()]));
+    }
+    let cols = row.cols.clone();
+    let mut exec = Exec {
+        doc,
+        transport,
+        sink,
+        sql,
+        inputs,
+        keep: keep.as_mut(),
+        journal: journal.as_mut(),
+        fresh_shas: HashMap::new(),
+        tokens: HashMap::new(),
+        ahead: HashMap::new(),
+        item: Some(key.clone()),
+        read: Default::default(),
+    };
+    let tables = HashMap::from([(e.as_.clone(), Table::Rows(vec![row]))]);
+    let result = exec.pass(1, tables).await;
+    let fresh_shas = exec.fresh_shas;
+    ItemPass {
+        key,
+        cols,
+        place,
+        result,
+        fresh_shas,
+        keep,
+        journal,
+    }
+}
+
 /// Runs a document once. A tracked first step (D937) gives the rows: the
 /// run takes those due (`known` holds their states), each through the
 /// other steps on its own, so that a failing row never stops the others;
@@ -1929,52 +2023,90 @@ pub async fn run<T: Transport, S: Sink, Q: sql::SqlRunner>(
             f(&mut l.lock().unwrap_or_else(|p| p.into_inner()));
         }
     };
-    for key in due {
+    // No other live run reads them (D1086).
+    let due = match sink.reserve(due).await {
+        Ok(d) => d,
+        Err(f) => {
+            outcome.failure = Some(f);
+            return outcome;
+        }
+    };
+    let (keep_on, journal_on) = (keep.is_some(), journal.is_some());
+    let start = |key: &String| {
         let row = by_key[key.as_str()].clone();
         let (partition, axes, period) = place(e, &row);
         let current = json!({ "label": partition, "partition": axes, "period": period });
-        outcome.places.insert(key.clone(), (partition, period));
         live(&|l| l.current = Some(current.clone()));
-        let mut exec = Exec {
-            doc,
-            transport,
-            sink,
-            sql,
-            inputs,
-            keep: keep.as_deref_mut(),
-            journal: journal.as_deref_mut(),
-            fresh_shas: HashMap::new(),
-            tokens: HashMap::new(),
-            ahead: HashMap::new(),
-            item: Some(key.clone()),
-            read: Default::default(),
-        };
-        if let Some(k) = exec.keep.as_deref_mut() {
-            k.entry(e.as_.clone())
-                .or_default()
-                .push(Table::Rows(vec![row.clone()]));
+        (row, (partition, period))
+    };
+    // Items read at once each write through a sink of their own (D1086).
+    let width = inputs.items_at_once.max(1);
+    let parallel = width > 1 && sink.fork().is_some();
+    let mut passes = Vec::new();
+    if parallel {
+        use futures_util::StreamExt;
+        let shared = &*sink;
+        let forked: Vec<(ItemPass, S)> = futures_util::stream::iter(due.into_iter().map(|key| {
+            let (row, place) = start(&key);
+            let mut fork = shared.fork().expect("a sink that forked once forks again");
+            async move {
+                let p = item_pass(
+                    doc, inputs, transport, &mut fork, sql, e, key, row, place, keep_on, journal_on,
+                )
+                .await;
+                (p, fork)
+            }
+        }))
+        .buffered(width)
+        .collect()
+        .await;
+        for (p, fork) in forked {
+            sink.join(fork);
+            passes.push(p);
         }
-        let cols = row.cols.clone();
-        let tables = HashMap::from([(e.as_.clone(), Table::Rows(vec![row]))]);
-        let result = exec.pass(1, tables).await;
-        outcome.fresh_shas.extend(exec.fresh_shas);
-        let (state, failure, rows) = match result {
+    } else {
+        for key in due {
+            let (row, place) = start(&key);
+            let p = item_pass(
+                doc, inputs, transport, sink, sql, e, key, row, place, keep_on, journal_on,
+            )
+            .await;
+            let stop = matches!(&p.result, Err(f) if throttled(f));
+            passes.push(p);
+            // The rest waits for a later run.
+            if stop {
+                break;
+            }
+        }
+    }
+    for p in passes {
+        outcome.fresh_shas.extend(p.fresh_shas);
+        if let (Some(k), Some(mine)) = (keep.as_deref_mut(), p.keep) {
+            for (name, tables) in mine {
+                k.entry(name).or_default().extend(tables);
+            }
+        }
+        if let (Some(j), Some(mine)) = (journal.as_deref_mut(), p.journal) {
+            j.extend(mine);
+        }
+        let (state, failure, rows) = match p.result {
             Ok(0) => (track::State::Empty, None, 0),
             Ok(n) => (track::State::Done, None, n),
             // The row is kept for the resume: its navigation runs (D995).
             Err(f) if f.code == WAITING => (
                 track::State::Waiting,
-                Some(fail(WAITING, json!({ "row": cols }))),
+                Some(fail(WAITING, json!({ "row": p.cols }))),
                 0,
             ),
-            // The rest waits for a later run; the row is left unmarked so a
-            // source's bad hour never adds to its failure count.
+            // Left unmarked so a source's bad hour never adds to its failure
+            // count; the first one is the run's.
             Err(f) if throttled(&f) => {
-                outcome.failure = Some(f);
-                break;
+                outcome.failure.get_or_insert(f);
+                continue;
             }
             Err(f) => (track::State::Failed, Some(f), 0),
         };
+        outcome.places.insert(p.key.clone(), p.place);
         outcome.written += rows;
         live(&|l| {
             l.items += 1;
@@ -1987,8 +2119,8 @@ pub async fn run<T: Transport, S: Sink, Q: sql::SqlRunner>(
             }
         });
         let item = track::after(
-            &key,
-            known.get(&key),
+            &p.key,
+            known.get(&p.key),
             state,
             settled,
             e.retry_days,

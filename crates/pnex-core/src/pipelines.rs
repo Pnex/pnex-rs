@@ -880,6 +880,9 @@ pub struct PipelineProgress {
     pub eta: Eta,
     /// The last commit of each Table it writes that the progress counts.
     pub tables: Vec<TableCommit>,
+    /// Runs at once and items one run reads at once: the smallest of the
+    /// document, the org's lower value and the org's cap (D1086).
+    pub concurrency: crate::pipeline::doc::Concurrency,
 }
 
 /// A machine code and its arguments (`err-<code>` in the UI).

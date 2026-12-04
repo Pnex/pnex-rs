@@ -32,6 +32,10 @@ pub fn routes() -> Routes {
         .add("/pipelines/{id}/schedule", put(schedule))
         .add("/pipelines/{id}/progress", get(progress))
         .add("/pipelines/packs/{pack}/{key}/progress", get(pack_progress))
+        .add(
+            "/pipelines/packs/{pack}/{key}/concurrency",
+            get(pack_concurrency_get).put(pack_concurrency_put),
+        )
         .add("/pipelines/{id}/partitions", get(partitions))
         .add(
             "/pipelines/packs/{pack}/{key}/partitions",
@@ -61,6 +65,8 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         schedule,
         progress,
         pack_progress,
+        pack_concurrency_get,
+        pack_concurrency_put,
         partitions,
         pack_partitions,
         builds,
@@ -240,6 +246,131 @@ async fn pack_progress(
         Ok(out) => format::json(out),
         Err(e) => super::datasets::dataset_error(e),
     }
+}
+
+/// What runs of a pack pipeline may use at once (D1086).
+#[derive(Debug, serde::Serialize, utoipa::ToSchema)]
+pub struct PackConcurrency {
+    /// What the pipeline's document declares.
+    pub document: pnex_core::pipeline::doc::Concurrency,
+    /// The lower value the org set, `null` when none.
+    pub lowered: Option<pnex_core::pipeline::doc::Concurrency>,
+    /// What a run uses: the smallest of the document, the lower value and the org's cap.
+    pub effective: pnex_core::pipeline::doc::Concurrency,
+}
+
+/// A lower value for a pack pipeline (D1086).
+#[derive(Debug, serde::Deserialize, utoipa::ToSchema)]
+pub struct PackConcurrencyUpdate {
+    /// At most the document's value; `null` returns to it.
+    pub concurrency: Option<pnex_core::pipeline::doc::Concurrency>,
+}
+
+async fn pack_concurrency_of(
+    ctx: &AppContext,
+    org: i64,
+    sp: &crate::services::pipeline_engine::store::Shipped,
+) -> Result<Response> {
+    use crate::services::pipeline_engine::concurrency;
+    let id = sp.id();
+    let read = async {
+        let lowered = concurrency::lowered(&ctx.db, org, &id).await?;
+        let (effective, _) = concurrency::effective(&ctx.db, org, &id, &sp.doc).await?;
+        Ok::<_, sea_orm::DbErr>((lowered, effective))
+    };
+    match read.await {
+        Ok((lowered, effective)) => format::json(PackConcurrency {
+            document: sp.doc.concurrency.unwrap_or_default(),
+            lowered,
+            effective,
+        }),
+        Err(e) => pipeline_error(PipelineError::Db(e)),
+    }
+}
+
+/// `GET /api/v1/pipelines/packs/{pack}/{key}/concurrency`
+#[utoipa::path(
+    get,
+    path = "/api/v1/pipelines/packs/{pack}/{key}/concurrency",
+    tag = "pipelines",
+    operation_id = "pipelines_pack_concurrency_get",
+    summary = "Read the concurrency of a pack pipeline",
+    description = "Runs at once and items one run reads at once: the document's value, the lower value the org set and the value a run uses. Requires `pipelines:read`.",
+    params(
+        ("pack" = String, Path, description = "Pack key"),
+        ("key" = String, Path, description = "Pipeline key in the pack")
+    ),
+    responses(
+        (status = 200, body = PackConcurrency),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`pipeline-not-found`: no such pipeline, or the org did not install its pack", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn pack_concurrency_get(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path((pack, key)): Path<(String, String)>,
+) -> Result<Response> {
+    use crate::services::pipeline_engine::store;
+    match store::installed(&ctx.db, org.org.id, &pack, &key).await {
+        Ok(Some(sp)) => pack_concurrency_of(&ctx, org.org.id, sp).await,
+        Ok(None) => pipeline_error(PipelineError::NotFound),
+        Err(e) => pipeline_error(PipelineError::Db(e)),
+    }
+}
+
+/// `PUT /api/v1/pipelines/packs/{pack}/{key}/concurrency`
+#[utoipa::path(
+    put,
+    path = "/api/v1/pipelines/packs/{pack}/{key}/concurrency",
+    tag = "pipelines",
+    operation_id = "pipelines_pack_concurrency_set",
+    summary = "Lower the concurrency of a pack pipeline",
+    description = "Sets a lower value for this org's runs of a pack pipeline, never above the document's; `null` returns to the document's value. Requires `pipelines:write`.",
+    params(
+        ("pack" = String, Path, description = "Pack key"),
+        ("key" = String, Path, description = "Pipeline key in the pack")
+    ),
+    request_body = PackConcurrencyUpdate,
+    responses(
+        (status = 200, body = PackConcurrency),
+        (status = 400, description = "`field-invalid`: `concurrency.runs` or `concurrency.items` below 1 or above the document (`max:<n>`)", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`pipeline-not-found`: no such pipeline, or the org did not install its pack", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn pack_concurrency_put(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path((pack, key)): Path<(String, String)>,
+    Json(body): Json<PackConcurrencyUpdate>,
+) -> Result<Response> {
+    use crate::services::pipeline_engine::{concurrency, store};
+    let sp = match store::installed(&ctx.db, org.org.id, &pack, &key).await {
+        Ok(Some(sp)) => sp,
+        Ok(None) => return pipeline_error(PipelineError::NotFound),
+        Err(e) => return pipeline_error(PipelineError::Db(e)),
+    };
+    if let Some(c) = body.concurrency {
+        let top = sp.doc.concurrency.unwrap_or_default();
+        for (field, v, max) in [
+            ("concurrency.runs", c.runs, top.runs),
+            ("concurrency.items", c.items, top.items),
+        ] {
+            if v == 0 || v > max {
+                return Ok(super::field_error(field, &format!("max:{max}")));
+            }
+        }
+    }
+    let id = sp.id();
+    if let Err(e) =
+        concurrency::set_lowered(&ctx.db, org.org.id, &id, body.concurrency, org.auth.user.id).await
+    {
+        return pipeline_error(PipelineError::Db(e));
+    }
+    pack_concurrency_of(&ctx, org.org.id, sp).await
 }
 
 async fn partitions_page(

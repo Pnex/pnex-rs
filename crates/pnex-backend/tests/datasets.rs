@@ -1046,6 +1046,62 @@ async fn the_quota_is_set_by_the_platform_admin_only() {
     .await;
 }
 
+/// D1086: the cap on an org's pipelines at once is a platform setting.
+#[tokio::test]
+#[serial]
+async fn the_pipeline_concurrency_cap_is_set_by_the_platform_admin_only() {
+    use sea_orm::ConnectionTrait;
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let path = format!("/api/v1/system/orgs/{org}/pipeline-concurrency");
+        let auth = format!("Bearer {}", env.alice);
+        let call = |method: &'static str, body: Option<Value>| {
+            let req = match method {
+                "PUT" => server.put(&path).json(&body.unwrap()),
+                _ => server.get(&path),
+            }
+            .add_header("Authorization", auth.clone());
+            async move {
+                let res = req.await;
+                (res.status_code().as_u16(), res.json::<Value>())
+            }
+        };
+        let (s, e) = call("PUT", Some(json!({ "cap": { "runs": 9, "items": 9 } }))).await;
+        assert_eq!(
+            (s, &e["error"]),
+            (403, &json!("platform-admin-required")),
+            "{e}"
+        );
+        ctx.db
+            .execute_unprepared(
+                "UPDATE users SET platform_admin = true WHERE email = 'alice@example.com'",
+            )
+            .await
+            .unwrap();
+        let (s, c) = call("GET", None).await;
+        assert_eq!(s, 200, "{c}");
+        assert_eq!(
+            (&c["cap"], &c["default"]),
+            (&Value::Null, &json!({ "runs": 2, "items": 4 }))
+        );
+        let (s, e) = call("PUT", Some(json!({ "cap": { "runs": 0, "items": 4 } }))).await;
+        assert_eq!(
+            (s, &e["errors"]["fields"]["cap.runs"]),
+            (400, &json!("range:1..64")),
+            "{e}"
+        );
+        let (s, c) = call("PUT", Some(json!({ "cap": { "runs": 3, "items": 8 } }))).await;
+        assert_eq!(
+            (s, &c["cap"]),
+            (200, &json!({ "runs": 3, "items": 8 })),
+            "{c}"
+        );
+        let (_, c) = call("PUT", Some(json!({ "cap": null }))).await;
+        assert_eq!(c["cap"], Value::Null);
+    })
+    .await;
+}
+
 /// D823: training code lists the Parquet files of a view and reads each whole.
 #[tokio::test]
 #[serial]

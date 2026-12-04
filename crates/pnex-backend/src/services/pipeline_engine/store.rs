@@ -21,7 +21,6 @@ use super::blob::{Batches, Blob, Spool};
 use super::{fail, run, Failure, Inputs, Req, RunOutcome, Sink, Transport};
 use crate::services::artifact_store::S3Store;
 use crate::services::datasets::{self, DatasetError};
-use crate::services::db_lock::{ns, TenantLock};
 
 static PACKS_DIR: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/packs");
 
@@ -540,16 +539,18 @@ pub struct DatasetSink<'a> {
     /// agent (D782).
     pub user: Option<i64>,
     /// Rows the run asks again of the pipeline (`write: ask`), started once
-    /// the run let go of the org's pipeline lock.
+    /// the run ended.
     pub asked: Vec<serde_json::Map<String, Value>>,
     /// Where each `connector` step's cursor moves once the run succeeds.
     pub cursors: Vec<(String, super::connector::Next)>,
     /// What the last `write: objects` wrote, for the step's journal.
     pub counts: Option<Value>,
+    /// The run's journal line: the items it reserves (D1086).
+    pub run: Option<Uuid>,
 }
 
-/// Starts the rows a run asked again, apart: the run that asked them holds
-/// the org's pipeline lock until it ends.
+/// Starts the rows a run asked again, apart, once the run that asked them
+/// ended: a new run of the pipeline needs room among its runs (D1086).
 fn ask_later(
     ctx: Option<&AppContext>,
     org: i64,
@@ -589,9 +590,128 @@ async fn table_of(db: &DatabaseConnection, org: i64, name: &str) -> Result<Uuid,
     }
 }
 
+/// Seconds a write waits for its Table's turn.
+const TABLE_TURN_SECS: u64 = 600;
+
+impl DatasetSink<'_> {
+    /// Writes the batches to the Table `id`, its turn taken.
+    async fn write_table(
+        &self,
+        id: Uuid,
+        target: &pnex_core::pipeline::doc::TableTarget,
+        files: Vec<Arc<Batches>>,
+        read: &[String],
+    ) -> Result<Option<pnex_core::datasets::DatasetTransaction>, DatasetError> {
+        let replace = target.replace;
+        // An import's table feeds a sync written with its author's rights:
+        // an org's own pipeline never writes it.
+        if self.own.is_some() {
+            let owned = self
+                .db
+                .query_one_raw(stmt(
+                    "SELECT 1 AS x FROM datasets WHERE id = $1 AND import_id IS NOT NULL",
+                    vec![id.into()],
+                ))
+                .await?;
+            if owned.is_some() {
+                return Err(DatasetError::Reserved);
+            }
+        }
+        if let Some(days) = target.retain_days {
+            self.db
+                .execute_raw(stmt(
+                    "UPDATE datasets SET retain_days = $2 WHERE id = $1",
+                    vec![id.into(), i32::from(days).into()],
+                ))
+                .await?;
+        }
+        let (tx, rx) = tokio::sync::mpsc::channel(2);
+        // Read back batch by batch: a month of ticks never sits in memory.
+        let reader = tokio::task::spawn_blocking(move || -> Result<(), Failure> {
+            for f in files {
+                for b in f.read()? {
+                    if tx.blocking_send(Some(b?)).is_err() {
+                        return Ok(());
+                    }
+                }
+            }
+            let _ = tx.blocking_send(None);
+            Ok(())
+        });
+        let kind = if replace {
+            pnex_core::datasets::DatasetTransactionKind::Snapshot
+        } else {
+            pnex_core::datasets::DatasetTransactionKind::Append
+        };
+        let read = datasets::Read {
+            tables: read,
+            pipeline: self.own,
+            key: self.own.is_none().then_some(self.pipeline),
+        };
+        let written =
+            datasets::write_stream(self.db, self.store, self.org, id, kind, rx, read).await;
+        if let Ok(Err(f)) = reader.await {
+            tracing::warn!(code = f.code, "pipeline batches not read back");
+        }
+        written
+    }
+
+    /// The rows a write gave, or its failure.
+    fn table_written(
+        &self,
+        table: &str,
+        out: Result<Option<pnex_core::datasets::DatasetTransaction>, DatasetError>,
+    ) -> Result<u64, Failure> {
+        match out {
+            Ok(t) => Ok(t.map_or(0, |t| t.rows.max(0) as u64)),
+            Err(DatasetError::QuotaExceeded) => Err(fail("quota", json!({ "table": table }))),
+            Err(DatasetError::Reserved) => Err(fail("table_reserved", json!({ "table": table }))),
+            Err(DatasetError::SchemaMismatch { columns }) => Err(fail(
+                "schema",
+                json!({ "table": table, "columns": columns }),
+            )),
+            Err(e) => {
+                tracing::warn!(
+                    org = self.org,
+                    table,
+                    code = e.code(),
+                    "pipeline table not written"
+                );
+                Err(fail("storage", json!({ "table": table })))
+            }
+        }
+    }
+}
+
 impl Sink for DatasetSink<'_> {
     fn take_counts(&mut self) -> Option<Value> {
         self.counts.take()
+    }
+
+    async fn reserve(&mut self, keys: Vec<String>) -> Result<Vec<String>, Failure> {
+        let Some(run) = self.run else {
+            return Ok(keys);
+        };
+        super::concurrency::reserve(self.db, self.org, self.pipeline, run, &keys)
+            .await
+            .map_err(|e| {
+                tracing::warn!(error = %e, "pipeline items not reserved");
+                fail("storage", json!({ "what": "reservations" }))
+            })
+    }
+
+    fn fork(&self) -> Option<Self> {
+        Some(DatasetSink {
+            asked: Vec::new(),
+            cursors: Vec::new(),
+            counts: None,
+            ..*self
+        })
+    }
+
+    fn join(&mut self, fork: Self) {
+        self.asked.extend(fork.asked);
+        self.cursors.extend(fork.cursors);
     }
 
     async fn has_table(&mut self, table: &str) -> Result<bool, Failure> {
@@ -646,81 +766,25 @@ impl Sink for DatasetSink<'_> {
         files: Vec<Arc<Batches>>,
         read: &std::collections::BTreeSet<String>,
     ) -> Result<u64, Failure> {
-        let (table, replace) = (target.name.as_str(), target.replace);
+        let table = target.name.as_str();
         let read: Vec<String> = read.iter().cloned().collect();
         let out = async {
             let id = table_of(self.db, self.org, table).await?;
-            // An import's table feeds a sync written with its author's rights:
-            // an org's own pipeline never writes it.
-            if self.own.is_some() {
-                let owned = self
-                    .db
-                    .query_one_raw(stmt(
-                        "SELECT 1 AS x FROM datasets WHERE id = $1 AND import_id IS NOT NULL",
-                        vec![id.into()],
-                    ))
-                    .await?;
-                if owned.is_some() {
-                    return Err(DatasetError::Reserved);
-                }
-            }
-            if let Some(days) = target.retain_days {
-                self.db
-                    .execute_raw(stmt(
-                        "UPDATE datasets SET retain_days = $2 WHERE id = $1",
-                        vec![id.into(), i32::from(days).into()],
-                    ))
-                    .await?;
-            }
-            let (tx, rx) = tokio::sync::mpsc::channel(2);
-            // Read back batch by batch: a month of ticks never sits in memory.
-            let reader = tokio::task::spawn_blocking(move || -> Result<(), Failure> {
-                for f in files {
-                    for b in f.read()? {
-                        if tx.blocking_send(Some(b?)).is_err() {
-                            return Ok(());
-                        }
-                    }
-                }
-                let _ = tx.blocking_send(None);
-                Ok(())
-            });
-            let kind = if replace {
-                pnex_core::datasets::DatasetTransactionKind::Snapshot
-            } else {
-                pnex_core::datasets::DatasetTransactionKind::Append
-            };
-            let read = datasets::Read {
-                tables: &read,
-                pipeline: self.own,
-                key: self.own.is_none().then_some(self.pipeline),
-            };
-            let written =
-                datasets::write_stream(self.db, self.store, self.org, id, kind, rx, read).await;
-            if let Ok(Err(f)) = reader.await {
-                tracing::warn!(code = f.code, "pipeline batches not read back");
-            }
+            // One open transaction per Table: concurrent runs and items take turns (D1086).
+            let key = i64::from_be_bytes(id.as_bytes()[..8].try_into().unwrap_or_default());
+            let turn = crate::services::db_lock::TenantLock::acquire(
+                self.db,
+                crate::services::db_lock::ns::TABLE_WRITE,
+                key,
+                Duration::from_secs(TABLE_TURN_SECS),
+            )
+            .await?;
+            let written = self.write_table(id, target, files, &read).await;
+            turn.release().await;
             written
         }
         .await;
-        match out {
-            Ok(t) => Ok(t.map_or(0, |t| t.rows.max(0) as u64)),
-            Err(DatasetError::QuotaExceeded) => Err(fail("quota", json!({ "table": table }))),
-            Err(DatasetError::Reserved) => Err(fail("table_reserved", json!({ "table": table }))),
-            Err(DatasetError::SchemaMismatch { columns }) => Err(fail(
-                "schema",
-                json!({ "table": table, "columns": columns }),
-            )),
-            Err(e) => {
-                tracing::warn!(
-                    org = self.org,
-                    table,
-                    code = e.code(),
-                    "pipeline table not written"
-                );
-                Err(fail("storage", json!({ "table": table })))
-            }
-        }
+        self.table_written(table, out)
     }
 
     async fn ranges(&mut self, rows: Vec<serde_json::Map<String, Value>>) -> Result<u64, Failure> {
@@ -1155,10 +1219,11 @@ impl Sink for DatasetSink<'_> {
     async fn connector(
         &mut self,
         c: &pnex_core::pipeline::doc::Connector,
+        slices: bool,
     ) -> Result<super::Row, Failure> {
         use super::connector;
         let kept = connector::kept(self.db, self.org, self.pipeline, &c.as_).await;
-        let (file, next) = connector::read(self.db, self.org, c, kept).await?;
+        let (file, next) = connector::read(self.db, self.org, c, kept, slices).await?;
         if let Some(next) = next {
             self.cursors.push((c.as_.clone(), next));
         }
@@ -1602,6 +1667,52 @@ pub async fn journal(
     Ok(())
 }
 
+/// How long a run asked now waits for room among the org's runs (D1086).
+const ASKED_WAIT: Duration = Duration::from_secs(30);
+
+/// The code of a run refused for want of room: nothing ran, nothing kept.
+pub const BUSY: &str = "concurrency_full";
+
+fn busy() -> RunOutcome {
+    RunOutcome {
+        failure: Some(super::fail(BUSY, serde_json::Value::Null)),
+        ..Default::default()
+    }
+}
+
+/// Opens a run's journal line once the pipeline and the org have room for
+/// it, waiting up to `wait`; what the run may use (D1086).
+async fn admitted(
+    db: &DatabaseConnection,
+    org: i64,
+    pipeline: &str,
+    version: &str,
+    doc: &Document,
+    wait: Duration,
+) -> Result<
+    Option<(
+        super::observe::RunLine,
+        pnex_core::pipeline::doc::Concurrency,
+    )>,
+    sea_orm::DbErr,
+> {
+    let (allowed, cap) = super::concurrency::effective(db, org, pipeline, doc).await?;
+    let room = super::observe::Admission {
+        runs: allowed.runs,
+        org_runs: cap.runs,
+    };
+    let until = std::time::Instant::now() + wait;
+    loop {
+        if let Some(line) = super::observe::open(db, org, pipeline, version, room).await? {
+            return Ok(Some((line, allowed)));
+        }
+        if std::time::Instant::now() >= until {
+            return Ok(None);
+        }
+        tokio::time::sleep(Duration::from_secs(1)).await;
+    }
+}
+
 /// Runs one pipeline for one org now, and keeps what it did.
 pub async fn run_for_org(
     db: &DatabaseConnection,
@@ -1612,7 +1723,10 @@ pub async fn run_for_org(
     now: DateTime<Utc>,
     journal: Option<&mut Vec<super::StepRecord>>,
 ) -> Result<RunOutcome, sea_orm::DbErr> {
-    run_with(None, db, store, org, sp, transport, now, journal).await
+    run_with(
+        None, db, store, org, sp, transport, now, journal, ASKED_WAIT,
+    )
+    .await
 }
 
 /// [`run_for_org`] with the application: every write target works.
@@ -1624,7 +1738,18 @@ pub async fn run_in(
     now: DateTime<Utc>,
 ) -> Result<RunOutcome, DatasetError> {
     let store = datasets::store_of(&ctx.config)?;
-    Ok(run_with(Some(ctx), &ctx.db, &store, org, sp, transport, now, None).await?)
+    Ok(run_with(
+        Some(ctx),
+        &ctx.db,
+        &store,
+        org,
+        sp,
+        transport,
+        now,
+        None,
+        ASKED_WAIT,
+    )
+    .await?)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1637,6 +1762,7 @@ async fn run_with(
     transport: &impl Transport,
     now: DateTime<Utc>,
     journal: Option<&mut Vec<super::StepRecord>>,
+    wait: Duration,
 ) -> Result<RunOutcome, sea_orm::DbErr> {
     run_core(
         ctx,
@@ -1649,6 +1775,7 @@ async fn run_with(
         journal,
         Vec::new(),
         None,
+        wait,
     )
     .await
 }
@@ -1665,7 +1792,10 @@ async fn run_given(
     asked: Vec<serde_json::Map<String, Value>>,
     user: Option<i64>,
 ) -> Result<RunOutcome, sea_orm::DbErr> {
-    run_core(ctx, db, store, org, sp, transport, now, None, asked, user).await
+    run_core(
+        ctx, db, store, org, sp, transport, now, None, asked, user, ASKED_WAIT,
+    )
+    .await
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1680,8 +1810,13 @@ async fn run_core(
     journal: Option<&mut Vec<super::StepRecord>>,
     asked: Vec<serde_json::Map<String, Value>>,
     user: Option<i64>,
+    wait: Duration,
 ) -> Result<RunOutcome, sea_orm::DbErr> {
     let id = sp.id();
+    let version = pack_version(db, org, &sp.pack).await?;
+    let Some((line, allowed)) = admitted(db, org, &id, &version, &sp.doc, wait).await? else {
+        return Ok(busy());
+    };
     let (items, shas) = known(db, org, &id).await?;
     let mut inputs = inputs(db, org, &sp.doc, now.naive_utc(), shas).await?;
     inputs.functions = call_functions(&sp.pack, &sp.doc);
@@ -1698,10 +1833,11 @@ async fn run_core(
         asked: Vec::new(),
         cursors: Vec::new(),
         counts: None,
+        run: Some(line.id),
     };
     let sql = super::sql::WorkerSql { db, store, org };
-    let line = super::observe::open(db, org, &id, &pack_version(db, org, &sp.pack).await?).await?;
     inputs.live = Some(line.live.clone());
+    inputs.items_at_once = allowed.items as usize;
     let mut own_steps = Vec::new();
     let steps = match journal {
         Some(j) => j,
@@ -1721,7 +1857,9 @@ async fn run_core(
     .await;
     let again = std::mem::take(&mut sink.asked);
     record(db, org, &id, &out).await?;
+    let run = line.id;
     super::observe::close(db, line, &out, steps).await?;
+    super::concurrency::release(db, run).await?;
     ask_later(ctx, org, user, &id, again);
     for (item, failure, _) in &out.items {
         if let Some(f) = failure.as_ref().filter(|f| f.code != super::WAITING) {
@@ -1750,6 +1888,18 @@ pub async fn run_own(
 ) -> Result<RunOutcome, DatasetError> {
     let store = datasets::store_of(&ctx.config)?;
     let key = id.to_string();
+    let Some((line, allowed)) = admitted(
+        &ctx.db,
+        org,
+        &key,
+        &version.to_string(),
+        doc,
+        Duration::ZERO,
+    )
+    .await?
+    else {
+        return Ok(busy());
+    };
     let (items, shas) = known(&ctx.db, org, &key).await?;
     let mut inputs = inputs(&ctx.db, org, doc, Utc::now().naive_utc(), shas).await?;
     inputs.functions = own_functions(&ctx.db, org, doc).await?;
@@ -1766,14 +1916,15 @@ pub async fn run_own(
         asked: Vec::new(),
         cursors: Vec::new(),
         counts: None,
+        run: Some(line.id),
     };
     let sql = super::sql::WorkerSql {
         db: &ctx.db,
         store: &store,
         org,
     };
-    let line = super::observe::open(&ctx.db, org, &key, &version.to_string()).await?;
     inputs.live = Some(line.live.clone());
+    inputs.items_at_once = allowed.items as usize;
     let mut own_steps = Vec::new();
     let steps = match journal {
         Some(j) => j,
@@ -1795,7 +1946,9 @@ pub async fn run_own(
         super::connector::keep(&ctx.db, org, &key, &sink.cursors).await?;
     }
     record(&ctx.db, org, &key, &out).await?;
+    let run = line.id;
     super::observe::close(&ctx.db, line, &out, steps).await?;
+    super::concurrency::release(&ctx.db, run).await?;
     // A scheduled pipeline catching up is due at the scheduler's next tick,
     // which then puts it back on its schedule (D1084).
     if out.failure.is_none() && chains(&ctx.db, org, &key, doc).await? {
@@ -1838,6 +1991,7 @@ pub async fn probe_own(
         asked: Vec::new(),
         cursors: Vec::new(),
         counts: None,
+        run: None,
     };
     let sql = super::sql::WorkerSql {
         db: &ctx.db,
@@ -1882,8 +2036,8 @@ pub async fn probe_own(
 }
 
 /// Runs a pipeline of a pack for the rows a route asks (its `asked` axis,
-/// D996), now, under the org's pipeline lock; what it did is kept like any
-/// run's. A row whose navigation still runs is left as it is.
+/// D996), now, once the org has room for it (D1086); what it did is kept
+/// like any run's. A row whose navigation still runs is left as it is.
 pub async fn run_asked(
     ctx: &AppContext,
     org: i64,
@@ -1895,9 +2049,6 @@ pub async fn run_asked(
         .iter()
         .find(|s| s.id() == pipeline)
         .ok_or(DatasetError::NotFound)?;
-    let lock = TenantLock::acquire(&ctx.db, ns::PIPELINE_RUN, org, Duration::from_secs(30))
-        .await
-        .map_err(|_| DatasetError::TransactionOpen)?;
     let store = datasets::store_of(&ctx.config)?;
     let out = run_given(
         Some(ctx),
@@ -1910,9 +2061,12 @@ pub async fn run_asked(
         asked,
         user,
     )
-    .await;
-    lock.release().await;
-    Ok(out?)
+    .await?;
+    // No room among the org's runs within the wait: as the old lock refused.
+    if out.failure.as_ref().is_some_and(|f| f.code == BUSY) {
+        return Err(DatasetError::TransactionOpen);
+    }
+    Ok(out)
 }
 
 /// Resumes the row `item` of a pipeline once its navigation ended (D995):
@@ -1961,11 +2115,8 @@ pub async fn resume_row(
         Some(pnex_core::pipeline::doc::Step::Browse(b)) => b.keep,
         _ => true,
     };
-    let lock = TenantLock::acquire(&ctx.db, ns::PIPELINE_RUN, org, Duration::from_secs(120))
-        .await
-        .map_err(|_| DatasetError::TransactionOpen)?;
+    // The row waits: no run takes it, its resume reads it alone.
     let out = resume_locked(ctx, org, pipeline, pack, &doc, own, item, user, extracts).await;
-    lock.release().await;
     ask_later(Some(ctx), org, user, pipeline, out?);
     Ok(keep)
 }
@@ -2016,6 +2167,7 @@ async fn resume_locked(
         asked: Vec::new(),
         cursors: Vec::new(),
         counts: None,
+        run: None,
     };
     let sql = super::sql::WorkerSql {
         db: &ctx.db,
@@ -2153,6 +2305,7 @@ pub async fn sweep(
     now: DateTime<Utc>,
 ) -> Result<(), DatasetError> {
     let store = datasets::store_of(&ctx.config)?;
+    let mut ready = Vec::new();
     for sp in shipped() {
         if sp.doc.schedule.is_none() {
             continue;
@@ -2185,20 +2338,38 @@ pub async fn sweep(
                     continue 'org;
                 }
             }
-            let Ok(lock) =
-                TenantLock::acquire(&ctx.db, ns::PIPELINE_RUN, org, Duration::from_secs(1)).await
-            else {
-                continue;
-            };
-            // Checked again under the lock: another pod may have run it.
-            if due(&ctx.db, org, sp, now, true).await? {
-                run_with(Some(ctx), &ctx.db, &store, org, sp, transport, now, None).await?;
-            }
-            lock.release().await;
+            ready.push((org, sp));
         }
     }
+    // The runs go together; each org's cap and each pipeline's admit them (D1086).
+    use futures_util::StreamExt;
+    futures_util::stream::iter(ready)
+        .for_each_concurrent(SWEEP_RUNS, |(org, sp)| {
+            let store = &store;
+            async move {
+                let out = run_with(
+                    Some(ctx),
+                    &ctx.db,
+                    store,
+                    org,
+                    sp,
+                    transport,
+                    now,
+                    None,
+                    Duration::ZERO,
+                )
+                .await;
+                if let Err(e) = out {
+                    tracing::warn!(org, pipeline = %sp.id(), error = %e, "pipeline scheduled run");
+                }
+            }
+        })
+        .await;
     Ok(())
 }
+
+/// Runs one scheduler pass starts at once on this server, every org together.
+const SWEEP_RUNS: usize = 16;
 
 /// The scheduler, once a minute.
 pub fn spawn(ctx: &AppContext) {
