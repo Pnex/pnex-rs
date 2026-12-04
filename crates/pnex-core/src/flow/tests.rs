@@ -622,7 +622,10 @@ fn projection_http_fetch_flattened_fields() {
     assert_eq!(node.get("method").and_then(|v| v.as_str()), Some("post"));
     assert_eq!(node.get("timeout_secs").and_then(|v| v.as_u64()), Some(15));
     // Without it the runtime fetches the configured url for every message.
-    assert_eq!(node.get("url_from_msg").and_then(|v| v.as_bool()), Some(true));
+    assert_eq!(
+        node.get("url_from_msg").and_then(|v| v.as_bool()),
+        Some(true)
+    );
     assert_eq!(
         node.get("auth")
             .and_then(|v| v.get("mode"))
