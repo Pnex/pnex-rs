@@ -10,3 +10,6 @@ vendor/patches/
 
 # Stray nested graphs from runs scoped to a sub-folder.
 **/graphify-out/
+
+# Local lint styles (Vale), not part of PneX.
+.vale/
