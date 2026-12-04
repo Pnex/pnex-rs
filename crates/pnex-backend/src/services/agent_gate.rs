@@ -1,13 +1,13 @@
 //! Validation gate of internal agents (agents.md D833–D840): who decides each write
-//! an agent asks for. Every write stays a `tool_call` proposal; its `values` carry the gate:
-//! `gate` (the mode), `gate_stage` (`validator` while the validator agent reads it, `human`
-//! while it waits for a person) and `validator` (`agent_id`, `run_id`, then `decision`,
-//! `reason`, `at`).
+//! an agent asks for. Every write stays a `tool_call` proposal. Its approval steps
+//! (proposals.md D1064) say who decides: `validator` = [agent], `chain` = [agent, role
+//! member], `human` = none. Its `values.validator` journals the validator's run (`agent_id`,
+//! `run_id`, then `decision`, `reason`, `at`), which the breaker counts.
 
 use loco_rs::app::AppContext;
 use pnex_core::agent_runs::{ArtifactForm, ArtifactInput};
 use pnex_core::agents::{AgentLevel, GateMode};
-use pnex_core::ontology::proposal::ProposalView;
+use pnex_core::ontology::proposal::{ApprovalStep, Assignee, AssigneeKind, ProposalView};
 use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, Statement};
 use serde_json::{json, Value};
 use uuid::Uuid;
@@ -15,6 +15,7 @@ use uuid::Uuid;
 use crate::models::_entities::sea_orm_active_enums::OrgMemberRole;
 use crate::services::agent_artifacts::{self, ArtifactSettings};
 use crate::services::internal_agents::{accept_tool_call, AcceptError, Decider};
+use crate::services::ontology::approvals::Approved;
 
 /// Permission services whose writes a person always decides (D838).
 const NEVER_SERVICES: [&str; 6] = ["iam", "secrets", "governance", "devices", "controls", "ota"];
@@ -109,30 +110,31 @@ async fn patch_values<C: ConnectionTrait>(
     Ok(())
 }
 
-/// Hands the request to a person.
-pub async fn to_human(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<(), DbErr> {
-    patch_values(db, org_id, id, json!({ "gate_stage": "human" })).await
+fn onto(e: crate::services::ontology::OntologyError) -> DbErr {
+    DbErr::Custom(e.to_string())
 }
 
-/// Records the mode of a new request and where it waits.
-pub async fn mark(
-    db: &DatabaseConnection,
-    org_id: i64,
-    id: Uuid,
-    mode: GateMode,
-) -> Result<(), DbErr> {
-    let stage = match mode {
-        GateMode::Autonomous => Value::Null,
-        GateMode::Human => json!("human"),
-        GateMode::Validator | GateMode::Chain => json!("validator"),
+/// Hands the request to a person.
+pub async fn to_human(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<(), DbErr> {
+    crate::services::ontology::approvals::agent_unavailable(db, org_id, id)
+        .await
+        .map_err(onto)
+}
+
+/// The approval steps of a new request in `mode`, read first by `validator` (D1064).
+pub fn steps(mode: GateMode, validator: Option<Uuid>) -> Vec<ApprovalStep> {
+    let step = |kind, reference: String| ApprovalStep {
+        who: Assignee { kind, reference },
+        count: 1,
     };
-    patch_values(
-        db,
-        org_id,
-        id,
-        json!({ "gate": mode.as_str(), "gate_stage": stage }),
-    )
-    .await
+    match (mode, validator) {
+        (GateMode::Validator, Some(v)) => vec![step(AssigneeKind::Agent, v.to_string())],
+        (GateMode::Chain, Some(v)) => vec![
+            step(AssigneeKind::Agent, v.to_string()),
+            step(AssigneeKind::Role, "member".into()),
+        ],
+        _ => Vec::new(),
+    }
 }
 
 /// An autonomous write (D835): accepted at once by the agent's service account. Refused by
@@ -373,8 +375,11 @@ pub async fn validating(
     run: Uuid,
 ) -> Result<Option<Uuid>, DbErr> {
     db.query_one_raw(stmt(
-        "SELECT id FROM proposals WHERE org_id = $1 AND kind = 'tool_call' \
-           AND vals->'validator'->>'run_id' = $2 AND vals->>'gate_stage' = 'validator'",
+        "SELECT id FROM proposals p WHERE org_id = $1 AND kind = 'tool_call' \
+           AND status = 'proposed' AND vals->'validator'->>'run_id' = $2 \
+           AND approval->0->'who'->>'kind' = 'agent' \
+           AND NOT EXISTS (SELECT 1 FROM proposal_approvals a \
+             WHERE a.proposal_id = p.id AND a.agent_id IS NOT NULL)",
         vec![org_id.into(), run.to_string().into()],
     ))
     .await?
@@ -423,8 +428,9 @@ pub fn verdict(answer: &str) -> (Option<bool>, String) {
 }
 
 /// Applies the validator's answer to request `id` (D836): a refusal rejects it; an
-/// acceptance runs it with the asking agent's service account (`validator`) or hands it to a
-/// person (`chain`); an unreadable answer hands it to a person.
+/// acceptance is the approval of the first step (D1064). With no step after it, the call
+/// runs with the asking agent's service account (`validator`); else a person decides
+/// (`chain`). An unreadable answer hands it to a person.
 pub async fn answered(ctx: &AppContext, org_id: i64, id: Uuid, answer: &str) -> Result<(), DbErr> {
     let db = &ctx.db;
     let (decision, reason) = verdict(answer);
@@ -445,9 +451,6 @@ pub async fn answered(ctx: &AppContext, org_id: i64, id: Uuid, answer: &str) -> 
         ],
     ))
     .await?;
-    let p = crate::services::ontology::proposals::get(db, org_id, id)
-        .await
-        .map_err(|e| DbErr::Custom(e.to_string()))?;
     if !accept {
         db.execute_raw(stmt(
             "UPDATE proposals SET status = 'rejected', decided_at = now(), reason = $3 \
@@ -459,43 +462,64 @@ pub async fn answered(ctx: &AppContext, org_id: i64, id: Uuid, answer: &str) -> 
             ],
         ))
         .await?;
-        return patch_values(db, org_id, id, json!({ "gate_stage": Value::Null })).await;
+        return Ok(());
     }
-    let mode = p
+    let p = crate::services::ontology::proposals::get(db, org_id, id)
+        .await
+        .map_err(onto)?;
+    let validator = p
         .values
-        .get("gate")
+        .get("validator")
+        .and_then(|v| v.get("agent_id"))
         .and_then(Value::as_str)
-        .unwrap_or("human");
+        .and_then(|v| Uuid::parse_str(v).ok());
     let agent = p
         .origin
         .strip_prefix("agent:")
         .and_then(|a| Uuid::parse_str(a).ok());
-    match (mode, agent) {
-        ("validator", Some(agent)) => {
+    let (Some(validator), Some(agent)) = (validator, agent) else {
+        return to_human(db, org_id, id).await;
+    };
+    let why = Some(format!("validator: {reason}"));
+    let approved = crate::services::ontology::approvals::agent_approved(
+        db,
+        org_id,
+        id,
+        validator,
+        why.clone(),
+    )
+    .await;
+    match approved {
+        Ok(Approved::Pending) => Ok(()),
+        Ok(Approved::Final { .. }) => {
             let account = account(db, org_id, agent).await?;
-            let why = Some(format!("validator: {reason}"));
             match accept_tool_call(ctx, org_id, account.decider(), id, why).await {
-                Ok(_) => patch_values(db, org_id, id, json!({ "gate_stage": Value::Null })).await,
+                Ok(_) => Ok(()),
                 // Refused with the account's rights, or already decided: a person looks.
                 Err(_) => to_human(db, org_id, id).await,
             }
         }
-        _ => to_human(db, org_id, id).await,
+        Err(e) => {
+            tracing::warn!(proposal = %id, error = %e, "validator approval not recorded");
+            to_human(db, org_id, id).await
+        }
     }
 }
 
 /// A validation run that ended without a usable answer hands its request to a person.
 pub async fn run_ended(db: &DatabaseConnection, org_id: i64, job: Uuid) -> Result<(), DbErr> {
-    db.execute_raw(stmt(
-        "UPDATE proposals SET vals = vals || '{\"gate_stage\": \"human\"}'::jsonb \
-         WHERE org_id = $1 AND kind = 'tool_call' AND status = 'proposed' \
-           AND vals->>'gate_stage' = 'validator' \
-           AND vals->'validator'->>'run_id' = (SELECT id::text FROM agent_runs \
-             WHERE org_id = $1 AND job_id = $2)",
-        vec![org_id.into(), job.into()],
-    ))
-    .await?;
-    Ok(())
+    let run = db
+        .query_one_raw(stmt(
+            "SELECT id FROM agent_runs WHERE org_id = $1 AND job_id = $2",
+            vec![org_id.into(), job.into()],
+        ))
+        .await?
+        .and_then(|r| r.try_get::<Uuid>("", "id").ok());
+    let Some(run) = run else { return Ok(()) };
+    match validating(db, org_id, run).await? {
+        Some(id) => to_human(db, org_id, id).await,
+        None => Ok(()),
+    }
 }
 
 #[cfg(test)]

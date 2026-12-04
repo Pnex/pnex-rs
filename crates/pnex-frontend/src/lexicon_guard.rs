@@ -78,6 +78,19 @@ const RULES: &[Rule] = &[
         use_instead: "model decision",
         allowed_keys: &[],
     },
+    // proposals.md D1064: a proposal's approvals come in steps.
+    Rule {
+        scope: Scope::Fr,
+        term: "niveau d'approbation",
+        use_instead: "étape",
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "approval level",
+        use_instead: "step",
+        allowed_keys: &[],
+    },
     // agents.md D836: the agent that accepts or refuses requests is a validator.
     Rule {
         scope: Scope::Fr,

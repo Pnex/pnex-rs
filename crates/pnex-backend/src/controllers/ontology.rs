@@ -229,6 +229,11 @@ pub(crate) fn onto_error(e: OntologyError) -> Result<Response> {
             err_codes::PROPOSAL_OWN,
             "You filed this proposal: another person accepts it.",
         ),
+        OntologyError::ProposalNotApprover => coded(
+            StatusCode::FORBIDDEN,
+            err_codes::PROPOSAL_NOT_APPROVER,
+            "You are not an approver of this step, or you approved it already.",
+        ),
         OntologyError::TrackImport(code) => coded(
             StatusCode::UNPROCESSABLE_ENTITY,
             code,

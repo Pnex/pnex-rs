@@ -165,6 +165,8 @@ pub enum AssigneeKind {
     User,
     Team,
     Role,
+    /// A validator agent (D563): an approval step of a `tool_call` only, never an assignee.
+    Agent,
 }
 
 impl AssigneeKind {
@@ -173,11 +175,12 @@ impl AssigneeKind {
             Self::User => "user",
             Self::Team => "team",
             Self::Role => "role",
+            Self::Agent => "agent",
         }
     }
 
     pub fn parse(s: &str) -> Option<Self> {
-        [Self::User, Self::Team, Self::Role]
+        [Self::User, Self::Team, Self::Role, Self::Agent]
             .into_iter()
             .find(|k| k.as_str() == s)
     }
@@ -202,6 +205,26 @@ pub struct Routing {
     /// Who takes over once the due date passes; needs `due_in_s`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub escalate_to: Option<Assignee>,
+    /// Approval steps, in order (D1064); empty: one person with the right decides.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub approval: Vec<ApprovalStep>,
+}
+
+/// Most approval steps of one proposal, and most approvals one step asks for.
+pub const APPROVAL_STEPS_MAX: usize = 5;
+pub const APPROVAL_COUNT_MAX: u32 = 10;
+
+/// One approval step (D1064): `count` distinct approvals from `who`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ApprovalStep {
+    pub who: Assignee,
+    #[serde(default = "one")]
+    pub count: u32,
+}
+
+fn one() -> u32 {
+    1
 }
 
 impl Routing {
@@ -233,6 +256,23 @@ impl Routing {
         }
         if self.escalate_to.is_some() && self.due_in_s.is_none() {
             return Some("escalate_to");
+        }
+        let agent =
+            |a: &Option<Assignee>| a.as_ref().is_some_and(|a| a.kind == AssigneeKind::Agent);
+        if agent(&self.assignee) {
+            return Some("assignee");
+        }
+        if agent(&self.escalate_to) {
+            return Some("escalate_to");
+        }
+        // An agent step comes first only: the validator reads the request before any person.
+        if self.approval.len() > APPROVAL_STEPS_MAX
+            || self.approval.iter().enumerate().any(|(i, s)| {
+                !(1..=APPROVAL_COUNT_MAX).contains(&s.count)
+                    || (s.who.kind == AssigneeKind::Agent && (i > 0 || s.count != 1))
+            })
+        {
+            return Some("approval");
         }
         None
     }
@@ -305,6 +345,44 @@ pub struct ProposalView {
     /// The due date passed and the proposal went to `escalate_to`.
     #[serde(default)]
     pub escalated: bool,
+    /// Approval steps (D1064); empty when one decision is enough.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub approval: Vec<ApprovalStepView>,
+    /// Approvals given so far, oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub approvals: Vec<ApprovalView>,
+}
+
+/// An approval step as the inbox shows it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ApprovalStepView {
+    pub who: AssigneeView,
+    pub count: u32,
+}
+
+/// One approval given (D1064).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ApprovalView {
+    /// Index of the step, from 0.
+    pub step: u32,
+    /// Display name of the member or agent (never an identifier, R4).
+    pub by: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub at: String,
+}
+
+/// The step that waits for approvals: the first one with fewer approvals than it asks for.
+/// `None` once every step has its approvals.
+pub fn current_step(steps: &[ApprovalStep], given: &[u32]) -> Option<usize> {
+    steps
+        .iter()
+        .enumerate()
+        .find(|(i, s)| (given.iter().filter(|g| **g as usize == *i).count() as u32) < s.count)
+        .map(|(i, _)| i)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -404,6 +482,72 @@ pub fn fingerprint_text(p: &ProposalInput) -> Option<String> {
 mod tests {
 
     #[test]
+    fn approval_steps_are_bounded_and_an_agent_comes_first() {
+        let step = |kind, count| ApprovalStep {
+            who: Assignee {
+                kind,
+                reference: "x".into(),
+            },
+            count,
+        };
+        let r = |approval| Routing {
+            approval,
+            ..Default::default()
+        };
+        assert_eq!(r(vec![step(AssigneeKind::Role, 2)]).check(), None);
+        assert_eq!(
+            r(vec![
+                step(AssigneeKind::Agent, 1),
+                step(AssigneeKind::Role, 1)
+            ])
+            .check(),
+            None
+        );
+        assert_eq!(
+            r(vec![step(AssigneeKind::Role, 0)]).check(),
+            Some("approval")
+        );
+        assert_eq!(
+            r(vec![step(AssigneeKind::Role, 11)]).check(),
+            Some("approval")
+        );
+        assert_eq!(
+            r(vec![
+                step(AssigneeKind::Role, 1),
+                step(AssigneeKind::Agent, 1)
+            ])
+            .check(),
+            Some("approval")
+        );
+        assert_eq!(
+            r(vec![step(AssigneeKind::Team, 1); 6]).check(),
+            Some("approval")
+        );
+        let agent = Routing {
+            assignee: Some(step(AssigneeKind::Agent, 1).who),
+            ..Default::default()
+        };
+        assert_eq!(agent.check(), Some("assignee"));
+    }
+
+    #[test]
+    fn the_current_step_is_the_first_one_short_of_approvals() {
+        let step = |count| ApprovalStep {
+            who: Assignee {
+                kind: AssigneeKind::Role,
+                reference: "member".into(),
+            },
+            count,
+        };
+        let steps = [step(2), step(1)];
+        assert_eq!(current_step(&steps, &[]), Some(0));
+        assert_eq!(current_step(&steps, &[0]), Some(0));
+        assert_eq!(current_step(&steps, &[0, 0]), Some(1));
+        assert_eq!(current_step(&steps, &[0, 0, 1]), None);
+        assert_eq!(current_step(&[], &[]), None);
+    }
+
+    #[test]
     fn routing_delays_are_bounded_and_escalation_needs_a_due_date() {
         let team = Assignee {
             kind: AssigneeKind::Team,
@@ -415,6 +559,7 @@ mod tests {
             remind_in_s: Some(1_800),
             expires_in_s: Some(7_200),
             escalate_to: Some(team.clone()),
+            approval: Vec::new(),
         };
         assert_eq!(ok.check(), None);
         // A reminder comes before the due date, never without one.

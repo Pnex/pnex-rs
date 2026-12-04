@@ -5,7 +5,10 @@
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::ontology::page_render::text;
-use pnex_core::ontology::proposal::{DecisionKind, ProposalKind, ProposalStatus, ProposalView};
+use pnex_core::ontology::proposal::{
+    ApprovalView, AssigneeKind, AssigneeView, DecisionKind, ProposalKind, ProposalStatus,
+    ProposalView,
+};
 
 use crate::api;
 use crate::app::Route;
@@ -318,30 +321,50 @@ pub fn DecisionDialog(
 
 /// What the values column shows: a case detection by its detector and span
 /// (its key and members are internal; the members are in Objects).
-/// Where an agent's open request stands in the validation gate (agents.md D836).
+/// An assignee's name: a managed role by its translated label.
+pub fn assignee_name(a: &AssigneeView) -> String {
+    let managed = ["viewer", "member", "admin", "owner"];
+    if a.kind == AssigneeKind::Role && managed.contains(&a.reference.as_str()) {
+        t!(&format!("access-managed-{}", a.reference)).to_string()
+    } else {
+        a.name.clone()
+    }
+}
+
+/// Approvals given on step `i`.
+pub fn given_on(p: &ProposalView, i: usize) -> Vec<&ApprovalView> {
+    p.approvals
+        .iter()
+        .filter(|a| a.step as usize == i)
+        .collect()
+}
+
+/// Where an open proposal with approval steps stands (proposals.md D1064): the validator
+/// agent reading it (agents.md D836), or the step that waits.
 pub fn gate_note(p: &ProposalView) -> Option<String> {
-    if p.kind != ProposalKind::ToolCall || p.status != ProposalStatus::Proposed {
+    if p.status != ProposalStatus::Proposed {
         return None;
     }
-    let stage = p
-        .values
-        .get("gate_stage")
-        .and_then(serde_json::Value::as_str)?;
-    let accepted = p
-        .values
-        .get("validator")
-        .and_then(|v| v.get("decision"))
-        .and_then(serde_json::Value::as_str)
-        == Some("accept");
+    let (i, s) = p
+        .approval
+        .iter()
+        .enumerate()
+        .find(|(i, s)| (given_on(p, *i).len() as u32) < s.count)?;
+    if s.who.kind == AssigneeKind::Agent {
+        return Some(t!("proposals-gate-validator").to_string());
+    }
+    if i > 0 && p.approval[0].who.kind == AssigneeKind::Agent {
+        return Some(t!("proposals-gate-validated").to_string());
+    }
     Some(
-        match (stage, accepted) {
-            ("validator", _) => t!("proposals-gate-validator"),
-            ("human", true) => t!("proposals-gate-validated"),
-            ("human", false) if p.values.get("validator").is_some() => {
-                t!("proposals-gate-human")
-            }
-            _ => return None,
-        }
+        t!(
+            "proposals-approval-step",
+            step : i + 1,
+            steps : p.approval.len(),
+            who : assignee_name(&s.who),
+            given : given_on(p, i).len(),
+            count : s.count
+        )
         .to_string(),
     )
 }
@@ -350,9 +373,7 @@ pub fn shown_values(p: &ProposalView) -> serde_json::Map<String, serde_json::Val
     if p.kind == ProposalKind::ToolCall {
         // The gate's own bookkeeping is shown as a sentence, not as values.
         let mut out = p.values.clone();
-        for k in ["gate", "gate_stage", "validator"] {
-            out.remove(k);
-        }
+        out.remove("validator");
         return out;
     }
     if p.kind == ProposalKind::VoiceSpan {

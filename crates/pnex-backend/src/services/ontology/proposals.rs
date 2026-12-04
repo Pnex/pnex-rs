@@ -7,8 +7,9 @@
 use pnex_core::err_codes::{FIELD_INVALID, FIELD_MAX_LENGTH, FIELD_REQUIRED};
 use pnex_core::ontology::api::{LinkInput, ObjectInput};
 use pnex_core::ontology::proposal::{
-    fingerprint_text, slot, AssigneeKind, DecisionKind, ProposalDecision, ProposalInput,
-    ProposalKind, ProposalStatus, ProposalView, REASON_MAX,
+    fingerprint_text, slot, ApprovalStep, ApprovalStepView, ApprovalView, AssigneeKind,
+    DecisionKind, ProposalDecision, ProposalInput, ProposalKind, ProposalStatus, ProposalView,
+    REASON_MAX,
 };
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, QueryResult, Statement, TransactionTrait,
@@ -29,7 +30,7 @@ fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
 const COLUMNS: &str = "p.id, p.kind, p.status, p.type_key, p.target_id, p.source_id, \
      p.link_target_id, p.title, p.vals, p.base_version, p.evidence, p.refs, p.origin, \
      p.confidence, p.reason, p.applied, p.decided_at, p.created_at, u.full_name AS decider, \
-     p.assignee_kind, p.assignee_ref, p.due_at, p.expires_at, p.escalated_at";
+     p.assignee_kind, p.assignee_ref, p.due_at, p.expires_at, p.escalated_at, p.approval";
 
 /// Objects a proposal is about: the object or link ends it targets.
 async fn refs_of<C: ConnectionTrait>(db: &C, org_id: i64, p: &ProposalInput) -> Result<Vec<Uuid>> {
@@ -178,6 +179,13 @@ pub async fn propose_by<C: ConnectionTrait>(
             proposal_routing::check_assignee(db, org_id, a, field).await?;
         }
     }
+    for s in &p.routing.approval {
+        // A validator agent reads a tool call only (D563).
+        if s.who.kind == AssigneeKind::Agent && kind != ProposalKind::ToolCall {
+            return Err(invalid("routing.approval", FIELD_INVALID));
+        }
+        proposal_routing::check_assignee(db, org_id, &s.who, "routing.approval").await?;
+    }
     if Value::Object(p.values.clone()).to_string().len() > VALUES_MAX_BYTES {
         return Err(invalid(
             "values",
@@ -188,18 +196,28 @@ pub async fn propose_by<C: ConnectionTrait>(
         return Err(invalid("kind", FIELD_INVALID));
     };
     let refs = refs_of(db, org_id, p).await?;
-    let (assignee, escalate) = (p.routing.assignee.as_ref(), p.routing.escalate_to.as_ref());
+    // Without an assignee, the proposal waits for its first step's approvers.
+    let first = p
+        .routing
+        .approval
+        .first()
+        .map(|s| &s.who)
+        .filter(|w| w.kind != AssigneeKind::Agent);
+    let (assignee, escalate) = (
+        p.routing.assignee.as_ref().or(first),
+        p.routing.escalate_to.as_ref(),
+    );
     let id = Uuid::new_v4();
     let inserted = db
         .query_one_raw(stmt(
             "INSERT INTO proposals (id, org_id, kind, type_key, target_id, source_id, \
                link_target_id, title, vals, base_version, evidence, refs, origin, confidence, \
                slot, fingerprint, link_type, author_id, links, assignee_kind, assignee_ref, \
-               due_at, expires_at, escalate_kind, escalate_ref, remind_at) \
+               due_at, expires_at, escalate_kind, escalate_ref, remind_at, approval) \
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, \
                $18, $19, $20, $21, now() + make_interval(secs => $22::float8), \
                now() + make_interval(secs => $23::float8), $24, $25, \
-               now() + make_interval(secs => $26::float8)) \
+               now() + make_interval(secs => $26::float8), $27) \
              ON CONFLICT (org_id, fingerprint) DO NOTHING RETURNING id, due_at",
             vec![
                 id.into(),
@@ -230,6 +248,9 @@ pub async fn propose_by<C: ConnectionTrait>(
                 escalate.map(|a| a.kind.as_str()).into(),
                 escalate.map(|a| a.reference.trim().to_string()).into(),
                 p.routing.remind_in_s.map(|s| s as f64).into(),
+                (!p.routing.approval.is_empty())
+                    .then(|| serde_json::to_value(&p.routing.approval).unwrap_or_default())
+                    .into(),
             ],
         ))
         .await?;
@@ -369,7 +390,7 @@ pub async fn propose_accepted(
 const INBOX: &str = "(SELECT id, org_id, kind, status, type_key, target_id, source_id, \
        link_target_id, title, vals, base_version, evidence, refs, origin, confidence, reason, \
        applied, decided_by, decided_at, created_at, assignee_kind, assignee_ref, due_at, \
-       expires_at, escalated_at FROM proposals \
+       expires_at, escalated_at, approval FROM proposals \
      UNION ALL \
      SELECT s.id, s.org_id, 'voice_span', \
        CASE s.status WHEN 'confirmed' THEN 'accepted' ELSE s.status END, 'person', \
@@ -378,7 +399,7 @@ const INBOX: &str = "(SELECT id, org_id, kind, status, type_key, target_id, sour
          'end_ms', s.end_ms), NULL, 'null'::jsonb, \
        array_remove(ARRAY[s.object_id, m.object_id], NULL), 'voice', \
        (s.confidence * 100)::float8, NULL, NULL, NULL, NULL, s.created_at, NULL, NULL, \
-       NULL::timestamptz, NULL::timestamptz, NULL::timestamptz \
+       NULL::timestamptz, NULL::timestamptz, NULL::timestamptz, NULL::jsonb \
      FROM speech_attributions s JOIN media_assets m ON m.id = s.media_asset_id \
      WHERE s.origin = 'voice')";
 
@@ -417,14 +438,32 @@ async fn views<C: ConnectionTrait>(
         .collect();
     let objs = links::refs(db, org_id, all_refs).await?;
     let text = |r: &QueryResult, c: &str| r.try_get::<Option<String>>("", c).ok().flatten();
-    let assignees: Vec<_> = rows
+    let steps_of = |r: &QueryResult| -> Vec<ApprovalStep> {
+        r.try_get::<Option<Value>>("", "approval")
+            .ok()
+            .flatten()
+            .and_then(|v| serde_json::from_value(v).ok())
+            .unwrap_or_default()
+    };
+    let mut assignees: Vec<_> = rows
         .iter()
         .filter_map(|r| {
             let kind = AssigneeKind::parse(&text(r, "assignee_kind")?)?;
             Some((kind, text(r, "assignee_ref")?))
         })
         .collect();
+    assignees.extend(
+        rows.iter()
+            .flat_map(steps_of)
+            .map(|s| (s.who.kind, s.who.reference)),
+    );
     let names = proposal_routing::names(db, org_id, &assignees).await?;
+    let ids: Vec<Uuid> = rows
+        .iter()
+        .filter(|r| !steps_of(r).is_empty())
+        .filter_map(|r| r.try_get("", "id").ok())
+        .collect();
+    let given = approvals_of(db, &ids).await?;
     Ok(rows
         .iter()
         .filter_map(|r| {
@@ -467,9 +506,64 @@ async fn views<C: ConnectionTrait>(
                 due_at: at("due_at"),
                 expires_at: at("expires_at"),
                 escalated: at("escalated_at").is_some(),
+                approval: steps_of(r)
+                    .into_iter()
+                    .filter_map(|s| {
+                        Some(ApprovalStepView {
+                            who: proposal_routing::view(
+                                Some(s.who.kind.as_str().into()),
+                                Some(s.who.reference),
+                                &names,
+                            )?,
+                            count: s.count,
+                        })
+                    })
+                    .collect(),
+                approvals: r
+                    .try_get::<Uuid>("", "id")
+                    .ok()
+                    .and_then(|id| given.get(&id).cloned())
+                    .unwrap_or_default(),
             })
         })
         .collect())
+}
+
+/// Approvals given on each proposal, oldest first, with the approver's name (D1064).
+async fn approvals_of<C: ConnectionTrait>(
+    db: &C,
+    ids: &[Uuid],
+) -> Result<std::collections::HashMap<Uuid, Vec<ApprovalView>>> {
+    let mut out: std::collections::HashMap<Uuid, Vec<ApprovalView>> = Default::default();
+    if ids.is_empty() {
+        return Ok(out);
+    }
+    let rows = db
+        .query_all_raw(stmt(
+            "SELECT a.proposal_id, a.step, a.reason, a.created_at, \
+               coalesce(u.full_name, g.name, '') AS by \
+             FROM proposal_approvals a LEFT JOIN users u ON u.id = a.user_id \
+             LEFT JOIN agents g ON g.id = a.agent_id \
+             WHERE a.proposal_id = ANY($1) ORDER BY a.created_at, a.id",
+            vec![ids.to_vec().into()],
+        ))
+        .await?;
+    for r in rows {
+        let (Ok(id), Ok(step), Ok(at)) = (
+            r.try_get::<Uuid>("", "proposal_id"),
+            r.try_get::<i32>("", "step"),
+            r.try_get::<sea_orm::prelude::DateTimeWithTimeZone>("", "created_at"),
+        ) else {
+            continue;
+        };
+        out.entry(id).or_default().push(ApprovalView {
+            step: step.max(0) as u32,
+            by: r.try_get("", "by").unwrap_or_default(),
+            reason: r.try_get::<Option<String>>("", "reason").ok().flatten(),
+            at: at.to_rfc3339(),
+        });
+    }
+    Ok(out)
 }
 
 /// One page of the inbox, newest first, and the count.

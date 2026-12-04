@@ -56,6 +56,17 @@ pub async fn check_assignee<C: ConnectionTrait>(
                     )
                     .await?
             }
+            AssigneeKind::Agent => match Uuid::parse_str(r) {
+                Ok(agent) => {
+                    exists(
+                        db,
+                        "SELECT 1 AS x FROM agents WHERE org_id = $1 AND id = $2",
+                        vec![org_id.into(), agent.into()],
+                    )
+                    .await?
+                }
+                Err(_) => false,
+            },
         };
     if found {
         Ok(())
@@ -126,6 +137,20 @@ pub async fn names<C: ConnectionTrait>(
             .await?,
         );
     }
+    let agents: Vec<Uuid> = pick(AssigneeKind::Agent)
+        .iter()
+        .filter_map(|r| Uuid::parse_str(r).ok())
+        .collect();
+    if !agents.is_empty() {
+        read(
+            AssigneeKind::Agent,
+            db.query_all_raw(stmt(
+                "SELECT id::text AS r, name AS n FROM agents WHERE org_id = $1 AND id = ANY($2)",
+                vec![org_id.into(), agents.into()],
+            ))
+            .await?,
+        );
+    }
     let roles = pick(AssigneeKind::Role);
     if !roles.is_empty() {
         read(
@@ -168,6 +193,9 @@ pub async fn update(
     u: &RoutingUpdate,
 ) -> Result<()> {
     if let Some(a) = &u.assignee {
+        if a.kind == AssigneeKind::Agent {
+            return Err(invalid("assignee", FIELD_INVALID));
+        }
         check_assignee(db, org_id, a, "assignee").await?;
     }
     let due = match u.due_at.as_deref() {
@@ -244,6 +272,8 @@ pub async fn users_of<C: ConnectionTrait>(
     let r = reference.trim();
     let rows = match kind {
         AssigneeKind::User => return Ok(r.parse().map(|u| vec![u]).unwrap_or_default()),
+        // An agent answers through its validation run, never through a member's bell.
+        AssigneeKind::Agent => return Ok(Vec::new()),
         AssigneeKind::Team => {
             let Ok(team) = Uuid::parse_str(r) else {
                 return Ok(Vec::new());

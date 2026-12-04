@@ -18,6 +18,7 @@ use uuid::Uuid;
 use crate::auth::OrgContext;
 use crate::controllers::ontology::{actor, onto_error, parse_uuid};
 use crate::controllers::pagination::{self, PageParams};
+use crate::services::ontology::approvals::{self, Approved};
 use crate::services::ontology::proposals::{self, ExtraLink, Filter};
 
 pub fn routes() -> Routes {
@@ -333,13 +334,13 @@ async fn detail(
     tag = "proposals",
     operation_id = "proposals_decide",
     summary = "Accept or reject a proposal",
-    description = "`accept` writes what the proposal says through the same checks as the ontology pages (optionally with corrected `values`), provenance `proposal:<id>`; `reject` keeps it with its reason so the same values are never proposed again. Accepting an erasure (`object_erase`, from the retention queue) erases the object's personal data (`POST /ontology/objects/{id}/erase`) and needs a person: never an org rule. Accepting a `tool_call` (a write of an internal agent, D785) runs its exact arguments with the decider's rights; a refusal of the tool keeps it open (409 with the tool's code, or `proposal-tool-failed`). Accepting a `dataset_mark` (personal data detected in a table) marks the table and needs `governance:write`. Repeating the same decision is harmless. Needs the right to decide proposals and to write the type concerned.",
+    description = "`accept` writes what the proposal says through the same checks as the ontology pages (optionally with corrected `values`), provenance `proposal:<id>`; `reject` keeps it with its reason so the same values are never proposed again. Accepting an erasure (`object_erase`, from the retention queue) erases the object's personal data (`POST /ontology/objects/{id}/erase`) and needs a person: never an org rule. Accepting a `tool_call` (a write of an internal agent, D785) runs its exact arguments with the decider's rights; a refusal of the tool keeps it open (409 with the tool's code, or `proposal-tool-failed`). Accepting a `dataset_mark` (personal data detected in a table) marks the table and needs `governance:write`. With approval steps (`approval`), an `accept` short of the last approval is recorded and the proposal stays open, handed to the next step's approvers. Repeating the same decision is harmless. Needs the right to decide proposals and to write the type concerned.",
     params(("id" = String, Path, format = "uuid", description = "Proposal id")),
     request_body = ProposalDecision,
     responses(
         (status = 200, body = ProposalView),
         (status = 400, description = "Invalid corrected values (`field-invalid`)", body = crate::openapi::ErrorDetail),
-        (status = 403, description = "`access-denied` (also when the type's pack reserves decisions to `<pack>:validate`, as `maintenance:validate`), `ontology-write-forbidden` by the type's write role, or `proposal-own` (the author accepts their own proposal)", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied` (also when the type's pack reserves decisions to `<pack>:validate`, as `maintenance:validate`), `ontology-write-forbidden` by the type's write role, `proposal-own` (the author accepts their own proposal), or `proposal-not-approver` (with approval steps: not an approver of the current step, or approved already; a rejection comes from an approver of any step)", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
         (status = 409, description = "`proposal-decided` (decided the other way or superseded), `ontology-version-conflict` (the object changed since it was read), `ontology-link-cardinality`, `proposal-tool-failed` (args `tool`) or the refusal code of the tool of a `tool_call`", body = crate::openapi::ErrorDetail)
     ),
@@ -352,10 +353,17 @@ async fn decide(
     Json(body): Json<ProposalDecision>,
 ) -> Result<Response> {
     let id = parse_uuid(&id)?;
-    let kind = match proposals::get(&ctx.db, org.org.id, id).await {
-        Ok(p) => p.kind,
+    let (kind, steps) = match proposals::get(&ctx.db, org.org.id, id).await {
+        Ok(p) => (p.kind, !p.approval.is_empty()),
         Err(e) => return onto_error(e),
     };
+    // Approvers approve what was proposed: corrected values would be a new proposal (D1064).
+    if steps && body.values.is_some() {
+        return Ok(super::field_error(
+            "values",
+            pnex_core::err_codes::FIELD_INVALID,
+        ));
+    }
     // A pack may reserve its decisions to validators (`<pack>:validate`, parts-docs.md PD1d).
     let pack = match proposals::pack_of(&ctx.db, org.org.id, id).await {
         Ok(p) => p,
@@ -366,8 +374,60 @@ async fn decide(
             return Err(crate::auth::access_denied(perm));
         }
     }
+    // Approval steps (D1064): an approval short of the last one only counts.
+    let user = Some(org.auth.user.id);
+    let reason = body
+        .reason
+        .as_deref()
+        .map(str::trim)
+        .filter(|r| !r.is_empty())
+        .map(|r| {
+            r.chars()
+                .take(pnex_core::ontology::proposal::REASON_MAX)
+                .collect::<String>()
+        });
+    let last = match body.decision {
+        DecisionKind::Accept => {
+            match approvals::approve(&ctx.db, org.org.id, user, id, reason.clone()).await {
+                Ok(Approved::Pending) => {
+                    return match proposals::get(&ctx.db, org.org.id, id).await {
+                        Ok(v) => format::json(v),
+                        Err(e) => onto_error(e),
+                    };
+                }
+                Ok(Approved::Final { step }) => step,
+                Err(e) => return onto_error(e),
+            }
+        }
+        DecisionKind::Reject => {
+            if let Err(e) = approvals::may_reject(&ctx.db, org.org.id, user, id).await {
+                return onto_error(e);
+            }
+            None
+        }
+    };
+    let decided = decide_now(&ctx, &org, id, kind, &body).await?;
+    if last.is_none() || !decided.status().is_success() {
+        return Ok(decided);
+    }
+    // The view shows the approval that let the decision run.
+    approvals::record_final(&ctx.db, id, last, user, reason).await;
+    match proposals::get(&ctx.db, org.org.id, id).await {
+        Ok(v) => format::json(v),
+        Err(e) => onto_error(e),
+    }
+}
+
+/// Runs the decision itself, by the proposal's kind.
+async fn decide_now(
+    ctx: &AppContext,
+    org: &OrgContext,
+    id: Uuid,
+    kind: ProposalKind,
+    body: &ProposalDecision,
+) -> Result<Response> {
     if kind == ProposalKind::ToolCall && body.decision == DecisionKind::Accept {
-        return accept_tool_call(&ctx, &org, id, &body).await;
+        return accept_tool_call(ctx, org, id, body).await;
     }
     // Marking a table is a governance decision (governance.md D804).
     if kind == ProposalKind::DatasetMark && body.decision == DecisionKind::Accept {
@@ -377,9 +437,9 @@ async fn decide(
         let accepted = crate::services::governance::accept_dataset_mark(
             &ctx.db,
             org.org.id,
-            &actor(&org),
+            &actor(org),
             id,
-            &body,
+            body,
         )
         .await;
         return match accepted {
@@ -387,8 +447,7 @@ async fn decide(
             Err(e) => onto_error(e),
         };
     }
-    match crate::services::ontology::erase::decide(&ctx, org.org.id, &actor(&org), id, &body).await
-    {
+    match crate::services::ontology::erase::decide(ctx, org.org.id, &actor(org), id, body).await {
         Ok(v) => format::json(v),
         Err(e) => onto_error(e),
     }

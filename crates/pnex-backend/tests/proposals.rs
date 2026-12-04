@@ -413,6 +413,7 @@ async fn a_routed_proposal_reaches_its_assignee_escalates_and_expires() {
                 remind_in_s: Some(1_800),
                 expires_in_s: Some(7_200),
                 escalate_to: Some(to(AssigneeKind::Role, "owner")),
+                ..Default::default()
             },
             ..group_link(&a, &b, "wikidata")
         };
@@ -1179,6 +1180,150 @@ async fn notices_leave_by_email_and_by_the_team_channel() {
             "{log}"
         );
         assert!(!log.to_string().contains("team@example.com"));
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
+async fn approval_steps_need_each_approver_in_order() {
+    use pnex_core::ontology::proposal::ApprovalStep;
+    with_app(|server, env| async move {
+        let org = server
+            .get("/api/v1/user-info")
+            .add_header("Authorization", format!("Bearer {}", env.alice))
+            .await
+            .json::<Value>()["orgs"][0]["id"]
+            .as_i64()
+            .unwrap();
+        let (st, _) = call(
+            &server,
+            "POST",
+            "/api/v1/ontology/packs/prospecting_b2b/install",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!(st, 200);
+        let (st, _) = call(&server, "GET", "/api/v1/user-info", &env.bob, org, None).await;
+        assert_eq!(st, 200);
+        common::join_org(
+            &server,
+            &env.alice,
+            &env.bob,
+            org,
+            "bob@example.com",
+            "member",
+        )
+        .await;
+        let user_id = |email: &'static str| {
+            let db = env.db.clone();
+            async move {
+                db.query_one_raw(Statement::from_string(
+                    DbBackend::Postgres,
+                    format!("SELECT id FROM users WHERE email = '{email}'"),
+                ))
+                .await
+                .unwrap()
+                .unwrap()
+                .try_get::<i64>("", "id")
+                .unwrap()
+            }
+        };
+        let (alice, bob) = (
+            user_id("alice@example.com").await,
+            user_id("bob@example.com").await,
+        );
+        let mut ids = Vec::new();
+        for t in ["A", "B", "C"] {
+            let (st, o) = call(
+                &server,
+                "POST",
+                "/api/v1/ontology/objects",
+                &env.alice,
+                org,
+                Some(json!({"type_key": "organization", "title": t, "properties": {}})),
+            )
+            .await;
+            assert_eq!(st, 201, "{o}");
+            ids.push(o["id"].as_str().unwrap().to_string());
+        }
+        let step = |kind, r: String, count| ApprovalStep {
+            who: Assignee { kind, reference: r },
+            count,
+        };
+        let with = |approval: Vec<ApprovalStep>, to: &str| ProposalInput {
+            routing: Routing {
+                approval,
+                ..Default::default()
+            },
+            ..group_link(&ids[0], to, "wikidata")
+        };
+        let decide = |id: uuid::Uuid, token: String, decision: &'static str| {
+            let server = &server;
+            async move {
+                call(
+                    server,
+                    "POST",
+                    &format!("/api/v1/proposals/{id}/decision"),
+                    &token,
+                    org,
+                    Some(json!({"decision": decision, "reason": "checked"})),
+                )
+                .await
+            }
+        };
+
+        // Alice, then Bob: in this order.
+        let ordered = with(
+            vec![
+                step(AssigneeKind::User, alice.to_string(), 1),
+                step(AssigneeKind::User, bob.to_string(), 1),
+            ],
+            &ids[1],
+        );
+        let id = propose(&env.db, org, &ordered).await.unwrap().expect("new");
+        let (st, e) = decide(id, env.bob.clone(), "accept").await;
+        assert_eq!(
+            (st, e["error"].as_str()),
+            (403, Some("proposal-not-approver")),
+            "{e}"
+        );
+        let (st, p) = decide(id, env.alice.clone(), "accept").await;
+        assert_eq!((st, p["status"].as_str()), (200, Some("proposed")), "{p}");
+        assert_eq!(p["approvals"].as_array().map(Vec::len), Some(1), "{p}");
+        assert_eq!(p["approvals"][0]["by"], "Alice Martin", "{p}");
+        assert_eq!(p["assignee"]["ref"], bob.to_string(), "{p}");
+        let (st, _) = decide(id, env.alice.clone(), "accept").await;
+        assert_eq!(st, 403);
+        let (st, p) = decide(id, env.bob.clone(), "accept").await;
+        assert_eq!((st, p["status"].as_str()), (200, Some("accepted")), "{p}");
+        assert_eq!(p["approvals"].as_array().map(Vec::len), Some(2), "{p}");
+        assert_eq!(p["approval"][1]["who"]["name"], "Bob Dupont", "{p}");
+
+        // Two owners asked, one approved: still open; one rejection by an approver rejects.
+        let two = with(vec![step(AssigneeKind::Role, "owner".into(), 2)], &ids[2]);
+        let id = propose(&env.db, org, &two).await.unwrap().expect("new");
+        let (st, p) = decide(id, env.alice.clone(), "accept").await;
+        assert_eq!((st, p["status"].as_str()), (200, Some("proposed")), "{p}");
+        let (st, _) = decide(id, env.alice.clone(), "accept").await;
+        assert_eq!(st, 403);
+        let (st, _) = decide(id, env.bob.clone(), "reject").await;
+        assert_eq!(st, 403, "bob is no owner");
+        let (st, p) = decide(id, env.alice.clone(), "reject").await;
+        assert_eq!((st, p["status"].as_str()), (200, Some("rejected")), "{p}");
+
+        // An agent approves tool calls only.
+        let agent = with(
+            vec![step(
+                AssigneeKind::Agent,
+                uuid::Uuid::new_v4().to_string(),
+                1,
+            )],
+            &ids[2],
+        );
+        assert!(propose(&env.db, org, &agent).await.is_err());
     })
     .await;
 }

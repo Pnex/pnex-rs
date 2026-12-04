@@ -437,7 +437,7 @@ Chaque écriture reste une proposition `tool_call`, même en autonome, pour un j
 
 - **Mode par outil (D833)** : `AgentSpec.gate` associe un outil d'écriture à `human` (défaut), `autonomous`, `validator` ou `chain`.
 - **Droits (D834)** : une écriture autonome, ou acceptée par le validateur, s'exécute par `tools::execute` avec le compte de service de l'agent demandeur. Mêmes validations, mêmes 409. Une décision humaine s'exécute avec les droits de la personne.
-- **État (D835)** : la porte vit dans les `values` de la proposition (`gate`, `gate_stage`, `validator`), pas dans des colonnes. La boîte « À valider » reste inchangée.
+- **État (D835, D1064)** : la porte vit dans les étapes d'approbation de la proposition (`proposals.md` D1064). `validator` = [agent], `chain` = [agent, rôle member], `human` = aucune étape. `values.validator` garde le run du validateur et sa réponse, que compte le disjoncteur.
 - **Validateur (D836)** : `AgentSpec.validator_id` désigne un agent interne de l'org. La demande lui arrive en fichier d'entrée `request`, balisé comme donnée. La première ligne de sa réponse dit `ACCEPT` ou `REJECT`. Il ne modifie jamais la demande.
 - **Séparation (D837)** : le validateur n'est ni le demandeur, ni un agent de la chaîne du run demandeur. Sinon, la demande va à une personne.
 - **Jamais délégable (D838)** : un outil dont la permission relève de `iam`, `secrets`, `governance`, `devices`, `controls` ou `ota`, ou dont le verbe est `delete` ou `purge`, prend seulement `human` (`not_delegable`).

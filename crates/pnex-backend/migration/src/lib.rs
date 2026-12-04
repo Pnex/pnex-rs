@@ -188,6 +188,7 @@ mod m20261203_000193_proposal_routing;
 mod m20261203_000194_user_notices;
 mod m20261203_000195_notice_sends;
 mod m20261203_000196_outbox_consumers;
+mod m20261204_000197_proposal_approvals;
 
 pub struct Migrator;
 
@@ -372,6 +373,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261203_000194_user_notices::Migration),
             Box::new(m20261203_000195_notice_sends::Migration),
             Box::new(m20261203_000196_outbox_consumers::Migration),
+            Box::new(m20261204_000197_proposal_approvals::Migration),
         ]
     }
 }

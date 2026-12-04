@@ -576,7 +576,7 @@ async fn the_gate_runs_validates_or_hands_writes_to_a_person() {
         assert_eq!(flows("auto").await, 1, "written without a person");
         let p = last_request(&server, &ctx, a, org, &wid).await;
         assert_eq!((p["status"].as_str(), p["reason"].as_str()), (Some("accepted"), Some("autonomous")), "{p}");
-        assert_eq!(p["values"]["gate"], "autonomous");
+        assert!(p.get("approval").is_none(), "{p}");
 
         // A validator that accepts: the write runs with the asking agent's account.
         let put = |gate: &'static str, version: i64| {
@@ -595,7 +595,7 @@ async fn the_gate_runs_validates_or_hands_writes_to_a_person() {
         run(&server, &ctx, a, org, &wid).await;
         assert_eq!(flows("checked").await, 0, "waits for the validator");
         let p = last_request(&server, &ctx, a, org, &wid).await;
-        assert_eq!(p["values"]["gate_stage"], "validator", "{p}");
+        assert_eq!(p["approval"][0]["who"]["kind"], "agent", "{p}");
         script.lock().unwrap().push_back(text("ACCEPT\nA small metric flow."));
         play_validator(&server, &ctx, a, org, &p).await;
         assert_eq!(flows("checked").await, 1, "accepted by the validator");
@@ -628,7 +628,10 @@ async fn the_gate_runs_validates_or_hands_writes_to_a_person() {
         script.lock().unwrap().push_back(text("ACCEPT"));
         play_validator(&server, &ctx, a, org, &p).await;
         let p = last_request(&server, &ctx, a, org, &wid).await;
-        assert_eq!((p["status"].as_str(), p["values"]["gate_stage"].as_str()), (Some("proposed"), Some("human")), "{p}");
+        assert_eq!(p["status"], "proposed", "{p}");
+        assert_eq!(p["approvals"].as_array().map(Vec::len), Some(1), "the validator approved: {p}");
+        assert_eq!(p["approval"][1]["who"]["ref"], "member", "{p}");
+        assert_eq!(p["assignee"]["ref"], "member", "handed to a person: {p}");
         assert_eq!(flows("chained").await, 0, "a person still decides");
 
         // A tripped validator: requests go to a person until it is re-armed.
@@ -645,7 +648,8 @@ async fn the_gate_runs_validates_or_hands_writes_to_a_person() {
         }
         run(&server, &ctx, a, org, &wid).await;
         let p = last_request(&server, &ctx, a, org, &wid).await;
-        assert_eq!(p["values"]["gate_stage"], "human", "{p}");
+        assert_eq!(p["approval"][0]["who"]["kind"], "role", "{p}");
+        assert_eq!(p["approval"].as_array().map(Vec::len), Some(2), "{p}");
         assert!(p["values"].get("validator").is_none(), "{p}");
         let (_, v) = call(&server, a, org, "GET", &format!("/api/v1/agents/{vid}"), None).await;
         assert_eq!(v["validator_tripped"], "rate");

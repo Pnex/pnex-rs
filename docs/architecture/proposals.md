@@ -256,6 +256,20 @@ est une ligne datée, avec son auteur et son motif. Le demandeur et sa chaîne d
 peuvent pas approuver (séparation, D563). La proposition est acceptée à la N-ième approbation.
 `chain` (D563) devient un cas de cette règle : un validateur, puis une personne.
 
+Réponses de Shan (2026-12-04) :
+- `approval` est une liste d'étapes `{who, count}`, prises dans l'ordre. Une approbation sans ordre
+  est une seule étape avec `count` = N.
+- `who` a la forme du destinataire de D1063 : un membre, une équipe ou un rôle de l'org. Le kind
+  `agent` désigne un agent validateur. Seule la porte D563 le met, sur une proposition `tool_call`.
+- Un approbateur détient `proposals:decide`, appartient au `who` de l'étape courante et n'a pas
+  encore approuvé la proposition. Le serveur refuse les autres (`proposal-not-approver`). Un rôle
+  géré est un minimum : un admin approuve une étape `rôle member`. Un rôle de l'org, une équipe
+  ou un membre est exact. L'auteur n'approuve jamais (`proposal-own`).
+- Un rejet vient d'un approbateur d'une des étapes. Un seul rejet rejette la proposition.
+- Une étape finie passe la proposition au `who` de l'étape suivante, avec un avis.
+- Les modes `validator` et `chain` de D563 s'écrivent en étapes : `[agent]` et `[agent, rôle member]`.
+  Un validateur hors service (disjoncteur, chaîne du demandeur) devient une étape `rôle member`.
+
 #### D1065 — Trace durable des transitions
 
 Une transition déclarée (D1062) écrit une ligne en base, dans la transaction de l'écriture : objet,
@@ -267,18 +281,18 @@ Une transition déclarée (D1062) écrit une ligne en base, dans la transaction 
 | Route | Effet | Permission | MCP |
 |---|---|---|---|
 | `GET /api/v1/proposals` | liste, filtres `status`, `kind` (liste à virgules), `origin` (préfixe), objet, `assigned` | `proposals:read` | exposé |
-| `GET /api/v1/proposals/{id}` | une proposition | `proposals:read` | exposé |
+| `GET /api/v1/proposals/{id}` | une proposition, avec `approval` (étapes) et `approvals` (approbations données) | `proposals:read` | exposé |
 | `POST /api/v1/proposals/{id}/decision` | `decision` (`accept` / `reject`), `reason`, `values` | `proposals:decide` | exclu (sign-off) |
 | `PATCH /api/v1/proposals/{id}/routing` | `assignee` (`{kind, ref}`), `due_at` ; un champ absent reste | `proposals:decide` | exclu (sign-off) |
 
 - **Filtre `assigned`** : `me` (au membre appelant), `my_teams` (aussi à ses équipes et à ses rôles).
-- **Routage d'un producteur** : `routing` = `{assignee, due_in_s, remind_in_s, expires_in_s, escalate_to}`, dans `ProposalInput` et dans la configuration des nœuds `object_upsert` et `link_upsert` (avec `propose`). Le service `proposal_routing` balaie la relance, l'échéance et l'expiration chaque minute. Chaque étape, l'envoi et une réassignation mettent un avis dans la cloche du destinataire (`notifications.md` D1067). Un avis à une équipe ou à un rôle part à chaque membre.
+- **Routage d'un producteur** : `routing` = `{assignee, due_in_s, remind_in_s, expires_in_s, escalate_to, approval}`, dans `ProposalInput` et dans la configuration des nœuds `object_upsert` et `link_upsert` (avec `propose`). Le service `proposal_routing` balaie la relance, l'échéance et l'expiration chaque minute. Chaque étape, l'envoi et une réassignation mettent un avis dans la cloche du destinataire (`notifications.md` D1067). Un avis à une équipe ou à un rôle part à chaque membre.
 
 - **Kinds** : `object_create`, `object_update`, `link_create`, `link_update`, `link_close`, `case_event`, `voice_span` (lu, jamais stocké), `object_erase`, `tool_call`, `dataset_mark`.
 - **Statuts** : `proposed`, `accepted`, `rejected`, `superseded`, `expired`.
 - **Origines** : `import:<id>@<run>`, `flow:<id>@<version>:<node>`, `detector:<clé>`, `llm:<modèle>`, `agent:<id>`, `assistant`.
-- **Code d'erreur** : `proposal-decided`.
-- **Code** : `pnex_core::ontology::proposal`, `services/ontology/proposals.rs`, `controllers/proposals.rs`, `services/ontology/proposal_routing.rs`, migrations 000046 (table), 000047 (D376), 000049 (détections des dossiers), 000187 (D1063 lot 1).
+- **Codes d'erreur** : `proposal-decided`, `proposal-own`, `proposal-not-approver`.
+- **Code** : `pnex_core::ontology::proposal`, `services/ontology/proposals.rs`, `controllers/proposals.rs`, `services/ontology/proposal_routing.rs`, migrations 000046 (table), 000047 (D376), 000049 (détections des dossiers), 000187 (D1063 lot 1), 000197 (D1064, table `proposal_approvals`). Étapes : `services/ontology/approvals.rs`.
 - **UI** : page « À valider » (`/proposals`, menu Connaissance) : onglets par statut avec leur nombre, filtre par sorte, origine passée par l'adresse, panneau de détail (avant/après d'une modification, preuves, origine), décision en lot, clavier J/K/A/R ; colonne et section « Demandée à » (destinataire, échéance, expiration, escalade), filtre « À moi » / « Mes équipes », dialogue « Réassigner » ; section des propositions ouvertes en tête de la page d'un objet. Fiche `assistant-kb/proposals.md`. Lexique : « Proposition » (`design-system.md` §7).
 - **Tests** : `tests/proposals.rs`, `ontology` `case_detections_are_proposed_and_reviewed_by_a_human`, `media_review` `voice_proposals_respect_what_people_decided`, `partner_watch`, e2e `proposals.spec.ts`.
 
@@ -291,7 +305,7 @@ Une transition déclarée (D1062) écrit une ligne en base, dans la transaction 
   - **Q-P2** : les données communautaires (Wikidata) entrent en propositions. Défaut appliqué.
   - **Q-P4** : une proposition sans réponse n'expire pas. Défaut appliqué, sans filtre d'ancienneté dans la boîte.
   - **Q-P5** : « Corriger et accepter » vaut pour les propriétés. Défaut appliqué.
-- **D1062–D1065** (acceptées le 2026-12-03). Le lot 1 de D1063 est codé. Le reste n'est pas codé. Réponses de Shan :
+- **D1062–D1065** (acceptées le 2026-12-03). D1063 et D1064 sont codées. D1062 et D1065 ne sont pas codées. Réponses de Shan :
   - un pipeline qui recopie l'état d'un outil source (D998) passe outre les transitions, car la source
     affirme l'état ;
   - avec plusieurs approbateurs, un seul rejet rejette la proposition ;
@@ -324,8 +338,7 @@ Une transition déclarée (D1062) écrit une ligne en base, dans la transaction 
     « Modifier » crée la ligne de l'org dans `notify_templates`, « Rétablir » la supprime ;
   - l'e-mail part dans la langue du membre. L'UI enregistre cette langue sur le compte. Sans langue
     enregistrée, l'e-mail part en anglais.
-- **Interface** : l'écran attend le lot 2 de D1063 pour la liste des avis du panneau, et D1064 pour la
-  liste des approbations. Une règle d'org (`rules.md`) ne fixe pas encore de routage : seuls les nœuds
+- **Interface** : une règle d'org (`rules.md`) ne fixe pas encore de routage : seuls les nœuds
   `object_upsert` et `link_upsert` et les producteurs du code le font. Une cible de pipeline qui
   propose (`pipeline_engine`) ne fixe pas non plus de routage.
   La recherche dans la boîte n'existe pas encore. Ordre de Shan (2026-12-03) : D1063, puis la boîte

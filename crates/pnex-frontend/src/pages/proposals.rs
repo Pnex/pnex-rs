@@ -7,8 +7,7 @@ use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::ontology::page_render::text;
 use pnex_core::ontology::proposal::{
-    Assignee, AssigneeKind, AssigneeView, DecisionKind, ProposalKind, ProposalStatus, ProposalView,
-    RoutingUpdate,
+    Assignee, AssigneeKind, DecisionKind, ProposalKind, ProposalStatus, ProposalView, RoutingUpdate,
 };
 
 use crate::api;
@@ -20,7 +19,9 @@ use crate::components::crud::layout::ListLayout;
 use crate::components::crud::pager::ListPager;
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
-use crate::components::proposals_table::{gate_note, label, shown_values, DecisionDialog};
+use crate::components::proposals_table::{
+    assignee_name, gate_note, given_on, label, shown_values, DecisionDialog,
+};
 use crate::components::ui::{
     BTN_DANGER, BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_HELP, FIELD_LABEL, INPUT, PANEL, TAB,
     TAB_ACTIVE, TAB_BAR,
@@ -42,16 +43,6 @@ const ASSIGNED: [(Option<&str>, &str); 3] = [
     (Some("me"), "proposals-assigned-me"),
     (Some("my_teams"), "proposals-assigned-teams"),
 ];
-
-/// An assignee's name: a managed role by its translated label.
-fn assignee_name(a: &AssigneeView) -> String {
-    let managed = ["viewer", "member", "admin", "owner"];
-    if a.kind == AssigneeKind::Role && managed.contains(&a.reference.as_str()) {
-        t!(&format!("access-managed-{}", a.reference)).to_string()
-    } else {
-        a.name.clone()
-    }
-}
 
 /// True once the due date has passed.
 fn overdue(due_at: &str) -> bool {
@@ -566,7 +557,28 @@ fn Detail(
     let gate = gate_note(&p);
     let created = date_label(&p.created_at);
     let decided = p.decided_at.as_deref().map(date_label);
-    let correctable = p.kind != ProposalKind::ToolCall;
+    // A correction is a new write: never with approval steps (D1064).
+    let correctable = p.kind != ProposalKind::ToolCall && p.approval.is_empty();
+    let steps: Vec<(String, Vec<String>)> = p
+        .approval
+        .iter()
+        .enumerate()
+        .map(|(i, s)| {
+            let by = given_on(&p, i).iter().map(|a| a.by.clone()).collect();
+            (
+                t!(
+                    "proposals-approval-step",
+                    step : i + 1,
+                    steps : p.approval.len(),
+                    who : assignee_name(&s.who),
+                    given : given_on(&p, i).len(),
+                    count : s.count
+                )
+                .to_string(),
+                by,
+            )
+        })
+        .collect();
     let here = decidable_here(&p);
     let media = p
         .values
@@ -687,6 +699,29 @@ fn Detail(
                     }
                     if let Some(e) = expires {
                         p { class: "text-xs text-slate", {t!("proposals-expires", at : e)} }
+                    }
+                }
+                if !steps.is_empty() {
+                    section {
+                        class: "space-y-1",
+                        "data-testid": "proposal-approvals",
+                        h3 { class: "text-sm font-semibold text-ink", {t!("proposals-approvals")} }
+                        ol { class: "space-y-1.5",
+                            for (i, (line, by)) in steps.into_iter().enumerate() {
+                                li {
+                                    key: "{i}",
+                                    class: "text-sm text-ink wrap-anywhere",
+                                    "{line}"
+                                    for (j, who) in by.into_iter().enumerate() {
+                                        span {
+                                            key: "{j}",
+                                            class: "block text-xs text-slate",
+                                            {t!("proposals-approval-by", who : who)}
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 NoticeLog { key: "{p.id}", id: p.id.clone() }
@@ -869,7 +904,7 @@ fn Reassign(
         (Some((m, _, _)), AssigneeKind::User) => m.clone(),
         (Some((_, t, _)), AssigneeKind::Team) => t.clone(),
         (Some((_, _, r)), AssigneeKind::Role) => r.clone(),
-        (None, _) => Vec::new(),
+        (_, AssigneeKind::Agent) | (None, _) => Vec::new(),
     };
     let id = proposal.id.clone();
     let submit = move |_| {

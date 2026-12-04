@@ -3040,6 +3040,55 @@
         },
         "type": "object"
       },
+      "ApprovalStepView": {
+        "description": "An approval step as the inbox shows it.",
+        "properties": {
+          "count": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "who": {
+            "$ref": "#/components/schemas/AssigneeView"
+          }
+        },
+        "required": [
+          "who",
+          "count"
+        ],
+        "type": "object"
+      },
+      "ApprovalView": {
+        "description": "One approval given (D1064).",
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "by": {
+            "description": "Display name of the member or agent (never an identifier, R4).",
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "step": {
+            "description": "Index of the step, from 0.",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "step",
+          "by",
+          "at"
+        ],
+        "type": "object"
+      },
       "ArtifactForm": {
         "description": "How the bytes of an artifact read: one file, or a folder as a tar archive.",
         "enum": [
@@ -3558,7 +3607,8 @@
         "enum": [
           "user",
           "team",
-          "role"
+          "role",
+          "agent"
         ],
         "type": "string"
       },
@@ -27500,6 +27550,20 @@
               "string",
               "null"
             ]
+          },
+          "approval": {
+            "description": "Approval steps (D1064); empty when one decision is enough.",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalStepView"
+            },
+            "type": "array"
+          },
+          "approvals": {
+            "description": "Approvals given so far, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalView"
+            },
+            "type": "array"
           },
           "assignee": {
             "$ref": "#/components/schemas/AssigneeView"
@@ -94441,7 +94505,7 @@
     },
     "/api/v1/proposals/{id}/decision": {
       "post": {
-        "description": "`accept` writes what the proposal says through the same checks as the ontology pages (optionally with corrected `values`), provenance `proposal:<id>`; `reject` keeps it with its reason so the same values are never proposed again. Accepting an erasure (`object_erase`, from the retention queue) erases the object's personal data (`POST /ontology/objects/{id}/erase`) and needs a person: never an org rule. Accepting a `tool_call` (a write of an internal agent, D785) runs its exact arguments with the decider's rights; a refusal of the tool keeps it open (409 with the tool's code, or `proposal-tool-failed`). Accepting a `dataset_mark` (personal data detected in a table) marks the table and needs `governance:write`. Repeating the same decision is harmless. Needs the right to decide proposals and to write the type concerned.",
+        "description": "`accept` writes what the proposal says through the same checks as the ontology pages (optionally with corrected `values`), provenance `proposal:<id>`; `reject` keeps it with its reason so the same values are never proposed again. Accepting an erasure (`object_erase`, from the retention queue) erases the object's personal data (`POST /ontology/objects/{id}/erase`) and needs a person: never an org rule. Accepting a `tool_call` (a write of an internal agent, D785) runs its exact arguments with the decider's rights; a refusal of the tool keeps it open (409 with the tool's code, or `proposal-tool-failed`). Accepting a `dataset_mark` (personal data detected in a table) marks the table and needs `governance:write`. With approval steps (`approval`), an `accept` short of the last approval is recorded and the proposal stays open, handed to the next step's approvers. Repeating the same decision is harmless. Needs the right to decide proposals and to write the type concerned.",
         "operationId": "proposals_decide",
         "parameters": [
           {
@@ -94514,7 +94578,7 @@
                 }
               }
             },
-            "description": "`access-denied` (also when the type's pack reserves decisions to `<pack>:validate`, as `maintenance:validate`), `ontology-write-forbidden` by the type's write role, or `proposal-own` (the author accepts their own proposal) · `access-denied` (`args.permission` = `proposals:decide`): the caller's role does not grant it"
+            "description": "`access-denied` (also when the type's pack reserves decisions to `<pack>:validate`, as `maintenance:validate`), `ontology-write-forbidden` by the type's write role, `proposal-own` (the author accepts their own proposal), or `proposal-not-approver` (with approval steps: not an approver of the current step, or approved already; a rejection comes from an approver of any step) · `access-denied` (`args.permission` = `proposals:decide`): the caller's role does not grant it"
           },
           "404": {
             "content": {

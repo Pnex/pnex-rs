@@ -670,6 +670,7 @@ impl LoopPolicy for AgentPolicy<'_> {
         arguments: &Value,
         tainted: bool,
     ) -> (ToolTrace, String) {
+        let mode = gate::effective(self.gate_of(name), name, tainted);
         let input = ProposalInput {
             kind: Some(ProposalKind::ToolCall),
             type_key: name.to_string(),
@@ -683,16 +684,16 @@ impl LoopPolicy for AgentPolicy<'_> {
             .unwrap_or_default(),
             evidence: json!({ "run_id": self.run.to_string() }),
             origin: format!("agent:{}", self.agent_id),
+            routing: pnex_core::ontology::proposal::Routing {
+                approval: gate::steps(mode, self.validator),
+                ..Default::default()
+            },
             ..Default::default()
         };
-        let mode = gate::effective(self.gate_of(name), name, tainted);
         let (ok, content) = match proposals::propose(&self.ctx.db, self.c.org_id, &input).await {
             Ok(Some(id)) => {
                 self.journal
                     .push(format!("proposal {id}: {name} ({})", mode.as_str()));
-                if let Err(e) = gate::mark(&self.ctx.db, self.c.org_id, id, mode).await {
-                    tracing::warn!(proposal = %id, error = %e, "gate mode not recorded");
-                }
                 self.decide(id, mode, name, arguments).await
             }
             Ok(None) => (

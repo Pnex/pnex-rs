@@ -4,9 +4,9 @@ title: Proposals to validate
 kind: feature
 pages: /proposals
 nodes: 
-err_codes: proposal-decided, proposal-own, ontology-version-conflict
+err_codes: proposal-decided, proposal-own, proposal-not-approver, ontology-version-conflict
 tools: 
-tags: assignee, destinataire, due date, échéance, escalation, escalade, expired, expirée, reassign, réassigner, mine, à moi, my teams, mes équipes, batch, lot, keyboard, clavier, voice, voix, recognized voice, voix reconnue, automatic, automatique, rule, règle, to validate, à valider, proposal, proposition, accept, accepter, reject, rejeter, inbox, review, machine, community data, wikidata, candidate, candidat, decided by, décidé par, field note, note terrain, validator, valideur
+tags: assignee, destinataire, due date, échéance, escalation, escalade, expired, expirée, reassign, réassigner, mine, à moi, my teams, mes équipes, batch, lot, keyboard, clavier, voice, voix, recognized voice, voix reconnue, automatic, automatique, rule, règle, to validate, à valider, proposal, proposition, accept, accepter, reject, rejeter, inbox, review, machine, community data, wikidata, candidate, candidat, decided by, décidé par, field note, note terrain, validator, valideur, approval, approbation, step, étape
 ---
 Some writes come from a source that is not sure it is right: a group link from a community source, a website candidate, a value read by a model, a detection on the tracks of an investigation case. They do not enter the ontology on their own. They wait as **proposals** on the **To validate** page (Knowledge menu), and on the page of each object concerned.
 
@@ -25,6 +25,7 @@ Some writes come from a source that is not sure it is right: a group link from a
 - **Detail panel**: click a row to open it beside the table: what changes (for a change, today's value beside the proposed one), the objects, the evidence, the origin and the decision.
 - **Batch**: tick several rows, then **Accept selection** or **Reject selection** (one reason for all). A proposal you filed stays to validate: another member accepts it.
 - **Asked of**: a proposal can be addressed to a member, a team or a role, with a due date. Filter **Mine** (addressed to you) or **My teams** (also to your teams and roles). Past its due date, an open proposal goes to the person or role named for escalation, once (**Escalated**). Past its expiry date, it becomes **Expired**: the same value may be proposed again. **Reassign** (members who may decide) hands it to someone else or moves its due date; a new due date restarts the escalation. A flow sets these with the routing of its *object upsert* or *link upsert* node (with propose).
+- **Approvals**: a proposal can ask for approvals in steps, taken in order: for example two owners, then a member of the Finance team. Each approval keeps who gave it and when (detail panel, **Approvals**). Accept on a step short of its last approval records yours; the proposal stays to validate and goes to the next step's people. A role asked at a step is a minimum: an admin approves a step asked of members. Correct and accept is not offered: approvers approve what was proposed. One rejection by a person of any step rejects it. An agent's request with a validator agent starts with the validator's step.
 - **Told** (detail panel): who was told about the proposal and how: each member's **Bell** (read or unread), their **E-mail** and the **Team channel**, each pending, sent, failed or not sent. A member who turned their e-mail off on their profile gets only the bell. The cause of a failed send is in Notifications › Delivery log.
 - **Keyboard**: J and K move through the page, A accepts the open proposal, R opens its rejection.
 
@@ -33,4 +34,5 @@ Viewers read the proposals but do not decide. A person never accepts a proposal 
 ## Good to know
 - *proposal-decided*: someone already decided it the other way, a newer proposal replaced it, or it expired; refresh the list.
 - *proposal-own*: you filed this proposal; another member accepts it.
+- *proposal-not-approver*: the step that waits is not yours (see Approvals in the detail panel), or you approved it already: another person of that step approves it.
 - *ontology-version-conflict* on accepting a change: the object was edited since the value was read; the proposal stays to validate; reject it if it no longer applies.

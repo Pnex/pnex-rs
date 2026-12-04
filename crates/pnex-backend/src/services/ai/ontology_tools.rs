@@ -135,6 +135,11 @@ fn onto_error(e: OntologyError) -> ToolError {
             "the user filed this proposal; another person accepts it".into(),
             None,
         ),
+        OntologyError::ProposalNotApprover => coded(
+            c::PROPOSAL_NOT_APPROVER,
+            "the user is not an approver of this step; only a person decides proposals".into(),
+            None,
+        ),
         OntologyError::CaseProposalStale => coded(
             c::CASE_PROPOSAL_STALE,
             "this proposal was already reviewed by the user; only the user retains or rejects proposals".into(),

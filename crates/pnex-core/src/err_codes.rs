@@ -1120,6 +1120,9 @@ pub const DOCUMENT_TEXT_UNREADABLE: &str = "document-text-unreadable";
 pub const PROPOSAL_DECIDED: &str = "proposal-decided";
 /// The person who filed a proposal tries to accept it (parts-docs.md PD1d).
 pub const PROPOSAL_OWN: &str = "proposal-own";
+/// The caller is not an approver of the proposal's current step, or approved it already
+/// (proposals.md D1064).
+pub const PROPOSAL_NOT_APPROVER: &str = "proposal-not-approver";
 /// Making a property unique (D302) on a type whose objects already share\nvalues; `args.property`, `args.values` (first duplicates, comma-separated).
 pub const ONTOLOGY_UNIQUE_DUPLICATES: &str = "ontology-unique-duplicates";
 /// A person is attached to a case only once its processing basis is declared
@@ -1599,6 +1602,7 @@ pub const ALL: &[&str] = &[
     DOCUMENT_TEXT_UNREADABLE,
     PROPOSAL_DECIDED,
     PROPOSAL_OWN,
+    PROPOSAL_NOT_APPROVER,
     ONTOLOGY_UNIQUE_DUPLICATES,
     CASE_LEGAL_BASIS_REQUIRED,
     ONTOLOGY_LINK_MEMBER_ONLY,

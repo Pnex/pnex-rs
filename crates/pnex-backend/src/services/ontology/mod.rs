@@ -11,6 +11,7 @@
 
 pub mod actions;
 pub mod aggregate;
+pub mod approvals;
 pub mod cases;
 pub mod changes;
 pub mod erase;
@@ -97,6 +98,9 @@ pub enum OntologyError {
     /// The person who filed the proposal may not accept it (parts-docs.md PD1d).
     #[error("proposal own")]
     ProposalOwn,
+    /// Not an approver of the current step, or approved already (D1064).
+    #[error("proposal not approver")]
+    ProposalNotApprover,
     /// A track file that cannot be imported (`err_codes::TRACK_IMPORT_*`).
     #[error("track import: {0}")]
     TrackImport(&'static str),
