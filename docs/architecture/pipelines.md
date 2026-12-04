@@ -26,7 +26,7 @@ Un pipeline fait entrer des données externes dans PneX. Il lit une source (fich
 - **Débit mesuré** : éléments, lignes et octets par heure, comptés dans le journal des exécutions sur 1 h et sur 24 h (D1079).
 - **Couverture** : l'état de chaque élément, rangé par période de l'axe de progression et par partition (D1081).
 - **Parallélisme** : le nombre de runs d'un pipeline et d'éléments d'un run qui tournent en même temps (D1086).
-- **Lignage de l'org** : le graphe des sources, pipelines, Tables, types d'objets et flows d'une org, avec l'état de chaque nœud (D1089).
+- **Lignage** : les voisins d'un objet de données, à un niveau : ce qui l'alimente (amont) et ce qu'il alimente (aval). Un objet de données est une source, un pipeline, une Table, un type d'objet ou un flow (D1089).
 
 ```mermaid
 ---
@@ -569,7 +569,7 @@ flowchart LR
 
 L'éditeur utilise la coquille commune `EditorShell` (D222), comme l'éditeur de flows. Le partage du travail reste celui de D998 : le pipeline ingère le volume et les traitements lents, le flow réagit et organise les petites données. La palette d'un pipeline ne propose donc aucune décision d'organisation.
 
-**Lignage de l'org (D1089).**
+**Lignage (D1089).**
 
 ```mermaid
 ---
@@ -587,12 +587,16 @@ flowchart LR
   fl -->|pipeline_ask| pl
 ```
 
-Le lignage de l'org est un graphe calculé à la lecture. Les arêtes viennent de trois endroits :
+Le lignage se lit toujours à partir d'un objet, jamais pour toute l'org : une org peut avoir 10 000 pipelines. Il est calculé à la lecture, un niveau à la fois. Les arêtes viennent de trois endroits :
 - les documents des pipelines : `hosts`, connecteurs, Tables lues et écrites, types écrits par `write objects`.
 - le lignage des transactions (D574).
 - les flows déployés : leurs déclencheurs et leurs nœuds `pipeline_ask`.
 
-Chaque nœud porte son état : l'état d'un pipeline (§3.15), une Table en retard (`max_age_hours`), un flow arrêté. Une panne se lit donc avec tout ce qu'elle touche en aval.
+Chaque voisin porte son état : l'état d'un pipeline (§3.15), une Table en retard (`max_age_hours`), un flow arrêté. Le lignage se montre sous deux formes, choix de Shan (2026-12-04) :
+- **Amont et aval, en texte** : la page d'un pipeline, d'une Table, d'un type ou d'un flow liste ses voisins, groupés par sorte, avec leur état. Chaque groupe est paginé.
+- **Vue centrée** : « Voir le lignage » ouvre un graphe centré sur l'objet, avec un niveau de chaque côté. Un clic sur un voisin déplie ses propres voisins. Au-delà de 20 voisins d'une même sorte, le graphe les regroupe en un nœud (« 312 Tables »), et le groupe s'ouvre en liste paginée.
+
+Un pipeline en échec ou en pause dit dans la liste ce qu'il touche à un niveau : « bloque 3 Tables, 1 flow ». Le compte vient du même calcul.
 
 ## 4. Exigences
 
@@ -644,8 +648,8 @@ Chaque nœud porte son état : l'état d'un pipeline (§3.15), une Table en reta
 14. Le parallélisme effectif ne doit jamais dépasser le plafond de l'org. Aucune variable d'environnement ne doit le régler (D1086).
 15. Deux runs ne doivent jamais prendre le même élément. Une écriture `replace: true` ou une étape `connector` avec `runs` au-dessus de 1 doit être refusée à la validation (D1086).
 16. Le graphe d'étapes et le texte doivent produire le même document, vérifié et testé de la même façon. Une modification dans le graphe ne doit changer que le bloc de l'étape touchée (D1088).
-17. Le lignage de l'org ne doit montrer que les nœuds que l'appelant peut lire. Un nœud caché ne doit jamais être nommé, seulement compté (R1, R2, D1089).
-18. Le lignage de l'org doit rester borné : 500 nœuds au plus par appel, autour d'un nœud choisi au-delà (D1089).
+17. Le lignage ne doit montrer que les voisins que l'appelant peut lire. Un voisin caché ne doit jamais être nommé, seulement compté (R1, R2, D1089).
+18. Le lignage doit se lire à partir d'un objet, un niveau par appel. Aucune route ne doit rendre le graphe de toute l'org. Chaque groupe de voisins doit être paginé (D1089).
 
 ## 5. Décisions
 
@@ -962,8 +966,8 @@ Choix de Shan (2026-12-04). Les périodes d'un axe sont `hour`, `day`, `week` (s
 ### D1088 — Un document, deux vues : graphe d'étapes et texte
 Choix de Shan (2026-12-04). Le studio édite le même document YAML dans un graphe d'étapes et dans le texte (§3.16). Le graphe utilise `EditorShell` (D222) : palette des étapes de D936, inspecteur par étape, état du dernier run par nœud. Une modification dans le graphe réécrit seulement le bloc de l'étape touchée. Vérification et tests restent ceux de D934 et D945. Un pipeline de pack s'ouvre en lecture seule. Remplace le graphe de tables en lecture seule du studio.
 
-### D1089 — Lignage de l'org, flows compris
-Choix de Shan (2026-12-04). `GET /pipelines/lineage` rend le graphe des sources, pipelines, Tables, types d'objets et flows d'une org, avec l'état de chaque nœud (§3.16). Les flows en font partie, pour montrer où passe le volume (pipelines) et où passe le réactif (flows), selon D998. L'appelant voit seulement les nœuds qu'il peut lire. Les autres sont comptés, jamais nommés. 500 nœuds au plus par appel. Au-delà, la route part d'un nœud avec une profondeur.
+### D1089 — Lignage à partir d'un objet, flows compris
+Choix de Shan (2026-12-04). Le lignage se lit à partir d'un objet de données, un niveau à la fois, jamais pour toute l'org : un graphe de 10 000 pipelines ne se lit pas (§3.16). `GET /lineage/{node}` rend l'amont et l'aval de l'objet, groupés par sorte, avec leur état et un compte par groupe. `GET /lineage/{node}/neighbors` pagine un groupe. Les flows en font partie, pour montrer où passe le volume (pipelines) et où passe le réactif (flows), selon D998. L'UI montre le lignage en texte (amont et aval dans la page de l'objet) et dans une vue centrée, dépliable voisin par voisin. L'appelant voit seulement les voisins qu'il peut lire. Les autres sont comptés, jamais nommés.
 
 ## 6. Interfaces
 
@@ -1044,7 +1048,8 @@ Routes d'observation et de graphe (D1076–D1089). `{ref}` vaut `{id}` pour un p
 | `GET /api/v1/pipelines/{ref}/coverage?from=&to=&step=&partition_offset=` | Couverture période × partition. `step` vaut `hour`, `day`, `week`, `month`, `quarter` ou `year` |
 | `GET /api/v1/pipelines/{ref}/errors` | Échecs groupés par `code`, avec les éléments concernés |
 | `POST /api/v1/pipelines/{ref}/items/retry` | Remet à prendre les éléments en échec (`pipelines:run`, MCP `EXCLUDED`) |
-| `GET /api/v1/pipelines/lineage?node=&depth=` | Lignage de l'org : nœuds, arêtes, état, nœuds cachés comptés (`pipelines:read`) |
+| `GET /api/v1/lineage/{node}` | Amont et aval d'un objet, un niveau, groupés par sorte, avec l'état, les comptes et les voisins cachés comptés. `{node}` vaut `source:…`, `pipeline:{ref}`, `table:{id}`, `type:{key}` ou `flow:{id}` |
+| `GET /api/v1/lineage/{node}/neighbors?direction=&kind=` | Un groupe de voisins, `Paginated<LineageNode>` |
 | `PUT /api/v1/pipelines/packs/{pack}/{key}/concurrency` | Baisse le parallélisme d'un pipeline de pack pour l'org, jamais au-dessus du document (`pipelines:write`) |
 | `PUT /api/v1/system/orgs/{org_id}/pipeline-concurrency` | Plafond de parallélisme d'une org (admin plateforme) |
 
@@ -1108,11 +1113,13 @@ positions:
 
 ### 6.3 Écrans
 
-`/pipelines` a trois onglets : Pipelines, Tables, Connecteurs. La liste des pipelines montre les pipelines d'org et de pack, avec leur origine, leur état, leurs dernières fins, leur position en une ligne et leur prochain run. Une vue en graphe montre le lignage de l'org (D1089). Les exécutions enchaînées passent dans la page de leur cible.
+`/pipelines` a trois onglets : Pipelines, Tables, Connecteurs. La liste des pipelines montre les pipelines d'org et de pack, avec leur origine, leur état, leurs dernières fins, leur position en une ligne et leur prochain run. Un pipeline en échec ou en pause dit dans sa cellule d'état ce qu'il touche à un niveau (D1089). Les exécutions enchaînées passent dans la page de leur cible.
 
 La page d'un pipeline a deux modes :
 - **Observer**, par défaut : état, position selon sa sorte, couverture s'il y a un axe de progression, exécutions avec la durée de chaque étape, erreurs groupées par code avec l'action « Reprendre les éléments en échec », pause d'hôte.
 - **Modifier** : le graphe d'étapes et le texte (D1088), la sonde, les tests, l'horaire et le parallélisme. Un pipeline de pack n'a pas ce mode.
+
+La page d'un pipeline, d'une Table, d'un type ou d'un flow a une section Amont et aval, et un lien « Voir le lignage » vers la vue centrée (D1089).
 
 `/pipelines/tables/:id` montre une table. Pas de lecteur commun D220, pas de « Reprendre au traitement N ».
 
@@ -1180,7 +1187,9 @@ Ordre de livraison :
 2. Parallélisme (D1086) : réservation des éléments, plafond par org, retrait de `PIPELINE_RUN`.
 3. Journal et erreurs (D1077, D1083).
 4. Couverture, événements et lignage des transactions (D1081, D1082, D1085).
-5. Graphe d'étapes (D1088), puis lignage de l'org (D1089).
+5. Graphe d'étapes (D1088), puis lignage (D1089).
+
+Droit des routes `/lineage` : chaque voisin demande le droit de lecture de sa sorte (`pipelines:read`, `datasets:read` et marquages, `ontology:read`, `flows:read`). Le droit de la route elle-même est à inscrire dans `iam.rs` au codage.
 
 Chaque lot va jusqu'à sa forme finale, sans code provisoire. Le premier lot a commencé sur les noms d'avant la réécriture du 2026-12-04 (`backfill`, `backfilling`). Il prend les noms de cette spec avant d'aller plus loin.
 
