@@ -768,9 +768,8 @@ l'union des clés changées des lignes qu'elle remplace (choix de Shan, 2026-12-
    nœud `ontology_outbox_ack` (« Acquitter la boîte d'envoi ») doit acquitter `msg.outbox.next`. Les
    deux passent par le même service que la route (choix de Shan, 2026-12-03). Le déploiement refuse
    un nœud sans consommateur ou avec un consommateur inconnu.
-10. Un consommateur qui pousse vers un outil externe doit passer par la porte de validation (D563) si
-    la politique de l'org le demande. La boîte d'envoi reste séparée des propositions (choix de Shan,
-    2026-12-03).
+10. La validation d'une écriture retour porte sur la donnée PneX, avant la boîte d'envoi (D1069). La
+    boîte d'envoi reste séparée des propositions (choix de Shan, 2026-12-03).
 
 **Interfaces.**
 - `GET /api/v1/ontology/outbox-consumers`, `POST`, `PUT /{key}`, `DELETE /{key}` : déclarer les
@@ -823,6 +822,55 @@ Choix de Shan, 2026-12-03. Constats : `docs/journal/audit-2026-12-03-traceabilit
 - Les versions des objets hors ontologie vont dans le même stream `object_changes`, avec `kind` et
   `id`. Un trigger de chaque table de versions écrit la création et l'approbation dans la table
   `version_journal`. Le backend vide cette table vers O2 toutes les 2 s.
+
+### D1069 — Écriture retour validée sur la donnée PneX
+
+Choix de Shan (2026-12-04). Un flow trouve une donnée qui manque dans un outil externe. Il prépare
+l'écriture, un humain la valide, puis PneX écrit dans l'outil. D1069 donne la forme de l'écriture
+retour de D555.
+
+**Concepts.**
+- **Écriture retour** : un changement d'objet ou de lien de PneX que PneX écrit dans un outil
+  externe, sur l'identité externe de la cible (D369).
+- **Mapping d'écriture** : la table de correspondance entre les propriétés d'un pack et les champs
+  de l'outil externe, pour un connecteur.
+
+```mermaid
+sequenceDiagram
+  participant F as Flow
+  participant H as Humain
+  participant O as Ontologie
+  participant C as Connecteur (backend)
+  participant X as Outil externe
+  F->>O: proposition ObjectUpdate (D367)
+  H->>O: accepter, dans « À valider »
+  O->>C: boîte d'envoi (D1061)
+  C->>X: lire la fiche et sa version
+  C->>X: écrire, si la version est celle de external_ids
+  C->>O: nouvelle version, ou conflit
+```
+
+**Règles.**
+- L'humain valide la donnée dans PneX, par une proposition. Il ne valide pas l'appel externe. La
+  poussée qui suit ne demande pas une seconde validation.
+- La proposition montre une différence de valeurs (« vide → exemple.fr »), jamais une requête brute.
+- Le backend fait l'appel externe, par un connecteur, sous la garde d'egress R8. Le secret reste au
+  coffre. Un flow ne tient jamais le secret d'une écriture retour.
+- Avant d'écrire, le connecteur relit la version de la fiche externe. Si elle diffère de
+  `external_ids.version`, il n'écrit pas. Il signale un conflit. Sinon, il écrit la nouvelle version
+  dans `external_ids`.
+- Un flow peut encore pousser lui-même par `ontology_outbox_read`. D1069 ajoute la voie du connecteur.
+
+**Reste à faire.**
+- Coder le consommateur exécuté par le backend. Aujourd'hui, le connecteur `rest`
+  (`pnex_core::connectors`) lit seulement.
+- Coder le mapping d'écriture et la différence de valeurs dans « À valider ».
+- Question de Shan : que devient un conflit ? (a) Un événement déclenche le flow, qui propose de
+  nouveau sur l'état courant de l'outil. (b) Une alerte « synchro en conflit » sur l'objet, et un
+  humain tranche. Proposition : (a), puis (b) si le même conflit revient.
+- Question de Shan : où vit le mapping d'écriture (connecteur, consommateur ou pack) ?
+- Question de Shan : un objet sans identité externe crée-t-il une fiche dans l'outil, ou est-il
+  ignoré ?
 
 ## Annexe A — Ontologie et stockage graphe
 
@@ -1181,6 +1229,8 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **D1056** : depuis `crm` 4.4.0, `lead.phone` a `normalize: phone`, sans migration (choix de Shan,
   2026-12-03). Un lead dont le numéro stocké est national est refusé à sa prochaine modification,
   jusqu'à ce que son numéro passe au format international.
+- **D1069** : écriture retour par connecteur, mapping d'écriture et trois questions de Shan (voir
+  D1069).
 - **Calendrier GMAO** : compteur (S2 en heures de marche), équipes et vue de charge, Gantt d'arrêt,
   flux `.ics`, proposer `start_maintenance` à l'ouverture d'une occurrence, jours en UTC.
 - **Étude GMAO** : jouer les 6 scénarios sur Atlas, Odoo et EventCalendar. Relire `modele-cible.md`.

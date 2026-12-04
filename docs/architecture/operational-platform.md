@@ -101,7 +101,8 @@ lignage, personne ne le déclare à la main.
 
 Lecture, écriture retour et CDC passent par un cadre commun, en liste blanche d'egress (R8), avec
 les secrets au coffre. L'écriture retour vers un système externe est une action de l'ontologie,
-soumise à D563. Les connecteurs CRM et ERP (D369) démarrent à OP2.
+soumise à D563. Les connecteurs CRM et ERP (D369) démarrent à OP2. Forme de l'écriture retour :
+`ontology.md` D1069.
 
 ### D556 — Branches : un seul mécanisme transverse
 
