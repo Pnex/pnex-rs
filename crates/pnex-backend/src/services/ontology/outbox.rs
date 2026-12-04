@@ -4,6 +4,7 @@
 //! flow node share this service.
 
 use pnex_core::ontology::api::{OutboxConsumer, OutboxConsumerInput, OutboxPage};
+use pnex_core::ontology::write_back::WriteBack;
 use sea_orm::{
     ConnectionTrait, DatabaseConnection, DbErr, QueryResult, Statement, TransactionTrait,
 };
@@ -20,6 +21,9 @@ pub enum OutboxError {
     /// Field error: `(field, machine token)`.
     #[error("invalid {0}")]
     Invalid(&'static str, String),
+    /// Field error of the write mapping: `(field, machine token)`.
+    #[error("invalid {0}")]
+    Mapping(String, String),
     #[error("consumer not found")]
     NotFound,
     #[error("consumer exists")]
@@ -63,13 +67,42 @@ fn view(r: &QueryResult) -> Result<OutboxConsumer, DbErr> {
         link_types: r.try_get("", "link_types")?,
         cursor: r.try_get("", "cursor")?,
         pending: 0,
+        write_back: r
+            .try_get::<Option<serde_json::Value>>("", "write_back")?
+            .and_then(|v| serde_json::from_value(v).ok()),
         updated_at: r
             .try_get::<chrono::DateTime<chrono::FixedOffset>>("", "updated_at")?
             .to_rfc3339(),
     })
 }
 
-const COLUMNS: &str = "key, object_types, link_types, cursor, updated_at";
+const COLUMNS: &str = "key, object_types, link_types, cursor, write_back, updated_at";
+
+/// A write mapping, checked: a `rest` connector of the org, and calls that cannot leave
+/// its base path (ontology.md D1069).
+async fn check_write_back<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    w: &Option<WriteBack>,
+) -> Result<Option<serde_json::Value>, OutboxError> {
+    let Some(w) = w else { return Ok(None) };
+    if let Some((field, token)) = w.violation() {
+        return Err(OutboxError::Mapping(field, token));
+    }
+    let rest = db
+        .query_one_raw(stmt(
+            "SELECT 1 FROM connectors WHERE org_id = $1 AND id = $2::uuid AND kind = 'rest'",
+            vec![org_id.into(), w.connector.clone().into()],
+        ))
+        .await?;
+    if rest.is_none() {
+        return Err(OutboxError::Mapping(
+            "write_back.connector".into(),
+            "invalid".into(),
+        ));
+    }
+    Ok(Some(serde_json::to_value(w).unwrap_or_default()))
+}
 
 /// Most pending changes counted for a consumer.
 const PENDING_CAP: i64 = 10_000;
@@ -130,6 +163,7 @@ pub async fn create(
     }
     let objects = check_types("object_types", &input.object_types)?;
     let links = check_types("link_types", &input.link_types)?;
+    let write_back = check_write_back(db, org_id, &input.write_back).await?;
     let count: i64 = db
         .query_one_raw(stmt(
             "SELECT count(*) AS n FROM ontology_outbox_consumers WHERE org_id = $1",
@@ -147,14 +181,16 @@ pub async fn create(
     let head = feed::head(db, org_id).await?;
     let done = db
         .execute_raw(stmt(
-            "INSERT INTO ontology_outbox_consumers (org_id, key, object_types, link_types, cursor) \
-             VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING",
+            "INSERT INTO ontology_outbox_consumers \
+               (org_id, key, object_types, link_types, cursor, write_back) \
+             VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING",
             vec![
                 org_id.into(),
                 key.into(),
                 objects.into(),
                 links.into(),
                 head.to_string().into(),
+                write_back.into(),
             ],
         ))
         .await?;
@@ -164,7 +200,7 @@ pub async fn create(
     get(db, org_id, key).await
 }
 
-/// Changes the types a consumer follows; its cursor stays.
+/// Changes the types a consumer follows and its write mapping; its cursor stays.
 pub async fn update(
     db: &DatabaseConnection,
     org_id: i64,
@@ -173,11 +209,18 @@ pub async fn update(
 ) -> Result<OutboxConsumer, OutboxError> {
     let objects = check_types("object_types", &input.object_types)?;
     let links = check_types("link_types", &input.link_types)?;
+    let write_back = check_write_back(db, org_id, &input.write_back).await?;
     let done = db
         .execute_raw(stmt(
             "UPDATE ontology_outbox_consumers SET object_types = $3, link_types = $4, \
-               updated_at = now() WHERE org_id = $1 AND key = $2",
-            vec![org_id.into(), key.into(), objects.into(), links.into()],
+               write_back = $5, updated_at = now() WHERE org_id = $1 AND key = $2",
+            vec![
+                org_id.into(),
+                key.into(),
+                objects.into(),
+                links.into(),
+                write_back.into(),
+            ],
         ))
         .await?;
     if done.rows_affected() == 0 {

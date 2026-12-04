@@ -1720,6 +1720,10 @@ pub struct OutboxConsumer {
     /// Changes waiting after the cursor, counted up to 10000.
     #[serde(default)]
     pub pending: i64,
+    /// What the server writes to an outside tool once a proposal on a mapped type is
+    /// accepted (ontology.md D1069); absent = the consumer only reads.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub write_back: Option<super::write_back::WriteBack>,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
     pub updated_at: String,
 }
@@ -1735,6 +1739,9 @@ pub struct OutboxConsumerInput {
     pub object_types: Vec<String>,
     #[serde(default)]
     pub link_types: Vec<String>,
+    /// Absent = none; setting one needs `connectors:use` too (D1069).
+    #[serde(default)]
+    pub write_back: Option<super::write_back::WriteBack>,
 }
 
 /// The changes after a consumer's cursor (`GET /ontology/outbox/{consumer}`).

@@ -4,9 +4,9 @@ title: Proposals to validate
 kind: feature
 pages: /proposals
 nodes: 
-err_codes: proposal-decided, proposal-own, proposal-not-approver, ontology-version-conflict, ontology-transition-refused, ontology-transition-forbidden
+err_codes: proposal-decided, proposal-own, proposal-not-approver, ontology-version-conflict, ontology-transition-refused, ontology-transition-forbidden, write-back-conflict, write-back-unmapped, write-back-object-gone, write-back-outcome-unknown, write-back-no-version, write-back-no-external-id, write-back-not-a-number
 tools: 
-tags: assignee, destinataire, due date, échéance, escalation, escalade, expired, expirée, reassign, réassigner, mine, à moi, my teams, mes équipes, batch, lot, keyboard, clavier, voice, voix, recognized voice, voix reconnue, automatic, automatique, rule, règle, to validate, à valider, proposal, proposition, accept, accepter, reject, rejeter, inbox, review, machine, community data, wikidata, candidate, candidat, decided by, décidé par, field note, note terrain, validator, valideur, approval, approbation, step, étape, transition, status, statut
+tags: assignee, destinataire, due date, échéance, escalation, escalade, expired, expirée, reassign, réassigner, mine, à moi, my teams, mes équipes, batch, lot, keyboard, clavier, voice, voix, recognized voice, voix reconnue, automatic, automatique, rule, règle, to validate, à valider, proposal, proposition, accept, accepter, reject, rejeter, inbox, review, machine, community data, wikidata, candidate, candidat, decided by, décidé par, field note, note terrain, validator, valideur, approval, approbation, step, étape, transition, status, statut, write-back, écriture retour, external system, système externe, before, avant
 ---
 Some writes come from a source that is not sure it is right: a group link from a community source, a website candidate, a value read by a model, a detection on the tracks of an investigation case. They do not enter the ontology on their own. They wait as **proposals** on the **To validate** page (Knowledge menu), and on the page of each object concerned.
 
@@ -39,3 +39,10 @@ Viewers read the proposals but do not decide. A person never accepts a proposal 
 - *ontology-transition-forbidden*: this change of status is kept to a permission or a role you do not have; ask a member who has it.
 - *proposal-not-approver*: the step that waits is not yours (see Approvals in the detail panel), or you approved it already: another person of that step approves it.
 - *ontology-version-conflict* on accepting a change: the object was edited since the value was read; the proposal stays to validate; reject it if it no longer applies.
+
+**Before and Write-back.** A change of an object shows each field with its value **Before** (as it was when the proposal was made, « — » when empty) and the proposed one. When an Outbox consumer of the organization writes that type to an external system, the detail says **Written to <system> once accepted**. Accepting is the only gesture: PneX then writes the accepted values to the external system by itself, and the **Write-back** section shows its state — waiting, sending, written, conflict or failed, with the reason. A change made on the object without a proposal is never written to the external system.
+
+Troubleshooting:
+- **Conflict** (the record changed in the external system): nothing was written. The flow that made the proposal proposes again from the external system's current state; accept the new proposal.
+- **Failed, the object has no external identity**: the linked object (an opportunity for a note) is not known in the external system yet. Check its Provenance tab.
+- **Failed, server stopped during the call**: check in the external system whether the value arrived before proposing again.

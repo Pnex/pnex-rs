@@ -337,6 +337,11 @@ impl Hooks for App {
         crate::services::pipeline_engine::store::spawn(ctx);
         // Expiry and escalation of open proposals (proposals.md D1063).
         crate::services::ontology::proposal_routing::spawn(ctx);
+        // Write-backs of accepted proposals to outside tools (ontology.md D1069). Tests
+        // send them with `write_back::drain`.
+        if ctx.environment != Environment::Test {
+            crate::services::ontology::write_back::spawn(ctx);
+        }
         // Purge of old in-app notices (notifications.md D1067).
         crate::services::notices::spawn(ctx);
         crate::services::notice_sends::spawn(ctx);

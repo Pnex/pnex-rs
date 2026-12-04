@@ -83,6 +83,26 @@ pub struct RestSettings {
     pub token_url: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub scope: String,
+    /// Fixed headers sent on every call (`X-Odoo-Database`), never a secret: the
+    /// secret goes through `auth` and stays in the vault.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub headers: std::collections::BTreeMap<String, String>,
+}
+
+/// Most fixed headers of a REST connector.
+pub const REST_HEADERS_MAX: usize = 10;
+
+/// Headers a fixed value may not set: credentials go through `auth`, the rest is the
+/// client's.
+fn header_reserved(name: &str) -> bool {
+    [
+        "authorization",
+        "cookie",
+        "host",
+        "content-length",
+        "proxy-authorization",
+    ]
+    .contains(&name.to_ascii_lowercase().as_str())
 }
 
 fn root() -> String {
@@ -190,7 +210,7 @@ pub struct ConnectorSecret {
 }
 
 /// A path piece: no scheme, query, fragment or whitespace to smuggle.
-fn clean_path(p: &str) -> bool {
+pub(crate) fn clean_path(p: &str) -> bool {
     p.starts_with('/')
         && p.len() <= 2048
         && !p.contains("//")
@@ -206,6 +226,17 @@ impl RestSettings {
         // Empty means the root.
         if !self.base_path.is_empty() && !clean_path(&self.base_path) {
             return invalid("rest.base_path");
+        }
+        if self.headers.len() > REST_HEADERS_MAX {
+            return Some(("rest.headers", format!("max_items:{REST_HEADERS_MAX}")));
+        }
+        if self.headers.iter().any(|(k, v)| {
+            !header_name_ok(k)
+                || header_reserved(k)
+                || v.len() > FIELD_MAX
+                || !v.chars().all(|c| c == ' ' || c.is_ascii_graphic())
+        }) {
+            return invalid("rest.headers");
         }
         match self.auth {
             RestAuth::Header if self.header_name.trim().is_empty() => required("rest.header_name"),
@@ -535,6 +566,23 @@ mod tests {
             })
         };
         assert_eq!(oauth.violation().unwrap().0, "rest.token_url");
+        // Fixed headers: never credentials, never a line break to smuggle another one.
+        for (k, v) in [
+            ("Authorization", "Bearer x"),
+            ("X-Db", "a\r\nHost: e"),
+            ("X Db", "a"),
+        ] {
+            let c = rest(RestSettings {
+                headers: [(k.to_string(), v.to_string())].into(),
+                ..Default::default()
+            });
+            assert_eq!(c.violation().unwrap().0, "rest.headers", "{k}");
+        }
+        let ok = rest(RestSettings {
+            headers: [("X-Odoo-Database".to_string(), "acme".to_string())].into(),
+            ..Default::default()
+        });
+        assert!(ok.violation().is_none());
     }
 
     #[test]

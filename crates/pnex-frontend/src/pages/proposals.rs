@@ -517,32 +517,37 @@ fn Detail(
     on_reassign: EventHandler<ProposalView>,
 ) -> Element {
     let p = proposal;
-    // An update shows today's values beside the proposed ones.
-    let target = (p.kind == ProposalKind::ObjectUpdate)
-        .then(|| p.refs.first().map(|r| r.id.clone()))
-        .flatten();
-    let today = use_resource(move || {
-        let target = target.clone();
-        async move {
-            match target {
-                Some(id) => api::ontology::object(&id).await.ok().map(|o| o.properties),
-                None => None,
-            }
-        }
-    });
-    let before = today.read().clone().flatten();
+    // An update shows the values it replaces, as the producer saw them (D1069).
     let diff: Vec<(String, String, String)> = shown_values(&p)
         .iter()
         .map(|(k, v)| {
-            let was = before
-                .as_ref()
-                .and_then(|m| m.get(k))
+            let was = p
+                .changes
+                .iter()
+                .find(|c| &c.key == k)
+                .map(|c| &c.before)
+                .filter(|b| !b.is_null())
                 .map(text)
                 .unwrap_or_else(|| "—".into());
             (k.replace('_', " "), was, text(v))
         })
         .collect();
-    let has_before = before.is_some();
+    let has_before = p.kind == ProposalKind::ObjectUpdate;
+    // Where it is, or will be, written in an external system (D1069).
+    let writes_to = p.writes_to.join(", ");
+    let write_backs: Vec<(String, String, Option<String>)> = p
+        .write_backs
+        .iter()
+        .map(|w| {
+            (
+                w.system.clone(),
+                label("proposals-write-back-state", w.state.as_str()),
+                w.reason
+                    .as_deref()
+                    .map(|r| crate::api::error_i18n::localize_code(r, None, r)),
+            )
+        })
+        .collect();
     // Evidence is untrusted text (a site, a model): shown as text only.
     let evidence: Vec<String> = match &p.evidence {
         serde_json::Value::Object(m) => m
@@ -622,7 +627,7 @@ fn Detail(
                                     th { class: "px-2.5 py-1.5 font-medium", {t!("proposals-field")} }
                                     if has_before {
                                         th { class: "px-2.5 py-1.5 font-medium",
-                                            {t!("proposals-today")}
+                                            {t!("proposals-before")}
                                         }
                                     }
                                     th { class: "px-2.5 py-1.5 font-medium",
@@ -645,6 +650,29 @@ fn Detail(
                                             "{now}"
                                         }
                                     }
+                                }
+                            }
+                        }
+                    }
+                }
+                if !writes_to.is_empty() || !write_backs.is_empty() {
+                    section {
+                        class: "space-y-1",
+                        "data-testid": "proposal-write-back",
+                        h3 { class: "text-sm font-semibold text-ink", {t!("proposals-write-back")} }
+                        if !writes_to.is_empty() {
+                            p { class: "text-sm text-ink wrap-anywhere",
+                                {t!("proposals-writes-to", systems : writes_to)}
+                            }
+                        }
+                        for (i, (system, state, reason)) in write_backs.into_iter().enumerate() {
+                            p {
+                                key: "{i}",
+                                class: "text-sm text-ink wrap-anywhere",
+                                span { class: "font-mono", "{system}" }
+                                " · {state}"
+                                if let Some(r) = reason {
+                                    span { class: "block text-xs text-slate", "{r}" }
                                 }
                             }
                         }

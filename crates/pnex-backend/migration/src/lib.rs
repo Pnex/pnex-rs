@@ -190,6 +190,7 @@ mod m20261203_000195_notice_sends;
 mod m20261203_000196_outbox_consumers;
 mod m20261204_000197_proposal_approvals;
 mod m20261204_000198_transition_trace;
+mod m20261204_000199_write_backs;
 
 pub struct Migrator;
 
@@ -376,6 +377,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261203_000196_outbox_consumers::Migration),
             Box::new(m20261204_000197_proposal_approvals::Migration),
             Box::new(m20261204_000198_transition_trace::Migration),
+            Box::new(m20261204_000199_write_backs::Migration),
         ]
     }
 }

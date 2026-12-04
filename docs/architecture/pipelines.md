@@ -336,10 +336,10 @@ flowchart LR
   tab --> obj[write objects]
 ```
 
-Un connecteur a un nom, une sorte, une cible et ses identifiants au coffre (D791). Les sortes sont `postgres`, `mysql`, `rest` et `webhook`. Tous lisent seulement. L'étape `connector` d'un pipeline d'org porte la requête. Son exécution demande `connectors:use`. Le résultat suit le chemin de tout fichier : table, objets, planification, événements.
+Un connecteur a un nom, une sorte, une cible et ses identifiants au coffre (D791). Les sortes sont `postgres`, `mysql`, `rest` et `webhook`. Un pipeline lit seulement. Seul un connecteur `rest` écrit, pour l'écriture retour (`ontology.md` D1069). L'étape `connector` d'un pipeline d'org porte la requête. Son exécution demande `connectors:use`. Le résultat suit le chemin de tout fichier : table, objets, planification, événements.
 
 - **SQL** : session en lecture seule, une seule instruction préparée d'abord, délai et plafond d'octets (500 Mo par défaut, 2 Go au plus). MySQL exige TLS (D792).
-- **REST** : authentification `none`, `bearer`, `header`, `basic` ou `oauth2_client_credentials`. Pagination `page`, `offset`, `cursor` ou `link`. `GET` seulement. Un hôte qui change en cours de pagination est refusé (D793).
+- **REST** : authentification `none`, `bearer`, `header`, `basic` ou `oauth2_client_credentials`. Pagination `page`, `offset`, `cursor` ou `link`. Une étape `connector` lit par `GET` seulement. Un hôte qui change en cours de pagination est refusé (D793). En-têtes fixes non secrets : `headers`. Les appels `POST`, `PUT` et `PATCH` servent seulement l'écriture retour d'un consommateur (`ontology.md` D1069).
 - **Incrémental** : `cursor` nomme une colonne ou un champ. La dernière valeur avance seulement quand l'exécution réussit (`pipeline_cursors`). Un import qui lit une Table prend la dernière ligne d'une clé comme son état le plus récent. `full_every` relance une lecture complète, qui voit les suppressions (D794).
 
 ```mermaid
@@ -580,13 +580,13 @@ Delta entre deux transactions, par entité planifiée (Q-P8). Une édition survi
 `snapshot` à chaque run. Pas de streaming. `dataset.committed` et `dataset_trigger` remplacent D356.
 
 ### D791 — Un cadre, quatre sortes, lecture seule
-`postgres`, `mysql`, `rest`, `webhook`. Aucune écriture chez le tiers avant OP9 (D563).
+`postgres`, `mysql`, `rest`, `webhook`. Levée en partie par D1069 (`ontology.md`, 2026-12-04) : un connecteur `rest` écrit chez le tiers, seulement après une proposition acceptée.
 
 ### D792 — MySQL sous TLS seulement
 TLS obligatoire. L'exception `RUSTSEC-2023-0071` de `deny.toml` porte ce motif.
 
 ### D793 — REST générique déclaratif
-Authentification, pagination et colonnes en YAML. Aucun connecteur par éditeur.
+Authentification, pagination et colonnes en YAML. Aucun connecteur par éditeur. Les appels d'écriture d'Odoo (`POST /json/2/<modèle>/<méthode>`) se déclarent aussi, dans le mapping d'un consommateur (D1069).
 
 ### D794 — Incrémental par colonne curseur
 Curseur avancé après le commit. `full_every` relance une lecture complète.

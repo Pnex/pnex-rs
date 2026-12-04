@@ -7625,6 +7625,38 @@
         ],
         "type": "object"
       },
+      "CreateMapping": {
+        "description": "How an object with no outside identity becomes a record of the tool.",
+        "properties": {
+          "calls": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DeclaredCall"
+            },
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "id_pointer": {
+            "description": "JSON pointer of the new record's id in the answer; absent = not kept.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "link": {
+            "description": "A link type: the call is chosen by the type of the object at its other end, which\nmust have an outside identity (`$linked_id`). Absent: by the object's own type.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "calls"
+        ],
+        "type": "object"
+      },
       "CreateOrg": {
         "description": "Body of `POST /api/v1/orgs`.",
         "properties": {
@@ -8514,6 +8546,24 @@
           "reject"
         ],
         "type": "string"
+      },
+      "DeclaredCall": {
+        "description": "A call the mapping declares: a path under the connector's base path and a JSON body\nwhose marks the server replaces (`$id`, `$fields`…).",
+        "properties": {
+          "body": {
+            "type": "object"
+          },
+          "method": {
+            "$ref": "#/components/schemas/WriteMethod"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
       },
       "Declassify": {
         "description": "Removes one marking, for a reason kept in the journal (D802).",
@@ -19523,6 +19573,10 @@
           "updated_at": {
             "format": "date-time",
             "type": "string"
+          },
+          "write_back": {
+            "$ref": "#/components/schemas/WriteBack",
+            "description": "What the server writes to an outside tool once a proposal on a mapped type is\naccepted (ontology.md D1069); absent = the consumer only reads."
           }
         },
         "required": [
@@ -19550,6 +19604,10 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "write_back": {
+            "$ref": "#/components/schemas/WriteBack",
+            "description": "Absent = none; setting one needs `connectors:use` too (D1069)."
           }
         },
         "type": "object"
@@ -27605,6 +27663,13 @@
           "assignee": {
             "$ref": "#/components/schemas/AssigneeView"
           },
+          "changes": {
+            "description": "Each value an object creation or update sets, with the value it replaces\n(ontology.md D1069).",
+            "items": {
+              "$ref": "#/components/schemas/ValueChange"
+            },
+            "type": "array"
+          },
           "confidence": {
             "format": "double",
             "type": [
@@ -27689,6 +27754,20 @@
           },
           "values": {
             "type": "object"
+          },
+          "write_backs": {
+            "description": "Writes to outside tools of an accepted proposal, with their state (D1069).",
+            "items": {
+              "$ref": "#/components/schemas/WriteBackView"
+            },
+            "type": "array"
+          },
+          "writes_to": {
+            "description": "Outside systems an open proposal will be written to once accepted (D1069).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -28457,6 +28536,16 @@
           },
           "header_name": {
             "type": "string"
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Fixed headers sent on every call (`X-Odoo-Database`), never a secret: the\nsecret goes through `auth` and stays in the vault.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
           },
           "scope": {
             "type": "string"
@@ -34405,6 +34494,32 @@
         ],
         "type": "object"
       },
+      "TypeMapping": {
+        "description": "What one object type writes.",
+        "properties": {
+          "create": {
+            "$ref": "#/components/schemas/CreateMapping"
+          },
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Pack property → field of the tool.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "update": {
+            "$ref": "#/components/schemas/DeclaredCall",
+            "description": "Updates a record that has an outside identity; needs `version`."
+          },
+          "version": {
+            "$ref": "#/components/schemas/VersionCall"
+          }
+        },
+        "type": "object"
+      },
       "TypeSpec": {
         "additionalProperties": false,
         "description": "Types into a search field (D789): the field is found by `selector` or\n`role`, else the page's first search field; anything but a search field\n(a password, a login form, a plain form field) is refused at play time.",
@@ -34803,6 +34918,26 @@
         ],
         "type": "object"
       },
+      "ValueChange": {
+        "description": "One value a proposal changes: empty before (`null`) for a creation or an unset value.",
+        "properties": {
+          "after": {
+            "type": "object"
+          },
+          "before": {
+            "type": "object"
+          },
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "before",
+          "after"
+        ],
+        "type": "object"
+      },
       "VariableKind": {
         "description": "What a variable holds (D509).",
         "enum": [
@@ -34813,6 +34948,26 @@
           "enum"
         ],
         "type": "string"
+      },
+      "VersionCall": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DeclaredCall"
+          },
+          {
+            "properties": {
+              "pointer": {
+                "description": "JSON pointer of the version in the answer (`/0/write_date`).",
+                "type": "string"
+              }
+            },
+            "required": [
+              "pointer"
+            ],
+            "type": "object"
+          }
+        ],
+        "description": "The call that reads the record's version, and where the version is in its answer."
       },
       "VideoSegment": {
         "description": "Recorded video segment (`video_segments` row, API DTO).",
@@ -36170,6 +36325,80 @@
         ],
         "type": "object"
       },
+      "WriteBack": {
+        "description": "The write mapping of a consumer (D1069).",
+        "properties": {
+          "connector": {
+            "description": "A `rest` connector of the org.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "system": {
+            "description": "Key of the outside system in `external_ids` (`odoo`).",
+            "type": "string"
+          },
+          "types": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TypeMapping"
+            },
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "connector",
+          "system",
+          "types"
+        ],
+        "type": "object"
+      },
+      "WriteBackState": {
+        "description": "Where a write-back stands.",
+        "enum": [
+          "waiting",
+          "sending",
+          "written",
+          "conflict",
+          "failed"
+        ],
+        "type": "string"
+      },
+      "WriteBackView": {
+        "description": "The write of one accepted proposal to one consumer's tool.",
+        "properties": {
+          "consumer": {
+            "description": "The consumer that carries the mapping.",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Machine code of a conflict or a failure, never the tool's text.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/WriteBackState"
+          },
+          "system": {
+            "description": "The outside system (`external_ids.system`).",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "consumer",
+          "system",
+          "state",
+          "updated_at"
+        ],
+        "type": "object"
+      },
       "WriteControlValue": {
         "description": "`POST /api/v1/controls/{id}/value`.",
         "properties": {
@@ -36188,6 +36417,14 @@
           "value"
         ],
         "type": "object"
+      },
+      "WriteMethod": {
+        "enum": [
+          "POST",
+          "PUT",
+          "PATCH"
+        ],
+        "type": "string"
       },
       "WriteRole": {
         "description": "Minimal org role allowed to write objects of a type (D188).",
@@ -89293,7 +89530,7 @@
         "x-pnex-as-of": "current_only"
       },
       "post": {
-        "description": "Declares a named reader of the org's changes and the types it follows. It starts at the current head: it reads the changes made from now on. Members who may write the ontology.",
+        "description": "Declares a named reader of the org's changes and the types it follows. It starts at the current head: it reads the changes made from now on. A `write_back` makes the server write accepted proposals to an outside tool (ontology.md D1069). Members who may write the ontology; a `write_back` also needs `connectors:use` (Admin).",
         "operationId": "ontology_outbox_consumers_create",
         "parameters": [
           {
@@ -89336,7 +89573,7 @@
                 }
               }
             },
-            "description": "`field-invalid` on `key`, `object_types` or `link_types`"
+            "description": "`field-invalid` on `key`, `object_types`, `link_types` or `write_back.*`"
           },
           "401": {
             "content": {
@@ -89356,7 +89593,7 @@
                 }
               }
             },
-            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology:write`): the caller's role does not grant it"
+            "description": "`access-denied`: a `write_back` needs `connectors:use` · `access-denied` (`args.permission` = `ontology:write`): the caller's role does not grant it"
           },
           "409": {
             "content": {
@@ -89451,7 +89688,7 @@
         ]
       },
       "put": {
-        "description": "Replaces the object and link types the consumer follows; its cursor stays. Members who may write the ontology.",
+        "description": "Replaces the object and link types the consumer follows and its write mapping (`write_back`, ontology.md D1069); its cursor stays. Members who may write the ontology; setting, changing or removing `write_back` also needs `connectors:use` (Admin).",
         "operationId": "ontology_outbox_consumers_update",
         "parameters": [
           {
@@ -89503,7 +89740,7 @@
                 }
               }
             },
-            "description": "`field-invalid` on `object_types` or `link_types`"
+            "description": "`field-invalid` on `object_types`, `link_types` or `write_back.*`"
           },
           "401": {
             "content": {
@@ -89523,7 +89760,7 @@
                 }
               }
             },
-            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology:write`): the caller's role does not grant it"
+            "description": "`access-denied`: `write_back` needs `connectors:use` · `access-denied` (`args.permission` = `ontology:write`): the caller's role does not grant it"
           },
           "404": {
             "content": {

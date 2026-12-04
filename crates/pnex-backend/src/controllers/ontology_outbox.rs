@@ -39,9 +39,24 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
     <Doc as utoipa::OpenApi>::openapi()
 }
 
+/// A write mapping sends calls through a connector: it needs `connectors:use` too
+/// (ontology.md D1069).
+fn mapping_allowed(org: &OrgContext) -> Result<()> {
+    if org.can("connectors:use") {
+        return Ok(());
+    }
+    Err(coded_error(
+        StatusCode::FORBIDDEN,
+        err_codes::ACCESS_DENIED,
+        "A write mapping needs the right to use the connectors.",
+        None,
+    ))
+}
+
 fn outbox_error(e: OutboxError) -> Result<Response> {
     match e {
         OutboxError::Invalid(field, token) => Ok(super::field_error(field, &token)),
+        OutboxError::Mapping(field, token) => Ok(super::field_error(&field, &token)),
         OutboxError::NotFound => Err(coded_error(
             StatusCode::NOT_FOUND,
             err_codes::OUTBOX_CONSUMER_NOT_FOUND,
@@ -95,11 +110,12 @@ async fn list(State(ctx): State<AppContext>, org: OrgContext) -> Result<Response
     tag = "ontology",
     operation_id = "ontology_outbox_consumers_create",
     summary = "Declare an outbox consumer",
-    description = "Declares a named reader of the org's changes and the types it follows. It starts at the current head: it reads the changes made from now on. Members who may write the ontology.",
+    description = "Declares a named reader of the org's changes and the types it follows. It starts at the current head: it reads the changes made from now on. A `write_back` makes the server write accepted proposals to an outside tool (ontology.md D1069). Members who may write the ontology; a `write_back` also needs `connectors:use` (Admin).",
     request_body = OutboxConsumerInput,
     responses(
         (status = 201, body = OutboxConsumer),
-        (status = 400, description = "`field-invalid` on `key`, `object_types` or `link_types`", body = crate::openapi::ErrorDetail),
+        (status = 400, description = "`field-invalid` on `key`, `object_types`, `link_types` or `write_back.*`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`: a `write_back` needs `connectors:use`", body = crate::openapi::ErrorDetail),
         (status = 409, description = "`outbox-consumer-taken`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -109,6 +125,9 @@ async fn create(
     org: OrgContext,
     Json(input): Json<OutboxConsumerInput>,
 ) -> Result<Response> {
+    if input.write_back.is_some() {
+        mapping_allowed(&org)?;
+    }
     match outbox::create(&ctx.db, org.org.id, &input).await {
         Ok(c) => Ok((StatusCode::CREATED, format::json(c)).into_response()),
         Err(e) => outbox_error(e),
@@ -121,12 +140,13 @@ async fn create(
     tag = "ontology",
     operation_id = "ontology_outbox_consumers_update",
     summary = "Change the types an outbox consumer follows",
-    description = "Replaces the object and link types the consumer follows; its cursor stays. Members who may write the ontology.",
+    description = "Replaces the object and link types the consumer follows and its write mapping (`write_back`, ontology.md D1069); its cursor stays. Members who may write the ontology; setting, changing or removing `write_back` also needs `connectors:use` (Admin).",
     params(("key" = String, Path, description = "Consumer key")),
     request_body = OutboxConsumerInput,
     responses(
         (status = 200, body = OutboxConsumer),
-        (status = 400, description = "`field-invalid` on `object_types` or `link_types`", body = crate::openapi::ErrorDetail),
+        (status = 400, description = "`field-invalid` on `object_types`, `link_types` or `write_back.*`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`: `write_back` needs `connectors:use`", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`outbox-consumer-not-found`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -137,6 +157,14 @@ async fn update(
     Path(key): Path<String>,
     Json(input): Json<OutboxConsumerInput>,
 ) -> Result<Response> {
+    // Setting, changing or removing a mapping decides what PneX writes to a tool.
+    let had = match outbox::get(&ctx.db, org.org.id, &key).await {
+        Ok(c) => c.write_back,
+        Err(e) => return outbox_error(e),
+    };
+    if had != input.write_back {
+        mapping_allowed(&org)?;
+    }
     match outbox::update(&ctx.db, org.org.id, &key, &input).await {
         Ok(c) => format::json(c),
         Err(e) => outbox_error(e),

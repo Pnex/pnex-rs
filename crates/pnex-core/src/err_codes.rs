@@ -642,6 +642,21 @@ pub const OUTBOX_CONSUMER_NOT_FOUND: &str = "outbox-consumer-not-found";
 pub const OUTBOX_CONSUMER_TAKEN: &str = "outbox-consumer-taken";
 /// An outbox node names no consumer.
 pub const OUTBOX_NODE_UNSET: &str = "outbox-node-unset";
+/// The outside record changed since PneX last wrote or read it: nothing written
+/// (ontology.md D1069).
+pub const WRITE_BACK_CONFLICT: &str = "write-back-conflict";
+/// The consumer's write mapping no longer covers this write.
+pub const WRITE_BACK_UNMAPPED: &str = "write-back-unmapped";
+/// The object was removed before its write-back was sent.
+pub const WRITE_BACK_OBJECT_GONE: &str = "write-back-object-gone";
+/// The server stopped during the call: whether the tool wrote is unknown.
+pub const WRITE_BACK_OUTCOME_UNKNOWN: &str = "write-back-outcome-unknown";
+/// The version call answered without a version where the mapping says.
+pub const WRITE_BACK_NO_VERSION: &str = "write-back-no-version";
+/// The object, or the linked object, has no identity in the outside system.
+pub const WRITE_BACK_NO_EXTERNAL_ID: &str = "write-back-no-external-id";
+/// A `:number` mark met an identity that is not a whole number.
+pub const WRITE_BACK_NOT_A_NUMBER: &str = "write-back-not-a-number";
 /// No application with this id in the org, or the caller is not one.
 pub const APP_NOT_FOUND: &str = "app-not-found";
 /// The application changed since it was read (`args.current`).
@@ -1352,6 +1367,13 @@ pub const ALL: &[&str] = &[
     OUTBOX_CONSUMER_NOT_FOUND,
     OUTBOX_CONSUMER_TAKEN,
     OUTBOX_NODE_UNSET,
+    WRITE_BACK_CONFLICT,
+    WRITE_BACK_UNMAPPED,
+    WRITE_BACK_OBJECT_GONE,
+    WRITE_BACK_OUTCOME_UNKNOWN,
+    WRITE_BACK_NO_VERSION,
+    WRITE_BACK_NO_EXTERNAL_ID,
+    WRITE_BACK_NOT_A_NUMBER,
     APP_NOT_FOUND,
     APP_VERSION_CONFLICT,
     APP_OUT_OF_SCOPE,

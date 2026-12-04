@@ -5,7 +5,7 @@ kind: feature
 pages: /pipelines, /pipelines/:id, /pipelines/tables/:id
 nodes: dataset_trigger
 err_codes: access-denied, pipeline-not-found, pipeline-name-taken, pipeline-version-conflict, pipeline-document-invalid, pipeline-run-active, pipeline-input-missing, pipeline-input-empty, pipeline-sql-invalid, pipeline-memory-exceeded, pipeline-timeout, pipeline-worker-lost, pipeline-check-failed, build-not-found, build-cycle, build-too-long, build-author-forbidden, build-timeout, dataset-name-taken, dataset-reserved, dataset-csv-invalid, dataset-schema-mismatch, dataset-quota, dataset-source-too-large, dataset-unchanged, connector-name-taken, connector-unreachable, connector-host-refused, connector-rest-denied, connector-rest-status, connector-rest-not-json, connector-rest-no-records, connector-rest-host-changed, connector-rest-page-limit, hook-signature-invalid, hook-body-invalid, hook-inbox-full, hook-secret-missing, named-query-not-found
-tags: pipeline, table, dataset, step, étape, working table, table de travail, test, yaml, traitement, sql, lineage, lignage, version, retention, rétention, check, contrôle, freshness, fraîcheur, schedule, planification, chained run, exécution enchaînée, connector, connecteur, csv, rest, api, pagination, webhook, parquet, training, entraînement, resample, rééchantillonnage, storage, stockage
+tags: pipeline, table, dataset, step, étape, working table, table de travail, test, yaml, traitement, sql, lineage, lignage, version, retention, rétention, check, contrôle, freshness, fraîcheur, schedule, planification, chained run, exécution enchaînée, connector, connecteur, csv, rest, api, pagination, webhook, parquet, training, entraînement, resample, rééchantillonnage, storage, stockage, header, en-tête
 ---
 The Pipelines page (Sources › Pipelines) holds versioned **tables**, the **pipelines** that compute them in SQL, the **chained runs** and the **connectors**.
 
@@ -54,3 +54,5 @@ A **webhook** connector receives the calls another system sends to its own addre
 - ***pipeline-sql-invalid*.** The query was refused: it can only read, and only the tables listed in its step's `tables:`, under the names given there. To keep a personal value out of a computed table while still joining on it, write `pseudonym(column)`: the same value gives the same stand-in within the organization, and the real value never enters the new table.
 - ***dataset-unchanged*.** The file is identical to the current version: nothing new was kept.
 - ***dataset-schema-mismatch*.** The columns of the file differ from those of the table: create another table, or fix the file.
+
+A REST connector may send **Fixed headers**, one `Name: value` per line (a database name, an account). Never put a secret there: the secret goes through the authentication and stays in the vault.

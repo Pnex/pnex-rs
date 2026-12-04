@@ -11,6 +11,7 @@ use pnex_core::ontology::proposal::{
     DecisionKind, ProposalDecision, ProposalInput, ProposalKind, ProposalStatus, ProposalView,
     REASON_MAX,
 };
+use pnex_core::ontology::write_back::ValueChange;
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, QueryResult, Statement, TransactionTrait,
 };
@@ -30,7 +31,8 @@ fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
 const COLUMNS: &str = "p.id, p.kind, p.status, p.type_key, p.target_id, p.source_id, \
      p.link_target_id, p.title, p.vals, p.base_version, p.evidence, p.refs, p.origin, \
      p.confidence, p.reason, p.applied, p.decided_at, p.created_at, u.full_name AS decider, \
-     p.assignee_kind, p.assignee_ref, p.due_at, p.expires_at, p.escalated_at, p.approval";
+     p.assignee_kind, p.assignee_ref, p.due_at, p.expires_at, p.escalated_at, p.approval, \
+     p.before";
 
 /// Objects a proposal is about: the object or link ends it targets.
 async fn refs_of<C: ConnectionTrait>(db: &C, org_id: i64, p: &ProposalInput) -> Result<Vec<Uuid>> {
@@ -276,6 +278,19 @@ pub async fn propose_by<C: ConnectionTrait>(
         vec![org_id.into(), slot.into(), id.into()],
     ))
     .await?;
+    // The values an update replaces, as the producer saw them: the inbox shows « before
+    // → after » even once the object moves on (ontology.md D1069).
+    if kind == ProposalKind::ObjectUpdate {
+        db.execute_raw(stmt(
+            "UPDATE proposals p SET before = ( \
+               SELECT coalesce(jsonb_object_agg(k, o.properties -> k), '{}'::jsonb) \
+               FROM objects o, jsonb_object_keys(p.vals) k \
+               WHERE o.id::text = p.target_id AND o.org_id = p.org_id) \
+             WHERE p.id = $1",
+            vec![id.into()],
+        ))
+        .await?;
+    }
     if let Some(a) = assignee {
         let due = inserted
             .try_get::<Option<sea_orm::prelude::DateTimeWithTimeZone>>("", "due_at")
@@ -390,7 +405,7 @@ pub async fn propose_accepted(
 const INBOX: &str = "(SELECT id, org_id, kind, status, type_key, target_id, source_id, \
        link_target_id, title, vals, base_version, evidence, refs, origin, confidence, reason, \
        applied, decided_by, decided_at, created_at, assignee_kind, assignee_ref, due_at, \
-       expires_at, escalated_at, approval FROM proposals \
+       expires_at, escalated_at, approval, before FROM proposals \
      UNION ALL \
      SELECT s.id, s.org_id, 'voice_span', \
        CASE s.status WHEN 'confirmed' THEN 'accepted' ELSE s.status END, 'person', \
@@ -399,7 +414,7 @@ const INBOX: &str = "(SELECT id, org_id, kind, status, type_key, target_id, sour
          'end_ms', s.end_ms), NULL, 'null'::jsonb, \
        array_remove(ARRAY[s.object_id, m.object_id], NULL), 'voice', \
        (s.confidence * 100)::float8, NULL, NULL, NULL, NULL, s.created_at, NULL, NULL, \
-       NULL::timestamptz, NULL::timestamptz, NULL::timestamptz, NULL::jsonb \
+       NULL::timestamptz, NULL::timestamptz, NULL::timestamptz, NULL::jsonb, NULL::jsonb \
      FROM speech_attributions s JOIN media_assets m ON m.id = s.media_asset_id \
      WHERE s.origin = 'voice')";
 
@@ -464,6 +479,37 @@ async fn views<C: ConnectionTrait>(
         .filter_map(|r| r.try_get("", "id").ok())
         .collect();
     let given = approvals_of(db, &ids).await?;
+    let all_ids: Vec<Uuid> = rows
+        .iter()
+        .filter_map(|r| r.try_get("", "id").ok())
+        .collect();
+    let written = super::write_back::of(db, &all_ids).await?;
+    // Where an open creation or update will be written once accepted (D1069).
+    let maps = super::write_back::mappings(db, org_id).await?;
+    let mut writes_to: std::collections::HashMap<Uuid, Vec<String>> = Default::default();
+    for r in &rows {
+        let kind = text(r, "kind").and_then(|k| ProposalKind::parse(&k));
+        let open = text(r, "status").as_deref() == Some("proposed");
+        let (Some(kind @ (ProposalKind::ObjectCreate | ProposalKind::ObjectUpdate)), true, false) =
+            (kind, open, maps.is_empty())
+        else {
+            continue;
+        };
+        let (Ok(id), Some(type_key)) = (r.try_get::<Uuid>("", "id"), text(r, "type_key")) else {
+            continue;
+        };
+        let target = text(r, "target_id")
+            .filter(|_| kind == ProposalKind::ObjectUpdate)
+            .and_then(|t| Uuid::parse_str(&t).ok());
+        let known = super::write_back::systems_of(db, org_id, target).await?;
+        let values = r
+            .try_get::<Value>("", "vals")
+            .ok()
+            .and_then(|v| v.as_object().cloned())
+            .unwrap_or_default();
+        let to = super::write_back::targets(&maps, &type_key, &known, &values);
+        writes_to.insert(id, to.into_iter().map(|(_, s)| s).collect());
+    }
     Ok(rows
         .iter()
         .filter_map(|r| {
@@ -524,9 +570,52 @@ async fn views<C: ConnectionTrait>(
                     .ok()
                     .and_then(|id| given.get(&id).cloned())
                     .unwrap_or_default(),
+                changes: changes_of(r),
+                writes_to: r
+                    .try_get::<Uuid>("", "id")
+                    .ok()
+                    .and_then(|id| writes_to.remove(&id))
+                    .unwrap_or_default(),
+                write_backs: r
+                    .try_get::<Uuid>("", "id")
+                    .ok()
+                    .and_then(|id| written.get(&id).cloned())
+                    .unwrap_or_default(),
             })
         })
         .collect())
+}
+
+/// Each value an object creation or update sets, with the value it replaces: `null` for a
+/// creation, an unset value, or a proposal filed before its values were kept.
+fn changes_of(r: &QueryResult) -> Vec<ValueChange> {
+    let kind = r
+        .try_get::<String>("", "kind")
+        .ok()
+        .and_then(|k| ProposalKind::parse(&k));
+    if !matches!(
+        kind,
+        Some(ProposalKind::ObjectCreate | ProposalKind::ObjectUpdate)
+    ) {
+        return Vec::new();
+    }
+    let before = r
+        .try_get::<Option<Value>>("", "before")
+        .ok()
+        .flatten()
+        .and_then(|v| v.as_object().cloned())
+        .unwrap_or_default();
+    r.try_get::<Value>("", "vals")
+        .ok()
+        .and_then(|v| v.as_object().cloned())
+        .unwrap_or_default()
+        .into_iter()
+        .map(|(key, after)| ValueChange {
+            before: before.get(&key).cloned().unwrap_or(Value::Null),
+            key,
+            after,
+        })
+        .collect()
 }
 
 /// Approvals given on each proposal, oldest first, with the approver's name (D1064).
@@ -930,6 +1019,17 @@ pub async fn decide(
                     }
                     r => r?,
                 };
+                // What PneX writes to an outside tool follows from this acceptance, and
+                // commits with it (D1069).
+                if matches!(
+                    p.kind,
+                    ProposalKind::ObjectCreate | ProposalKind::ObjectUpdate
+                ) {
+                    if let Ok(object) = Uuid::parse_str(&applied) {
+                        super::write_back::enqueue(&txn, org_id, id, &p.type_key, object, &values)
+                            .await?;
+                    }
+                }
                 let correction = d.values.clone().map(Value::Object);
                 txn.execute_raw(stmt(
                     "UPDATE proposals SET status = 'accepted', applied = $1, correction = $2, \

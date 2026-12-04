@@ -589,6 +589,8 @@ impl MyTarget {
 const REST_TRIES: u32 = 5;
 const REST_TIMEOUT: Duration = Duration::from_secs(120);
 const TOKEN_MAX_BYTES: usize = 64 * 1024;
+/// Bytes of the answer to a write-back call.
+const ANSWER_MAX_BYTES: usize = 1024 * 1024;
 
 /// A REST connector ready to send GETs (pipelines.md D793). The client reaches the
 /// connector's host at the address checked above only, follows no redirect, and every
@@ -705,6 +707,79 @@ impl RestTarget {
         Ok(Some(token))
     }
 
+    /// The connector's credentials and fixed headers on a request.
+    fn authed(
+        &self,
+        mut req: reqwest::RequestBuilder,
+        bearer: &Option<String>,
+    ) -> reqwest::RequestBuilder {
+        for (k, v) in &self.settings.headers {
+            req = req.header(k.as_str(), v.as_str());
+        }
+        match (self.settings.auth, bearer, &self.secret) {
+            (RestAuth::Oauth2ClientCredentials, Some(t), _) => req.bearer_auth(t),
+            (RestAuth::Bearer, _, Some(s)) => req.bearer_auth(s),
+            (RestAuth::Header, _, Some(s)) => req.header(self.settings.header_name.as_str(), s),
+            (RestAuth::Basic, _, s) => req.basic_auth(&self.username, s.as_deref()),
+            _ => req,
+        }
+    }
+
+    /// One declared call of a write-back (ontology.md D1069), its JSON answer back. Sent
+    /// again only when the tool did not take it: a `429`, or a connection that failed
+    /// before the request left. A lost answer is never resent: a second `message_post`
+    /// would write a second note.
+    pub(crate) async fn send(
+        &mut self,
+        method: reqwest::Method,
+        url: reqwest::Url,
+        body: &serde_json::Value,
+    ) -> Result<serde_json::Value, Refusal> {
+        let bearer = self.bearer().await?;
+        let mut wait = Duration::from_secs(1);
+        for attempt in 1..=REST_TRIES {
+            let req = self.authed(self.client.request(method.clone(), url.clone()), &bearer);
+            let last = attempt == REST_TRIES;
+            match req.json(body).send().await {
+                Ok(res) if res.status().is_success() => {
+                    let mut res = res;
+                    let mut bytes = Vec::new();
+                    while let Some(chunk) = res
+                        .chunk()
+                        .await
+                        .map_err(|_| err_codes::CONNECTOR_UNREACHABLE)?
+                    {
+                        bytes.extend_from_slice(&chunk);
+                        if bytes.len() > ANSWER_MAX_BYTES {
+                            return Err(err_codes::CONNECTOR_REST_NOT_JSON);
+                        }
+                    }
+                    if bytes.iter().all(u8::is_ascii_whitespace) {
+                        return Ok(serde_json::Value::Null);
+                    }
+                    return serde_json::from_slice(&bytes)
+                        .map_err(|_| err_codes::CONNECTOR_REST_NOT_JSON);
+                }
+                Ok(res) if res.status().as_u16() == 429 && !last => {}
+                Ok(res) => {
+                    tracing::info!(status = %res.status(), "connector write refused");
+                    return Err(match res.status().as_u16() {
+                        401 | 403 => err_codes::CONNECTOR_REST_DENIED,
+                        _ => err_codes::CONNECTOR_REST_STATUS,
+                    });
+                }
+                Err(e) if e.is_connect() && !last => {}
+                Err(e) => {
+                    tracing::info!(error = %e, "connector write failed");
+                    return Err(err_codes::CONNECTOR_UNREACHABLE);
+                }
+            }
+            tokio::time::sleep(wait).await;
+            wait = (wait * 2).min(Duration::from_secs(60));
+        }
+        Err(err_codes::CONNECTOR_UNREACHABLE)
+    }
+
     /// One GET with the connector's credentials, retried on 429, 5xx and network
     /// failures. A refused or unexpected status is a code, never the server's text.
     pub(crate) async fn get(
@@ -715,14 +790,7 @@ impl RestTarget {
         let bearer = self.bearer().await?;
         let mut wait = Duration::from_secs(1);
         for attempt in 1..=REST_TRIES {
-            let mut req = self.client.get(url.clone()).query(params);
-            req = match (self.settings.auth, &bearer, &self.secret) {
-                (RestAuth::Oauth2ClientCredentials, Some(t), _) => req.bearer_auth(t),
-                (RestAuth::Bearer, _, Some(s)) => req.bearer_auth(s),
-                (RestAuth::Header, _, Some(s)) => req.header(self.settings.header_name.as_str(), s),
-                (RestAuth::Basic, _, s) => req.basic_auth(&self.username, s.as_deref()),
-                _ => req,
-            };
+            let req = self.authed(self.client.get(url.clone()).query(params), &bearer);
             let last = attempt == REST_TRIES;
             match req.send().await {
                 Ok(res) if res.status().is_success() => return Ok(res),

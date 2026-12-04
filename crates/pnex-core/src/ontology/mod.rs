@@ -23,6 +23,7 @@ pub mod recurrence;
 pub mod roles;
 pub mod schema;
 pub mod trigger;
+pub mod write_back;
 
 use serde::{Deserialize, Serialize};
 

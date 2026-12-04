@@ -286,6 +286,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Référence d'un objet vers un objet d'une autre org par sa clé naturelle (legal-research.md) | Renvoi | Cross-reference | pas « référence partagée », pas « lien » (un lien reste dans l'org) |
 | File durable des changements d'objets et de liens qu'un outil externe lit (ontology.md D1061) | Boîte d'envoi | Outbox | pas « file d'attente », pas « journal » (le journal est la provenance D184) |
 | Lecteur nommé d'une boîte d'envoi, avec ses types et son curseur (ontology.md D1061) | Consommateur | Consumer | pas « abonné » |
+| Écriture d'une proposition acceptée dans un système externe, par un connecteur (ontology.md D1069) | Écriture retour | Write-back | pas « synchronisation », pas « export », pas « rétro-écriture » |
 | Connecteur qui reçoit les appels signés d'un autre système (D795) | Webhook | Webhook | pas « crochet », pas « point de terminaison » |
 | Compartiment de l'org porté par une table ou un objet : il faut une habilitation pour chacun (D798) | Marquage | Marking | pas « étiquette » (= classement libre D288), pas « label de sécurité » |
 | Droit d'un membre à lire des données marquées, pour une finalité, jusqu'à une échéance (D799) | Habilitation | Clearance | pas « autorisation » (= permission d'un rôle), pas « accréditation » |

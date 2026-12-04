@@ -141,6 +141,15 @@ pub(super) fn ConnectorForm(
     let header_name = use_signal(|| rest0.header_name.clone());
     let token_url = use_signal(|| rest0.token_url.clone());
     let scope = use_signal(|| rest0.scope.clone());
+    // One `Name: value` per line.
+    let headers = use_signal(|| {
+        rest0
+            .headers
+            .iter()
+            .map(|(k, v)| format!("{k}: {v}"))
+            .collect::<Vec<_>>()
+            .join("\n")
+    });
     let sig_header = use_signal(|| hook0.signature_header.clone());
     let sig_prefix = use_signal(|| hook0.signature_prefix.clone());
     let ts_header = use_signal(|| hook0.timestamp_header.clone());
@@ -176,6 +185,14 @@ pub(super) fn ConnectorForm(
                 header_name: header_name().trim().to_string(),
                 token_url: token_url().trim().to_string(),
                 scope: scope().trim().to_string(),
+                headers: headers()
+                    .lines()
+                    .filter(|l| !l.trim().is_empty())
+                    .map(|l| {
+                        let (k, v) = l.split_once(':').unwrap_or((l, ""));
+                        (k.trim().to_string(), v.trim().to_string())
+                    })
+                    .collect(),
             }),
             webhook: hook.then(|| WebhookSettings {
                 signature_header: sig_header().trim().to_string(),
@@ -256,6 +273,7 @@ pub(super) fn ConnectorForm(
                         header_name,
                         token_url,
                         scope,
+                        headers,
                     }
                 }
                 if database_kind || rest_user {
@@ -362,8 +380,10 @@ fn RestFields(
     header_name: Signal<String>,
     token_url: Signal<String>,
     scope: Signal<String>,
+    headers: Signal<String>,
 ) -> Element {
     let mut auth = auth;
+    let mut headers = headers;
     let current = auth();
     rsx! {
         TextField {
@@ -405,6 +425,17 @@ fn RestFields(
                 label: t!("pipe-connector-scope").to_string(),
                 value: scope,
             }
+        }
+        div {
+            label { class: FIELD_LABEL, r#for: "conn-headers", {t!("pipe-connector-headers")} }
+            textarea {
+                id: "conn-headers",
+                class: INPUT,
+                rows: 2,
+                value: "{headers}",
+                oninput: move |e| headers.set(e.value()),
+            }
+            p { class: FIELD_HELP, {t!("pipe-connector-headers-help")} }
         }
     }
 }

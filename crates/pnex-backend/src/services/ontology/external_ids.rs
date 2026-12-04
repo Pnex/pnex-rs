@@ -229,6 +229,27 @@ pub async fn attach_many<C: ConnectionTrait>(
     Ok(())
 }
 
+/// The identity a tool gave a record that a write-back created (ontology.md D1069): PneX
+/// sent it, so its direction is `out`.
+pub(crate) async fn written_back<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    object_id: Uuid,
+    system: &str,
+    external_id: &str,
+) -> Result<ExternalIdView> {
+    write(
+        db,
+        org_id,
+        Target::Object(object_id),
+        system,
+        external_id,
+        None,
+        Direction::Out,
+    )
+    .await
+}
+
 async fn write<C: ConnectionTrait>(
     db: &C,
     org_id: i64,

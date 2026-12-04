@@ -773,8 +773,9 @@ l'union des clés changées des lignes qu'elle remplace (choix de Shan, 2026-12-
    nœud `ontology_outbox_ack` (« Acquitter la boîte d'envoi ») doit acquitter `msg.outbox.next`. Les
    deux passent par le même service que la route (choix de Shan, 2026-12-03). Le déploiement refuse
    un nœud sans consommateur ou avec un consommateur inconnu.
-10. La validation d'une écriture retour porte sur la donnée PneX, avant la boîte d'envoi (D1069). La
-    boîte d'envoi reste séparée des propositions (choix de Shan, 2026-12-03).
+10. La validation d'une écriture retour porte sur la donnée PneX (D1069). La boîte d'envoi reste
+    séparée des propositions (choix de Shan, 2026-12-03). L'écriture retour par connecteur ne lit
+    pas la boîte d'envoi : elle naît à l'acceptation (D1069).
 
 **Interfaces.**
 - `GET /api/v1/ontology/outbox-consumers`, `POST`, `PUT /{key}`, `DELETE /{key}` : déclarer les
@@ -831,51 +832,196 @@ Choix de Shan, 2026-12-03. Constats : `docs/journal/audit-2026-12-03-traceabilit
 ### D1069 — Écriture retour validée sur la donnée PneX
 
 Choix de Shan (2026-12-04). Un flow trouve une donnée qui manque dans un outil externe. Il prépare
-l'écriture, un humain la valide, puis PneX écrit dans l'outil. D1069 donne la forme de l'écriture
-retour de D555.
+l'écriture par une proposition. Un humain accepte la proposition. Puis le backend de PneX écrit dans
+l'outil par un connecteur. D1069 donne la forme de l'écriture retour de D555. Premier cas : une note
+de réunion, un contact ou une opportunité écrits dans Odoo depuis la boîte « À valider ».
 
 **Concepts.**
-- **Écriture retour** : un changement d'objet ou de lien de PneX que PneX écrit dans un outil
-  externe, sur l'identité externe de la cible (D369).
-- **Mapping d'écriture** : la table de correspondance entre les propriétés d'un pack et les champs
-  de l'outil externe, pour un connecteur.
+- **Écriture retour** : un changement accepté d'un objet de PneX que le backend écrit dans un outil
+  externe, sur l'identité externe de l'objet (D369).
+- **Mapping d'écriture** : la partie `write_back` d'un consommateur (D1061). Elle nomme le
+  connecteur, le système externe et, pour chaque type d'objet, les champs et les appels de l'outil.
+- **Appel déclaré** : une méthode, un chemin et un corps JSON avec des marques (`$id`, `$fields`).
+  Le backend remplace les marques par les valeurs de l'objet.
+- **Ligne d'écriture retour** : la ligne de `proposal_write_backs` qui garde les valeurs acceptées
+  et l'état de leur écriture pour un consommateur.
+- **État d'écriture retour** : `waiting`, `sending`, `written`, `conflict` ou `failed`, avec un code de motif.
+
+```mermaid
+classDiagram
+  class Consommateur {
+    key
+    object_types
+  }
+  class MappingEcriture["write_back"] {
+    connector
+    system
+  }
+  class TypeMappe["types.<type>"] {
+    fields
+    update
+    version
+    create
+  }
+  class LigneEcritureRetour["proposal_write_backs"] {
+    state
+    reason
+    values
+  }
+  Consommateur --> MappingEcriture : 0..1
+  MappingEcriture --> TypeMappe : 1..*
+  Proposition --> LigneEcritureRetour : 0..* à l'acceptation
+  LigneEcritureRetour --> Consommateur : pour
+```
+
+**Fonctionnement.**
 
 ```mermaid
 sequenceDiagram
   participant F as Flow
   participant H as Humain
-  participant O as Ontologie
-  participant C as Connecteur (backend)
+  participant P as Propositions
+  participant W as Écriture retour (backend)
   participant X as Outil externe
-  F->>O: proposition ObjectUpdate (D367)
-  H->>O: accepter, dans « À valider »
-  O->>C: boîte d'envoi (D1061)
-  C->>X: lire la fiche et sa version
-  C->>X: écrire, si la version est celle de external_ids
-  C->>O: nouvelle version, ou conflit
+  F->>P: proposition, avec les valeurs d'avant
+  H->>P: accepter, dans « À valider »
+  P->>P: écrire l'objet et une ligne waiting, même transaction
+  W->>P: lire les lignes waiting
+  alt objet avec identité externe
+    W->>X: lire la version de la fiche
+    alt version différente de external_ids.version
+      W->>P: conflict, événement sur l'objet
+    else
+      W->>X: appel update
+      W->>P: written, nouvelle version dans external_ids
+    end
+  else sans identité, create déclaré
+    W->>X: appel create, sur la fiche de l'objet lié
+    W->>P: written, identifiant rendu dans external_ids
+  end
 ```
 
-**Règles.**
+Une proposition `object_update` garde les valeurs d'avant au moment où le producteur la crée. La
+boîte montre ainsi « vide → PDG », jamais un appel brut. À l'acceptation, le service des
+propositions cherche les consommateurs dont `write_back.types` contient le type de l'objet. Pour
+chacun, il écrit une ligne `waiting` avec les valeurs acceptées, dans la transaction de l'écriture.
+Une ligne est écrite dans deux cas. Une valeur acceptée a un champ dans le mapping. Ou l'objet n'a
+pas d'identité externe, et le type déclare `create`. Toutes les 5 s, le backend passe au plus
+20 lignes `waiting` à `sending`, en une instruction (`SKIP LOCKED`). Puis il les envoie. Une erreur de
+l'outil donne `failed` avec un code machine, jamais le texte de l'outil. Une ligne restée `sending`
+10 min passe à `failed` (`write-back-outcome-unknown`). Motif : le serveur s'est arrêté pendant
+l'appel, et l'outil a peut-être écrit. Renvoyer la ligne risquerait une seconde écriture.
+
+**Règles et motifs.**
 - L'humain valide la donnée dans PneX, par une proposition. Il ne valide pas l'appel externe. La
-  poussée qui suit ne demande pas une seconde validation.
-- La proposition montre une différence de valeurs (« vide → exemple.fr »), jamais une requête brute.
-- Le backend fait l'appel externe, par un connecteur, sous la garde d'egress R8. Le secret reste au
-  coffre. Un flow ne tient jamais le secret d'une écriture retour.
-- Avant d'écrire, le connecteur relit la version de la fiche externe. Si elle diffère de
-  `external_ids.version`, il n'écrit pas. Il signale un conflit. Sinon, il écrit la nouvelle version
-  dans `external_ids`.
+  poussée qui suit ne demande pas une seconde validation. Motif : l'humain juge une valeur, pas une
+  requête HTTP.
+- Seule une proposition acceptée produit une écriture retour (choix de Shan, 2026-12-04). Une
+  modification faite dans l'UI, un import ou un flow qui écrit sans proposer n'écrit rien dans
+  l'outil. Motif : toute écriture dans l'outil reste un geste humain. Un import venu de l'outil ne
+  revient donc jamais vers lui en écho.
+- La ligne naît à l'acceptation, pas dans la boîte d'envoi (choix de Shan, 2026-12-04). Motif : le
+  flux D435 est compacté et garde l'état courant. Il ne dit pas quelle proposition a fait un
+  changement. Il enverrait aussi une modification faite après l'acceptation. La ligne garde les
+  valeurs exactes que l'humain a acceptées, et l'état par proposition que lit une application.
+- Le mapping d'écriture vit sur le consommateur (choix de Shan, 2026-12-04). Motif : le
+  consommateur déclare déjà ce qu'un outil suit. Le mapping est une donnée de l'org : il connaît les
+  champs propres de son outil (`x_…` dans Odoo). Un pack ne les connaît pas. Un connecteur garde
+  seulement l'accès. Un outil a un consommateur.
+- Le connecteur `rest` envoie les appels déclarés, avec `POST`, `PUT` ou `PATCH` (choix de Shan,
+  2026-12-04). Il ajoute ses en-têtes fixes (`headers`, comme `X-Odoo-Database`). Motif : un moteur
+  générique sert tout outil HTTP. Un connecteur par éditeur mettrait le nom d'un outil dans le
+  moteur (D793).
+- Le backend fait l'appel, sous la garde d'egress R8. Le secret reste au coffre. Un flow ne tient
+  jamais le secret d'une écriture retour.
+- Avant une mise à jour, le backend relit la version de la fiche par l'appel `version`. Si elle
+  diffère de `external_ids.version`, il n'écrit pas. La ligne passe à `conflict` (code
+  `write-back-conflict`). Le service publie le changement `proposal.write_conflict` sur l'objet,
+  qui réveille les flows par `ontology_trigger`. Le flow propose de nouveau sur l'état courant de
+  l'outil (choix de Shan, 2026-12-04). Motif : la donnée de l'outil a bougé, donc la proposition
+  ne vaut plus. Un humain la revoit sur l'état réel.
+- Si `external_ids.version` est vide, le backend écrit sans comparer, puis il garde la version lue
+  après l'écriture. Motif : un import qui n'a pas gardé de version ne doit pas bloquer toute
+  écriture. La comparaison vaut dès la première écriture.
+- Un objet sans identité externe crée une fiche seulement si son type déclare `create` (choix de
+  Shan, 2026-12-04). Sinon, aucune ligne n'est écrite. L'identifiant rendu par l'outil
+  (`id_pointer`) va dans `external_ids`, en `direction: out`. Motif : une note de réunion n'existe
+  pas encore dans l'outil. Sa création est le cas principal. Un type sans `create` ne crée jamais une
+  fiche par surprise.
+- `create.link` nomme un type de lien. L'appel se choisit par le type de l'objet lié, qui doit avoir
+  une identité externe. Exemple : une `activity` liée par `activity_on` à une `opportunity` devient
+  un `message_post` sur la fiche `crm.lead`. Liée à une `organization`, elle devient un
+  `message_post` sur `res.partner`. Ajouter une note ne change aucun champ de la fiche : il n'y a
+  pas de contrôle de version.
+- Un appel d'écriture n'est pas rejoué après l'envoi. Il est rejoué seulement sur `429`, ou si la
+  connexion a échoué avant l'envoi. Motif : un `message_post` rejoué écrit deux notes.
 - Un flow peut encore pousser lui-même par `ontology_outbox_read`. D1069 ajoute la voie du connecteur.
 
+**Exigences.**
+1. Une proposition `object_update` doit garder les valeurs d'avant de ses clés à sa création.
+2. `GET /api/v1/proposals` doit rendre `changes` (clé, avant, après), `writes_to` (systèmes d'une
+   proposition ouverte) et `write_backs` (système, état, motif).
+3. L'acceptation doit écrire les lignes d'écriture retour dans la transaction de l'écriture.
+4. Seule une proposition acceptée doit produire une ligne d'écriture retour.
+5. Une mise à jour dont la version externe a changé ne doit rien écrire dans l'outil.
+6. Un appel d'écriture ne doit jamais être rejoué après une réponse perdue.
+7. Le motif d'un échec doit être un code machine, jamais le texte de l'outil (R4).
+8. Le mapping doit refuser une marque inconnue, un chemin qui sort de la base du connecteur et un
+   connecteur qui n'est pas `rest`.
+9. Déclarer `write_back` demande `ontology:write` et `connectors:use`.
+
+**Interfaces.**
+
+```yaml
+# PUT /api/v1/ontology/outbox-consumers/odoo
+key: odoo
+object_types: [opportunity, activity]
+write_back:
+  connector: 6f1c…           # a rest connector of the org
+  system: odoo               # key of external_ids
+  types:
+    opportunity:
+      fields: { name: name, expected_revenue: expected_revenue }
+      version: { method: POST, path: /json/2/crm.lead/read,
+                 body: { ids: ["$id:number"], fields: [write_date] }, pointer: /0/write_date }
+      update:  { method: POST, path: /json/2/crm.lead/write,
+                 body: { ids: ["$id:number"], vals: "$fields" } }
+    activity:
+      create:
+        link: activity_on
+        calls:
+          opportunity:  { method: POST, path: /json/2/crm.lead/message_post,
+                          body: { ids: ["$linked_id:number"], body: "$prop.content",
+                                  message_type: comment, subtype_xmlid: mail.mt_note } }
+          organization: { method: POST, path: /json/2/res.partner/message_post,
+                          body: { ids: ["$linked_id:number"], body: "$prop.content",
+                                  message_type: comment, subtype_xmlid: mail.mt_note } }
+        id_pointer: /0
+```
+
+- Marques, valeur JSON entière seulement : `$id`, `$linked_id` (texte), `$id:number`,
+  `$linked_id:number` (nombre), `$fields` (champs mappés des valeurs acceptées), `$title`,
+  `$prop.<clé>`. Dans un chemin : `{id}` et `{linked_id}`.
+- `ProposalView.changes` : `[{ key, before, after }]`. `ProposalView.writes_to` : `["odoo"]`.
+  `ProposalView.write_backs` : `[{ consumer, system, state, reason, updated_at }]`.
+- Connecteur `rest` : `rest.headers`, en-têtes fixes non secrets. L'UI les saisit dans le formulaire
+  du connecteur, un `Nom: valeur` par ligne (SEC-98).
+- UI : la boîte « À valider » montre « Avant » et la section « Écriture retour ». L'onglet « Boîte
+  d'envoi » montre « écrit dans <système> » et garde le mapping quand un membre modifie les types.
+- Codes : `write-back-conflict`, `write-back-unmapped`, `write-back-object-gone`,
+  `write-back-outcome-unknown`, `write-back-no-version`, `write-back-no-external-id`,
+  `write-back-not-a-number`, et les codes `connector-*` du connecteur.
+- Code : `pnex_core::ontology::write_back`, `services/ontology/write_back.rs`, migration 000199.
+  Test : `tests/write_back.rs`.
+
 **Reste à faire.**
-- Coder le consommateur exécuté par le backend. Aujourd'hui, le connecteur `rest`
-  (`pnex_core::connectors`) lit seulement.
-- Coder le mapping d'écriture et la différence de valeurs dans « À valider ».
-- Question de Shan : que devient un conflit ? (a) Un événement déclenche le flow, qui propose de
-  nouveau sur l'état courant de l'outil. (b) Une alerte « synchro en conflit » sur l'objet, et un
-  humain tranche. Proposition : (a), puis (b) si le même conflit revient.
-- Question de Shan : où vit le mapping d'écriture (connecteur, consommateur ou pack) ?
-- Question de Shan : un objet sans identité externe crée-t-il une fiche dans l'outil, ou est-il
-  ignoré ?
+- Saisir le mapping d'écriture dans l'UI. Aujourd'hui, il se déclare par l'API.
+- Une table de valeurs par champ (clé d'énumération de PneX → identifiant de l'outil, comme une
+  étape `stage_id`). Aujourd'hui, une valeur part telle quelle.
+- L'écriture retour d'un lien (une personne qui rejoint une organisation).
+- Relancer une ligne `failed` depuis l'UI.
+- Le miroir en lecture d'un outil qui lit par `POST` (`search_read` d'Odoo) : l'étape `connector`
+  d'un pipeline lit seulement par `GET` (D793).
 
 ## Annexe A — Ontologie et stockage graphe
 
@@ -1234,8 +1380,8 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **D1056** : depuis `crm` 4.4.0, `lead.phone` a `normalize: phone`, sans migration (choix de Shan,
   2026-12-03). Un lead dont le numéro stocké est national est refusé à sa prochaine modification,
   jusqu'à ce que son numéro passe au format international.
-- **D1069** : écriture retour par connecteur, mapping d'écriture et trois questions de Shan (voir
-  D1069).
+- **D1069** : table de valeurs par champ, écriture retour d'un lien, relance d'une ligne `failed`,
+  miroir en lecture par `POST` (voir D1069).
 - **Calendrier GMAO** : compteur (S2 en heures de marche), équipes et vue de charge, Gantt d'arrêt,
   flux `.ics`, proposer `start_maintenance` à l'ouverture d'une occurrence, jours en UTC.
 - **Étude GMAO** : jouer les 6 scénarios sur Atlas, Odoo et EventCalendar. Relire `modele-cible.md`.

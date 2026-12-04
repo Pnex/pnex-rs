@@ -305,13 +305,14 @@ source.
 | Route | Effet | Permission | MCP |
 |---|---|---|---|
 | `GET /api/v1/proposals` | liste, filtres `status`, `kind` (liste à virgules), `origin` (préfixe), objet, `assigned` | `proposals:read` | exposé |
-| `GET /api/v1/proposals/{id}` | une proposition, avec `approval` (étapes) et `approvals` (approbations données) | `proposals:read` | exposé |
+| `GET /api/v1/proposals/{id}` | une proposition, avec `approval` (étapes), `approvals` (approbations données), `changes` (clé, avant, après), `writes_to` et `write_backs` (`ontology.md` D1069) | `proposals:read` | exposé |
 | `POST /api/v1/proposals/{id}/decision` | `decision` (`accept` / `reject`), `reason`, `values` | `proposals:decide` | exclu (sign-off) |
 | `PATCH /api/v1/proposals/{id}/routing` | `assignee` (`{kind, ref}`), `due_at` ; un champ absent reste | `proposals:decide` | exclu (sign-off) |
 
 - **Filtre `assigned`** : `me` (au membre appelant), `my_teams` (aussi à ses équipes et à ses rôles).
 - **Routage d'un producteur** : `routing` = `{assignee, due_in_s, remind_in_s, expires_in_s, escalate_to, approval}`, dans `ProposalInput` et dans la configuration des nœuds `object_upsert` et `link_upsert` (avec `propose`). Le service `proposal_routing` balaie la relance, l'échéance et l'expiration chaque minute. Chaque étape, l'envoi et une réassignation mettent un avis dans la cloche du destinataire (`notifications.md` D1067). Un avis à une équipe ou à un rôle part à chaque membre.
 
+- **Écriture retour (`ontology.md` D1069)** : une proposition `object_update` garde à sa création les valeurs qu'elle remplace (colonne `before`). `changes` donne, pour une création ou une modification d'objet, chaque clé avec sa valeur avant et après. `writes_to` nomme les systèmes externes où une proposition ouverte sera écrite. `write_backs` donne l'état de chaque écriture d'une proposition acceptée : `waiting`, `sending`, `written`, `conflict` ou `failed`, avec un code de motif.
 - **Kinds** : `object_create`, `object_update`, `link_create`, `link_update`, `link_close`, `case_event`, `voice_span` (lu, jamais stocké), `object_erase`, `tool_call`, `dataset_mark`.
 - **Statuts** : `proposed`, `accepted`, `rejected`, `superseded`, `expired`.
 - **Origines** : `import:<id>@<run>`, `flow:<id>@<version>:<node>`, `detector:<clé>`, `llm:<modèle>`, `agent:<id>`, `assistant`, `manual:<membre>` et `assistant:<membre>` (une transition à approbation, D1062).

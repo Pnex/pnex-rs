@@ -66,7 +66,7 @@ pub struct RestQuery {
     pub max_pages: Option<u32>,
 }
 
-fn pointer_ok(p: &str) -> bool {
+pub(crate) fn pointer_ok(p: &str) -> bool {
     p.is_empty() || (p.starts_with('/') && p.len() <= 500)
 }
 

@@ -51,8 +51,16 @@ pub fn OutboxTab(tabs: Element) -> Element {
     let known_links: Vec<LinkTypeView> = links.read().clone().unwrap_or_default();
     let columns = vec![
         Column::new(t!("onto-outbox-consumer").to_string(), |c: &OutboxConsumer| {
+            let writes = c.write_back.as_ref().map(|w| w.system.clone());
             rsx! {
                 code { class: "font-medium text-gray-900", "{c.key}" }
+                if let Some(system) = writes {
+                    span {
+                        class: "ml-2 text-xs text-gray-500",
+                        "data-testid": "outbox-writes-to",
+                        {t!("onto-outbox-writes-to", system : system)}
+                    }
+                }
             }
         }),
         Column::new(t!("onto-outbox-follows").to_string(), move |c: &OutboxConsumer| {
@@ -193,6 +201,8 @@ fn ConsumerForm(
             .map(|c| c.link_types.clone())
             .unwrap_or_default()
     });
+    // The write mapping is set through the API (ontology.md D1069): kept as it is.
+    let write_back = initial.as_ref().and_then(|c| c.write_back.clone());
     let mut busy = use_signal(|| false);
     let mut errors = use_signal(Map::<String, Value>::new);
     let err = move |f: &str| {
@@ -221,6 +231,7 @@ fn ConsumerForm(
             key: key().trim().to_string(),
             object_types: object_types(),
             link_types: link_types(),
+            write_back: write_back.clone(),
         };
         busy.set(true);
         spawn(async move {

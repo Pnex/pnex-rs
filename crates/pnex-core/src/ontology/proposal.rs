@@ -351,6 +351,16 @@ pub struct ProposalView {
     /// Approvals given so far, oldest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub approvals: Vec<ApprovalView>,
+    /// Each value an object creation or update sets, with the value it replaces
+    /// (ontology.md D1069).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub changes: Vec<super::write_back::ValueChange>,
+    /// Outside systems an open proposal will be written to once accepted (D1069).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub writes_to: Vec<String>,
+    /// Writes to outside tools of an accepted proposal, with their state (D1069).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub write_backs: Vec<super::write_back::WriteBackView>,
 }
 
 /// A write that became a proposal: its transition asks for approvals (D1062).

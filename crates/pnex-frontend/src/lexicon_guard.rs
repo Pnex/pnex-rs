@@ -30,6 +30,19 @@ struct Rule {
 }
 
 const RULES: &[Rule] = &[
+    // ontology.md D1069: what PneX writes to an external system after an acceptance.
+    Rule {
+        scope: Scope::Fr,
+        term: "rétro-écriture",
+        use_instead: "écriture retour",
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "writeback",
+        use_instead: "write-back",
+        allowed_keys: &[],
+    },
     // notifications.md D1067: what the bell shows is a notice; a notification goes out on
     // a channel (Notifications page).
     Rule {

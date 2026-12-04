@@ -36,6 +36,7 @@ pub mod redact;
 pub mod series;
 pub mod transitions;
 pub mod types;
+pub mod write_back;
 
 use pnex_core::ontology::{
     system_link_types, system_object_types, LinkTypeDef, ObjectTypeDef, WriteRole,
