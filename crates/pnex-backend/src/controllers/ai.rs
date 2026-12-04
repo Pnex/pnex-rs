@@ -676,44 +676,72 @@ async fn conversation_send(
             ),
         ));
     }
-    let started = std::time::Instant::now();
-    let result = run_conversation_turn(&ctx, &org, &cfg, &conv, content, &body).await;
-    conversations::release(&ctx.db, conv.id).await;
-    let latency_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
-    let mut event = conversations::AuditEvent {
-        org_id: org.org.id,
-        user_id: org.auth.user.id,
-        conversation_id: conv.id,
-        provider: cfg.provider.as_str(),
-        model: cfg.model.clone(),
-        tokens_in: 0,
-        tokens_out: 0,
-        tools: Vec::new(),
-        written_flow_ids: Vec::new(),
-        latency_ms,
-        outcome: "ok".into(),
-    };
-    match result {
-        Ok((reply, trace, updated)) => {
-            event.tokens_in = reply.usage.input_tokens;
-            event.tokens_out = reply.usage.output_tokens;
-            event.tools = trace.iter().map(|t| (t.name.clone(), t.ok)).collect();
-            event.written_flow_ids = trace
-                .iter()
-                .filter(|t| t.ok)
-                .filter_map(|t| t.flow_id)
-                .collect();
-            conversations::audit(&ctx, event);
-            format::json(pnex_core::AiTurnResponse {
-                answer: reply.answer,
-                tool_trace: trace,
-                conversation: conversations::dto(&updated),
+    // The turn runs detached: a client that goes away (the drawer closed) drops this
+    // handler, never the turn, which ends, is stored and frees the lease.
+    let content = content.to_string();
+    let turn = tokio::spawn(async move {
+        let started = std::time::Instant::now();
+        // An inner task: a panic of the turn comes back as an error, and the lease is
+        // released all the same.
+        let result = {
+            let (ctx, cfg, conv) = (ctx.clone(), cfg.clone(), conv.clone());
+            tokio::spawn(async move {
+                let result = run_conversation_turn(&ctx, &org, &cfg, &conv, &content, &body).await;
+                (org, result)
             })
+            .await
+        };
+        conversations::release(&ctx.db, conv.id).await;
+        let latency_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
+        let (org, result) = match result {
+            Ok(done) => done,
+            Err(e) => {
+                tracing::error!(conversation = %conv.id, "assistant turn failed: {e}");
+                return Err(Error::InternalServerError);
+            }
+        };
+        let mut event = conversations::AuditEvent {
+            org_id: org.org.id,
+            user_id: org.auth.user.id,
+            conversation_id: conv.id,
+            provider: cfg.provider.as_str(),
+            model: cfg.model.clone(),
+            tokens_in: 0,
+            tokens_out: 0,
+            tools: Vec::new(),
+            written_flow_ids: Vec::new(),
+            latency_ms,
+            outcome: "ok".into(),
+        };
+        match result {
+            Ok((reply, trace, updated)) => {
+                event.tokens_in = reply.usage.input_tokens;
+                event.tokens_out = reply.usage.output_tokens;
+                event.tools = trace.iter().map(|t| (t.name.clone(), t.ok)).collect();
+                event.written_flow_ids = trace
+                    .iter()
+                    .filter(|t| t.ok)
+                    .filter_map(|t| t.flow_id)
+                    .collect();
+                conversations::audit(&ctx, event);
+                Ok(pnex_core::AiTurnResponse {
+                    answer: reply.answer,
+                    tool_trace: trace,
+                    conversation: conversations::dto(&updated),
+                })
+            }
+            Err(e) => {
+                event.outcome = "error".into();
+                conversations::audit(&ctx, event);
+                Err(e)
+            }
         }
+    });
+    match turn.await {
+        Ok(result) => format::json(result?),
         Err(e) => {
-            event.outcome = "error".into();
-            conversations::audit(&ctx, event);
-            Err(e)
+            tracing::error!("assistant turn task failed: {e}");
+            Err(Error::InternalServerError)
         }
     }
 }
