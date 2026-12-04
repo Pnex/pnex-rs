@@ -40,6 +40,8 @@ What it read follows its source. A tracked enumeration counts its items by state
 
 The estimated end divides the items left by the items read per hour over the last day, measured on its runs, never from the pace the document declares; without a run in a day it says *Not measured yet*. A pipeline catching up runs again at the next tick without waiting for its schedule, unless a host it reads is paused, then goes back to its schedule once up to date. A partition retired by a setting stays listed, out of the total, with its rows.
 
+The **Runs** list is the run journal: one line per run once it started, with how it ended (*Done*, *Empty*, *Throttled by the source*, *Failed*, *Stopped*, *Lost* when its server stopped), its items and its rows; a run still queued is not listed. Opening a line shows its steps. The **Errors** card groups the failed items by code. A run takes them again at the time shown; **Retry failed items** makes the next run take them all at once, without starting a run.
+
 **Concurrency** says how many runs of the pipeline go at once and how many items one run reads at once. The document declares it (`concurrency: {runs, items}`, 1 and 1 by default); the platform admin sets a cap for the organization (2 runs and 4 items by default), and the smaller wins. An organization may lower the value of a pack's pipeline for itself, never raise it. A `connector` step or a write that replaces its table reads in order: its pipeline runs once at a time. Two runs never read the same item.
 
 ## Connectors

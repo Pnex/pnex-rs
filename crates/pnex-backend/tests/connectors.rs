@@ -1083,6 +1083,22 @@ async fn an_org_pipeline_reads_a_connector_past_its_cursor() {
         sql(db, "INSERT INTO outside_events VALUES ('C3', 3)").await;
         run().await;
         assert_eq!(kept().await, Some(("3".into(), 1)));
+        // D1077: the journal lists both runs; a line opens its job's steps.
+        let (_, j) = api
+            .call("GET", &format!("/api/v1/pipelines/{id}/runs?reason=done"), None)
+            .await;
+        assert_eq!(j["count"], 2, "{j}");
+        assert_eq!(j["results"][0]["rows"], 1, "{j}");
+        let line = j["results"][0]["id"].as_str().unwrap();
+        let (s, r) = api
+            .call("GET", &format!("/api/v1/pipelines/{id}/runs/{line}"), None)
+            .await;
+        assert_eq!((s, &r["state"]), (200, &json!("done")), "{r}");
+        assert!(!r["steps"].as_array().unwrap().is_empty(), "{r}");
+        let (s, _) = api
+            .call("GET", &format!("/api/v1/pipelines/{id}/runs?reason=nope"), None)
+            .await;
+        assert_eq!(s, 400);
         let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
         assert_eq!(table_rows(&list, "Events"), 3, "{list}");
 

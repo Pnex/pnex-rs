@@ -32,6 +32,14 @@ pub fn routes() -> Routes {
         .add("/pipelines/{id}/schedule", put(schedule))
         .add("/pipelines/{id}/progress", get(progress))
         .add("/pipelines/packs/{pack}/{key}/progress", get(pack_progress))
+        .add("/pipelines/{id}/errors", get(errors))
+        .add("/pipelines/packs/{pack}/{key}/runs", get(pack_runs))
+        .add("/pipelines/packs/{pack}/{key}/errors", get(pack_errors))
+        .add("/pipelines/{id}/items/retry", post(retry))
+        .add(
+            "/pipelines/packs/{pack}/{key}/items/retry",
+            post(pack_retry),
+        )
         .add(
             "/pipelines/packs/{pack}/{key}/concurrency",
             get(pack_concurrency_get).put(pack_concurrency_put),
@@ -67,6 +75,11 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         pack_progress,
         pack_concurrency_get,
         pack_concurrency_put,
+        errors,
+        pack_errors,
+        pack_runs,
+        retry,
+        pack_retry,
         partitions,
         pack_partitions,
         builds,
@@ -245,6 +258,169 @@ async fn pack_progress(
     match store::progress_of(&ctx.db, org.org.id, sp, full, chrono::Utc::now()).await {
         Ok(out) => format::json(out),
         Err(e) => super::datasets::dataset_error(e),
+    }
+}
+
+/// The journal key of an org pipeline the org holds, or the refusal.
+async fn own_key(
+    ctx: &AppContext,
+    org: i64,
+    id: Uuid,
+) -> std::result::Result<String, Result<Response>> {
+    match pipelines::get(&ctx.db, org, id).await {
+        Ok(_) => Ok(id.to_string()),
+        Err(e) => Err(pipeline_error(e)),
+    }
+}
+
+/// The journal key of a pack pipeline the org installed, or the refusal.
+async fn pack_key(
+    ctx: &AppContext,
+    org: i64,
+    pack: &str,
+    key: &str,
+) -> std::result::Result<String, Result<Response>> {
+    match crate::services::pipeline_engine::store::installed(&ctx.db, org, pack, key).await {
+        Ok(Some(sp)) => Ok(sp.id()),
+        Ok(None) => Err(pipeline_error(PipelineError::NotFound)),
+        Err(e) => Err(pipeline_error(PipelineError::Db(e))),
+    }
+}
+
+async fn errors_of(ctx: &AppContext, org: i64, key: &str) -> Result<Response> {
+    match crate::services::pipeline_engine::observe::errors(&ctx.db, org, key).await {
+        Ok(out) => format::json(out),
+        Err(e) => pipeline_error(PipelineError::Db(e)),
+    }
+}
+
+async fn retry_of(
+    ctx: &AppContext,
+    org: i64,
+    key: &str,
+    which: &pnex_core::pipelines::ItemsRetry,
+) -> Result<Response> {
+    match crate::services::pipeline_engine::observe::retry(&ctx.db, org, key, which).await {
+        Ok(items) => format::json(pnex_core::pipelines::ItemsRetried { items }),
+        Err(e) => pipeline_error(PipelineError::Db(e)),
+    }
+}
+
+/// `GET /api/v1/pipelines/{id}/errors`
+#[utoipa::path(
+    get,
+    path = "/api/v1/pipelines/{id}/errors",
+    tag = "pipelines",
+    operation_id = "pipelines_errors",
+    summary = "Read the failed items of an org pipeline",
+    description = "The items whose last read failed, grouped by code, the largest group first, with the 20 latest items of each group: partition, period, arguments, failures in a row and when a run takes it again. Requires `pipelines:read`.",
+    params(("id" = String, Path, format = "uuid", description = "Pipeline id (UUID)")),
+    responses(
+        (status = 200, body = pnex_core::pipelines::PipelineErrors),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`pipeline-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn errors(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<Uuid>,
+) -> Result<Response> {
+    match own_key(&ctx, org.org.id, id).await {
+        Ok(key) => errors_of(&ctx, org.org.id, &key).await,
+        Err(refused) => refused,
+    }
+}
+
+/// `GET /api/v1/pipelines/packs/{pack}/{key}/errors`
+#[utoipa::path(
+    get,
+    path = "/api/v1/pipelines/packs/{pack}/{key}/errors",
+    tag = "pipelines",
+    operation_id = "pipelines_pack_errors",
+    summary = "Read the failed items of a pack pipeline",
+    description = "The failed items of a pipeline of a pack the org installed, in the same form as an org pipeline's. Requires `pipelines:read`.",
+    params(
+        ("pack" = String, Path, description = "Pack key"),
+        ("key" = String, Path, description = "Pipeline key in the pack")
+    ),
+    responses(
+        (status = 200, body = pnex_core::pipelines::PipelineErrors),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`pipeline-not-found`: no such pipeline, or the org did not install its pack", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn pack_errors(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path((pack, key)): Path<(String, String)>,
+) -> Result<Response> {
+    match pack_key(&ctx, org.org.id, &pack, &key).await {
+        Ok(key) => errors_of(&ctx, org.org.id, &key).await,
+        Err(refused) => refused,
+    }
+}
+
+/// `POST /api/v1/pipelines/{id}/items/retry`
+#[utoipa::path(
+    post,
+    path = "/api/v1/pipelines/{id}/items/retry",
+    tag = "pipelines",
+    operation_id = "pipelines_items_retry",
+    summary = "Take the failed items of an org pipeline again",
+    description = "Makes the failed items due at once for the next run, their failures in a row forgotten; a `code` or a `partition` narrows them. Starts no run. Requires `pipelines:run`.",
+    params(("id" = String, Path, format = "uuid", description = "Pipeline id (UUID)")),
+    request_body = pnex_core::pipelines::ItemsRetry,
+    responses(
+        (status = 200, body = pnex_core::pipelines::ItemsRetried),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`pipeline-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn retry(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<Uuid>,
+    Json(which): Json<pnex_core::pipelines::ItemsRetry>,
+) -> Result<Response> {
+    match own_key(&ctx, org.org.id, id).await {
+        Ok(key) => retry_of(&ctx, org.org.id, &key, &which).await,
+        Err(refused) => refused,
+    }
+}
+
+/// `POST /api/v1/pipelines/packs/{pack}/{key}/items/retry`
+#[utoipa::path(
+    post,
+    path = "/api/v1/pipelines/packs/{pack}/{key}/items/retry",
+    tag = "pipelines",
+    operation_id = "pipelines_pack_items_retry",
+    summary = "Take the failed items of a pack pipeline again",
+    description = "Makes the failed items of a pack pipeline due at once for the org's next run, their failures in a row forgotten; a `code` or a `partition` narrows them. Starts no run. Requires `pipelines:run`.",
+    params(
+        ("pack" = String, Path, description = "Pack key"),
+        ("key" = String, Path, description = "Pipeline key in the pack")
+    ),
+    request_body = pnex_core::pipelines::ItemsRetry,
+    responses(
+        (status = 200, body = pnex_core::pipelines::ItemsRetried),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`pipeline-not-found`: no such pipeline, or the org did not install its pack", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn pack_retry(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path((pack, key)): Path<(String, String)>,
+    Json(which): Json<pnex_core::pipelines::ItemsRetry>,
+) -> Result<Response> {
+    match pack_key(&ctx, org.org.id, &pack, &key).await {
+        Ok(key) => retry_of(&ctx, org.org.id, &key, &which).await,
+        Err(refused) => refused,
     }
 }
 
@@ -918,20 +1094,68 @@ fn run_rows(
     Ok(())
 }
 
+/// A page of the run journal, optionally of one end (D1077).
+#[derive(serde::Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
+struct RunsQuery {
+    #[param(value_type = Option<i64>)]
+    limit: Option<String>,
+    #[param(value_type = Option<i64>)]
+    offset: Option<String>,
+    /// Keep the runs that ended so: `running`, `done`, `empty`, `throttled`, `failed`, `stopped` or `lost`.
+    #[param(value_type = Option<pnex_core::pipelines::PipelineRunEnd>)]
+    reason: Option<String>,
+}
+
+async fn runs_of(
+    ctx: &AppContext,
+    org: i64,
+    key: &str,
+    path: &str,
+    q: &RunsQuery,
+) -> Result<Response> {
+    const ENDS: [&str; 7] = [
+        "running",
+        "done",
+        "empty",
+        "throttled",
+        "failed",
+        "stopped",
+        "lost",
+    ];
+    if q.reason.as_deref().is_some_and(|r| !ENDS.contains(&r)) {
+        return Ok(super::field_error("reason", "invalid"));
+    }
+    let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
+    let read = crate::services::pipeline_engine::observe::runs_page(
+        &ctx.db,
+        org,
+        key,
+        q.reason.as_deref(),
+        page.limit,
+        page.offset,
+    );
+    match read.await {
+        Ok((count, rows)) => format::json(pagination::envelope(path, &[], page, count, rows)),
+        Err(e) => pipeline_error(PipelineError::Db(e)),
+    }
+}
+
 /// `GET /api/v1/pipelines/{id}/runs`
 #[utoipa::path(
     get,
     path = "/api/v1/pipelines/{id}/runs",
     tag = "pipelines",
     operation_id = "pipelines_runs_list",
-    summary = "List the runs of a pipeline",
-    description = "Runs of a pipeline, newest first, failed ones with their code. Requires `pipelines:read`. Paginated (`limit`/`offset`).",
+    summary = "List the run journal of an org pipeline",
+    description = "One line per run, newest first: how it ended, its items by end, rows, bytes, push backs by host, time per step and the code of a failure. A queued run is not listed until it starts. Requires `pipelines:read`. Paginated (`limit`/`offset`), filtered by `reason`.",
     params(
         ("id" = String, Path, format = "uuid", description = "Pipeline id (UUID)"),
-        PageQuery
+        RunsQuery
     ),
     responses(
-        (status = 200, body = pnex_core::Paginated<pnex_core::pipelines::PipelineRun>),
+        (status = 200, body = pnex_core::Paginated<pnex_core::pipelines::PipelineRunLine>),
+        (status = 400, description = "`field-invalid`: `reason` is not an end of a run", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`pipeline-not-found`", body = crate::openapi::ErrorDetail)
     ),
@@ -941,18 +1165,54 @@ async fn runs(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<Uuid>,
-    Query(q): Query<PageQuery>,
+    Query(q): Query<RunsQuery>,
 ) -> Result<Response> {
-    let page = q.page();
-    match pipelines::runs(&ctx.db, org.org.id, id, page.limit, page.offset).await {
-        Ok((count, rows)) => format::json(pagination::envelope(
-            &format!("/api/v1/pipelines/{id}/runs"),
-            &[],
-            page,
-            count,
-            rows,
-        )),
-        Err(e) => pipeline_error(e),
+    match own_key(&ctx, org.org.id, id).await {
+        Ok(key) => {
+            runs_of(
+                &ctx,
+                org.org.id,
+                &key,
+                &format!("/api/v1/pipelines/{id}/runs"),
+                &q,
+            )
+            .await
+        }
+        Err(refused) => refused,
+    }
+}
+
+/// `GET /api/v1/pipelines/packs/{pack}/{key}/runs`
+#[utoipa::path(
+    get,
+    path = "/api/v1/pipelines/packs/{pack}/{key}/runs",
+    tag = "pipelines",
+    operation_id = "pipelines_pack_runs_list",
+    summary = "List the run journal of a pack pipeline",
+    description = "The run journal of a pipeline of a pack the org installed, in the same form as an org pipeline's. Requires `pipelines:read`. Paginated (`limit`/`offset`), filtered by `reason`.",
+    params(
+        ("pack" = String, Path, description = "Pack key"),
+        ("key" = String, Path, description = "Pipeline key in the pack"),
+        RunsQuery
+    ),
+    responses(
+        (status = 200, body = pnex_core::Paginated<pnex_core::pipelines::PipelineRunLine>),
+        (status = 400, description = "`field-invalid`: `reason` is not an end of a run", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`pipeline-not-found`: no such pipeline, or the org did not install its pack", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn pack_runs(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path((pack, key)): Path<(String, String)>,
+    Query(q): Query<RunsQuery>,
+) -> Result<Response> {
+    let path = format!("/api/v1/pipelines/packs/{pack}/{key}/runs");
+    match pack_key(&ctx, org.org.id, &pack, &key).await {
+        Ok(key) => runs_of(&ctx, org.org.id, &key, &path, &q).await,
+        Err(refused) => refused,
     }
 }
 
@@ -963,7 +1223,7 @@ async fn runs(
     tag = "pipelines",
     operation_id = "pipelines_runs_get",
     summary = "Get a run of a pipeline",
-    description = "State of one run, with its failure code and arguments. Requires `pipelines:read`.",
+    description = "The job that carried one run, with its failure code, its arguments and its steps. `run_id` is a line of the run journal or the job `POST …/runs` answered. Requires `pipelines:read`.",
     params(
         ("id" = String, Path, format = "uuid", description = "Pipeline id (UUID)"),
         ("run_id" = String, Path, format = "uuid", description = "Run id (UUID)")

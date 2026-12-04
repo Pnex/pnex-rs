@@ -885,6 +885,65 @@ pub struct PipelineProgress {
     pub concurrency: crate::pipeline::doc::Concurrency,
 }
 
+/// The failed items of a pipeline, grouped by code (D1083).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct PipelineErrors {
+    /// Failed items in all.
+    pub failed: i64,
+    /// One group per code, the largest first.
+    pub groups: Vec<ErrorGroup>,
+}
+
+/// The failed items of one code: their count and the latest ones.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ErrorGroup {
+    pub code: String,
+    pub count: i64,
+    /// The latest failed items of this code, 20 at most.
+    pub items: Vec<FailedItem>,
+}
+
+/// A failed item (D1083).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct FailedItem {
+    pub item: String,
+    /// Display form of its partition, `null` without one.
+    pub partition: Option<String>,
+    pub period: Option<String>,
+    /// Arguments of the code.
+    #[cfg_attr(feature = "openapi", schema(value_type = Object))]
+    pub args: serde_json::Value,
+    /// Failures in a row.
+    pub failures: i32,
+    /// When a run takes it again; `null`: only a retry does.
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub retry_at: Option<String>,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub failed_at: String,
+}
+
+/// Which failed items to take again (D1083); both empty: all of them.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(deny_unknown_fields)]
+pub struct ItemsRetry {
+    #[serde(default)]
+    pub code: Option<String>,
+    /// Display form of a partition, as `FailedItem.partition`.
+    #[serde(default)]
+    pub partition: Option<String>,
+}
+
+/// How many failed items the next run takes again.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ItemsRetried {
+    pub items: i64,
+}
+
 /// A machine code and its arguments (`err-<code>` in the UI).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -921,6 +980,36 @@ pub struct PipelineRunSummary {
     pub items: i64,
     pub rows: i64,
     pub bytes: i64,
+}
+
+/// A line of the run journal, for both kinds of pipelines (D1077).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct PipelineRunLine {
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub id: String,
+    /// The org pipeline's version, or the installed pack's.
+    pub version: String,
+    pub reason: PipelineRunEnd,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub started_at: String,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub finished_at: Option<String>,
+    /// Items taken, then how each ended.
+    pub items: i64,
+    pub done: i64,
+    pub empty: i64,
+    pub failed: i64,
+    pub rows: i64,
+    pub bytes: i64,
+    /// Host → push backs (429, 503, dropped connections).
+    pub pushbacks: BTreeMap<String, i64>,
+    /// Step → milliseconds.
+    pub steps: BTreeMap<String, i64>,
+    /// Machine code of a failure, and its arguments.
+    pub code: Option<String>,
+    #[cfg_attr(feature = "openapi", schema(value_type = Option<Object>))]
+    pub args: Option<serde_json::Value>,
 }
 
 /// A row of a tracked enumeration: its partition and its period.

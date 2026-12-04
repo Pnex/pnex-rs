@@ -91,7 +91,10 @@ pub async fn run(id: &str, run_id: &str) -> Result<PipelineRun, ApiError> {
     client::request(Method::GET, &path, None).await
 }
 
-pub async fn runs(id: &str, limit: i64) -> Result<Paginated<PipelineRun>, ApiError> {
+pub async fn runs(
+    id: &str,
+    limit: i64,
+) -> Result<Paginated<pnex_core::pipelines::PipelineRunLine>, ApiError> {
     let path = format!("{}/runs?limit={limit}", pipeline_path(id));
     client::request(Method::GET, &path, None).await
 }
@@ -109,6 +112,18 @@ pub async fn partitions(
 ) -> Result<Paginated<pnex_core::pipelines::PartitionProgress>, ApiError> {
     let path = format!("{}/partitions?limit=100&offset={offset}", pipeline_path(id));
     client::request(Method::GET, &path, None).await
+}
+
+/// `GET /api/v1/pipelines/{id}/errors` (D1083).
+pub async fn errors(id: &str) -> Result<pnex_core::pipelines::PipelineErrors, ApiError> {
+    let path = format!("{}/errors", pipeline_path(id));
+    client::request(Method::GET, &path, None).await
+}
+
+/// `POST /api/v1/pipelines/{id}/items/retry`: every failed item (D1083).
+pub async fn retry(id: &str) -> Result<pnex_core::pipelines::ItemsRetried, ApiError> {
+    let path = format!("{}/items/retry", pipeline_path(id));
+    client::request(Method::POST, &path, Some(json!({}))).await
 }
 
 /// `None` stops the schedule.

@@ -194,6 +194,7 @@ mod m20261204_000199_write_backs;
 mod m20261204_000200_ai_pending_turn;
 mod m20261205_000201_pipeline_observation;
 mod m20261205_000202_pipeline_concurrency;
+mod m20261205_000203_pipeline_run_job;
 
 pub struct Migrator;
 
@@ -384,6 +385,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261204_000200_ai_pending_turn::Migration),
             Box::new(m20261205_000201_pipeline_observation::Migration),
             Box::new(m20261205_000202_pipeline_concurrency::Migration),
+            Box::new(m20261205_000203_pipeline_run_job::Migration),
         ]
     }
 }

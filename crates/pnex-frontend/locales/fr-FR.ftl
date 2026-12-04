@@ -7169,6 +7169,19 @@ pipe-progress-inbox-unread = Appels non lus
 pipe-progress-inbox-oldest = Plus ancien non lu
 pipe-progress-inbox-last = Dernier appel reçu
 pipe-progress-tables = Tables écrites
+pipe-errors = Erreurs
+pipe-errors-failed = { $count ->
+    [one] 1 élément en échec.
+   *[other] { $count } éléments en échec.
+}
+pipe-errors-retry-at = Un run les reprend à partir du { $at }, ou maintenant.
+pipe-errors-retry-never = Aucun run ne les reprend seul : reprenez-les maintenant.
+pipe-errors-group = { $code } : { $count }
+pipe-errors-retry = Reprendre les éléments en échec
+pipe-errors-retried = { $count ->
+    [one] 1 élément repris au prochain run.
+   *[other] { $count } éléments repris au prochain run.
+}
 pipe-progress-concurrency = Horaire et parallélisme
 pipe-progress-schedule = Horaire
 pipe-progress-schedule-catching-up = En rattrapage, un run repart au balayage suivant sans attendre l'horaire.
@@ -7324,10 +7337,17 @@ pipe-delete-message = Supprimer { $name }, ses versions et ses exécutions ? Les
 pipe-plan-title = Ce qui va tourner
 pipe-plan-help = Ce pipeline dépend d'autres pipelines : ils passent d'abord, dans cet ordre. Un pipeline qui lit une API consomme son quota.
 pipe-runs-empty = Aucune exécution.
-pipe-run-queued = En file
 pipe-run-running = En cours
 pipe-run-done = Terminée
 pipe-run-failed = En échec
+pipe-run-empty = Vide
+pipe-run-throttled = Freinée par la source
+pipe-run-stopped = Arrêtée
+pipe-run-lost = Perdue
+pipe-run-items = { $n ->
+    [one] 1 élément
+   *[other] { $n } éléments
+}
 pipe-run-steps-show = Voir les étapes
 pipe-run-steps-hide = Masquer les étapes
 pipe-run-steps-none = Cette exécution n'a gardé aucune étape.

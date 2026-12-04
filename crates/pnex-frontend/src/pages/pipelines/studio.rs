@@ -9,7 +9,7 @@ use dioxus_i18n::t;
 use pnex_core::datasets::Dataset;
 use pnex_core::pipelines::{
     Build, BuildState, BuildStep, BuildTargetKind, PipelineCheck, PipelineProbeResult,
-    PipelineRunState, PipelineViolation,
+    PipelineRunEnd, PipelineViolation,
 };
 
 use super::graph::{document_graph, GraphNode, TableGraph};
@@ -658,7 +658,7 @@ pub fn PipelineStudio(id: String) -> Element {
 }
 
 #[component]
-fn RunList(pipeline_id: String, runs: Vec<pnex_core::pipelines::PipelineRun>) -> Element {
+fn RunList(pipeline_id: String, runs: Vec<pnex_core::pipelines::PipelineRunLine>) -> Element {
     if runs.is_empty() {
         return rsx! {
             p { class: FIELD_HELP, {t!("pipe-runs-empty")} }
@@ -673,9 +673,9 @@ fn RunList(pipeline_id: String, runs: Vec<pnex_core::pipelines::PipelineRun>) ->
     }
 }
 
-/// A run of the history; its steps load when opened.
+/// A line of the run journal (D1077); its steps load when opened.
 #[component]
-fn RunRow(pipeline_id: String, run: pnex_core::pipelines::PipelineRun) -> Element {
+fn RunRow(pipeline_id: String, run: pnex_core::pipelines::PipelineRunLine) -> Element {
     let mut open = use_signal(|| false);
     let mut detail = use_signal(|| None::<Vec<pnex_core::ingest::IngestStepView>>);
     let r = run;
@@ -683,17 +683,22 @@ fn RunRow(pipeline_id: String, run: pnex_core::pipelines::PipelineRun) -> Elemen
     rsx! {
         li { class: "space-y-1 py-2 text-sm",
             div { class: "flex flex-wrap items-center gap-2",
-                span { class: "{BADGE} {tone(r.state == PipelineRunState::Done, r.state == PipelineRunState::Failed)}",
+                span { class: "{BADGE} {tone(r.reason == PipelineRunEnd::Done, matches!(r.reason, PipelineRunEnd::Failed | PipelineRunEnd::Lost))}",
                     {
-                        match r.state {
-                            PipelineRunState::Queued => t!("pipe-run-queued"),
-                            PipelineRunState::Running => t!("pipe-run-running"),
-                            PipelineRunState::Done => t!("pipe-run-done"),
-                            PipelineRunState::Failed => t!("pipe-run-failed"),
+                        match r.reason {
+                            PipelineRunEnd::Running => t!("pipe-run-running"),
+                            PipelineRunEnd::Done => t!("pipe-run-done"),
+                            PipelineRunEnd::Empty => t!("pipe-run-empty"),
+                            PipelineRunEnd::Throttled => t!("pipe-run-throttled"),
+                            PipelineRunEnd::Failed => t!("pipe-run-failed"),
+                            PipelineRunEnd::Stopped => t!("pipe-run-stopped"),
+                            PipelineRunEnd::Lost => t!("pipe-run-lost"),
                         }
                     }
                 }
                 span { class: "text-ink", "v{r.version}" }
+                span { class: "text-xs text-slate tabular-nums", {t!("pipe-run-items", n : r.items)} }
+                span { class: "text-xs text-slate tabular-nums", {t!("pipe-rows", n : r.rows)} }
                 button {
                     class: "text-xs text-slate underline hover:text-ink",
                     r#type: "button",
@@ -717,7 +722,7 @@ fn RunRow(pipeline_id: String, run: pnex_core::pipelines::PipelineRun) -> Elemen
                         {t!("pipe-run-steps-show")}
                     }
                 }
-                span { class: "ml-auto text-xs text-slate", "{short_time(&r.created_at)}" }
+                span { class: "ml-auto text-xs text-slate", "{short_time(&r.started_at)}" }
             }
             if let Some(code) = r.code.clone() {
                 p { class: "text-xs text-alarm", "{code_label(&code, r.args.as_ref())}" }

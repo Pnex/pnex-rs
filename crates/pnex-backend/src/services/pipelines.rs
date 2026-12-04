@@ -756,6 +756,15 @@ pub async fn get_run(
     id: Uuid,
     run_id: Uuid,
 ) -> Result<PipelineRun, PipelineError> {
+    // A journal line names the job that carried it (D1077).
+    let line = db
+        .query_one_raw(stmt(
+            "SELECT job_id FROM pipeline_runs WHERE id = $1 AND org_id = $2 AND pipeline = $3",
+            vec![run_id.into(), org_id.into(), id.to_string().into()],
+        ))
+        .await?
+        .and_then(|r| r.try_get::<Option<Uuid>>("", "job_id").ok().flatten());
+    let run_id = line.unwrap_or(run_id);
     let sql = format!(
         "{} WHERE org_id = $1 AND pipeline_id = $2 AND id = $3",
         run_select()
@@ -768,31 +777,6 @@ pub async fn get_run(
     let node = format!("pipeline:{id}");
     run.steps = crate::services::ingest::run_steps(db, org_id, &node, run_id).await?;
     Ok(run)
-}
-
-pub async fn runs(
-    db: &DatabaseConnection,
-    org_id: i64,
-    id: Uuid,
-    limit: i64,
-    offset: i64,
-) -> Result<(i64, Vec<PipelineRun>), PipelineError> {
-    get(db, org_id, id).await?;
-    let total = count(
-        db,
-        "SELECT count(*) AS n FROM pipeline_jobs WHERE pipeline_id = $1",
-        vec![id.into()],
-    )
-    .await?;
-    let sql = format!(
-        "{} WHERE pipeline_id = $1 ORDER BY pipeline_jobs.created_at DESC LIMIT $2 OFFSET $3",
-        run_select()
-    );
-    let rows = db
-        .query_all_raw(stmt(&sql, vec![id.into(), limit.into(), offset.into()]))
-        .await?;
-    let items = rows.iter().map(run_of).collect::<Result<_, _>>()?;
-    Ok((total, items))
 }
 
 fn link_of(row: &QueryResult) -> Result<LineageLink, DbErr> {
@@ -1078,6 +1062,7 @@ async fn run_job(ctx: &AppContext, job: &Job) -> Result<(), (String, serde_json:
         job.asked.clone(),
         &store::HttpTransport,
         Some(&mut steps),
+        Some(job.id),
     )
     .await
     .map_err(|e| (e.code().to_string(), serde_json::Value::Null))?;

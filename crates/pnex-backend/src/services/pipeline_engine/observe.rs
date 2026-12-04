@@ -58,6 +58,7 @@ pub async fn open(
     pipeline: &str,
     version: &str,
     allowed: Admission,
+    job: Option<Uuid>,
 ) -> Result<Option<RunLine>, DbErr> {
     // One admission at a time per org, held only while counting (D1086).
     let tx = db.begin().await?;
@@ -86,9 +87,9 @@ pub async fn open(
     }
     let id = Uuid::new_v4();
     tx.execute_raw(stmt(
-        "INSERT INTO pipeline_runs (id, org_id, pipeline, version, state, started_at, heartbeat_at) \
-         VALUES ($1, $2, $3, $4, 'running', now(), now())",
-        vec![id.into(), org.into(), pipeline.into(), version.into()],
+        "INSERT INTO pipeline_runs (id, org_id, pipeline, version, state, started_at, heartbeat_at, job_id) \
+         VALUES ($1, $2, $3, $4, 'running', now(), now(), $5)",
+        vec![id.into(), org.into(), pipeline.into(), version.into(), job.into()],
     ))
     .await?;
     tx.commit().await?;
@@ -892,4 +893,143 @@ mod tests {
         // A refusal of the pause itself is not a push back of the host.
         assert_eq!(pushed_by(&f("throttled", json!({ "host": "x" }))), None);
     }
+}
+
+/// Failed items of a group a page shows at most.
+const ERRORS_PER_CODE: i64 = 20;
+
+/// The failed items of a pipeline, grouped by code, the largest first (D1083).
+pub async fn errors(
+    db: &impl ConnectionTrait,
+    org: i64,
+    pipeline: &str,
+) -> Result<pnex_core::pipelines::PipelineErrors, DbErr> {
+    use pnex_core::pipelines::{ErrorGroup, FailedItem, PipelineErrors};
+    let rows = db
+        .query_all_raw(stmt(
+            "SELECT code, count, item, partition, period, args, failures, retry_after, updated_at \
+             FROM (SELECT COALESCE(code, '') AS code, item, partition, period, args, failures, \
+                     retry_after, updated_at, count(*) OVER (PARTITION BY code) AS count, \
+                     row_number() OVER (PARTITION BY code ORDER BY updated_at DESC, item) AS n \
+                   FROM pipeline_items WHERE org_id = $1 AND pipeline = $2 AND state = 'failed') f \
+             WHERE n <= $3 ORDER BY count DESC, code, n",
+            vec![org.into(), pipeline.into(), ERRORS_PER_CODE.into()],
+        ))
+        .await?;
+    let mut groups: Vec<ErrorGroup> = Vec::new();
+    for r in rows {
+        let code: String = r.try_get("", "code")?;
+        let retry: Option<DateTime<Utc>> = r.try_get("", "retry_after")?;
+        let at: DateTime<Utc> = r.try_get("", "updated_at")?;
+        let item = FailedItem {
+            item: r.try_get("", "item")?,
+            partition: r.try_get("", "partition")?,
+            period: r.try_get("", "period")?,
+            args: r
+                .try_get::<Option<serde_json::Value>>("", "args")?
+                .unwrap_or(serde_json::Value::Null),
+            failures: r.try_get("", "failures")?,
+            retry_at: retry.map(iso),
+            failed_at: iso(at),
+        };
+        match groups.last_mut().filter(|g| g.code == code) {
+            Some(g) => g.items.push(item),
+            None => groups.push(ErrorGroup {
+                code,
+                count: r.try_get("", "count")?,
+                items: vec![item],
+            }),
+        }
+    }
+    Ok(PipelineErrors {
+        failed: groups.iter().map(|g| g.count).sum(),
+        groups,
+    })
+}
+
+/// Makes the failed items due at once, their failures forgotten, for the
+/// next run; how many (D1083). It starts no run.
+pub async fn retry(
+    db: &impl ConnectionTrait,
+    org: i64,
+    pipeline: &str,
+    which: &pnex_core::pipelines::ItemsRetry,
+) -> Result<i64, DbErr> {
+    let done = db
+        .execute_raw(stmt(
+            "UPDATE pipeline_items SET retry_after = now(), failures = 0, updated_at = now() \
+             WHERE org_id = $1 AND pipeline = $2 AND state = 'failed' \
+               AND ($3::text IS NULL OR COALESCE(code, '') = $3) \
+               AND ($4::text IS NULL OR partition = $4)",
+            vec![
+                org.into(),
+                pipeline.into(),
+                which.code.clone().into(),
+                which.partition.clone().into(),
+            ],
+        ))
+        .await?;
+    Ok(done.rows_affected() as i64)
+}
+
+/// A page of the run journal of a pipeline, newest first; `reason` keeps
+/// the runs that ended so (D1077).
+pub async fn runs_page(
+    db: &impl ConnectionTrait,
+    org: i64,
+    pipeline: &str,
+    reason: Option<&str>,
+    limit: i64,
+    offset: i64,
+) -> Result<(i64, Vec<pnex_core::pipelines::PipelineRunLine>), DbErr> {
+    let filter = "org_id = $1 AND pipeline = $2 AND ($3::text IS NULL OR state = $3)";
+    let args = || -> Vec<sea_orm::Value> { vec![org.into(), pipeline.into(), reason.into()] };
+    let total: i64 = db
+        .query_one_raw(stmt(
+            &format!("SELECT count(*) AS n FROM pipeline_runs WHERE {filter}"),
+            args(),
+        ))
+        .await?
+        .map_or(Ok(0), |r| r.try_get("", "n"))?;
+    let mut values = args();
+    values.extend([limit.into(), offset.into()]);
+    let rows = db
+        .query_all_raw(stmt(
+            &format!(
+                "SELECT id, version, state, started_at, finished_at, items, done, empty, failed, \
+                   rows, bytes, pushbacks, steps, code, args FROM pipeline_runs WHERE {filter} \
+                 ORDER BY started_at DESC, id LIMIT $4 OFFSET $5"
+            ),
+            values,
+        ))
+        .await?;
+    let counts = |v: serde_json::Value| -> BTreeMap<String, i64> {
+        serde_json::from_value(v).unwrap_or_default()
+    };
+    let lines = rows
+        .iter()
+        .map(|r| {
+            let state: String = r.try_get("", "state")?;
+            Ok(pnex_core::pipelines::PipelineRunLine {
+                id: r.try_get::<Uuid>("", "id")?.to_string(),
+                version: r.try_get("", "version")?,
+                reason: end_of(&state),
+                started_at: iso(r.try_get("", "started_at")?),
+                finished_at: r
+                    .try_get::<Option<DateTime<Utc>>>("", "finished_at")?
+                    .map(iso),
+                items: i64::from(r.try_get::<i32>("", "items")?),
+                done: i64::from(r.try_get::<i32>("", "done")?),
+                empty: i64::from(r.try_get::<i32>("", "empty")?),
+                failed: i64::from(r.try_get::<i32>("", "failed")?),
+                rows: r.try_get("", "rows")?,
+                bytes: r.try_get("", "bytes")?,
+                pushbacks: counts(r.try_get("", "pushbacks")?),
+                steps: counts(r.try_get("", "steps")?),
+                code: r.try_get("", "code")?,
+                args: r.try_get("", "args")?,
+            })
+        })
+        .collect::<Result<Vec<_>, DbErr>>()?;
+    Ok((total, lines))
 }

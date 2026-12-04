@@ -94,6 +94,9 @@ pub const EXPOSED: &[&str] = &[
     "pipelines_partitions",
     "pipelines_pack_partitions",
     "pipelines_pack_concurrency_get",
+    "pipelines_errors",
+    "pipelines_pack_runs_list",
+    "pipelines_pack_errors",
     "pipelines_versions_list",
     "pipelines_flows",
     "navigations_get",
@@ -695,6 +698,8 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
     (
         "outward: sends a real message or opens a public link",
         &[
+            "pipelines_items_retry",
+            "pipelines_pack_items_retry",
             "notify_notice_settings_set",
             // A rule sends notifications once enabled (analysis.md D829).
             "rules_create",

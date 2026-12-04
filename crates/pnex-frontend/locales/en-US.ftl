@@ -7173,6 +7173,19 @@ pipe-progress-inbox-unread = Unread calls
 pipe-progress-inbox-oldest = Oldest unread
 pipe-progress-inbox-last = Last call received
 pipe-progress-tables = Tables written
+pipe-errors = Errors
+pipe-errors-failed = { $count ->
+    [one] 1 failed item.
+   *[other] { $count } failed items.
+}
+pipe-errors-retry-at = A run retries them from { $at }, or now.
+pipe-errors-retry-never = No run retries them by itself: retry them now.
+pipe-errors-group = { $code }: { $count }
+pipe-errors-retry = Retry failed items
+pipe-errors-retried = { $count ->
+    [one] 1 item retried at the next run.
+   *[other] { $count } items retried at the next run.
+}
 pipe-progress-concurrency = Schedule and concurrency
 pipe-progress-schedule = Schedule
 pipe-progress-schedule-catching-up = While catching up, a run starts again at the next pass without waiting for the schedule.
@@ -7328,10 +7341,17 @@ pipe-delete-message = Delete { $name }, its versions and its runs? The computed 
 pipe-plan-title = What will run
 pipe-plan-help = This pipeline depends on other pipelines: they go first, in this order. A pipeline that reads an API spends its quota.
 pipe-runs-empty = No runs.
-pipe-run-queued = Queued
 pipe-run-running = Running
 pipe-run-done = Done
 pipe-run-failed = Failed
+pipe-run-empty = Empty
+pipe-run-throttled = Throttled by the source
+pipe-run-stopped = Stopped
+pipe-run-lost = Lost
+pipe-run-items = { $n ->
+    [one] 1 item
+   *[other] { $n } items
+}
 pipe-run-steps-show = Show steps
 pipe-run-steps-hide = Hide steps
 pipe-run-steps-none = This run kept no steps.

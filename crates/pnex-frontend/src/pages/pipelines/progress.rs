@@ -287,6 +287,14 @@ fn ProgressView(pipeline_id: String, schedule: String, p: PipelineProgress) -> E
     let good = p.state == PipelineState::UpToDate;
     let bad = p.state == PipelineState::Failed;
     let has_items = p.positions.iter().any(|x| matches!(x, Position::Items(_)));
+    let failed: i64 = p
+        .positions
+        .iter()
+        .map(|x| match x {
+            Position::Items(i) => i.by_state.failed,
+            _ => 0,
+        })
+        .sum();
     // A connector reads in order: its pipeline runs once at a time (D1086).
     let ordered = p
         .positions
@@ -389,6 +397,9 @@ fn ProgressView(pipeline_id: String, schedule: String, p: PipelineProgress) -> E
                     p { class: FIELD_HELP, {t!("pipe-progress-concurrency-ordered")} }
                 }
             }
+            if failed > 0 && crate::state::access::can("pipelines:read") {
+                ErrorsCard { pipeline_id: pipeline_id.clone(), failed }
+            }
             if !p.tables.is_empty() {
                 section { class: "space-y-1 border-t border-line pt-3",
                     p { class: "text-sm font-medium", {t!("pipe-progress-tables")} }
@@ -402,6 +413,76 @@ fn ProgressView(pipeline_id: String, schedule: String, p: PipelineProgress) -> E
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/// The failed items by code, and taking them again (D1083). Read again
+/// when the count of failed items moves.
+#[component]
+fn ErrorsCard(pipeline_id: String, failed: i64) -> Element {
+    let id = use_signal(|| pipeline_id.clone());
+    let mut done = use_signal(|| None::<Result<i64, String>>);
+    let mut busy = use_signal(|| false);
+    let errors = use_resource(use_reactive!(|failed| async move {
+        let _ = failed;
+        api::pipelines::errors(&id()).await
+    }));
+    let read = errors.read().clone();
+    let Some(Ok(e)) = read else {
+        return rsx! {};
+    };
+    // The soonest a run takes one again by itself.
+    let next = e
+        .groups
+        .iter()
+        .flat_map(|g| g.items.iter())
+        .filter_map(|i| i.retry_at.clone())
+        .min();
+    rsx! {
+        section { class: "space-y-2 border-t border-line pt-3",
+            p { class: "text-sm font-medium", {t!("pipe-errors")} }
+            p { class: "text-sm",
+                span { class: "font-medium", {t!("pipe-errors-failed", count : e.failed)} }
+                " "
+                match next {
+                    Some(at) => rsx! {
+                        {t!("pipe-errors-retry-at", at : short_time(& at))}
+                    },
+                    None => rsx! {
+                        {t!("pipe-errors-retry-never")}
+                    },
+                }
+            }
+            ul { class: "list-disc space-y-0.5 pl-5 text-sm text-slate",
+                for g in e.groups.iter() {
+                    li { key: "{g.code}", class: "[overflow-wrap:anywhere]",
+                        {t!("pipe-errors-group", code : code_label(& g.code, None), count : g.count)}
+                    }
+                }
+            }
+            if crate::state::access::can("pipelines:run") {
+                button {
+                    class: BTN_SECONDARY_SM,
+                    disabled: busy(),
+                    onclick: move |_| async move {
+                        busy.set(true);
+                        let out = api::pipelines::retry(&id()).await;
+                        busy.set(false);
+                        done.set(Some(out.map(|r| r.items).map_err(|e| localize(&e))));
+                    },
+                    {t!("pipe-errors-retry")}
+                }
+            }
+            match done() {
+                Some(Ok(n)) => rsx! {
+                    p { class: FIELD_HELP, {t!("pipe-errors-retried", count : n)} }
+                },
+                Some(Err(m)) => rsx! {
+                    p { class: "text-sm text-alarm", {m} }
+                },
+                None => rsx! {},
             }
         }
     }

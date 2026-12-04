@@ -276,8 +276,9 @@ async fn documents_versions_and_runs() {
         .await;
         assert_eq!(s, 200);
         assert_eq!(r["state"], "queued");
+        // The journal lists a run once it starts (D1077).
         let (_, l) = call(&server, "GET", &runs, &env.alice, org, None).await;
-        assert_eq!(l["count"], 1);
+        assert_eq!(l["count"], 0, "{l}");
 
         // Not deletable while it runs.
         let (s, e) = call(&server, "DELETE", &path, &env.alice, org, None).await;

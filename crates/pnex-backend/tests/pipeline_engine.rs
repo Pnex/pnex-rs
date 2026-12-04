@@ -242,6 +242,40 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
         let res = put(json!({ "concurrency": null })).await;
         assert_eq!(res.json::<Value>()["lowered"], Value::Null);
 
+        // D1077: the journal of a pack pipeline, filtered by how runs ended.
+        let j = get("/api/v1/pipelines/packs/markets/histdata_m1/runs?reason=empty".into()).await.json::<Value>();
+        assert_eq!(j["count"], 3, "{j}");
+        assert_eq!(j["results"][0]["reason"], "empty");
+
+        // D1083: failed items grouped by code, taken again by the next run.
+        ctx.db
+            .execute_unprepared(&format!(
+                "INSERT INTO pipeline_items (org_id, pipeline, item, state, code, args, failures, partition, period, updated_at) VALUES \
+                 ({org}, 'markets/histdata_m1', 'GBPUSD/2023', 'failed', 'http_status', '{{\"status\": 500}}', 3, 'GBPUSD', '2023', now()), \
+                 ({org}, 'markets/histdata_m1', 'GBPUSD/2022', 'failed', 'http_status', '{{\"status\": 502}}', 1, 'GBPUSD', '2022', now()), \
+                 ({org}, 'markets/histdata_m1', 'JPYUSD/2022', 'failed', 'schema', '{{}}', 5, 'JPYUSD', '2022', now())"
+            ))
+            .await
+            .unwrap();
+        let errs = get("/api/v1/pipelines/packs/markets/histdata_m1/errors".into()).await.json::<Value>();
+        assert_eq!(errs["failed"], 3, "{errs}");
+        assert_eq!((&errs["groups"][0]["code"], &errs["groups"][0]["count"]), (&json!("http_status"), &json!(2)));
+        assert_eq!(errs["groups"][0]["items"].as_array().unwrap().len(), 2);
+        assert_eq!(errs["groups"][1]["items"][0]["partition"], "JPYUSD");
+        let retried = server
+            .post("/api/v1/pipelines/packs/markets/histdata_m1/items/retry")
+            .add_header("Authorization", auth.clone())
+            .add_header("X-Org-Id", org.to_string())
+            .json(&json!({ "code": "http_status" }))
+            .await
+            .json::<Value>();
+        assert_eq!(retried["items"], 2, "{retried}");
+        let errs = get("/api/v1/pipelines/packs/markets/histdata_m1/errors".into()).await.json::<Value>();
+        let item = &errs["groups"][0]["items"][0];
+        assert_eq!(item["failures"], 0, "{errs}");
+        assert!(item["retry_at"].is_string(), "{errs}");
+        assert_eq!(errs["groups"][1]["items"][0]["retry_at"], Value::Null, "the other code waits");
+
         // R2: without `datasets:read` the progress is refused.
         let me = get("/api/v1/user-info".into()).await.json::<Value>()["id"].clone();
         let post = |path: &'static str, body: Value| {
@@ -254,7 +288,7 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
         let role = post(
             "/api/v1/iam/roles",
             json!({ "key": "no-tables", "name": "No tables",
-                    "statements": [{ "effect": "deny", "permissions": ["datasets:read", "pipelines:write"] }] }),
+                    "statements": [{ "effect": "deny", "permissions": ["datasets:read", "pipelines:write", "pipelines:read", "pipelines:run"] }] }),
         )
         .await
         .json::<Value>();
@@ -268,6 +302,17 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
         let res = put(json!({ "concurrency": null })).await;
         assert_eq!(res.status_code(), 403, "{}", res.text());
         assert_eq!(res.json::<Value>()["errors"]["args"]["permission"], "pipelines:write");
+        for route in ["errors", "runs"] {
+            let res = get(format!("/api/v1/pipelines/packs/markets/histdata_m1/{route}")).await;
+            assert_eq!(res.status_code(), 403, "{}", res.text());
+        }
+        let res = server
+            .post("/api/v1/pipelines/packs/markets/histdata_m1/items/retry")
+            .add_header("Authorization", auth.clone())
+            .add_header("X-Org-Id", org.to_string())
+            .json(&json!({}))
+            .await;
+        assert_eq!(res.status_code(), 403, "{}", res.text());
     })
     .await;
 }
@@ -551,6 +596,7 @@ async fn a_table_write_spares_import_tables_erasures_and_cells() {
             Vec::new(),
             &net,
             None,
+            None,
         )
         .await
         .unwrap();
@@ -606,7 +652,7 @@ async fn runs_are_admitted_under_the_caps_and_reserve_their_items() {
             runs: 1,
             org_runs: 2,
         };
-        let open = |p: &'static str| observe::open(db, org, p, "1", room);
+        let open = |p: &'static str| observe::open(db, org, p, "1", room, None);
         let a = open("t/a").await.unwrap().expect("room for a first run");
         assert!(
             open("t/a").await.unwrap().is_none(),

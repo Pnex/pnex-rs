@@ -1689,6 +1689,7 @@ async fn admitted(
     version: &str,
     doc: &Document,
     wait: Duration,
+    job: Option<Uuid>,
 ) -> Result<
     Option<(
         super::observe::RunLine,
@@ -1703,7 +1704,7 @@ async fn admitted(
     };
     let until = std::time::Instant::now() + wait;
     loop {
-        if let Some(line) = super::observe::open(db, org, pipeline, version, room).await? {
+        if let Some(line) = super::observe::open(db, org, pipeline, version, room, job).await? {
             return Ok(Some((line, allowed)));
         }
         if std::time::Instant::now() >= until {
@@ -1814,7 +1815,7 @@ async fn run_core(
 ) -> Result<RunOutcome, sea_orm::DbErr> {
     let id = sp.id();
     let version = pack_version(db, org, &sp.pack).await?;
-    let Some((line, allowed)) = admitted(db, org, &id, &version, &sp.doc, wait).await? else {
+    let Some((line, allowed)) = admitted(db, org, &id, &version, &sp.doc, wait, None).await? else {
         return Ok(busy());
     };
     let (items, shas) = known(db, org, &id).await?;
@@ -1885,6 +1886,7 @@ pub async fn run_own(
     asked: Vec<serde_json::Map<String, Value>>,
     transport: &impl Transport,
     journal: Option<&mut Vec<super::StepRecord>>,
+    job: Option<Uuid>,
 ) -> Result<RunOutcome, DatasetError> {
     let store = datasets::store_of(&ctx.config)?;
     let key = id.to_string();
@@ -1895,6 +1897,7 @@ pub async fn run_own(
         &version.to_string(),
         doc,
         Duration::ZERO,
+        job,
     )
     .await?
     else {
