@@ -10,6 +10,7 @@ use pnex_core::ontology::api::{
 use std::collections::HashSet;
 use std::sync::Arc;
 
+use pnex_core::ontology::proposal::{ProposalKind, ProposalView};
 use pnex_core::ontology::schema::Classification;
 use serde_json::{Map, Value};
 
@@ -232,6 +233,51 @@ impl Redaction {
         }
     }
 
+    /// A proposal as the caller may read it: the values it proposes and the values it
+    /// replaces (ontology.md D1069) lose what the object or link read would hide. A
+    /// proposal on a marked object keeps no value at all.
+    pub fn proposal(&self, s: &OrgSchema, p: &mut ProposalView) {
+        if self.is_none() {
+            return;
+        }
+        let marked = p.refs.iter().any(|r| self.hides_object(&r.id));
+        self.refs(s, &mut p.refs);
+        let hidden: Vec<String> = match p.kind {
+            ProposalKind::ObjectCreate | ProposalKind::ObjectUpdate => {
+                if marked || self.hides_title(s, &p.type_key) {
+                    p.title = p.title.as_ref().map(|_| masked(&p.id));
+                }
+                s.object_type(&p.type_key)
+                    .map(|d| {
+                        d.properties
+                            .iter()
+                            .filter(|a| marked || self.hides(a.classification))
+                            .map(|a| a.key.clone())
+                            .collect()
+                    })
+                    .unwrap_or_default()
+            }
+            ProposalKind::LinkCreate | ProposalKind::LinkUpdate | ProposalKind::LinkClose => s
+                .link_type(&p.type_key)
+                .map(|d| {
+                    d.attributes
+                        .iter()
+                        .filter(|a| marked || self.hides(a.classification))
+                        .map(|a| a.key.clone())
+                        .collect()
+                })
+                .unwrap_or_default(),
+            _ => return,
+        };
+        if marked {
+            p.values.clear();
+            p.changes.clear();
+            return;
+        }
+        p.values.retain(|k, _| !hidden.contains(k));
+        p.changes.retain(|c| !hidden.contains(&c.key));
+    }
+
     pub fn neighborhood(&self, s: &OrgSchema, n: &mut Neighborhood) {
         self.refs(s, &mut n.nodes);
         for l in &mut n.links {
@@ -441,6 +487,44 @@ mod tests {
                 .unwrap()
         );
         assert_eq!(v.redacted, vec!["notes".to_string(), TITLE.into()]);
+    }
+
+    #[test]
+    fn a_proposal_hides_what_the_object_read_hides() {
+        let s = schema();
+        let mut p: ProposalView = serde_json::from_value(json!({
+            "id": "9f000000-0000-0000-0000-000000000000", "kind": "object_update",
+            "status": "proposed", "type_key": "person", "title": "Ann Smith",
+            "refs": [{"id": "1a2b3c4d-0000-0000-0000-000000000000", "type_key": "person", "title": "Ann Smith"}],
+            "values": {"health": "y", "wikidata": "Q2"}, "evidence": null, "origin": "flow:1@1:n",
+            "created_at": "", "escalated": false,
+            "changes": [{"key": "health", "before": "x", "after": "y"},
+                        {"key": "wikidata", "before": "Q1", "after": "Q2"}]
+        }))
+        .unwrap();
+        let full = p.clone();
+        Redaction::of(|_| true).proposal(&s, &mut p);
+        assert_eq!(p, full);
+        // Without sensitive read: the stored and proposed values of `health` go.
+        Redaction::of(|q| q == PERSONAL_READ).proposal(&s, &mut p);
+        assert_eq!(
+            p.values,
+            json!({"wikidata": "Q2"}).as_object().cloned().unwrap()
+        );
+        assert_eq!(p.changes.len(), 1);
+        assert_eq!(p.title.as_deref(), Some("Ann Smith"));
+        // A marked object keeps no value and no name.
+        let mut p = full.clone();
+        let r = Redaction {
+            objects: Some(Arc::new(
+                ["1a2b3c4d-0000-0000-0000-000000000000".to_string()].into(),
+            )),
+            ..Redaction::NONE
+        };
+        r.proposal(&s, &mut p);
+        assert!(p.values.is_empty() && p.changes.is_empty());
+        assert_eq!(p.title.as_deref(), Some("•••• 9f000000"));
+        assert_eq!(p.refs[0].title, "•••• 1a2b3c4d");
     }
 
     #[test]

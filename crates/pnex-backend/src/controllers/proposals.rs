@@ -151,7 +151,7 @@ async fn list(
         Ok((count, mut rows)) => {
             match super::ontology::masking(&ctx, &org).await {
                 Ok(Some(super::ontology::Masking(m, s))) => {
-                    rows.iter_mut().for_each(|p| m.refs(&s, &mut p.refs))
+                    rows.iter_mut().for_each(|p| m.proposal(&s, p))
                 }
                 Ok(None) => {}
                 Err(e) => return super::ontology::onto_error(e),
@@ -316,14 +316,7 @@ async fn detail(
 ) -> Result<Response> {
     let id = parse_uuid(&id)?;
     match proposals::get(&ctx.db, org.org.id, id).await {
-        Ok(mut v) => {
-            match super::ontology::masking(&ctx, &org).await {
-                Ok(Some(super::ontology::Masking(m, s))) => m.refs(&s, &mut v.refs),
-                Ok(None) => {}
-                Err(e) => return super::ontology::onto_error(e),
-            }
-            format::json(v)
-        }
+        Ok(v) => shown(&ctx, &org, v).await,
         Err(e) => onto_error(e),
     }
 }
@@ -391,7 +384,7 @@ async fn decide(
             match approvals::approve(&ctx.db, org.org.id, user, id, reason.clone()).await {
                 Ok(Approved::Pending) => {
                     return match proposals::get(&ctx.db, org.org.id, id).await {
-                        Ok(v) => format::json(v),
+                        Ok(v) => shown(&ctx, &org, v).await,
                         Err(e) => onto_error(e),
                     };
                 }
@@ -413,7 +406,7 @@ async fn decide(
     // The view shows the approval that let the decision run.
     approvals::record_final(&ctx.db, id, last, user, reason).await;
     match proposals::get(&ctx.db, org.org.id, id).await {
-        Ok(v) => format::json(v),
+        Ok(v) => shown(&ctx, &org, v).await,
         Err(e) => onto_error(e),
     }
 }
@@ -443,12 +436,12 @@ async fn decide_now(
         )
         .await;
         return match accepted {
-            Ok(v) => format::json(v),
+            Ok(v) => shown(ctx, org, v).await,
             Err(e) => onto_error(e),
         };
     }
     match crate::services::ontology::erase::decide(ctx, org.org.id, &actor(org), id, body).await {
-        Ok(v) => format::json(v),
+        Ok(v) => shown(ctx, org, v).await,
         Err(e) => onto_error(e),
     }
 }
@@ -483,9 +476,20 @@ async fn routing(
         return onto_error(e);
     }
     match proposals::get(&ctx.db, org.org.id, id).await {
-        Ok(v) => format::json(v),
+        Ok(v) => shown(&ctx, &org, v).await,
         Err(e) => onto_error(e),
     }
+}
+
+/// A proposal as the caller may read it: what the object or link read would hide is
+/// masked (D443, D801), its values and the values it replaces too (ontology.md D1069).
+async fn shown(ctx: &AppContext, org: &OrgContext, mut v: ProposalView) -> Result<Response> {
+    match super::ontology::masking(ctx, org).await {
+        Ok(Some(super::ontology::Masking(m, s))) => m.proposal(&s, &mut v),
+        Ok(None) => {}
+        Err(e) => return super::ontology::onto_error(e),
+    }
+    format::json(v)
 }
 
 /// The `<pack>:validate` permission, when the registry declares one for the pack.
@@ -527,7 +531,7 @@ async fn accept_tool_call(
         grants: org.grants.clone(),
     };
     match internal_agents::accept_tool_call(ctx, org.org.id, decider, id, reason).await {
-        Ok(v) => format::json(v),
+        Ok(v) => shown(ctx, org, v).await,
         Err(AcceptError::NotFound) => {
             onto_error(crate::services::ontology::OntologyError::NotFound)
         }
