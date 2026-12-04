@@ -962,6 +962,14 @@ Choix de Shan (2026-12-04). Une transaction écrite par un pipeline de pack gard
 ### D1090 — Une lecture à curseur avance par tranches
 Choix de Shan (2026-12-04). Avant, une lecture `connector` qui dépassait son plafond d'octets échouait. Un gros import initial n'avançait donc jamais. Maintenant, une lecture à curseur lit dans l'ordre du curseur jusqu'au plafond. Elle coupe seulement entre deux valeurs différentes du curseur, pour ne jamais perdre une ligne. Le run commite cette tranche et avance le curseur. Il finit avec `capped: true`. Le pipeline passe en `catching_up`, et D1084 enchaîne les tranches. Une lecture sans curseur qui dépasse le plafond échoue toujours.
 
+Mise en œuvre (lot 2, 2026-12-04) :
+- **PostgreSQL** : le moteur mesure la tranche avant le `COPY`, à 80 % du plafond, dans le même instantané. Un `COPY` arrêté en route rend la connexion inutilisable. Si la tranche dépasse quand même le plafond, le run échoue (`too_large`).
+- **MySQL** : la coupe se fait ligne à ligne, dans l'ordre du curseur.
+- **REST** : pas de tranches. La lecture échoue toujours au plafond (§7).
+- **Pas de tranches avec `replace: true`** : chaque tranche remplacerait la précédente.
+- **Une seule valeur du curseur plus grande que le plafond** : le run échoue (`too_large`).
+- `pipeline_cursors.capped` garde l'arrêt au plafond. Un curseur arrêté au plafond met le pipeline en `catching_up`.
+
 ### D1086 — Parallélisme par pipeline, plafond par org
 Choix de Shan (2026-12-04). Le verrou d'un run par org (`PIPELINE_RUN`) disparaît. Le document déclare `concurrency: { runs, items }`, 1 et 1 par défaut. L'admin plateforme fixe le plafond de chaque org (`PUT /system/orgs/{org_id}/pipeline-concurrency`), 2 runs et 4 éléments par défaut, comme le quota de Tables (SEC-82). Le plus petit l'emporte. Aucune variable d'environnement. Raison : un petit serveur et un grand cluster ne débitent pas pareil, et le code d'une org est non fiable : sans plafond, une org sature les pods et l'egress partagés. Un run réserve ses éléments. `replace: true` et une étape `connector` (curseur ou boîte d'un webhook) exigent `runs: 1` (`concurrency_conflict`).
 
@@ -972,6 +980,9 @@ Mise en œuvre (lot 2, 2026-12-04) :
 - **Écriture d'une Table** : une Table n'a qu'une transaction ouverte à la fois. Les lectures et les collectes tournent donc en parallèle, mais l'ajout et le commit dans une même Table prennent un verrou de cette Table, commun à tous les pods.
 - **Réservation** : `pipeline_reservations` garde l'élément et son run. La réservation d'un run fini ou perdu est ignorée et remplacée.
 - **Plafond de l'org** : il est stocké comme le quota de Tables, dans `system_settings`, par org.
+- **File des jobs d'org** : un pipeline a au plus un job en file. `POST /pipelines/{id}/runs` refuse (`pipeline-run-active`) quand les jobs en file et en cours atteignent le parallélisme effectif. Un job refusé à l'admission revient en file sans compter de tentative.
+- **Par serveur** : 8 travailleurs pour les jobs d'org, et 16 runs de pack au plus lancés par balayage. Le plafond de l'org et le parallélisme du pipeline les bornent encore. Plus de pods donnent donc plus de débit.
+- **Tour d'écriture d'une Table** : un verrou consultatif `TABLE_WRITE` sur l'id de la Table. Une écriture attend son tour 600 s au plus.
 
 ### D1087 — Semaine, trimestre et axe de progression
 Choix de Shan (2026-12-04). Les périodes d'un axe sont `hour`, `day`, `week` (semaine ISO, `2026-W49`), `month`, `quarter` (`2026-Q4`) et `year`. L'axe de progression est l'axe de périodes au pas le plus large. Les autres axes de périodes entrent dans la case : une case jour compte ses heures. Le document peut nommer un autre axe par `progress: <as>` sur l'énumération. Une partition est faite des axes qui ne sont pas des périodes.
