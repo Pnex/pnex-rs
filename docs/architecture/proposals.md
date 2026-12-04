@@ -322,7 +322,7 @@ source.
   `objects::trace_transitions`, migration 000198.
 - **Code** : `pnex_core::ontology::proposal`, `services/ontology/proposals.rs`, `controllers/proposals.rs`, `services/ontology/proposal_routing.rs`, migrations 000046 (table), 000047 (D376), 000049 (détections des dossiers), 000187 (D1063 lot 1), 000197 (D1064, table `proposal_approvals`). Étapes : `services/ontology/approvals.rs`.
 - **UI** : page « À valider » (`/proposals`, menu Connaissance) : onglets par statut avec leur nombre, filtre par sorte, origine passée par l'adresse, panneau de détail (avant/après d'une modification, preuves, origine), décision en lot, clavier J/K/A/R ; colonne et section « Demandée à » (destinataire, échéance, expiration, escalade), filtre « À moi » / « Mes équipes », dialogue « Réassigner » ; section des propositions ouvertes en tête de la page d'un objet. Fiche `assistant-kb/proposals.md`. Lexique : « Proposition » (`design-system.md` §7).
-- **Tests** : `tests/proposals.rs`, `ontology` `case_detections_are_proposed_and_reviewed_by_a_human`, `media_review` `voice_proposals_respect_what_people_decided`, `partner_watch`, e2e `proposals.spec.ts`.
+- **Tests** : `tests/proposals.rs`, `ontology` `case_detections_are_proposed_and_reviewed_by_a_human`, `media_review` `voice_proposals_respect_what_people_decided`, `partner_watch`, e2e `proposals.spec.ts` (avec les étapes d'une transition, D1062 et D1064) et `notices.spec.ts`.
 
 ## 7. Reste à faire
 
@@ -358,8 +358,8 @@ source.
   - le canal partagé d'une équipe se règle sur l'équipe (page Équipes). Un rôle n'a pas de canal
     partagé : chaque membre reçoit son avis personnel.
 - **Lot 2 de D1063** : codé (cloche D1067, e-mail système, envoi hors de l'app D1068, onglet
-  « Avis » de la page Notifications, canal de l'équipe, liste « Avertis » du panneau). Reste un
-  e2e de ces écrans. Réponses de Shan (2026-12-03) :
+  « Avis » de la page Notifications, canal de l'équipe, liste « Avertis » du panneau). L'e2e
+  `notices.spec.ts` couvre ces écrans. Réponses de Shan (2026-12-03) :
   - l'admin de l'org choisit le canal des avis personnels dans une section « Avis » de la page
     Notifications : l'e-mail système (par défaut) ou un canal `smtp` de l'org ;
   - un membre peut couper l'e-mail de ses avis sur son profil. La cloche reste toujours active ;

@@ -52,4 +52,63 @@ test.describe('proposals', { tag: ['@ontology', '@i18n'] }, () => {
     await page.getByRole('row').filter({ hasText: title }).click();
     await expect(page.getByTestId('proposal-detail')).toContainText('wrong pump');
   });
+
+  test('a status change that needs approvals waits with its steps', async ({ app, page, api, prefix }) => {
+    // proposals.md D1062, D1064: the type keeps `done` behind two steps; the change writes
+    // nothing and waits as a proposal listing each step with the count it needs.
+    const typeKey = `wo${Date.now().toString(36)}`;
+    await api.post('/ontology/types', {
+      def: {
+        key: typeKey,
+        name: `${prefix} work order`,
+        properties: [
+          {
+            key: 'status',
+            name: 'Status',
+            kind: 'enum',
+            values: ['open', 'done'],
+            transitions: [
+              { to: 'open' },
+              {
+                from: 'open',
+                to: 'done',
+                approval: [
+                  { who: { kind: 'role', ref: 'admin' }, count: 1 },
+                  { who: { kind: 'role', ref: 'owner' }, count: 2 },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    });
+    const title = `${prefix} pump P-12 ${Date.now()}`;
+    const obj = await api.post<any>('/ontology/objects', {
+      type_key: typeKey,
+      title,
+      properties: { status: 'open' },
+    });
+    const filed = await api.put<any>(`/ontology/objects/${obj.id}`, {
+      type_key: typeKey,
+      title,
+      properties: { status: 'done' },
+      expected_version: obj.version,
+    });
+    expect(filed.proposal_id).toBeTruthy();
+    expect((await api.get<any>(`/ontology/objects/${obj.id}`)).properties.status).toBe('open');
+
+    await app.goto('/proposals');
+    await page.getByRole('button', { name: app.t('proposals-group-objects') }).click();
+    await page.getByRole('row').filter({ hasText: title }).click();
+    const steps = page.getByTestId('proposal-approvals');
+    await expect(steps.getByRole('heading', { name: app.t('proposals-approvals') })).toBeVisible();
+    const items = steps.getByRole('listitem');
+    await expect(items).toHaveCount(2);
+    // Fluent wraps each argument in isolation marks: match the counts around them.
+    await expect(items.nth(0)).toHaveText(/\(\W*0\W*\/\W*1\W*\)/);
+    await expect(items.nth(1)).toHaveText(/\(\W*0\W*\/\W*2\W*\)/);
+    // With steps, nothing is corrected on the way: each approver accepts the same change.
+    const panel = page.getByTestId('proposal-detail');
+    await expect(panel.getByRole('button', { name: app.t('proposals-correct') })).toHaveCount(0);
+  });
 });
