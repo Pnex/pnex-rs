@@ -831,7 +831,7 @@ Choix de Shan, 2026-12-03. Constats : `docs/journal/audit-2026-12-03-traceabilit
 
 ### D1069 — Écriture retour validée sur la donnée PneX
 
-Choix de Shan (2026-12-04). Un flow trouve une donnée qui manque dans un outil externe. Il prépare
+Choix de Shan (2026-12-04). Un flow trouve une donnée qui manque dans un système externe. Il prépare
 l'écriture par une proposition. Un humain accepte la proposition. Puis le backend de PneX écrit dans
 l'outil par un connecteur. D1069 donne la forme de l'écriture retour de D555. Premier cas : une note
 de réunion, un contact ou une opportunité écrits dans Odoo depuis la boîte « À valider ».
@@ -841,8 +841,10 @@ de réunion, un contact ou une opportunité écrits dans Odoo depuis la boîte �
   externe, sur l'identité externe de l'objet (D369).
 - **Mapping d'écriture** : la partie `write_back` d'un consommateur (D1061). Elle nomme le
   connecteur, le système externe et, pour chaque type d'objet, les champs et les appels de l'outil.
-- **Appel déclaré** : une méthode, un chemin et un corps JSON avec des marques (`$id`, `$fields`).
-  Le backend remplace les marques par les valeurs de l'objet.
+- **Opération** : ce que le mapping déclare pour écrire, dans la forme de la sorte du connecteur
+  (appel HTTP, instruction SQL, message Kafka, objet S3). Le backend remplace ses marques (`$id`,
+  `$fields`) par les valeurs de l'objet.
+- **Appel déclaré** : l'opération d'un connecteur `rest` : une méthode, un chemin et un corps JSON.
 - **Ligne d'écriture retour** : la ligne de `proposal_write_backs` qui garde les valeurs acceptées
   et l'état de leur écriture pour un consommateur.
 - **État d'écriture retour** : `waiting`, `sending`, `written`, `conflict` ou `failed`, avec un code de motif.
@@ -957,6 +959,56 @@ l'appel, et l'outil a peut-être écrit. Renvoyer la ligne risquerait une second
   connexion a échoué avant l'envoi. Motif : un `message_post` rejoué écrit deux notes.
 - Un flow peut encore pousser lui-même par `ontology_outbox_read`. D1069 ajoute la voie du connecteur.
 
+**Opérations par sorte de connecteur (choix de Shan, 2026-12-04).** Odoo a fait naître l'écriture
+retour, mais le moteur doit écrire dans tout système externe. Un seul moteur garde le même
+cycle : acceptation, ligne, envoi, état. Seule l'opération change avec la sorte du connecteur.
+Motif : la validation humaine, l'état par proposition, l'idempotence et l'egress ne dépendent pas de
+la cible. Un mécanisme par cible les dupliquerait.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  A[Proposition acceptée] --> L[(Ligne d'écriture retour)]
+  L --> M{Sorte du connecteur}
+  M --> H[http : appel déclaré]
+  M --> Q[sql : instruction paramétrée]
+  M --> K[kafka : message]
+  M --> S[s3 : objet]
+  H --> E[État : written, conflict, failed]
+  Q --> E
+  K --> E
+  S --> E
+```
+
+| Sorte | Opération | Mise à jour et version | Création | État |
+|---|---|---|---|---|
+| `http` | appel déclaré (méthode, chemin, corps) | appel `version`, puis `update` | appel `create`, identifiant rendu | codé |
+| `sql` | instruction paramétrée (`INSERT`, `UPDATE`, upsert) | colonne de version lue, puis `UPDATE … WHERE version = $v` | `INSERT … RETURNING` | à faire |
+| `kafka` | message sur un sujet déclaré, clé et valeur avec marques | aucune : un journal ne se met pas à jour | un message par changement accepté | à faire |
+| `s3` | `PUT` d'un objet sous une clé déclarée, corps JSON avec marques | aucune : l'objet se remplace | un objet par changement accepté | à faire |
+
+Règles de ces opérations :
+- Deux familles existent. Une base de fiches (`http`, `sql`) met à jour une fiche, contrôle sa
+  version et rend un identifiant. Un journal (`kafka`, `s3`) ajoute un message ou un objet par
+  changement accepté. Un journal n'a pas de conflit.
+- La clé d'idempotence d'un journal est l'identifiant de la ligne d'écriture retour. Motif : un
+  lecteur reconnaît un message reçu deux fois, sans que PneX rejoue un envoi.
+- Une instruction SQL est déclarée dans le mapping, jamais écrite par la donnée. Les valeurs
+  passent toujours en paramètres liés. Motif : une valeur venue d'un flow ne doit jamais devenir du
+  SQL.
+- L'écriture retour SQL ouvre une session en écriture, et seulement pour elle (choix de Shan,
+  2026-12-04). L'étape `connector` d'un pipeline garde sa session en lecture seule (D791). Motif :
+  un pipeline ingère et ne doit jamais écrire chez le tiers. L'écriture retour suit une acceptation
+  humaine.
+- Un objet S3 est un appel d'API (`PUT`), sous la garde d'egress R8, avec les clés au coffre (choix
+  de Shan, 2026-12-04). D796 vise le stockage des Tables et des fichiers de PneX. Il ne vise pas
+  une écriture retour.
+- Une sorte nouvelle ajoute une forme d'opération et son envoi. Elle ne change ni la ligne, ni
+  l'état, ni l'acceptation.
+
 **Exigences.**
 1. Une proposition `object_update` doit garder les valeurs d'avant de ses clés à sa création.
 2. `GET /api/v1/proposals` doit rendre `changes` (clé, avant, après), `writes_to` (systèmes d'une
@@ -1020,6 +1072,9 @@ write_back:
   étape `stage_id`). Aujourd'hui, une valeur part telle quelle.
 - L'écriture retour d'un lien (une personne qui rejoint une organisation).
 - Relancer une ligne `failed` depuis l'UI.
+- Les opérations `sql`, `kafka` et `s3` (table ci-dessus). Pour Kafka : une sorte de connecteur
+  nouvelle et une bibliothèque à choisir, après contrôle de sa maintenance et de sa licence. Le
+  mapping prend alors la forme `update: { http: {…} }` : l'API change (`feat(api)!`).
 - Le miroir en lecture d'un outil qui lit par `POST` (`search_read` d'Odoo) : l'étape `connector`
   d'un pipeline lit seulement par `GET` (D793).
 

@@ -580,7 +580,7 @@ Delta entre deux transactions, par entité planifiée (Q-P8). Une édition survi
 `snapshot` à chaque run. Pas de streaming. `dataset.committed` et `dataset_trigger` remplacent D356.
 
 ### D791 — Un cadre, quatre sortes, lecture seule
-`postgres`, `mysql`, `rest`, `webhook`. Levée en partie par D1069 (`ontology.md`, 2026-12-04) : un connecteur `rest` écrit chez le tiers, seulement après une proposition acceptée.
+`postgres`, `mysql`, `rest`, `webhook`. Levée en partie par D1069 (`ontology.md`, 2026-12-04) : un connecteur `rest` écrit chez le tiers, seulement après une proposition acceptée. Une écriture retour SQL ouvrira une session en écriture, pour elle seule. Le pipeline garde sa session en lecture seule.
 
 ### D792 — MySQL sous TLS seulement
 TLS obligatoire. L'exception `RUSTSEC-2023-0071` de `deny.toml` porte ce motif.
@@ -595,7 +595,7 @@ Curseur avancé après le commit. `full_every` relance une lecture complète.
 HMAC-SHA256, boîte `connector_inbox`, `202` immédiat, lecture par l'import du connecteur. PneX génère le secret, ou l'utilisateur colle celui que le service impose (choix de Shan, 2026-11-20).
 
 ### D796 — Pas de stockage cloud externe
-Seul le S3 de PneX. Aucun identifiant de compartiment tiers.
+Seul le S3 de PneX. Aucun identifiant de compartiment tiers. Une écriture retour vers un S3 externe (un `PUT` d'objet après une acceptation) n'est pas un stockage : `ontology.md` D1069 la permet (choix de Shan, 2026-12-04).
 
 ### D797 — Hors OP2
 Écriture retour (forme : `ontology.md` D1069), tables virtuelles, réplication logique, Elasticsearch, SFTP, OAuth2 avec consentement.
