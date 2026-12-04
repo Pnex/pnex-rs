@@ -905,7 +905,7 @@ Droits, choix de Shan (2026-12-04) :
 - Une clé en lecture `as_of` seule reçoit `as-of-unsupported` sur ces routes (D1078).
 
 ### D1077 — Un journal des exécutions commun
-`pipeline_runs` garde une ligne par exécution, pour les deux sortes (choix de Shan, 2026-12-04). Le job reste le véhicule d'un run d'org, mais l'observation lit seulement ce journal. Le run écrit sa ligne au début, avec l'état `running`. Il met à jour l'élément en cours, ses compteurs et un battement au plus toutes les 5 s. À la fin, il écrit sa raison de fin. Les raisons sont `done`, `empty`, `throttled`, `failed`, `stopped` (§3.13) et `lost`. La ligne garde aussi :
+`pipeline_runs` garde une ligne par exécution, pour les deux sortes (choix de Shan, 2026-12-04). Le job reste le véhicule d'un run d'org, mais l'observation lit seulement ce journal. `GET /pipelines/{ref}/runs` rend donc le journal pour les deux sortes, et remplace l'ancienne liste des jobs d'org (choix de Shan, 2026-12-04, rupture d'API). La ligne d'un run d'org garde l'id de son job (`job_id`), pour retrouver le détail de ses étapes. Un job en file n'a pas encore de ligne : l'état `due` de la position le dit. Le run écrit sa ligne au début, avec l'état `running`. Il met à jour l'élément en cours, ses compteurs et un battement au plus toutes les 5 s. À la fin, il écrit sa raison de fin. Les raisons sont `done`, `empty`, `throttled`, `failed`, `stopped` (§3.13) et `lost`. La ligne garde aussi :
 - la version : version d'org, ou version du pack installé.
 - `started_at`, `finished_at`, éléments pris, `done`, `empty`, `failed`, lignes, octets.
 - les refus par hôte : `429`, `503` et coupures.
@@ -1052,7 +1052,7 @@ tests:
 | `GET/POST /api/v1/pipelines`, `…/{id}`, `…/{id}/versions` | Pipelines d'org et leurs versions |
 | `POST /api/v1/pipelines/validate` | Vérifie un document, joue ses tests, rend `PipelineCheck` |
 | `POST /api/v1/pipelines/probe` | Sonde : lit un document jusqu'à l'étape `step`, sur un élément, sans écriture. Rend le journal des étapes et 20 lignes en texte (`pipelines:run`) |
-| `GET/POST /api/v1/pipelines/{id}/runs` | Exécutions |
+| `POST /api/v1/pipelines/{id}/runs` | Lance un run (job en file) |
 | `PUT /api/v1/pipelines/{id}/schedule` | Horaire d'une cible |
 | `GET/POST /api/v1/data-builds`, `…/plan` | Exécutions enchaînées |
 | `/api/v1/datasets…` | Tables, transactions, échantillon, profil, fraîcheur, identité, lignage, envoi par parties |
