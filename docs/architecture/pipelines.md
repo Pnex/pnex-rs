@@ -539,7 +539,7 @@ flowchart LR
 
 Le document déclare `concurrency: { runs, items }`, 1 et 1 par défaut. Pour un pipeline de pack, une org peut seulement baisser la valeur du document. L'admin plateforme fixe pour chaque org un plafond de runs simultanés et un plafond d'éléments simultanés par run. Par défaut, ils valent 2 et 4. Le parallélisme effectif est le plus petit des deux valeurs. Aucune variable d'environnement ne le règle. Les runs de tous les pipelines d'une org, de pack et d'org, comptent dans son plafond.
 
-Deux runs d'un même pipeline ne prennent jamais le même élément : un run réserve ses éléments avant de les lire. Une écriture `replace: true` ou une étape `connector` à curseur exige `runs: 1`. Sinon, la validation refuse le document (`concurrency_conflict`). La cadence de l'hôte borne toujours les appels : huit éléments simultanés vers un hôte à `every: 10s` font un appel toutes les 10 s.
+Deux runs d'un même pipeline ne prennent jamais le même élément : un run réserve ses éléments avant de les lire. Une écriture `replace: true` ou une étape `connector` (curseur ou boîte d'un webhook) exige `runs: 1`, car elle lit dans l'ordre. Sinon, la validation refuse le document (`concurrency_conflict`). La cadence de l'hôte borne toujours les appels : huit éléments simultanés vers un hôte à `every: 10s` font un appel toutes les 10 s.
 
 ### 3.16 Graphes : étapes d'un pipeline et lignage de l'org
 
@@ -642,7 +642,7 @@ Chaque nœud porte son état : l'état d'un pipeline (§3.15), une Table en reta
 12. Un événement de plus d'une heure ne doit jamais partir, comme `dataset.committed` (D1082).
 13. Une écriture de position ne doit jamais ralentir un run : battement et compteurs au plus toutes les 5 s (D1077).
 14. Le parallélisme effectif ne doit jamais dépasser le plafond de l'org. Aucune variable d'environnement ne doit le régler (D1086).
-15. Deux runs ne doivent jamais prendre le même élément. Une écriture `replace: true` ou un curseur de connecteur avec `runs` au-dessus de 1 doit être refusé à la validation (D1086).
+15. Deux runs ne doivent jamais prendre le même élément. Une écriture `replace: true` ou une étape `connector` avec `runs` au-dessus de 1 doit être refusée à la validation (D1086).
 16. Le graphe d'étapes et le texte doivent produire le même document, vérifié et testé de la même façon. Une modification dans le graphe ne doit changer que le bloc de l'étape touchée (D1088).
 17. Le lignage de l'org ne doit montrer que les nœuds que l'appelant peut lire. Un nœud caché ne doit jamais être nommé, seulement compté (R1, R2, D1089).
 18. Le lignage de l'org doit rester borné : 500 nœuds au plus par appel, autour d'un nœud choisi au-delà (D1089).
@@ -952,7 +952,7 @@ Choix de Shan (2026-12-04), étendu aux deux sortes le même jour. Un pipeline e
 Choix de Shan (2026-12-04). Une transaction écrite par un pipeline de pack garde la version du pack installé dans son lignage (D574). Un pipeline d'org garde déjà sa version. Un client relie ainsi chaque transaction au YAML qui l'a écrite.
 
 ### D1086 — Parallélisme par pipeline, plafond par org
-Choix de Shan (2026-12-04). Le verrou d'un run par org (`PIPELINE_RUN`) disparaît. Le document déclare `concurrency: { runs, items }`, 1 et 1 par défaut. L'admin plateforme fixe le plafond de chaque org (`PUT /system/orgs/{org_id}/pipeline-concurrency`), 2 runs et 4 éléments par défaut, comme le quota de Tables (SEC-82). Le plus petit l'emporte. Aucune variable d'environnement. Raison : un petit serveur et un grand cluster ne débitent pas pareil, et le code d'une org est non fiable : sans plafond, une org sature les pods et l'egress partagés. Un run réserve ses éléments. `replace: true` et un curseur de connecteur exigent `runs: 1` (`concurrency_conflict`).
+Choix de Shan (2026-12-04). Le verrou d'un run par org (`PIPELINE_RUN`) disparaît. Le document déclare `concurrency: { runs, items }`, 1 et 1 par défaut. L'admin plateforme fixe le plafond de chaque org (`PUT /system/orgs/{org_id}/pipeline-concurrency`), 2 runs et 4 éléments par défaut, comme le quota de Tables (SEC-82). Le plus petit l'emporte. Aucune variable d'environnement. Raison : un petit serveur et un grand cluster ne débitent pas pareil, et le code d'une org est non fiable : sans plafond, une org sature les pods et l'egress partagés. Un run réserve ses éléments. `replace: true` et une étape `connector` (curseur ou boîte d'un webhook) exigent `runs: 1` (`concurrency_conflict`).
 
 Pipeline de pack, choix de Shan (2026-12-04) : l'auteur du pack déclare `concurrency` dans le document, car il connaît ce que la source tolère. Une org peut seulement baisser cette valeur pour elle (`PUT /pipelines/packs/{pack}/{key}/concurrency`). Le plafond de l'org borne le tout.
 
