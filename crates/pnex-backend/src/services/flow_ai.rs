@@ -29,6 +29,9 @@ use crate::services::ai::AiError;
 pub enum FlowAiError {
     #[error("no LLM provider configured for the organization")]
     NotConfigured,
+    /// The provider named by the node is gone from the org (D1070).
+    #[error("LLM provider of the node not found in the organization")]
+    ProviderNotFound,
     #[error("daily model call cap of the organization reached ({0})")]
     Quota(u64),
     #[error("frame expired or outside the organization")]
@@ -47,6 +50,7 @@ impl FlowAiError {
     pub fn code(&self) -> &'static str {
         match self {
             Self::NotConfigured => pnex_core::err_codes::AI_NOT_CONFIGURED,
+            Self::ProviderNotFound => pnex_core::err_codes::LLM_PROVIDER_NOT_FOUND,
             Self::Quota(_) => "flow-ai-quota",
             Self::NoFrame => "camera-no-frame",
             Self::Invalid(_) => "flow-ai-invalid",
@@ -106,14 +110,23 @@ pub(crate) async fn count_daily(
     Ok(())
 }
 
+/// Provider named by the node, else the one of its usage (D1070). A named
+/// provider is looked up in the caller's org only and never falls back:
+/// the data must not reach a provider the author did not pick.
 async fn org_model(
     ctx: &AppContext,
     org_id: i64,
     usage: pnex_core::LlmUsage,
+    provider_id: Option<uuid::Uuid>,
 ) -> Result<crate::services::ai::ResolvedAiConfig, FlowAiError> {
-    crate::services::ai::config::resolve(&ctx.db, &ctx.config, org_id, usage)
-        .await
-        .ok_or(FlowAiError::NotConfigured)
+    match provider_id {
+        Some(id) => crate::services::ai::config::resolve_provider(&ctx.db, &ctx.config, org_id, id)
+            .await
+            .ok_or(FlowAiError::ProviderNotFound),
+        None => crate::services::ai::config::resolve(&ctx.db, &ctx.config, org_id, usage)
+            .await
+            .ok_or(FlowAiError::NotConfigured),
+    }
 }
 
 const CAPTION_SYSTEM: &str = "You describe camera images for a monitoring platform. \
@@ -132,7 +145,13 @@ pub async fn caption(
     if !pnex_core::camera::frame_key_in_org(req.org_id, &req.frame_key) {
         return Err(FlowAiError::NoFrame);
     }
-    let cfg = org_model(ctx, req.org_id, pnex_core::LlmUsage::Vision).await?;
+    let cfg = org_model(
+        ctx,
+        req.org_id,
+        pnex_core::LlmUsage::Vision,
+        req.provider_id,
+    )
+    .await?;
     let mut conn = crate::services::shared_valkey::conn(&ctx.config)
         .await
         .ok_or(FlowAiError::NoFrame)?;
@@ -217,7 +236,13 @@ pub async fn text(ctx: &AppContext, req: &LlmTextRequest) -> Result<LlmTextRespo
     };
     let data_truncated = data.chars().count() > LLM_DATA_MAX;
     let data = clip(&data, LLM_DATA_MAX);
-    let cfg = org_model(ctx, req.org_id, pnex_core::LlmUsage::Extraction).await?;
+    let cfg = org_model(
+        ctx,
+        req.org_id,
+        pnex_core::LlmUsage::Extraction,
+        req.provider_id,
+    )
+    .await?;
     take_quota(ctx, req.org_id).await?;
     let started = std::time::Instant::now();
     let msgs = [Msg::User {
@@ -315,7 +340,13 @@ pub async fn fuse(ctx: &AppContext, req: &FuseRequest) -> Result<FuseResponse, F
         it.id = clip(&it.id, 128);
         it.source = clip(&it.source, 128);
     }
-    let cfg = org_model(ctx, req.org_id, pnex_core::LlmUsage::Extraction).await?;
+    let cfg = org_model(
+        ctx,
+        req.org_id,
+        pnex_core::LlmUsage::Extraction,
+        req.provider_id,
+    )
+    .await?;
     take_quota(ctx, req.org_id).await?;
     let data = serde_json::to_string(&items).map_err(|e| FlowAiError::Invalid(e.to_string()))?;
     let user = format!(

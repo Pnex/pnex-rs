@@ -2941,6 +2941,10 @@ flows-page-placeholders = Dans le titre et le nom de version, {"{"}date{"}"}, {"
 flows-page-review = Une version qui contient du texte IA est marquée comme telle : une personne doit l'approuver dans Pages avant qu'un rapport IA quitte l'organisation.
 flow-status-page-write-failed = Écriture de la page refusée
 flows-llm-help = Une consigne et les données du message deviennent un texte du LLM de l'organisation (Markdown). Typique : déclencheur cron → données de la semaine → Texte IA → Écrire une page.
+flows-ai-provider = Fournisseur LLM
+flows-ai-provider-default = Par défaut de l'organisation
+flows-ai-provider-missing = Fournisseur supprimé : choisissez-en un autre
+flows-ai-provider-hint = Le fournisseur porte le modèle. « Par défaut » suit l'usage du nœud dans les fournisseurs LLM de l'organisation.
 flows-llm-prompt = Consigne
 flows-llm-prompt-placeholder = Rédige le rapport hebdomadaire de ces événements : ce qui s'est passé, quand, ce qui sort de l'ordinaire.
 flows-llm-data-field = Données (chemin dans le message)
@@ -3026,7 +3030,7 @@ flows-zone-anchor-bottom = Bas du cadre (pieds, roues)
 flows-zone-anchor-center = Centre du cadre
 flows-zone-min-dwell = Présence minimale (s)
 flows-zone-min-dwell-hint = Temps dans la zone avant l'événement d'entrée (0 = immédiat)
-flows-caption-help = À brancher sur Source caméra, Détection d'objets ou Suivi d'objets. Chaque description est un appel au modèle d'IA de votre organisation (Organisations → détail de l'organisation → Fournisseurs LLM ; celui par défaut doit accepter les images).
+flows-caption-help = À brancher sur Source caméra, Détection d'objets ou Suivi d'objets. Chaque description est un appel au modèle d'IA de votre organisation (Organisations → détail de l'organisation → Fournisseurs LLM). Le fournisseur choisi doit accepter les images.
 flows-caption-privacy = L'image est envoyée au fournisseur d'IA de votre organisation : utilisez un modèle local si les images doivent rester sur site.
 flows-caption-prompt = Question sur l'image
 flows-caption-prompt-hint = { $count } / { $max } caractères — vide = une description factuelle des personnes, objets, actions et textes lisibles

@@ -47,6 +47,8 @@ struct NodeConfig {
     #[serde(default)]
     max_chars: u32,
     #[serde(default)]
+    provider_id: Option<uuid::Uuid>,
+    #[serde(default)]
     pnex_org_id: i64,
     #[serde(default)]
     pnex_node_id: String,
@@ -95,6 +97,7 @@ impl LlmTextNode {
             data_field: raw.data_field,
             language: raw.language,
             max_chars: raw.max_chars,
+            provider_id: raw.provider_id,
         };
         if let Some((code, message)) = cfg.check() {
             return Err(EdgelinkError::BadFlowsJson(format!("{NODE} [{code}] : {message}")).into());
@@ -171,6 +174,7 @@ impl LlmTextNode {
             data,
             language: self.cfg.language.clone(),
             max_chars: self.cfg.max_chars,
+            provider_id: self.cfg.provider_id,
         };
         let res: std::result::Result<LlmTextResponse, String> =
             post_ai(&self.http, &self.url, &self.token, &req).await;

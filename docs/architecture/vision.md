@@ -335,6 +335,7 @@ flowchart LR
 Un rapport est une page (`pages.md`), écrite par un flow et exportée en PDF. Il n'y a pas de studio de rapports. Chaque nœud ne fait qu'une chose et sert ailleurs.
 
 - `llm_text` (D208) envoie une consigne et des données au LLM de l'org, comme données délimitées. Il compte dans le plafond de 2000 appels par jour.
+- **Choix du modèle** (D1070) : `llm_text`, `vision_caption` et `media_fuse` ont un champ « Fournisseur LLM ». La première option, « Par défaut de l'organisation », suit l'usage du nœud (`extraction` ou `vision`, puis le défaut de l'org, D212). Une autre option nomme un fournisseur de l'org, donc son modèle. Ainsi, chaque cas d'usage prend le modèle qui lui convient. Un nœud existant n'a pas de `provider_id` et garde l'option par défaut.
 - `page_write` (D209) écrit du Markdown dans une page et crée une version nommée « écrite par un flow ».
 - `page_pdf` (D209) rend une version en PDF A4 (crate `pnex-pdf` : krilla + harfrust, police DejaVu Sans) et le range dans la médiathèque.
 - `pnex_notify` joint le PDF par `attach_field`. Seul le canal SMTP joint le fichier.
@@ -359,15 +360,16 @@ Ces nœuds de télémétrie viennent du même pilier ML (crate `pnex-node-predic
 7. Le registre doit refuser un modèle qui ne charge pas ou ne s'exécute pas.
 8. Le deploy doit refuser un `vision_detect` qui pointe un modèle `invalid` ou supprimé.
 9. Aucun nœud vision ne doit émettre de commande vers un device (D128).
-10. Les appels LLM des nœuds doivent utiliser le fournisseur de l'org, par le client filtré R8.
-11. Une phrase de `media_fuse` sans source de la fenêtre doit être rejetée.
-12. Une sortie IA doit porter `ai_generated: true` et ne doit pas sortir de PneX sans version approuvée, sauf choix explicite (D210).
-13. Une annotation doit être ancrée sur un média visuel.
-14. Un viewer d'annotations doit lire seulement la version publiée.
-15. Le split du Lab doit se faire par source.
-16. Un modèle entraîné doit passer la vérification D100 avant d'entrer au registre.
-17. Toute écriture (Lab, calques, modèles) doit passer par `OrgContext`. Un lecteur reçoit 403 (R2).
-18. Le Lab et la vision ne doivent dépendre d'aucun Python.
+10. Les appels LLM des nœuds doivent utiliser un fournisseur de l'org, par le client filtré R8.
+11. Un nœud LLM qui nomme un fournisseur (`provider_id`) doit appeler ce fournisseur seulement. Si le fournisseur n'existe plus dans l'org, l'appel doit échouer avec `llm-provider-not-found`, sans repli (D1070).
+12. Une phrase de `media_fuse` sans source de la fenêtre doit être rejetée.
+13. Une sortie IA doit porter `ai_generated: true` et ne doit pas sortir de PneX sans version approuvée, sauf choix explicite (D210).
+14. Une annotation doit être ancrée sur un média visuel.
+15. Un viewer d'annotations doit lire seulement la version publiée.
+16. Le split du Lab doit se faire par source.
+17. Un modèle entraîné doit passer la vérification D100 avant d'entrer au registre.
+18. Toute écriture (Lab, calques, modèles) doit passer par `OrgContext`. Un lecteur reçoit 403 (R2).
+19. Le Lab et la vision ne doivent dépendre d'aucun Python.
 
 ## 5. Décisions
 
@@ -419,6 +421,7 @@ Ces nœuds de télémétrie viennent du même pilier ML (crate `pnex-node-predic
 | D208 | `llm_text` | Consigne + données délimitées, sans outil. |
 | D209 | `page_write` et `page_pdf` | Version nommée, PDF krilla, pièce jointe SMTP. |
 | D210 | Approbation par défaut | Un texte IA part après approbation, sinon « non relu ». |
+| D1070 | Fournisseur LLM par nœud | `provider_id` optionnel sur les 3 nœuds LLM. Vide = usage du nœud. Fournisseur absent = erreur, sans repli. |
 | D211 | Analyse d'un fichier | Remplacée par les analyses de `media.md` §3.3 (D212–D215). |
 
 Questions Q1–Q15 du Media & Vision Studio, tranchées le 2026-10-13 :

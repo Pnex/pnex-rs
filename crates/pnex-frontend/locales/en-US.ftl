@@ -2942,6 +2942,10 @@ flows-page-placeholders = In the title and the version name, {"{"}date{"}"}, {"{
 flows-page-review = A version holding AI text is marked as such: a person must approve it in Pages before an AI report leaves the organization.
 flow-status-page-write-failed = Page write refused
 flows-llm-help = An instruction and the message data become a text of the organization's LLM (Markdown). Typical: cron trigger → the week's data → AI text → Write a page.
+flows-ai-provider = LLM provider
+flows-ai-provider-default = Organization default
+flows-ai-provider-missing = Deleted provider: pick another one
+flows-ai-provider-hint = The provider carries the model. "Default" follows the node's usage in the organization's LLM providers.
 flows-llm-prompt = Instruction
 flows-llm-prompt-placeholder = Write the weekly report of these events: what happened, when, anything unusual.
 flows-llm-data-field = Data (path in the message)
@@ -3027,7 +3031,7 @@ flows-zone-anchor-bottom = Bottom of the box (feet, wheels)
 flows-zone-anchor-center = Centre of the box
 flows-zone-min-dwell = Min presence (s)
 flows-zone-min-dwell-hint = Time in the zone before the enter event (0 = at once)
-flows-caption-help = Feed it with Camera source, Object detection or Object tracking. Each caption is a call to the AI model of your organization (Organizations → organization detail → LLM providers; the default one must accept images).
+flows-caption-help = Feed it with Camera source, Object detection or Object tracking. Each caption is a call to the AI model of your organization (Organizations → organization detail → LLM providers). The chosen provider must accept images.
 flows-caption-privacy = The image is sent to your organization's AI provider: use a local model if the images must stay on site.
 flows-caption-prompt = Question about the image
 flows-caption-prompt-hint = { $count } / { $max } characters — empty = a factual description of people, objects, actions and readable text

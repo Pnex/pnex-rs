@@ -2361,3 +2361,114 @@ async fn large_file_summary_needs_confirmation() {
     })
     .await;
 }
+
+/// Extra provider of `org` on the mock LLM, not the default.
+async fn named_provider(
+    ctx: &loco_rs::app::AppContext,
+    org: i64,
+    name: &str,
+    model: &str,
+) -> String {
+    use pnex_backend::services::ai::providers::{self, Author};
+    let ring = pnex_backend::services::secrets::Keyring::from_config(&ctx.config).expect("keyring");
+    let p = providers::create(
+        &ctx.db,
+        &ring,
+        org,
+        Author {
+            user_id: None,
+            can_write_secrets: true,
+        },
+        &pnex_core::LlmProviderInput {
+            name: name.into(),
+            kind: pnex_core::LlmProviderKind::OpenaiCompat,
+            base_url: Some(mock_url()),
+            model: model.into(),
+            api_key: Some(pnex_core::SecretFieldInput::Value {
+                value: "test-key".into(),
+            }),
+            is_default: false,
+            usages: Vec::new(),
+            timeout_secs: None,
+        },
+    )
+    .await
+    .expect("named provider");
+    p.id.to_string()
+}
+
+/// D1070: an `llm_text` node that names a provider calls that provider; an
+/// empty choice keeps the org default; a provider of another org is
+/// refused with no fallback and no model call.
+#[tokio::test]
+#[serial]
+async fn flow_llm_node_calls_its_named_provider() {
+    with_app_ai(true, true, |server, env, ctx| async move {
+        use pnex_backend::models::_entities::{flow_versions, flows};
+        use sea_orm::{ActiveModelTrait, Set};
+        let org = personal_org(&server, &env.alice).await;
+        let bob_org = personal_org(&server, &env.bob).await;
+        let named = named_provider(&ctx, org, "reports", "named-model").await;
+        let foreign = named_provider(&ctx, bob_org, "foreign", "foreign-model").await;
+        // The route serves only nodes of a deployed flow of the org (SEC-34).
+        let flow = flows::ActiveModel {
+            name: Set("ai".into()),
+            status: Set(pnex_core::FLOW_STATUS_DEPLOYED.into()),
+            org_id: Set(org),
+            ..Default::default()
+        }
+        .insert(&ctx.db)
+        .await
+        .unwrap();
+        let version = flow_versions::ActiveModel {
+            source_ref: Set("test".into()),
+            flow_id: Set(flow.id),
+            version_number: Set(1),
+            graph: Set(serde_json::json!({ "nodes": [{"id": "t", "kind": "llm_text"}] })),
+            ..Default::default()
+        }
+        .insert(&ctx.db)
+        .await
+        .unwrap();
+        let mut am: flows::ActiveModel = flow.into();
+        am.deployed_version_id = Set(Some(version.id));
+        am.update(&ctx.db).await.unwrap();
+        unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", "tok-test-123") };
+        let call = |provider_id: Option<&str>| {
+            let mut body = serde_json::json!({
+                "org_id": org, "prompt": "Summarize", "data": {"events": ["a"]}, "max_chars": 500
+            });
+            if let Some(id) = provider_id {
+                body["provider_id"] = serde_json::json!(id);
+            }
+            server
+                .post("/internal/flow/ai/text")
+                .add_header("x-pnex-flow-token", "tok-test-123")
+                .json(&body)
+        };
+
+        reset_mock();
+        push_reply(MockReply::Ok(reply_text("named answer")));
+        let res = call(Some(&named)).await;
+        assert_eq!(res.status_code(), 200, "{}", res.text());
+        assert_eq!(res.json::<serde_json::Value>()["model"], "named-model");
+        assert_eq!(mock_requests()[0]["model"], "named-model");
+
+        reset_mock();
+        push_reply(MockReply::Ok(reply_text("default answer")));
+        let res = call(None).await;
+        assert_eq!(res.status_code(), 200, "{}", res.text());
+        assert_eq!(res.json::<serde_json::Value>()["model"], "test-model");
+
+        reset_mock();
+        let res = call(Some(&foreign)).await;
+        assert_eq!(res.status_code(), 409, "{}", res.text());
+        assert_eq!(
+            res.json::<serde_json::Value>()["code"],
+            pnex_core::err_codes::LLM_PROVIDER_NOT_FOUND
+        );
+        assert!(mock_requests().is_empty(), "no fallback call");
+        unsafe { std::env::remove_var("PNEX_FLOW_RUNTIME_TOKEN") };
+    })
+    .await;
+}

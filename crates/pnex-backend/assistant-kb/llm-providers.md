@@ -3,10 +3,10 @@ id: llm-providers
 title: LLM providers (assistant, flows, file analyses)
 kind: feature
 pages: /orgs/current
-nodes: 
+nodes: llm_text, media_fuse, vision_caption
 err_codes: access-denied, llm-provider-not-found, llm-provider-name-taken, ai-timeout
 tools: 
-tags: llm, ai, assistant, used for, usage, flows llm, separate llm, anthropic, claude, openai, api key, model, provider, ia, configure assistant, bring your own llm, byo
+tags: llm, ai, assistant, model per node, modèle par nœud, choose model, choisir le modèle, used for, usage, flows llm, separate llm, anthropic, claude, openai, api key, model, provider, ia, configure assistant, bring your own llm, byo
 ---
 The assistant runs on an LLM that your organization provides: PNeX itself supplies none. LLM providers are configured in the organization detail (Organizations → Manage, or the active organization's detail), with the API key stored in the secrets vault.
 
@@ -23,6 +23,8 @@ The table shows **Name**, **Type**, **Model**, **API key** (set, with the secret
 
 ## Good to know
 - Each usage runs on the provider it is given to, else on the default provider: the assistant, the flow nodes `llm_text` and `media_fuse` and the summaries of files (text), `vision_caption` (images). Deleting a provider sends its usages back to the default.
+- **One model per flow node**: the nodes **AI text**, **Image description** and **Media fusion** have an **LLM provider** field. **Organization default** follows the usages above. Picking a provider uses its model for that node only: a large model for a weekly report, a small fast one for sorting news. For two models of the same vendor, add two providers that pick the same existing secret as API key.
+- A node whose provider was deleted shows **Deleted provider: pick another one** and its calls fail with `llm-provider-not-found`: they never fall back to another provider, so the data never reaches a model nobody chose.
 - Without any provider the assistant shows "Assistant not configured for this organization: add an LLM provider in Organizations → org detail."
 - There is no platform-wide fallback: every organization configures its own.
 - Members and Viewers see the list but cannot change it.

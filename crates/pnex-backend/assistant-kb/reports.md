@@ -13,7 +13,7 @@ A report is written by a flow: a trigger on a schedule gathers data, the organiz
 ## Build it
 1. **Inject** with a **cron** schedule (for example every Monday at 7:00) starts the flow.
 2. Gather the data of the period: an **HTTP fetch**, a **Memory read**, the descriptions of a **Media fusion**, events…
-3. **AI text**: write the **Instruction** ("Write the weekly report of these events: what happened, when, anything unusual"), and if needed the **Data** path inside the message. The answer is Markdown (`payload.text`), marked as AI-generated.
+3. **AI text**: write the **Instruction** ("Write the weekly report of these events: what happened, when, anything unusual"), and if needed the **Data** path inside the message. **LLM provider** picks the model of this node (**Organization default** otherwise). The answer is Markdown (`payload.text`), marked as AI-generated.
 4. **Write a page**: a **new page for each message** (title such as "Weekly report {week}"; {date}, {time}, {week} are replaced) or **append at the end of a page** (a running log). Each write freezes a named version ("{date}" by default) marked "written by a flow" and, when the text comes from the AI, "Holds AI text · review it before it is sent".
 5. **Page PDF** after **Write a page**: output **PDF ready** gives the file of the media library; output **To approve** fires when the version holds AI text not yet approved: wire a **Notification** there ("weekly report to review", with the page link).
 6. A person reads the version in **Pages** and clicks **Approve** (the **PDF** button of a version downloads it at any time).

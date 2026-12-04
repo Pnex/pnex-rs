@@ -231,6 +231,7 @@ impl VisionCaptionNode {
             frame_key: key.to_string(),
             prompt: self.config.cfg.effective_prompt().to_string(),
             crop: crop.as_ref().map(|(b, _)| *b),
+            provider_id: self.config.cfg.provider_id,
         };
         let res: std::result::Result<CaptionResponse, String> =
             post_ai(&self.http, &self.url, &self.token, &req).await;

@@ -37,6 +37,10 @@ pub struct VisionCaptionConfig {
     /// whole frame, when the message carries detections or tracks.
     #[serde(default)]
     pub crop_best: bool,
+    /// LLM provider of the org to call (D1070); `None` = the provider of
+    /// the node's usage, then the org default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provider_id: Option<uuid::Uuid>,
 }
 
 fn default_caption_interval() -> f64 {
@@ -49,6 +53,7 @@ impl Default for VisionCaptionConfig {
             prompt: String::new(),
             min_interval_secs: default_caption_interval(),
             crop_best: false,
+            provider_id: None,
         }
     }
 }
@@ -88,6 +93,10 @@ pub struct MediaFuseConfig {
     /// the transcripts).
     #[serde(default)]
     pub language: String,
+    /// LLM provider of the org to call (D1070); `None` = the provider of
+    /// the node's usage, then the org default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provider_id: Option<uuid::Uuid>,
 }
 
 fn default_fuse_window() -> f64 {
@@ -99,6 +108,7 @@ impl Default for MediaFuseConfig {
         Self {
             window_secs: default_fuse_window(),
             language: String::new(),
+            provider_id: None,
         }
     }
 }
@@ -145,6 +155,10 @@ pub struct LlmTextConfig {
     /// Longest answer, chars.
     #[serde(default = "default_llm_max_chars")]
     pub max_chars: u32,
+    /// LLM provider of the org to call (D1070); `None` = the provider of
+    /// the node's usage, then the org default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provider_id: Option<uuid::Uuid>,
 }
 
 fn default_llm_max_chars() -> u32 {
@@ -158,6 +172,7 @@ impl Default for LlmTextConfig {
             data_field: String::new(),
             language: String::new(),
             max_chars: default_llm_max_chars(),
+            provider_id: None,
         }
     }
 }
@@ -202,6 +217,9 @@ pub struct LlmTextRequest {
     #[serde(default)]
     pub language: String,
     pub max_chars: u32,
+    /// Provider named by the node (D1070); `None` = usage, then default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provider_id: Option<uuid::Uuid>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -224,6 +242,9 @@ pub struct CaptionRequest {
     /// `[x, y, w, h]` box to describe, source pixels.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub crop: Option<[f32; 4]>,
+    /// Provider named by the node (D1070); `None` = usage, then default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provider_id: Option<uuid::Uuid>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -267,6 +288,9 @@ pub struct FuseRequest {
     #[serde(default)]
     pub language: String,
     pub items: Vec<FuseItem>,
+    /// Provider named by the node (D1070); `None` = usage, then default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provider_id: Option<uuid::Uuid>,
 }
 
 /// One generated sentence and the item ids it rests on (D184 provenance).

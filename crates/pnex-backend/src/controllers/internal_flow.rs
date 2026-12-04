@@ -713,7 +713,7 @@ fn flow_ai_reply<T: serde::Serialize>(
         Ok(body) => axum::Json(body).into_response(),
         Err(e) => {
             let status = match &e {
-                FlowAiError::NotConfigured => StatusCode::CONFLICT,
+                FlowAiError::NotConfigured | FlowAiError::ProviderNotFound => StatusCode::CONFLICT,
                 FlowAiError::Quota(_) => StatusCode::TOO_MANY_REQUESTS,
                 FlowAiError::NoFrame => StatusCode::NOT_FOUND,
                 FlowAiError::Invalid(_) => StatusCode::BAD_REQUEST,

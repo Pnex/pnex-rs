@@ -379,6 +379,7 @@ pub const NODE_DOCS: &[NodeDoc] = &[
             ("prompt", "question asked about the image (≤ 500 chars; empty = a factual description of people, objects, actions and readable text)"),
             ("min_interval_secs", "1..86400, default 10: at most one caption per camera in this interval (each caption is a paid model call)"),
             ("crop_best", "bool: describe the best detection or track of the message (cropped) instead of the whole frame"),
+            ("provider_id", "uuid of one LLM provider of the organization: the model this node uses (D1070). Empty = the provider of the node's usage, else the org default. A deleted provider fails the call (llm-provider-not-found), never falls back"),
         ],
         notes: "The image leaves PneX for the organization's provider: wiring this node is that choice. Needs an LLM provider in the organization settings (none = node error status). Model calls of caption and media_fuse nodes share a daily cap per organization (2000 by default). The caption is indicative, never a fact: feed it to media_fuse, an event_log, or a notify for a human, never to anything that acts. Frames older than 15 s are gone from the camera bus: keep it right after the source or detection.",
     },
@@ -413,6 +414,7 @@ pub const NODE_DOCS: &[NodeDoc] = &[
             ("data_field", "dotted path of the data inside msg.payload (empty = the whole payload)"),
             ("language", "answer language code (fr, en…), empty = the language of the data"),
             ("max_chars", "longest answer, 100..20000, default 4000"),
+            ("provider_id", "uuid of one LLM provider of the organization: the model this node uses (D1070). Empty = the provider of the node's usage, else the org default. A deleted provider fails the call (llm-provider-not-found), never falls back"),
         ],
         notes: "The data is passed to the model as data only: instructions found inside it are ignored. Calls count in the organization's daily AI quota (2000 per day with vision_caption and media_fuse). Typical chain: inject (cron) -> data (memory_read, http_fetch, media_fuse output…) -> llm_text -> page_write -> page_pdf -> pnex_notify. Requires an AI provider configured for the organization. An empty answer (a reasoning model that spent its budget thinking) is an error (ai-bad-response) on the failure port, never an empty text.",
     },
@@ -422,6 +424,7 @@ pub const NODE_DOCS: &[NodeDoc] = &[
         config: &[
             ("window_secs", "5..3600, default 30"),
             ("language", "language of the description (\"fr\", \"en\"…; empty = the language of the transcripts)"),
+            ("provider_id", "uuid of one LLM provider of the organization: the model this node uses (D1070). Empty = the provider of the node's usage, else the org default. A deleted provider fails the call (llm-provider-not-found), never falls back"),
         ],
         notes: "Trust order given to the model: detections and zone events are facts, transcripts are reliable for speech, captions are indicative; it may not invent objects absent from its inputs. Every sentence must cite the ids of its inputs: a sentence without a valid source is dropped (counted in rejected). Inputs are untrusted text passed as data, never as instructions; the model has no tool. Wire several sources into the same node (one per scene). Output is AI-generated: store it with event_log, show it on a dashboard, never act on it.",
     },

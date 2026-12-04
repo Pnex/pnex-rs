@@ -28,6 +28,57 @@ fn patch_fuse(cx: &mut EditorCx, f: impl FnOnce(&mut MediaFuseConfig) + 'static)
     });
 }
 
+/// Value of the "org default" option: never empty, or the browser shows the
+/// first provider while the node keeps the default.
+const DEFAULT_PROVIDER: &str = "default";
+
+/// "LLM provider" select of the AI nodes (D1070): the org default first,
+/// then every provider of the org with its model.
+#[component]
+fn ProviderField(
+    current: Option<uuid::Uuid>,
+    can_write: bool,
+    on_pick: EventHandler<Option<uuid::Uuid>>,
+) -> Element {
+    let providers = use_resource(|| async {
+        if !crate::state::access::can("ai.providers:read") {
+            return None;
+        }
+        crate::api::ai::providers().await.ok()
+    });
+    let list = providers.value().read().clone().flatten();
+    // A chosen provider deleted since: shown as such, the call fails until changed.
+    let missing = current.filter(|id| {
+        list.as_ref()
+            .is_some_and(|l| !l.iter().any(|p| p.id == *id))
+    });
+    rsx! {
+        label { class: "block",
+            span { class: FIELD_LABEL, {t!("flows-ai-provider")} }
+            select {
+                class: "w-full px-2 py-1 border border-gray-300 rounded-lg text-sm",
+                disabled: !can_write,
+                onchange: move |event| on_pick.call(event.value().parse().ok()),
+                option { value: DEFAULT_PROVIDER, selected: current.is_none(),
+                    {t!("flows-ai-provider-default")}
+                }
+                for p in list.unwrap_or_default() {
+                    option {
+                        key: "{p.id}",
+                        value: "{p.id}",
+                        selected: current == Some(p.id),
+                        "{p.name} · {p.model}"
+                    }
+                }
+                if let Some(id) = missing {
+                    option { value: "{id}", selected: true, {t!("flows-ai-provider-missing")} }
+                }
+            }
+            span { class: "text-xs text-gray-500 mt-1 block", {t!("flows-ai-provider-hint")} }
+        }
+    }
+}
+
 /// Red frame on an invalid number field.
 fn number_class(invalid: bool) -> &'static str {
     if invalid {
@@ -55,6 +106,11 @@ pub(super) fn VisionCaptionForm(
         div { class: "space-y-3",
             p { class: "text-xs text-gray-500", {t!("flows-caption-help")} }
             p { class: "text-xs text-amber-700", {t!("flows-caption-privacy")} }
+            ProviderField {
+                current: initial.provider_id,
+                can_write,
+                on_pick: move |id| patch_caption(&mut cx, move |c| c.provider_id = id),
+            }
             label { class: "block",
                 span { class: FIELD_LABEL, {t!("flows-caption-prompt")} }
                 textarea {
@@ -130,6 +186,11 @@ pub(super) fn MediaFuseForm(
     rsx! {
         div { class: "space-y-3",
             p { class: "text-xs text-gray-500", {t!("flows-fuse-help")} }
+            ProviderField {
+                current: initial.provider_id,
+                can_write,
+                on_pick: move |id| patch_fuse(&mut cx, move |c| c.provider_id = id),
+            }
             label { class: "block",
                 span { class: FIELD_LABEL, {t!("flows-fuse-window")} }
                 input {
@@ -205,6 +266,11 @@ pub(super) fn LlmTextForm(mut cx: EditorCx, initial: LlmTextConfig, can_write: b
     rsx! {
         div { class: "space-y-3",
             p { class: "text-xs text-gray-500", {t!("flows-llm-help")} }
+            ProviderField {
+                current: initial.provider_id,
+                can_write,
+                on_pick: move |id| patch_llm(&mut cx, move |c| c.provider_id = id),
+            }
             label { class: "block",
                 span { class: FIELD_LABEL, {t!("flows-llm-prompt")} }
                 textarea {

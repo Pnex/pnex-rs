@@ -247,6 +247,7 @@ impl MediaFuseNode {
             t1_ms,
             language: self.config.cfg.language.clone(),
             items: window.items,
+            provider_id: self.config.cfg.provider_id,
         };
         let res: std::result::Result<FuseResponse, String> =
             post_ai(&self.http, &self.url, &self.token, &req).await;

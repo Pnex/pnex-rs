@@ -95,7 +95,13 @@ Table `llm_providers` :
 | `is_default` | un seul défaut par org |
 | `timeout_secs` | délai d'un appel |
 
-`services/ai/providers.rs::effective` prend le fournisseur par défaut de l'org. Sans défaut, l'assistant est non configuré (`ai-not-configured`). Le serveur déchiffre la clé en mémoire à chaque appel. Le client HTTP passe par la garde de sortie `pnex_core::egress` (R8, SEC-14) et ne suit aucune redirection.
+Un appel LLM choisit son fournisseur dans cet ordre :
+
+1. le fournisseur nommé par l'objet : un agent (`provider_id`, D710) ou un nœud LLM de flow (`provider_id`, D1070, `vision.md` §3) ;
+2. le fournisseur qui a l'usage de l'appel (`assistant`, `extraction`, `vision`, `agent`, D212) ;
+3. le fournisseur par défaut de l'org.
+
+Un fournisseur nommé qui n'existe plus donne `llm-provider-not-found`, sans repli. Sans fournisseur, l'appel est non configuré (`ai-not-configured`). Le serveur déchiffre la clé en mémoire à chaque appel. Le client HTTP passe par la garde de sortie `pnex_core::egress` (R8, SEC-14) et ne suit aucune redirection.
 
 L'UI gère les fournisseurs à un seul endroit : le détail de l'org (D119). Aucune variable d'environnement ne configure un LLM. Seul le kill-switch `PNEX_AI_ENABLED=false` reste.
 
