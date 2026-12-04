@@ -105,6 +105,10 @@ pub struct Enumerate {
     /// Days before a row already read is read again; absent = read once.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub again_days: Option<u32>,
+    /// The periods axis progress is counted on (`as`); absent: the widest
+    /// one (D1087).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub progress: Option<String>,
 }
 
 impl Enumerate {
@@ -121,6 +125,22 @@ impl Enumerate {
             }
         }
         out
+    }
+
+    /// The periods axis progress and coverage are counted on (D1087): the
+    /// one `progress` names, or the widest; `None` without a periods axis.
+    pub fn progress_axis(&self) -> Option<&Axis> {
+        match &self.progress {
+            Some(name) => self
+                .cross
+                .iter()
+                .find(|a| &a.as_ == name && a.periods.is_some()),
+            None => self
+                .cross
+                .iter()
+                .filter(|a| a.periods.is_some())
+                .max_by_key(|a| a.periods.map(Period::width)),
+        }
     }
 }
 
@@ -189,9 +209,28 @@ pub enum Case {
 #[serde(rename_all = "snake_case")]
 pub enum Period {
     Year,
+    /// Three months from January, April, July or October (`2026-Q4`).
+    Quarter,
     Month,
+    /// ISO week, from Monday (`2026-W49`).
+    Week,
     Day,
     Hour,
+}
+
+impl Period {
+    /// Rank of its step, the widest last: the widest periods axis is the
+    /// progress axis (D1087).
+    pub fn width(self) -> u8 {
+        match self {
+            Period::Hour => 0,
+            Period::Day => 1,
+            Period::Week => 2,
+            Period::Month => 3,
+            Period::Quarter => 4,
+            Period::Year => 5,
+        }
+    }
 }
 
 /// The values of a property on the org's live objects of a type.
@@ -1395,6 +1434,9 @@ fn step_violations(
         Step::Enumerate(e) => {
             if e.cross.is_empty() {
                 bad(format!("{at}.cross"), "required");
+            }
+            if e.progress.is_some() && e.progress_axis().is_none() {
+                bad(format!("{at}.progress"), "periods_only");
             }
             if e.cross.len() > AXES_MAX {
                 bad(format!("{at}.cross"), &format!("max_items:{AXES_MAX}"));

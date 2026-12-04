@@ -192,6 +192,7 @@ mod m20261204_000197_proposal_approvals;
 mod m20261204_000198_transition_trace;
 mod m20261204_000199_write_backs;
 mod m20261204_000200_ai_pending_turn;
+mod m20261205_000201_pipeline_observation;
 
 pub struct Migrator;
 
@@ -380,6 +381,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261204_000198_transition_trace::Migration),
             Box::new(m20261204_000199_write_backs::Migration),
             Box::new(m20261204_000200_ai_pending_turn::Migration),
+            Box::new(m20261205_000201_pipeline_observation::Migration),
         ]
     }
 }

@@ -30,6 +30,13 @@ pub fn routes() -> Routes {
         .add("/pipelines/{id}/runs", post(start_run).get(runs))
         .add("/pipelines/{id}/runs/{run_id}", get(run))
         .add("/pipelines/{id}/schedule", put(schedule))
+        .add("/pipelines/{id}/progress", get(progress))
+        .add("/pipelines/packs/{pack}/{key}/progress", get(pack_progress))
+        .add("/pipelines/{id}/partitions", get(partitions))
+        .add(
+            "/pipelines/packs/{pack}/{key}/partitions",
+            get(pack_partitions),
+        )
         .add("/data-builds", post(build_start).get(builds))
         .add("/data-builds/plan", get(build_plan))
         .add("/data-builds/{id}", get(build))
@@ -52,6 +59,10 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         runs,
         run,
         schedule,
+        progress,
+        pack_progress,
+        partitions,
+        pack_partitions,
         builds,
         build,
         build_plan,
@@ -110,6 +121,229 @@ fn pipeline_error(e: PipelineError) -> Result<Response> {
             Error::InternalServerError
         }
     })
+}
+
+/// The Tables a pipeline writes say what its progress says: a missing
+/// clearance for one of their markings refuses it (D1076, D801).
+async fn tables_cleared(
+    ctx: &AppContext,
+    org: &OrgContext,
+    doc: &pnex_core::pipeline::Document,
+) -> Option<Result<Response>> {
+    for name in doc.table_writes() {
+        let table = match datasets_by_name(ctx, org.org.id, name).await {
+            Ok(Some(id)) => id,
+            Ok(None) => continue,
+            Err(e) => {
+                tracing::error!(error = %e, "pipeline progress: tables");
+                return Some(Err(Error::InternalServerError));
+            }
+        };
+        if let Some(refused) = super::datasets::governed(ctx, org, table, "progress").await {
+            return Some(refused);
+        }
+    }
+    None
+}
+
+async fn datasets_by_name(
+    ctx: &AppContext,
+    org: i64,
+    name: &str,
+) -> std::result::Result<Option<Uuid>, sea_orm::DbErr> {
+    use sea_orm::ConnectionTrait;
+    Ok(ctx
+        .db
+        .query_one_raw(sea_orm::Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Postgres,
+            "SELECT id FROM datasets WHERE org_id = $1 AND name = $2",
+            vec![org.into(), name.into()],
+        ))
+        .await?
+        .and_then(|r| r.try_get::<Uuid>("", "id").ok()))
+}
+
+/// `GET /api/v1/pipelines/{id}/progress`
+#[utoipa::path(
+    get,
+    path = "/api/v1/pipelines/{id}/progress",
+    tag = "pipelines",
+    operation_id = "pipelines_progress",
+    summary = "Read the progress of an org pipeline",
+    description = "What the pipeline does now and what it read of each source: state, next run, positions (items by partition and state for a tracked enumeration, the cursor of a connector step, the inbox of a webhook), the rate measured over 1 h and 24 h, and when the items left are read at that rate. Carries 200 partitions at most, the others through `…/partitions`. Gives the last commit of each Table it writes. Requires `datasets:read` and a clearance for every marking of the Tables it writes; the last run, the reason of its state and the pause of a host it reads come with `pipelines:read` only.",
+    params(("id" = String, Path, format = "uuid", description = "Pipeline id (UUID)")),
+    responses(
+        (status = 200, body = pnex_core::pipelines::PipelineProgress),
+        (status = 403, description = "`access-denied`, `marking-required` (`errors.args.markings`)", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`pipeline-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn progress(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<Uuid>,
+) -> Result<Response> {
+    let p = match pipelines::get(&ctx.db, org.org.id, id).await {
+        Ok(p) => p,
+        Err(e) => return pipeline_error(e),
+    };
+    let doc = match pipelines::checked(&p.document) {
+        Ok(d) => d,
+        Err(e) => return pipeline_error(e),
+    };
+    if let Some(refused) = tables_cleared(&ctx, &org, &doc).await {
+        return refused;
+    }
+    let full = org.can("pipelines:read");
+    match pipelines::progress(&ctx.db, org.org.id, &p, &doc, full, chrono::Utc::now()).await {
+        Ok(out) => format::json(out),
+        Err(e) => pipeline_error(e),
+    }
+}
+
+/// `GET /api/v1/pipelines/packs/{pack}/{key}/progress`
+#[utoipa::path(
+    get,
+    path = "/api/v1/pipelines/packs/{pack}/{key}/progress",
+    tag = "pipelines",
+    operation_id = "pipelines_pack_progress",
+    summary = "Read the progress of a pack pipeline",
+    description = "The progress of a pipeline of a pack the org installed, in the same form as an org pipeline's: state, next run of the pack scheduler, positions, measured rate and when the items left are read. Requires `datasets:read` and a clearance for every marking of the Tables it writes; the last run, the reason of its state and the pause of a host it reads come with `pipelines:read` only.",
+    params(
+        ("pack" = String, Path, description = "Pack key"),
+        ("key" = String, Path, description = "Pipeline key in the pack")
+    ),
+    responses(
+        (status = 200, body = pnex_core::pipelines::PipelineProgress),
+        (status = 403, description = "`access-denied`, `marking-required` (`errors.args.markings`)", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`pipeline-not-found`: no such pipeline, or the org did not install its pack", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn pack_progress(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path((pack, key)): Path<(String, String)>,
+) -> Result<Response> {
+    use crate::services::pipeline_engine::store;
+    let sp = match store::installed(&ctx.db, org.org.id, &pack, &key).await {
+        Ok(Some(sp)) => sp,
+        Ok(None) => return pipeline_error(PipelineError::NotFound),
+        Err(e) => return pipeline_error(PipelineError::Db(e)),
+    };
+    if let Some(refused) = tables_cleared(&ctx, &org, &sp.doc).await {
+        return refused;
+    }
+    let full = org.can("pipelines:read");
+    match store::progress_of(&ctx.db, org.org.id, sp, full, chrono::Utc::now()).await {
+        Ok(out) => format::json(out),
+        Err(e) => super::datasets::dataset_error(e),
+    }
+}
+
+async fn partitions_page(
+    ctx: &AppContext,
+    org: i64,
+    pipeline: &str,
+    path: &str,
+    q: &PageQuery,
+) -> Result<Response> {
+    use crate::services::pipeline_engine::observe;
+    let page = q.page();
+    let limit = page.limit.min(observe::PARTITIONS_PAGE_MAX);
+    match observe::partitions_page(
+        &ctx.db,
+        org,
+        pipeline,
+        chrono::Utc::now(),
+        limit,
+        page.offset,
+    )
+    .await
+    {
+        Ok((count, rows)) => format::json(pagination::envelope(path, &[], page, count, rows)),
+        Err(e) => pipeline_error(PipelineError::Db(e)),
+    }
+}
+
+/// `GET /api/v1/pipelines/{id}/partitions`
+#[utoipa::path(
+    get,
+    path = "/api/v1/pipelines/{id}/partitions",
+    tag = "pipelines",
+    operation_id = "pipelines_partitions",
+    summary = "List the partitions of an org pipeline",
+    description = "The partitions of the pipeline's tracked enumeration in pick order, each with its items by state, the last period it is complete through and when its items left are read at the measured rate. Empty for a pipeline without a tracked enumeration. Requires `datasets:read` and a clearance for every marking of the Tables it writes. Paginated (`limit`/`offset`).",
+    params(
+        ("id" = String, Path, format = "uuid", description = "Pipeline id (UUID)"),
+        PageQuery
+    ),
+    responses(
+        (status = 200, body = pnex_core::Paginated<pnex_core::pipelines::PartitionProgress>),
+        (status = 403, description = "`access-denied`, `marking-required` (`errors.args.markings`)", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`pipeline-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn partitions(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<Uuid>,
+    Query(q): Query<PageQuery>,
+) -> Result<Response> {
+    let p = match pipelines::get(&ctx.db, org.org.id, id).await {
+        Ok(p) => p,
+        Err(e) => return pipeline_error(e),
+    };
+    let doc = match pipelines::checked(&p.document) {
+        Ok(d) => d,
+        Err(e) => return pipeline_error(e),
+    };
+    if let Some(refused) = tables_cleared(&ctx, &org, &doc).await {
+        return refused;
+    }
+    let path = format!("/api/v1/pipelines/{id}/partitions");
+    partitions_page(&ctx, org.org.id, &p.id, &path, &q).await
+}
+
+/// `GET /api/v1/pipelines/packs/{pack}/{key}/partitions`
+#[utoipa::path(
+    get,
+    path = "/api/v1/pipelines/packs/{pack}/{key}/partitions",
+    tag = "pipelines",
+    operation_id = "pipelines_pack_partitions",
+    summary = "List the partitions of a pack pipeline",
+    description = "The partitions of a pack pipeline's tracked enumeration, in the same form as an org pipeline's. Requires `datasets:read` and a clearance for every marking of the Tables it writes. Paginated (`limit`/`offset`).",
+    params(
+        ("pack" = String, Path, description = "Pack key"),
+        ("key" = String, Path, description = "Pipeline key in the pack"),
+        PageQuery
+    ),
+    responses(
+        (status = 200, body = pnex_core::Paginated<pnex_core::pipelines::PartitionProgress>),
+        (status = 403, description = "`access-denied`, `marking-required` (`errors.args.markings`)", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`pipeline-not-found`: no such pipeline, or the org did not install its pack", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn pack_partitions(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path((pack, key)): Path<(String, String)>,
+    Query(q): Query<PageQuery>,
+) -> Result<Response> {
+    use crate::services::pipeline_engine::store;
+    let sp = match store::installed(&ctx.db, org.org.id, &pack, &key).await {
+        Ok(Some(sp)) => sp,
+        Ok(None) => return pipeline_error(PipelineError::NotFound),
+        Err(e) => return pipeline_error(PipelineError::Db(e)),
+    };
+    if let Some(refused) = tables_cleared(&ctx, &org, &sp.doc).await {
+        return refused;
+    }
+    let path = format!("/api/v1/pipelines/packs/{pack}/{key}/partitions");
+    partitions_page(&ctx, org.org.id, &sp.id(), &path, &q).await
 }
 
 fn build_error(e: BuildError) -> Result<Response> {

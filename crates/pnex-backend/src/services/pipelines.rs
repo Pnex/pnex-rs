@@ -1222,3 +1222,28 @@ pub fn spawn(ctx: &AppContext) {
         }
     });
 }
+
+/// The progress of an org pipeline (D1076): its next run is its own
+/// schedule (D575).
+pub async fn progress(
+    db: &DatabaseConnection,
+    org_id: i64,
+    p: &Pipeline,
+    doc: &Document,
+    full: bool,
+    now: chrono::DateTime<chrono::Utc>,
+) -> Result<pnex_core::pipelines::PipelineProgress, PipelineError> {
+    use crate::services::pipeline_engine::observe;
+    let next_run_at = p
+        .next_run_at
+        .as_deref()
+        .and_then(|t| chrono::DateTime::parse_from_rfc3339(t).ok())
+        .map(|t| t.with_timezone(&chrono::Utc));
+    let schedule = observe::Schedule {
+        next_run_at,
+        // shortcut: a recurrence has no fixed step, so a cursor's next full read is not placed in time; derive it from the recurrence if asked.
+        every_ms: None,
+        upstream: None,
+    };
+    Ok(observe::read(db, org_id, &p.id, doc, schedule, full, now).await?)
+}

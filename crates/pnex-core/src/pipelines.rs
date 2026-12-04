@@ -833,3 +833,255 @@ mod tests {
         assert_eq!(bad.check().unwrap().0, "dataset_trigger_invalid");
     }
 }
+
+/// What a pipeline is doing now (pipelines.md §3.15, D1076).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum PipelineState {
+    /// Its schedule is due; the scheduler starts it at its next pass.
+    Due,
+    Running,
+    /// A host it reads pushed back; it starts again once the pause ends.
+    Paused,
+    /// A pipeline upstream is due or failed its last run.
+    WaitingUpstream,
+    /// Its source still has something to give: items to read, a cursor
+    /// stopped at its cap, calls of an inbox unread.
+    CatchingUp,
+    UpToDate,
+    Failed,
+}
+
+/// The progress of a pipeline (D1076–D1080): enough for a client to decide
+/// whether to read its Tables now or wait.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct PipelineProgress {
+    pub state: PipelineState,
+    /// Why it is paused, waiting or failed: a machine code and its
+    /// arguments. Absent without `pipelines:read`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<PipelineReason>,
+    /// Absent without `pipelines:read`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_run: Option<PipelineRunSummary>,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub next_run_at: Option<String>,
+    /// The row being read, during a run.
+    pub current_item: Option<PipelineItemPlace>,
+    /// The pause of a host the pipeline reads. Absent without `pipelines:read`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pause: Option<HostPause>,
+    /// What it read of each of its sources (D1078); empty for a pipeline
+    /// without a tracked enumeration nor a connector step.
+    pub positions: Vec<Position>,
+    pub throughput: Throughput,
+    pub eta: Eta,
+    /// The last commit of each Table it writes that the progress counts.
+    pub tables: Vec<TableCommit>,
+}
+
+/// A machine code and its arguments (`err-<code>` in the UI).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct PipelineReason {
+    pub code: String,
+    #[cfg_attr(feature = "openapi", schema(value_type = Object))]
+    pub args: serde_json::Value,
+}
+
+/// How a run ended (D1077).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum PipelineRunEnd {
+    Running,
+    Done,
+    Empty,
+    Throttled,
+    Failed,
+    Stopped,
+    /// Its pod stopped beating: the run was lost with it.
+    Lost,
+}
+
+/// One run of the journal (D1077).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct PipelineRunSummary {
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub started_at: String,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub finished_at: Option<String>,
+    pub reason: PipelineRunEnd,
+    pub items: i64,
+    pub rows: i64,
+    pub bytes: i64,
+}
+
+/// A row of a tracked enumeration: its partition and its period.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct PipelineItemPlace {
+    /// Axis → value, the periods axis left out.
+    pub partition: BTreeMap<String, String>,
+    /// The values joined by `/`, for display.
+    pub label: String,
+    pub period: Option<String>,
+}
+
+/// A paced host that pushed back (D1080).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct HostPause {
+    pub host: String,
+    /// Push backs in a row: the pause doubles with each, an hour at most.
+    pub pushes: i64,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub until: String,
+}
+
+/// The rows of a tracked enumeration by state (D1078).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ItemCounts {
+    pub done: i64,
+    /// Answered empty (settled or asked again later).
+    pub empty: i64,
+    pub failed: i64,
+    /// A navigation runs for it (D995).
+    pub waiting: i64,
+    /// Never asked.
+    pub pending: i64,
+}
+
+/// What a pipeline read of one source, after its sort (D1078).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Position {
+    /// A tracked enumeration.
+    Items(ItemsPosition),
+    /// A `connector` step reading with a cursor column (D794).
+    Cursor(CursorPosition),
+    /// A `connector` step reading the inbox of a webhook (D795).
+    Inbox(InboxPosition),
+}
+
+/// The items of a tracked enumeration by state and partition (D1078).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ItemsPosition {
+    /// Items of the active partitions.
+    pub total: i64,
+    pub by_state: ItemCounts,
+    /// The periods axis progress is counted on (D1087); `null` without one.
+    pub progress_axis: Option<String>,
+    /// The last period before which every active partition is complete;
+    /// `null` without a progress axis.
+    pub complete_through: Option<String>,
+    /// When a partition was last added or retired.
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub total_changed_at: Option<String>,
+    pub partitions_count: i64,
+    /// The first partitions in pick order, 200 at most; the others through
+    /// `…/partitions`.
+    pub partitions: Vec<PartitionProgress>,
+}
+
+/// The cursor of a `connector` step (D794).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct CursorPosition {
+    pub connector: String,
+    /// The cursor column.
+    pub column: String,
+    /// Its last value read; `null` before the first read.
+    pub value: Option<String>,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub advanced_at: Option<String>,
+    /// The last read stopped at its cap: rows are left to read.
+    pub capped: bool,
+    /// When the cursor is next read from the start (`full_every`).
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub next_full_read_at: Option<String>,
+}
+
+/// The inbox of a webhook a `connector` step reads (D795).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct InboxPosition {
+    pub connector: String,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub last_received_at: Option<String>,
+    pub unread: i64,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub oldest_unread_at: Option<String>,
+}
+
+/// Whether a partition is still enumerated.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum PartitionState {
+    Active,
+    /// Its value left the settings: its rows stay, outside the total.
+    Retired,
+}
+
+/// One partition of a tracked enumeration (D1078, D1079).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct PartitionProgress {
+    /// Axis → value, the periods axis left out.
+    pub partition: BTreeMap<String, String>,
+    pub label: String,
+    /// The order its rows never asked are taken in.
+    pub order: i64,
+    pub state: PartitionState,
+    pub total: i64,
+    pub by_state: ItemCounts,
+    /// The last period before which every row is done or settled empty.
+    pub complete_through: Option<String>,
+    pub eta: Eta,
+}
+
+/// Rows read per hour, measured in the run journal (D1079).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct Throughput {
+    pub h1: Rate,
+    pub h24: Rate,
+}
+
+/// Counts over a window, per hour.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct Rate {
+    pub items: f64,
+    pub rows: f64,
+    pub bytes: f64,
+}
+
+/// When the rows left are read, at the rate measured over 24 h (D1079).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct Eta {
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub at: Option<String>,
+    /// Why `at` is null: `no_measure` (no run read an item in 24 h),
+    /// `complete` (nothing left) or `no_items` (no position counts items).
+    pub reason: Option<String>,
+}
+
+/// The last commit of a Table a pipeline writes.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct TableCommit {
+    pub table: String,
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub transaction_id: Option<String>,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub committed_at: Option<String>,
+}

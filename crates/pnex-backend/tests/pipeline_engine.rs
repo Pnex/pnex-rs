@@ -173,6 +173,79 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
             .text();
         assert!(sample.contains("2024-07-05T20:59:00"), "{sample}");
         assert!(sample.contains("2024-01-02T13:30:00"), "{sample}");
+
+        // D1077: the journal keeps each run with how it ended.
+        let ended = ctx
+            .db
+            .query_all_raw(Statement::from_string(
+                sea_orm::DatabaseBackend::Postgres,
+                format!(
+                    "SELECT state FROM pipeline_runs WHERE org_id = {org} \
+                     AND pipeline = 'markets/histdata_m1' ORDER BY started_at"
+                ),
+            ))
+            .await
+            .unwrap()
+            .iter()
+            .map(|r| r.try_get::<String>("", "state").unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(ended, ["done", "empty", "empty", "empty"]);
+
+        // D1076, D1078: the progress of a pack pipeline, by partition.
+        let get = |path: String| {
+            server
+                .get(&path)
+                .add_header("Authorization", auth.clone())
+                .add_header("X-Org-Id", org.to_string())
+        };
+        let res = get("/api/v1/pipelines/packs/markets/histdata_m1/progress".into()).await;
+        assert_eq!(res.status_code(), 200, "{}", res.text());
+        let p = res.json::<Value>();
+        let items = &p["positions"][0];
+        assert_eq!(items["kind"], "items", "{p}");
+        assert_eq!(items["progress_axis"], "year");
+        assert_eq!(items["partitions_count"], 1);
+        let part = &items["partitions"][0];
+        assert_eq!(part["label"], "EURUSD", "{p}");
+        assert_eq!(part["partition"]["instrument"], "EURUSD");
+        assert_eq!(part["state"], "active");
+        assert_eq!((part["total"].as_i64(), part["by_state"]["done"].as_i64()), (Some(2), Some(1)));
+        // 2025 answered empty and is asked again: complete through 2024 only.
+        assert_eq!(part["complete_through"], "2024");
+        assert_eq!(p["last_run"]["reason"], "empty");
+        assert_eq!(p["tables"][0]["table"], "histdata_m1");
+        assert!(p["tables"][0]["transaction_id"].is_string(), "{p}");
+        let res = get("/api/v1/pipelines/packs/markets/nope/progress".into()).await;
+        assert_eq!(res.status_code(), 404);
+        // The partitions page by page, in the same form.
+        let res = get("/api/v1/pipelines/packs/markets/histdata_m1/partitions?limit=1".into()).await;
+        assert_eq!(res.status_code(), 200, "{}", res.text());
+        let page = res.json::<Value>();
+        assert_eq!((page["count"].as_i64(), &page["results"][0]["label"]), (Some(1), &json!("EURUSD")));
+
+        // R2: without `datasets:read` the progress is refused.
+        let me = get("/api/v1/user-info".into()).await.json::<Value>()["id"].clone();
+        let post = |path: &'static str, body: Value| {
+            server
+                .post(path)
+                .add_header("Authorization", auth.clone())
+                .add_header("X-Org-Id", org.to_string())
+                .json(&body)
+        };
+        let role = post(
+            "/api/v1/iam/roles",
+            json!({ "key": "no-tables", "name": "No tables",
+                    "statements": [{ "effect": "deny", "permissions": ["datasets:read"] }] }),
+        )
+        .await
+        .json::<Value>();
+        let res = post("/api/v1/iam/assignments", json!({ "user_id": me, "role_id": role["id"] })).await;
+        assert_eq!(res.status_code(), 201, "{}", res.text());
+        for route in ["progress", "partitions"] {
+            let res = get(format!("/api/v1/pipelines/packs/markets/histdata_m1/{route}")).await;
+            assert_eq!(res.status_code(), 403, "{}", res.text());
+            assert_eq!(res.json::<Value>()["errors"]["args"]["permission"], "datasets:read");
+        }
     })
     .await;
 }

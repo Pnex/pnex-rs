@@ -432,7 +432,7 @@ async fn a_source_pushing_back_ends_the_run() {
     assert!(out.items.is_empty(), "{:?}", out.items);
     assert_eq!(out.failure.map(|f| f.code), Some("http_status"));
     let pauses: Vec<u64> = (1..=8)
-        .map(|n| super::store::cooldown(n).as_secs())
+        .map(|n| super::pace::cooldown(n).as_secs())
         .collect();
     assert_eq!(pauses, [60, 120, 240, 480, 960, 1920, 3600, 3600]);
 }
@@ -804,4 +804,132 @@ fn tiktok_reader_reads_play_addresses_and_captions() {
         &plan,
         "https://www.tiktok.com/api/post/item_list/?aid=1988"
     ));
+}
+
+/// D1078: rows count by partition (axes without `periods`) in enumeration
+/// order; a partition is complete through its last period before the first
+/// row not done or settled empty.
+#[test]
+fn progress_counts_rows_by_partition_and_completeness() {
+    use pnex_core::pipeline::track::{Item, State};
+    let doc: pnex_core::pipeline::doc::Document = serde_saphyr::from_str(
+        "key: t\nhosts: [x.example.org]\nsteps:\n\
+         - enumerate: { as: d, track: true, cross: [{ as: side, values: [BID, ASK] }, { as: day, periods: day, from: \"2024-03-01\", to: \"2024-03-05\" }] }\n",
+    )
+    .unwrap();
+    let Some(super::Step::Enumerate(e)) = doc.steps.first() else {
+        panic!("enumerate first");
+    };
+    let inputs = Inputs {
+        now: NaiveDate::from_ymd_opt(2024, 3, 10)
+            .unwrap()
+            .and_hms_opt(12, 0, 0)
+            .unwrap(),
+        ..Default::default()
+    };
+    let rows = super::enumerate(e, &inputs, vec![super::Row::default()]).unwrap();
+    let keys: Vec<&str> = rows.iter().map(|(k, _)| k.as_str()).collect();
+    assert_eq!(keys.len(), 8, "{keys:?}");
+    let (label, axes, period) = super::place(e, &rows[0].1);
+    assert_eq!(label, "BID");
+    assert_eq!(
+        axes,
+        serde_json::Map::from_iter([("side".into(), json!("BID"))])
+    );
+    assert_eq!(period.as_deref(), Some("2024-03-01"));
+
+    let item = |k: &str, state, retry| Item {
+        key: k.into(),
+        state,
+        retry_after_us: retry,
+        failures: 0,
+    };
+    // BID: 01 done, 02 settled empty, 03 empty to ask again, 04 done.
+    // ASK: 01 failed, the rest never asked.
+    let known = HashMap::from([
+        (
+            "BID/2024-03-01".into(),
+            item("BID/2024-03-01", State::Done, None),
+        ),
+        (
+            "BID/2024-03-02".into(),
+            item("BID/2024-03-02", State::Empty, None),
+        ),
+        (
+            "BID/2024-03-03".into(),
+            item("BID/2024-03-03", State::Empty, Some(1)),
+        ),
+        (
+            "ASK/2024-03-01".into(),
+            item("ASK/2024-03-01", State::Failed, Some(1)),
+        ),
+    ]);
+    let taken_item = item("BID/2024-03-04", State::Done, None);
+    let taken = HashMap::from([("BID/2024-03-04", &taken_item)]);
+    let parts = super::progress(e, &rows, &known, &taken);
+    assert_eq!(parts.len(), 2);
+    let (bid, ask) = (&parts[0], &parts[1]);
+    assert_eq!((bid.label.as_str(), bid.ord), ("BID", 0));
+    assert_eq!((ask.label.as_str(), ask.ord), ("ASK", 1));
+    assert_eq!(
+        (bid.total, bid.done, bid.empty, bid.failed, bid.pending),
+        (4, 2, 2, 0, 0)
+    );
+    assert_eq!(bid.complete_through.as_deref(), Some("2024-03-02"));
+    assert_eq!(bid.last_done.as_deref(), Some("2024-03-04"));
+    assert_eq!((ask.failed, ask.pending), (1, 3));
+    assert_eq!(ask.complete_through, None);
+}
+
+/// An enumeration of periods only is one partition; without a periods
+/// axis each value is its own partition, with no period (D1078).
+#[test]
+fn partitions_are_the_axes_that_are_not_periods() {
+    let doc = |cross: &str| -> pnex_core::pipeline::doc::Document {
+        serde_saphyr::from_str(&format!(
+            "key: t\nhosts: [x.example.org]\nsteps:\n- enumerate: {{ as: d, track: true, cross: [{cross}] }}\n"
+        ))
+        .unwrap()
+    };
+    let inputs = Inputs {
+        now: NaiveDate::from_ymd_opt(2024, 3, 10)
+            .unwrap()
+            .and_hms_opt(12, 0, 0)
+            .unwrap(),
+        ..Default::default()
+    };
+    let parts_of = |d: &pnex_core::pipeline::doc::Document| {
+        let Some(super::Step::Enumerate(e)) = d.steps.first() else {
+            panic!("enumerate first");
+        };
+        let rows = super::enumerate(e, &inputs, vec![super::Row::default()]).unwrap();
+        super::progress(e, &rows, &HashMap::new(), &HashMap::new())
+    };
+    let periods_only = parts_of(&doc(
+        "{ as: day, periods: day, from: \"2024-03-01\", to: \"2024-03-04\" }",
+    ));
+    assert_eq!(periods_only.len(), 1);
+    assert_eq!(
+        (periods_only[0].label.as_str(), periods_only[0].total),
+        ("", 3)
+    );
+    let values = parts_of(&doc("{ as: code, values: [A, B, C] }"));
+    assert_eq!(
+        values.iter().map(|p| p.label.as_str()).collect::<Vec<_>>(),
+        ["A", "B", "C"]
+    );
+    assert_eq!(values[0].complete_through, None);
+
+    // The widest periods axis is the progress axis; a day counts its hours.
+    let d = doc("{ as: day, periods: day, from: \"2024-03-01\", to: \"2024-03-03\" }, { as: hour, periods: hour, from: \"{{day_start}}\", to: \"{{day_end}}\" }");
+    let Some(super::Step::Enumerate(e)) = d.steps.first() else {
+        panic!("enumerate first");
+    };
+    assert_eq!(e.progress_axis().map(|a| a.as_.as_str()), Some("day"));
+    let rows = super::enumerate(e, &inputs, vec![super::Row::default()]).unwrap();
+    let (label, _, period) = super::place(e, &rows[5].1);
+    assert_eq!(
+        (label.as_str(), period.as_deref()),
+        ("", Some("2024-03-01"))
+    );
 }

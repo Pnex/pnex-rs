@@ -7788,6 +7788,50 @@
         ],
         "type": "object"
       },
+      "CursorPosition": {
+        "description": "The cursor of a `connector` step (D794).",
+        "properties": {
+          "advanced_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "capped": {
+            "description": "The last read stopped at its cap: rows are left to read.",
+            "type": "boolean"
+          },
+          "column": {
+            "description": "The cursor column.",
+            "type": "string"
+          },
+          "connector": {
+            "type": "string"
+          },
+          "next_full_read_at": {
+            "description": "When the cursor is next read from the start (`full_every`).",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "description": "Its last value read; `null` before the first read.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "connector",
+          "column",
+          "capped"
+        ],
+        "type": "object"
+      },
       "CustomCommandRequest": {
         "description": "Custom command sent to a device (D88) — `POST /devices/{id}/custom-commands`.",
         "properties": {
@@ -9796,6 +9840,26 @@
             ]
           },
           "errors": {}
+        },
+        "type": "object"
+      },
+      "Eta": {
+        "description": "When the rows left are read, at the rate measured over 24 h (D1079).",
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "description": "Why `at` is null: `no_measure` (no run read an item in 24 h),\n`complete` (nothing left) or `no_items` (no position counts items).",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         },
         "type": "object"
       },
@@ -12755,6 +12819,29 @@
         ],
         "type": "object"
       },
+      "HostPause": {
+        "description": "A paced host that pushed back (D1080).",
+        "properties": {
+          "host": {
+            "type": "string"
+          },
+          "pushes": {
+            "description": "Push backs in a row: the pause doubles with each, an hour at most.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "until": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "host",
+          "pushes",
+          "until"
+        ],
+        "type": "object"
+      },
       "Hunk": {
         "description": "One change: paragraphs `from` (index in the old text) and `to` (index\nin the new one), with their text.",
         "properties": {
@@ -13018,6 +13105,37 @@
         ],
         "type": "object"
       },
+      "InboxPosition": {
+        "description": "The inbox of a webhook a `connector` step reads (D795).",
+        "properties": {
+          "connector": {
+            "type": "string"
+          },
+          "last_received_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "oldest_unread_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unread": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "connector",
+          "unread"
+        ],
+        "type": "object"
+      },
       "IndexState": {
         "properties": {
           "chunk_count": {
@@ -13211,6 +13329,95 @@
         "required": [
           "closes",
           "events"
+        ],
+        "type": "object"
+      },
+      "ItemCounts": {
+        "description": "The rows of a tracked enumeration by state (D1078).",
+        "properties": {
+          "done": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "empty": {
+            "description": "Answered empty (settled or asked again later).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "failed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "pending": {
+            "description": "Never asked.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "waiting": {
+            "description": "A navigation runs for it (D995).",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "done",
+          "empty",
+          "failed",
+          "waiting",
+          "pending"
+        ],
+        "type": "object"
+      },
+      "ItemsPosition": {
+        "description": "The items of a tracked enumeration by state and partition (D1078).",
+        "properties": {
+          "by_state": {
+            "$ref": "#/components/schemas/ItemCounts"
+          },
+          "complete_through": {
+            "description": "The last period before which every active partition is complete;\n`null` without a progress axis.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "partitions": {
+            "description": "The first partitions in pick order, 200 at most; the others through\n`…/partitions`.",
+            "items": {
+              "$ref": "#/components/schemas/PartitionProgress"
+            },
+            "type": "array"
+          },
+          "partitions_count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "progress_axis": {
+            "description": "The periods axis progress is counted on (D1087); `null` without one.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "total": {
+            "description": "Items of the active partitions.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "total_changed_at": {
+            "description": "When a partition was last added or retired.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "total",
+          "by_state",
+          "partitions_count",
+          "partitions"
         ],
         "type": "object"
       },
@@ -24083,6 +24290,42 @@
         ],
         "type": "object"
       },
+      "Paginated_PartitionProgress": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/PartitionProgress"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
       "Paginated_PermissionInfo": {
         "description": "Envelope of a paginated list.",
         "properties": {
@@ -25782,6 +26025,67 @@
         ],
         "type": "object"
       },
+      "PartitionProgress": {
+        "description": "One partition of a tracked enumeration (D1078, D1079).",
+        "properties": {
+          "by_state": {
+            "$ref": "#/components/schemas/ItemCounts"
+          },
+          "complete_through": {
+            "description": "The last period before which every row is done or settled empty.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "eta": {
+            "$ref": "#/components/schemas/Eta"
+          },
+          "label": {
+            "type": "string"
+          },
+          "order": {
+            "description": "The order its rows never asked are taken in.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "partition": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Axis → value, the periods axis left out.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PartitionState"
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "partition",
+          "label",
+          "order",
+          "state",
+          "total",
+          "by_state",
+          "eta"
+        ],
+        "type": "object"
+      },
+      "PartitionState": {
+        "description": "Whether a partition is still enumerated.",
+        "enum": [
+          "active",
+          "retired"
+        ],
+        "type": "string"
+      },
       "PatchAsset": {
         "properties": {
           "description": {
@@ -26236,6 +26540,36 @@
         ],
         "type": "object"
       },
+      "PipelineItemPlace": {
+        "description": "A row of a tracked enumeration: its partition and its period.",
+        "properties": {
+          "label": {
+            "description": "The values joined by `/`, for display.",
+            "type": "string"
+          },
+          "partition": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Axis → value, the periods axis left out.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "period": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "partition",
+          "label"
+        ],
+        "type": "object"
+      },
       "PipelineProbe": {
         "description": "A probe (D944): a document read up to the step that outputs `step`, on\none row, without writes.",
         "properties": {
@@ -26346,6 +26680,81 @@
         ],
         "type": "object"
       },
+      "PipelineProgress": {
+        "description": "The progress of a pipeline (D1076–D1080): enough for a client to decide\nwhether to read its Tables now or wait.",
+        "properties": {
+          "current_item": {
+            "$ref": "#/components/schemas/PipelineItemPlace",
+            "description": "The row being read, during a run."
+          },
+          "eta": {
+            "$ref": "#/components/schemas/Eta"
+          },
+          "last_run": {
+            "$ref": "#/components/schemas/PipelineRunSummary",
+            "description": "Absent without `pipelines:read`."
+          },
+          "next_run_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pause": {
+            "$ref": "#/components/schemas/HostPause",
+            "description": "The pause of a host the pipeline reads. Absent without `pipelines:read`."
+          },
+          "positions": {
+            "description": "What it read of each of its sources (D1078); empty for a pipeline\nwithout a tracked enumeration nor a connector step.",
+            "items": {
+              "$ref": "#/components/schemas/Position"
+            },
+            "type": "array"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/PipelineReason",
+            "description": "Why it is paused, waiting or failed: a machine code and its\narguments. Absent without `pipelines:read`."
+          },
+          "state": {
+            "$ref": "#/components/schemas/PipelineState"
+          },
+          "tables": {
+            "description": "The last commit of each Table it writes that the progress counts.",
+            "items": {
+              "$ref": "#/components/schemas/TableCommit"
+            },
+            "type": "array"
+          },
+          "throughput": {
+            "$ref": "#/components/schemas/Throughput"
+          }
+        },
+        "required": [
+          "state",
+          "positions",
+          "throughput",
+          "eta",
+          "tables"
+        ],
+        "type": "object"
+      },
+      "PipelineReason": {
+        "description": "A machine code and its arguments (`err-<code>` in the UI).",
+        "properties": {
+          "args": {
+            "type": "object"
+          },
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "args"
+        ],
+        "type": "object"
+      },
       "PipelineRun": {
         "description": "One run of a pipeline.",
         "properties": {
@@ -26410,6 +26819,19 @@
         ],
         "type": "object"
       },
+      "PipelineRunEnd": {
+        "description": "How a run ended (D1077).",
+        "enum": [
+          "running",
+          "done",
+          "empty",
+          "throttled",
+          "failed",
+          "stopped",
+          "lost"
+        ],
+        "type": "string"
+      },
       "PipelineRunStart": {
         "description": "Start of a run: the rows its `asked` axis takes (D996), column → value.\nRequired when the document has such an axis, refused otherwise.",
         "properties": {
@@ -26437,12 +26859,64 @@
         ],
         "type": "string"
       },
+      "PipelineRunSummary": {
+        "description": "One run of the journal (D1077).",
+        "properties": {
+          "bytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "finished_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/PipelineRunEnd"
+          },
+          "rows": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "started_at",
+          "reason",
+          "items",
+          "rows",
+          "bytes"
+        ],
+        "type": "object"
+      },
       "PipelineSchedule": {
         "description": "When a pipeline runs on its own. `null` stops it.",
         "properties": {
           "recurrence": {}
         },
         "type": "object"
+      },
+      "PipelineState": {
+        "description": "What a pipeline is doing now (pipelines.md §3.15, D1076).",
+        "enum": [
+          "due",
+          "running",
+          "paused",
+          "waiting_upstream",
+          "catching_up",
+          "up_to_date",
+          "failed"
+        ],
+        "type": "string"
       },
       "PipelineUpdate": {
         "description": "A new version, written over the version that was read.",
@@ -26772,6 +27246,80 @@
           "roll_deg"
         ],
         "type": "object"
+      },
+      "Position": {
+        "description": "What a pipeline read of one source, after its sort (D1078).",
+        "oneOf": [
+          {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ItemsPosition",
+                "description": "A tracked enumeration."
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "items"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              }
+            ],
+            "description": "A tracked enumeration."
+          },
+          {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CursorPosition",
+                "description": "A `connector` step reading with a cursor column (D794)."
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "cursor"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              }
+            ],
+            "description": "A `connector` step reading with a cursor column (D794)."
+          },
+          {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InboxPosition",
+                "description": "A `connector` step reading the inbox of a webhook (D795)."
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "inbox"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              }
+            ],
+            "description": "A `connector` step reading the inbox of a webhook (D795)."
+          }
+        ]
       },
       "PositionResult": {
         "description": "A fictitious position measured on closing prices (D534).",
@@ -28210,6 +28758,29 @@
           "import"
         ],
         "type": "string"
+      },
+      "Rate": {
+        "description": "Counts over a window, per hour.",
+        "properties": {
+          "bytes": {
+            "format": "double",
+            "type": "number"
+          },
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "rows": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "rows",
+          "bytes"
+        ],
+        "type": "object"
       },
       "ReadPurpose": {
         "description": "Why tracks were read.",
@@ -32672,6 +33243,32 @@
         ],
         "type": "object"
       },
+      "TableCommit": {
+        "description": "The last commit of a Table a pipeline writes.",
+        "properties": {
+          "committed_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "table": {
+            "type": "string"
+          },
+          "transaction_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "table"
+        ],
+        "type": "object"
+      },
       "TallyCount": {
         "description": "One count of a [`HierarchyTally`]; no `value` = the whole count (no\nbreakdown, or a breakdown the caller may not read).",
         "properties": {
@@ -33543,6 +34140,22 @@
         "required": [
           "value",
           "color"
+        ],
+        "type": "object"
+      },
+      "Throughput": {
+        "description": "Rows read per hour, measured in the run journal (D1079).",
+        "properties": {
+          "h1": {
+            "$ref": "#/components/schemas/Rate"
+          },
+          "h24": {
+            "$ref": "#/components/schemas/Rate"
+          }
+        },
+        "required": [
+          "h1",
+          "h24"
         ],
         "type": "object"
       },
@@ -92537,6 +93150,200 @@
         ]
       }
     },
+    "/api/v1/pipelines/packs/{pack}/{key}/partitions": {
+      "get": {
+        "description": "The partitions of a pack pipeline's tracked enumeration, in the same form as an org pipeline's. Requires `datasets:read` and a clearance for every marking of the Tables it writes. Paginated (`limit`/`offset`).",
+        "operationId": "pipelines_pack_partitions",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Pack key",
+            "in": "path",
+            "name": "pack",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Pipeline key in the pack",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_PartitionProgress"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied`, `marking-required` (`errors.args.markings`) · `access-denied` (`args.permission` = `datasets:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`pipeline-not-found`: no such pipeline, or the org did not install its pack"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the partitions of a pack pipeline",
+        "tags": [
+          "pipelines"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/pipelines/packs/{pack}/{key}/progress": {
+      "get": {
+        "description": "The progress of a pipeline of a pack the org installed, in the same form as an org pipeline's: state, next run of the pack scheduler, positions, measured rate and when the items left are read. Requires `datasets:read` and a clearance for every marking of the Tables it writes; the last run, the reason of its state and the pause of a host it reads come with `pipelines:read` only.",
+        "operationId": "pipelines_pack_progress",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Pack key",
+            "in": "path",
+            "name": "pack",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Pipeline key in the pack",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineProgress"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied`, `marking-required` (`errors.args.markings`) · `access-denied` (`args.permission` = `datasets:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`pipeline-not-found`: no such pipeline, or the org did not install its pack"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the progress of a pack pipeline",
+        "tags": [
+          "pipelines"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
     "/api/v1/pipelines/probe": {
       "post": {
         "description": "Reads a YAML document up to the step whose `as` is `step`, on one row, without saving it and without writes: its write steps are left out and nothing of the probe is kept. Answers what each step did and the first 20 rows of the last one as text. When a `write: objects` step reads that step and the caller holds `ontology:read`, `objects` counts what it would write, with the first warnings and errors, against the kept base of the saved pipeline `pipeline_id` when given. A document with an `asked` axis takes its rows in `rows`, as a run does. A navigation (`browse`) before the step is refused. Requires `pipelines:run`, the table rights of a run (`datasets:read`, `datasets:write`, `connectors:use` for a connector step) and a clearance for every marking of the tables it reads.",
@@ -93038,6 +93845,184 @@
         "summary": "Flows that play a site rule",
         "tags": [
           "navigations"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/pipelines/{id}/partitions": {
+      "get": {
+        "description": "The partitions of the pipeline's tracked enumeration in pick order, each with its items by state, the last period it is complete through and when its items left are read at the measured rate. Empty for a pipeline without a tracked enumeration. Requires `datasets:read` and a clearance for every marking of the Tables it writes. Paginated (`limit`/`offset`).",
+        "operationId": "pipelines_partitions",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Pipeline id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_PartitionProgress"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied`, `marking-required` (`errors.args.markings`) · `access-denied` (`args.permission` = `datasets:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`pipeline-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the partitions of an org pipeline",
+        "tags": [
+          "pipelines"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/pipelines/{id}/progress": {
+      "get": {
+        "description": "What the pipeline does now and what it read of each source: state, next run, positions (items by partition and state for a tracked enumeration, the cursor of a connector step, the inbox of a webhook), the rate measured over 1 h and 24 h, and when the items left are read at that rate. Carries 200 partitions at most, the others through `…/partitions`. Gives the last commit of each Table it writes. Requires `datasets:read` and a clearance for every marking of the Tables it writes; the last run, the reason of its state and the pause of a host it reads come with `pipelines:read` only.",
+        "operationId": "pipelines_progress",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Pipeline id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineProgress"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied`, `marking-required` (`errors.args.markings`) · `access-denied` (`args.permission` = `datasets:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`pipeline-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the progress of an org pipeline",
+        "tags": [
+          "pipelines"
         ],
         "x-pnex-as-of": "current_only"
       }

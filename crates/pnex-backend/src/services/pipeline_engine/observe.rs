@@ -1,0 +1,854 @@
+//! Observation of pipelines (pipelines.md §3.15, D1076–D1080): the run
+//! journal of both kinds, the progress a tracked run leaves, and the read
+//! that tells a client whether to wait.
+
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use chrono::{DateTime, Utc};
+use pnex_core::pipelines::{
+    CursorPosition, Eta, HostPause, InboxPosition, ItemCounts, ItemsPosition, PartitionState,
+    PipelineItemPlace, PipelineProgress, PipelineReason, PipelineRunEnd, PipelineRunSummary,
+    PipelineState, Position, Rate, TableCommit, Throughput,
+};
+use sea_orm::{ConnectionTrait, DatabaseConnection, DbErr, Statement};
+use serde_json::{json, Map, Value};
+use uuid::Uuid;
+
+use super::{Live, PartitionProgress, RunOutcome, StepRecord};
+
+fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
+    Statement::from_sql_and_values(sea_orm::DatabaseBackend::Postgres, sql, values)
+}
+
+/// A run without a heartbeat for this long was lost with its pod.
+pub const LOST_AFTER_SECS: i64 = 120;
+/// How often a run writes its counts.
+const BEAT: Duration = Duration::from_secs(5);
+
+/// The journal line of a run in progress; its heartbeat writes the run's
+/// counts until it is closed.
+pub struct RunLine {
+    id: Uuid,
+    pub live: Arc<Mutex<Live>>,
+    beat: tokio::task::JoinHandle<()>,
+}
+
+// A line dropped without its close (a database error) stops beating and ends `lost`.
+impl Drop for RunLine {
+    fn drop(&mut self) {
+        self.beat.abort();
+    }
+}
+
+/// Opens the journal line of a run (D1077). A line of the same pipeline
+/// whose pod stopped beating ends `lost`.
+pub async fn open(
+    db: &DatabaseConnection,
+    org: i64,
+    pipeline: &str,
+    version: &str,
+) -> Result<RunLine, DbErr> {
+    db.execute_raw(stmt(
+        "UPDATE pipeline_runs SET state = 'lost', finished_at = heartbeat_at \
+         WHERE org_id = $1 AND pipeline = $2 AND state = 'running' \
+           AND heartbeat_at < now() - make_interval(secs => $3)",
+        vec![org.into(), pipeline.into(), (LOST_AFTER_SECS as f64).into()],
+    ))
+    .await?;
+    let id = Uuid::new_v4();
+    db.execute_raw(stmt(
+        "INSERT INTO pipeline_runs (id, org_id, pipeline, version, state, started_at, heartbeat_at) \
+         VALUES ($1, $2, $3, $4, 'running', now(), now())",
+        vec![id.into(), org.into(), pipeline.into(), version.into()],
+    ))
+    .await?;
+    let live = Arc::new(Mutex::new(Live::default()));
+    let (db, shared) = (db.clone(), live.clone());
+    let beat = tokio::spawn(async move {
+        loop {
+            tokio::time::sleep(BEAT).await;
+            let l = shared.lock().unwrap_or_else(|p| p.into_inner()).clone();
+            let beat = db
+                .execute_raw(stmt(
+                    "UPDATE pipeline_runs SET heartbeat_at = now(), current_item = $2, \
+                       items = $3, done = $4, empty = $5, failed = $6, rows = $7 \
+                     WHERE id = $1 AND state = 'running'",
+                    vec![
+                        id.into(),
+                        l.current.into(),
+                        l.items.into(),
+                        l.done.into(),
+                        l.empty.into(),
+                        l.failed.into(),
+                        (l.rows as i64).into(),
+                    ],
+                ))
+                .await;
+            if let Err(e) = beat {
+                tracing::warn!(error = %e, "pipeline run heartbeat");
+            }
+        }
+    });
+    Ok(RunLine { id, live, beat })
+}
+
+/// The host a push back came from: a 429, a 503 or a dropped connection.
+fn pushed_by(f: &super::Failure) -> Option<String> {
+    let pushed = match f.code {
+        "unreachable" => true,
+        "http_status" => matches!(f.args["status"].as_u64(), Some(429 | 503)),
+        _ => false,
+    };
+    let url = f.args.get("url").and_then(Value::as_str)?;
+    pushed
+        .then(|| {
+            reqwest::Url::parse(url)
+                .ok()?
+                .host_str()
+                .map(str::to_string)
+        })
+        .flatten()
+}
+
+/// Closes the journal line with what the run did (D1077).
+pub async fn close(
+    db: &DatabaseConnection,
+    line: RunLine,
+    out: &RunOutcome,
+    steps: &[StepRecord],
+) -> Result<(), DbErr> {
+    let state = match &out.failure {
+        Some(f) if super::throttled(f) => "throttled",
+        Some(_) => "failed",
+        None if out.written == 0 => "empty",
+        None => "done",
+    };
+    let mut ms: BTreeMap<&str, u64> = BTreeMap::new();
+    let mut pushbacks: BTreeMap<String, u64> = BTreeMap::new();
+    for s in steps {
+        *ms.entry(s.step).or_default() += s.ms;
+        if let Some(host) = s.failure.as_ref().and_then(pushed_by) {
+            *pushbacks.entry(host).or_default() += 1;
+        }
+    }
+    let count = |want: pnex_core::pipeline::track::State| {
+        out.items.iter().filter(|(i, _, _)| i.state == want).count() as i32
+    };
+    use pnex_core::pipeline::track::State;
+    db.execute_raw(stmt(
+        "UPDATE pipeline_runs SET state = $2, finished_at = now(), heartbeat_at = now(), \
+           current_item = NULL, items = $3, done = $4, empty = $5, failed = $6, rows = $7, \
+           bytes = $8, pushbacks = $9, steps = $10, code = $11, args = $12 \
+         WHERE id = $1",
+        vec![
+            line.id.into(),
+            state.into(),
+            (out.items.len() as i32).into(),
+            count(State::Done).into(),
+            count(State::Empty).into(),
+            count(State::Failed).into(),
+            (out.written as i64).into(),
+            (steps.iter().map(|s| s.bytes).sum::<u64>() as i64).into(),
+            json!(pushbacks).into(),
+            json!(ms).into(),
+            out.failure.as_ref().map(|f| f.code.to_string()).into(),
+            out.failure.as_ref().map(|f| f.args.clone()).into(),
+        ],
+    ))
+    .await?;
+    Ok(())
+}
+
+/// Keeps the progress of a tracked run (D1078): a partition the run no
+/// longer enumerates is retired, one it enumerates again is active.
+pub async fn keep_progress(
+    db: &DatabaseConnection,
+    org: i64,
+    pipeline: &str,
+    parts: &[PartitionProgress],
+) -> Result<(), DbErr> {
+    for p in parts {
+        db.execute_raw(stmt(
+            "INSERT INTO pipeline_progress (org_id, pipeline, partition, axes, ord, total, done, \
+               empty, failed, waiting, pending, complete_through, last_done) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) \
+             ON CONFLICT (org_id, pipeline, partition) DO UPDATE SET axes = EXCLUDED.axes, \
+               ord = EXCLUDED.ord, total = EXCLUDED.total, done = EXCLUDED.done, \
+               empty = EXCLUDED.empty, failed = EXCLUDED.failed, waiting = EXCLUDED.waiting, \
+               pending = EXCLUDED.pending, complete_through = EXCLUDED.complete_through, \
+               last_done = EXCLUDED.last_done, updated_at = now(), \
+               created_at = CASE WHEN pipeline_progress.retired_at IS NULL \
+                 THEN pipeline_progress.created_at ELSE now() END, \
+               retired_at = NULL",
+            vec![
+                org.into(),
+                pipeline.into(),
+                p.label.clone().into(),
+                Value::Object(p.axes.clone()).into(),
+                (p.ord as i32).into(),
+                (p.total as i32).into(),
+                (p.done as i32).into(),
+                (p.empty as i32).into(),
+                (p.failed as i32).into(),
+                (p.waiting as i32).into(),
+                (p.pending as i32).into(),
+                p.complete_through.clone().into(),
+                p.last_done.clone().into(),
+            ],
+        ))
+        .await?;
+    }
+    let labels: Vec<String> = parts.iter().map(|p| p.label.clone()).collect();
+    db.execute_raw(stmt(
+        "UPDATE pipeline_progress SET retired_at = now() \
+         WHERE org_id = $1 AND pipeline = $2 AND retired_at IS NULL \
+           AND NOT (partition = ANY($3))",
+        vec![org.into(), pipeline.into(), labels.into()],
+    ))
+    .await?;
+    Ok(())
+}
+
+/// When the last run of a pipeline ended (or beat, while it runs) and how.
+pub async fn last_run(
+    db: &impl ConnectionTrait,
+    org: i64,
+    pipeline: &str,
+) -> Result<Option<(DateTime<Utc>, String)>, DbErr> {
+    let Some(r) = db
+        .query_one_raw(stmt(
+            "SELECT COALESCE(finished_at, heartbeat_at) AS at, state FROM pipeline_runs \
+             WHERE org_id = $1 AND pipeline = $2 ORDER BY started_at DESC LIMIT 1",
+            vec![org.into(), pipeline.into()],
+        ))
+        .await?
+    else {
+        return Ok(None);
+    };
+    Ok(Some((r.try_get("", "at")?, r.try_get("", "state")?)))
+}
+
+/// Rows of the active partitions never asked yet (D1084).
+pub async fn pending(db: &impl ConnectionTrait, org: i64, pipeline: &str) -> Result<i64, DbErr> {
+    Ok(db
+        .query_one_raw(stmt(
+            "SELECT COALESCE(SUM(pending), 0)::bigint AS n FROM pipeline_progress \
+             WHERE org_id = $1 AND pipeline = $2 AND retired_at IS NULL",
+            vec![org.into(), pipeline.into()],
+        ))
+        .await?
+        .map(|r| r.try_get::<i64>("", "n"))
+        .transpose()?
+        .unwrap_or(0))
+}
+
+/// Days the journal keeps a run: `PNEX_PIPELINE_RUNS_RETENTION_DAYS`, 90 by default.
+fn retention_days() -> i64 {
+    std::env::var("PNEX_PIPELINE_RUNS_RETENTION_DAYS")
+        .ok()
+        .and_then(|v| v.trim().parse::<i64>().ok())
+        .filter(|d| *d > 0)
+        .unwrap_or(90)
+}
+
+/// Deletes the runs older than the retention.
+pub async fn purge(db: &impl ConnectionTrait) -> Result<u64, DbErr> {
+    Ok(db
+        .execute_raw(stmt(
+            "DELETE FROM pipeline_runs WHERE state <> 'running' \
+               AND started_at < now() - make_interval(days => $1)",
+            vec![(retention_days() as i32).into()],
+        ))
+        .await?
+        .rows_affected())
+}
+
+fn iso(t: DateTime<Utc>) -> String {
+    t.to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
+}
+
+fn end_of(state: &str) -> PipelineRunEnd {
+    match state {
+        "running" => PipelineRunEnd::Running,
+        "done" => PipelineRunEnd::Done,
+        "empty" => PipelineRunEnd::Empty,
+        "throttled" => PipelineRunEnd::Throttled,
+        "stopped" => PipelineRunEnd::Stopped,
+        "lost" => PipelineRunEnd::Lost,
+        _ => PipelineRunEnd::Failed,
+    }
+}
+
+fn place_of(v: &Value) -> Option<PipelineItemPlace> {
+    let partition = v
+        .get("partition")?
+        .as_object()?
+        .iter()
+        .map(|(k, v)| (k.clone(), v.as_str().unwrap_or_default().to_string()))
+        .collect();
+    Some(PipelineItemPlace {
+        partition,
+        label: v.get("label")?.as_str()?.to_string(),
+        period: v.get("period").and_then(Value::as_str).map(str::to_string),
+    })
+}
+
+/// What the caller knows of the pipeline's schedule.
+pub struct Schedule {
+    pub next_run_at: Option<DateTime<Utc>>,
+    /// The schedule's step, to place a cursor's next full read in time.
+    pub every_ms: Option<u64>,
+    /// A pipeline upstream that holds this one back.
+    pub upstream: Option<String>,
+}
+
+/// Rows of an active partition still to read: never asked, or waiting for
+/// their navigation.
+fn left(c: &ItemCounts) -> i64 {
+    c.pending + c.waiting
+}
+
+fn eta(left: i64, per_hour: f64, now: DateTime<Utc>) -> Eta {
+    if left == 0 {
+        return Eta {
+            at: None,
+            reason: Some("complete".into()),
+        };
+    }
+    if per_hour <= 0.0 {
+        return Eta {
+            at: None,
+            reason: Some("no_measure".into()),
+        };
+    }
+    let secs = (left as f64 / per_hour * 3600.0).ceil() as i64;
+    Eta {
+        at: Some(iso(now + chrono::Duration::seconds(secs))),
+        reason: None,
+    }
+}
+
+/// Partitions read per call (D1081).
+pub const PARTITIONS_PAGE_MAX: i64 = 200;
+
+/// A page of the partitions of a tracked enumeration, in pick order (D1078,
+/// D1079): each with the time its items left are read at `per_hour`, after
+/// those of the partitions ahead of it.
+pub async fn partitions(
+    db: &impl ConnectionTrait,
+    org: i64,
+    pipeline: &str,
+    per_hour: f64,
+    now: DateTime<Utc>,
+    limit: i64,
+    offset: i64,
+) -> Result<(i64, Vec<pnex_core::pipelines::PartitionProgress>), DbErr> {
+    let count = db
+        .query_one_raw(stmt(
+            "SELECT count(*) AS n FROM pipeline_progress WHERE org_id = $1 AND pipeline = $2",
+            vec![org.into(), pipeline.into()],
+        ))
+        .await?
+        .map_or(Ok(0), |r| r.try_get::<i64>("", "n"))?;
+    let rows = db
+        .query_all_raw(stmt(
+            "SELECT * FROM (SELECT partition, axes, ord, total, done, empty, failed, waiting, \
+               pending, complete_through, retired_at, \
+               SUM(CASE WHEN retired_at IS NULL THEN pending + waiting ELSE 0 END) \
+                 OVER (ORDER BY ord ROWS UNBOUNDED PRECEDING) AS ahead \
+             FROM pipeline_progress WHERE org_id = $1 AND pipeline = $2) p \
+             ORDER BY ord LIMIT $3 OFFSET $4",
+            vec![org.into(), pipeline.into(), limit.into(), offset.into()],
+        ))
+        .await?;
+    let mut out = Vec::new();
+    for r in &rows {
+        let n = |c: &str| -> Result<i64, DbErr> { Ok(i64::from(r.try_get::<i32>("", c)?)) };
+        let retired: Option<DateTime<Utc>> = r.try_get("", "retired_at")?;
+        let axes: Value = r.try_get("", "axes")?;
+        let by_state = ItemCounts {
+            done: n("done")?,
+            empty: n("empty")?,
+            failed: n("failed")?,
+            waiting: n("waiting")?,
+            pending: n("pending")?,
+        };
+        let ahead: i64 = r.try_get("", "ahead")?;
+        out.push(pnex_core::pipelines::PartitionProgress {
+            partition: axes
+                .as_object()
+                .map(|m: &Map<String, Value>| {
+                    m.iter()
+                        .map(|(k, v)| (k.clone(), v.as_str().unwrap_or_default().to_string()))
+                        .collect()
+                })
+                .unwrap_or_default(),
+            label: r.try_get("", "partition")?,
+            order: n("ord")?,
+            state: if retired.is_some() {
+                PartitionState::Retired
+            } else {
+                PartitionState::Active
+            },
+            total: n("total")?,
+            eta: match (retired, left(&by_state)) {
+                (Some(_), _) | (None, 0) => eta(0, per_hour, now),
+                (None, _) => eta(ahead, per_hour, now),
+            },
+            by_state,
+            complete_through: r.try_get("", "complete_through")?,
+        });
+    }
+    Ok((count, out))
+}
+
+/// Items read per hour over the last day (D1079).
+async fn items_per_hour(db: &impl ConnectionTrait, org: i64, pipeline: &str) -> Result<f64, DbErr> {
+    Ok(db
+        .query_one_raw(stmt(
+            "SELECT COALESCE(SUM(items), 0)::float8 / 24 AS rate FROM pipeline_runs \
+             WHERE org_id = $1 AND pipeline = $2 AND state <> 'running' \
+               AND finished_at > now() - interval '24 hours'",
+            vec![org.into(), pipeline.into()],
+        ))
+        .await?
+        .map_or(Ok(0.0), |r| r.try_get("", "rate"))?)
+}
+
+/// A page of the partitions at the measured rate (`…/partitions`).
+pub async fn partitions_page(
+    db: &impl ConnectionTrait,
+    org: i64,
+    pipeline: &str,
+    now: DateTime<Utc>,
+    limit: i64,
+    offset: i64,
+) -> Result<(i64, Vec<pnex_core::pipelines::PartitionProgress>), DbErr> {
+    let rate = items_per_hour(db, org, pipeline).await?;
+    partitions(db, org, pipeline, rate, now, limit, offset).await
+}
+
+/// The position of a tracked enumeration (D1078).
+async fn items(
+    db: &impl ConnectionTrait,
+    org: i64,
+    pipeline: &str,
+    e: &pnex_core::pipeline::doc::Enumerate,
+    per_hour: f64,
+    now: DateTime<Utc>,
+) -> Result<Option<ItemsPosition>, DbErr> {
+    let Some(r) = db
+        .query_one_raw(stmt(
+            "SELECT \
+               COALESCE(SUM(total) FILTER (WHERE retired_at IS NULL), 0)::bigint AS total, \
+               COALESCE(SUM(done) FILTER (WHERE retired_at IS NULL), 0)::bigint AS done, \
+               COALESCE(SUM(empty) FILTER (WHERE retired_at IS NULL), 0)::bigint AS empty, \
+               COALESCE(SUM(failed) FILTER (WHERE retired_at IS NULL), 0)::bigint AS failed, \
+               COALESCE(SUM(waiting) FILTER (WHERE retired_at IS NULL), 0)::bigint AS waiting, \
+               COALESCE(SUM(pending) FILTER (WHERE retired_at IS NULL), 0)::bigint AS pending, \
+               MIN(complete_through) FILTER (WHERE retired_at IS NULL) AS through, \
+               bool_and(complete_through IS NOT NULL) FILTER (WHERE retired_at IS NULL) AS all_through, \
+               MAX(GREATEST(created_at, COALESCE(retired_at, created_at))) AS changed, \
+               count(*) AS n \
+             FROM pipeline_progress WHERE org_id = $1 AND pipeline = $2",
+            vec![org.into(), pipeline.into()],
+        ))
+        .await?
+    else {
+        return Ok(None);
+    };
+    if r.try_get::<i64>("", "n")? == 0 {
+        return Ok(None);
+    }
+    let n = |c: &str| r.try_get::<i64>("", c);
+    let (_, partitions) =
+        partitions(db, org, pipeline, per_hour, now, PARTITIONS_PAGE_MAX, 0).await?;
+    let progress_axis = e.progress_axis().map(|a| a.as_.clone());
+    let through: Option<String> = r.try_get("", "through")?;
+    let all_through: Option<bool> = r.try_get("", "all_through")?;
+    Ok(Some(ItemsPosition {
+        total: n("total")?,
+        by_state: ItemCounts {
+            done: n("done")?,
+            empty: n("empty")?,
+            failed: n("failed")?,
+            waiting: n("waiting")?,
+            pending: n("pending")?,
+        },
+        complete_through: through.filter(|_| progress_axis.is_some() && all_through == Some(true)),
+        progress_axis,
+        total_changed_at: r.try_get::<Option<DateTime<Utc>>>("", "changed")?.map(iso),
+        partitions_count: n("n")?,
+        partitions,
+    }))
+}
+
+/// The positions of the `connector` steps (D1078): the cursor kept for a
+/// database or REST read, the inbox of a webhook. Never asks the connector.
+async fn connectors(
+    db: &impl ConnectionTrait,
+    org: i64,
+    pipeline: &str,
+    doc: &pnex_core::pipeline::doc::Document,
+    every_ms: Option<u64>,
+    next_run_at: Option<DateTime<Utc>>,
+) -> Result<Vec<Position>, DbErr> {
+    use pnex_core::pipeline::doc::Step;
+    let mut out = Vec::new();
+    for c in doc.steps.iter().filter_map(|s| match s {
+        Step::Connector(c) => Some(c),
+        _ => None,
+    }) {
+        let kind = db
+            .query_one_raw(stmt(
+                "SELECT id, kind FROM connectors WHERE org_id = $1 AND name = $2",
+                vec![org.into(), c.name.clone().into()],
+            ))
+            .await?;
+        let kept = db
+            .query_one_raw(stmt(
+                "SELECT value, runs, advanced_at FROM pipeline_cursors \
+                 WHERE org_id = $1 AND pipeline = $2 AND step = $3",
+                vec![org.into(), pipeline.into(), c.as_.clone().into()],
+            ))
+            .await?;
+        let value: Option<String> = kept.as_ref().map(|k| k.try_get("", "value")).transpose()?;
+        let runs: i32 = kept.as_ref().map_or(Ok(0), |k| k.try_get("", "runs"))?;
+        let advanced: Option<DateTime<Utc>> = kept
+            .as_ref()
+            .map(|k| k.try_get("", "advanced_at"))
+            .transpose()?
+            .flatten();
+        match kind {
+            Some(k) if k.try_get::<String>("", "kind")? == "webhook" => {
+                let id: Uuid = k.try_get("", "id")?;
+                // The inbox cursor is the id of the last call read (D795).
+                let last: i64 = value.as_deref().and_then(|v| v.parse().ok()).unwrap_or(0);
+                let r = db
+                    .query_one_raw(stmt(
+                        "SELECT max(received_at) AS last, \
+                           count(*) FILTER (WHERE id > $3) AS unread, \
+                           min(received_at) FILTER (WHERE id > $3) AS oldest \
+                         FROM connector_inbox WHERE org_id = $1 AND connector_id = $2",
+                        vec![org.into(), id.into(), last.into()],
+                    ))
+                    .await?;
+                let get = |c: &str| -> Result<Option<DateTime<Utc>>, DbErr> {
+                    r.as_ref().map_or(Ok(None), |r| r.try_get("", c))
+                };
+                out.push(Position::Inbox(InboxPosition {
+                    connector: c.name.clone(),
+                    last_received_at: get("last")?.map(iso),
+                    unread: r.as_ref().map_or(Ok(0), |r| r.try_get("", "unread"))?,
+                    oldest_unread_at: get("oldest")?.map(iso),
+                }));
+            }
+            _ => {
+                let Some(cur) = &c.cursor else { continue };
+                // Full reads come every `full_every` runs: in time, at the schedule's pace.
+                let next_full_read_at = match (cur.full_every, every_ms, next_run_at) {
+                    (Some(n), Some(every), Some(next)) => {
+                        let ahead = i64::from(n).saturating_sub(i64::from(runs)).max(0);
+                        Some(iso(
+                            next + chrono::Duration::milliseconds(ahead * every as i64)
+                        ))
+                    }
+                    _ => None,
+                };
+                out.push(Position::Cursor(CursorPosition {
+                    connector: c.name.clone(),
+                    column: cur.column.clone(),
+                    value,
+                    advanced_at: advanced.map(iso),
+                    // A database or REST read never stops at a cap: past its bounds it fails.
+                    capped: false,
+                    next_full_read_at,
+                }));
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// Whether a position still has something to give (§3.15).
+fn has_left(p: &Position) -> bool {
+    match p {
+        Position::Items(i) => i.by_state.pending + i.by_state.waiting + i.by_state.failed > 0,
+        Position::Cursor(c) => c.capped,
+        Position::Inbox(i) => i.unread > 0,
+    }
+}
+
+/// Whether the pipeline's source holds something never read: items never
+/// asked, a capped cursor, calls unread. A pipeline there chains its runs
+/// (D1084); items failed wait for their retry instead.
+pub async fn catching_up(
+    db: &impl ConnectionTrait,
+    org: i64,
+    pipeline: &str,
+    doc: &pnex_core::pipeline::doc::Document,
+) -> Result<bool, DbErr> {
+    if pending(db, org, pipeline).await? > 0 {
+        return Ok(true);
+    }
+    Ok(connectors(db, org, pipeline, doc, None, None)
+        .await?
+        .iter()
+        .any(|p| match p {
+            Position::Items(_) => false,
+            other => has_left(other),
+        }))
+}
+
+/// The progress of a pipeline for the org (D1076–D1080). `full`: the
+/// caller holds `pipelines:read` and sees the runs and the host pause.
+pub async fn read(
+    db: &DatabaseConnection,
+    org: i64,
+    pipeline: &str,
+    doc: &pnex_core::pipeline::doc::Document,
+    schedule: Schedule,
+    full: bool,
+    now: DateTime<Utc>,
+) -> Result<PipelineProgress, DbErr> {
+    let last = db
+        .query_one_raw(stmt(
+            "SELECT state, started_at, finished_at, heartbeat_at, current_item, items, rows, \
+               bytes, code, args FROM pipeline_runs \
+             WHERE org_id = $1 AND pipeline = $2 ORDER BY started_at DESC LIMIT 1",
+            vec![org.into(), pipeline.into()],
+        ))
+        .await?;
+    let mut run = None;
+    if let Some(r) = last {
+        let mut state: String = r.try_get("", "state")?;
+        let beat: DateTime<Utc> = r.try_get("", "heartbeat_at")?;
+        if state == "running" && (now - beat).num_seconds() > LOST_AFTER_SECS {
+            state = "lost".into();
+        }
+        let code: Option<String> = r.try_get("", "code")?;
+        let args: Option<Value> = r.try_get("", "args")?;
+        run = Some((
+            state,
+            PipelineRunSummary {
+                started_at: iso(r.try_get("", "started_at")?),
+                finished_at: r
+                    .try_get::<Option<DateTime<Utc>>>("", "finished_at")?
+                    .map(iso),
+                reason: PipelineRunEnd::Running,
+                items: i64::from(r.try_get::<i32>("", "items")?),
+                rows: r.try_get("", "rows")?,
+                bytes: r.try_get("", "bytes")?,
+            },
+            r.try_get::<Option<Value>>("", "current_item")?,
+            code.map(|code| PipelineReason {
+                code,
+                args: args.unwrap_or(Value::Null),
+            }),
+        ));
+    }
+
+    // The measured rate over the last hour and day (D1079).
+    let rate = |hours: i32| {
+        stmt(
+            "SELECT COALESCE(SUM(items), 0)::float8 AS items, COALESCE(SUM(rows), 0)::float8 AS rows, \
+               COALESCE(SUM(bytes), 0)::float8 AS bytes FROM pipeline_runs \
+             WHERE org_id = $1 AND pipeline = $2 AND state <> 'running' \
+               AND finished_at > now() - make_interval(hours => $3)",
+            vec![org.into(), pipeline.into(), hours.into()],
+        )
+    };
+    let mut throughput = Throughput::default();
+    for (hours, slot) in [(1, &mut throughput.h1), (24, &mut throughput.h24)] {
+        if let Some(r) = db.query_one_raw(rate(hours)).await? {
+            let per =
+                |c: &str| -> Result<f64, DbErr> { Ok(r.try_get::<f64>("", c)? / f64::from(hours)) };
+            *slot = Rate {
+                items: per("items")?,
+                rows: per("rows")?,
+                bytes: per("bytes")?,
+            };
+        }
+    }
+
+    let mut positions = Vec::new();
+    let tracked = match doc.steps.first() {
+        Some(pnex_core::pipeline::doc::Step::Enumerate(e)) if e.track => Some(e),
+        _ => None,
+    };
+    if let Some(e) = tracked {
+        if let Some(p) = items(db, org, pipeline, e, throughput.h24.items, now).await? {
+            positions.push(Position::Items(p));
+        }
+    }
+    positions.extend(
+        connectors(
+            db,
+            org,
+            pipeline,
+            doc,
+            schedule.every_ms,
+            schedule.next_run_at,
+        )
+        .await?,
+    );
+    let counted = positions.iter().find_map(|p| match p {
+        Position::Items(i) => Some(left(&i.by_state)),
+        _ => None,
+    });
+
+    // The pause of a host the document reads (D1080).
+    let mut pause = None;
+    for host in &doc.hosts {
+        if let Some((pushes, until)) = super::pace::pause_of(host).await {
+            pause = Some(HostPause {
+                host: host.clone(),
+                pushes: i64::from(pushes),
+                until: iso(until),
+            });
+            break;
+        }
+    }
+
+    let running = run.as_ref().is_some_and(|(s, ..)| s == "running");
+    let (state, reason) = if running {
+        (PipelineState::Running, None)
+    } else if let Some(p) = &pause {
+        (
+            PipelineState::Paused,
+            Some(PipelineReason {
+                code: "throttled".into(),
+                args: json!({ "host": p.host, "until": p.until }),
+            }),
+        )
+    } else if let Some(up) = &schedule.upstream {
+        (
+            PipelineState::WaitingUpstream,
+            Some(PipelineReason {
+                code: "upstream".into(),
+                args: json!({ "pipeline": up }),
+            }),
+        )
+    } else if let Some((s, _, _, why)) = run.as_ref().filter(|(s, ..)| s == "failed" || s == "lost")
+    {
+        let why = why.clone().unwrap_or_else(|| PipelineReason {
+            code: format!("run_{s}"),
+            args: Value::Null,
+        });
+        (PipelineState::Failed, Some(why))
+    } else if positions.iter().any(has_left) {
+        (PipelineState::CatchingUp, None)
+    } else if schedule.next_run_at.is_some_and(|t| t <= now) {
+        (PipelineState::Due, None)
+    } else {
+        (PipelineState::UpToDate, None)
+    };
+
+    let tables = tables(db, org, doc).await?;
+    let current_item = run
+        .as_ref()
+        .filter(|_| running)
+        .and_then(|(_, _, c, _)| c.as_ref())
+        .and_then(place_of);
+    let last_run = run.map(|(s, mut summary, _, _)| {
+        summary.reason = end_of(&s);
+        summary
+    });
+    Ok(PipelineProgress {
+        state,
+        reason: reason.filter(|_| full),
+        last_run: last_run.filter(|_| full),
+        next_run_at: schedule.next_run_at.map(iso),
+        current_item,
+        pause: pause.filter(|_| full),
+        eta: match counted {
+            Some(n) => eta(n, throughput.h24.items, now),
+            None => Eta {
+                at: None,
+                reason: Some("no_items".into()),
+            },
+        },
+        positions,
+        throughput,
+        tables,
+    })
+}
+
+/// The last commit of each Table the document writes.
+async fn tables(
+    db: &DatabaseConnection,
+    org: i64,
+    doc: &pnex_core::pipeline::doc::Document,
+) -> Result<Vec<TableCommit>, DbErr> {
+    let mut out = Vec::new();
+    for name in doc.table_writes() {
+        let r = db
+            .query_one_raw(stmt(
+                "SELECT t.id, t.committed_at FROM datasets d \
+                 LEFT JOIN LATERAL (SELECT id, committed_at FROM dataset_transactions \
+                   WHERE dataset_id = d.id AND state = 'committed' ORDER BY seq DESC LIMIT 1) t \
+                   ON true \
+                 WHERE d.org_id = $1 AND d.name = $2",
+                vec![org.into(), name.into()],
+            ))
+            .await?;
+        let (id, at) = match r {
+            Some(r) => (
+                r.try_get::<Option<Uuid>>("", "id")?,
+                r.try_get::<Option<DateTime<Utc>>>("", "committed_at")?,
+            ),
+            None => (None, None),
+        };
+        out.push(TableCommit {
+            table: name.to_string(),
+            transaction_id: id.map(|u| u.to_string()),
+            committed_at: at.map(iso),
+        });
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// D1079: the end comes from the measured rate, never from a cadence.
+    #[test]
+    fn eta_comes_from_the_measured_rate() {
+        let now = DateTime::parse_from_rfc3339("2026-12-04T10:00:00Z")
+            .unwrap()
+            .with_timezone(&Utc);
+        assert_eq!(eta(0, 30.0, now).reason.as_deref(), Some("complete"));
+        let none = eta(10, 0.0, now);
+        assert_eq!(
+            (none.at, none.reason.as_deref()),
+            (None, Some("no_measure"))
+        );
+        let at = eta(60, 30.0, now);
+        assert_eq!(at.at.as_deref(), Some("2026-12-04T12:00:00Z"));
+        assert_eq!(at.reason, None);
+    }
+
+    /// A push back counts for its host: a 429, a 503 or a lost connection.
+    #[test]
+    fn push_backs_name_their_host() {
+        let f = |code, args| super::super::fail(code, args);
+        let url = "https://datafeed.example.org/a/b.bi5";
+        assert_eq!(
+            pushed_by(&f("http_status", json!({ "url": url, "status": 429 }))).as_deref(),
+            Some("datafeed.example.org")
+        );
+        assert_eq!(
+            pushed_by(&f("unreachable", json!({ "url": url }))).as_deref(),
+            Some("datafeed.example.org")
+        );
+        assert_eq!(
+            pushed_by(&f("http_status", json!({ "url": url, "status": 404 }))),
+            None
+        );
+        // A refusal of the pause itself is not a push back of the host.
+        assert_eq!(pushed_by(&f("throttled", json!({ "host": "x" }))), None);
+    }
+}

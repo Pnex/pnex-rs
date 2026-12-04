@@ -1,6 +1,6 @@
-//! Periods of an `enumerate` axis (pipelines.md D936): the years,
-//! months, days or hours from a start to today, each with the parts an
-//! address template needs.
+//! Periods of an `enumerate` axis (pipelines.md D936, D1087): the years,
+//! quarters, months, ISO weeks, days or hours from a start to today, each
+//! with the parts an address template needs.
 
 use chrono::{Datelike, Duration, NaiveDate, NaiveDateTime, NaiveTime, Timelike};
 
@@ -36,10 +36,20 @@ pub fn parse_start_at(period: Period, s: &str, now: NaiveDateTime) -> Option<Nai
     parse_start(period, s)
 }
 
-/// Start of the first period from `YYYY`, `YYYY-MM`, `YYYY-MM-DD` or
-/// `YYYY-MM-DDTHH`; a coarser start than the period is its first instant.
+/// Start of the first period from `YYYY`, `YYYY-Qn`, `YYYY-MM`, `YYYY-Www`,
+/// `YYYY-MM-DD` or `YYYY-MM-DDTHH`; a coarser start than the period is its
+/// first instant.
 pub fn parse_start(_period: Period, s: &str) -> Option<NaiveDateTime> {
     let s = s.trim();
+    if let Some((y, q)) = s.split_once("-Q") {
+        let q: u32 = q.parse().ok().filter(|q| (1..=4).contains(q))?;
+        return NaiveDate::from_ymd_opt(y.parse().ok()?, (q - 1) * 3 + 1, 1)?.and_hms_opt(0, 0, 0);
+    }
+    if let Some((y, w)) = s.split_once("-W") {
+        let monday =
+            NaiveDate::from_isoywd_opt(y.parse().ok()?, w.parse().ok()?, chrono::Weekday::Mon)?;
+        return monday.and_hms_opt(0, 0, 0);
+    }
     let date = |y: &str, m: &str, d: &str| {
         NaiveDate::from_ymd_opt(y.parse().ok()?, m.parse().ok()?, d.parse().ok()?)
     };
@@ -60,7 +70,9 @@ fn floor(p: Period, t: NaiveDateTime) -> NaiveDateTime {
     let d = t.date();
     let day = match p {
         Period::Year => NaiveDate::from_ymd_opt(d.year(), 1, 1),
+        Period::Quarter => NaiveDate::from_ymd_opt(d.year(), d.month0() / 3 * 3 + 1, 1),
         Period::Month => NaiveDate::from_ymd_opt(d.year(), d.month(), 1),
+        Period::Week => Some(d - Duration::days(i64::from(d.weekday().num_days_from_monday()))),
         Period::Day | Period::Hour => Some(d),
     }
     .unwrap_or(d);
@@ -72,6 +84,8 @@ fn next(p: Period, t: NaiveDateTime) -> Option<NaiveDateTime> {
     let d = t.date();
     Some(match p {
         Period::Year => NaiveDate::from_ymd_opt(d.year() + 1, 1, 1)?.and_hms_opt(0, 0, 0)?,
+        Period::Quarter => t.checked_add_months(chrono::Months::new(3))?,
+        Period::Week => t + Duration::days(7),
         Period::Month => {
             let (y, m) = if d.month() == 12 {
                 (d.year() + 1, 1)
@@ -86,20 +100,28 @@ fn next(p: Period, t: NaiveDateTime) -> Option<NaiveDateTime> {
 }
 
 /// One period: its label (the row value) and its parts, named after the
-/// axis: `<as>_y`, `<as>_m` (01–12), `<as>_m0` (00–11), `<as>_d`, `<as>_h`,
-/// `<as>_start` and `<as>_end` (RFC 3339, end excluded).
+/// axis: `<as>_y` (ISO year for a week), `<as>_q` (1–4), `<as>_m` (01–12),
+/// `<as>_m0` (00–11), `<as>_w` (ISO week), `<as>_d`, `<as>_h`, `<as>_start`
+/// and `<as>_end` (RFC 3339, end excluded). A week's month and day are its
+/// Monday's.
 pub fn parts(p: Period, start: NaiveDateTime, axis: &str) -> Vec<(String, String)> {
     let end = next(p, start).unwrap_or(start);
     let label = match p {
-        Period::Year => start.format("%Y"),
-        Period::Month => start.format("%Y-%m"),
-        Period::Day => start.format("%Y-%m-%d"),
-        Period::Hour => start.format("%Y-%m-%dT%H"),
-    }
-    .to_string();
+        Period::Year => start.format("%Y").to_string(),
+        Period::Quarter => format!("{}-Q{}", start.year(), start.month0() / 3 + 1),
+        Period::Month => start.format("%Y-%m").to_string(),
+        Period::Week => start.format("%G-W%V").to_string(),
+        Period::Day => start.format("%Y-%m-%d").to_string(),
+        Period::Hour => start.format("%Y-%m-%dT%H").to_string(),
+    };
+    // An ISO week belongs to its ISO year, which may not be its Monday's.
+    let year = match p {
+        Period::Week => start.format("%G"),
+        _ => start.format("%Y"),
+    };
     let mut out = vec![
         (axis.to_string(), label),
-        (format!("{axis}_y"), start.format("%Y").to_string()),
+        (format!("{axis}_y"), year.to_string()),
         (
             format!("{axis}_start"),
             format!("{}Z", start.format("%Y-%m-%dT%H:%M:%S")),
@@ -113,7 +135,13 @@ pub fn parts(p: Period, start: NaiveDateTime, axis: &str) -> Vec<(String, String
         out.push((format!("{axis}_m"), start.format("%m").to_string()));
         out.push((format!("{axis}_m0"), format!("{:02}", start.month0())));
     }
-    if matches!(p, Period::Day | Period::Hour) {
+    if p == Period::Quarter {
+        out.push((format!("{axis}_q"), (start.month0() / 3 + 1).to_string()));
+    }
+    if p == Period::Week {
+        out.push((format!("{axis}_w"), start.format("%V").to_string()));
+    }
+    if matches!(p, Period::Week | Period::Day | Period::Hour) {
         out.push((format!("{axis}_d"), start.format("%d").to_string()));
     }
     if p == Period::Hour {
@@ -173,6 +201,42 @@ mod tests {
             starts(Period::Month, at("2026-11-01 00:00"), now, true),
             Vec::new()
         );
+    }
+
+    #[test]
+    fn weeks_are_iso_and_quarters_start_their_months() {
+        // 2026-12-31 is a Thursday of ISO week 53 of 2026; 2027-01-01 too.
+        let now = at("2027-01-12 10:00");
+        let weeks = starts(Period::Week, at("2026-12-30 15:00"), now, true);
+        assert_eq!(weeks[0], at("2026-12-28 00:00"));
+        let label = |p, t| parts(p, t, "w")[0].1.clone();
+        assert_eq!(label(Period::Week, weeks[0]), "2026-W53");
+        assert_eq!(label(Period::Week, weeks[1]), "2027-W01");
+        assert_eq!(weeks.len(), 2, "the third week is not closed yet");
+        let w = parts(Period::Week, weeks[0], "w");
+        assert!(w.contains(&("w_y".into(), "2026".into())));
+        assert!(w.contains(&("w_w".into(), "53".into())));
+        assert_eq!(
+            parse_start(Period::Week, "2027-W01"),
+            Some(at("2027-01-04 00:00"))
+        );
+
+        let quarters = starts(Period::Quarter, at("2026-05-20 00:00"), now, true);
+        assert_eq!(
+            quarters,
+            [
+                at("2026-04-01 00:00"),
+                at("2026-07-01 00:00"),
+                at("2026-10-01 00:00")
+            ]
+        );
+        assert_eq!(label(Period::Quarter, quarters[2]), "2026-Q4");
+        assert!(parts(Period::Quarter, quarters[2], "q").contains(&("q_q".into(), "4".into())));
+        assert_eq!(
+            parse_start(Period::Quarter, "2026-Q3"),
+            Some(at("2026-07-01 00:00"))
+        );
+        assert_eq!(parse_start(Period::Quarter, "2026-Q5"), None);
     }
 
     #[test]

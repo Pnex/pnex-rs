@@ -8,6 +8,8 @@ pub mod blob;
 pub mod connector;
 mod files;
 pub mod flow_ask;
+pub mod observe;
+pub mod pace;
 pub mod read;
 pub mod replay;
 pub mod sql;
@@ -426,6 +428,20 @@ pub struct Inputs {
     pub shas: HashMap<String, String>,
     /// The rows the start of the run gives to its `asked` axis (D996).
     pub asked: Vec<Map<String, Value>>,
+    /// What the run did so far, read by its heartbeat (D1077).
+    pub live: Option<Arc<std::sync::Mutex<Live>>>,
+}
+
+/// A run in progress: its current item and its counts (D1077).
+#[derive(Debug, Default, Clone)]
+pub struct Live {
+    /// `{label, partition, period}` of the row being read.
+    pub current: Option<Value>,
+    pub items: u32,
+    pub done: u32,
+    pub empty: u32,
+    pub failed: u32,
+    pub rows: u64,
 }
 
 /// The settings and objects a document reads.
@@ -650,6 +666,8 @@ pub struct StepRecord {
     pub failure: Option<Failure>,
     /// A `write: objects` step's counts and first warnings.
     pub counts: Option<Value>,
+    /// How long the step took (D1077).
+    pub ms: u64,
 }
 
 impl StepRecord {
@@ -661,6 +679,7 @@ impl StepRecord {
             url: None,
             counts: None,
             failure: None,
+            ms: 0,
         };
         match result {
             Ok(Some(t)) => {
@@ -1586,11 +1605,13 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
         let mut written = 0;
         for step in &doc.steps[from..] {
             let before = written;
+            let began = std::time::Instant::now();
             let result = self.step(step, &tables, &mut written).await;
             let counts = self.sink.take_counts();
             if let Some(j) = self.journal.as_deref_mut() {
                 let mut r = StepRecord::of(step, &result, written - before);
                 r.counts = counts;
+                r.ms = began.elapsed().as_millis() as u64;
                 j.push(r);
             }
             let Some(out) = result? else { continue };
@@ -1705,6 +1726,117 @@ pub struct RunOutcome {
     pub fresh_shas: HashMap<String, String>,
     /// A failure outside any row (an untracked run, a bad enumeration).
     pub failure: Option<Failure>,
+    /// Partition and period of each row taken, by key (D1078).
+    pub places: HashMap<String, (String, Option<String>)>,
+    /// The progress of a tracked enumeration after the run (D1078).
+    pub progress: Option<Vec<PartitionProgress>>,
+}
+
+/// The progress of one partition of a tracked enumeration (D1078).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PartitionProgress {
+    /// Values of the axes but the periods ones, joined by `/`.
+    pub label: String,
+    pub axes: Map<String, Value>,
+    /// Rank of its first row in the enumeration: the order rows never asked
+    /// are taken in.
+    pub ord: u32,
+    pub total: u32,
+    pub done: u32,
+    pub empty: u32,
+    pub failed: u32,
+    pub waiting: u32,
+    pub pending: u32,
+    /// The last period before which every row is done or settled empty.
+    pub complete_through: Option<String>,
+    pub last_done: Option<String>,
+}
+
+/// The partition (values of the axes that are not periods) and the period
+/// of an enumerated row on the progress axis (D1078, D1087). An enumeration
+/// of periods only is one partition; without a periods axis, rows have no
+/// period.
+pub fn place(e: &Enumerate, row: &Row) -> (String, Map<String, Value>, Option<String>) {
+    let text = |a: &Axis| {
+        row.cols
+            .get(&a.as_)
+            .map(|v| v.as_str().map_or_else(|| v.to_string(), str::to_string))
+            .unwrap_or_default()
+    };
+    let mut axes = Map::new();
+    let mut labels = Vec::new();
+    // A queue of asked rows is no partition: each row would be one, kept forever.
+    for a in e
+        .cross
+        .iter()
+        .filter(|a| a.periods.is_none() && a.asked.is_none())
+    {
+        labels.push(text(a));
+        axes.insert(a.as_.clone(), Value::String(text(a)));
+    }
+    (labels.join("/"), axes, e.progress_axis().map(text))
+}
+
+/// Counts the rows of each partition by state, in enumeration order:
+/// `known` holds the states before the run, `taken` those it set.
+pub fn progress(
+    e: &Enumerate,
+    rows: &[(String, Row)],
+    known: &HashMap<String, track::Item>,
+    taken: &HashMap<&str, &track::Item>,
+) -> Vec<PartitionProgress> {
+    let mut out: Vec<PartitionProgress> = Vec::new();
+    let mut index: HashMap<String, usize> = HashMap::new();
+    // A partition stops being complete at its first unfinished row.
+    let mut open: Vec<bool> = Vec::new();
+    for (key, row) in rows {
+        let (label, axes, period) = place(e, row);
+        let i = *index.entry(label.clone()).or_insert_with(|| {
+            out.push(PartitionProgress {
+                label,
+                axes,
+                ord: out.len() as u32,
+                ..Default::default()
+            });
+            open.push(true);
+            out.len() - 1
+        });
+        let p = &mut out[i];
+        p.total += 1;
+        let item = taken.get(key.as_str()).copied().or_else(|| known.get(key));
+        let finished = match item {
+            None => {
+                p.pending += 1;
+                false
+            }
+            Some(it) => match it.state {
+                track::State::Done => {
+                    p.done += 1;
+                    p.last_done.clone_from(&period);
+                    true
+                }
+                track::State::Empty => {
+                    p.empty += 1;
+                    // Settled: never asked again.
+                    it.retry_after_us.is_none()
+                }
+                track::State::Failed => {
+                    p.failed += 1;
+                    false
+                }
+                track::State::Waiting => {
+                    p.waiting += 1;
+                    false
+                }
+            },
+        };
+        if !finished {
+            open[i] = false;
+        } else if open[i] {
+            p.complete_through.clone_from(&period);
+        }
+    }
+    out
 }
 
 /// Runs a document once. A tracked first step (D937) gives the rows: the
@@ -1792,8 +1924,17 @@ pub async fn run<T: Transport, S: Sink, Q: sql::SqlRunner>(
     };
     let by_key: HashMap<&str, &Row> = rows.iter().map(|(k, r)| (k.as_str(), r)).collect();
     let settled = e.empty == pnex_core::pipeline::doc::Empty::Settled;
+    let live = |f: &dyn Fn(&mut Live)| {
+        if let Some(l) = &inputs.live {
+            f(&mut l.lock().unwrap_or_else(|p| p.into_inner()));
+        }
+    };
     for key in due {
         let row = by_key[key.as_str()].clone();
+        let (partition, axes, period) = place(e, &row);
+        let current = json!({ "label": partition, "partition": axes, "period": period });
+        outcome.places.insert(key.clone(), (partition, period));
+        live(&|l| l.current = Some(current.clone()));
         let mut exec = Exec {
             doc,
             transport,
@@ -1835,6 +1976,16 @@ pub async fn run<T: Transport, S: Sink, Q: sql::SqlRunner>(
             Err(f) => (track::State::Failed, Some(f), 0),
         };
         outcome.written += rows;
+        live(&|l| {
+            l.items += 1;
+            l.rows += rows;
+            match state {
+                track::State::Done => l.done += 1,
+                track::State::Empty => l.empty += 1,
+                track::State::Failed => l.failed += 1,
+                track::State::Waiting => {}
+            }
+        });
         let item = track::after(
             &key,
             known.get(&key),
@@ -1845,6 +1996,16 @@ pub async fn run<T: Transport, S: Sink, Q: sql::SqlRunner>(
             now_us,
         );
         outcome.items.push((item, failure, rows));
+    }
+    live(&|l| l.current = None);
+    // Rows asked by a start are a selection, not the enumeration's progress.
+    if !asked {
+        let taken: HashMap<&str, &track::Item> = outcome
+            .items
+            .iter()
+            .map(|(i, _, _)| (i.key.as_str(), i))
+            .collect();
+        outcome.progress = Some(progress(e, &rows, known, &taken));
     }
     outcome
 }

@@ -334,6 +334,8 @@ impl Hooks for App {
         // Server site crawls (partners.md D307).
         crate::services::crawl::spawn_scheduler(ctx);
         crate::services::markets::spawn_scheduler(ctx);
+        // The pace of paced hosts, shared by every pod (pipelines.md D1080).
+        crate::services::pipeline_engine::pace::share(&ctx.config);
         crate::services::pipeline_engine::store::spawn(ctx);
         // Expiry and escalation of open proposals (proposals.md D1063).
         crate::services::ontology::proposal_routing::spawn(ctx);

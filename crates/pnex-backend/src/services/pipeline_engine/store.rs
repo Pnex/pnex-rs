@@ -4,7 +4,7 @@
 
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use std::sync::Arc;
 
@@ -210,14 +210,18 @@ async fn save(
     failures: u32,
     rows: u64,
     sha: Option<&str>,
+    place: Option<&(String, Option<String>)>,
 ) -> Result<(), sea_orm::DbErr> {
     db.execute_raw(stmt(
         "INSERT INTO pipeline_items \
-           (org_id, pipeline, item, state, code, args, retry_after, failures, rows, sha256, updated_at) \
-         VALUES ($1, $2, $3, $4, $5, $6, to_timestamp($7::float8 / 1e6), $8, $9, $10, now()) \
+           (org_id, pipeline, item, state, code, args, retry_after, failures, rows, sha256, \
+            partition, period, updated_at) \
+         VALUES ($1, $2, $3, $4, $5, $6, to_timestamp($7::float8 / 1e6), $8, $9, $10, $11, $12, now()) \
          ON CONFLICT (org_id, pipeline, item) DO UPDATE SET state = EXCLUDED.state, \
            code = EXCLUDED.code, args = EXCLUDED.args, retry_after = EXCLUDED.retry_after, \
            failures = EXCLUDED.failures, rows = EXCLUDED.rows, sha256 = EXCLUDED.sha256, \
+           partition = COALESCE(EXCLUDED.partition, pipeline_items.partition), \
+           period = COALESCE(EXCLUDED.period, pipeline_items.period), \
            updated_at = now()",
         vec![
             org.into(),
@@ -230,15 +234,18 @@ async fn save(
             (failures as i32).into(),
             (rows as i64).into(),
             sha.map(str::to_string).into(),
+            place.map(|(p, _)| p.clone()).into(),
+            place.and_then(|(_, at)| at.clone()).into(),
         ],
     ))
     .await?;
     Ok(())
 }
 
-/// Keeps what a run did: each row taken, the bytes read, the run itself.
+/// Keeps what a run did: each row taken, the bytes read, and the progress
+/// of a tracked enumeration (D1078).
 pub async fn record(
-    db: &impl ConnectionTrait,
+    db: &DatabaseConnection,
     org: i64,
     pipeline: &str,
     out: &RunOutcome,
@@ -262,6 +269,7 @@ pub async fn record(
             item.failures,
             *rows,
             None,
+            out.places.get(key),
         )
         .await?;
     }
@@ -269,27 +277,26 @@ pub async fn record(
     if out.failure.is_none() {
         for (fetch, sha) in &out.fresh_shas {
             let key = format!("@sha:{fetch}");
-            save(db, org, pipeline, &key, "done", None, None, 0, 0, Some(sha)).await?;
+            save(
+                db,
+                org,
+                pipeline,
+                &key,
+                "done",
+                None,
+                None,
+                0,
+                0,
+                Some(sha),
+                None,
+            )
+            .await?;
         }
     }
-    let run_state = match (&out.failure, out.written) {
-        (Some(_), _) => "failed",
-        (None, 0) => "empty",
-        (None, _) => "done",
-    };
-    save(
-        db,
-        org,
-        pipeline,
-        "",
-        run_state,
-        out.failure.as_ref(),
-        None,
-        0,
-        out.written,
-        None,
-    )
-    .await
+    if let Some(parts) = &out.progress {
+        super::observe::keep_progress(db, org, pipeline, parts).await?;
+    }
+    Ok(())
 }
 
 /// The Starlark functions of a shipped pack, by name: what its pipelines'
@@ -1304,12 +1311,8 @@ async fn object_by(
 }
 
 /// The network: egress guard (R8), redirects on the same host only (D942),
-/// one call per `every` per host for the whole process (D938).
+/// one call per `every` per host for every pod (D938, D1080).
 pub struct HttpTransport;
-
-// shortcut: the cadence is per process; share it across pods (Valkey) when
-// the pipelines run on more than one.
-static LAST_CALL: LazyLock<Mutex<HashMap<String, Instant>>> = LazyLock::new(Default::default);
 
 fn builder() -> reqwest::ClientBuilder {
     pnex_core::egress::guarded(reqwest::Client::builder())
@@ -1382,66 +1385,25 @@ fn paced_host(url: &reqwest::Url, every_ms: u64) -> Option<String> {
     (every_ms > 0 && !mocked).then(|| host.to_string())
 }
 
-// Paced hosts that pushed back: pushes in a row and when they may be asked again.
-// shortcut: per process, and only on get and form posts; share it like LAST_CALL.
-static COOLDOWN: LazyLock<Mutex<HashMap<String, (u32, Instant)>>> = LazyLock::new(Default::default);
-
-/// The pause after the n-th push back in a row: a minute, doubled each
-/// time, an hour at most.
-pub(super) fn cooldown(pushes: u32) -> Duration {
-    Duration::from_secs((60u64 << pushes.saturating_sub(1).min(6)).min(3600))
-}
-
-/// Refuses a paced host still cooling down, without a request.
-fn cooled(url: &reqwest::Url, every_ms: u64) -> Result<(), Failure> {
-    let Some(host) = paced_host(url, every_ms) else {
-        return Ok(());
-    };
-    let now = Instant::now();
-    let cooling = COOLDOWN.lock().unwrap_or_else(|e| e.into_inner());
-    match cooling.get(&host).filter(|(_, until)| *until > now) {
-        Some((_, until)) => Err(fail(
-            "throttled",
-            json!({ "host": host, "seconds": (*until - now).as_secs() }),
-        )),
+/// Refuses a paced host still paused, without a request.
+async fn cooled(url: &reqwest::Url, every_ms: u64) -> Result<(), Failure> {
+    match paced_host(url, every_ms) {
+        Some(host) => super::pace::cooled(&host).await,
         None => Ok(()),
     }
 }
 
 /// A push back lengthens the host's pause; an answer ends it.
-fn settle<T>(url: &reqwest::Url, every_ms: u64, out: &Result<T, Failure>) {
-    let Some(host) = paced_host(url, every_ms) else {
-        return;
-    };
-    let mut cooling = COOLDOWN.lock().unwrap_or_else(|e| e.into_inner());
-    match out {
-        Ok(_) => {
-            cooling.remove(&host);
-        }
-        Err(f) if super::throttled(f) => {
-            let pushes = cooling.get(&host).map_or(0, |(n, _)| *n) + 1;
-            cooling.insert(host, (pushes, Instant::now() + cooldown(pushes)));
-        }
-        Err(_) => {}
+async fn settle<T>(url: &reqwest::Url, every_ms: u64, out: &Result<T, Failure>) {
+    if let Some(host) = paced_host(url, every_ms) {
+        super::pace::settle(&host, out).await;
     }
 }
 
 async fn wait_turn(url: &reqwest::Url, every_ms: u64) {
-    let Some(host) = paced_host(url, every_ms) else {
-        return;
-    };
-    let wait = {
-        let mut last = LAST_CALL.lock().unwrap_or_else(|e| e.into_inner());
-        let now = Instant::now();
-        let at = last
-            .get(&host)
-            .map(|t| *t + Duration::from_millis(every_ms))
-            .filter(|t| *t > now)
-            .unwrap_or(now);
-        last.insert(host, at);
-        at - now
-    };
-    tokio::time::sleep(wait).await;
+    if let Some(host) = paced_host(url, every_ms) {
+        super::pace::wait_turn(&host, every_ms).await;
+    }
 }
 
 async fn body(
@@ -1506,10 +1468,10 @@ fn plain_client() -> &'static reqwest::Client {
 
 impl Transport for HttpTransport {
     async fn get(&self, url: &reqwest::Url, r: &Req) -> Result<Option<Blob>, Failure> {
-        cooled(url, r.every_ms)?;
+        cooled(url, r.every_ms).await?;
         wait_turn(url, r.every_ms).await;
         let out = body(url, dressed(client(r)?.get(routed(url)), r), r.max_bytes).await;
-        settle(url, r.every_ms, &out);
+        settle(url, r.every_ms, &out).await;
         out
     }
 
@@ -1573,7 +1535,7 @@ impl Transport for HttpTransport {
         fields: &[(String, String)],
         r: &Req,
     ) -> Result<Option<Blob>, Failure> {
-        cooled(url, r.every_ms)?;
+        cooled(url, r.every_ms).await?;
         wait_turn(url, r.every_ms).await;
         let mut req = client(r)?.post(routed(url)).form(fields);
         // The page a form came from, as a browser sends it; never another host's.
@@ -1581,7 +1543,7 @@ impl Transport for HttpTransport {
             req = req.header(reqwest::header::REFERER, p.as_str());
         }
         let out = body(url, dressed(req, r), r.max_bytes).await;
-        settle(url, r.every_ms, &out);
+        settle(url, r.every_ms, &out).await;
         out
     }
 
@@ -1738,12 +1700,28 @@ async fn run_core(
         counts: None,
     };
     let sql = super::sql::WorkerSql { db, store, org };
+    let line = super::observe::open(db, org, &id, &pack_version(db, org, &sp.pack).await?).await?;
+    inputs.live = Some(line.live.clone());
+    let mut own_steps = Vec::new();
+    let steps = match journal {
+        Some(j) => j,
+        None => &mut own_steps,
+    };
     let out = run(
-        &sp.doc, &inputs, transport, &mut sink, &sql, &items, None, None, journal,
+        &sp.doc,
+        &inputs,
+        transport,
+        &mut sink,
+        &sql,
+        &items,
+        None,
+        None,
+        Some(&mut *steps),
     )
     .await;
     let again = std::mem::take(&mut sink.asked);
     record(db, org, &id, &out).await?;
+    super::observe::close(db, line, &out, steps).await?;
     ask_later(ctx, org, user, &id, again);
     for (item, failure, _) in &out.items {
         if let Some(f) = failure.as_ref().filter(|f| f.code != super::WAITING) {
@@ -1794,14 +1772,42 @@ pub async fn run_own(
         store: &store,
         org,
     };
+    let line = super::observe::open(&ctx.db, org, &key, &version.to_string()).await?;
+    inputs.live = Some(line.live.clone());
+    let mut own_steps = Vec::new();
+    let steps = match journal {
+        Some(j) => j,
+        None => &mut own_steps,
+    };
     let out = run(
-        doc, &inputs, transport, &mut sink, &sql, &items, None, None, journal,
+        doc,
+        &inputs,
+        transport,
+        &mut sink,
+        &sql,
+        &items,
+        None,
+        None,
+        Some(&mut *steps),
     )
     .await;
     if out.failure.is_none() {
         super::connector::keep(&ctx.db, org, &key, &sink.cursors).await?;
     }
     record(&ctx.db, org, &key, &out).await?;
+    super::observe::close(&ctx.db, line, &out, steps).await?;
+    // A scheduled pipeline catching up is due at the scheduler's next tick,
+    // which then puts it back on its schedule (D1084).
+    if out.failure.is_none() && chains(&ctx.db, org, &key, doc).await? {
+        ctx.db
+            .execute_raw(sea_orm::Statement::from_sql_and_values(
+                sea_orm::DbBackend::Postgres,
+                "UPDATE pipelines SET next_run_at = now() \
+                 WHERE id = $1 AND org_id = $2 AND next_run_at IS NOT NULL",
+                vec![id.into(), org.into()],
+            ))
+            .await?;
+    }
     Ok(out)
 }
 
@@ -1863,6 +1869,7 @@ pub async fn probe_own(
             url: None,
             failure: Some(f),
             counts: None,
+            ms: 0,
         });
     }
     let last = doc
@@ -1941,6 +1948,7 @@ pub async fn resume_row(
                         None,
                         1,
                         0,
+                        None,
                         None,
                     )
                     .await?;
@@ -2047,31 +2055,26 @@ async fn resume_locked(
         it.failures,
         rows,
         None,
+        None,
     )
     .await?;
     Ok(sink.asked)
 }
 
-/// When the last run of `pipeline` ended for the org, and its state.
-async fn last_run(
-    db: &DatabaseConnection,
+/// The version of a pack the org installed (`''` when it is not).
+async fn pack_version(
+    db: &impl ConnectionTrait,
     org: i64,
-    pipeline: &str,
-) -> Result<Option<(DateTime<Utc>, String)>, sea_orm::DbErr> {
-    let Some(r) = db
+    pack: &str,
+) -> Result<String, sea_orm::DbErr> {
+    Ok(db
         .query_one_raw(stmt(
-            "SELECT updated_at, state FROM pipeline_items \
-             WHERE org_id = $1 AND pipeline = $2 AND item = ''",
-            vec![org.into(), pipeline.into()],
+            "SELECT version FROM packs WHERE org_id = $1 AND key = $2",
+            vec![org.into(), pack.into()],
         ))
         .await?
-    else {
-        return Ok(None);
-    };
-    Ok(Some((
-        r.try_get("", "updated_at")?,
-        r.try_get("", "state")?,
-    )))
+        .and_then(|r| r.try_get::<String>("", "version").ok())
+        .unwrap_or_default())
 }
 
 /// Pipelines of its pack that `sp` runs after (D946): those its `after`
@@ -2088,13 +2091,15 @@ pub fn upstream(sp: &Shipped) -> Vec<&'static Shipped> {
         .collect()
 }
 
-/// Whether the scheduler runs `sp` for the org now: its schedule is due
-/// and the org holds the quota of a large one.
+/// Whether the scheduler runs `sp` for the org now: its schedule is due,
+/// or it backfills (`chain`, D1084), and the org holds the quota of a large
+/// one. A backfill upstream never holds a pipeline back: only its schedule.
 async fn due(
     db: &DatabaseConnection,
     org: i64,
     sp: &Shipped,
     now: DateTime<Utc>,
+    chain: bool,
 ) -> Result<bool, DatasetError> {
     let Some(every) = sp.doc.schedule.as_deref().and_then(duration_ms) else {
         return Ok(false);
@@ -2102,9 +2107,40 @@ async fn due(
     if sp.doc.large && datasets::quota_override(db, org).await?.is_none() {
         return Ok(false);
     }
-    Ok(last_run(db, org, &sp.id())
-        .await?
-        .is_none_or(|(t, _)| (now - t).num_milliseconds() >= every as i64))
+    let Some((at, state)) = super::observe::last_run(db, org, &sp.id()).await? else {
+        return Ok(true);
+    };
+    if state == "running" && (now - at).num_seconds() <= super::observe::LOST_AFTER_SECS {
+        return Ok(false);
+    }
+    if (now - at).num_milliseconds() >= every as i64 {
+        return Ok(true);
+    }
+    // A failed run waits for its schedule (D1084).
+    if !chain || matches!(state.as_str(), "failed" | "lost") {
+        return Ok(false);
+    }
+    Ok(chains(db, org, &sp.id(), &sp.doc).await?)
+}
+
+/// Whether a pipeline catching up runs again without waiting for its
+/// schedule: its source holds something never read and no host it reads
+/// pauses (D1084). Both kinds of pipelines.
+async fn chains(
+    db: &DatabaseConnection,
+    org: i64,
+    pipeline: &str,
+    doc: &Document,
+) -> Result<bool, sea_orm::DbErr> {
+    if !super::observe::catching_up(db, org, pipeline, doc).await? {
+        return Ok(false);
+    }
+    for host in &doc.hosts {
+        if super::pace::pause_of(host).await.is_some() {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 /// One pass of the scheduler (D946): every scheduled pipeline of every pack
@@ -2132,7 +2168,7 @@ pub async fn sweep(
             .filter_map(|r| r.try_get("", "org_id").ok())
             .collect();
         'org: for org in orgs {
-            if !due(&ctx.db, org, sp, now).await? {
+            if !due(&ctx.db, org, sp, now, true).await? {
                 continue;
             }
             // A run asked by a member (no schedule) that failed blocks nothing.
@@ -2140,10 +2176,12 @@ pub async fn sweep(
                 .into_iter()
                 .filter(|u| u.doc.schedule.is_some())
             {
-                let failed = last_run(&ctx.db, org, &up.id())
+                let failed = super::observe::last_run(&ctx.db, org, &up.id())
                     .await?
-                    .is_some_and(|(_, state)| state == "failed");
-                if failed || due(&ctx.db, org, up, now).await? {
+                    .is_some_and(|(_, state)| {
+                        matches!(state.as_str(), "failed" | "throttled" | "lost")
+                    });
+                if failed || due(&ctx.db, org, up, now, false).await? {
                     continue 'org;
                 }
             }
@@ -2153,7 +2191,7 @@ pub async fn sweep(
                 continue;
             };
             // Checked again under the lock: another pod may have run it.
-            if due(&ctx.db, org, sp, now).await? {
+            if due(&ctx.db, org, sp, now, true).await? {
                 run_with(Some(ctx), &ctx.db, &store, org, sp, transport, now, None).await?;
             }
             lock.release().await;
@@ -2167,11 +2205,77 @@ pub fn spawn(ctx: &AppContext) {
     let ctx = ctx.clone();
     tokio::spawn(async move {
         let mut tick = tokio::time::interval(Duration::from_secs(60));
-        loop {
+        for pass in 0u64.. {
             tick.tick().await;
             if let Err(e) = sweep(&ctx, &HttpTransport, Utc::now()).await {
                 tracing::warn!(code = e.code(), "pipeline scheduler pass stopped");
             }
+            // The run journal keeps its retention, checked once an hour.
+            if pass % 60 == 0 {
+                if let Err(e) = super::observe::purge(&ctx.db).await {
+                    tracing::warn!(error = %e, "pipeline run journal purge");
+                }
+            }
         }
     });
+}
+
+/// A pipeline of a pack the org installed, by `<pack>/<key>` (D1076).
+pub async fn installed(
+    db: &DatabaseConnection,
+    org: i64,
+    pack: &str,
+    key: &str,
+) -> Result<Option<&'static Shipped>, sea_orm::DbErr> {
+    let Some(sp) = shipped()
+        .iter()
+        .find(|s| s.pack == pack && s.doc.key == key)
+    else {
+        return Ok(None);
+    };
+    let has = db
+        .query_one_raw(stmt(
+            "SELECT 1 AS one FROM packs WHERE org_id = $1 AND key = $2",
+            vec![org.into(), pack.into()],
+        ))
+        .await?
+        .is_some();
+    Ok(has.then_some(sp))
+}
+
+/// The progress of a pack pipeline for the org (D1076): its next run and
+/// the pipeline upstream that holds it back follow the scheduler's rules.
+pub async fn progress_of(
+    db: &DatabaseConnection,
+    org: i64,
+    sp: &Shipped,
+    full: bool,
+    now: DateTime<Utc>,
+) -> Result<pnex_core::pipelines::PipelineProgress, DatasetError> {
+    let next_run_at = match sp.doc.schedule.as_deref().and_then(duration_ms) {
+        None => None,
+        Some(_) if due(db, org, sp, now, true).await? => Some(now),
+        Some(every) => super::observe::last_run(db, org, &sp.id())
+            .await?
+            .map(|(at, _)| at + chrono::Duration::milliseconds(every as i64)),
+    };
+    let mut held_by = None;
+    for up in upstream(sp)
+        .into_iter()
+        .filter(|u| u.doc.schedule.is_some())
+    {
+        let failed = super::observe::last_run(db, org, &up.id())
+            .await?
+            .is_some_and(|(_, state)| matches!(state.as_str(), "failed" | "throttled" | "lost"));
+        if failed || due(db, org, up, now, false).await? {
+            held_by = Some(up.id());
+            break;
+        }
+    }
+    let schedule = super::observe::Schedule {
+        next_run_at,
+        every_ms: sp.doc.schedule.as_deref().and_then(duration_ms),
+        upstream: held_by,
+    };
+    Ok(super::observe::read(db, org, &sp.id(), &sp.doc, schedule, full, now).await?)
 }

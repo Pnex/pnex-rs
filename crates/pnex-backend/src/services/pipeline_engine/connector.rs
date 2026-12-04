@@ -89,10 +89,11 @@ pub async fn keep(
             continue;
         }
         db.execute_raw(stmt(
-            "INSERT INTO pipeline_cursors (org_id, pipeline, step, value, runs) \
-             VALUES ($1, $2, $3, $4, CASE WHEN $5 THEN 0 ELSE 1 END) \
+            "INSERT INTO pipeline_cursors (org_id, pipeline, step, value, runs, advanced_at) \
+             VALUES ($1, $2, $3, $4, CASE WHEN $5 THEN 0 ELSE 1 END, now()) \
              ON CONFLICT (org_id, pipeline, step) DO UPDATE SET value = EXCLUDED.value, \
-               runs = CASE WHEN $5 THEN 0 ELSE pipeline_cursors.runs + 1 END, updated_at = now()",
+               runs = CASE WHEN $5 THEN 0 ELSE pipeline_cursors.runs + 1 END, updated_at = now(), \
+               advanced_at = now()",
             vec![
                 org.into(),
                 pipeline.into(),
