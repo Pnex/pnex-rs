@@ -1,4 +1,4 @@
-# Pipelines : ingestion, tables versionnées, connecteurs (D317–D358, D569–D578, D791–D797, D934–D1000, D1076–D1089)
+# Pipelines : ingestion, tables versionnées, connecteurs (D317–D358, D569–D578, D791–D797, D934–D1000, D1076–D1090)
 
 ## 1. Résumé
 
@@ -20,7 +20,7 @@ Un pipeline fait entrer des données externes dans PneX. Il lit une source (fich
 - **Sonde** : lecture d'un pipeline jusqu'à une étape, sur un élément, sans écriture (D944).
 - **Journal des exécutions** : une ligne par exécution d'un pipeline, des deux sortes, dans `pipeline_runs` (D1077).
 - **Position** : ce qu'un pipeline a déjà lu de sa source. Sa forme suit la sorte de la source : éléments suivis, curseur d'un connecteur, boîte d'un webhook (D1078).
-- **Partition** : les valeurs des axes d'une énumération suivie qui ne sont pas des périodes (`instrument`, `region`). Une énumération sans de tels axes a une seule partition (D1078).
+- **Partition** : les valeurs des axes d'une énumération suivie qui ne sont pas des périodes (`instrument`, `region`). Un axe `asked` n'en fait pas partie : il donnerait une partition par ligne demandée. Une énumération sans de tels axes a une seule partition (D1078).
 - **Axe de progression** : l'axe de périodes qui mesure l'avancement d'une partition, par défaut celui au pas le plus large (D1087).
 - **Complet jusqu'à** : la dernière période de l'axe de progression avant laquelle chaque élément d'une partition est `done` ou `empty` réglé (`complete_through`, D1078).
 - **Débit mesuré** : éléments, lignes et octets par heure, comptés dans le journal des exécutions sur 1 h et sur 24 h (D1079).
@@ -349,7 +349,7 @@ Un connecteur a un nom, une sorte, une cible et ses identifiants au coffre (D791
 
 - **SQL** : session en lecture seule, une seule instruction préparée d'abord, délai et plafond d'octets (500 Mo par défaut, 2 Go au plus). MySQL exige TLS (D792).
 - **REST** : authentification `none`, `bearer`, `header`, `basic` ou `oauth2_client_credentials`. Pagination `page`, `offset`, `cursor` ou `link`. Une étape `connector` lit par `GET` seulement. Un hôte qui change en cours de pagination est refusé (D793). En-têtes fixes non secrets : `headers`. Les appels `POST`, `PUT` et `PATCH` servent seulement l'écriture retour d'un consommateur (`ontology.md` D1069).
-- **Incrémental** : `cursor` nomme une colonne ou un champ. La dernière valeur avance seulement quand l'exécution réussit (`pipeline_cursors`). Un import qui lit une Table prend la dernière ligne d'une clé comme son état le plus récent. `full_every` relance une lecture complète, qui voit les suppressions (D794).
+- **Incrémental** : `cursor` nomme une colonne ou un champ. La dernière valeur avance seulement quand l'exécution réussit (`pipeline_cursors`). Un import qui lit une Table prend la dernière ligne d'une clé comme son état le plus récent. `full_every` relance une lecture complète, qui voit les suppressions (D794). Au plafond d'octets, une lecture à curseur s'arrête par tranche au lieu d'échouer (D1090).
 
 ```mermaid
 sequenceDiagram
@@ -493,7 +493,7 @@ L'état d'un pipeline se calcule à la lecture, depuis quatre sources :
 |---|---|---|
 | Énumération suivie (`track: true`) | Comptes par état et par partition | Un élément est `pending`, `waiting`, ou `failed` à reprendre |
 | Énumération suivie avec un axe de périodes | En plus : `complete_through` par partition, couverture | Comme ci-dessus |
-| Étape `connector` à curseur (D794) | Connecteur, colonne, dernière valeur, date d'avance, prochaine lecture complète | La lecture précédente s'est arrêtée à son plafond |
+| Étape `connector` à curseur (D794) | Connecteur, colonne, dernière valeur, date d'avance, prochaine lecture complète | La lecture précédente s'est arrêtée à son plafond (tranche, D1090) |
 | Étape `connector` sur un webhook (D795) | Dernier appel reçu, appels non lus, âge du plus ancien | Un appel reste non lu |
 | Autre source (`fetch` simple, `sql` entre Tables) | Pas de position : dernier run et fraîcheur des Tables écrites (D576) | Jamais |
 
@@ -915,7 +915,7 @@ Choix de Shan (2026-12-04) : l'observation est générique. La position suit la 
 
 **`items`.** Un run énumère déjà toutes les clés pour choisir ses éléments (§3.4). À la fin, il enregistre donc les comptes par partition et par état dans `pipeline_progress`. Il enregistre aussi le total et, avec un axe de progression (D1087), la dernière période `done` et `complete_through` de chaque partition. `pipeline_items` reçoit deux colonnes, `partition` et `period`, écrites avec l'état de l'élément. Une partition se lit en deux formes : un objet des valeurs de ses axes et une chaîne d'affichage. L'élément en cours a la même forme, plus sa période.
 
-**`cursor`.** Le run enregistre la dernière valeur du curseur, sa date d'avance, et s'il s'est arrêté à son plafond (`capped`). `full_every` donne la prochaine lecture complète (D794).
+**`cursor`.** Le run enregistre la dernière valeur du curseur, sa date d'avance, et s'il s'est arrêté à son plafond (`capped`, D1090). `full_every` donne la prochaine lecture complète (D794). Sans horaire à pas fixe, comme la récurrence D575 d'un pipeline d'org, `next_full_read_at` vaut `null`.
 
 **`inbox`.** La lecture compte les appels non lus de la boîte et l'âge du plus ancien. Elle lit `connector_inbox`, jamais le système externe.
 
@@ -954,6 +954,9 @@ Choix de Shan (2026-12-04), étendu aux deux sortes le même jour. Un pipeline e
 
 ### D1085 — La version du pack entre au lignage
 Choix de Shan (2026-12-04). Une transaction écrite par un pipeline de pack garde la version du pack installé dans son lignage (D574). Un pipeline d'org garde déjà sa version. Un client relie ainsi chaque transaction au YAML qui l'a écrite.
+
+### D1090 — Une lecture à curseur avance par tranches
+Choix de Shan (2026-12-04). Avant, une lecture `connector` qui dépassait son plafond d'octets échouait. Un gros import initial n'avançait donc jamais. Maintenant, une lecture à curseur lit dans l'ordre du curseur jusqu'au plafond. Elle coupe seulement entre deux valeurs différentes du curseur, pour ne jamais perdre une ligne. Le run commite cette tranche et avance le curseur. Il finit avec `capped: true`. Le pipeline passe en `catching_up`, et D1084 enchaîne les tranches. Une lecture sans curseur qui dépasse le plafond échoue toujours.
 
 ### D1086 — Parallélisme par pipeline, plafond par org
 Choix de Shan (2026-12-04). Le verrou d'un run par org (`PIPELINE_RUN`) disparaît. Le document déclare `concurrency: { runs, items }`, 1 et 1 par défaut. L'admin plateforme fixe le plafond de chaque org (`PUT /system/orgs/{org_id}/pipeline-concurrency`), 2 runs et 4 éléments par défaut, comme le quota de Tables (SEC-82). Le plus petit l'emporte. Aucune variable d'environnement. Raison : un petit serveur et un grand cluster ne débitent pas pareil, et le code d'une org est non fiable : sans plafond, une org sature les pods et l'egress partagés. Un run réserve ses éléments. `replace: true` et une étape `connector` (curseur ou boîte d'un webhook) exigent `runs: 1` (`concurrency_conflict`).
@@ -1184,7 +1187,7 @@ La page d'un pipeline, d'une Table, d'un type ou d'un flow a une section Amont e
 
 Ordre de livraison :
 1. Position et état (D1078–D1080, D1084, D1087), avec les trois sortes `items`, `cursor` et `inbox`.
-2. Parallélisme (D1086) : réservation des éléments, plafond par org, retrait de `PIPELINE_RUN`.
+2. Parallélisme (D1086) : réservation des éléments, plafond par org, retrait de `PIPELINE_RUN`, `runs: 1` pour toute étape `connector`, route qui baisse le parallélisme d'un pipeline de pack. Lecture à curseur par tranches (D1090).
 3. Journal et erreurs (D1077, D1083).
 4. Couverture, événements et lignage des transactions (D1081, D1082, D1085).
 5. Graphe d'étapes (D1088), puis lignage (D1089).
@@ -1193,6 +1196,7 @@ Droit des routes `/lineage` : chaque voisin demande le droit de lecture de sa so
 
 Chaque lot va jusqu'à sa forme finale, sans code provisoire. Le premier lot a commencé sur les noms d'avant la réécriture du 2026-12-04 (`backfill`, `backfilling`). Il prend les noms de cette spec avant d'aller plus loin.
 
+- Tranches (D1090) : une source REST doit rendre ses pages dans l'ordre du curseur. Dire comment le document le déclare, ou comment le moteur le vérifie.
 - Lexique : « Avancement », « Couverture », « Complet jusqu'à », « Rattrapage », « Parallélisme », « Lignage » vont au lexique (`design-system.md` §7) et dans `lexicon_guard.rs`.
 - Graphe d'étapes : choisir la façon de réécrire un seul bloc YAML sans perdre les commentaires, et la source du formulaire de l'inspecteur (schéma du document).
 
