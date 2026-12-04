@@ -905,7 +905,7 @@ Droits, choix de Shan (2026-12-04) :
 - Une clé en lecture `as_of` seule reçoit `as-of-unsupported` sur ces routes (D1078).
 
 ### D1077 — Un journal des exécutions commun
-`pipeline_runs` garde une ligne par exécution, pour les deux sortes (choix de Shan, 2026-12-04). Le job reste le véhicule d'un run d'org, mais l'observation lit seulement ce journal. `GET /pipelines/{ref}/runs` rend donc le journal pour les deux sortes, et remplace l'ancienne liste des jobs d'org (choix de Shan, 2026-12-04, rupture d'API). La ligne d'un run d'org garde l'id de son job (`job_id`), pour retrouver le détail de ses étapes. Un job en file n'a pas encore de ligne : l'état `due` de la position le dit. Le run écrit sa ligne au début, avec l'état `running`. Il met à jour l'élément en cours, ses compteurs et un battement au plus toutes les 5 s. À la fin, il écrit sa raison de fin. Les raisons sont `done`, `empty`, `throttled`, `failed`, `stopped` (§3.13) et `lost`. La ligne garde aussi :
+`pipeline_runs` garde une ligne par exécution, pour les deux sortes (choix de Shan, 2026-12-04). Le job reste le véhicule d'un run d'org, mais l'observation lit seulement ce journal. `GET /pipelines/{ref}/runs` rend donc le journal pour les deux sortes, et remplace l'ancienne liste des jobs d'org (choix de Shan, 2026-12-04, rupture d'API). La ligne d'un run d'org garde l'id de son job (`job_id`), pour retrouver le détail de ses étapes. Un job en file n'a pas encore de ligne : l'état `due` de la position le dit. Une ligne (`PipelineRunLine`) garde aussi les refus par hôte (`pushbacks`) et la durée de chaque étape (`steps`). Le run écrit sa ligne au début, avec l'état `running`. Il met à jour l'élément en cours, ses compteurs et un battement au plus toutes les 5 s. À la fin, il écrit sa raison de fin. Les raisons sont `done`, `empty`, `throttled`, `failed`, `stopped` (§3.13) et `lost`. La ligne garde aussi :
 - la version : version d'org, ou version du pack installé.
 - `started_at`, `finished_at`, éléments pris, `done`, `empty`, `failed`, lignes, octets.
 - les refus par hôte : `429`, `503` et coupures.
@@ -1068,10 +1068,11 @@ Routes d'observation et de graphe (D1076–D1089). `{ref}` vaut `{id}` pour un p
 |---|---|
 | `GET /api/v1/pipelines/{ref}/progress` | État, dernier run, prochain run, positions, débit, `eta`, pause d'hôte. 200 partitions au plus |
 | `GET /api/v1/pipelines/{ref}/partitions` | Partitions d'une position `items`, `Paginated<PartitionProgress>`, dans l'ordre de prise |
-| `GET /api/v1/pipelines/{ref}/runs` | Journal des exécutions, `Paginated<PipelineRun>`, filtre `reason` |
+| `GET /api/v1/pipelines/{ref}/runs` | Journal des exécutions, `Paginated<PipelineRunLine>`, filtre `reason` |
+| `GET /api/v1/pipelines/{id}/runs/{run_id}` | Détail d'un run d'org : le job et ses étapes (`PipelineRun`). `{run_id}` vaut l'id d'une ligne du journal ou l'id du job rendu par `POST …/runs` |
 | `GET /api/v1/pipelines/{ref}/coverage?from=&to=&step=&partition_offset=` | Couverture période × partition. `step` vaut `hour`, `day`, `week`, `month`, `quarter` ou `year` |
-| `GET /api/v1/pipelines/{ref}/errors` | Échecs groupés par `code`, avec les éléments concernés |
-| `POST /api/v1/pipelines/{ref}/items/retry` | Remet à prendre les éléments en échec (`pipelines:run`, MCP `EXCLUDED`) |
+| `GET /api/v1/pipelines/{ref}/errors` | Échecs groupés par `code`, le plus gros groupe d'abord, 20 éléments au plus par groupe (`PipelineErrors`) |
+| `POST /api/v1/pipelines/{ref}/items/retry` | Remet à prendre les éléments en échec. Corps `{code?, partition?}`, réponse `{items}` (`pipelines:run`, MCP `EXCLUDED`) |
 | `GET /api/v1/lineage/{node}` | Amont et aval d'un objet, un niveau, groupés par sorte, avec l'état, les comptes et les voisins cachés comptés. `{node}` vaut `source:…`, `pipeline:{ref}`, `table:{id}`, `type:{key}` ou `flow:{id}` |
 | `GET /api/v1/lineage/{node}/neighbors?direction=&kind=` | Un groupe de voisins, `Paginated<LineageNode>` |
 | `GET /api/v1/pipelines/packs/{pack}/{key}/concurrency` | Parallélisme d'un pipeline de pack : valeur du document, valeur baissée par l'org, valeur effective (`pipelines:read`) |
