@@ -575,9 +575,20 @@ async fn openai_chat(
     cfg: &ResolvedAiConfig,
     req: &AiChatRequest<'_>,
 ) -> Result<AiTurn, AiError> {
+    // The system prompt is the first message of the wire format.
+    let mut messages = Vec::with_capacity(req.messages.len() + 1);
+    if !req.system.is_empty() {
+        messages.push(OpenAiMessage {
+            role: "system",
+            content: Some(json!(req.system)),
+            tool_calls: None,
+            tool_call_id: None,
+        });
+    }
+    messages.extend(build_openai_messages(req.messages));
     let body = OpenAiRequest {
         model: &cfg.model,
-        messages: build_openai_messages(req.messages),
+        messages,
         tools: req
             .tools
             .iter()
