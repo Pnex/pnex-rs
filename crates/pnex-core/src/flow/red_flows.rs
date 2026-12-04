@@ -621,6 +621,7 @@ pub fn to_red_flows_json_with(
                 "timeout_secs": config.timeout_secs,
                 "body": config.body,
                 "on_error": config.on_error,
+                "url_from_msg": config.url_from_msg,
                 "pnex_node_id": n.id,
                 "pnex_flow_id": meta.flow_id,
                 "pnex_version": meta.version_number,
