@@ -940,6 +940,12 @@ La cadence et la pause d'un hôte (D938) passent dans Valkey, pour tous les pods
 ### D1081 — Couverture par période et par partition
 La couverture existe pour une position `items` avec un axe de progression (D1087). Elle lit `pipeline_items` par `partition` et `period`. Chaque case porte un état : `done`, `empty` réglé, `failed`, `waiting` ou `pending` (jamais demandé). Chaque case porte aussi ses lignes écrites (`rows`, déjà gardé par élément). Une case à 0 ligne ou à peu de lignes se voit sans lire la Table.
 
+Une case `pending` doit exister dans `pipeline_items`, sinon elle ne se distingue pas d'une période que l'énumération n'a pas. Le run garde donc l'empreinte de l'ensemble énuméré dans la ligne `@enumerated`, comme les lignes `@sha:<fetch>`. Quand l'empreinte change, le run :
+- insère chaque élément énuméré en `pending`, avec sa partition et sa période, s'il n'existe pas ;
+- supprime les lignes `pending` qui ne sont plus énumérées.
+
+Les lignes `done`, `empty`, `failed` et `waiting` ne changent jamais. Une ligne `pending` compte comme jamais demandée dans l'ordre de prise (D1079). Une énumération sans `track` n'écrit rien. `ENUMERATE_MAX` borne l'ensemble.
+
 `step` regroupe les périodes, au pas de l'axe ou plus large : `hour`, `day`, `week`, `month`, `quarter`, `year`. Une semaine ISO se regroupe seulement en année ISO, car elle chevauche deux mois. Une case regroupée donne le compte par état et la somme des lignes. Un appel rend 366 cases de période et 200 partitions au plus. Les partitions suivantes se lisent par `partition_offset`. Un pipeline ne déclare pas de nombre de lignes attendu. Une période partielle se juge par un contrôle de Table (D576), choix de Shan (2026-12-04) : seule la source sait quelles périodes sont ouvertes.
 
 ### D1082 — Des événements d'avancement vers les flows
