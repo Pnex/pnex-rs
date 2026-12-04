@@ -549,8 +549,8 @@ Le journal garde la durée de chaque étape (`fetch`, `unpack`, `read`, `write`)
 6. La pause d'un hôte doit valoir pour tous les pods (D1080).
 7. Une org doit voir la pause d'un hôte seulement si un de ses pipelines déclare cet hôte (D1080).
 8. Une réponse ne doit jamais nommer une autre org, ni ses pipelines, ni ses comptes (R1).
-9. Une route de lecture doit demander `pipelines:read` et avoir son test 403 (R2).
-10. Une route de lecture doit rester bornée : 366 périodes et 200 partitions au plus par appel (D1081).
+9. Une route de lecture doit demander la permission que fixe Q-PO3 et avoir son test 403 (R2).
+10. Une route de lecture doit rester bornée : 366 cases de période et 200 partitions au plus par appel (D1081).
 11. Un événement de plus d'une heure ne doit jamais partir, comme `dataset.committed` (D1082).
 12. Une écriture d'avancement ne doit jamais ralentir un run : battement et compteurs au plus toutes les 5 s (D1077).
 
@@ -809,19 +809,29 @@ Un pipeline de pack reçoit une référence de lecture : `packs/{pack}/{key}`. S
 La ligne `item = ''` de `pipeline_items` disparaît : le balayage lit la dernière fin dans le journal. Les compteurs par hôte et par heure se calculent depuis le journal, sans autre table.
 
 ### D1078 — L'avancement s'enregistre à la fin du run (proposée)
-Un run énumère déjà toutes les clés pour choisir ses éléments (§3.4). À la fin, il enregistre donc les comptes par partition et par état dans `pipeline_progress`. Il enregistre aussi le total, la dernière période `done` et `complete_through` de chaque partition. Lire l'avancement lit cette ligne, jamais l'énumération. Le total vaut à la fin du dernier run : un réglage changé (un instrument ajouté) compte au run suivant. `pipeline_items` reçoit deux colonnes, `partition` et `period`, écrites avec l'état de l'élément.
+Un run énumère déjà toutes les clés pour choisir ses éléments (§3.4). À la fin, il enregistre donc les comptes par partition et par état dans `pipeline_progress`. Il enregistre aussi le total, la dernière période `done` et `complete_through` de chaque partition. Lire l'avancement lit cette ligne, jamais l'énumération. `pipeline_items` reçoit deux colonnes, `partition` et `period`, écrites avec l'état de l'élément. Une partition se lit en deux formes : un objet des valeurs de ses axes (`{side, instrument}`) et une chaîne d'affichage. L'élément en cours a la même forme, plus sa période.
+
+L'avancement nomme l'état de Table qu'il compte. Pour chaque Table écrite, il donne la dernière transaction comptée (`transaction_id`, `committed_at`). Il vaut au moment de la lecture, pas à une transaction passée (Q-PO7).
+
+Le total vaut à la fin du dernier run. Un réglage changé compte au run suivant :
+- Une valeur ajoutée (un instrument) ajoute ses partitions. Le total et `eta` changent, et `total_changed_at` le dit.
+- Une valeur retirée garde ses partitions avec l'état `retired`, hors du total. Ses éléments et ses lignes de Table restent.
 
 ### D1079 — Débit et fin estimée mesurés (proposée)
 Le débit vient du journal : éléments, lignes et octets par heure, sur 1 h et sur 24 h. `eta` divise les éléments restants par le débit sur 24 h. La cadence théorique (`every`, `per_run`) ne sert jamais à l'estimer. Sans run fini en 24 h, `eta` est `null` avec la raison `no_measure`.
+
+Chaque partition a aussi son `order` et son `eta`. L'ordre suit celui de `track::due` : les éléments jamais demandés d'abord, dans l'ordre de l'énumération. Le `eta` d'une partition compte les éléments restants des partitions avant elle, plus les siens. Un élément à redemander passe après tous les éléments jamais demandés : il n'entre pas dans cet ordre.
 
 ### D1080 — La pause d'un hôte est partagée et visible (proposée)
 La cadence et la pause d'un hôte (D938) passent dans Valkey, pour tous les pods. Cette décision lève l'écart « par processus » de §7. La pause se lit : hôte, refus d'affilée, heure de reprise. Elle vaut pour toute la plateforme, car la cadence se compte par hôte. Une org voit la pause d'un hôte seulement si un de ses pipelines le déclare (`hosts`, `object_hosts`). La réponse ne nomme jamais l'org qui a reçu le refus.
 
 ### D1081 — Couverture par période et par partition (proposée)
-La couverture lit `pipeline_items` par `partition` et `period`. Le pas suit l'axe de périodes (heure, jour, mois). Chaque case porte un état : `done`, `empty` réglé, `failed`, `waiting` ou `pending` (jamais demandé). Un appel couvre 366 périodes et 200 partitions au plus. Sans axe de périodes, la couverture n'existe pas : l'avancement suffit.
+La couverture lit `pipeline_items` par `partition` et `period`. Le pas suit l'axe de périodes (heure, jour, mois). Chaque case porte un état : `done`, `empty` réglé, `failed`, `waiting` ou `pending` (jamais demandé). Chaque case porte aussi ses lignes écrites (`rows`, déjà gardé par élément). Une case à 0 ligne ou à peu de lignes se voit sans lire la Table.
+
+`step` regroupe les périodes : `day`, `month` ou `year`, au pas de l'axe ou plus large. Une case regroupée donne le compte par état et la somme des lignes. Un appel rend 366 cases de période et 200 partitions au plus. Une reprise de 6 500 jours se lit en un appel au pas `year`. Sans axe de périodes, la couverture n'existe pas : l'avancement suffit.
 
 ### D1082 — Des événements d'avancement vers les flows (proposée)
-Le serveur publie trois événements : `pipeline.run_finished`, `pipeline.partition_completed`, `pipeline.backfill_completed`. Une partition est complète quand aucun élément n'est `pending`, `waiting` ni `failed` à reprendre. Un élément `empty` réglé compte comme fini. La publication suit la forme de `dataset.committed` : marque en base, rien après une heure (§3.9). Un flow de l'org reçoit l'événement. Un webhook vers un client externe est un nœud HTTP de ce flow, sans nouveau canal sortant (D998).
+Le serveur publie trois événements : `pipeline.run_finished`, `pipeline.partition_completed`, `pipeline.backfill_completed`. Une partition est complète quand aucun élément n'est `pending`, `waiting` ni `failed` à reprendre. Un élément `empty` réglé compte comme fini. `pipeline.partition_completed` porte la partition (objet et chaîne), son `complete_through` et la dernière transaction de chaque Table écrite. Un client peut donc lancer sa synchro sans lire `…/progress`. La publication suit la forme de `dataset.committed` : marque en base, rien après une heure (§3.9). Un flow de l'org reçoit l'événement. Un webhook vers un client externe est un nœud HTTP de ce flow, sans nouveau canal sortant (D998).
 
 ### D1083 — Reprendre les éléments en échec (proposée)
 `POST …/items/retry` remet à prendre les éléments `failed` d'un pipeline, avec un filtre facultatif par `code` et par partition. La route demande `pipelines:run`. Elle ne lance pas de run : le prochain run prend ces éléments. Le MCP la garde `EXCLUDED` (motif sortant).
@@ -892,13 +902,13 @@ tests:
 | `PUT /api/v1/system/orgs/{org_id}/connector-hosts` | Hôtes privés d'une org (admin plateforme) |
 | `PUT /api/v1/system/retention/history` | Rétention de `object_changes` (admin plateforme) |
 
-Routes d'observation (proposées, D1076–D1083). `{ref}` vaut `{id}` pour un pipeline d'org, `packs/{pack}/{key}` pour un pipeline de pack. Les lectures demandent `pipelines:read`. Le MCP les expose (lecture JSON). La CLI `pnex` les reçoit du spec (D251).
+Routes d'observation (proposées, D1076–D1083). `{ref}` vaut `{id}` pour un pipeline d'org, `packs/{pack}/{key}` pour un pipeline de pack. Les lectures demandent la permission que fixe Q-PO3. Le MCP les expose (lecture JSON). La CLI `pnex` les reçoit du spec (D251).
 
 | Route | Effet |
 |---|---|
 | `GET /api/v1/pipelines/{ref}/progress` | État, dernier run, prochain run, avancement par partition, débit, `eta`, pause d'hôte |
 | `GET /api/v1/pipelines/{ref}/runs` | Journal des exécutions, `Paginated<PipelineRun>`, filtre `reason` |
-| `GET /api/v1/pipelines/{ref}/coverage?from=&to=&partition=` | Couverture période × partition |
+| `GET /api/v1/pipelines/{ref}/coverage?from=&to=&step=&partition=` | Couverture période × partition, `step` = `day`, `month` ou `year` |
 | `GET /api/v1/pipelines/{ref}/errors` | Échecs groupés par `code`, avec les éléments concernés |
 | `POST /api/v1/pipelines/{ref}/items/retry` | Remet à prendre les éléments en échec (`pipelines:run`, MCP `EXCLUDED`) |
 
@@ -909,14 +919,24 @@ state: backfilling        # due | running | paused | waiting_upstream | backfill
 reason: { code: throttled, args: { host: datafeed.dukascopy.com } }
 last_run: { started_at, finished_at, reason: done, items: 24, rows: 33120, bytes: 412000 }
 next_run_at: 2026-12-04T10:25:00Z
-current_item: BID/XAUUSD/2019-03-04   # null outside a run
+current_item: { partition: { side: BID, instrument: XAUUSD }, label: BID/XAUUSD, period: 2019-03-04 }   # null outside a run
 pause: { host: datafeed.dukascopy.com, pushes: 3, until: 2026-12-04T10:21:00Z }
 backfill:
   total: 18200
   by_state: { done: 13900, empty: 167, failed: 12, waiting: 0, pending: 4121 }
   complete_through: 2023-06-30     # every partition complete up to here
+  total_changed_at: 2026-11-30T08:00:00Z
   partitions:
-    - { partition: BID/XAUUSD, total: 1820, done: 1820, complete_through: 2026-12-02 }
+    - partition: { side: ASK, instrument: USDJPY }
+      label: ASK/USDJPY
+      order: 14                    # pick order of track::due
+      state: active                # active | retired
+      total: 1820
+      by_state: { done: 0, empty: 0, failed: 0, waiting: 0, pending: 1820 }
+      complete_through: null
+      eta: { at: 2026-12-21T06:00:00Z, reason: null }
+tables:
+  - { table: dukascopy_ohlcv_1m, transaction_id: 4812, committed_at: 2026-12-04T10:14:00Z }
 throughput: { h1: { items, rows, bytes }, h24: { items, rows, bytes } }
 eta: { at: 2026-12-10T04:00:00Z, reason: null }   # at null + reason no_measure
 ```
@@ -997,10 +1017,15 @@ Ordre de livraison proposé : avancement et état (D1078–D1080), puis journal 
 Questions pour Shan :
 - Q-PO1 : nouvelle table `pipeline_runs` pour les deux sortes. Ou bien le journal d'un pipeline d'org reste dans la file de jobs et `ingest_steps`, et seul le balayage écrit `pipeline_runs` ?
 - Q-PO2 : durée de rétention du journal. Un pipeline toutes les 10 min donne environ 4 300 lignes par mois et par org. Proposition : 90 jours.
-- Q-PO3 : droit de lecture. `pipelines:read` seul, ou aussi `datasets:read` sur une Table que le pipeline écrit ? Les clés d'API de market-advisor n'ont pas `pipelines:read` aujourd'hui.
+- Q-PO3 : droit de lecture. Proposition du client market-advisor (2026-12-04) :
+  - `…/progress` et `…/coverage` demandent `datasets:read` et l'accès aux marquages des Tables écrites. Elles disent la même chose que les données.
+  - `…/runs`, `…/errors` et la pause d'hôte demandent `pipelines:read`. Dans `…/progress`, `pause`, `reason` et `last_run` sont alors absents sans ce droit (garde de champ `org.can`).
+  - Une clé en lecture `as_of` seule reçoit `as-of-unsupported` sur ces routes, tant que Q-PO7 n'est pas tranchée.
 - Q-PO4 : déclencheur des événements D1082. Étendre `dataset_trigger`, ou un nouveau nœud `pipeline_trigger` (avec sa `NodeDoc`) ?
-- Q-PO5 : cycle d'un pipeline de pack en reprise d'historique (voir le constat ci-dessous). Garder `schedule` compté depuis la fin du run, ou enchaîner les runs tant qu'il reste des éléments et qu'aucune pause n'est active ?
+- Q-PO5 : cycle d'un pipeline de pack en reprise d'historique (voir le constat ci-dessous). Garder `schedule` compté depuis la fin du run, ou enchaîner les runs tant qu'il reste des éléments et qu'aucune pause n'est active ? Vue du client : c'est le seul levier qui change l'ordre de grandeur, de 2 300 à 8 640 fichiers par jour au plus, toujours à `every: 10s`. Au rythme actuel, la reprise ASK de Dukascopy finit vers le 2026-12-21. Proposition : mesurer d'abord le taux de refus dans le journal (D1077), puis trancher.
 - Q-PO6 : version de pack dans le lignage D574, pour relier une transaction à la version du YAML qui l'a écrite.
+- Q-PO7 : `GET …/progress?as_of=<transaction>`. `pipeline_items` écrase l'état d'un élément, et l'avancement passé n'existe donc plus. Le servir demande de garder une copie de l'avancement par run, liée à ses transactions. Sans accord, l'avancement vaut au moment de la lecture seulement.
+- Q-PO8 : `expected_rows` déclaré par un pipeline (1 440 par jour pour des barres minute). Une journée de change ouvre le dimanche soir et ferme le vendredi soir : un nombre fixe marque à tort ces jours partiels. Proposition : `rows` par case suffit. Une journée partielle se juge par un contrôle de Table (D576), pas par le pipeline.
 
 Constat (org 4 dev, 2026-12-04, mesuré côté client) : `markets/dukascopy_m1` lit environ 715 fichiers par jour. Le calcul théorique « un fichier toutes les 10 s » donne 8 640. Le cycle réel est différent :
 - `schedule: 10m` se compte depuis la fin du run précédent (`last_run` lit `updated_at`).
