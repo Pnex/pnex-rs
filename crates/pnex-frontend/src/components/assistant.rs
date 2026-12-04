@@ -25,6 +25,18 @@ use crate::state::{ai, toasts};
 /// Conversation shown by the drawer, kept across open/close (reset when
 /// the org changes: a conversation belongs to one org).
 static CURRENT: GlobalSignal<Option<Uuid>> = Signal::global(|| None);
+/// Bubbles of the conversation in `LOADED`, kept while the drawer is closed
+/// so a pending turn and its answer survive closing it.
+static MESSAGES: GlobalSignal<Vec<ChatBubble>> = Signal::global(Vec::new);
+/// Conversation whose messages are already in `MESSAGES`. A send that
+/// creates the conversation marks it loaded before publishing the id:
+/// refetching it then would replace the bubble just shown by the server's
+/// history (still without the pending message).
+static LOADED: GlobalSignal<Option<Uuid>> = Signal::global(|| None);
+/// A turn is in flight (one at a time: the server holds a lease per turn).
+static SENDING: GlobalSignal<bool> = Signal::global(|| false);
+/// Conversation of the turn in flight (`None` while it is being created).
+static SENDING_IN: GlobalSignal<Option<Uuid>> = Signal::global(|| None);
 
 #[derive(Clone, Debug, PartialEq)]
 enum ChatBubble {
@@ -83,6 +95,40 @@ fn frozen_label(at: &str) -> String {
         .unwrap_or_else(|_| at.to_string())
 }
 
+/// One assistant turn: creates the conversation if needed, sends `msg`,
+/// appends the answer if its conversation is still the one loaded.
+async fn run_turn(msg: AiSendMessage) {
+    let id = match CURRENT() {
+        Some(id) => Ok(id),
+        None => {
+            let frozen = FROZEN_NEXT.write().take();
+            api::ai::create_conversation(frozen).await.map(|c| c.id)
+        }
+    };
+    let result = match id {
+        Ok(id) => {
+            *LOADED.write() = Some(id);
+            *SENDING_IN.write() = Some(id);
+            *CURRENT.write() = Some(id);
+            api::ai::send_message(id, msg).await.map(|r| (id, r))
+        }
+        Err(err) => Err(err),
+    };
+    match result {
+        // Shown only if its conversation is still the one loaded; otherwise
+        // opening it again reloads the answer from the server.
+        Ok((id, resp)) if *LOADED.peek() == Some(id) => {
+            MESSAGES.write().push(ChatBubble::Assistant {
+                text: resp.answer,
+                trace: resp.tool_trace,
+            })
+        }
+        Ok(_) => {}
+        Err(err) => toasts::error(err),
+    }
+    *SENDING.write() = false;
+}
+
 #[component]
 pub fn AssistantPanel() -> Element {
     // Status hydration: on mount, then on EVERY org change (the AI config
@@ -101,47 +147,48 @@ pub fn AssistantPanel() -> Element {
         });
     });
 
+    // Created here, so its task belongs to this always-mounted panel:
+    // closing the drawer must not abort a turn in flight.
+    let start_turn = use_callback(move |msg: AiSendMessage| {
+        spawn(run_turn(msg));
+    });
+
     if !ai::visible() {
         return rsx! {};
     }
     rsx! {
         if OPEN() {
-            AssistantDrawer { on_close: move |_| *OPEN.write() = false }
+            AssistantDrawer { on_close: move |_| *OPEN.write() = false, start_turn }
         }
     }
 }
 
 #[component]
-fn AssistantDrawer(on_close: Callback) -> Element {
-    let mut messages: Signal<Vec<ChatBubble>> = use_signal(Vec::new);
+fn AssistantDrawer(on_close: Callback, start_turn: Callback<AiSendMessage>) -> Element {
     let mut input = use_signal(String::new);
-    let mut thinking = use_signal(|| false);
     let mut show_list = use_signal(|| false);
-    // Conversation whose messages are already in `messages`. A send that
-    // creates the conversation marks it loaded before publishing the id:
-    // refetching it then would replace the bubble just shown by the
-    // server's history (still without the pending message).
-    let mut loaded = use_signal(|| None::<Uuid>);
+    // Thinking bubble: only in the conversation of the turn in flight.
+    let thinking = move || SENDING() && SENDING_IN() == CURRENT();
 
     // Resume the current conversation when the drawer opens.
     use_effect(move || {
         let Some(id) = CURRENT() else {
             // A conversation left (org change, frozen opening): its bubbles go.
-            if loaded.peek().is_some() {
-                messages.set(Vec::new());
+            if LOADED.peek().is_some() {
+                MESSAGES.write().clear();
             }
-            loaded.set(None);
+            *LOADED.write() = None;
             return;
         };
-        if *loaded.peek() == Some(id) {
+        if *LOADED.peek() == Some(id) {
             return;
         }
-        loaded.set(Some(id));
+        *LOADED.write() = Some(id);
         spawn(async move {
             match api::ai::conversation(id).await {
                 Ok(detail) => {
                     *FROZEN_SHOWN.write() = detail.conversation.frozen_at.clone();
-                    messages.set(bubbles_of(detail.messages));
+                    *MESSAGES.write() = bubbles_of(detail.messages);
                 }
                 Err(_) => *CURRENT.write() = None,
             }
@@ -151,49 +198,23 @@ fn AssistantDrawer(on_close: Callback) -> Element {
     // `confirm`: index of a held write of the latest answer to run (SEC-71).
     let mut send = move |text: String, confirm: Option<u32>| {
         let trimmed = text.trim().to_string();
-        if trimmed.is_empty() || thinking() {
+        if trimmed.is_empty() || *SENDING.peek() {
             return;
         }
-        messages.with_mut(|m| m.push(ChatBubble::User(trimmed.clone())));
+        MESSAGES.write().push(ChatBubble::User(trimmed.clone()));
         input.set(String::new());
-        thinking.set(true);
+        *SENDING_IN.write() = CURRENT();
+        *SENDING.write() = true;
         // Current page path: the server injects its knowledge card (D142).
         let page = AiPageContext {
             page: Some(router().current::<crate::app::Route>().to_string()),
             ..Default::default()
         };
-        spawn(async move {
-            let id = match CURRENT() {
-                Some(id) => Ok(id),
-                None => {
-                    let frozen = FROZEN_NEXT.write().take();
-                    api::ai::create_conversation(frozen).await.map(|c| c.id)
-                }
-            };
-            let result = match id {
-                Ok(id) => {
-                    loaded.set(Some(id));
-                    *CURRENT.write() = Some(id);
-                    let msg = AiSendMessage {
-                        content: trimmed,
-                        language: Some(crate::i18n::current_tag()),
-                        page: Some(page),
-                        confirm,
-                    };
-                    api::ai::send_message(id, msg).await
-                }
-                Err(err) => Err(err),
-            };
-            match result {
-                Ok(resp) => messages.with_mut(|m| {
-                    m.push(ChatBubble::Assistant {
-                        text: resp.answer,
-                        trace: resp.tool_trace,
-                    })
-                }),
-                Err(err) => toasts::error(err),
-            }
-            thinking.set(false);
+        start_turn.call(AiSendMessage {
+            content: trimmed,
+            language: Some(crate::i18n::current_tag()),
+            page: Some(page),
+            confirm,
         });
     };
 
@@ -201,16 +222,16 @@ fn AssistantDrawer(on_close: Callback) -> Element {
         *CURRENT.write() = None;
         *FROZEN_NEXT.write() = None;
         *FROZEN_SHOWN.write() = None;
-        messages.set(Vec::new());
+        MESSAGES.write().clear();
         show_list.set(false);
     };
     let close = move |_| on_close.call(());
-    let bubbles = messages().clone();
+    let bubbles = MESSAGES();
     let last = bubbles.len().saturating_sub(1);
 
     // Keep the latest message (and the thinking bubble) in view.
     use_effect(move || {
-        let _ = messages.read().len();
+        let _ = MESSAGES.read().len();
         let _ = thinking();
         let _ = dioxus::document::eval(
             "requestAnimationFrame(() => { const el = document.getElementById('pnex-ai-chat'); \
@@ -249,7 +270,7 @@ fn AssistantDrawer(on_close: Callback) -> Element {
                         },
                         on_cleared: move |_| {
                             *CURRENT.write() = None;
-                            messages.set(Vec::new());
+                            MESSAGES.write().clear();
                         },
                     }
                 } else {
@@ -322,7 +343,7 @@ fn AssistantDrawer(on_close: Callback) -> Element {
                             }
                             button {
                                 class: BTN_PRIMARY_SM,
-                                disabled: thinking(),
+                                disabled: SENDING(),
                                 onclick: move |_| {
                                     let text = input();
                                     send(text, None);

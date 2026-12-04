@@ -45,3 +45,50 @@ test('a sent message shows before the answer arrives', { tag: '@assistant' }, as
   await expect(page.getByText(question)).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: app.t('ai-thinking') })).toHaveCount(0);
 });
+
+test('closing the drawer keeps the turn in flight', { tag: '@assistant' }, async ({ app, page, prefix }) => {
+  await page.route('**/api/v1/ai/status', (route) =>
+    route.fulfill({ json: { enabled: true, configured: true, provider_name: 'mock' } }),
+  );
+  await page.route('**/api/v1/ai/conversations', (route) =>
+    route.request().method() === 'POST' ? route.fulfill({ json: CONVERSATION }) : route.fallback(),
+  );
+  await page.route(`**/api/v1/ai/conversations/${CONVERSATION.id}`, (route) =>
+    route.fulfill({ json: { conversation: CONVERSATION, messages: [] } }),
+  );
+  let answer!: () => void;
+  const answered = new Promise<void>((r) => (answer = r));
+  let sends = 0;
+  await page.route(`**/api/v1/ai/conversations/${CONVERSATION.id}/messages`, async (route) => {
+    sends += 1;
+    await answered;
+    await route.fulfill({ json: { answer: `${prefix} answer`, tool_trace: [], conversation: CONVERSATION } });
+  });
+
+  await app.goto('/devices');
+  const openDrawer = () => page.getByRole('button', { name: app.t('ai-title') }).click();
+  const thinking = page.getByRole('status').filter({ hasText: app.t('ai-thinking') });
+  await openDrawer();
+  const question = `${prefix} question`;
+  await page.getByPlaceholder(app.t('ai-placeholder')).fill(question);
+  await page.getByRole('button', { name: app.t('ai-send'), exact: true }).click();
+  await expect(thinking).toBeVisible();
+
+  // Close then reopen while the answer is pending: question and thinking stay.
+  await page.getByRole('button', { name: '✕' }).click();
+  await expect(page.getByPlaceholder(app.t('ai-placeholder'))).toHaveCount(0);
+  await openDrawer();
+  await expect(page.getByText(question)).toBeVisible();
+  await expect(thinking).toBeVisible();
+  await expect(page.getByRole('button', { name: app.t('ai-send'), exact: true })).toBeDisabled();
+
+  // The answer lands while the drawer is closed: one bubble on reopen.
+  await page.getByRole('button', { name: '✕' }).click();
+  answer();
+  await page.waitForTimeout(500);
+  await openDrawer();
+  await expect(page.getByText(`${prefix} answer`)).toHaveCount(1);
+  await expect(page.getByText(question)).toHaveCount(1);
+  await expect(thinking).toHaveCount(0);
+  expect(sends).toBe(1);
+});
