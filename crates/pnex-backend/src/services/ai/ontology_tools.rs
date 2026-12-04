@@ -135,6 +135,26 @@ fn onto_error(e: OntologyError) -> ToolError {
             "the user filed this proposal; another person accepts it".into(),
             None,
         ),
+        OntologyError::TransitionRefused { property, from, to } => coded(
+            c::ONTOLOGY_TRANSITION_REFUSED,
+            format!("the type does not allow {property} to go from '{from}' to '{to}'"),
+            Some(json!({ "property": property, "from": from, "to": to })),
+        ),
+        OntologyError::TransitionForbidden { property, to } => coded(
+            c::ONTOLOGY_TRANSITION_FORBIDDEN,
+            format!("the user may not set {property} to '{to}'"),
+            Some(json!({ "property": property, "to": to })),
+        ),
+        OntologyError::TransitionNeedsApproval { .. } => coded(
+            c::ONTOLOGY_TRANSITION_REFUSED,
+            "this change of value needs approvals".into(),
+            None,
+        ),
+        OntologyError::TransitionProposed(id) => coded(
+            c::ONTOLOGY_TRANSITION_REFUSED,
+            format!("not written: this change needs approvals and became proposal {id} in the proposals inbox; do not retry it"),
+            Some(json!({ "proposal_id": id.to_string() })),
+        ),
         OntologyError::ProposalNotApprover => coded(
             c::PROPOSAL_NOT_APPROVER,
             "the user is not an approver of this step; only a person decides proposals".into(),

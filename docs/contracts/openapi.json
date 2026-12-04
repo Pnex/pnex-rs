@@ -3040,6 +3040,23 @@
         },
         "type": "object"
       },
+      "ApprovalStep": {
+        "description": "One approval step (D1064): `count` distinct approvals from `who`.",
+        "properties": {
+          "count": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "who": {
+            "$ref": "#/components/schemas/Assignee"
+          }
+        },
+        "required": [
+          "who"
+        ],
+        "type": "object"
+      },
       "ApprovalStepView": {
         "description": "An approval step as the inbox shows it.",
         "properties": {
@@ -27082,6 +27099,13 @@
               "required": {
                 "type": "boolean"
               },
+              "transitions": {
+                "description": "Enum only: the changes of value allowed, and who makes them\n(proposals.md D1062). Empty: any change is allowed.",
+                "items": {
+                  "$ref": "#/components/schemas/Transition"
+                },
+                "type": "array"
+              },
               "unique": {
                 "description": "Natural key (D302): one live object per org × type × value. Text or\nnumber only; implies `indexed`.",
                 "type": "boolean"
@@ -27488,6 +27512,19 @@
         },
         "required": [
           "decision"
+        ],
+        "type": "object"
+      },
+      "ProposalFiled": {
+        "description": "A write that became a proposal: its transition asks for approvals (D1062).",
+        "properties": {
+          "proposal_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposal_id"
         ],
         "type": "object"
       },
@@ -34300,6 +34337,54 @@
           "stream",
           "segment_id",
           "text"
+        ],
+        "type": "object"
+      },
+      "Transition": {
+        "additionalProperties": false,
+        "description": "A declared change of an enum property's value (proposals.md D1062).",
+        "properties": {
+          "approval": {
+            "description": "Approval steps: the change becomes a proposal (D1064) instead of a write.",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalStep"
+            },
+            "type": "array"
+          },
+          "from": {
+            "description": "The value left; absent: an initial value, at creation.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "permission": {
+            "description": "IAM permission the author must hold.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "requires": {
+            "description": "Properties that must hold a value once the change is made.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "role": {
+            "description": "Lowest managed role of the author: `viewer`, `member`, `admin` or `owner`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "to"
         ],
         "type": "object"
       },
@@ -86831,7 +86916,7 @@
                 }
               }
             },
-            "description": "`ontology-write-forbidden`, `app-out-of-scope` · `access-denied` (`args.permission` = `ontology:write`): the caller's role does not grant it"
+            "description": "`ontology-write-forbidden`, `app-out-of-scope`, `ontology-transition-forbidden` (args.property, args.to) · `access-denied` (`args.permission` = `ontology:write`): the caller's role does not grant it"
           },
           "404": {
             "content": {
@@ -86851,7 +86936,7 @@
                 }
               }
             },
-            "description": "`ontology-system-read-only`"
+            "description": "`ontology-system-read-only`, `ontology-transition-refused` (args.property, args.to): the type declares initial values and this is not one"
           }
         },
         "security": [
@@ -87044,7 +87129,7 @@
         "x-pnex-as-of": "point_in_time"
       },
       "put": {
-        "description": "Replaces the title and properties of an object (for a system object, only the org's extra properties are writable). What the caller may not read stays as stored. `expected_version` must match the current version when set. Journaled. Needs a writer role and the type's write role.",
+        "description": "Replaces the title and properties of an object (for a system object, only the org's extra properties are writable). What the caller may not read stays as stored. `expected_version` must match the current version when set. Journaled. Needs a writer role and the type's write role. A change of an enum value follows the transitions the type declares: one that asks for approvals writes nothing and answers 202 with the proposal that carries the whole change.",
         "operationId": "ontology_objects_update",
         "parameters": [
           {
@@ -87099,6 +87184,16 @@
             },
             "description": "OK"
           },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalFiled"
+                }
+              }
+            },
+            "description": "The transition asks for approvals: nothing is written, the change waits as this proposal"
+          },
           "400": {
             "content": {
               "application/json": {
@@ -87107,7 +87202,7 @@
                 }
               }
             },
-            "description": "Invalid field (field → token)"
+            "description": "Invalid field (field → token), `required` for a property the transition requires"
           },
           "401": {
             "content": {
@@ -87127,7 +87222,7 @@
                 }
               }
             },
-            "description": "`ontology-write-forbidden`, `app-out-of-scope`, or `marking-required`: the object carries a marking the caller is not cleared for · `access-denied` (`args.permission` = `ontology:write`): the caller's role does not grant it"
+            "description": "`ontology-write-forbidden`, `app-out-of-scope`, `marking-required`: the object carries a marking the caller is not cleared for, or `ontology-transition-forbidden` (args.property, args.to): the transition needs a permission or a role the caller lacks · `access-denied` (`args.permission` = `ontology:write`): the caller's role does not grant it"
           },
           "404": {
             "content": {
@@ -87147,7 +87242,7 @@
                 }
               }
             },
-            "description": "`ontology-version-conflict` (args.current), `ontology-system-read-only`, `ontology-erased` (an erased object is a read-only shell)"
+            "description": "`ontology-version-conflict` (args.current), `ontology-system-read-only`, `ontology-erased` (an erased object is a read-only shell), `ontology-transition-refused` (args.property, args.from, args.to): no declared transition goes there, or `proposal-decided`: the same change was refused on this version"
           }
         },
         "security": [

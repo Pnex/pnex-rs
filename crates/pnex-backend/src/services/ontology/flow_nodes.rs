@@ -106,13 +106,26 @@ async fn deployed_now(
         .ok_or(NodeError::NotDeployed)
 }
 
-fn actor(r: &FlowNodeRef) -> Actor {
-    Actor {
+/// A flow node writes as the flow; declared transitions take the rights of the member
+/// who deployed it (proposals.md D1062), a viewer's when nobody did.
+async fn actor(db: &DatabaseConnection, r: &FlowNodeRef) -> std::result::Result<Actor, NodeError> {
+    let source_ref = pnex_core::flow::flow_source_ref(r.flow_id, r.version, &r.node_id);
+    let grants = match crate::services::provenance::launcher(db, &source_ref)
+        .await
+        .map_err(OntologyError::from)?
+    {
+        Some(user) => crate::services::iam::store::grants(db, r.org_id, user, None)
+            .await
+            .map_err(OntologyError::from)?,
+        None => crate::services::iam::Grants::managed(&OrgMemberRole::Viewer),
+    };
+    Ok(Actor {
+        transitions: super::TransitionRights::Grants(grants),
         user_id: None,
         role: OrgMemberRole::Member,
-        source_ref: pnex_core::flow::flow_source_ref(r.flow_id, r.version, &r.node_id),
+        source_ref,
         ai: Default::default(),
-    }
+    })
 }
 
 /// Per-org writes of the current minute (this process).
@@ -461,7 +474,7 @@ pub async fn upsert(
             opposed: true,
         });
     }
-    let actor = actor(&req.node);
+    let actor = actor(db, &req.node).await?;
     let ack = |created, object| FlowUpsertAck {
         created,
         object: Some(object),
@@ -524,7 +537,7 @@ pub async fn upsert(
             if Value::Object(props.clone()) == o.properties && title == o.title {
                 return Ok(ack(false, objects::view(&o, &s)));
             }
-            let object = objects::update(
+            let written = objects::update(
                 db,
                 org,
                 &actor,
@@ -536,8 +549,17 @@ pub async fn upsert(
                     expected_version: Some(req.expected_version.unwrap_or(o.version)),
                 },
             )
-            .await?;
-            Ok(ack(false, object))
+            .await;
+            match written {
+                Ok(object) => Ok(ack(false, object)),
+                // A transition that asks for approvals became a proposal (D1062).
+                Err(OntologyError::TransitionProposed(id)) => Ok(FlowUpsertAck {
+                    proposed: true,
+                    proposal_id: Some(id.to_string()),
+                    ..ack(false, objects::view(&o, &s))
+                }),
+                Err(e) => Err(e.into()),
+            }
         }
         None => {
             let input = ObjectInput {
@@ -701,7 +723,7 @@ pub async fn check(
     Ok(super::cases::watch::record(
         db,
         req.node.org_id,
-        &actor(&req.node),
+        &actor(db, &req.node).await?,
         pnex_core::ontology::EVENT_ORIGIN_FLOW,
         &req.run,
     )
@@ -778,7 +800,7 @@ pub async fn link(
     };
     let org = req.node.org_id;
     spend(org)?;
-    let actor = actor(&req.node);
+    let actor = actor(db, &req.node).await?;
     let (src, tgt) = (
         link_end(
             db,

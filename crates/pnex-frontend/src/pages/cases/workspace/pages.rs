@@ -76,7 +76,8 @@ pub fn PagesPanel(
         let id = case.id.clone();
         spawn(async move {
             match api::ontology::update_object(&id, &input).await {
-                Ok(_) => on_changed.call(()),
+                Ok(api::ontology::Saved::Written(_)) => on_changed.call(()),
+                Ok(api::ontology::Saved::Proposed(_)) => toasts::info(t!("onto-object-proposed")),
                 Err(e) => toasts::error(e),
             }
         });

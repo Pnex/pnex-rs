@@ -1123,6 +1123,12 @@ pub const PROPOSAL_OWN: &str = "proposal-own";
 /// The caller is not an approver of the proposal's current step, or approved it already
 /// (proposals.md D1064).
 pub const PROPOSAL_NOT_APPROVER: &str = "proposal-not-approver";
+/// No transition declared by the type goes from the old value to the new one
+/// (proposals.md D1062); `args.property`, `args.from` (empty at creation), `args.to`.
+pub const ONTOLOGY_TRANSITION_REFUSED: &str = "ontology-transition-refused";
+/// The declared transition needs a permission or a role the author lacks (D1062);
+/// `args.property`, `args.to`.
+pub const ONTOLOGY_TRANSITION_FORBIDDEN: &str = "ontology-transition-forbidden";
 /// Making a property unique (D302) on a type whose objects already share\nvalues; `args.property`, `args.values` (first duplicates, comma-separated).
 pub const ONTOLOGY_UNIQUE_DUPLICATES: &str = "ontology-unique-duplicates";
 /// A person is attached to a case only once its processing basis is declared
@@ -1603,6 +1609,8 @@ pub const ALL: &[&str] = &[
     PROPOSAL_DECIDED,
     PROPOSAL_OWN,
     PROPOSAL_NOT_APPROVER,
+    ONTOLOGY_TRANSITION_REFUSED,
+    ONTOLOGY_TRANSITION_FORBIDDEN,
     ONTOLOGY_UNIQUE_DUPLICATES,
     CASE_LEGAL_BASIS_REQUIRED,
     ONTOLOGY_LINK_MEMBER_ONLY,

@@ -353,6 +353,14 @@ pub struct ProposalView {
     pub approvals: Vec<ApprovalView>,
 }
 
+/// A write that became a proposal: its transition asks for approvals (D1062).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ProposalFiled {
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub proposal_id: String,
+}
+
 /// An approval step as the inbox shows it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]

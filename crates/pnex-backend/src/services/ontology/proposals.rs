@@ -915,9 +915,21 @@ pub async fn decide(
                         approved_by: actor.user_id,
                         ..Default::default()
                     },
+                    // Its approvers approved the transition it makes (D1062, D1064).
+                    transitions: match p.approval.is_empty() {
+                        true => actor.transitions.clone(),
+                        false => super::TransitionRights::Approved,
+                    },
                     ..actor.clone()
                 };
-                let applied = apply(&txn, org_id, &by, &p, &raw, &values).await?;
+                let applied = match apply(&txn, org_id, &by, &p, &raw, &values).await {
+                    // The change it makes asks for approvals: it waits for them.
+                    Err(OntologyError::TransitionNeedsApproval { steps }) => {
+                        drop(txn);
+                        return wait_for(db, org_id, id, &steps).await;
+                    }
+                    r => r?,
+                };
                 let correction = d.values.clone().map(Value::Object);
                 txn.execute_raw(stmt(
                     "UPDATE proposals SET status = 'accepted', applied = $1, correction = $2, \
@@ -948,6 +960,29 @@ pub async fn decide(
         Ok(view)
     })
     .await
+}
+
+/// Gives an open proposal the approval steps of the transition it makes (D1062): it
+/// stays open, handed to the first step.
+async fn wait_for(
+    db: &DatabaseConnection,
+    org_id: i64,
+    id: Uuid,
+    steps: &[pnex_core::ontology::proposal::ApprovalStep],
+) -> Result<ProposalView> {
+    db.execute_raw(stmt(
+        "UPDATE proposals SET approval = $3 WHERE id = $1 AND org_id = $2 AND status = 'proposed'",
+        vec![
+            id.into(),
+            org_id.into(),
+            serde_json::to_value(steps).unwrap_or_default().into(),
+        ],
+    ))
+    .await?;
+    if let Some(first) = steps.first() {
+        super::approvals::hand_to(db, org_id, id, &first.who).await?;
+    }
+    get(db, org_id, id).await
 }
 
 /// Journals a decision on each object it concerns, which also tells the flows

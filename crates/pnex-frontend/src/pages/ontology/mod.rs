@@ -417,11 +417,19 @@ pub fn ObjectForm(
                         Some(id) => {
                             api::ontology::update_object_via(&id, &input, app.as_deref()).await
                         }
-                        None => api::ontology::create_object_via(&input, app.as_deref()).await,
+                        None => {
+                            api::ontology::create_object_via(&input, app.as_deref())
+                                .await
+                                .map(|o| api::ontology::Saved::Written(Box::new(o)))
+                        }
                     };
                     busy.set(false);
                     match res {
-                        Ok(o) => on_saved.call(o),
+                        Ok(api::ontology::Saved::Written(o)) => on_saved.call(*o),
+                        Ok(api::ontology::Saved::Proposed(_)) => {
+                            toasts::info(t!("onto-object-proposed"));
+                            on_close.call(());
+                        }
                         Err(e) => {
                             if let Some(fields) = crate::components::ontology::field_errors(&e) {
                                 errors.set(fields);

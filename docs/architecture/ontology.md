@@ -584,6 +584,11 @@ est la colonne `packs.display`, clé `type:<clé>/<propriété>` ou `link:<clé>
 `null` et reste retiré à la montée de version. Les pages générées (`page_render`) écrivent le
 libellé dans la langue de l'auteur.
 
+**Transitions** (`proposals.md` D1062, D1065). `PropertyDef.transitions` déclare les changements
+de valeur permis d'une énumération : `from`, `to`, `permission`, `role`, `requires` et `approval`.
+Le serveur refuse un autre changement. La table `object_transition_trace` garde chaque changement
+d'une énumération qui déclare des transitions.
+
 **Propriété retirée par le pack** (choix de Shan, 2026-12-03). La colonne `packs.shipped_properties`
 garde les propriétés et les attributs de lien que le pack a écrits à sa dernière installation. À la
 montée de version, une clé que le pack ne livre plus part du type si aucun objet ni lien de l'org,

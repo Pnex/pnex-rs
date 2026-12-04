@@ -160,7 +160,17 @@ pub async fn create_object(input: &ObjectInput) -> Result<ObjectView, ApiError> 
     create_object_via(input, None).await
 }
 
-pub async fn update_object(id: &str, input: &ObjectInput) -> Result<ObjectView, ApiError> {
+/// What an object update did: written, or held as a proposal because its transition
+/// asks for approvals (proposals.md D1062).
+#[derive(Debug, Clone, serde::Deserialize)]
+#[serde(untagged)]
+pub enum Saved {
+    Written(Box<ObjectView>),
+    // The id is the API's answer; the pages only tell that it waits for approval.
+    Proposed(#[allow(dead_code)] pnex_core::ontology::proposal::ProposalFiled),
+}
+
+pub async fn update_object(id: &str, input: &ObjectInput) -> Result<Saved, ApiError> {
     update_object_via(id, input, None).await
 }
 
@@ -176,7 +186,7 @@ pub async fn update_object_via(
     id: &str,
     input: &ObjectInput,
     app: Option<&str>,
-) -> Result<ObjectView, ApiError> {
+) -> Result<Saved, ApiError> {
     let url = format!("{BASE}/objects/{id}{}", through(app));
     client::request(Method::PUT, &url, body(input)).await
 }

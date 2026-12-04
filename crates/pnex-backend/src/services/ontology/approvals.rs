@@ -108,7 +108,12 @@ async fn insert<C: ConnectionTrait>(
 }
 
 /// Hands the proposal to the approvers of the step that now waits, with a notice.
-async fn hand_to<C: ConnectionTrait>(db: &C, org_id: i64, id: Uuid, who: &Assignee) -> Result<()> {
+pub(super) async fn hand_to<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    id: Uuid,
+    who: &Assignee,
+) -> Result<()> {
     db.execute_raw(stmt(
         "UPDATE proposals SET assignee_kind = $3, assignee_ref = $4 WHERE id = $1 AND org_id = $2",
         vec![

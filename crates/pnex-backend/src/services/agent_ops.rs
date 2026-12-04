@@ -148,6 +148,7 @@ async fn project_locked(db: &DatabaseConnection, org_id: i64, job: Uuid) -> Resu
 
     let schema = schema_with_pack(db, org_id).await?;
     let actor = Actor {
+        transitions: Default::default(),
         user_id: None,
         role: OrgMemberRole::Admin,
         source_ref: format!("agent-run:{run_id}"),

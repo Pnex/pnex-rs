@@ -400,6 +400,7 @@ async fn play(ctx: &AppContext, c: Claimed, journal: &mut Journal) -> Result<End
         config: Some(&ctx.config),
         app: Some(ctx),
         actor: Some(Actor {
+            transitions: Default::default(),
             user_id: Some(plan.account_user),
             role: match plan.role {
                 AgentRole::Viewer => OrgMemberRole::Viewer,
@@ -795,6 +796,7 @@ pub async fn accept_tool_call(
     let arguments = p.values.get("arguments").cloned().unwrap_or(Value::Null);
     let o2 = crate::services::openobserve::OpenobserveSettings::from_config(&ctx.config)
         .map(|s| crate::services::openobserve::client::Client::new(&s));
+    let grants = decider.grants.clone();
     let deps = ToolDeps {
         db,
         org_id,
@@ -810,6 +812,7 @@ pub async fn accept_tool_call(
         config: Some(&ctx.config),
         app: Some(ctx),
         actor: Some(Actor {
+            transitions: crate::services::ontology::TransitionRights::Grants(grants.clone()),
             user_id: Some(decider.user_id),
             role: decider.role,
             source_ref: format!("proposal:{id}"),

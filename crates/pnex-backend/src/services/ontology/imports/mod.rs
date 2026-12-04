@@ -321,7 +321,9 @@ pub async fn write_rows(
             });
         }
     }
+    // A pipeline writes what its source affirms (proposals.md D1062, D998).
     let actor = Actor {
+        transitions: super::TransitionRights::Bypass,
         user_id: w.author,
         role,
         source_ref: w.source_ref.to_string(),

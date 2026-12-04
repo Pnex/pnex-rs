@@ -221,6 +221,25 @@ Une transition avec `approval` ne change pas l'état. Elle crée une proposition
 `base_version`, dans la boîte commune. L'acceptation fait la transition. Sans `transitions`, une
 énumération reste libre, comme aujourd'hui.
 
+Réponses de Shan (2026-12-04) :
+- Une transition porte deux champs facultatifs : `permission` (une permission IAM du registre) et
+  `role` (un rôle géré minimal). Avec les deux, l'auteur doit avoir les deux.
+- Une transition sans `from` déclare une valeur initiale. Si l'énumération en déclare au moins une,
+  la création refuse une autre valeur. Sinon, la création reste libre.
+- Un pipeline passe outre les transitions, car la source affirme l'état (D998). Un flow respecte les
+  transitions, avec les droits du membre qui l'a déployé. Une transition à approbation y crée la
+  proposition.
+- Une transition à approbation n'écrit rien. `PUT` de l'objet répond 202 avec l'id de la
+  proposition. Les autres champs du même envoi partent dans la proposition.
+- Une transition à approbation ne peut pas être une valeur initiale : sans `from`, `approval` est
+  refusé.
+- La même demande sur la même version répond la proposition ouverte. Une demande rejetée revient
+  seulement sur une version plus récente de l'objet.
+- Une proposition sans étape dont l'acceptation fait une transition à approbation prend les étapes
+  de la transition. Elle reste ouverte.
+- L'acceptation de cette proposition fait la transition. Elle vérifie encore `requires`. Elle ne
+  vérifie plus `permission` ni `role` : le serveur les a vérifiés à la demande.
+
 #### D1063 — Aiguillage et échéance
 
 ```mermaid
@@ -276,6 +295,11 @@ Une transition déclarée (D1062) écrit une ligne en base, dans la transaction 
 `from`, `to`, auteur, date, motif, proposition éventuelle. L'historique d'étape au mieux dans O2
 (D722) reste pour les énumérations sans `transitions`.
 
+Codé le 2026-12-04 : la table `object_transition_trace` garde l'objet, la propriété, les deux
+valeurs, l'auteur, `source_ref` et la proposition. Le motif est celui de la décision de la
+proposition. Un changement écrit par un pipeline a aussi sa ligne : son `source_ref` nomme la
+source.
+
 ## 6. Interfaces
 
 | Route | Effet | Permission | MCP |
@@ -290,8 +314,12 @@ Une transition déclarée (D1062) écrit une ligne en base, dans la transaction 
 
 - **Kinds** : `object_create`, `object_update`, `link_create`, `link_update`, `link_close`, `case_event`, `voice_span` (lu, jamais stocké), `object_erase`, `tool_call`, `dataset_mark`.
 - **Statuts** : `proposed`, `accepted`, `rejected`, `superseded`, `expired`.
-- **Origines** : `import:<id>@<run>`, `flow:<id>@<version>:<node>`, `detector:<clé>`, `llm:<modèle>`, `agent:<id>`, `assistant`.
-- **Codes d'erreur** : `proposal-decided`, `proposal-own`, `proposal-not-approver`.
+- **Origines** : `import:<id>@<run>`, `flow:<id>@<version>:<node>`, `detector:<clé>`, `llm:<modèle>`, `agent:<id>`, `assistant`, `manual:<membre>` et `assistant:<membre>` (une transition à approbation, D1062).
+- **Codes d'erreur** : `proposal-decided`, `proposal-own`, `proposal-not-approver`,
+  `ontology-transition-refused`, `ontology-transition-forbidden`.
+- **Transitions** : `PUT /api/v1/ontology/objects/{id}` répond 202 (`ProposalFiled`) quand la
+  transition demande des approbations. Code : `objects::check_transitions`,
+  `objects::trace_transitions`, migration 000198.
 - **Code** : `pnex_core::ontology::proposal`, `services/ontology/proposals.rs`, `controllers/proposals.rs`, `services/ontology/proposal_routing.rs`, migrations 000046 (table), 000047 (D376), 000049 (détections des dossiers), 000187 (D1063 lot 1), 000197 (D1064, table `proposal_approvals`). Étapes : `services/ontology/approvals.rs`.
 - **UI** : page « À valider » (`/proposals`, menu Connaissance) : onglets par statut avec leur nombre, filtre par sorte, origine passée par l'adresse, panneau de détail (avant/après d'une modification, preuves, origine), décision en lot, clavier J/K/A/R ; colonne et section « Demandée à » (destinataire, échéance, expiration, escalade), filtre « À moi » / « Mes équipes », dialogue « Réassigner » ; section des propositions ouvertes en tête de la page d'un objet. Fiche `assistant-kb/proposals.md`. Lexique : « Proposition » (`design-system.md` §7).
 - **Tests** : `tests/proposals.rs`, `ontology` `case_detections_are_proposed_and_reviewed_by_a_human`, `media_review` `voice_proposals_respect_what_people_decided`, `partner_watch`, e2e `proposals.spec.ts`.
@@ -305,7 +333,8 @@ Une transition déclarée (D1062) écrit une ligne en base, dans la transaction 
   - **Q-P2** : les données communautaires (Wikidata) entrent en propositions. Défaut appliqué.
   - **Q-P4** : une proposition sans réponse n'expire pas. Défaut appliqué, sans filtre d'ancienneté dans la boîte.
   - **Q-P5** : « Corriger et accepter » vaut pour les propriétés. Défaut appliqué.
-- **D1062–D1065** (acceptées le 2026-12-03). D1063 et D1064 sont codées. D1062 et D1065 ne sont pas codées. Réponses de Shan :
+- **D1062–D1065** (acceptées le 2026-12-03) : codées. Reste un pack qui déclare des transitions
+  (un bon de travail de la maintenance) et la trace sur la page d'un objet. Réponses de Shan :
   - un pipeline qui recopie l'état d'un outil source (D998) passe outre les transitions, car la source
     affirme l'état ;
   - avec plusieurs approbateurs, un seul rejet rejette la proposition ;

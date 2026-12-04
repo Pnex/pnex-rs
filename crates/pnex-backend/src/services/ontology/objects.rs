@@ -354,6 +354,129 @@ fn stamp(def: &ObjectTypeDef, before: Option<&Map<String, Value>>, props: &mut M
     pnex_core::ontology::schema::stamp_history(&def.properties, before, props, &today);
 }
 
+/// Checks the declared transitions of a change (proposals.md D1062): refused when no
+/// transition goes there, forbidden without its permission or role, and
+/// `TransitionNeedsApproval` when one asks for approvals: then nothing is written.
+pub(super) fn check_transitions(
+    def: &ObjectTypeDef,
+    actor: &Actor,
+    before: Option<&Map<String, Value>>,
+    props: &Map<String, Value>,
+) -> Result<()> {
+    use super::TransitionRights as R;
+    use crate::models::_entities::sea_orm_active_enums::OrgMemberRole;
+    use pnex_core::ontology::schema::{check_transition, TransitionCheck, MANAGED_ROLES};
+    if matches!(actor.transitions, R::Bypass) {
+        return Ok(());
+    }
+    let rank = |r: &str| MANAGED_ROLES.iter().position(|m| *m == r);
+    // The membership role: the grants' first role, else the actor's own.
+    let own = match &actor.transitions {
+        R::Grants(g) => g.0.first().map(|r| r.key.clone()),
+        _ => None,
+    }
+    .unwrap_or_else(|| {
+        match actor.role {
+            OrgMemberRole::Viewer => "viewer",
+            OrgMemberRole::Member => "member",
+            OrgMemberRole::Admin => "admin",
+            OrgMemberRole::Owner => "owner",
+        }
+        .to_string()
+    });
+    let mut steps = Vec::new();
+    for d in &def.properties {
+        let old = before.and_then(|m| m.get(&d.key)).and_then(Value::as_str);
+        let new = props.get(&d.key).and_then(Value::as_str);
+        let t = match check_transition(d, old, new) {
+            TransitionCheck::Free => continue,
+            TransitionCheck::Allowed(t) => t,
+            TransitionCheck::Refused => {
+                return Err(OntologyError::TransitionRefused {
+                    property: d.key.clone(),
+                    from: old.unwrap_or_default().to_string(),
+                    to: new.unwrap_or_default().to_string(),
+                })
+            }
+        };
+        let empty = |k: &String| match props.get(k) {
+            None | Some(Value::Null) => true,
+            Some(Value::String(v)) => v.trim().is_empty(),
+            Some(_) => false,
+        };
+        if let Some(k) = t.requires.iter().find(|k| empty(k)) {
+            return Err(super::invalid(k.clone(), FIELD_REQUIRED));
+        }
+        if matches!(actor.transitions, R::Approved) {
+            continue;
+        }
+        let role_ok = t.role.as_deref().is_none_or(|r| rank(&own) >= rank(r));
+        let permission_ok = t
+            .permission
+            .as_deref()
+            .is_none_or(|p| match &actor.transitions {
+                R::Grants(g) => g.can(p),
+                _ => crate::services::iam::Grants::managed(&actor.role).can(p),
+            });
+        if !(role_ok && permission_ok) {
+            return Err(OntologyError::TransitionForbidden {
+                property: d.key.clone(),
+                to: new.unwrap_or_default().to_string(),
+            });
+        }
+        steps.extend(t.approval.iter().cloned());
+    }
+    match steps.is_empty() {
+        true => Ok(()),
+        false => Err(OntologyError::TransitionNeedsApproval { steps }),
+    }
+}
+
+/// Writes the durable trace of each change of an enum property that declares
+/// transitions (proposals.md D1065), in the transaction of the write. A pipeline's
+/// change is traced too: its `source_ref` says the source affirmed it.
+async fn trace_transitions<C: ConnectionTrait>(
+    db: &C,
+    def: &ObjectTypeDef,
+    actor: &Actor,
+    before: Option<&objects::Model>,
+    after: &objects::Model,
+) -> Result<()> {
+    let proposal = actor
+        .source_ref
+        .strip_prefix("proposal:")
+        .and_then(|p| Uuid::parse_str(p).ok());
+    for d in def.properties.iter().filter(|d| !d.transitions.is_empty()) {
+        let value = |m: Option<&objects::Model>| {
+            m.and_then(|m| m.properties.get(&d.key))
+                .and_then(Value::as_str)
+                .map(String::from)
+        };
+        let (from, to) = (value(before), value(Some(after)));
+        if from == to {
+            continue;
+        }
+        db.execute_raw(sea_orm::Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Postgres,
+            "INSERT INTO object_transition_trace (org_id, object_id, property, from_value, \
+               to_value, user_id, source_ref, proposal_id) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+            [
+                after.org_id.into(),
+                after.id.into(),
+                d.key.clone().into(),
+                from.into(),
+                to.into(),
+                actor.user_id.into(),
+                actor.source_ref.clone().into(),
+                proposal.into(),
+            ],
+        ))
+        .await?;
+    }
+    Ok(())
+}
+
 pub async fn create<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
@@ -381,6 +504,7 @@ pub async fn create_with<C: ConnectionTrait>(
     let title = check_title(&input.title)?;
     let mut props = check_properties(db, org_id, def, &input.properties).await?;
     stamp(def, None, &mut props);
+    check_transitions(def, actor, None, &props)?;
     check_unique(db, org_id, def, &props, None).await?;
     check_claim(db, org_id, def, None, &props).await?;
     let id = Uuid::new_v4();
@@ -401,6 +525,7 @@ pub async fn create_with<C: ConnectionTrait>(
     }
     .insert(db)
     .await?;
+    trace_transitions(db, def, actor, None, &row).await?;
     let v = view(&row, s);
     super::recurrence::refresh_row_logged(db, &row, def).await;
     changes::submit(Change::object(
@@ -416,6 +541,75 @@ pub async fn create_with<C: ConnectionTrait>(
 /// Updates title and properties on `expected_version` (409 otherwise).
 /// For a system object only the extra properties are written.
 pub async fn update(
+    db: &DatabaseConnection,
+    org_id: i64,
+    actor: &Actor,
+    id: Uuid,
+    input: &ObjectInput,
+) -> Result<ObjectView> {
+    match update_now(db, org_id, actor, id, input).await {
+        Err(OntologyError::TransitionNeedsApproval { steps }) => {
+            Err(OntologyError::TransitionProposed(
+                propose_transition(db, org_id, actor, id, input, steps).await?,
+            ))
+        }
+        r => r,
+    }
+}
+
+/// A change whose transition asks for approvals becomes an `object_update` proposal on
+/// the version read, with the transition's steps (proposals.md D1062). The same request
+/// on the same version answers the open proposal; refused once, it waits for a new version.
+async fn propose_transition(
+    db: &DatabaseConnection,
+    org_id: i64,
+    actor: &Actor,
+    id: Uuid,
+    input: &ObjectInput,
+    steps: Vec<pnex_core::ontology::proposal::ApprovalStep>,
+) -> Result<Uuid> {
+    use pnex_core::ontology::proposal::{ProposalInput, ProposalKind, Routing};
+    let row = find(db, org_id, id).await?;
+    let values: Map<String, Value> = input
+        .properties
+        .iter()
+        .filter(|(k, v)| row.properties.get(k.as_str()) != Some(*v))
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect();
+    let p = ProposalInput {
+        kind: Some(ProposalKind::ObjectUpdate),
+        type_key: row.type_key.clone(),
+        target_id: Some(id.to_string()),
+        title: Some(input.title.clone()).filter(|t| *t != row.title),
+        values,
+        base_version: input.expected_version,
+        evidence: Value::Null,
+        origin: actor.source_ref.clone(),
+        routing: Routing {
+            approval: steps,
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let scope = format!("@{}", input.expected_version.unwrap_or(row.version));
+    if let Some(p) =
+        super::proposals::propose_by(db, org_id, &p, actor.user_id, &scope, &[]).await?
+    {
+        return Ok(p);
+    }
+    let open = db
+        .query_one_raw(sea_orm::Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Postgres,
+            "SELECT id FROM proposals WHERE org_id = $1 AND kind = 'object_update' \
+               AND target_id = $2 AND status = 'proposed' ORDER BY created_at DESC LIMIT 1",
+            [org_id.into(), id.to_string().into()],
+        ))
+        .await?;
+    open.and_then(|r| r.try_get::<Uuid>("", "id").ok())
+        .ok_or(OntologyError::ProposalDecided)
+}
+
+async fn update_now(
     db: &DatabaseConnection,
     org_id: i64,
     actor: &Actor,
@@ -478,6 +672,7 @@ pub async fn update_in_with<C: ConnectionTrait>(
     };
     let mut props = check_properties(db, org_id, def, &input.properties).await?;
     stamp(def, row.properties.as_object(), &mut props);
+    check_transitions(def, actor, row.properties.as_object(), &props)?;
     check_unique(db, org_id, def, &props, Some(id)).await?;
     // Checked when the status changes, not on every later edit.
     let status_changed = row.properties.get("status") != props.get("status");
@@ -532,6 +727,7 @@ pub async fn update_in_with<C: ConnectionTrait>(
     }
     let before = view(&row, s);
     let updated = find(db, org_id, id).await?;
+    trace_transitions(db, def, actor, Some(&row), &updated).await?;
     let after = view(&updated, s);
     super::recurrence::refresh_row_logged(db, &updated, def).await;
     changes::submit(Change::object(
@@ -754,6 +950,7 @@ pub async fn create_many_with<C: ConnectionTrait>(
         let title = check_title(&input.title)?;
         let mut props = check_values(&def.properties, &input.properties)?;
         stamp(def, None, &mut props);
+        check_transitions(def, actor, None, &props)?;
         checked.push((i, def, title, props));
     }
     let docs: Vec<_> = checked.iter().map(|(_, d, _, p)| (*d, p)).collect();
@@ -794,6 +991,9 @@ pub async fn create_many_with<C: ConnectionTrait>(
             .await?;
         refresh_recurrences(db, s, &rows).await;
         for row in &rows {
+            if let Some(def) = s.object_type(&row.type_key) {
+                trace_transitions(db, def, actor, None, row).await?;
+            }
             changes::submit(Change::object(
                 org_id,
                 "object.create",
@@ -858,6 +1058,7 @@ pub async fn update_many_with<C: ConnectionTrait>(
         };
         let mut props = check_values(&def.properties, &input.properties)?;
         stamp(def, row.properties.as_object(), &mut props);
+        check_transitions(def, actor, row.properties.as_object(), &props)?;
         checked.push((row, def, expected, title, props));
     }
     let docs: Vec<_> = checked.iter().map(|(_, d, _, _, p)| (*d, p)).collect();
@@ -912,6 +1113,9 @@ pub async fn update_many_with<C: ConnectionTrait>(
         }
         refresh_recurrences(db, s, &updated).await;
         for after in &updated {
+            if let Some(def) = s.object_type(&after.type_key) {
+                trace_transitions(db, def, actor, rows.get(&after.id), after).await?;
+            }
             let before = rows.get(&after.id).map(|b| view(b, s));
             changes::submit(Change::object(
                 org_id,

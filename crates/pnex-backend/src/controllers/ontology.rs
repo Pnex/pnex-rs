@@ -229,6 +229,31 @@ pub(crate) fn onto_error(e: OntologyError) -> Result<Response> {
             err_codes::PROPOSAL_OWN,
             "You filed this proposal: another person accepts it.",
         ),
+        OntologyError::TransitionRefused { property, from, to } => Err(coded_error(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_TRANSITION_REFUSED,
+            "The type does not allow this change of value.",
+            Some(serde_json::json!({ "property": property, "from": from, "to": to })),
+        )),
+        OntologyError::TransitionForbidden { property, to } => Err(coded_error(
+            StatusCode::FORBIDDEN,
+            err_codes::ONTOLOGY_TRANSITION_FORBIDDEN,
+            "This change of value needs a permission or a role you do not have.",
+            Some(serde_json::json!({ "property": property, "to": to })),
+        )),
+        // Never left unhandled: the service turns it into a proposal.
+        OntologyError::TransitionNeedsApproval { .. } => coded(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_TRANSITION_REFUSED,
+            "This change of value needs approvals.",
+        ),
+        OntologyError::TransitionProposed(id) => Ok((
+            StatusCode::ACCEPTED,
+            Json(pnex_core::ontology::proposal::ProposalFiled {
+                proposal_id: id.to_string(),
+            }),
+        )
+            .into_response()),
         OntologyError::ProposalNotApprover => coded(
             StatusCode::FORBIDDEN,
             err_codes::PROPOSAL_NOT_APPROVER,
@@ -391,7 +416,10 @@ pub(crate) fn paged<T: serde::Serialize>(
 }
 
 pub(crate) fn actor(org: &OrgContext) -> Actor {
-    Actor::manual(org.auth.user.id, org.role)
+    Actor {
+        transitions: onto::TransitionRights::Grants(org.grants.clone()),
+        ..Actor::manual(org.auth.user.id, org.role)
+    }
 }
 
 pub(crate) fn o2(ctx: &AppContext) -> Option<Client> {
@@ -690,9 +718,9 @@ async fn delete_link_type(
     responses(
         (status = 201, body = pnex_core::ontology::api::ObjectView),
         (status = 400, description = "Invalid field (field → token)", body = crate::openapi::ErrorDetail),
-        (status = 403, description = "`ontology-write-forbidden`, `app-out-of-scope`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`ontology-write-forbidden`, `app-out-of-scope`, `ontology-transition-forbidden` (args.property, args.to)", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found` (unknown type)", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`ontology-system-read-only`", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`ontology-system-read-only`, `ontology-transition-refused` (args.property, args.to): the type declares initial values and this is not one", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -832,15 +860,16 @@ async fn get_object(
     tag = "ontology",
     operation_id = "ontology_objects_update",
     summary = "Update an object",
-    description = "Replaces the title and properties of an object (for a system object, only the org's extra properties are writable). What the caller may not read stays as stored. `expected_version` must match the current version when set. Journaled. Needs a writer role and the type's write role.",
+    description = "Replaces the title and properties of an object (for a system object, only the org's extra properties are writable). What the caller may not read stays as stored. `expected_version` must match the current version when set. Journaled. Needs a writer role and the type's write role. A change of an enum value follows the transitions the type declares: one that asks for approvals writes nothing and answers 202 with the proposal that carries the whole change.",
     params(("id" = String, Path, format = "uuid", description = "Object id (UUID)"), ThroughApp),
     request_body = pnex_core::ontology::api::ObjectInput,
     responses(
         (status = 200, body = pnex_core::ontology::api::ObjectView),
-        (status = 400, description = "Invalid field (field → token)", body = crate::openapi::ErrorDetail),
-        (status = 403, description = "`ontology-write-forbidden`, `app-out-of-scope`, or `marking-required`: the object carries a marking the caller is not cleared for", body = crate::openapi::ErrorDetail),
+        (status = 202, description = "The transition asks for approvals: nothing is written, the change waits as this proposal", body = pnex_core::ontology::proposal::ProposalFiled),
+        (status = 400, description = "Invalid field (field → token), `required` for a property the transition requires", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`ontology-write-forbidden`, `app-out-of-scope`, `marking-required`: the object carries a marking the caller is not cleared for, or `ontology-transition-forbidden` (args.property, args.to): the transition needs a permission or a role the caller lacks", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`ontology-version-conflict` (args.current), `ontology-system-read-only`, `ontology-erased` (an erased object is a read-only shell)", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`ontology-version-conflict` (args.current), `ontology-system-read-only`, `ontology-erased` (an erased object is a read-only shell), `ontology-transition-refused` (args.property, args.from, args.to): no declared transition goes there, or `proposal-decided`: the same change was refused on this version", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]

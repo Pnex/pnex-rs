@@ -1327,3 +1327,118 @@ async fn approval_steps_need_each_approver_in_order() {
     })
     .await;
 }
+
+/// proposals.md D1062, D1065: an enum follows its declared transitions; one asking for
+/// approvals becomes a proposal whose acceptance makes it; each change is traced.
+#[tokio::test]
+#[serial]
+async fn declared_transitions_guard_a_status_and_are_traced() {
+    with_app(|server, env| async move {
+        let org = server
+            .get("/api/v1/user-info")
+            .add_header("Authorization", format!("Bearer {}", env.alice))
+            .await
+            .json::<Value>()["orgs"][0]["id"]
+            .as_i64()
+            .unwrap();
+        let (st, _) = call(&server, "GET", "/api/v1/user-info", &env.bob, org, None).await;
+        assert_eq!(st, 200);
+        common::join_org(&server, &env.alice, &env.bob, org, "bob@example.com", "member").await;
+        let (st, t) = call(
+            &server,
+            "POST",
+            "/api/v1/ontology/types",
+            &env.alice,
+            org,
+            Some(json!({"def": {
+                "key": "work_order", "name": "Work order",
+                "properties": [
+                    {"key": "technician", "name": "Technician", "kind": "text"},
+                    {"key": "status", "name": "Status", "kind": "enum",
+                     "values": ["requested", "in_progress", "done", "cancelled"],
+                     "transitions": [
+                        {"to": "requested"},
+                        {"from": "requested", "to": "in_progress", "role": "member", "requires": ["technician"]},
+                        {"from": "requested", "to": "cancelled", "role": "admin"},
+                        {"from": "in_progress", "to": "done",
+                         "approval": [{"who": {"kind": "role", "ref": "owner"}, "count": 1}]}
+                     ]}
+                ]
+            }})),
+        )
+        .await;
+        assert_eq!(st, 201, "{t}");
+        let object = |status: &str, technician: Option<&str>, version: Option<i64>| {
+            let mut props = json!({"status": status});
+            if let Some(t) = technician {
+                props["technician"] = json!(t);
+            }
+            json!({"type_key": "work_order", "title": "Pump P-12", "properties": props,
+                   "expected_version": version})
+        };
+        let (st, e) = call(&server, "POST", "/api/v1/ontology/objects", &env.alice, org, Some(object("done", None, None))).await;
+        assert_eq!((st, e["error"].as_str()), (409, Some("ontology-transition-refused")), "{e}");
+        let (st, o) = call(&server, "POST", "/api/v1/ontology/objects", &env.alice, org, Some(object("requested", None, None))).await;
+        assert_eq!(st, 201, "{o}");
+        let id = o["id"].as_str().unwrap().to_string();
+        let put = |token: String, body: Value| {
+            let (server, id) = (&server, id.clone());
+            async move { call(server, "PUT", &format!("/api/v1/ontology/objects/{id}"), &token, org, Some(body)).await }
+        };
+        let (st, e) = put(env.alice.clone(), object("done", None, Some(1))).await;
+        assert_eq!((st, e["error"].as_str()), (409, Some("ontology-transition-refused")), "{e}");
+        assert_eq!(e["errors"]["args"]["from"], "requested", "{e}");
+        let (st, e) = put(env.bob.clone(), object("cancelled", None, Some(1))).await;
+        assert_eq!((st, e["error"].as_str()), (403, Some("ontology-transition-forbidden")), "{e}");
+        let (st, e) = put(env.alice.clone(), object("in_progress", None, Some(1))).await;
+        assert_eq!((st, e["errors"]["fields"]["technician"].as_str()), (400, Some("required")), "{e}");
+        let (st, o) = put(env.bob.clone(), object("in_progress", Some("Bob"), Some(1))).await;
+        assert_eq!((st, o["properties"]["status"].as_str()), (200, Some("in_progress")), "{o}");
+
+        // Done needs an owner's approval: nothing is written, a proposal waits.
+        let (st, filed) = put(env.bob.clone(), object("done", Some("Bob"), Some(2))).await;
+        assert_eq!(st, 202, "{filed}");
+        let proposal = filed["proposal_id"].as_str().unwrap().to_string();
+        let (_, o) = call(&server, "GET", &format!("/api/v1/ontology/objects/{id}"), &env.alice, org, None).await;
+        assert_eq!(o["properties"]["status"], "in_progress", "{o}");
+        let (st, again) = put(env.bob.clone(), object("done", Some("Bob"), Some(2))).await;
+        assert_eq!((st, again["proposal_id"].as_str()), (202, Some(proposal.as_str())), "same request, same proposal");
+        let (st, p) = call(
+            &server,
+            "POST",
+            &format!("/api/v1/proposals/{proposal}/decision"),
+            &env.alice,
+            org,
+            Some(json!({"decision": "accept"})),
+        )
+        .await;
+        assert_eq!((st, p["status"].as_str()), (200, Some("accepted")), "{p}");
+        let (_, o) = call(&server, "GET", &format!("/api/v1/ontology/objects/{id}"), &env.alice, org, None).await;
+        assert_eq!(o["properties"]["status"], "done", "{o}");
+
+        let trace = env
+            .db
+            .query_all_raw(Statement::from_string(
+                DbBackend::Postgres,
+                format!(
+                    "SELECT coalesce(from_value, '') || '>' || to_value AS step, proposal_id::text AS p \
+                     FROM object_transition_trace WHERE object_id = '{id}' ORDER BY id"
+                ),
+            ))
+            .await
+            .unwrap();
+        let steps: Vec<(String, Option<String>)> = trace
+            .iter()
+            .map(|r| (r.try_get("", "step").unwrap(), r.try_get("", "p").unwrap()))
+            .collect();
+        assert_eq!(
+            steps,
+            [
+                (">requested".to_string(), None),
+                ("requested>in_progress".to_string(), None),
+                ("in_progress>done".to_string(), Some(proposal)),
+            ]
+        );
+    })
+    .await;
+}

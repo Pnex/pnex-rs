@@ -101,6 +101,24 @@ pub enum OntologyError {
     /// Not an approver of the current step, or approved already (D1064).
     #[error("proposal not approver")]
     ProposalNotApprover,
+    /// No declared transition from `from` to `to` (D1062).
+    #[error("transition refused: {property} {from} -> {to}")]
+    TransitionRefused {
+        property: String,
+        from: String,
+        to: String,
+    },
+    /// The author lacks the transition's permission or role (D1062).
+    #[error("transition forbidden: {property} -> {to}")]
+    TransitionForbidden { property: String, to: String },
+    /// The transition needs approvals: nothing is written yet (D1062, D1064).
+    #[error("transition needs approval")]
+    TransitionNeedsApproval {
+        steps: Vec<pnex_core::ontology::proposal::ApprovalStep>,
+    },
+    /// The change became proposal `0`, waiting for its approvals (D1062).
+    #[error("transition proposed: {0}")]
+    TransitionProposed(uuid::Uuid),
     /// A track file that cannot be imported (`err_codes::TRACK_IMPORT_*`).
     #[error("track import: {0}")]
     TrackImport(&'static str),
@@ -313,6 +331,22 @@ pub struct Actor {
     pub source_ref: String,
     /// AI mark and review of what this actor writes (D1066).
     pub ai: AiMark,
+    /// What the actor may do with declared transitions (proposals.md D1062).
+    pub transitions: TransitionRights,
+}
+
+/// What an author may do with the declared transitions of a type (proposals.md D1062).
+#[derive(Debug, Clone, Default)]
+pub enum TransitionRights {
+    /// The managed role of [`Actor::role`].
+    #[default]
+    Role,
+    /// The author's grants, custom roles included.
+    Grants(crate::services::iam::Grants),
+    /// Approvals were given: permission, role and approval are not asked again.
+    Approved,
+    /// The source affirms the state (a pipeline, D998): transitions do not apply.
+    Bypass,
 }
 
 /// AI mark of an object or link write (D1066), copied into its version.
@@ -332,6 +366,7 @@ impl Actor {
             role,
             source_ref: format!("manual:{user_id}"),
             ai: AiMark::default(),
+            transitions: TransitionRights::Role,
         }
     }
 }

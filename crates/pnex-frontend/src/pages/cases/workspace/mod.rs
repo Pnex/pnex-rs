@@ -307,7 +307,10 @@ impl Ws {
                 expected_version: Some(version),
             };
             match api::ontology::update_object(&id, &input).await {
-                Ok(_) => {
+                Ok(saved) => {
+                    if let api::ontology::Saved::Proposed(_) = saved {
+                        toasts::info(t!("onto-object-proposed"));
+                    }
                     ws.reload();
                     if detect {
                         ws.detect();

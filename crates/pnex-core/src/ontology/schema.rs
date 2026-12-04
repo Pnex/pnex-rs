@@ -176,6 +176,10 @@ pub struct PropertyDef {
     /// (crm.md D722, D723).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub history: Option<PropertyHistory>,
+    /// Enum only: the changes of value allowed, and who makes them
+    /// (proposals.md D1062). Empty: any change is allowed.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub transitions: Vec<Transition>,
     /// Text only: the value is stored in this form, whatever is typed or
     /// imported (parts-docs.md D961), so an exact or prefix filter finds it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -299,6 +303,66 @@ pub struct PropertyHistory {
     /// passed those before it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub funnel: Vec<String>,
+}
+
+/// Most transitions one enum property declares.
+pub const TRANSITIONS_MAX: usize = 64;
+/// Managed roles a transition may ask for, lowest first.
+pub const MANAGED_ROLES: [&str; 4] = ["viewer", "member", "admin", "owner"];
+
+/// A declared change of an enum property's value (proposals.md D1062).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(deny_unknown_fields)]
+pub struct Transition {
+    /// The value left; absent: an initial value, at creation.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<String>,
+    pub to: String,
+    /// IAM permission the author must hold.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub permission: Option<String>,
+    /// Lowest managed role of the author: `viewer`, `member`, `admin` or `owner`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub role: Option<String>,
+    /// Properties that must hold a value once the change is made.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub requires: Vec<String>,
+    /// Approval steps: the change becomes a proposal (D1064) instead of a write.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub approval: Vec<super::proposal::ApprovalStep>,
+}
+
+/// What the declared transitions say of a change from `old` to `new`.
+#[derive(Debug, PartialEq)]
+pub enum TransitionCheck<'a> {
+    /// No transition declared, or no change.
+    Free,
+    Allowed(&'a Transition),
+    /// No declared transition goes there.
+    Refused,
+}
+
+/// Checks a change of enum property `d` (D1062). A missing old value is a creation: it
+/// takes a declared initial value, or any value when none is declared.
+pub fn check_transition<'a>(
+    d: &'a PropertyDef,
+    old: Option<&str>,
+    new: Option<&str>,
+) -> TransitionCheck<'a> {
+    if d.transitions.is_empty() || old == new {
+        return TransitionCheck::Free;
+    }
+    let Some(new) = new else {
+        return TransitionCheck::Refused;
+    };
+    if old.is_none() && d.transitions.iter().all(|t| t.from.is_some()) {
+        return TransitionCheck::Free;
+    }
+    d.transitions
+        .iter()
+        .find(|t| t.from.as_deref() == old && t.to == new)
+        .map_or(TransitionCheck::Refused, TransitionCheck::Allowed)
 }
 
 /// Writes the dates of `history` properties: a client's value is ignored, the
@@ -434,6 +498,8 @@ impl<'de> Deserialize<'de> for PropertyDef {
             #[serde(default)]
             history: Option<PropertyHistory>,
             #[serde(default)]
+            transitions: Vec<Transition>,
+            #[serde(default)]
             normalize: Option<Normalize>,
             #[serde(default)]
             unique_with: Vec<String>,
@@ -524,6 +590,7 @@ impl<'de> Deserialize<'de> for PropertyDef {
             classification: h.classification,
             contact_point: h.contact_point,
             history: h.history,
+            transitions: h.transitions,
             normalize: h.normalize,
             normalize_by: h.normalize_by,
         })
@@ -643,6 +710,35 @@ pub fn check_defs(
                 || !enum_values.is_some_and(|vs| by.values.keys().all(|v| vs.contains(v)))
             {
                 return Err(err(at("normalize_by"), FIELD_INVALID));
+            }
+        }
+        if !d.transitions.is_empty() {
+            let PropertyKind::Enum { values } = &d.kind else {
+                return Err(err(at("transitions"), FIELD_INVALID));
+            };
+            let known = |k: &String| defs.iter().any(|o| o.key == *k);
+            let bad = d.transitions.len() > TRANSITIONS_MAX
+                || d.transitions.iter().enumerate().any(|(j, t)| {
+                    !values.contains(&t.to)
+                        || t.from.as_ref().is_some_and(|f| !values.contains(f) || *f == t.to)
+                        // An initial value is written at creation: nothing to approve yet.
+                        || (t.from.is_none() && !t.approval.is_empty())
+                        || d.transitions[..j].iter().any(|o| o.from == t.from && o.to == t.to)
+                        || !t.requires.iter().all(known)
+                        || t.role.as_deref().is_some_and(|r| !MANAGED_ROLES.contains(&r))
+                        || t.permission.as_deref().is_some_and(|p| !p.contains(':'))
+                        || t.approval.iter().any(|a| {
+                            a.who.kind == super::proposal::AssigneeKind::Agent
+                        })
+                        || super::proposal::Routing {
+                            approval: t.approval.clone(),
+                            ..Default::default()
+                        }
+                        .check()
+                        .is_some()
+                });
+            if bad {
+                return Err(err(at("transitions"), FIELD_INVALID));
             }
         }
         if let Some(h) = &d.history {
@@ -1008,6 +1104,7 @@ mod tests {
             classification: Default::default(),
             contact_point: false,
             history: None,
+            transitions: Vec::new(),
             normalize: None,
             unique_with: Vec::new(),
             normalize_by: None,
@@ -1220,6 +1317,95 @@ mod tests {
         let mut d = base;
         d[1].normalize = Some(Normalize::Reference);
         assert!(!check(&d), "two normalizations");
+    }
+
+    #[test]
+    fn transitions_allow_declared_changes_only() {
+        let t = |from: Option<&str>, to: &str| Transition {
+            from: from.map(String::from),
+            to: to.into(),
+            permission: None,
+            role: None,
+            requires: Vec::new(),
+            approval: Vec::new(),
+        };
+        let values = ["requested", "planned", "done"].map(String::from).to_vec();
+        let mut status = def("status", PropertyKind::Enum { values });
+        assert_eq!(
+            check_transition(&status, Some("requested"), Some("done")),
+            TransitionCheck::Free
+        );
+        status.transitions = vec![t(Some("requested"), "planned"), t(Some("planned"), "done")];
+        assert_eq!(
+            check_transition(&status, Some("requested"), Some("planned")),
+            TransitionCheck::Allowed(&status.transitions[0])
+        );
+        assert_eq!(
+            check_transition(&status, Some("requested"), Some("done")),
+            TransitionCheck::Refused
+        );
+        assert_eq!(
+            check_transition(&status, Some("done"), None),
+            TransitionCheck::Refused
+        );
+        assert_eq!(
+            check_transition(&status, Some("done"), Some("done")),
+            TransitionCheck::Free
+        );
+        // No initial value declared: creation is free; once one is, it is the only way in.
+        assert_eq!(
+            check_transition(&status, None, Some("done")),
+            TransitionCheck::Free
+        );
+        status.transitions.push(t(None, "requested"));
+        assert_eq!(
+            check_transition(&status, None, Some("done")),
+            TransitionCheck::Refused
+        );
+        assert!(matches!(
+            check_transition(&status, None, Some("requested")),
+            TransitionCheck::Allowed(_)
+        ));
+        let defs = |tr: Transition| {
+            let mut s = status.clone();
+            s.transitions = vec![tr];
+            vec![s, def("report", PropertyKind::Text { max_len: None })]
+        };
+        let ok = Transition {
+            role: Some("admin".into()),
+            permission: Some("maintenance:validate".into()),
+            requires: vec!["report".into()],
+            ..t(Some("planned"), "done")
+        };
+        assert!(check_defs(&defs(ok.clone()), "p", &|_| true).is_ok());
+        for bad in [
+            t(Some("planned"), "unknown"),
+            t(Some("done"), "done"),
+            Transition {
+                role: Some("boss".into()),
+                ..ok.clone()
+            },
+            Transition {
+                requires: vec!["nothing".into()],
+                ..ok.clone()
+            },
+            Transition {
+                from: None,
+                approval: vec![super::super::proposal::ApprovalStep {
+                    who: super::super::proposal::Assignee {
+                        kind: super::super::proposal::AssigneeKind::Role,
+                        reference: "owner".into(),
+                    },
+                    count: 1,
+                }],
+                ..ok.clone()
+            },
+        ] {
+            assert!(
+                check_defs(&defs(bad.clone()), "p", &|_| true).is_err(),
+                "{bad:?}"
+            );
+        }
     }
 
     #[test]

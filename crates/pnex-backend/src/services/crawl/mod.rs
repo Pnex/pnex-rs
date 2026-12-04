@@ -383,7 +383,9 @@ async fn record_object(
 ) -> Option<Uuid> {
     use crate::services::ontology::{links, objects, Actor};
     use pnex_core::ontology::api::{LinkInput, ObjectInput};
+    // A collection writes what the source says (proposals.md D1062, D998).
     let actor = Actor {
+        transitions: crate::services::ontology::TransitionRights::Bypass,
         user_id: None,
         role: crate::models::_entities::sea_orm_active_enums::OrgMemberRole::Member,
         source_ref: format!("crawl:{}", c.mission_id),
