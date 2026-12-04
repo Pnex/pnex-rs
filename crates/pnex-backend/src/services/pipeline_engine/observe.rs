@@ -719,7 +719,7 @@ pub async fn read(
         (
             PipelineState::Paused,
             Some(PipelineReason {
-                code: "throttled".into(),
+                code: pnex_core::err_codes::PIPELINE_HOST_PAUSED.into(),
                 args: json!({ "host": p.host, "until": p.until }),
             }),
         )
@@ -727,16 +727,25 @@ pub async fn read(
         (
             PipelineState::WaitingUpstream,
             Some(PipelineReason {
-                code: "upstream".into(),
+                code: pnex_core::err_codes::PIPELINE_WAITING_UPSTREAM.into(),
                 args: json!({ "pipeline": up }),
             }),
         )
     } else if let Some((s, _, _, why)) = run.as_ref().filter(|(s, ..)| s == "failed" || s == "lost")
     {
-        let why = why.clone().unwrap_or_else(|| PipelineReason {
-            code: format!("run_{s}"),
-            args: Value::Null,
-        });
+        // A lost run never wrote its code: the loss is the reason.
+        let why = match why {
+            Some(w) if s == "failed" => w.clone(),
+            _ => PipelineReason {
+                code: if s == "lost" {
+                    pnex_core::err_codes::PIPELINE_RUN_LOST
+                } else {
+                    pnex_core::err_codes::PIPELINE_RUN_FAILED
+                }
+                .into(),
+                args: Value::Null,
+            },
+        };
         (PipelineState::Failed, Some(why))
     } else if positions.iter().any(has_left) {
         (PipelineState::CatchingUp, None)

@@ -30,6 +30,19 @@ struct Rule {
 }
 
 const RULES: &[Rule] = &[
+    // pipelines.md D1078: a pipeline whose source still has something to give.
+    Rule {
+        scope: Scope::Fr,
+        term: "backfill",
+        use_instead: "rattrapage",
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "backfill",
+        use_instead: "catching up",
+        allowed_keys: &[],
+    },
     // ontology.md D1069: what PneX writes to an external system after an acceptance.
     Rule {
         scope: Scope::Fr,

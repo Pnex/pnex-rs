@@ -6,6 +6,7 @@ mod connector_form;
 mod connectors;
 mod graph;
 mod pivot;
+mod progress;
 mod query;
 mod studio;
 mod table;

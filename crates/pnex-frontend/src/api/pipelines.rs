@@ -96,6 +96,21 @@ pub async fn runs(id: &str, limit: i64) -> Result<Paginated<PipelineRun>, ApiErr
     client::request(Method::GET, &path, None).await
 }
 
+/// `GET /api/v1/pipelines/{id}/progress` (D1076).
+pub async fn progress(id: &str) -> Result<pnex_core::pipelines::PipelineProgress, ApiError> {
+    let path = format!("{}/progress", pipeline_path(id));
+    client::request(Method::GET, &path, None).await
+}
+
+/// `GET /api/v1/pipelines/{id}/partitions`, from `offset` (D1078).
+pub async fn partitions(
+    id: &str,
+    offset: usize,
+) -> Result<Paginated<pnex_core::pipelines::PartitionProgress>, ApiError> {
+    let path = format!("{}/partitions?limit=100&offset={offset}", pipeline_path(id));
+    client::request(Method::GET, &path, None).await
+}
+
 /// `None` stops the schedule.
 pub async fn schedule(
     id: &str,

@@ -746,6 +746,14 @@ pub const PIPELINE_WORKER_LOST: &str = "pipeline-worker-lost";
 /// A blocking check refused the result (args `output`, `check`, `column`, `value`,
 /// `limit`): the previous version stays current (D576).
 pub const PIPELINE_CHECK_FAILED: &str = "pipeline-check-failed";
+/// A host the pipeline reads pushed back: runs wait (args `host`, `until`, D1080).
+pub const PIPELINE_HOST_PAUSED: &str = "pipeline-host-paused";
+/// A pipeline upstream is due or failed: this one waits (args `pipeline`, §3.9).
+pub const PIPELINE_WAITING_UPSTREAM: &str = "pipeline-waiting-upstream";
+/// The last run stopped beating, lost with its pod (D1077).
+pub const PIPELINE_RUN_LOST: &str = "pipeline-run-lost";
+/// The last run failed without a code of its own.
+pub const PIPELINE_RUN_FAILED: &str = "pipeline-run-failed";
 pub const BUILD_NOT_FOUND: &str = "build-not-found";
 /// The dependencies form a loop (args `through`, D575).
 pub const BUILD_CYCLE: &str = "build-cycle";
@@ -1435,6 +1443,10 @@ pub const ALL: &[&str] = &[
     PIPELINE_TIMEOUT,
     PIPELINE_WORKER_LOST,
     PIPELINE_CHECK_FAILED,
+    PIPELINE_HOST_PAUSED,
+    PIPELINE_WAITING_UPSTREAM,
+    PIPELINE_RUN_LOST,
+    PIPELINE_RUN_FAILED,
     BUILD_NOT_FOUND,
     CONNECTOR_NOT_FOUND,
     MARKET_DECISION_STALE,

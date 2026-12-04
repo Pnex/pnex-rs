@@ -33,6 +33,7 @@ use crate::state::access::can;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Tab {
+    Progress,
     Code,
     Runs,
     Schedule,
@@ -79,7 +80,15 @@ pub fn PipelineStudio(id: String) -> Element {
     let mut opened = use_signal(|| None::<i32>);
     let mut violations = use_signal(Vec::<PipelineViolation>::new);
     let mut selected = use_signal(|| None::<String>);
-    let mut tab = use_signal(|| Tab::Code);
+    let can_observe = can("datasets:read");
+    // Observing comes first, like the page's Observe mode (§6.3).
+    let mut tab = use_signal(move || {
+        if can_observe {
+            Tab::Progress
+        } else {
+            Tab::Code
+        }
+    });
     let mut column = use_signal(|| true);
     let mut message = use_signal(|| None::<String>);
     let mut versions_open = use_signal(|| false);
@@ -460,6 +469,14 @@ pub fn PipelineStudio(id: String) -> Element {
                     if column() {
                         aside { class: "flex max-h-[55%] w-full shrink-0 flex-col border-t border-line bg-surface md:max-h-none md:w-[26rem] md:border-l md:border-t-0",
                             div { class: "{TAB_BAR} px-3 pt-2",
+                                if can_observe {
+                                    button {
+                                        class: if tab() == Tab::Progress { TAB_ACTIVE } else { TAB },
+                                        "data-testid": "pipe-tab-progress",
+                                        onclick: move |_| open_tab(Tab::Progress),
+                                        {t!("pipe-tab-progress")}
+                                    }
+                                }
                                 button {
                                     class: if tab() == Tab::Code { TAB_ACTIVE } else { TAB },
                                     "data-testid": "pipe-tab-code",
@@ -493,6 +510,9 @@ pub fn PipelineStudio(id: String) -> Element {
                                         "data-testid": "pipe-message",
                                         "{m}"
                                     }
+                                }
+                                if tab() == Tab::Progress {
+                                    super::progress::ProgressPanel { pipeline_id: id() }
                                 }
                                 if tab() == Tab::Code {
                                     if let Some(c) = check() {

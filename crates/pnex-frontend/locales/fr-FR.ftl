@@ -4818,6 +4818,10 @@ err-agent-gateway-protocol-mismatch = Le fournisseur de modèle des agents ne pa
 err-agent-gateway-invalid = La requête envoyée au modèle n'est pas un objet JSON.
 err-agent-gateway-upstream = Le fournisseur de modèle n'a pas pu être joint.
 err-pipeline-check-failed = Un contrôle sur { $output } a refusé le résultat : la version précédente reste en place.
+err-pipeline-host-paused = { $host } a refusé des appels : les exécutions attendent jusqu'à { $until }.
+err-pipeline-waiting-upstream = Le pipeline { $pipeline }, en amont, doit d'abord tourner ou réussir.
+err-pipeline-run-lost = La dernière exécution s'est arrêtée sans finir : son serveur a redémarré.
+err-pipeline-run-failed = La dernière exécution a échoué.
 err-build-not-found = Cette exécution enchaînée n'existe pas.
 err-build-cycle = Ces pipelines dépendent les uns des autres, via { $through }.
 err-build-dependency-missing = { $name } attend un pipeline qui n'existe plus : { $after }.
@@ -7120,6 +7124,52 @@ pipe-tab-pipelines = Pipelines
 pipe-tab-tables = Tables
 pipe-tab-builds = Exécutions enchaînées
 pipe-tab-connectors = Connecteurs
+pipe-tab-progress = Avancement
+pipe-state-due = À lancer
+pipe-state-running = En cours
+pipe-state-paused = En pause
+pipe-state-waiting-upstream = Attend l'amont
+pipe-state-catching-up = Rattrapage
+pipe-state-up-to-date = À jour
+pipe-state-failed = En échec
+pipe-item-done = Lus
+pipe-item-empty = Vides
+pipe-item-failed = En échec
+pipe-item-waiting = En attente
+pipe-item-pending = À lire
+pipe-progress-loading = Lecture de l'avancement…
+pipe-progress-next-run = Prochaine exécution
+pipe-progress-eta = Fin estimée
+pipe-progress-eta-at = Fin estimée : { $at }
+pipe-progress-eta-none = Pas encore mesurée
+pipe-progress-eta-complete = Rien à lire
+pipe-progress-rate = Débit sur 24 h
+pipe-progress-rate-value = { $items } éléments par heure
+pipe-progress-current = Lit { $item }
+pipe-progress-items = { $done } éléments lus sur { $total }
+pipe-progress-complete-through = Complet jusqu'à { $period }
+pipe-progress-total-changed = Total changé le { $at } : un réglage a ajouté ou retiré des partitions.
+pipe-progress-partitions = { $count ->
+    [one] 1 partition
+   *[other] { $count } partitions
+}
+pipe-progress-retired = Retirée : hors du total, ses lignes restent.
+pipe-progress-more = { $count ->
+    [one] Afficher la partition suivante
+   *[other] Afficher les { $count } partitions suivantes
+}
+pipe-progress-cursor = Curseur de { $connector } sur { $column }
+pipe-progress-cursor-value = Dernière valeur lue
+pipe-progress-cursor-advanced = Avancé le
+pipe-progress-cursor-full = Prochaine lecture complète
+pipe-progress-cursor-capped = La dernière lecture s'est arrêtée à son plafond. La suite vient à l'exécution suivante.
+pipe-progress-inbox = Boîte du webhook { $connector }
+pipe-progress-inbox-unread = Appels non lus
+pipe-progress-inbox-oldest = Plus ancien non lu
+pipe-progress-inbox-last = Dernier appel reçu
+pipe-progress-tables = Tables écrites
+pipe-progress-never = Jamais
+pipe-progress-no-position = Ce pipeline ne garde pas de position. Voyez ses exécutions et la fraîcheur de ses tables.
 pipe-add = Nouveau pipeline
 pipe-create = Créer
 pipe-search = Chercher un pipeline
