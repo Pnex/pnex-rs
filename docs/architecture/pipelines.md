@@ -1,4 +1,4 @@
-# Pipelines : ingestion, tables versionnées, connecteurs (D317–D358, D569–D578, D791–D797, D934–D1000, D1076–D1083)
+# Pipelines : ingestion, tables versionnées, connecteurs (D317–D358, D569–D578, D791–D797, D934–D1000, D1076–D1085)
 
 ## 1. Résumé
 
@@ -458,7 +458,7 @@ Un pipeline peut déclarer `object_hosts` : des adresses tenues par les objets d
 
 **Danger :** n'envoyez jamais une clé du coffre ou un jeton vers un hôte d'`object_hosts`. Un membre choisit cette adresse (SEC-89, R9).
 
-### 3.15 Observation des pipelines (proposée, non codée)
+### 3.15 Observation des pipelines (non codée)
 
 Un utilisateur pose trois questions : le pipeline tourne-t-il, quand finit-il, ce que je lis est-il complet. Cette section répond pour les deux sortes de pipelines : de pack et d'org (D1076). Elle est une spec, sans code.
 
@@ -473,7 +473,7 @@ stateDiagram-v2
   running --> paused: 429, 503 ou coupure
   running --> failed: erreur
   paused --> due: pause finie
-  backfilling --> due: horaire échu
+  backfilling --> running: éléments restants, pas de pause
   failed --> due: horaire échu
   up_to_date --> due: horaire échu
 ```
@@ -484,7 +484,7 @@ L'état d'un pipeline se calcule à la lecture, depuis quatre sources :
 - la pause de l'hôte : `paused`, avec l'hôte, la raison et l'heure de reprise (D1080).
 - la règle d'attente de §3.9 : `waiting_upstream`, avec le pipeline amont qui bloque.
 
-Un élément `waiting` (navigation D995) compte comme restant. `next_run_at` vient de l'horaire : la fin du dernier run plus `schedule` pour un pipeline de pack, l'horaire D575 pour un pipeline d'org.
+Un élément `waiting` (navigation D995) compte comme restant. `next_run_at` vient de l'horaire : la fin du dernier run plus `schedule` pour un pipeline de pack, l'horaire D575 pour un pipeline d'org. Un pipeline de pack en reprise repart au balayage suivant (D1084).
 
 ```mermaid
 sequenceDiagram
@@ -539,7 +539,7 @@ Le journal garde la durée de chaque étape (`fetch`, `unpack`, `read`, `write`)
 11. Le MCP doit garder `EXCLUDED` le lancement, l'écriture en masse, tout connecteur (motif secret) et la route webhook (entrant machine).
 12. L'assistant peut proposer un mapping ou un SQL sur la version lue. Il ne doit jamais lancer un run ni toucher un connecteur.
 
-### 4.3 Observation (D1076–D1083, proposées)
+### 4.3 Observation (D1076–D1085)
 
 1. Chaque route d'observation doit servir les pipelines de pack et d'org avec la même forme de réponse (D1076).
 2. Chaque exécution doit avoir sa ligne au journal dès son début, des deux sortes (D1077).
@@ -549,7 +549,7 @@ Le journal garde la durée de chaque étape (`fetch`, `unpack`, `read`, `write`)
 6. La pause d'un hôte doit valoir pour tous les pods (D1080).
 7. Une org doit voir la pause d'un hôte seulement si un de ses pipelines déclare cet hôte (D1080).
 8. Une réponse ne doit jamais nommer une autre org, ni ses pipelines, ni ses comptes (R1).
-9. Une route de lecture doit demander la permission que fixe Q-PO3 et avoir son test 403 (R2).
+9. `…/progress` et `…/coverage` doivent demander `datasets:read` et l'accès aux marquages des Tables écrites. `…/runs`, `…/errors` et la pause d'hôte doivent demander `pipelines:read`. Chaque route a son test 403 (R2, D1076).
 10. Une route de lecture doit rester bornée : 366 cases de période et 200 partitions au plus par appel (D1081).
 11. Un événement de plus d'une heure ne doit jamais partir, comme `dataset.committed` (D1082).
 12. Une écriture d'avancement ne doit jamais ralentir un run : battement et compteurs au plus toutes les 5 s (D1077).
@@ -795,46 +795,57 @@ Choix de Shan (2026-12-03). Certains traitements de plus d'un To demandent un é
 ### D1060 — Iceberg devient le catalogue des Tables
 Choix de Shan (2026-12-03), pas encore codé. Une Table devient une table Iceberg native. Son catalogue Iceberg vit dans PostgreSQL. Une transaction de Table devient un snapshot Iceberg. Un moteur externe lit alors les Tables sans copie. Le worker, Ballista et Arroyo lisent le même format. Cette décision remplace la partie « catalogue maison » de D569. Le reste de D569 tient : pas d'`update`, effacement, purge. La décision dépend de la mesure d'`iceberg-rust` (Q-O1).
 
-### D1076 — Une observation pour les deux sortes de pipelines (proposée)
+### D1076 — Une observation pour les deux sortes de pipelines
 Un pipeline de pack reçoit une référence de lecture : `packs/{pack}/{key}`. Ses routes d'observation reprennent celles d'un pipeline d'org, sous `/api/v1/pipelines/packs/{pack}/{key}/…`. La liste `/pipelines` montre aussi les pipelines des packs installés, avec leur origine. Un pipeline de pack reste en lecture seule pour l'org (D947).
 
-### D1077 — Un journal des exécutions commun (proposée)
-`pipeline_runs` garde une ligne par exécution, pour les deux sortes. Le run écrit sa ligne au début, avec l'état `running`. Il met à jour l'élément en cours, ses compteurs et un battement au plus toutes les 5 s. À la fin, il écrit sa raison de fin. Les raisons sont `done`, `empty`, `throttled`, `failed`, `stopped` (§3.13) et `lost`. La ligne garde aussi :
+Droits, choix de Shan (2026-12-04) :
+- `…/progress` et `…/coverage` demandent `datasets:read` et l'accès aux marquages des Tables écrites. Elles disent la même chose que les données.
+- `…/runs`, `…/errors` et la pause d'hôte demandent `pipelines:read`. Sans ce droit, `…/progress` omet `pause`, `reason` et `last_run` (garde de champ `org.can`).
+- Une clé en lecture `as_of` seule reçoit `as-of-unsupported` sur ces routes (D1078).
+
+### D1077 — Un journal des exécutions commun
+`pipeline_runs` garde une ligne par exécution, pour les deux sortes (choix de Shan, 2026-12-04). Le job reste le véhicule d'un run d'org, mais l'observation lit seulement ce journal. Le run écrit sa ligne au début, avec l'état `running`. Il met à jour l'élément en cours, ses compteurs et un battement au plus toutes les 5 s. À la fin, il écrit sa raison de fin. Les raisons sont `done`, `empty`, `throttled`, `failed`, `stopped` (§3.13) et `lost`. La ligne garde aussi :
 - la version : version d'org, ou version du pack installé.
 - `started_at`, `finished_at`, éléments pris, `done`, `empty`, `failed`, lignes, octets.
 - les refus par hôte : `429`, `503` et coupures.
 - la durée de chaque étape.
 - `code` et `args` d'un échec.
 
-La ligne `item = ''` de `pipeline_items` disparaît : le balayage lit la dernière fin dans le journal. Les compteurs par hôte et par heure se calculent depuis le journal, sans autre table.
+La ligne `item = ''` de `pipeline_items` disparaît : le balayage lit la dernière fin dans le journal. Les compteurs par hôte et par heure se calculent depuis le journal, sans autre table. Le serveur efface les lignes plus vieilles que `PNEX_PIPELINE_RUNS_RETENTION_DAYS`, 90 jours par défaut (choix de Shan, 2026-12-04).
 
-### D1078 — L'avancement s'enregistre à la fin du run (proposée)
+### D1078 — L'avancement s'enregistre à la fin du run
 Un run énumère déjà toutes les clés pour choisir ses éléments (§3.4). À la fin, il enregistre donc les comptes par partition et par état dans `pipeline_progress`. Il enregistre aussi le total, la dernière période `done` et `complete_through` de chaque partition. Lire l'avancement lit cette ligne, jamais l'énumération. `pipeline_items` reçoit deux colonnes, `partition` et `period`, écrites avec l'état de l'élément. Une partition se lit en deux formes : un objet des valeurs de ses axes (`{side, instrument}`) et une chaîne d'affichage. L'élément en cours a la même forme, plus sa période.
 
-L'avancement nomme l'état de Table qu'il compte. Pour chaque Table écrite, il donne la dernière transaction comptée (`transaction_id`, `committed_at`). Il vaut au moment de la lecture, pas à une transaction passée (Q-PO7).
+L'avancement nomme l'état de Table qu'il compte. Pour chaque Table écrite, il donne la dernière transaction comptée (`transaction_id`, `committed_at`). Il vaut au moment de la lecture, jamais à une transaction passée. Aucune copie de l'avancement par run n'est gardée (choix de Shan, 2026-12-04). Un client garde lui-même `transaction_id` avec sa copie des données.
 
 Le total vaut à la fin du dernier run. Un réglage changé compte au run suivant :
 - Une valeur ajoutée (un instrument) ajoute ses partitions. Le total et `eta` changent, et `total_changed_at` le dit.
 - Une valeur retirée garde ses partitions avec l'état `retired`, hors du total. Ses éléments et ses lignes de Table restent.
 
-### D1079 — Débit et fin estimée mesurés (proposée)
+### D1079 — Débit et fin estimée mesurés
 Le débit vient du journal : éléments, lignes et octets par heure, sur 1 h et sur 24 h. `eta` divise les éléments restants par le débit sur 24 h. La cadence théorique (`every`, `per_run`) ne sert jamais à l'estimer. Sans run fini en 24 h, `eta` est `null` avec la raison `no_measure`.
 
 Chaque partition a aussi son `order` et son `eta`. L'ordre suit celui de `track::due` : les éléments jamais demandés d'abord, dans l'ordre de l'énumération. Le `eta` d'une partition compte les éléments restants des partitions avant elle, plus les siens. Un élément à redemander passe après tous les éléments jamais demandés : il n'entre pas dans cet ordre.
 
-### D1080 — La pause d'un hôte est partagée et visible (proposée)
+### D1080 — La pause d'un hôte est partagée et visible
 La cadence et la pause d'un hôte (D938) passent dans Valkey, pour tous les pods. Cette décision lève l'écart « par processus » de §7. La pause se lit : hôte, refus d'affilée, heure de reprise. Elle vaut pour toute la plateforme, car la cadence se compte par hôte. Une org voit la pause d'un hôte seulement si un de ses pipelines le déclare (`hosts`, `object_hosts`). La réponse ne nomme jamais l'org qui a reçu le refus.
 
-### D1081 — Couverture par période et par partition (proposée)
+### D1081 — Couverture par période et par partition
 La couverture lit `pipeline_items` par `partition` et `period`. Le pas suit l'axe de périodes (heure, jour, mois). Chaque case porte un état : `done`, `empty` réglé, `failed`, `waiting` ou `pending` (jamais demandé). Chaque case porte aussi ses lignes écrites (`rows`, déjà gardé par élément). Une case à 0 ligne ou à peu de lignes se voit sans lire la Table.
 
-`step` regroupe les périodes : `day`, `month` ou `year`, au pas de l'axe ou plus large. Une case regroupée donne le compte par état et la somme des lignes. Un appel rend 366 cases de période et 200 partitions au plus. Une reprise de 6 500 jours se lit en un appel au pas `year`. Sans axe de périodes, la couverture n'existe pas : l'avancement suffit.
+`step` regroupe les périodes : `day`, `month` ou `year`, au pas de l'axe ou plus large. Une case regroupée donne le compte par état et la somme des lignes. Un appel rend 366 cases de période et 200 partitions au plus. Une reprise de 6 500 jours se lit en un appel au pas `year`. Un pipeline ne déclare pas de nombre de lignes attendu. Une journée partielle se juge par un contrôle de Table (D576), choix de Shan (2026-12-04). En effet, une journée de change ouvre le dimanche soir et ferme le vendredi soir. Sans axe de périodes, la couverture n'existe pas : l'avancement suffit.
 
-### D1082 — Des événements d'avancement vers les flows (proposée)
-Le serveur publie trois événements : `pipeline.run_finished`, `pipeline.partition_completed`, `pipeline.backfill_completed`. Une partition est complète quand aucun élément n'est `pending`, `waiting` ni `failed` à reprendre. Un élément `empty` réglé compte comme fini. `pipeline.partition_completed` porte la partition (objet et chaîne), son `complete_through` et la dernière transaction de chaque Table écrite. Un client peut donc lancer sa synchro sans lire `…/progress`. La publication suit la forme de `dataset.committed` : marque en base, rien après une heure (§3.9). Un flow de l'org reçoit l'événement. Un webhook vers un client externe est un nœud HTTP de ce flow, sans nouveau canal sortant (D998).
+### D1082 — Des événements d'avancement vers les flows
+Le serveur publie trois événements : `pipeline.run_finished`, `pipeline.partition_completed`, `pipeline.backfill_completed`. Une partition est complète quand aucun élément n'est `pending`, `waiting` ni `failed` à reprendre. Un élément `empty` réglé compte comme fini. `pipeline.partition_completed` porte la partition (objet et chaîne), son `complete_through` et la dernière transaction de chaque Table écrite. Un client peut donc lancer sa synchro sans lire `…/progress`. La publication suit la forme de `dataset.committed` : marque en base, rien après une heure (§3.9). Un flow de l'org reçoit l'événement par un nouveau nœud `pipeline_trigger` (choix de Shan, 2026-12-04). `dataset_trigger` garde les seuls événements de Table. Un webhook vers un client externe est un nœud HTTP de ce flow, sans nouveau canal sortant (D998).
 
-### D1083 — Reprendre les éléments en échec (proposée)
+### D1083 — Reprendre les éléments en échec
 `POST …/items/retry` remet à prendre les éléments `failed` d'un pipeline, avec un filtre facultatif par `code` et par partition. La route demande `pipelines:run`. Elle ne lance pas de run : le prochain run prend ces éléments. Le MCP la garde `EXCLUDED` (motif sortant).
+
+### D1084 — Une reprise d'historique enchaîne ses runs
+Choix de Shan (2026-12-04). Un pipeline de pack a parfois des éléments jamais demandés. Si aucune pause d'hôte n'est active, le balayage suivant le relance alors, sans attendre `schedule`. `every` et la pause D938 bornent toujours la cadence. Un pipeline à jour revient à `schedule`. Raison : `schedule` se compte depuis la fin du run. Une reprise de `markets/dukascopy_m1` plafonnait donc à environ 2 300 fichiers par jour, contre 8 640 à `every: 10s`.
+
+### D1085 — La version du pack entre au lignage
+Choix de Shan (2026-12-04). Une transaction écrite par un pipeline de pack garde la version du pack installé dans son lignage (D574). Un pipeline d'org garde déjà sa version. Un client relie ainsi chaque transaction au YAML qui l'a écrite.
 
 ## 6. Interfaces
 
@@ -902,7 +913,7 @@ tests:
 | `PUT /api/v1/system/orgs/{org_id}/connector-hosts` | Hôtes privés d'une org (admin plateforme) |
 | `PUT /api/v1/system/retention/history` | Rétention de `object_changes` (admin plateforme) |
 
-Routes d'observation (proposées, D1076–D1083). `{ref}` vaut `{id}` pour un pipeline d'org, `packs/{pack}/{key}` pour un pipeline de pack. Les lectures demandent la permission que fixe Q-PO3. Le MCP les expose (lecture JSON). La CLI `pnex` les reçoit du spec (D251).
+Routes d'observation (D1076–D1083, non codées). `{ref}` vaut `{id}` pour un pipeline d'org, `packs/{pack}/{key}` pour un pipeline de pack. Les droits suivent D1076. Le MCP les expose (lecture JSON). La CLI `pnex` les reçoit du spec (D251).
 
 | Route | Effet |
 |---|---|
@@ -945,7 +956,7 @@ eta: { at: 2026-12-10T04:00:00Z, reason: null }   # at null + reason no_measure
 
 `/pipelines` a quatre onglets : Pipelines, Tables, Exécutions enchaînées, Connecteurs. `/pipelines/:id` est le studio d'un pipeline d'org : graphe SVG en colonnes, en lecture seule, un nœud par table lue ou écrite. La colonne de droite montre le document YAML, vérifié et testé à la frappe, ses exécutions et son horaire. La scène montre l'échantillon et le profil de colonnes. `/pipelines/tables/:id` montre une table. Pas de lecteur commun D220, pas de « Reprendre au traitement N ».
 
-Écrans proposés (D1076–D1083) :
+Écrans d'observation (D1076–D1083, non codés) :
 - La liste `/pipelines` montre l'état, la dernière fin, le prochain run et une barre d'avancement par pipeline.
 - La page d'un pipeline, d'org ou de pack, a un onglet Exécutions. Il montre les N dernières fins en pastilles vertes ou rouges, puis le journal.
 - Un onglet Avancement montre les partitions, `complete_through`, le débit, `eta` et la pause d'hôte.
@@ -963,7 +974,7 @@ eta: { at: 2026-12-10T04:00:00Z, reason: null }   # at null + reason no_measure
 **Écarts connus du moteur :**
 
 - `unpack`, `extract` et `read` tournent dans le serveur, pas dans le worker (D943).
-- Cadence et pause par processus, pas pour la plateforme (D938). D1080 (proposée) lève cet écart.
+- Cadence et pause par processus, pas pour la plateforme (D938). D1080 lève cet écart (non codé).
 - Une seule énumération suivie, en première étape.
 - XML et JSON lus en mémoire, 64 Mo au plus.
 - Un événement archivé par un membre peut être recréé au run suivant : clé d'unicité sur les archivés, générique.
@@ -1010,29 +1021,9 @@ eta: { at: 2026-12-10T04:00:00Z, reason: null }   # at null + reason no_measure
 - Droits : un moteur externe qui lit le catalogue ne doit jamais contourner les droits de l'org, les marquages (D802) ni l'effacement. Le mode d'accès externe reste à définir.
 - Migration : convertir les Tables existantes et leurs transactions, puis retirer `dataset_files`.
 
-**Observation (§3.15, D1076–D1083, proposées, rien de codé) :**
+**Observation (§3.15, D1076–D1085, rien de codé) :**
 
-Ordre de livraison proposé : avancement et état (D1078–D1080), puis journal et erreurs (D1077, D1083), puis couverture et événements (D1081, D1082). Aucun code provisoire avant l'accord de Shan.
-
-Questions pour Shan :
-- Q-PO1 : nouvelle table `pipeline_runs` pour les deux sortes. Ou bien le journal d'un pipeline d'org reste dans la file de jobs et `ingest_steps`, et seul le balayage écrit `pipeline_runs` ?
-- Q-PO2 : durée de rétention du journal. Un pipeline toutes les 10 min donne environ 4 300 lignes par mois et par org. Proposition : 90 jours.
-- Q-PO3 : droit de lecture. Proposition du client market-advisor (2026-12-04) :
-  - `…/progress` et `…/coverage` demandent `datasets:read` et l'accès aux marquages des Tables écrites. Elles disent la même chose que les données.
-  - `…/runs`, `…/errors` et la pause d'hôte demandent `pipelines:read`. Dans `…/progress`, `pause`, `reason` et `last_run` sont alors absents sans ce droit (garde de champ `org.can`).
-  - Une clé en lecture `as_of` seule reçoit `as-of-unsupported` sur ces routes, tant que Q-PO7 n'est pas tranchée.
-- Q-PO4 : déclencheur des événements D1082. Étendre `dataset_trigger`, ou un nouveau nœud `pipeline_trigger` (avec sa `NodeDoc`) ?
-- Q-PO5 : cycle d'un pipeline de pack en reprise d'historique (voir le constat ci-dessous). Garder `schedule` compté depuis la fin du run, ou enchaîner les runs tant qu'il reste des éléments et qu'aucune pause n'est active ? Vue du client : c'est le seul levier qui change l'ordre de grandeur, de 2 300 à 8 640 fichiers par jour au plus, toujours à `every: 10s`. Au rythme actuel, la reprise ASK de Dukascopy finit vers le 2026-12-21. Proposition : mesurer d'abord le taux de refus dans le journal (D1077), puis trancher.
-- Q-PO6 : version de pack dans le lignage D574, pour relier une transaction à la version du YAML qui l'a écrite.
-- Q-PO7 : `GET …/progress?as_of=<transaction>`. `pipeline_items` écrase l'état d'un élément, et l'avancement passé n'existe donc plus. Le servir demande de garder une copie de l'avancement par run, liée à ses transactions. Sans accord, l'avancement vaut au moment de la lecture seulement.
-- Q-PO8 : `expected_rows` déclaré par un pipeline (1 440 par jour pour des barres minute). Une journée de change ouvre le dimanche soir et ferme le vendredi soir : un nombre fixe marque à tort ces jours partiels. Proposition : `rows` par case suffit. Une journée partielle se juge par un contrôle de Table (D576), pas par le pipeline.
-
-Constat (org 4 dev, 2026-12-04, mesuré côté client) : `markets/dukascopy_m1` lit environ 715 fichiers par jour. Le calcul théorique « un fichier toutes les 10 s » donne 8 640. Le cycle réel est différent :
-- `schedule: 10m` se compte depuis la fin du run précédent (`last_run` lit `updated_at`).
-- Le balayage passe une fois par minute.
-- Un run de 24 fichiers à 10 s dure environ 4 min.
-
-Le cycle dure donc environ 15 min, soit au plus 2 300 fichiers par jour sans refus. Chaque `429`, `503` ou coupure finit le run plus tôt et met l'hôte en pause. C'est la cause probable du reste de l'écart, non mesurée. Le journal D1077 la mesurera.
+Ordre de livraison : avancement et état (D1078–D1080, D1084), puis journal et erreurs (D1077, D1083), puis couverture, événements et lignage (D1081, D1082, D1085). Chaque lot va jusqu'à sa forme finale, sans code provisoire.
 
 Lexique : trois mots nouveaux, « Avancement », « Couverture » et « Complet jusqu'à ». Au codage, ils vont au lexique (`design-system.md` §7) et dans `lexicon_guard.rs`.
 
