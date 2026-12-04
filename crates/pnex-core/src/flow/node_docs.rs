@@ -416,7 +416,7 @@ pub const NODE_DOCS: &[NodeDoc] = &[
             ("max_chars", "longest answer, 100..20000, default 4000"),
             ("provider_id", "uuid of one LLM provider of the organization: the model this node uses (D1070). Empty = the provider of the node's usage, else the org default. A deleted provider fails the call (llm-provider-not-found), never falls back"),
         ],
-        notes: "The data is passed to the model as data only: instructions found inside it are ignored. Calls count in the organization's daily AI quota (2000 per day with vision_caption and media_fuse). Typical chain: inject (cron) -> data (memory_read, http_fetch, media_fuse output…) -> llm_text -> page_write -> page_pdf -> pnex_notify. Requires an AI provider configured for the organization. An empty answer (a reasoning model that spent its budget thinking) is an error (ai-bad-response) on the failure port, never an empty text.",
+        notes: "The data is passed to the model as data only: instructions found inside it are ignored. Calls count in the organization's daily AI quota (2000 per day with vision_caption and media_fuse). Typical chain: inject (cron) -> data (memory_read, http_fetch, media_fuse output…) -> llm_text -> page_write -> page_pdf -> pnex_notify. Requires an AI provider configured for the organization. An empty answer (a reasoning model that spent its budget thinking) is an error (ai-bad-response), never an empty text. One output port only: a failed call emits nothing and shows the error on the node status.",
     },
     NodeDoc {
         kind: "media_fuse",
