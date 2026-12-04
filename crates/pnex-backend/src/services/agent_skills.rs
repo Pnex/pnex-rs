@@ -396,6 +396,30 @@ pub async fn activate(
     get(db, org_id, id).await
 }
 
+/// `(name, text)` of the active text of a skill of the org, for one assistant turn
+/// (D1071); `Err(token)`: `not_found`, or `not_active` while every text is a draft.
+pub async fn active_text<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    id: Uuid,
+) -> Result<Result<(String, String), &'static str>, DbErr> {
+    let row = db
+        .query_one_raw(stmt(
+            "SELECT s.name, v.body FROM agent_skills s \
+             LEFT JOIN agent_skill_versions v ON v.skill_id = s.id AND v.number = s.active_number \
+             WHERE s.org_id = $1 AND s.id = $2",
+            vec![org_id.into(), id.into()],
+        ))
+        .await?;
+    let Some(row) = row else {
+        return Ok(Err("not_found"));
+    };
+    match row.try_get::<Option<String>>("", "body")? {
+        Some(body) => Ok(Ok((row.try_get("", "name")?, body))),
+        None => Ok(Err("not_active")),
+    }
+}
+
 /// `(field, token)` when a pin names no skill of the org, or a text never activated.
 pub async fn check_pins<C: ConnectionTrait>(
     db: &C,

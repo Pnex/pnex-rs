@@ -20,6 +20,8 @@ pub struct Model {
     pub updated_at: DateTimeWithTimeZone,
     /// Frozen at this instant (D902): every tool answers as of it.
     pub frozen_at: Option<DateTimeWithTimeZone>,
+    /// Turn in progress `{started_at, tool_trace}` (D1072); NULL when none.
+    pub pending: Option<Json>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

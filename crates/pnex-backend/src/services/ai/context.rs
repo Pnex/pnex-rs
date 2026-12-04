@@ -18,6 +18,7 @@ pub struct PageContext {
     pub page: Option<String>,
     pub flow_id: Option<i64>,
     pub device_id: Option<i64>,
+    pub object_id: Option<uuid::Uuid>,
 }
 
 /// Defensive bundle caps (bounded prompt budget).
@@ -40,7 +41,7 @@ pub async fn build_system_prompt(
 
     // ── 1. Role & safeguards ──
     p.push_str(
-        r#"You are the PNEX assistant, built into the PNEX IoT platform (ESP devices, OpenObserve telemetry, Node-RED-style ETL flows).
+        r#"You are the PNEX assistant, built into the PNEX platform (the organization's data in an ontology of objects and links, ESP devices, OpenObserve telemetry, Node-RED-style ETL flows).
 ABSOLUTE SAFEGUARDS:
 - You can create and edit flow drafts with the create_flow/update_flow tools.
 - A deployed (running) flow cannot be edited: update_flow refuses it (ai-flow-running). Tell the user to stop the flow in the flow editor, then to ask again; never suggest a workaround such as copying the flow to bypass the rule.
@@ -180,7 +181,7 @@ FLOW RULES:
             .map(|(l, _, _)| l.key.as_str())
             .collect();
         p.push_str(&format!(
-            "ONTOLOGY: object types {}; link types {}. Full schema: describe_ontology; objects: query_ontology / get_object.\n\n",
+            "ONTOLOGY: object types {}; link types {}. Full schema: describe_ontology; objects: query_ontology / get_object; counts, sums and averages: aggregate_objects. You can read the organization's data through these tools: never say you have no access to it before calling them.\n\n",
             if org_types.is_empty() { "system only".to_string() } else { org_types.join(", ") },
             links.join(", ")
         ));
@@ -203,6 +204,12 @@ FLOW RULES:
             p.push_str(&format!(
                 "The user is looking at device #{} — detail: get_device_pins tool.\n",
                 device_id
+            ));
+        }
+        // Only a parsed uuid reaches the prompt; get_object checks the caller's rights (D1074).
+        if let Some(object_id) = page.object_id {
+            p.push_str(&format!(
+                "The user is looking at ontology object {object_id}: detail with the get_object tool.\n"
             ));
         }
         // Knowledge card of the page the user is on (D142).

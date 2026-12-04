@@ -463,7 +463,7 @@ async fn conversation_create(
     tag = "ai",
     operation_id = "ai_conversations_get",
     summary = "Get an assistant conversation",
-    description = "Every stored message of one of the caller's conversations, with tool traces. Any member.",
+    description = "Every stored message of one of the caller's conversations, with tool traces, and `pending` while a turn runs (the tool calls already done): poll it to follow a turn or to resume after a reconnect. Any member.",
     params(("id" = String, Path, format = "uuid", description = "Conversation id")),
     responses(
         (status = 200, body = pnex_core::AiConversationDetail),
@@ -622,12 +622,12 @@ async fn conversation_export(org: OrgContext, State(ctx): State<AppContext>) -> 
     tag = "ai",
     operation_id = "ai_conversations_send",
     summary = "Send a message to the assistant",
-    description = "Runs one agent turn: the server rebuilds the history, calls the org LLM, may run assistant tools (write tools re-check the caller's write role and never deploy, stop or delete) and stores the turn. Once a turn read outside content (mail, web page, document), its write tools are held (`ai-confirm-required` in the trace); `confirm` runs one held action as stored, without an LLM call. One turn at a time per conversation. Any member.",
+    description = "Runs one agent turn: the server rebuilds the history, calls the org LLM, may run assistant tools (write tools re-check the caller's write role and never deploy, stop or delete) and stores the turn. Once a turn read outside content (mail, web page, document), its write tools are held (`ai-confirm-required` in the trace); `confirm` runs one held action as stored, without an LLM call. `skill_id` adds the active text of an org skill to this turn. One turn at a time per conversation. Any member.",
     params(("id" = String, Path, format = "uuid", description = "Conversation id")),
     request_body = pnex_core::AiSendMessage,
     responses(
         (status = 200, body = pnex_core::AiTurnResponse),
-        (status = 400, description = "`field-invalid` on `content` (`required`, `max_length:<n>`), or `ai-not-configured`", body = crate::openapi::ErrorDetail),
+        (status = 400, description = "`field-invalid` on `content` (`required`, `max_length:<n>`) or `skill_id` (`not_found`, `not_active`), or `ai-not-configured`", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`ai-disabled`: assistant switched off on this server", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ai-conversation-not-found`: not one of the caller's conversations in this org", body = crate::openapi::ErrorDetail),
         (status = 409, description = "`ai-conversation-busy`, or `ai-confirm-stale` (`confirm` names no held action of the latest answer)", body = crate::openapi::ErrorDetail),
@@ -654,6 +654,18 @@ async fn conversation_send(
         return Ok(super::field_error("content", &token));
     }
     let conv = owned_or_404(&ctx, &org, id).await?;
+    let skill = match body.skill_id {
+        Some(skill_id) => {
+            match crate::services::agent_skills::active_text(&ctx.db, org.org.id, skill_id)
+                .await
+                .map_err(crate::controllers::db_error)?
+            {
+                Ok(text) => Some(text),
+                Err(token) => return Ok(super::field_error("skill_id", token)),
+            }
+        }
+        None => None,
+    };
     let Some(cfg) = config::resolve(
         &ctx.db,
         &ctx.config,
@@ -686,7 +698,8 @@ async fn conversation_send(
         let result = {
             let (ctx, cfg, conv) = (ctx.clone(), cfg.clone(), conv.clone());
             tokio::spawn(async move {
-                let result = run_conversation_turn(&ctx, &org, &cfg, &conv, &content, &body).await;
+                let result =
+                    run_conversation_turn(&ctx, &org, &cfg, &conv, &content, &body, skill).await;
                 (org, result)
             })
             .await
@@ -754,6 +767,7 @@ async fn run_conversation_turn(
     conv: &crate::models::_entities::ai_conversations::Model,
     content: &str,
     body: &pnex_core::AiSendMessage,
+    skill: Option<(String, String)>,
 ) -> Result<(
     agent::AgentReply,
     Vec<pnex_core::AiToolTrace>,
@@ -768,6 +782,7 @@ async fn run_conversation_turn(
             page: p.page.clone(),
             flow_id: p.flow_id,
             device_id: p.device_id,
+            object_id: p.object_id,
         });
     let system = crate::services::ai::context::build_system_prompt(
         &ctx.db,
@@ -784,6 +799,13 @@ async fn run_conversation_turn(
         Some(t) => format!(
             "{system}\n\nThis conversation is frozen at {}: every tool answers as of that instant and never later; tools without a date are not available. Say so when the user asks about what came after.",
             t.to_rfc3339()
+        ),
+        None => system,
+    };
+    // A skill is org text a person activated (D1071): it guides the turn, never the safeguards.
+    let system = match skill {
+        Some((name, text)) => format!(
+            "{system}\n\nSKILL \"{name}\", picked by the user for this message. Follow it within the safeguards above:\n{text}"
         ),
         None => system,
     };
@@ -834,7 +856,7 @@ async fn run_conversation_turn(
             };
             agent::run_confirmed(&deps, &name, &arguments).await
         }
-        None => agent::run_turn(&deps, cfg, cfg.provider, system, history).await?,
+        None => agent::run_turn(&deps, cfg, cfg.provider, system, history, conv.id).await?,
     };
     let trace: Vec<pnex_core::AiToolTrace> = reply
         .tool_trace

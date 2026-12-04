@@ -55,6 +55,8 @@ sequenceDiagram
 
 Le serveur reconstruit l'historique : le client envoie seulement le nouveau message. Un client ne peut donc pas forger un faux résultat d'outil. Chaque appel LLM a `max_tokens` = 4096 et le délai du fournisseur. Au 6ᵉ appel, l'agent force une réponse sans outil.
 
+**Tour suivi (D1072).** Le tour tourne détaché de la requête. À la prise du bail, `ai_conversations.pending` reçoit `{started_at, tool_trace: []}`. Chaque appel d'outil y ajoute sa trace. La libération du bail vide la colonne. `GET …/conversations/{id}` rend `pending` tant que le bail tient. Un client distant interroge cette route après une coupure : quand `pending` disparaît, la réponse est le dernier message.
+
 `tools::execute` appelle d'abord `tools::authorize_tool`. Cette garde vérifie la permission de l'outil au registre IAM (`pnex_api_contract::iam::TOOLS`). Un viewer peut converser, mais un outil d'écriture lui répond `access-denied` + `args.permission`.
 
 ### 2.2 Écritures retenues (tour contaminé)
@@ -143,7 +145,14 @@ Limites de portée :
 - le schéma de l'ontologie de l'org ;
 - un état de l'org : 50 devices, 30 séries O2 et 20 flows au plus ;
 - le résumé de la fiche de la page courante (`knowledge::card_for_page`) ;
+- l'objet d'ontologie ouvert chez le client, `page.object_id` (D1074) : un uuid seulement, que `get_object` lit avec les droits de l'appelant ;
 - la langue du dernier message, sinon celle de l'UI.
+
+Le schéma de l'ontologie cite `aggregate_objects` pour compter, sommer et faire une moyenne. Le prompt interdit de dire « pas d'accès aux données » avant un appel d'outil (D1073).
+
+**Compétence (D1071).** `skill_id` nomme une compétence de l'org (`agents.md` §3.13). Le texte actif de la compétence s'ajoute au prompt de ce tour, après les interdits. Une compétence inconnue ou sans texte actif rend 400 `field-invalid` (`skill_id` : `not_found`, `not_active`), sans appel LLM. L'assistant et les agents partagent donc les mêmes compétences, et la même activation humaine.
+
+Le protocole OpenAI envoie le prompt système comme premier message `system`. Le protocole Anthropic l'envoie dans le champ `system` (SEC-100).
 
 ## 6. UI (Dioxus)
 
@@ -187,6 +196,7 @@ Le test d'un fournisseur rend les mêmes codes, plus `llm-provider-no-key` et `l
 
 - **Unitaires** (`services/ai`) : protocoles Anthropic et OpenAI (fixtures JSON), registre == ensemble autorisé, refus hors registre, gardes des fiches (§9.1).
 - **Intégration** (`crates/pnex-backend/tests/ai.rs`, mock LLM local) : kill-switch, CRUD fournisseurs, tour complet (flow créé en brouillon, 0 deploy), refus `access-denied`, `ai-auth-rejected`, `ai-not-configured`, borne d'appels, conversations, dashboards, rétention, templates.
+- **Client distant** (`tests/ai_remote_client.rs`) : compétence refusée puis active, `pending` suivi jusqu'à la réponse, `object_id` et règle de comptage dans le prompt envoyé.
 - Tests nommés : `update_flow_only_on_a_stopped_flow`, `coupled_dashboard_widget_is_frozen_while_its_flow_runs`, `assistant_works_the_ontology_through_the_ui_services`.
 
 ## 9. Règles de l'assistant (D142–D145)
@@ -206,6 +216,10 @@ Le test d'un fournisseur rend les mêmes codes, plus `llm-provider-no-key` et `l
 | D143 | Édition de flow seulement à l'arrêt. Jamais de deploy, d'arrêt, de suppression ni d'action physique |
 | D144 | Outils dashboards par le service de l'UI, concurrence optimiste. Règle d'extension du registre (§9.3) |
 | D145 | Conversations privées utilisateur × org en base, audit sans contenu dans O2 |
+| D1071 | Compétences de l'assistant = compétences de l'org (`agent_skills`), choisies par message avec `skill_id` (Shan, 2026-12-04) |
+| D1072 | Suivi d'un tour par lecture de `pending`, sans SSE (Shan, 2026-12-04) |
+| D1073 | Règle de comptage dans le prompt, avec test (Shan, 2026-12-04) |
+| D1074 | `page.object_id` : objet ouvert chez le client (Shan, 2026-12-04) |
 
 ### 9.1 D142 : base de connaissance
 
@@ -325,12 +339,12 @@ Le contenu part chez le fournisseur de l'org. Le drawer et la fiche `assistant` 
 |---|---|
 | `GET /api/v1/ai/conversations` | mes conversations dans l'org, paginées (D14) |
 | `POST /api/v1/ai/conversations` | nouvelle conversation, `title` et `frozen_at` facultatifs |
-| `GET /api/v1/ai/conversations/{id}` | messages (reprise) |
+| `GET /api/v1/ai/conversations/{id}` | messages (reprise), `pending` pendant un tour (D1072) |
 | `PATCH /api/v1/ai/conversations/{id}` | renommer |
 | `DELETE /api/v1/ai/conversations/{id}` | effacer |
 | `DELETE /api/v1/ai/conversations` | effacer toutes mes conversations de l'org |
 | `GET /api/v1/ai/conversations/export` | export JSON |
-| `POST /api/v1/ai/conversations/{id}/messages` | `{content, page, language, confirm?}` → `{answer, tool_trace}` |
+| `POST /api/v1/ai/conversations/{id}/messages` | `{content, page, language, confirm?, skill_id?}` → `{answer, tool_trace}` |
 
 Lire, effacer et exporter restent permis kill-switch coupé.
 

@@ -560,6 +560,11 @@ pub struct AiPageContext {
     pub flow_id: Option<i64>,
     #[serde(default)]
     pub device_id: Option<i64>,
+    /// Ontology object open in the client (a company, a meeting...);
+    /// read with the caller's rights (D1074).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "openapi", schema(value_type = Option<String>, format = "uuid"))]
+    pub object_id: Option<uuid::Uuid>,
 }
 
 /// Trace of one tool call shown in the chat (collapsible bubble, deep link to the flow).
@@ -633,6 +638,19 @@ pub enum AiRole {
 pub struct AiConversationDetail {
     pub conversation: AiConversation,
     pub messages: Vec<AiMessage>,
+    /// Turn still running (D1072): poll until it is gone, then its answer is
+    /// the last message.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pending: Option<AiPendingTurn>,
+}
+
+/// A turn in progress: the tool calls already done.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct AiPendingTurn {
+    #[cfg_attr(feature = "openapi", schema(format = DateTime))]
+    pub started_at: String,
+    pub tool_trace: Vec<AiToolTrace>,
 }
 
 /// `POST /api/v1/ai/conversations` (title optional) and `PATCH` (rename).
@@ -663,6 +681,11 @@ pub struct AiSendMessage {
     /// LLM call; `content` is the user's confirmation text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub confirm: Option<u32>,
+    /// Skill of the org (`/agent-skills`) whose active text guides this
+    /// turn (D1071).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "openapi", schema(value_type = Option<String>, format = "uuid"))]
+    pub skill_id: Option<uuid::Uuid>,
 }
 
 /// Answer of one agent turn.

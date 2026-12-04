@@ -464,6 +464,7 @@ Une compétence est du texte stocké et versionné en base (`agent_skills`, `age
 - Une épingle `{ skill_id, version }` vit dans la fiche (`spec.skills`, 20 au plus). Le départ d'un run revérifie l'épingle.
 - Le run reçoit les compétences épinglées comme entrée `skills`, forme tar : `/artifacts/in/skills/<nom>.md`, mode 0444. L'archive est relue en base, rien ne passe par S3. Cette entrée remplace le conteneur `bundle` prévu par D714.
 - Un agent interne lit les compétences comme consignes, sans script.
+- L'assistant lit le texte actif d'une compétence quand un message la nomme (`skill_id`, `ai-assistant.md` D1071).
 
 **Danger :** une compétence est chargée à chaque run. Un texte piégé devient une injection permanente. N'activez jamais une compétence sans lire son diff.
 

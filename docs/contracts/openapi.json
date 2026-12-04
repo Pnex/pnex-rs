@@ -1816,6 +1816,10 @@
               "$ref": "#/components/schemas/AiMessage"
             },
             "type": "array"
+          },
+          "pending": {
+            "$ref": "#/components/schemas/AiPendingTurn",
+            "description": "Turn still running (D1072): poll until it is gone, then its answer is\nthe last message."
           }
         },
         "required": [
@@ -1927,6 +1931,14 @@
               "null"
             ]
           },
+          "object_id": {
+            "description": "Ontology object open in the client (a company, a meeting...);\nread with the caller's rights (D1074).",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "page": {
             "type": [
               "string",
@@ -1934,6 +1946,26 @@
             ]
           }
         },
+        "type": "object"
+      },
+      "AiPendingTurn": {
+        "description": "A turn in progress: the tool calls already done.",
+        "properties": {
+          "started_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "tool_trace": {
+            "items": {
+              "$ref": "#/components/schemas/AiToolTrace"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "started_at",
+          "tool_trace"
+        ],
         "type": "object"
       },
       "AiRetention": {
@@ -2020,6 +2052,14 @@
           },
           "page": {
             "$ref": "#/components/schemas/AiPageContext"
+          },
+          "skill_id": {
+            "description": "Skill of the org (`/agent-skills`) whose active text guides this\nturn (D1071).",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -40285,7 +40325,7 @@
         ]
       },
       "get": {
-        "description": "Every stored message of one of the caller's conversations, with tool traces. Any member.",
+        "description": "Every stored message of one of the caller's conversations, with tool traces, and `pending` while a turn runs (the tool calls already done): poll it to follow a turn or to resume after a reconnect. Any member.",
         "operationId": "ai_conversations_get",
         "parameters": [
           {
@@ -40462,7 +40502,7 @@
     },
     "/api/v1/ai/conversations/{id}/messages": {
       "post": {
-        "description": "Runs one agent turn: the server rebuilds the history, calls the org LLM, may run assistant tools (write tools re-check the caller's write role and never deploy, stop or delete) and stores the turn. Once a turn read outside content (mail, web page, document), its write tools are held (`ai-confirm-required` in the trace); `confirm` runs one held action as stored, without an LLM call. One turn at a time per conversation. Any member.",
+        "description": "Runs one agent turn: the server rebuilds the history, calls the org LLM, may run assistant tools (write tools re-check the caller's write role and never deploy, stop or delete) and stores the turn. Once a turn read outside content (mail, web page, document), its write tools are held (`ai-confirm-required` in the trace); `confirm` runs one held action as stored, without an LLM call. `skill_id` adds the active text of an org skill to this turn. One turn at a time per conversation. Any member.",
         "operationId": "ai_conversations_send",
         "parameters": [
           {
@@ -40515,7 +40555,7 @@
                 }
               }
             },
-            "description": "`field-invalid` on `content` (`required`, `max_length:<n>`), or `ai-not-configured`"
+            "description": "`field-invalid` on `content` (`required`, `max_length:<n>`) or `skill_id` (`not_found`, `not_active`), or `ai-not-configured`"
           },
           "401": {
             "content": {

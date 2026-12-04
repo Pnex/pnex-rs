@@ -215,6 +215,7 @@ fn AssistantDrawer(on_close: Callback, start_turn: Callback<AiSendMessage>) -> E
             language: Some(crate::i18n::current_tag()),
             page: Some(page),
             confirm,
+            skill_id: None,
         });
     };
 

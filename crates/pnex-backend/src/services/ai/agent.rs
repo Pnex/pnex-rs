@@ -109,12 +109,14 @@ impl<S> From<AiError> for LoopEnd<S> {
 
 /// The chat assistant: every registry tool, [`MAX_ITERATIONS`] calls, writes held after
 /// untrusted content.
-pub(crate) struct Chat {
+pub(crate) struct Chat<'a> {
     /// Frozen conversation (D902): only the tools of `frozen::TOOLS`.
     pub frozen: bool,
+    /// Conversation whose turn in progress shows each tool call (D1072).
+    pub progress: (&'a sea_orm::DatabaseConnection, uuid::Uuid),
 }
 
-impl LoopPolicy for Chat {
+impl LoopPolicy for Chat<'_> {
     type Stop = std::convert::Infallible;
     fn specs(&self) -> Vec<ToolSpec> {
         tools::tool_specs()
@@ -146,7 +148,10 @@ impl LoopPolicy for Chat {
     ) -> (ToolTrace, String) {
         (held(name, arguments), HELD_NOTE.to_string())
     }
-    async fn after_tool(&mut self, _entry: &ToolTrace) {}
+    async fn after_tool(&mut self, entry: &ToolTrace) {
+        let (db, id) = self.progress;
+        super::conversations::push_pending(db, id, &super::conversations::trace_dto(entry)).await;
+    }
 }
 
 /// Runs a user turn: loops until a text answer or
@@ -158,6 +163,7 @@ pub async fn run_turn(
     provider: Provider,
     system: String,
     history: Vec<Msg>,
+    conversation: uuid::Uuid,
 ) -> Result<AgentReply, AiError> {
     run_loop(
         deps,
@@ -167,6 +173,7 @@ pub async fn run_turn(
         history,
         &mut Chat {
             frozen: deps.frozen_at.is_some(),
+            progress: (deps.db, conversation),
         },
     )
     .await

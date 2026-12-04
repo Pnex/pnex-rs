@@ -175,6 +175,7 @@ pub async fn create(
         created_at: Set(at),
         updated_at: Set(at),
         frozen_at: Set(frozen_at),
+        pending: Set(None),
     }
     .insert(db)
     .await
@@ -229,7 +230,38 @@ pub async fn detail(
     Ok(AiConversationDetail {
         conversation: dto(conv),
         messages: messages(db, conv.id).await?,
+        pending: pending_of(conv),
     })
+}
+
+/// The turn in progress, while its lease holds (an expired lease is a turn that died).
+fn pending_of(conv: &ai_conversations::Model) -> Option<pnex_core::AiPendingTurn> {
+    if conv.busy_until.is_none_or(|until| until < now()) {
+        return None;
+    }
+    serde_json::from_value(conv.pending.clone()?).ok()
+}
+
+/// Adds one tool call to the turn in progress (best effort: the stored turn is the record).
+pub async fn push_pending(db: &DatabaseConnection, id: Uuid, entry: &AiToolTrace) {
+    let Ok(entry) = serde_json::to_value(entry) else {
+        return;
+    };
+    let res = ai_conversations::Entity::update_many()
+        .col_expr(
+            ai_conversations::Column::Pending,
+            Expr::cust_with_values(
+                "jsonb_set(pending, '{tool_trace}', (pending->'tool_trace') || jsonb_build_array($1::jsonb))",
+                [entry],
+            ),
+        )
+        .filter(ai_conversations::Column::Id.eq(id))
+        .filter(ai_conversations::Column::Pending.is_not_null())
+        .exec(db)
+        .await;
+    if let Err(e) = res {
+        tracing::warn!(conversation = %id, "assistant pending trace update failed: {e}");
+    }
 }
 
 /// Takes the one-turn lease (sized on the provider's `call_timeout`); `false` when a turn is already running.
@@ -245,6 +277,12 @@ pub async fn acquire(
         .col_expr(
             ai_conversations::Column::BusyUntil,
             Expr::value(Some(until)),
+        )
+        .col_expr(
+            ai_conversations::Column::Pending,
+            Expr::value(Some(
+                serde_json::json!({"started_at": at.to_rfc3339(), "tool_trace": []}),
+            )),
         )
         .filter(ai_conversations::Column::Id.eq(id))
         .filter(
@@ -263,6 +301,10 @@ pub async fn release(db: &DatabaseConnection, id: Uuid) {
         .col_expr(
             ai_conversations::Column::BusyUntil,
             Expr::value(Option::<DateTime<FixedOffset>>::None),
+        )
+        .col_expr(
+            ai_conversations::Column::Pending,
+            Expr::value(Option::<serde_json::Value>::None),
         )
         .filter(ai_conversations::Column::Id.eq(id))
         .exec(db)
