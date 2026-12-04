@@ -592,9 +592,13 @@ Le lignage se lit toujours à partir d'un objet, jamais pour toute l'org : une o
 - le lignage des transactions (D574).
 - les flows déployés : leurs déclencheurs et leurs nœuds `pipeline_ask`.
 
-Chaque voisin porte son état : l'état d'un pipeline (§3.15), une Table en retard (`max_age_hours`), un flow arrêté. Le lignage se montre sous deux formes, choix de Shan (2026-12-04) :
-- **Amont et aval, en texte** : la page d'un pipeline, d'une Table, d'un type ou d'un flow liste ses voisins, groupés par sorte, avec leur état. Chaque groupe est paginé.
-- **Vue centrée** : « Voir le lignage » ouvre un graphe centré sur l'objet, avec un niveau de chaque côté. Un clic sur un voisin déplie ses propres voisins. Au-delà de 20 voisins d'une même sorte, le graphe les regroupe en un nœud (« 312 Tables »), et le groupe s'ouvre en liste paginée.
+Chaque voisin porte son état : l'état d'un pipeline (§3.15), une Table en retard (`max_age_hours`), un flow arrêté. Le lignage est un mode de la page de l'objet, à côté d'Observer et de Modifier, choix de Shan (2026-12-04). Ce mode montre un graphe plein écran :
+- à gauche, l'amont de l'objet ;
+- au centre, l'objet. Un pipeline y montre ses étapes à la suite.
+- à droite, l'aval sur un niveau, paginé ;
+- un clic sur un pipeline de l'aval ajoute une colonne avec son propre aval.
+
+Une arête de données a un trait plein. Une arête de déclencheur a un trait pointillé.
 
 Un pipeline en échec ou en pause dit dans la liste ce qu'il touche à un niveau : « bloque 3 Tables, 1 flow ». Le compte vient du même calcul.
 
@@ -970,7 +974,7 @@ Choix de Shan (2026-12-04). Les périodes d'un axe sont `hour`, `day`, `week` (s
 Choix de Shan (2026-12-04). Le studio édite le même document YAML dans un graphe d'étapes et dans le texte (§3.16). Le graphe utilise `EditorShell` (D222) : palette des étapes de D936, inspecteur par étape, état du dernier run par nœud. Une modification dans le graphe réécrit seulement le bloc de l'étape touchée. Vérification et tests restent ceux de D934 et D945. Un pipeline de pack s'ouvre en lecture seule. Remplace le graphe de tables en lecture seule du studio.
 
 ### D1089 — Lignage à partir d'un objet, flows compris
-Choix de Shan (2026-12-04). Le lignage se lit à partir d'un objet de données, un niveau à la fois, jamais pour toute l'org : un graphe de 10 000 pipelines ne se lit pas (§3.16). `GET /lineage/{node}` rend l'amont et l'aval de l'objet, groupés par sorte, avec leur état et un compte par groupe. `GET /lineage/{node}/neighbors` pagine un groupe. Les flows en font partie, pour montrer où passe le volume (pipelines) et où passe le réactif (flows), selon D998. L'UI montre le lignage en texte (amont et aval dans la page de l'objet) et dans une vue centrée, dépliable voisin par voisin. L'appelant voit seulement les voisins qu'il peut lire. Les autres sont comptés, jamais nommés.
+Choix de Shan (2026-12-04). Le lignage se lit à partir d'un objet de données, un niveau à la fois, jamais pour toute l'org : un graphe de 10 000 pipelines ne se lit pas (§3.16). `GET /lineage/{node}` rend l'amont et l'aval de l'objet, groupés par sorte, avec leur état et un compte par groupe. `GET /lineage/{node}/neighbors` pagine un groupe. Les flows en font partie, pour montrer où passe le volume (pipelines) et où passe le réactif (flows), selon D998. L'UI montre le lignage dans un mode Lignage de la page de l'objet, à côté d'Observer et de Modifier : un graphe plein écran, aval paginé. L'appelant voit seulement les voisins qu'il peut lire. Les autres sont comptés, jamais nommés.
 
 ## 6. Interfaces
 
@@ -1118,11 +1122,12 @@ positions:
 
 `/pipelines` a trois onglets : Pipelines, Tables, Connecteurs. La liste des pipelines montre les pipelines d'org et de pack, avec leur origine, leur état, leurs dernières fins, leur position en une ligne et leur prochain run. Un pipeline en échec ou en pause dit dans sa cellule d'état ce qu'il touche à un niveau (D1089). Les exécutions enchaînées passent dans la page de leur cible.
 
-La page d'un pipeline a deux modes :
+La page d'un pipeline a trois modes :
 - **Observer**, par défaut : état, position selon sa sorte, couverture s'il y a un axe de progression, exécutions avec la durée de chaque étape, erreurs groupées par code avec l'action « Reprendre les éléments en échec », pause d'hôte.
 - **Modifier** : le graphe d'étapes et le texte (D1088), la sonde, les tests, l'horaire et le parallélisme. Un pipeline de pack n'a pas ce mode.
+- **Lignage** : le graphe de l'amont, du pipeline et de son aval (§3.16, D1089).
 
-La page d'un pipeline, d'une Table, d'un type ou d'un flow a une section Amont et aval, et un lien « Voir le lignage » vers la vue centrée (D1089).
+La page d'une Table, d'un type d'objet ou d'un flow a aussi un mode Lignage, avec le même graphe centré sur elle (D1089).
 
 `/pipelines/tables/:id` montre une table. Pas de lecteur commun D220, pas de « Reprendre au traitement N ».
 
