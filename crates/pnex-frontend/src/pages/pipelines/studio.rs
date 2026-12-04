@@ -512,7 +512,10 @@ pub fn PipelineStudio(id: String) -> Element {
                                     }
                                 }
                                 if tab() == Tab::Progress {
-                                    super::progress::ProgressPanel { pipeline_id: id() }
+                                    super::progress::ProgressPanel {
+                                        pipeline_id: id(),
+                                        schedule: schedule_label(&current_schedule),
+                                    }
                                 }
                                 if tab() == Tab::Code {
                                     if let Some(c) = check() {

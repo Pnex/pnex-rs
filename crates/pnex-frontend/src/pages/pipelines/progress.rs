@@ -283,7 +283,7 @@ fn InboxView(i: InboxPosition) -> Element {
 }
 
 #[component]
-fn ProgressView(pipeline_id: String, p: PipelineProgress) -> Element {
+fn ProgressView(pipeline_id: String, schedule: String, p: PipelineProgress) -> Element {
     let good = p.state == PipelineState::UpToDate;
     let bad = p.state == PipelineState::Failed;
     let has_items = p.positions.iter().any(|x| matches!(x, Position::Items(_)));
@@ -368,6 +368,10 @@ fn ProgressView(pipeline_id: String, p: PipelineProgress) -> Element {
                 p { class: "text-sm font-medium", {t!("pipe-progress-concurrency")} }
                 dl { class: "space-y-1",
                     Fact {
+                        label: t!("pipe-progress-schedule").to_string(),
+                        value: schedule.clone(),
+                    }
+                    Fact {
                         label: t!("pipe-progress-concurrency-runs").to_string(),
                         value: p.concurrency.runs.to_string(),
                     }
@@ -377,6 +381,9 @@ fn ProgressView(pipeline_id: String, p: PipelineProgress) -> Element {
                             value: p.concurrency.items.to_string(),
                         }
                     }
+                }
+                if p.state == PipelineState::CatchingUp {
+                    p { class: FIELD_HELP, {t!("pipe-progress-schedule-catching-up")} }
                 }
                 if ordered {
                     p { class: FIELD_HELP, {t!("pipe-progress-concurrency-ordered")} }
@@ -403,7 +410,7 @@ fn ProgressView(pipeline_id: String, p: PipelineProgress) -> Element {
 /// The progress of an org pipeline, read again every few seconds while it
 /// runs, catches up or waits for a host, every 30 s otherwise.
 #[component]
-pub(super) fn ProgressPanel(pipeline_id: String) -> Element {
+pub(super) fn ProgressPanel(pipeline_id: String, schedule: String) -> Element {
     let id = use_signal(|| pipeline_id.clone());
     let mut tick = use_signal(|| 0u32);
     let progress = use_resource(move || async move {
@@ -431,7 +438,7 @@ pub(super) fn ProgressPanel(pipeline_id: String) -> Element {
             p { class: "text-sm text-alarm", {localize(&e)} }
         },
         Some(Ok(p)) => rsx! {
-            ProgressView { pipeline_id: id(), p }
+            ProgressView { pipeline_id: id(), schedule: schedule.clone(), p }
         },
     }
 }
