@@ -816,6 +816,9 @@ pub const CONNECTOR_REST_NO_RECORDS: &str = "connector-rest-no-records";
 pub const CONNECTOR_REST_HOST_CHANGED: &str = "connector-rest-host-changed";
 /// More pages than the request allows.
 pub const CONNECTOR_REST_PAGE_LIMIT: &str = "connector-rest-page-limit";
+/// A read in slices met a cursor value lower than the one before: the source
+/// does not give its rows in cursor order (args `cursor`, D1090).
+pub const CONNECTOR_CURSOR_UNORDERED: &str = "connector-cursor-unordered";
 /// A webhook call without a valid signature, or to no webhook: one answer for both.
 pub const HOOK_SIGNATURE_INVALID: &str = "hook-signature-invalid";
 /// A signed webhook call whose body is not JSON.
@@ -1477,6 +1480,7 @@ pub const ALL: &[&str] = &[
     CONNECTOR_REST_NO_RECORDS,
     CONNECTOR_REST_HOST_CHANGED,
     CONNECTOR_REST_PAGE_LIMIT,
+    CONNECTOR_CURSOR_UNORDERED,
     HOOK_SIGNATURE_INVALID,
     HOOK_BODY_INVALID,
     HOOK_INBOX_FULL,

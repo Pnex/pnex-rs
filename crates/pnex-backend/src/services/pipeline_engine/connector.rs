@@ -369,14 +369,13 @@ async fn mysql(
         (Some(ident), Some(_)) => format!("SELECT * FROM ({query}\n) q ORDER BY q.{ident}"),
         _ => query.clone(),
     };
-    let mut slicer = Slicer::new(
-        rest::csv_line(&names),
-        cap(),
-        read.as_ref()
-            .is_some_and(|r| r.slices)
-            .then_some(at)
-            .flatten(),
-    );
+    let at = read
+        .as_ref()
+        .is_some_and(|r| r.slices)
+        .then_some(at)
+        .flatten();
+    // The query orders by the cursor: no order check.
+    let mut slicer = Slicer::new(rest::csv_line(&names), cap(), at.is_some(), None);
     {
         let mut stream = sqlx::raw_sql(sqlx::AssertSqlSafe(rows_query)).fetch(&mut conn);
         loop {
@@ -397,7 +396,8 @@ async fn mysql(
                         .unwrap_or_default()
                 })
                 .collect();
-            if !slicer.push(&cells)? {
+            let value = at.and_then(|i| cells.get(i)).cloned();
+            if !slicer.push(&cells, value)? {
                 break;
             }
         }
@@ -448,12 +448,16 @@ struct Slicer {
     /// The last value whose rows are all kept.
     kept: Option<String>,
     cap: u64,
-    cursor: Option<usize>,
+    /// Slices: the rows come with their cursor value.
+    cursor: bool,
+    /// A source whose order is not known: a value lower than the one before
+    /// fails the read, named by this cursor column (D1090).
+    ordered: Option<String>,
     capped: bool,
 }
 
 impl Slicer {
-    fn new(header: String, cap: u64, cursor: Option<usize>) -> Self {
+    fn new(header: String, cap: u64, cursor: bool, ordered: Option<String>) -> Self {
         Slicer {
             out: Spool::new(cap),
             done: header,
@@ -462,6 +466,7 @@ impl Slicer {
             kept: None,
             cap,
             cursor,
+            ordered,
             capped: false,
         }
     }
@@ -470,13 +475,27 @@ impl Slicer {
         self.out.len() + (self.done.len() + self.group.len()) as u64
     }
 
-    /// Adds a row; `false`: the cap is reached, the read stops there.
-    fn push(&mut self, cells: &[String]) -> Result<bool, Failure> {
+    /// Adds a row with its cursor value; `false`: the cap is reached, the
+    /// read stops there.
+    fn push(&mut self, cells: &[String], value: Option<String>) -> Result<bool, Failure> {
         let line = rest::csv_line(cells);
-        match self.cursor {
+        match value.filter(|_| self.cursor) {
             None => self.done.push_str(&line),
-            Some(at) => {
-                let v = cells.get(at).cloned().unwrap_or_default();
+            Some(v) => {
+                // A row without a value stays with the rows around it.
+                let v = if v.is_empty() {
+                    self.value.clone().unwrap_or_default()
+                } else {
+                    v
+                };
+                if let (Some(column), Some(before)) = (&self.ordered, &self.value) {
+                    if !v.is_empty() && cursor_after(before, &v) {
+                        return Err(fail(
+                            err_codes::CONNECTOR_CURSOR_UNORDERED,
+                            json!({ "cursor": column }),
+                        ));
+                    }
+                }
                 if self.value.as_ref() != Some(&v) {
                     // A new value: the rows of the one before are whole.
                     self.done.push_str(&std::mem::take(&mut self.group));
@@ -484,11 +503,9 @@ impl Slicer {
                 }
                 if self.size() + line.len() as u64 > self.cap {
                     // One value alone holds more than the cap: no slice keeps every row.
-                    if self.kept.is_none() {
+                    if !self.cut() {
                         return Err(too_large());
                     }
-                    self.group.clear();
-                    self.capped = true;
                     return Ok(false);
                 }
                 self.group.push_str(&line);
@@ -499,6 +516,17 @@ impl Slicer {
             self.done.clear();
         }
         Ok(true)
+    }
+
+    /// Stops after the last value whose rows are all read; `false` when no
+    /// value is whole yet.
+    fn cut(&mut self) -> bool {
+        if !self.cursor || self.kept.is_none() {
+            return false;
+        }
+        self.group.clear();
+        self.capped = true;
+        true
     }
 
     /// The CSV, and the value it stopped after when capped.
@@ -525,7 +553,10 @@ async fn rest(
         (Some(cur), Some(r)) if !r.from.is_empty() => Some((cur.param.clone(), r.from.clone())),
         _ => None,
     };
-    let mut out = Spool::new(MAX_BYTES);
+    // Pages in cursor order are cut in slices like a database read (D1090).
+    // Their order is not known: the slicer checks it.
+    let slicing = read.as_ref().is_some_and(|r| r.slices) && c.cursor.is_some();
+    let mut slicer = None::<Slicer>;
     let mut top = String::new();
     let first = t.url(&q.path);
     let (mut received, mut columns) = (0u64, None::<Vec<RestColumn>>);
@@ -544,6 +575,10 @@ async fn rest(
             }
         };
         let mut res = t.get(url.clone(), &params).await.map_err(refused)?;
+        if slicing {
+            // The slicer bounds what is kept: here one page only.
+            received = 0;
+        }
         let next = res
             .headers()
             .get(reqwest::header::LINK)
@@ -572,24 +607,33 @@ async fn rest(
         let records = q
             .records(&page)
             .ok_or_else(|| refused(err_codes::CONNECTOR_REST_NO_RECORDS))?;
-        let mut csv = String::new();
-        let cols = columns.get_or_insert_with(|| {
-            let c = q.columns_for(records.first());
-            csv.push_str(&rest::csv_line(c.iter().map(|c| c.name.as_str())));
-            c
+        let cols = columns.get_or_insert_with(|| q.columns_for(records.first()));
+        let out = slicer.get_or_insert_with(|| {
+            Slicer::new(
+                rest::csv_line(cols.iter().map(|c| c.name.as_str())),
+                cap(),
+                slicing,
+                c.cursor.as_ref().map(|cur| cur.column.clone()),
+            )
         });
+        let mut capped = false;
         for r in records {
-            csv.push_str(&rest::csv_line(
-                cols.iter().map(|c| rest::cell(r, &c.pointer)),
-            ));
-            if let Some(cur) = &c.cursor {
-                let v = rest::cell(r, &cur.column);
-                if !v.is_empty() && (top.is_empty() || cursor_after(&v, &top)) {
-                    top = v;
+            let cells: Vec<String> = cols.iter().map(|c| rest::cell(r, &c.pointer)).collect();
+            let value = c.cursor.as_ref().map(|cur| rest::cell(r, &cur.column));
+            if let Some(v) = value.as_ref().filter(|v| !v.is_empty()) {
+                if top.is_empty() || cursor_after(v, &top) {
+                    top = v.clone();
                 }
             }
+            if !out.push(&cells, value)? {
+                capped = true;
+                break;
+            }
         }
-        out.push(csv.as_bytes())?;
+        if capped {
+            done = true;
+            break;
+        }
         let short = q.page_size.is_some_and(|s| records.len() < s as usize);
         let more = match q.paging {
             Paging::None => false,
@@ -621,18 +665,23 @@ async fn rest(
             break;
         }
     }
-    if !done {
+    // With slices, the page limit cuts like the byte cap.
+    if !done && !slicer.as_mut().is_some_and(Slicer::cut) {
         return Err(fail(
             err_codes::CONNECTOR_REST_PAGE_LIMIT,
             json!({ "max": q.max_pages() }),
         ));
     }
+    let (out, cut) = match slicer {
+        Some(s) => s.finish()?,
+        None => (Spool::new(cap()).finish(), None),
+    };
     let next = read.map(|r| Next {
-        capped: false,
-        value: top,
+        capped: cut.is_some(),
+        value: cut.unwrap_or(top),
         full: r.full,
     });
-    Ok((out.finish(), next))
+    Ok((out, next))
 }
 
 /// Reads the calls a webhook kept past the last one read (D795). The cursor
@@ -745,7 +794,7 @@ mod tests {
     #[test]
     fn a_slice_ends_between_two_cursor_values() {
         // Header 13 bytes, rows 6 each: room for the header and four rows.
-        let mut s = Slicer::new("code,updated\n".into(), 37, Some(1));
+        let mut s = Slicer::new("code,updated\n".into(), 37, true, None);
         let mut taken = 0;
         for (c, v) in [
             ("A1", "1"),
@@ -754,7 +803,7 @@ mod tests {
             ("D2", "2"),
             ("E3", "3"),
         ] {
-            if !s.push(&row(c, v)).unwrap() {
+            if !s.push(&row(c, v), Some(v.to_string())).unwrap() {
                 break;
             }
             taken += 1;
@@ -765,9 +814,9 @@ mod tests {
         assert_eq!(text(out), "code,updated\nA1,1\r\nB1,1\r\nC2,2\r\nD2,2\r\n");
 
         // The cap falls inside the second value: its rows wait whole.
-        let mut s = Slicer::new("code,updated\n".into(), 30, Some(1));
+        let mut s = Slicer::new("code,updated\n".into(), 30, true, None);
         for (c, v) in [("A1", "1"), ("B2", "2"), ("C2", "2"), ("D2", "2")] {
-            if !s.push(&row(c, v)).unwrap() {
+            if !s.push(&row(c, v), Some(v.to_string())).unwrap() {
                 break;
             }
         }
@@ -778,8 +827,33 @@ mod tests {
         );
 
         // One value alone past the cap: no slice keeps all its rows.
-        let mut s = Slicer::new("code,updated\n".into(), 20, Some(1));
-        assert!(s.push(&row("A1", "1")).unwrap());
-        assert_eq!(s.push(&row("B1", "1")).unwrap_err().code, "too_large");
+        let mut s = Slicer::new("code,updated\n".into(), 20, true, None);
+        assert!(s.push(&row("A1", "1"), Some("1".into())).unwrap());
+        assert_eq!(
+            s.push(&row("B1", "1"), Some("1".into())).unwrap_err().code,
+            "too_large"
+        );
+    }
+
+    #[test]
+    fn a_source_out_of_cursor_order_fails_a_sliced_read() {
+        let mut s = Slicer::new("code,v\n".into(), 1000, true, Some("/v".into()));
+        for (c, v) in [("A", "2"), ("B", ""), ("C", "10")] {
+            assert!(s.push(&row(c, v), Some(v.into())).unwrap());
+        }
+        let e = s.push(&row("D", "9"), Some("9".into())).unwrap_err();
+        assert_eq!(e.code, err_codes::CONNECTOR_CURSOR_UNORDERED);
+        // The page limit cuts after the last whole value.
+        let mut s = Slicer::new("code,v\n".into(), 1000, true, None);
+        assert!(!s.cut());
+        for (c, v) in [("A", "1"), ("B", "2")] {
+            s.push(&row(c, v), Some(v.into())).unwrap();
+        }
+        assert!(s.cut());
+        let (out, cut) = s.finish().unwrap();
+        assert_eq!(
+            (text(out).as_str(), cut.as_deref()),
+            ("code,v\nA,1\r\n", Some("1"))
+        );
     }
 }

@@ -980,7 +980,7 @@ Choix de Shan (2026-12-04). Avant, une lecture `connector` qui dépassait son pl
 Mise en œuvre (lot 2, 2026-12-04) :
 - **PostgreSQL** : le moteur mesure la tranche avant le `COPY`, à 80 % du plafond, dans le même instantané. Un `COPY` arrêté en route rend la connexion inutilisable. Si la tranche dépasse quand même le plafond, le run échoue (`too_large`).
 - **MySQL** : la coupe se fait ligne à ligne, dans l'ordre du curseur.
-- **REST** : pas de tranches. La lecture échoue toujours au plafond (§7).
+- **REST** : la coupe se fait ligne à ligne, page après page. La limite de pages coupe comme le plafond. L'ordre d'une API n'est pas connu, donc le moteur le vérifie, choix de Shan (2026-12-05). Si une valeur du curseur est plus petite que la précédente, le run échoue (`connector-cursor-unordered`) et le curseur reste. Une ligne sans valeur du curseur reste avec les lignes voisines.
 - **Pas de tranches avec `replace: true`** : chaque tranche remplacerait la précédente.
 - **Une seule valeur du curseur plus grande que le plafond** : le run échoue (`too_large`).
 - `pipeline_cursors.capped` garde l'arrêt au plafond. Un curseur arrêté au plafond met le pipeline en `catching_up`.
@@ -1239,7 +1239,6 @@ La page d'une Table, d'un type d'objet ou d'un flow a aussi un mode Lignage, ave
 
 Droit des routes `/lineage` : `lineage:read`, tenu par le plus bas rôle géré (Viewer), choix de Shan (2026-12-05). Chaque voisin demande en plus le droit de lecture de sa sorte (`pipelines:read`, `datasets:read` et marquages, `ontology:read`, `flows:read`). Une source connecteur demande `connectors:read`, une source hôte `pipelines:read`. Sans ce droit, il est compté comme caché. L'objet central demande son propre droit, sinon 404 : son existence ne fuit pas.
 
-- Tranches (D1090) : une source REST doit rendre ses pages dans l'ordre du curseur. Dire comment le document le déclare, ou comment le moteur le vérifie.
 
 **Limites de structure (audit du 2026-12-04, choix de Shan : questions ouvertes) :**
 

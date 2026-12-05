@@ -512,6 +512,12 @@ async fn spawn_api() -> u16 {
                     .collect();
                 axum::Json(json!({ "data": data }))
             }),
+        )
+        .route(
+            "/api/shuffled",
+            get(|| async {
+                axum::Json(json!({ "data": [{ "code": "B2", "v": 2 }, { "code": "A1", "v": 1 }] }))
+            }),
         );
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let port = listener.local_addr().unwrap().port();
@@ -667,6 +673,75 @@ async fn a_rest_cursor_sends_the_last_value() {
         // Without `since=3` the API would send the three records again.
         let r = api.run(&ctx, &p).await;
         assert_eq!(r["state"], "done", "{r}");
+        let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
+        assert_eq!(table_rows(&list, "api_table"), 3, "{list}");
+    })
+    .await;
+}
+
+/// D1090: a REST read past its cap goes on in slices, and a source that
+/// does not give its records in cursor order fails instead of losing rows.
+#[tokio::test]
+#[serial]
+async fn a_rest_cursor_read_goes_on_in_slices_in_cursor_order() {
+    use pnex_backend::services::pipeline_engine::connector::READ_CAP;
+    use std::sync::atomic::Ordering;
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        let port = spawn_api().await;
+        let (s, c) = api
+            .call(
+                "POST",
+                "/api/v1/connectors",
+                Some(
+                    json!({ "name": "api", "kind": "rest", "host": "127.0.0.1", "port": port,
+                             "tls": false, "rest": { "base_path": "/api" } }),
+                ),
+            )
+            .await;
+        assert_eq!(s, 201, "{c}");
+        let cursor = Some(json!({ "column": "/v", "param": "since" }));
+        let feed = api
+            .save(
+                "feed",
+                &rest_doc(json!({ "path": "/feed", "records": "/data" }), cursor.clone()),
+            )
+            .await;
+        // A 13-byte header and 11-byte records: one value per slice.
+        READ_CAP.store(30, Ordering::Relaxed);
+        let mut capped = Vec::new();
+        for _ in 0..3 {
+            let r = api.run(&ctx, &feed).await;
+            assert_eq!(r["state"], "done", "{r}");
+            let kept = sql(
+                &ctx.db,
+                &format!("SELECT value, capped FROM pipeline_cursors WHERE org_id = {org} AND pipeline = '{feed}'"),
+            )
+            .await;
+            capped.push((
+                kept[0].try_get::<String>("", "value").unwrap(),
+                kept[0].try_get::<bool>("", "capped").unwrap(),
+            ));
+        }
+        let shuffled = api
+            .save(
+                "shuffled",
+                &rest_doc(json!({ "path": "/shuffled", "records": "/data" }), cursor),
+            )
+            .await;
+        let r = api.run(&ctx, &shuffled).await;
+        READ_CAP.store(pnex_core::ingest::DOWNLOAD_MAX_BYTES, Ordering::Relaxed);
+        assert_eq!(
+            capped,
+            [("1".into(), true), ("2".into(), true), ("3".into(), false)]
+        );
+        assert_eq!(r["state"], "failed", "{r}");
+        assert_eq!(r["code"], "connector-cursor-unordered", "{r}");
         let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
         assert_eq!(table_rows(&list, "api_table"), 3, "{list}");
     })

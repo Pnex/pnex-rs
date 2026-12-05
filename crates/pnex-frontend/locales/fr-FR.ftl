@@ -4678,6 +4678,7 @@ err-connector-rest-status = L'API a répondu par une erreur.
 err-connector-rest-not-json = L'API n'a pas répondu en JSON.
 err-connector-rest-no-records = Aucune liste d'enregistrements à l'endroit indiqué par la requête : vérifiez le chemin des enregistrements.
 err-connector-rest-host-changed = Une page suivante pointait vers un autre hôte : l'import s'est arrêté.
+err-connector-cursor-unordered = La source ne rend pas ses lignes dans l'ordre du curseur { $cursor } : la lecture par tranches perdrait des lignes. Triez la requête par cette colonne.
 err-connector-rest-page-limit = Plus de pages que cette requête n'en autorise : relevez la limite ou resserrez la requête.
 err-hook-signature-invalid = Cet appel n'est pas signé avec le secret du webhook.
 err-hook-body-invalid = Le webhook a reçu un corps qui n'est pas du JSON.
