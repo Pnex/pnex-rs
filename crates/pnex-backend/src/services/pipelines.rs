@@ -555,6 +555,16 @@ pub async fn list(
     Ok((total, items))
 }
 
+/// Every pipeline of the org, by name, with its current document.
+pub async fn all(db: &DatabaseConnection, org_id: i64) -> Result<Vec<Pipeline>, DbErr> {
+    let sql = format!("{} WHERE org_id = $1 ORDER BY name", pipeline_select());
+    db.query_all_raw(stmt(&sql, vec![org_id.into()]))
+        .await?
+        .iter()
+        .map(pipeline_of)
+        .collect()
+}
+
 /// Saves a new version over the one that was read.
 pub async fn update(
     ctx: &AppContext,

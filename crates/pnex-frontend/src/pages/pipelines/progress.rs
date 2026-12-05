@@ -21,7 +21,7 @@ const STILL_EVERY: u32 = 6;
 /// Partitions read per click, the most `…/partitions` gives.
 const PAGE: usize = 100;
 
-fn state_label(s: PipelineState) -> String {
+pub(super) fn state_label(s: PipelineState) -> String {
     match s {
         PipelineState::Due => t!("pipe-state-due"),
         PipelineState::Running => t!("pipe-state-running"),

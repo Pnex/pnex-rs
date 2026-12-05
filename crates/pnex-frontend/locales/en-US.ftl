@@ -3938,7 +3938,7 @@ flows-action-trigger-action = Action
 flows-action-trigger-none = No action is declared in the ontology yet: add one to a type (or install the Maintenance pack).
 flows-pipeline-trigger-help = One message per event of the chosen pipeline.
 flows-pipeline-trigger-pipeline = Pipeline
-flows-pipeline-trigger-pack = Pipeline of a pack…
+flows-pipeline-trigger-org = Org pipelines
 flows-pipeline-trigger-on = Event
 flows-pipeline-trigger-all = All
 flows-pipeline-trigger-run-finished = Run finished
@@ -7232,6 +7232,28 @@ pipe-col-target = Target
 pipe-col-state = State
 pipe-col-steps = Steps
 pipe-col-trigger = Trigger
+pipe-col-pipeline = Pipeline
+pipe-col-runs = Last 20 runs
+pipe-col-progress = Progress
+pipe-col-next = Next
+pipe-col-writes = Writes to
+pipe-board-all = All
+pipe-board-origin-org = Org
+pipe-board-origin-pack = Pack { $pack }
+pipe-board-ticks = Last { $runs } runs, { $failed } failed or lost
+pipe-board-last = { $at }, { $rows ->
+    [one] { $rows } row
+   *[other] { $rows } rows
+}
+pipe-board-no-run = No run yet
+pipe-board-items = { $done } of { $total } items read
+pipe-board-cursor = Read up to { $value }
+pipe-board-inbox = { $unread ->
+    [one] { $unread } call unread
+   *[other] { $unread } calls unread
+}
+pipe-board-pause = { $host } paused until { $until }.
+pipe-board-pause-help = The host refused calls. The pipelines that read it start again by themselves at that time.
 pipe-col-started = Started
 pipe-needs-table = No tables yet: a pipeline reads at least one. Create one in the Tables tab.
 pipe-source = Table read

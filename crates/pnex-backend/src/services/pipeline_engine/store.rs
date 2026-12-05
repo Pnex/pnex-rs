@@ -2511,6 +2511,18 @@ pub async fn progress_of(
     full: bool,
     now: DateTime<Utc>,
 ) -> Result<pnex_core::pipelines::PipelineProgress, DatasetError> {
+    let schedule = pack_schedule(db, org, sp, now).await?;
+    Ok(super::observe::read(db, org, &sp.id(), &sp.doc, schedule, full, now).await?)
+}
+
+/// The next run of a pack pipeline for the org and the pipeline upstream
+/// that holds it back, by the scheduler's rules.
+pub async fn pack_schedule(
+    db: &DatabaseConnection,
+    org: i64,
+    sp: &Shipped,
+    now: DateTime<Utc>,
+) -> Result<super::observe::Schedule, DatasetError> {
     let next_run_at = match sp.doc.schedule.as_deref().and_then(duration_ms) {
         None => None,
         Some(_) if due(db, org, sp, now, true).await? => Some(now),
@@ -2531,10 +2543,29 @@ pub async fn progress_of(
             break;
         }
     }
-    let schedule = super::observe::Schedule {
+    Ok(super::observe::Schedule {
         next_run_at,
         every_ms: sp.doc.schedule.as_deref().and_then(duration_ms),
         upstream: held_by,
-    };
-    Ok(super::observe::read(db, org, &sp.id(), &sp.doc, schedule, full, now).await?)
+    })
+}
+
+/// The pipelines of the packs the org installed.
+pub async fn installed_all(
+    db: &DatabaseConnection,
+    org: i64,
+) -> Result<Vec<&'static Shipped>, sea_orm::DbErr> {
+    let packs: Vec<String> = db
+        .query_all_raw(stmt(
+            "SELECT key FROM packs WHERE org_id = $1",
+            vec![org.into()],
+        ))
+        .await?
+        .iter()
+        .map(|r| r.try_get::<String>("", "key"))
+        .collect::<Result<_, _>>()?;
+    Ok(shipped()
+        .iter()
+        .filter(|s| packs.contains(&s.pack))
+        .collect())
 }

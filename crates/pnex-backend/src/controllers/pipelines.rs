@@ -23,6 +23,7 @@ pub fn routes() -> Routes {
     Routes::new()
         .prefix("/api/v1")
         .add("/pipelines", get(list).post(create))
+        .add("/pipelines/board", get(board))
         .add("/pipelines/validate", post(validate))
         .add("/pipelines/probe", post(probe))
         .add("/pipelines/{id}", get(one).put(update).delete(remove))
@@ -62,6 +63,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
     #[openapi(paths(
         list,
+        board,
         one,
         create,
         validate,
@@ -901,6 +903,134 @@ async fn list(
         )),
         Err(e) => pipeline_error(e),
     }
+}
+
+/// Which pipelines of the list to read (§6.3).
+#[derive(serde::Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
+struct BoardQuery {
+    #[param(value_type = Option<i64>)]
+    limit: Option<String>,
+    #[param(value_type = Option<i64>)]
+    offset: Option<String>,
+    /// Only the pipelines in this state.
+    #[param(value_type = Option<pnex_core::pipelines::PipelineState>)]
+    state: Option<String>,
+    /// Part of a name, a ref or a Table written (case-insensitive).
+    q: Option<String>,
+    /// Only the org's pipelines or only those of its packs.
+    #[param(value_type = Option<pnex_core::pipelines::PipelineOrigin>)]
+    origin: Option<String>,
+    /// Label filter `name` / `name:value` (D218): org pipelines only, a pack pipeline carries no labels.
+    label: Option<String>,
+}
+
+/// `GET /api/v1/pipelines/board`
+#[utoipa::path(
+    get,
+    path = "/api/v1/pipelines/board",
+    tag = "pipelines",
+    operation_id = "pipelines_board",
+    summary = "List the pipelines with their state",
+    description = "The org's pipelines and those of the packs it installed, by name: state and reason, how the last 20 runs ended, the first position, the next run and the Tables written. A cursor's `value` is given only to a holder of `datasets:read` cleared for every marking of the Tables the pipeline writes. `counts` gives the number of pipelines in each state among those matching `q` and `origin`; `pauses` the host pauses now. `label` keeps the org pipelines that carry the labels (D218). Requires `pipelines:read`. Paginated (`limit`/`offset`).",
+    params(BoardQuery),
+    responses(
+        (status = 200, body = pnex_core::pipelines::PipelineBoard),
+        (status = 400, description = "`field-invalid`: a bad `state` or `origin`, `q` over 255 characters; an invalid `label` filter", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn board(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Query(q): Query<BoardQuery>,
+) -> Result<Response> {
+    use crate::services::pipeline_engine::board;
+    fn parse<T: serde::de::DeserializeOwned>(
+        v: Option<&str>,
+    ) -> std::result::Result<Option<T>, ()> {
+        v.map(|s| serde_json::from_value(serde_json::Value::String(s.into())))
+            .transpose()
+            .map_err(|_| ())
+    }
+    let Ok(state) = parse(q.state.as_deref()) else {
+        return Ok(super::field_error("state", "invalid"));
+    };
+    let Ok(origin) = parse(q.origin.as_deref()) else {
+        return Ok(super::field_error("origin", "invalid"));
+    };
+    if q.q.as_ref().is_some_and(|v| v.chars().count() > 255) {
+        return Ok(super::field_error("q", "max_length:255"));
+    }
+    let labeled = pagination::LabeledPageQuery {
+        label: q.label.clone(),
+        ..Default::default()
+    };
+    let only = match labeled
+        .uuids(&ctx.db, org.org.id, pnex_core::resources::KIND_PIPELINE)
+        .await
+    {
+        Ok(only) => only,
+        Err(resp) => return Ok(resp),
+    };
+    let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
+    let query = board::BoardQuery {
+        state,
+        q: q.q.as_deref(),
+        origin,
+        only: only.map(|ids| ids.iter().map(Uuid::to_string).collect()),
+        limit: page.limit,
+        offset: page.offset,
+    };
+    let mut read = match board::board(&ctx.db, org.org.id, &query, chrono::Utc::now()).await {
+        Ok(r) => r,
+        Err(e) => return super::datasets::dataset_error(e),
+    };
+    // A cursor's value is source data: shown as `…/progress` shows it, to a
+    // reader of Tables cleared for every Table the pipeline writes.
+    for row in &mut read.rows {
+        let Some(p) = row.position.as_mut().filter(|p| p.value.is_some()) else {
+            continue;
+        };
+        let mut cleared = org.can("datasets:read");
+        for name in &row.writes {
+            if !cleared {
+                break;
+            }
+            match datasets_by_name(&ctx, org.org.id, name).await {
+                Ok(Some(table)) => {
+                    cleared = super::datasets::governed(&ctx, &org, table, "progress")
+                        .await
+                        .is_none();
+                }
+                Ok(None) => {}
+                Err(_) => cleared = false,
+            }
+        }
+        if !cleared {
+            p.value = None;
+        }
+    }
+    let filters: Vec<(String, String)> = [
+        ("state", &q.state),
+        ("q", &q.q),
+        ("origin", &q.origin),
+        ("label", &q.label),
+    ]
+    .into_iter()
+    .filter_map(|(k, v)| v.clone().map(|v| (k.to_string(), v)))
+    .collect();
+    let mut body = pagination::envelope(
+        "/api/v1/pipelines/board",
+        &filters,
+        page,
+        read.count,
+        read.rows,
+    );
+    body["counts"] = serde_json::to_value(read.counts).unwrap_or_default();
+    body["pauses"] = serde_json::to_value(read.pauses).unwrap_or_default();
+    format::json(body)
 }
 
 /// `POST /api/v1/pipelines`

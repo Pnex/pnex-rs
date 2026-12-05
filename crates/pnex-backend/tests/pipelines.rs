@@ -335,6 +335,28 @@ async fn isolation_between_orgs_and_viewer_read_only() {
         )
         .await;
         assert_eq!(s, 403);
+        // The list holds the caller's org only (R1), and needs a member of it.
+        let (s, _) = call(
+            &server,
+            "GET",
+            "/api/v1/pipelines/board",
+            &env.bob,
+            org_a,
+            None,
+        )
+        .await;
+        assert_eq!(s, 403);
+        let (s, b) = call(
+            &server,
+            "GET",
+            "/api/v1/pipelines/board",
+            &env.bob,
+            org_b,
+            None,
+        )
+        .await;
+        assert_eq!(s, 200, "{b}");
+        assert!(!b.to_string().contains(&id), "{b}");
 
         common::join_org(
             &server,

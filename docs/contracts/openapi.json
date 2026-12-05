@@ -4231,6 +4231,53 @@
         ],
         "type": "string"
       },
+      "BoardPosition": {
+        "description": "The first position of a pipeline in one line: items read of the total,\nthe cursor's value, or the calls unread.",
+        "properties": {
+          "complete_through": {
+            "description": "Items: the last period of the progress axis every partition read in full.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "done": {
+            "description": "Items done or settled empty.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PositionKind"
+          },
+          "total": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "unread": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "BrowserAgent": {
         "description": "A browser agent of the org (a device of the `browser_agent` model).",
         "properties": {
@@ -26718,6 +26765,127 @@
         ],
         "type": "object"
       },
+      "PipelineBoard": {
+        "description": "A page of the pipeline list, with the count of each state over the whole\nlist and the host pauses now (§6.3).",
+        "properties": {
+          "count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "counts": {
+            "items": {
+              "$ref": "#/components/schemas/StateCount"
+            },
+            "type": "array"
+          },
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pauses": {
+            "items": {
+              "$ref": "#/components/schemas/HostPause"
+            },
+            "type": "array"
+          },
+          "previous": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/PipelineBoardRow"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results",
+          "counts",
+          "pauses"
+        ],
+        "type": "object"
+      },
+      "PipelineBoardRow": {
+        "description": "One pipeline of the list, org or pack (§6.3).",
+        "properties": {
+          "last_rows": {
+            "description": "Rows the last run wrote.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "last_run_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "next_run_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "origin": {
+            "$ref": "#/components/schemas/PipelineOrigin"
+          },
+          "pack": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "position": {
+            "$ref": "#/components/schemas/BoardPosition"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/PipelineReason"
+          },
+          "ref": {
+            "description": "An org pipeline's id, or `<pack>/<key>`.",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PipelineState"
+          },
+          "ticks": {
+            "description": "How the last 20 runs ended, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/PipelineRunEnd"
+            },
+            "type": "array"
+          },
+          "writes": {
+            "description": "The Tables it writes.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ref",
+          "name",
+          "origin",
+          "state",
+          "ticks",
+          "writes"
+        ],
+        "type": "object"
+      },
       "PipelineCheck": {
         "description": "What a pipeline document reads and writes, once checked and tested.",
         "properties": {
@@ -26888,6 +27056,14 @@
           "label"
         ],
         "type": "object"
+      },
+      "PipelineOrigin": {
+        "description": "Where a pipeline comes from: the org wrote it, or a pack it installed ships it.",
+        "enum": [
+          "org",
+          "pack"
+        ],
+        "type": "string"
       },
       "PipelineProbe": {
         "description": "A probe (D944): a document read up to the step that outputs `step`, on\none row, without writes.",
@@ -27746,6 +27922,15 @@
             "description": "A `connector` step reading the inbox of a webhook (D795)."
           }
         ]
+      },
+      "PositionKind": {
+        "description": "The sort of a position (D1078).",
+        "enum": [
+          "items",
+          "cursor",
+          "inbox"
+        ],
+        "type": "string"
       },
       "PositionResult": {
         "description": "A fictitious position measured on closing prices (D534).",
@@ -33117,6 +33302,23 @@
           }
         ],
         "description": "Body of a batch start: the same steps and options on many media, as one\nrequest each (media.md D983, D985: regenerate the recognition of a\nselection with the profiles of the moment)."
+      },
+      "StateCount": {
+        "description": "How many pipelines of the list are in one state.",
+        "properties": {
+          "count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PipelineState"
+          }
+        },
+        "required": [
+          "state",
+          "count"
+        ],
+        "type": "object"
       },
       "StateInput": {
         "description": "`POST /mailboxes/{id}/state`.",
@@ -93592,6 +93794,130 @@
         "tags": [
           "pipelines"
         ]
+      }
+    },
+    "/api/v1/pipelines/board": {
+      "get": {
+        "description": "The org's pipelines and those of the packs it installed, by name: state and reason, how the last 20 runs ended, the first position, the next run and the Tables written. A cursor's `value` is given only to a holder of `datasets:read` cleared for every marking of the Tables the pipeline writes. `counts` gives the number of pipelines in each state among those matching `q` and `origin`; `pauses` the host pauses now. `label` keeps the org pipelines that carry the labels (D218). Requires `pipelines:read`. Paginated (`limit`/`offset`).",
+        "operationId": "pipelines_board",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Only the pipelines in this state.",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PipelineState"
+            }
+          },
+          {
+            "description": "Part of a name, a ref or a Table written (case-insensitive).",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only the org's pipelines or only those of its packs.",
+            "in": "query",
+            "name": "origin",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PipelineOrigin"
+            }
+          },
+          {
+            "description": "Label filter `name` / `name:value` (D218): org pipelines only, a pack pipeline carries no labels.",
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineBoard"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid`: a bad `state` or `origin`, `q` over 255 characters; an invalid `label` filter"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `pipelines:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the pipelines with their state",
+        "tags": [
+          "pipelines"
+        ],
+        "x-pnex-as-of": "current_only"
       }
     },
     "/api/v1/pipelines/packs/{pack}/{key}/concurrency": {

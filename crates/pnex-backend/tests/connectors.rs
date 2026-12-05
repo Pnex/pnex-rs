@@ -1115,6 +1115,27 @@ async fn an_org_pipeline_reads_a_connector_past_its_cursor() {
         let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
         assert_eq!(table_rows(&list, "Events"), 3, "{list}");
 
+        // §6.3: the list gives the cursor's value to a reader cleared for the
+        // Table it writes, and only then: a marking hides it, the owner too.
+        let cursor_on_board = || async {
+            let (s, b) = api.call("GET", "/api/v1/pipelines/board?origin=org", None).await;
+            assert_eq!(s, 200, "{b}");
+            let row = b["results"].as_array().unwrap().iter().find(|r| r["ref"] == id.as_str()).cloned().expect("listed");
+            assert_eq!(row["position"]["kind"], "cursor", "{row}");
+            row["position"]["value"].clone()
+        };
+        assert_eq!(cursor_on_board().await, json!("3"));
+        let (s, m) = api
+            .call("POST", "/api/v1/governance/markings", Some(json!({ "key": "erp", "name": "ERP" })))
+            .await;
+        assert_eq!(s, 201, "{m}");
+        let events = list["results"].as_array().unwrap().iter().find(|d| d["name"] == "Events").unwrap()["id"].as_str().unwrap().to_string();
+        let (s, d) = api
+            .call("POST", &format!("/api/v1/datasets/{events}/markings"), Some(json!({ "markings": ["erp"] })))
+            .await;
+        assert_eq!(s, 200, "{d}");
+        assert_eq!(cursor_on_board().await, Value::Null);
+
         // A viewer may not run what reads a connector.
         sql(
             db,

@@ -3937,7 +3937,7 @@ flows-action-trigger-action = Action
 flows-action-trigger-none = Aucune action n'est encore déclarée dans l'ontologie : ajoutez-en une à un type (ou installez le pack Maintenance).
 flows-pipeline-trigger-help = Un message par événement du pipeline choisi.
 flows-pipeline-trigger-pipeline = Pipeline
-flows-pipeline-trigger-pack = Pipeline d'un pack…
+flows-pipeline-trigger-org = Pipelines de l'org
 flows-pipeline-trigger-on = Événement
 flows-pipeline-trigger-all = Tous
 flows-pipeline-trigger-run-finished = Fin d'un run
@@ -7228,6 +7228,28 @@ pipe-col-target = Cible
 pipe-col-state = État
 pipe-col-steps = Étapes
 pipe-col-trigger = Déclenchement
+pipe-col-pipeline = Pipeline
+pipe-col-runs = 20 dernières exécutions
+pipe-col-progress = Avancement
+pipe-col-next = Ensuite
+pipe-col-writes = Écrit dans
+pipe-board-all = Tous
+pipe-board-origin-org = Org
+pipe-board-origin-pack = Pack { $pack }
+pipe-board-ticks = { $runs } dernières exécutions, dont { $failed } en échec ou perdues
+pipe-board-last = { $at }, { $rows ->
+    [one] { $rows } ligne
+   *[other] { $rows } lignes
+}
+pipe-board-no-run = Aucune exécution
+pipe-board-items = { $done } éléments lus sur { $total }
+pipe-board-cursor = Lu jusqu'à { $value }
+pipe-board-inbox = { $unread ->
+    [one] { $unread } appel non lu
+   *[other] { $unread } appels non lus
+}
+pipe-board-pause = { $host } en pause jusqu'à { $until }.
+pipe-board-pause-help = L'hôte a refusé des appels. Les pipelines qui le lisent reprennent seuls à cette heure.
 pipe-col-started = Lancée
 pipe-needs-table = Aucune table pour l'instant : un pipeline lit au moins une table. Créez-en une dans l'onglet Tables.
 pipe-source = Table lue

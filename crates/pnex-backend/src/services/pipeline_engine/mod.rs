@@ -5,6 +5,7 @@
 //! pass recorded answers and memory.
 
 pub mod blob;
+pub mod board;
 pub mod concurrency;
 pub mod connector;
 mod files;

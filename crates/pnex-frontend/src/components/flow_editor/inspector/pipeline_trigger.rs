@@ -6,11 +6,8 @@ use pnex_core::pipelines::PipelineTriggerConfig;
 
 // ─────────────── pipeline-trigger (pipelines.md D1082) ───────────────
 
-/// Value of the select entry that opens the pack pipeline field.
-const PACK: &str = "pack";
-
-/// Pipeline trigger inspector: an org pipeline by name, or a pack pipeline by
-/// `<pack>/<key>`, and which event.
+/// Pipeline trigger inspector: an org pipeline or a pack pipeline the org
+/// installed, by name, and which event.
 #[component]
 pub(super) fn PipelineTriggerForm(
     mut cx: EditorCx,
@@ -19,8 +16,12 @@ pub(super) fn PipelineTriggerForm(
 ) -> Element {
     let mut pipeline = use_signal(|| initial.pipeline.clone());
     let mut on = use_signal(|| initial.on.clone());
-    let mut pack = use_signal(|| initial.pack_key().is_some());
     let own = use_resource(|| async { crate::api::pipelines::list("").await.unwrap_or_default() });
+    let packed = use_resource(|| async {
+        crate::api::pipelines::pack_pipelines()
+            .await
+            .unwrap_or_default()
+    });
     let mut save = move || {
         let next = PipelineTriggerConfig {
             pipeline: pipeline(),
@@ -33,6 +34,25 @@ pub(super) fn PipelineTriggerForm(
         });
     };
     let own = own.read().clone().unwrap_or_default();
+    let packed = packed.read().clone().unwrap_or_default();
+    // Pack pipelines grouped by pack, in the board's name order.
+    let mut groups: Vec<(String, Vec<(String, String)>)> = Vec::new();
+    for r in packed {
+        let pack = r.pack.clone().unwrap_or_default();
+        let entry = (r.pipeline_ref, r.name);
+        match groups.iter_mut().find(|(p, _)| *p == pack) {
+            Some((_, rows)) => rows.push(entry),
+            None => groups.push((pack, vec![entry])),
+        }
+    }
+    groups.sort_by(|a, b| a.0.cmp(&b.0));
+    // A ref no longer offered (pack removed, pipeline deleted) stays shown: deploy refuses it.
+    let current = pipeline();
+    let unknown = !current.is_empty()
+        && !own.iter().any(|p| p.id == current)
+        && !groups
+            .iter()
+            .any(|(_, rows)| rows.iter().any(|(r, _)| *r == current));
     let events = [
         ("", t!("flows-pipeline-trigger-all")),
         ("run_finished", t!("flows-pipeline-trigger-run-finished")),
@@ -55,34 +75,38 @@ pub(super) fn PipelineTriggerForm(
                 "data-testid": "pipeline-trigger-pipeline",
                 disabled: !can_write,
                 onchange: move |e| {
-                    let v = e.value();
-                    pack.set(v == PACK);
-                    if v != PACK {
-                        pipeline.set(v);
-                        save();
-                    }
+                    pipeline.set(e.value());
+                    save();
                 },
-                option { value: "", selected: !pack() && pipeline().is_empty(), "—" }
-                for p in own.iter() {
-                    option {
-                        key: "{p.id}",
-                        value: "{p.id}",
-                        selected: !pack() && pipeline() == p.id,
-                        "{p.name}"
+                option { value: "", selected: current.is_empty(), "—" }
+                if unknown {
+                    option { value: "{current}", selected: true, "{current}" }
+                }
+                if !own.is_empty() {
+                    optgroup { label: t!("flows-pipeline-trigger-org").to_string(),
+                        for p in own.iter() {
+                            option {
+                                key: "{p.id}",
+                                value: "{p.id}",
+                                selected: current == p.id,
+                                "{p.name}"
+                            }
+                        }
                     }
                 }
-                option { value: PACK, selected: pack(), {t!("flows-pipeline-trigger-pack")} }
-            }
-            if pack() {
-                input {
-                    class: "w-full px-2 py-1 border border-gray-300 rounded-lg text-sm",
-                    "data-testid": "pipeline-trigger-pack",
-                    "aria-label": t!("flows-pipeline-trigger-pack").to_string(),
-                    placeholder: "markets/histdata_m1",
-                    disabled: !can_write,
-                    value: "{pipeline}",
-                    oninput: move |e| pipeline.set(e.value()),
-                    onchange: move |_| save(),
+                for (pack, rows) in groups {
+                    optgroup {
+                        key: "{pack}",
+                        label: t!("pipe-board-origin-pack", pack : pack.clone()).to_string(),
+                        for (r, name) in rows {
+                            option {
+                                key: "{r}",
+                                value: "{r}",
+                                selected: current == r,
+                                "{name}"
+                            }
+                        }
+                    }
                 }
             }
             label { class: FIELD_LABEL, r#for: "pipeline-trigger-on",

@@ -99,6 +99,40 @@ pub async fn runs(
     client::request(Method::GET, &path, None).await
 }
 
+/// `GET /api/v1/pipelines/board` (§6.3): one page of the org and pack
+/// pipelines with their state. Empty filters are left out.
+pub async fn board(
+    state: Option<pnex_core::pipelines::PipelineState>,
+    q: &str,
+    origin: Option<pnex_core::pipelines::PipelineOrigin>,
+    label: &str,
+    limit: i64,
+    offset: i64,
+) -> Result<pnex_core::pipelines::PipelineBoard, ApiError> {
+    let word = |v: Option<serde_json::Value>| v.and_then(|v| v.as_str().map(str::to_string));
+    let state = word(state.and_then(|s| serde_json::to_value(s).ok()));
+    let origin = word(origin.and_then(|o| serde_json::to_value(o).ok()));
+    let query = client::filter_query(&[
+        ("state", state.as_deref()),
+        ("q", Some(q)),
+        ("origin", origin.as_deref()),
+        ("label", Some(label)),
+        ("limit", Some(&limit.to_string())),
+        ("offset", Some(&offset.to_string())),
+    ]);
+    client::request(
+        Method::GET,
+        &format!("/api/v1/pipelines/board{query}"),
+        None,
+    )
+    .await
+}
+
+/// Every pipeline of the packs the org installed, from the board.
+pub async fn pack_pipelines() -> Result<Vec<pnex_core::pipelines::PipelineBoardRow>, ApiError> {
+    client::request_all("/api/v1/pipelines/board?origin=pack").await
+}
+
 /// `GET /api/v1/pipelines/{id}/progress` (D1076).
 pub async fn progress(id: &str) -> Result<pnex_core::pipelines::PipelineProgress, ApiError> {
     let path = format!("{}/progress", pipeline_path(id));

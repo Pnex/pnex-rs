@@ -2,6 +2,7 @@
 //! tables, chained runs and connectors; `/pipelines/:id` is the studio of a pipeline,
 //! `/pipelines/tables/:id` the page of a table.
 
+mod board;
 mod connector_form;
 mod connectors;
 mod graph;
@@ -17,7 +18,9 @@ pub use table::PipelineTable;
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::datasets::Dataset;
-use pnex_core::pipelines::{Build, BuildState, BuildStep, BuildStepState, Pipeline};
+use pnex_core::pipelines::{
+    Build, BuildState, BuildStep, BuildStepState, PipelineBoardRow, PipelineOrigin, PipelineState,
+};
 
 use crate::api;
 use crate::api::error_i18n::{localize, localize_code};
@@ -40,6 +43,8 @@ pub(super) const BADGE: &str = "rounded border px-1.5 py-0.5 text-xs";
 const GOOD: &str = "bg-green-50 text-green-800 border-green-200";
 const BAD: &str = "bg-red-50 text-alarm border-red-200";
 const WAITING: &str = "bg-gray-50 text-slate border-line";
+const CHIP: &str = "rounded-full border border-line bg-surface px-2.5 py-1 text-xs text-slate hover:bg-gray-50 active:scale-[0.97] transition-transform duration-150 ease-out";
+const CHIP_ON: &str = "rounded-full border border-signal bg-signal-soft px-2.5 py-1 text-xs text-signal active:scale-[0.97] transition-transform duration-150 ease-out";
 
 pub(super) fn tone(good: bool, bad: bool) -> &'static str {
     match (good, bad) {
@@ -238,6 +243,7 @@ fn page_of<T: Clone>(
 fn PipelineList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
     let search = use_signal(String::new);
     let mut page = use_signal(|| 0i64);
+    let mut picked = use_signal(|| None::<PipelineState>);
     let mut name = use_signal(String::new);
     let mut source = use_signal(String::new);
     let mut output = use_signal(String::new);
@@ -246,17 +252,23 @@ fn PipelineList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
     let navigator = use_navigator();
     // D218: label filter ("name" or "name:value"), applied server-side.
     let filter_label = use_signal(String::new);
+    // §6.3: org and pack pipelines with their state, paged server-side.
     let list = use_resource(move || {
-        let label = filter_label();
+        let (state, q, label, offset) = (picked(), search(), filter_label(), page() * PAGE_SIZE);
         async move {
             let _ = reload();
-            api::pipelines::list(&label).await
+            api::pipelines::board(state, &q, None, &label, PAGE_SIZE, offset).await
         }
     });
-    // D218: own labels of the loaded rows (whole list, paged here).
+    // D218: own labels of the org pipelines shown; a pack pipeline has none.
     let row_labels = use_row_labels(pnex_core::resources::KIND_PIPELINE, move || {
         match &*list.read() {
-            Some(Ok(all)) => all.iter().map(|p| p.id.clone()).collect(),
+            Some(Ok(b)) => b
+                .results
+                .iter()
+                .filter(|r| r.origin == PipelineOrigin::Org)
+                .map(|r| r.pipeline_ref.clone())
+                .collect(),
             _ => Vec::new(),
         }
     });
@@ -265,40 +277,94 @@ fn PipelineList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
         let _ = reload();
         api::pipelines::tables("").await
     });
-    let (state, all) = match &*list.read() {
-        None => (None, Vec::new()),
-        Some(Ok(v)) => (Some(Ok(())), v.clone()),
-        Some(Err(e)) => (Some(Err(e.clone())), Vec::new()),
+    let (state, count, rows, counts, pauses) = match &*list.read() {
+        None => (None, 0, Vec::new(), Vec::new(), Vec::new()),
+        Some(Ok(b)) => (
+            Some(Ok(())),
+            b.count,
+            b.results.clone(),
+            b.counts.clone(),
+            b.pauses.clone(),
+        ),
+        Some(Err(e)) => (Some(Err(e.clone())), 0, Vec::new(), Vec::new(), Vec::new()),
     };
-    let (count, rows) = page_of(all, |p: &Pipeline| &p.name, &search(), page());
+    let all: i64 = counts.iter().map(|c| c.count).sum();
+    let state_group = t!("pipe-col-state").to_string();
     let columns = vec![
-        Column::new(t!("pipe-col-name").to_string(), move |p: &Pipeline| {
-            let labels = row_labels.get(&p.id).cloned().unwrap_or_default();
+        Column::new(
+            t!("pipe-col-pipeline").to_string(),
+            move |r: &PipelineBoardRow| {
+                let labels = row_labels.get(&r.pipeline_ref).cloned().unwrap_or_default();
+                let origin = board::origin_label(r);
+                rsx! {
+                    div { class: "min-w-0",
+                        p { class: "font-medium text-ink [overflow-wrap:anywhere]", "{r.name}" }
+                        p { class: "text-xs text-slate", "{origin}" }
+                        LabelChips { labels }
+                    }
+                }
+            },
+        ),
+        Column::new(t!("pipe-col-state").to_string(), |r: &PipelineBoardRow| {
+            let good = r.state == PipelineState::UpToDate;
+            let bad = r.state == PipelineState::Failed;
+            let why = r
+                .reason
+                .as_ref()
+                .map(|w| code_label(&w.code, Some(&w.args)));
             rsx! {
-                "{p.name}"
-                LabelChips { labels }
+                div { class: "min-w-0 space-y-1",
+                    span { class: "{BADGE} whitespace-nowrap {tone(good, bad)}",
+                        "{progress::state_label(r.state)}"
+                    }
+                    if let Some(why) = why {
+                        p { class: "text-xs text-slate [overflow-wrap:anywhere]", "{why}" }
+                    }
+                }
             }
-        })
-        .with_td_class("font-medium text-gray-900"),
-        Column::new(t!("pipe-col-version").to_string(), |p: &Pipeline| {
-            rsx! { "v{p.version}" }
         }),
-        Column::new(t!("pipe-col-schedule").to_string(), |p: &Pipeline| {
-            rsx! { "{schedule_label(&schedule_of(&p.recurrence))}" }
+        Column::new(t!("pipe-col-runs").to_string(), |r: &PipelineBoardRow| {
+            rsx! {
+                board::Ticks { row: r.clone() }
+            }
         }),
-        Column::new(t!("pipe-col-updated").to_string(), |p: &Pipeline| {
-            rsx! { "{short_time(&p.updated_at)}" }
+        Column::new(
+            t!("pipe-col-progress").to_string(),
+            |r: &PipelineBoardRow| {
+                rsx! {
+                    board::PositionCell { position: r.position.clone() }
+                }
+            },
+        ),
+        Column::new(t!("pipe-col-next").to_string(), |r: &PipelineBoardRow| {
+            let next = r
+                .next_run_at
+                .as_deref()
+                .map(short_time)
+                .unwrap_or_else(|| "—".into());
+            rsx! {
+                span { class: "whitespace-nowrap tabular-nums", "{next}" }
+            }
         }),
-        Column::new(String::new(), move |p: &Pipeline| {
-            let id = p.id.clone();
+        Column::new(t!("pipe-col-writes").to_string(), |r: &PipelineBoardRow| {
+            let writes = r.writes.join(", ");
+            rsx! {
+                span { class: "text-sm [overflow-wrap:anywhere]", "{writes}" }
+            }
+        }),
+        Column::new(String::new(), move |r: &PipelineBoardRow| {
+            let id = r.pipeline_ref.clone();
+            let org = r.origin == PipelineOrigin::Org;
             rsx! {
                 // The row opens the studio: a click here (or in the modal) stays here.
-                span { onclick: move |e: MouseEvent| e.stop_propagation(),
-                    LabelsButton {
-                        kind: pnex_core::resources::KIND_PIPELINE.to_string(),
-                        id,
-                        can_write,
-                        on_changed: move |_| reload.with_mut(|r| *r += 1),
+                if org {
+                    span { onclick: move |e: MouseEvent| e.stop_propagation(),
+                        LabelsButton {
+                            kind: pnex_core::resources::KIND_PIPELINE.to_string(),
+                            id,
+                            can_write,
+                            on_changed: move |_| reload.with_mut(|r| *r += 1),
+                        }
                     }
                 }
             }
@@ -329,6 +395,7 @@ fn PipelineList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
     let valid = !name().trim().is_empty() && !source().is_empty() && !output().trim().is_empty();
     rsx! {
         div { class: "space-y-0",
+            board::PauseBanner { pauses }
             FilterBar {
                 SearchInput {
                     placeholder: t!("pipe-search").to_string(),
@@ -342,6 +409,34 @@ fn PipelineList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
                     on_submit: move |_| page.set(0),
                 }
             }
+            div {
+                class: "flex flex-wrap gap-1.5 pb-3",
+                role: "group",
+                "aria-label": "{state_group}",
+                button {
+                    class: if picked().is_none() { CHIP_ON } else { CHIP },
+                    "aria-pressed": "{picked().is_none()}",
+                    onclick: move |_| {
+                        picked.set(None);
+                        page.set(0);
+                    },
+                    {t!("pipe-board-all")}
+                    span { class: "tabular-nums opacity-70", " {all}" }
+                }
+                for c in counts {
+                    button {
+                        key: "{progress::state_label(c.state)}",
+                        class: if picked() == Some(c.state) { CHIP_ON } else { CHIP },
+                        "aria-pressed": "{picked() == Some(c.state)}",
+                        onclick: move |_| {
+                            picked.set(Some(c.state));
+                            page.set(0);
+                        },
+                        "{progress::state_label(c.state)}"
+                        span { class: "tabular-nums opacity-70", " {c.count}" }
+                    }
+                }
+            }
             ListStates {
                 state,
                 is_empty: count == 0,
@@ -350,9 +445,12 @@ fn PipelineList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
                     DataTable {
                         columns,
                         rows,
-                        row_key: RowKey::new(|p: &Pipeline| p.id.clone()),
+                        row_key: RowKey::new(|r: &PipelineBoardRow| r.pipeline_ref.clone()),
                         on_row_click: move |id: String| {
-                            navigator.push(Route::PipelineStudio { id });
+                            // shortcut: a pack pipeline has no page of its own yet; its row opens nothing until one exists.
+                            if !id.contains('/') {
+                                navigator.push(Route::PipelineStudio { id });
+                            }
                         },
                     }
                     ListPager { count, page }

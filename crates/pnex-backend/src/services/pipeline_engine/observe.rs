@@ -480,11 +480,11 @@ pub async fn purge(db: &impl ConnectionTrait) -> Result<u64, DbErr> {
         .rows_affected())
 }
 
-fn iso(t: DateTime<Utc>) -> String {
+pub(super) fn iso(t: DateTime<Utc>) -> String {
     t.to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
 }
 
-fn end_of(state: &str) -> PipelineRunEnd {
+pub(super) fn end_of(state: &str) -> PipelineRunEnd {
     match state {
         "running" => PipelineRunEnd::Running,
         "done" => PipelineRunEnd::Done,
@@ -819,6 +819,64 @@ pub async fn catching_up(
         }))
 }
 
+/// The state of a pipeline and its reason (§3.15), from its last run (its
+/// state, `lost` once its heartbeat stopped, and its reason), the pause of a
+/// host it reads, a pipeline upstream that holds it, and whether its source
+/// has something left.
+pub(super) fn state_of(
+    last: Option<(&str, Option<PipelineReason>)>,
+    pause: Option<&HostPause>,
+    upstream: Option<&str>,
+    left: bool,
+    next_run_at: Option<DateTime<Utc>>,
+    now: DateTime<Utc>,
+) -> (PipelineState, Option<PipelineReason>) {
+    if let Some(("running", _)) = last {
+        return (PipelineState::Running, None);
+    }
+    if let Some(p) = pause {
+        return (
+            PipelineState::Paused,
+            Some(PipelineReason {
+                code: pnex_core::err_codes::PIPELINE_HOST_PAUSED.into(),
+                args: json!({ "host": p.host, "until": p.until }),
+            }),
+        );
+    }
+    if let Some(up) = upstream {
+        return (
+            PipelineState::WaitingUpstream,
+            Some(PipelineReason {
+                code: pnex_core::err_codes::PIPELINE_WAITING_UPSTREAM.into(),
+                args: json!({ "pipeline": up }),
+            }),
+        );
+    }
+    if let Some((s @ ("failed" | "lost"), why)) = last {
+        // A lost run never wrote its code: the loss is the reason.
+        let why = match why {
+            Some(w) if s == "failed" => w,
+            _ => PipelineReason {
+                code: if s == "lost" {
+                    pnex_core::err_codes::PIPELINE_RUN_LOST
+                } else {
+                    pnex_core::err_codes::PIPELINE_RUN_FAILED
+                }
+                .into(),
+                args: Value::Null,
+            },
+        };
+        return (PipelineState::Failed, Some(why));
+    }
+    if left {
+        (PipelineState::CatchingUp, None)
+    } else if next_run_at.is_some_and(|t| t <= now) {
+        (PipelineState::Due, None)
+    } else {
+        (PipelineState::UpToDate, None)
+    }
+}
+
 /// The progress of a pipeline for the org (D1076–D1080). `full`: the
 /// caller holds `pipelines:read` and sees the runs and the host pause.
 pub async fn read(
@@ -930,47 +988,14 @@ pub async fn read(
     }
 
     let running = run.as_ref().is_some_and(|(s, ..)| s == "running");
-    let (state, reason) = if running {
-        (PipelineState::Running, None)
-    } else if let Some(p) = &pause {
-        (
-            PipelineState::Paused,
-            Some(PipelineReason {
-                code: pnex_core::err_codes::PIPELINE_HOST_PAUSED.into(),
-                args: json!({ "host": p.host, "until": p.until }),
-            }),
-        )
-    } else if let Some(up) = &schedule.upstream {
-        (
-            PipelineState::WaitingUpstream,
-            Some(PipelineReason {
-                code: pnex_core::err_codes::PIPELINE_WAITING_UPSTREAM.into(),
-                args: json!({ "pipeline": up }),
-            }),
-        )
-    } else if let Some((s, _, _, why)) = run.as_ref().filter(|(s, ..)| s == "failed" || s == "lost")
-    {
-        // A lost run never wrote its code: the loss is the reason.
-        let why = match why {
-            Some(w) if s == "failed" => w.clone(),
-            _ => PipelineReason {
-                code: if s == "lost" {
-                    pnex_core::err_codes::PIPELINE_RUN_LOST
-                } else {
-                    pnex_core::err_codes::PIPELINE_RUN_FAILED
-                }
-                .into(),
-                args: Value::Null,
-            },
-        };
-        (PipelineState::Failed, Some(why))
-    } else if positions.iter().any(has_left) {
-        (PipelineState::CatchingUp, None)
-    } else if schedule.next_run_at.is_some_and(|t| t <= now) {
-        (PipelineState::Due, None)
-    } else {
-        (PipelineState::UpToDate, None)
-    };
+    let (state, reason) = state_of(
+        run.as_ref().map(|(s, _, _, why)| (s.as_str(), why.clone())),
+        pause.as_ref(),
+        schedule.upstream.as_deref(),
+        positions.iter().any(has_left),
+        schedule.next_run_at,
+        now,
+    );
 
     let tables = tables(db, org, doc).await?;
     let (concurrency, _) = super::concurrency::effective(db, org, pipeline, doc).await?;

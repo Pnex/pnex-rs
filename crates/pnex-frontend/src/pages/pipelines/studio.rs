@@ -674,6 +674,20 @@ fn RunList(pipeline_id: String, runs: Vec<pnex_core::pipelines::PipelineRunLine>
 }
 
 /// A line of the run journal (D1077); its steps load when opened.
+/// How a run ended, in words (D1077).
+pub(super) fn run_end_label(end: PipelineRunEnd) -> String {
+    match end {
+        PipelineRunEnd::Running => t!("pipe-run-running"),
+        PipelineRunEnd::Done => t!("pipe-run-done"),
+        PipelineRunEnd::Empty => t!("pipe-run-empty"),
+        PipelineRunEnd::Throttled => t!("pipe-run-throttled"),
+        PipelineRunEnd::Failed => t!("pipe-run-failed"),
+        PipelineRunEnd::Stopped => t!("pipe-run-stopped"),
+        PipelineRunEnd::Lost => t!("pipe-run-lost"),
+    }
+    .to_string()
+}
+
 #[component]
 fn RunRow(pipeline_id: String, run: pnex_core::pipelines::PipelineRunLine) -> Element {
     let mut open = use_signal(|| false);
@@ -684,17 +698,7 @@ fn RunRow(pipeline_id: String, run: pnex_core::pipelines::PipelineRunLine) -> El
         li { class: "space-y-1 py-2 text-sm",
             div { class: "flex flex-wrap items-center gap-2",
                 span { class: "{BADGE} {tone(r.reason == PipelineRunEnd::Done, matches!(r.reason, PipelineRunEnd::Failed | PipelineRunEnd::Lost))}",
-                    {
-                        match r.reason {
-                            PipelineRunEnd::Running => t!("pipe-run-running"),
-                            PipelineRunEnd::Done => t!("pipe-run-done"),
-                            PipelineRunEnd::Empty => t!("pipe-run-empty"),
-                            PipelineRunEnd::Throttled => t!("pipe-run-throttled"),
-                            PipelineRunEnd::Failed => t!("pipe-run-failed"),
-                            PipelineRunEnd::Stopped => t!("pipe-run-stopped"),
-                            PipelineRunEnd::Lost => t!("pipe-run-lost"),
-                        }
-                    }
+                    {run_end_label(r.reason)}
                 }
                 span { class: "text-ink", "v{r.version}" }
                 span { class: "text-xs text-slate tabular-nums", {t!("pipe-run-items", n : r.items)} }

@@ -1065,6 +1065,86 @@ pub struct ItemsRetried {
     pub items: i64,
 }
 
+/// Where a pipeline comes from: the org wrote it, or a pack it installed ships it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum PipelineOrigin {
+    Org,
+    Pack,
+}
+
+/// The sort of a position (D1078).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum PositionKind {
+    Items,
+    Cursor,
+    Inbox,
+}
+
+/// The first position of a pipeline in one line: items read of the total,
+/// the cursor's value, or the calls unread.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct BoardPosition {
+    pub kind: PositionKind,
+    /// Items done or settled empty.
+    pub done: Option<i64>,
+    pub total: Option<i64>,
+    /// Items: the last period of the progress axis every partition read in full.
+    pub complete_through: Option<String>,
+    pub value: Option<String>,
+    pub unread: Option<i64>,
+}
+
+/// One pipeline of the list, org or pack (§6.3).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct PipelineBoardRow {
+    /// An org pipeline's id, or `<pack>/<key>`.
+    #[serde(rename = "ref")]
+    pub pipeline_ref: String,
+    pub name: String,
+    pub origin: PipelineOrigin,
+    pub pack: Option<String>,
+    pub state: PipelineState,
+    pub reason: Option<PipelineReason>,
+    /// How the last 20 runs ended, oldest first.
+    pub ticks: Vec<PipelineRunEnd>,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub last_run_at: Option<String>,
+    /// Rows the last run wrote.
+    pub last_rows: Option<i64>,
+    pub position: Option<BoardPosition>,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub next_run_at: Option<String>,
+    /// The Tables it writes.
+    pub writes: Vec<String>,
+}
+
+/// How many pipelines of the list are in one state.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct StateCount {
+    pub state: PipelineState,
+    pub count: i64,
+}
+
+/// A page of the pipeline list, with the count of each state over the whole
+/// list and the host pauses now (§6.3).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct PipelineBoard {
+    pub count: i64,
+    pub next: Option<String>,
+    pub previous: Option<String>,
+    pub results: Vec<PipelineBoardRow>,
+    pub counts: Vec<StateCount>,
+    pub pauses: Vec<HostPause>,
+}
+
 /// How the coverage groups periods: the step of the progress axis or wider (D1081).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]

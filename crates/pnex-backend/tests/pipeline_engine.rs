@@ -312,6 +312,21 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
         let res = get("/api/v1/pipelines/packs/markets/histdata_m1/coverage?step=month".into()).await;
         assert_eq!(res.status_code(), 400, "a year axis does not split into months");
 
+        // §6.3: the list shows the pack pipeline with the state its progress gives.
+        let b = get("/api/v1/pipelines/board?origin=pack&q=histdata".into()).await.json::<Value>();
+        let row = b["results"].as_array().unwrap().iter().find(|r| r["ref"] == "markets/histdata_m1").expect("listed");
+        assert_eq!((&row["origin"], &row["pack"]), (&json!("pack"), &json!("markets")), "{b}");
+        assert_eq!(row["state"], p["state"], "{b}");
+        assert_eq!(row["ticks"], json!(["done", "empty", "empty", "empty"]), "{b}");
+        assert_eq!((&row["position"]["kind"], &row["position"]["done"], &row["position"]["total"]), (&json!("items"), &json!(2), &json!(2)), "{b}");
+        assert!(row["writes"].as_array().unwrap().contains(&json!("histdata_m1")), "{b}");
+        assert_eq!((&row["position"]["complete_through"], &row["last_rows"]), (&json!("2024"), &json!(0)), "{b}");
+        assert!(b["counts"].as_array().unwrap().iter().any(|c| c["state"] == row["state"]), "{b}");
+        let b = get("/api/v1/pipelines/board?origin=org&q=histdata".into()).await.json::<Value>();
+        assert_eq!(b["count"], 0, "{b}");
+        let res = get("/api/v1/pipelines/board?state=nope".into()).await;
+        assert_eq!(res.status_code(), 400);
+
         // D1083: failed items grouped by code, taken again by the next run.
         ctx.db
             .execute_unprepared(&format!(
