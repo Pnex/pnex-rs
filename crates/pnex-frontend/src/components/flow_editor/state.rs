@@ -47,6 +47,7 @@ pub enum PaletteKind {
     ControlSource,
     ActionTrigger,
     DatasetTrigger,
+    PipelineTrigger,
     OntologyTrigger,
     AgentRun,
     PipelineAsk,
@@ -268,6 +269,9 @@ pub fn make_node(id: &str, kind: PaletteKind, pos: Position) -> FlowNode {
                 config: Default::default(),
             },
             PaletteKind::DatasetTrigger => FlowNodeKind::DatasetTrigger {
+                config: Default::default(),
+            },
+            PaletteKind::PipelineTrigger => FlowNodeKind::PipelineTrigger {
                 config: Default::default(),
             },
             PaletteKind::OntologyTrigger => FlowNodeKind::OntologyTrigger {

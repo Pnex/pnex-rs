@@ -1762,6 +1762,9 @@ pub struct RunOutcome {
     pub places: HashMap<String, (String, Option<String>)>,
     /// The progress of a tracked enumeration after the run (D1078).
     pub progress: Option<Vec<PartitionProgress>>,
+    /// Key, partition and period of each enumerated row: kept `pending`
+    /// until asked (D1081).
+    pub enumerated: Option<Vec<(String, String, Option<String>)>>,
 }
 
 /// The progress of one partition of a tracked enumeration (D1078).
@@ -2138,6 +2141,14 @@ pub async fn run<T: Transport, S: Sink, Q: sql::SqlRunner>(
             .map(|(i, _, _)| (i.key.as_str(), i))
             .collect();
         outcome.progress = Some(progress(e, &rows, known, &taken));
+        outcome.enumerated = Some(
+            rows.iter()
+                .map(|(k, r)| {
+                    let (partition, _, period) = place(e, r);
+                    (k.clone(), partition, period)
+                })
+                .collect(),
+        );
     }
     outcome
 }

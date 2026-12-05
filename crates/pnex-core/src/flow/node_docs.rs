@@ -31,7 +31,7 @@ pub const FLOW_AUTHORING_RULES: &[(&str, &str)] = &[
     ),
     (
         "canonical_pipeline",
-        "inject (trigger) → device_read → calc → metric. A flow runs continuously: a periodic inject (repeat_secs) is the default idiom. Event sources (camera_source, control_source, action_trigger, dataset_trigger, agent_run_finished, media_source) need no inject.",
+        "inject (trigger) → device_read → calc → metric. A flow runs continuously: a periodic inject (repeat_secs) is the default idiom. Event sources (camera_source, control_source, action_trigger, dataset_trigger, pipeline_trigger, agent_run_finished, media_source) need no inject.",
     ),
     (
         "payload_key_rule",
@@ -474,6 +474,15 @@ pub const NODE_DOCS: &[NodeDoc] = &[
             ("on", "\"committed\" (default): each new version; \"synced\": each run of an org pipeline whose write objects step read this table"),
         ],
         notes: "Message: payload = {dataset_id, dataset, reference, counts, changed, ts_ms}, topic = dataset.committed or dataset.synced. reference is the version (committed) or <pipeline id>@<run id> (synced). counts holds rows and bytes (committed) or created, updated and closed (synced). changed holds up to 10,000 ids of objects the run changed; empty on committed. A run that failed sends no synced. A message never carries rows, and a flow never writes a table; it may ask a pack pipeline for rows with pipeline_ask. Events missed while the flow is stopped are not replayed; they can arrive up to a few tens of seconds after the commit.",
+    },
+    NodeDoc {
+        kind: "pipeline_trigger",
+        summary: "Event source fed by the progress of one pipeline of the organization, an org pipeline or a pipeline of an installed pack: a run ended, a partition became complete, or the source has nothing left to give. One output port.",
+        config: &[
+            ("pipeline", "the org pipeline's id, or <pack>/<key> of a pipeline of an installed pack — must exist at deploy"),
+            ("on", "\"run_finished\", \"partition_completed\" or \"caught_up\"; empty = all three"),
+        ],
+        notes: "Message: topic = pipeline.run_finished, pipeline.partition_completed or pipeline.caught_up; payload = {pipeline, ...}. run_finished: {run, reason (done, empty, throttled, failed), items, rows, code}. partition_completed: {partition (text), axes (object), complete_through, tables: {table name: last committed version id}}; a partition is complete when no item is never asked, waiting, or failed with a retry to come; an empty item counts as finished. caught_up: the source has nothing left to give on any position, sent once when it gets there. Use it to start a sync without polling the progress. A webhook to an outside system is an HTTP node after it. Events missed while the flow is stopped are not replayed; they arrive up to a few tens of seconds after the run.",
     },
     NodeDoc {
         kind: "ontology_trigger",

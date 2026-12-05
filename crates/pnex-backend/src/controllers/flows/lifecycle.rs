@@ -333,6 +333,50 @@ pub(crate) async fn unknown_datasets_for_deploy(
     Ok(violations)
 }
 
+/// Pipelines gate (pipelines.md D1082): a `pipeline_trigger` names a pipeline
+/// of the org or of a pack it installed, otherwise it would never fire.
+pub(crate) async fn unknown_pipelines_for_deploy(
+    ctx: &AppContext,
+    org_id: i64,
+    candidate_graph: &FlowGraph,
+) -> Result<Vec<pnex_core::FlowViolation>> {
+    let mut violations = Vec::new();
+    for n in &candidate_graph.nodes {
+        let pnex_core::FlowNodeKind::PipelineTrigger { config } = &n.kind else {
+            continue;
+        };
+        if let Some((code, message)) = config.check_deployable() {
+            violations.push(pnex_core::FlowViolation::new(
+                Some(n.id.as_str()),
+                code,
+                message,
+            ));
+            continue;
+        }
+        let found = match (uuid::Uuid::parse_str(&config.pipeline), config.pack_key()) {
+            (Ok(id), _) => crate::services::pipelines::get(&ctx.db, org_id, id)
+                .await
+                .is_ok(),
+            (Err(_), Some((pack, key))) => {
+                crate::services::pipeline_engine::store::installed(&ctx.db, org_id, pack, key)
+                    .await
+                    .map_err(|_| Error::InternalServerError)?
+                    .is_some()
+            }
+            _ => false,
+        };
+        if !found {
+            violations.push(pnex_core::FlowViolation::with_args(
+                Some(n.id.as_str()),
+                pnex_core::err_codes::PIPELINE_NOT_FOUND,
+                "pipeline_trigger names a pipeline absent from the organization",
+                serde_json::json!({ "pipeline": config.pipeline }),
+            ));
+        }
+    }
+    Ok(violations)
+}
+
 /// Agents gate (agents.md D713, D757): an `agent_run` names an agent of the
 /// org and the person deploying may run agents; the runtime re-checks that person at each
 /// run. An `agent_run_finished` filtered on an agent names one of the org.
@@ -867,6 +911,7 @@ async fn deploy_version(
         conflicts.extend(unknown_controls_for_deploy(&ctx, org.org.id, &candidate_graph).await?);
         conflicts.extend(unknown_actions_for_deploy(&ctx, org.org.id, &candidate_graph).await?);
         conflicts.extend(unknown_datasets_for_deploy(&ctx, org.org.id, &candidate_graph).await?);
+        conflicts.extend(unknown_pipelines_for_deploy(&ctx, org.org.id, &candidate_graph).await?);
         conflicts.extend(dynamic_recipients_for_deploy(&ctx, org.org.id, &candidate_graph).await?);
         conflicts.extend(mailboxes_for_deploy(&ctx, &org, &candidate_graph).await?);
         conflicts.extend(agent_runs_for_deploy(&ctx, &org, &candidate_graph).await?);

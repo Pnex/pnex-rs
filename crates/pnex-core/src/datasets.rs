@@ -137,10 +137,23 @@ pub struct DatasetTransaction {
     pub code: Option<String>,
     /// Outcome of the checks of the transform that wrote it (D576).
     pub checks: Vec<crate::pipelines::CheckResult>,
+    /// The pipeline that wrote it, if one did (D1085).
+    pub pipeline: Option<TransactionWriter>,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub created_at: String,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub committed_at: Option<String>,
+}
+
+/// The pipeline that wrote a transaction and the version it ran (D1085).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct TransactionWriter {
+    /// An org pipeline's id, or `<pack>/<key>` of a pack's pipeline.
+    #[serde(rename = "ref")]
+    pub pipeline_ref: String,
+    /// The org pipeline's version, or the installed pack's version.
+    pub version: String,
 }
 
 /// Largest part of an upload, under the request limit of proxies (Cloudflare: 100 MB).

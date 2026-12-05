@@ -127,7 +127,8 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
                     sea_orm::DatabaseBackend::Postgres,
                     format!(
                         "SELECT item || ':' || state || ':' || rows AS s FROM pipeline_items \
-                         WHERE org_id = {org} AND pipeline = 'markets/histdata_m1' AND item <> '' ORDER BY item"
+                         WHERE org_id = {org} AND pipeline = 'markets/histdata_m1' AND item <> '' \
+                         AND item NOT LIKE '@%' AND state <> 'pending' ORDER BY item"
                     ),
                 ))
                 .await
@@ -150,6 +151,33 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
         let out = run_for_org(&ctx.db, &store, org, sp, &net, day(12), None).await.unwrap();
         assert!(out.items.is_empty());
         assert_eq!(net.calls.load(Ordering::SeqCst), calls);
+        // D1082: each run ends an event; the partition completes and the source
+        // catches up once, at the second run.
+        let events = ctx
+            .db
+            .query_all_raw(Statement::from_string(
+                sea_orm::DatabaseBackend::Postgres,
+                format!(
+                    "SELECT event, payload FROM pipeline_events WHERE org_id = {org} \
+                     AND pipeline = 'markets/histdata_m1' ORDER BY created_at"
+                ),
+            ))
+            .await
+            .unwrap();
+        let names: Vec<String> = events.iter().map(|r| r.try_get("", "event").unwrap()).collect();
+        assert_eq!(
+            names,
+            [
+                "pipeline.run_finished",
+                "pipeline.run_finished",
+                "pipeline.partition_completed",
+                "pipeline.caught_up",
+                "pipeline.run_finished",
+            ]
+        );
+        let done: Value = events[2].try_get("", "payload").unwrap();
+        assert_eq!(done["partition"], "EURUSD", "{done}");
+        assert!(done["tables"]["histdata_m1"].is_string(), "{done}");
         let out = run_for_org(&ctx.db, &store, org, sp, &net, day(18), None).await.unwrap();
         assert_eq!(out.items.len(), 1);
         assert_eq!(out.items[0].0.key, "EURUSD/2025");
@@ -173,6 +201,16 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
             .text();
         assert!(sample.contains("2024-07-05T20:59:00"), "{sample}");
         assert!(sample.contains("2024-01-02T13:30:00"), "{sample}");
+        // D1085: the transaction names the pack pipeline and the installed pack's version.
+        let t = server
+            .get(&format!("/api/v1/datasets/{id}/transactions"))
+            .add_header("Authorization", auth.clone())
+            .add_header("X-Org-Id", org.to_string())
+            .await
+            .json::<Value>();
+        let writer = &t["results"][0]["pipeline"];
+        assert_eq!(writer["ref"], "markets/histdata_m1", "{t}");
+        assert!(!writer["version"].as_str().unwrap().is_empty(), "{t}");
 
         // D1077: the journal keeps each run with how it ended.
         let ended = ctx
@@ -247,6 +285,33 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
         assert_eq!(j["count"], 3, "{j}");
         assert_eq!(j["results"][0]["reason"], "empty");
 
+        // D1081: the coverage by year and pair; a year never asked is `pending`.
+        let c = get("/api/v1/pipelines/packs/markets/histdata_m1/coverage".into()).await.json::<Value>();
+        assert_eq!(c["step"], "year", "{c}");
+        assert_eq!(c["partitions"], 1, "{c}");
+        assert_eq!(c["rows"][0]["partition"], "EURUSD", "{c}");
+        let cells = c["rows"][0]["cells"].as_array().unwrap();
+        assert_eq!((&cells[0]["period"], &cells[0]["done"], &cells[0]["rows"]), (&json!("2024"), &json!(1), &json!(3)), "{c}");
+        assert_eq!(cells[1]["empty"], 1, "{c}");
+        let pending = cells.iter().map(|x| x["pending"].as_i64().unwrap()).sum::<i64>();
+        let enumerated = ctx
+            .db
+            .query_one_raw(Statement::from_string(
+                sea_orm::DatabaseBackend::Postgres,
+                format!(
+                    "SELECT count(*) FILTER (WHERE state = 'pending') AS n FROM pipeline_items \
+                     WHERE org_id = {org} AND pipeline = 'markets/histdata_m1'"
+                ),
+            ))
+            .await
+            .unwrap()
+            .unwrap()
+            .try_get::<i64>("", "n")
+            .unwrap();
+        assert_eq!(pending, enumerated, "{c}");
+        let res = get("/api/v1/pipelines/packs/markets/histdata_m1/coverage?step=month".into()).await;
+        assert_eq!(res.status_code(), 400, "a year axis does not split into months");
+
         // D1083: failed items grouped by code, taken again by the next run.
         ctx.db
             .execute_unprepared(&format!(
@@ -294,7 +359,7 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
         .json::<Value>();
         let res = post("/api/v1/iam/assignments", json!({ "user_id": me, "role_id": role["id"] })).await;
         assert_eq!(res.status_code(), 201, "{}", res.text());
-        for route in ["progress", "partitions"] {
+        for route in ["progress", "partitions", "coverage"] {
             let res = get(format!("/api/v1/pipelines/packs/markets/histdata_m1/{route}")).await;
             assert_eq!(res.status_code(), 403, "{}", res.text());
             assert_eq!(res.json::<Value>()["errors"]["args"]["permission"], "datasets:read");

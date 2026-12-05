@@ -50,6 +50,13 @@ const RULES: &[Rule] = &[
         use_instead: "parallélisme",
         allowed_keys: &[],
     },
+    // pipelines.md D1081: items by period and partition.
+    Rule {
+        scope: Scope::Fr,
+        term: "complétude",
+        use_instead: "couverture",
+        allowed_keys: &[],
+    },
     // ontology.md D1069: what PneX writes to an external system after an acceptance.
     Rule {
         scope: Scope::Fr,

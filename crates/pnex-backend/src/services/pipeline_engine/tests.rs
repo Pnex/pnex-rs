@@ -933,3 +933,19 @@ fn partitions_are_the_axes_that_are_not_periods() {
         ("", Some("2024-03-01"))
     );
 }
+
+#[test]
+fn coverage_groups_periods_at_the_axis_step_or_wider() {
+    use super::observe::coverage_group;
+    use pnex_core::pipeline::doc::Period as P;
+    use pnex_core::pipelines::CoverageStep as S;
+    assert_eq!(coverage_group(P::Day, S::Day), Some("period"));
+    assert_eq!(coverage_group(P::Day, S::Month), Some("left(period, 7)"));
+    assert!(coverage_group(P::Day, S::Week).is_some());
+    assert_eq!(coverage_group(P::Week, S::Year), Some("left(period, 4)"));
+    // An ISO week spans two months; a step never splits the axis.
+    assert_eq!(coverage_group(P::Week, S::Month), None);
+    assert_eq!(coverage_group(P::Week, S::Quarter), None);
+    assert_eq!(coverage_group(P::Month, S::Day), None);
+    assert_eq!(coverage_group(P::Year, S::Quarter), None);
+}

@@ -7215,6 +7215,81 @@
         ],
         "type": "object"
       },
+      "CoverageCell": {
+        "description": "The items of one partition in one period, by state, and the rows they wrote.",
+        "properties": {
+          "done": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "empty": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "failed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "pending": {
+            "description": "Enumerated and never asked.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "period": {
+            "type": "string"
+          },
+          "rows": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "waiting": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "period",
+          "done",
+          "empty",
+          "failed",
+          "waiting",
+          "pending",
+          "rows"
+        ],
+        "type": "object"
+      },
+      "CoverageRow": {
+        "description": "One partition of the coverage, in pick order.",
+        "properties": {
+          "cells": {
+            "description": "The cells that hold items; a period without a cell has none.",
+            "items": {
+              "$ref": "#/components/schemas/CoverageCell"
+            },
+            "type": "array"
+          },
+          "partition": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "partition",
+          "cells"
+        ],
+        "type": "object"
+      },
+      "CoverageStep": {
+        "description": "How the coverage groups periods: the step of the progress axis or wider (D1081).",
+        "enum": [
+          "hour",
+          "day",
+          "week",
+          "month",
+          "quarter",
+          "year"
+        ],
+        "type": "string"
+      },
       "CrawlDone": {
         "description": "End of an agent crawl: the pages it read; a complete walk counts the\nmissing ones (`gone` after two).",
         "properties": {
@@ -8372,6 +8447,10 @@
           },
           "kind": {
             "$ref": "#/components/schemas/DatasetTransactionKind"
+          },
+          "pipeline": {
+            "$ref": "#/components/schemas/TransactionWriter",
+            "description": "The pipeline that wrote it, if one did (D1085)."
           },
           "rows": {
             "format": "int64",
@@ -26696,6 +26775,39 @@
         ],
         "type": "object"
       },
+      "PipelineCoverage": {
+        "description": "The items of a tracked enumeration by period and partition (D1081).",
+        "properties": {
+          "partitions": {
+            "description": "How many partitions there are; `rows` holds 200 at most.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "periods": {
+            "description": "The columns, oldest first: 366 at most.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageRow"
+            },
+            "type": "array"
+          },
+          "step": {
+            "$ref": "#/components/schemas/CoverageStep",
+            "description": "The step of the columns; none without a periods axis."
+          }
+        },
+        "required": [
+          "periods",
+          "partitions",
+          "rows"
+        ],
+        "type": "object"
+      },
       "PipelineDraft": {
         "description": "A document to check without saving it.",
         "properties": {
@@ -35352,6 +35464,24 @@
           "rejected",
           "needs_time_zone",
           "sha256"
+        ],
+        "type": "object"
+      },
+      "TransactionWriter": {
+        "description": "The pipeline that wrote a transaction and the version it ran (D1085).",
+        "properties": {
+          "ref": {
+            "description": "An org pipeline's id, or `<pack>/<key>` of a pack's pipeline.",
+            "type": "string"
+          },
+          "version": {
+            "description": "The org pipeline's version, or the installed pack's version.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "version"
         ],
         "type": "object"
       },
@@ -93657,6 +93787,141 @@
         ]
       }
     },
+    "/api/v1/pipelines/packs/{pack}/{key}/coverage": {
+      "get": {
+        "description": "The coverage of a pipeline of a pack the org installed, in the same form as an org pipeline's. Requires `datasets:read` and a clearance for every marking of the Tables it writes.",
+        "operationId": "pipelines_pack_coverage",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Pack key",
+            "in": "path",
+            "name": "pack",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Pipeline key in the pack",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "First period column, in the form of `step`: `2024-03-05`, `2024-W09`, `2024-03`, `2024-Q1`, `2024`.",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last period column, in the same form.",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "How periods are grouped: the step of the progress axis (the default) or wider.",
+            "in": "query",
+            "name": "step",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/CoverageStep"
+            }
+          },
+          {
+            "description": "First partition of the page, in pick order.",
+            "in": "query",
+            "name": "partition_offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineCoverage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid`: `step` narrower than the axis or cutting its periods, a bad `partition_offset`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied`, `marking-required` (`errors.args.markings`) · `access-denied` (`args.permission` = `datasets:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`pipeline-not-found`: no such pipeline, or the org did not install its pack"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the coverage of a pack pipeline",
+        "tags": [
+          "pipelines"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
     "/api/v1/pipelines/packs/{pack}/{key}/errors": {
       "get": {
         "description": "The failed items of a pipeline of a pack the org installed, in the same form as an org pipeline's. Requires `pipelines:read`.",
@@ -94584,6 +94849,133 @@
         "tags": [
           "pipelines"
         ]
+      }
+    },
+    "/api/v1/pipelines/{id}/coverage": {
+      "get": {
+        "description": "The items of the pipeline's tracked enumeration by period of its progress axis and by partition: each cell counts its items by state (`pending` = enumerated, never asked) and the rows they wrote. 366 periods and 200 partitions at most, the next partitions through `partition_offset`. Without a periods axis, `step` is null and the grid empty. Requires `datasets:read` and a clearance for every marking of the Tables it writes.",
+        "operationId": "pipelines_coverage",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Pipeline id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "First period column, in the form of `step`: `2024-03-05`, `2024-W09`, `2024-03`, `2024-Q1`, `2024`.",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last period column, in the same form.",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "How periods are grouped: the step of the progress axis (the default) or wider.",
+            "in": "query",
+            "name": "step",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/CoverageStep"
+            }
+          },
+          {
+            "description": "First partition of the page, in pick order.",
+            "in": "query",
+            "name": "partition_offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineCoverage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid`: `step` narrower than the axis or cutting its periods, a bad `partition_offset`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied`, `marking-required` (`errors.args.markings`) · `access-denied` (`args.permission` = `datasets:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`pipeline-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the coverage of an org pipeline",
+        "tags": [
+          "pipelines"
+        ],
+        "x-pnex-as-of": "current_only"
       }
     },
     "/api/v1/pipelines/{id}/errors": {

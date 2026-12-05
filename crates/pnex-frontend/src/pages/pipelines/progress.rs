@@ -4,8 +4,8 @@
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::pipelines::{
-    CursorPosition, Eta, InboxPosition, ItemCounts, ItemsPosition, PartitionProgress,
-    PartitionState, PipelineProgress, PipelineState, Position,
+    CoverageCell, CoverageStep, CursorPosition, Eta, InboxPosition, ItemCounts, ItemsPosition,
+    PartitionProgress, PartitionState, PipelineProgress, PipelineState, Position,
 };
 
 use super::{code_label, tone, BADGE};
@@ -362,6 +362,10 @@ fn ProgressView(pipeline_id: String, schedule: String, p: PipelineProgress) -> E
                     match pos {
                         Position::Items(items) => rsx! {
                             ItemsView { pipeline_id: pipeline_id.clone(), items: items.clone() }
+                            CoverageCard {
+                                pipeline_id: pipeline_id.clone(),
+                                moved: items.by_state.done + items.by_state.empty + items.by_state.failed,
+                            }
                         },
                         Position::Cursor(c) => rsx! {
                             CursorView { c: c.clone() }
@@ -411,6 +415,167 @@ fn ProgressView(pipeline_id: String, schedule: String, p: PipelineProgress) -> E
                                 value: tc.committed_at.as_deref().map(short_time).unwrap_or(never.clone()),
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The colour of a coverage cell and what it says: holes first.
+fn cell_tone(c: &CoverageCell) -> (&'static str, String) {
+    let taken = c.done + c.empty;
+    if c.failed > 0 {
+        ("bg-red-500", t!("pipe-item-failed").to_string())
+    } else if c.waiting > 0 {
+        ("bg-amber-400", t!("pipe-item-waiting").to_string())
+    } else if c.pending > 0 && taken > 0 {
+        ("bg-green-600/40", t!("pipe-coverage-partial").to_string())
+    } else if c.pending > 0 {
+        (
+            "bg-white ring-1 ring-inset ring-line",
+            t!("pipe-item-pending").to_string(),
+        )
+    } else if c.done > 0 {
+        ("bg-green-600", t!("pipe-item-done").to_string())
+    } else {
+        ("bg-green-200", t!("pipe-item-empty").to_string())
+    }
+}
+
+/// The steps a grid at `axis` can be read at: its own and wider (D1081).
+fn steps_from(axis: CoverageStep) -> Vec<CoverageStep> {
+    use CoverageStep as S;
+    let wider: &[S] = match axis {
+        S::Hour | S::Day => &[S::Day, S::Week, S::Month, S::Year],
+        S::Week => &[S::Year],
+        S::Month => &[S::Quarter, S::Year],
+        S::Quarter => &[S::Year],
+        S::Year => &[],
+    };
+    std::iter::once(axis)
+        .chain(wider.iter().copied().filter(|s| *s != axis))
+        .collect()
+}
+
+fn step_label(s: CoverageStep) -> String {
+    match s {
+        CoverageStep::Hour => t!("pipe-coverage-hour"),
+        CoverageStep::Day => t!("pipe-coverage-day"),
+        CoverageStep::Week => t!("pipe-coverage-week"),
+        CoverageStep::Month => t!("pipe-coverage-month"),
+        CoverageStep::Quarter => t!("pipe-coverage-quarter"),
+        CoverageStep::Year => t!("pipe-coverage-year"),
+    }
+    .to_string()
+}
+
+/// Items by period and partition, one square per period (D1081). Read again
+/// when items move; hidden without a periods axis.
+#[component]
+fn CoverageCard(pipeline_id: String, moved: i64) -> Element {
+    let id = use_signal(|| pipeline_id.clone());
+    let mut step = use_signal(|| None::<CoverageStep>);
+    let mut axis = use_signal(|| None::<CoverageStep>);
+    let grid = use_resource(use_reactive!(|moved| async move {
+        let _ = moved;
+        api::pipelines::coverage(&id(), step()).await
+    }));
+    let read = grid.read().clone();
+    let Some(Ok(c)) = read else {
+        return rsx! {};
+    };
+    let Some(shown) = c.step else {
+        return rsx! {};
+    };
+    // The first read is at the axis step: it bounds the choices.
+    if axis().is_none() {
+        axis.set(Some(shown));
+    }
+    let choices = steps_from(axis().unwrap_or(shown));
+    let legend = [
+        ("bg-green-600", t!("pipe-item-done").to_string()),
+        ("bg-green-200", t!("pipe-item-empty").to_string()),
+        ("bg-green-600/40", t!("pipe-coverage-partial").to_string()),
+        ("bg-red-500", t!("pipe-item-failed").to_string()),
+        ("bg-amber-400", t!("pipe-item-waiting").to_string()),
+        (
+            "bg-white ring-1 ring-inset ring-line",
+            t!("pipe-item-pending").to_string(),
+        ),
+    ];
+    rsx! {
+        section { class: "mt-3 space-y-2", "data-testid": "pipe-coverage",
+            div { class: "flex flex-wrap items-center gap-2",
+                p { class: "text-sm font-medium", {t!("pipe-coverage")} }
+                if choices.len() > 1 {
+                    div {
+                        class: "ml-auto flex overflow-hidden rounded-md border border-line text-xs",
+                        role: "group",
+                        "aria-label": t!("pipe-coverage-step").to_string(),
+                        for s in choices {
+                            button {
+                                key: "{step_label(s)}",
+                                r#type: "button",
+                                class: if s == shown { "bg-signal-soft px-2 py-1 text-signal" } else { "px-2 py-1 text-slate hover:text-ink" },
+                                "aria-pressed": "{s == shown}",
+                                onclick: move |_| async move {
+                                    step.set(Some(s));
+                                    grid.clone().restart();
+                                },
+                                {step_label(s)}
+                            }
+                        }
+                    }
+                }
+            }
+            if c.periods.is_empty() {
+                p { class: FIELD_HELP, {t!("pipe-coverage-empty")} }
+            }
+            div { class: "space-y-1.5",
+                for row in c.rows.iter() {
+                    div { key: "{row.partition}", class: "space-y-0.5",
+                        if c.partitions > 1 {
+                            p {
+                                class: "truncate text-xs text-slate",
+                                title: "{row.partition}",
+                                "{row.partition}"
+                            }
+                        }
+                        div { class: "flex flex-wrap gap-[2px]",
+                            for period in c.periods.iter() {
+                                match row.cells.iter().find(|x| &x.period == period) {
+                                    Some(cell) => {
+                                        let (class, state) = cell_tone(cell);
+                                        let rows = t!("pipe-rows", n : cell.rows).to_string();
+                                        rsx! {
+                                            span {
+                                                key: "{period}",
+                                                class: "h-2.5 w-2.5 shrink-0 rounded-[2px] {class}",
+                                                title: "{period} · {state} · {rows}",
+                                            }
+                                        }
+                                    }
+                                    // The source has no item for this period.
+                                    None => rsx! {
+                                        span { key: "{period}", class: "h-2.5 w-2.5 shrink-0" }
+                                    },
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if c.partitions > c.rows.len() as i64 {
+                p { class: FIELD_HELP,
+                    {t!("pipe-coverage-more", shown : c.rows.len(), count : c.partitions)}
+                }
+            }
+            ul { class: "flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate",
+                for (i, (class, label)) in legend.into_iter().enumerate() {
+                    li { key: "{i}", class: "flex items-center gap-1",
+                        span { class: "inline-block h-2.5 w-2.5 rounded-[2px] {class}" }
+                        "{label}"
                     }
                 }
             }

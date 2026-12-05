@@ -205,6 +205,9 @@ fn kind_form(node: &FlowNode, cx: EditorCx, can_write: bool, flow_id: i64) -> El
         FlowNodeKind::OntologyTrigger { config } => rsx! {
             OntologyTriggerForm { cx, initial: config.clone(), can_write }
         },
+        FlowNodeKind::PipelineTrigger { config } => rsx! {
+            PipelineTriggerForm { cx, initial: config.clone(), can_write }
+        },
         FlowNodeKind::DatasetTrigger { config } => rsx! {
             DatasetTriggerForm { cx, initial: config.clone(), can_write }
         },
@@ -344,6 +347,7 @@ mod ontology_trigger;
 mod org_resolve;
 mod page;
 mod pipeline_ask;
+mod pipeline_trigger;
 mod predict;
 mod range_upsert;
 mod reg;
@@ -388,6 +392,7 @@ use ontology_trigger::OntologyTriggerForm;
 use org_resolve::OrgResolveForm;
 use page::{PagePdfForm, PageWriteForm};
 use pipeline_ask::PipelineAskForm;
+use pipeline_trigger::PipelineTriggerForm;
 use predict::{AnomalyForm, ForecastForm};
 use range_upsert::RangeUpsertForm;
 use reg::{RegPidForm, RegTtForm};

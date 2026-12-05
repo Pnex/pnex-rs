@@ -45,6 +45,8 @@ pub fn routes() -> Routes {
             get(pack_concurrency_get).put(pack_concurrency_put),
         )
         .add("/pipelines/{id}/partitions", get(partitions))
+        .add("/pipelines/{id}/coverage", get(coverage))
+        .add("/pipelines/packs/{pack}/{key}/coverage", get(pack_coverage))
         .add(
             "/pipelines/packs/{pack}/{key}/partitions",
             get(pack_partitions),
@@ -82,6 +84,8 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         pack_retry,
         partitions,
         pack_partitions,
+        coverage,
+        pack_coverage,
         builds,
         build,
         build_plan,
@@ -651,6 +655,158 @@ async fn pack_partitions(
     }
     let path = format!("/api/v1/pipelines/packs/{pack}/{key}/partitions");
     partitions_page(&ctx, org.org.id, &sp.id(), &path, &q).await
+}
+
+/// Which part of the coverage grid to read (D1081).
+#[derive(serde::Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
+struct CoverageQuery {
+    /// First period column, in the form of `step`: `2024-03-05`, `2024-W09`, `2024-03`, `2024-Q1`, `2024`.
+    from: Option<String>,
+    /// Last period column, in the same form.
+    to: Option<String>,
+    /// How periods are grouped: the step of the progress axis (the default) or wider.
+    #[param(value_type = Option<pnex_core::pipelines::CoverageStep>)]
+    step: Option<String>,
+    /// First partition of the page, in pick order.
+    #[param(value_type = Option<i64>)]
+    partition_offset: Option<String>,
+}
+
+async fn coverage_of(
+    ctx: &AppContext,
+    org: i64,
+    key: &str,
+    doc: &pnex_core::pipeline::Document,
+    q: &CoverageQuery,
+) -> Result<Response> {
+    use crate::services::pipeline_engine::observe;
+    use pnex_core::pipeline::doc::Step;
+    let axis = match doc.steps.first() {
+        Some(Step::Enumerate(e)) if e.track => e.progress_axis().and_then(|a| a.periods),
+        _ => None,
+    };
+    let Some(axis) = axis else {
+        return format::json(pnex_core::pipelines::PipelineCoverage {
+            step: None,
+            periods: Vec::new(),
+            partitions: 0,
+            rows: Vec::new(),
+        });
+    };
+    let step = match q.step.as_deref() {
+        None => observe::axis_step(axis),
+        Some(s) => match serde_json::from_value(serde_json::Value::String(s.into())) {
+            Ok(step) => step,
+            Err(_) => return Ok(super::field_error("step", "invalid")),
+        },
+    };
+    let Some(group) = observe::coverage_group(axis, step) else {
+        return Ok(super::field_error("step", "invalid"));
+    };
+    let offset = match q.partition_offset.as_deref().map(str::parse::<i64>) {
+        None => 0,
+        Some(Ok(n)) if n >= 0 => n,
+        _ => return Ok(super::field_error("partition_offset", "invalid")),
+    };
+    for (field, value) in [("from", &q.from), ("to", &q.to)] {
+        if value.as_ref().is_some_and(|v| v.len() > 16) {
+            return Ok(super::field_error(field, "max_length:16"));
+        }
+    }
+    let read = observe::coverage(
+        &ctx.db,
+        org,
+        key,
+        step,
+        group,
+        q.from.as_deref(),
+        q.to.as_deref(),
+        offset,
+    );
+    match read.await {
+        Ok(c) => format::json(c),
+        Err(e) => pipeline_error(PipelineError::Db(e)),
+    }
+}
+
+/// `GET /api/v1/pipelines/{id}/coverage`
+#[utoipa::path(
+    get,
+    path = "/api/v1/pipelines/{id}/coverage",
+    tag = "pipelines",
+    operation_id = "pipelines_coverage",
+    summary = "Read the coverage of an org pipeline",
+    description = "The items of the pipeline's tracked enumeration by period of its progress axis and by partition: each cell counts its items by state (`pending` = enumerated, never asked) and the rows they wrote. 366 periods and 200 partitions at most, the next partitions through `partition_offset`. Without a periods axis, `step` is null and the grid empty. Requires `datasets:read` and a clearance for every marking of the Tables it writes.",
+    params(
+        ("id" = String, Path, format = "uuid", description = "Pipeline id (UUID)"),
+        CoverageQuery
+    ),
+    responses(
+        (status = 200, body = pnex_core::pipelines::PipelineCoverage),
+        (status = 400, description = "`field-invalid`: `step` narrower than the axis or cutting its periods, a bad `partition_offset`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`, `marking-required` (`errors.args.markings`)", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`pipeline-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn coverage(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<Uuid>,
+    Query(q): Query<CoverageQuery>,
+) -> Result<Response> {
+    let p = match pipelines::get(&ctx.db, org.org.id, id).await {
+        Ok(p) => p,
+        Err(e) => return pipeline_error(e),
+    };
+    let doc = match pipelines::checked(&p.document) {
+        Ok(d) => d,
+        Err(e) => return pipeline_error(e),
+    };
+    if let Some(refused) = tables_cleared(&ctx, &org, &doc).await {
+        return refused;
+    }
+    coverage_of(&ctx, org.org.id, &p.id, &doc, &q).await
+}
+
+/// `GET /api/v1/pipelines/packs/{pack}/{key}/coverage`
+#[utoipa::path(
+    get,
+    path = "/api/v1/pipelines/packs/{pack}/{key}/coverage",
+    tag = "pipelines",
+    operation_id = "pipelines_pack_coverage",
+    summary = "Read the coverage of a pack pipeline",
+    description = "The coverage of a pipeline of a pack the org installed, in the same form as an org pipeline's. Requires `datasets:read` and a clearance for every marking of the Tables it writes.",
+    params(
+        ("pack" = String, Path, description = "Pack key"),
+        ("key" = String, Path, description = "Pipeline key in the pack"),
+        CoverageQuery
+    ),
+    responses(
+        (status = 200, body = pnex_core::pipelines::PipelineCoverage),
+        (status = 400, description = "`field-invalid`: `step` narrower than the axis or cutting its periods, a bad `partition_offset`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`, `marking-required` (`errors.args.markings`)", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`pipeline-not-found`: no such pipeline, or the org did not install its pack", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn pack_coverage(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path((pack, key)): Path<(String, String)>,
+    Query(q): Query<CoverageQuery>,
+) -> Result<Response> {
+    use crate::services::pipeline_engine::store;
+    let sp = match store::installed(&ctx.db, org.org.id, &pack, &key).await {
+        Ok(Some(sp)) => sp,
+        Ok(None) => return pipeline_error(PipelineError::NotFound),
+        Err(e) => return pipeline_error(PipelineError::Db(e)),
+    };
+    if let Some(refused) = tables_cleared(&ctx, &org, &sp.doc).await {
+        return refused;
+    }
+    coverage_of(&ctx, org.org.id, &sp.id(), &sp.doc, &q).await
 }
 
 fn build_error(e: BuildError) -> Result<Response> {

@@ -692,9 +692,130 @@ impl DatasetTriggerConfig {
     }
 }
 
+/// Valkey pub/sub channel of an org's pipeline events (D1082).
+pub fn pipeline_channel(org_id: i64) -> String {
+    format!("pnex:pl:v1:{org_id}")
+}
+
+pub const PIPELINE_RUN_FINISHED: &str = "pipeline.run_finished";
+pub const PIPELINE_PARTITION_COMPLETED: &str = "pipeline.partition_completed";
+pub const PIPELINE_CAUGHT_UP: &str = "pipeline.caught_up";
+
+/// A run ended, a partition became complete, or the source has nothing
+/// left to give (D1082).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PipelineEvent {
+    pub event: String,
+    /// An org pipeline's id, or `<pack>/<key>`.
+    pub pipeline: String,
+    pub payload: serde_json::Value,
+    pub ts_ms: i64,
+}
+
+/// Configuration of the `pipeline_trigger` flow node: one pipeline by ref.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PipelineTriggerConfig {
+    /// An org pipeline's id, or `<pack>/<key>` of a pack's pipeline.
+    #[serde(default)]
+    pub pipeline: String,
+    /// `run_finished`, `partition_completed` or `caught_up`; empty = all three.
+    #[serde(default)]
+    pub on: String,
+}
+
+impl PipelineTriggerConfig {
+    pub fn matches(&self, ev: &PipelineEvent) -> bool {
+        ev.pipeline == self.pipeline
+            && (self.on.is_empty() || ev.event.strip_prefix("pipeline.") == Some(self.on.as_str()))
+    }
+
+    /// The pack and key of a pack pipeline's ref.
+    pub fn pack_key(&self) -> Option<(&str, &str)> {
+        self.pipeline.split_once('/')
+    }
+
+    /// Save validation: an unset node is a valid draft.
+    pub fn check(&self) -> Option<(&'static str, String)> {
+        let on_ok = matches!(
+            self.on.as_str(),
+            "" | "run_finished" | "partition_completed" | "caught_up"
+        );
+        let p = &self.pipeline;
+        let ref_ok = p.is_empty()
+            || uuid::Uuid::parse_str(p).is_ok()
+            || self.pack_key().is_some_and(|(pack, key)| {
+                let word = |s: &str| {
+                    !s.is_empty()
+                        && s.len() <= 64
+                        && s.chars()
+                            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+                };
+                word(pack) && word(key)
+            });
+        if !on_ok || !ref_ok {
+            return Some((
+                "pipeline_trigger_invalid",
+                "invalid pipeline or event".to_string(),
+            ));
+        }
+        None
+    }
+
+    /// Deploy gate and runtime build: the pipeline is named.
+    pub fn check_deployable(&self) -> Option<(&'static str, String)> {
+        if self.pipeline.trim().is_empty() {
+            return Some(("pipeline_trigger_unset", "pick a pipeline".to_string()));
+        }
+        self.check()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_pipeline_trigger_names_one_pipeline_and_filters_events() {
+        let cfg = PipelineTriggerConfig {
+            pipeline: "markets/histdata_m1".into(),
+            on: "caught_up".into(),
+        };
+        assert!(cfg.check_deployable().is_none());
+        let ev = |event: &str, pipeline: &str| PipelineEvent {
+            event: event.into(),
+            pipeline: pipeline.into(),
+            payload: serde_json::Value::Null,
+            ts_ms: 0,
+        };
+        assert!(cfg.matches(&ev(PIPELINE_CAUGHT_UP, "markets/histdata_m1")));
+        assert!(!cfg.matches(&ev(PIPELINE_RUN_FINISHED, "markets/histdata_m1")));
+        assert!(!cfg.matches(&ev(PIPELINE_CAUGHT_UP, "markets/other")));
+        let all = PipelineTriggerConfig {
+            on: String::new(),
+            ..cfg.clone()
+        };
+        assert!(all.matches(&ev(PIPELINE_RUN_FINISHED, "markets/histdata_m1")));
+        assert_eq!(
+            PipelineTriggerConfig::default()
+                .check_deployable()
+                .unwrap()
+                .0,
+            "pipeline_trigger_unset"
+        );
+        assert!(PipelineTriggerConfig::default().check().is_none());
+        for bad in ["Markets/x", "a/b/c", "nope", "x/"] {
+            let c = PipelineTriggerConfig {
+                pipeline: bad.into(),
+                on: String::new(),
+            };
+            assert_eq!(c.check().unwrap().0, "pipeline_trigger_invalid", "{bad}");
+        }
+        let c = PipelineTriggerConfig {
+            pipeline: uuid::Uuid::nil().to_string(),
+            on: "nope".into(),
+        };
+        assert_eq!(c.check().unwrap().0, "pipeline_trigger_invalid");
+    }
 
     #[test]
     fn a_share_rounds_up_and_survives_nothing() {
@@ -942,6 +1063,55 @@ pub struct ItemsRetry {
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct ItemsRetried {
     pub items: i64,
+}
+
+/// How the coverage groups periods: the step of the progress axis or wider (D1081).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum CoverageStep {
+    Hour,
+    Day,
+    Week,
+    Month,
+    Quarter,
+    Year,
+}
+
+/// The items of a tracked enumeration by period and partition (D1081).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct PipelineCoverage {
+    /// The step of the columns; none without a periods axis.
+    pub step: Option<CoverageStep>,
+    /// The columns, oldest first: 366 at most.
+    pub periods: Vec<String>,
+    /// How many partitions there are; `rows` holds 200 at most.
+    pub partitions: i64,
+    pub rows: Vec<CoverageRow>,
+}
+
+/// One partition of the coverage, in pick order.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct CoverageRow {
+    pub partition: String,
+    /// The cells that hold items; a period without a cell has none.
+    pub cells: Vec<CoverageCell>,
+}
+
+/// The items of one partition in one period, by state, and the rows they wrote.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct CoverageCell {
+    pub period: String,
+    pub done: i64,
+    pub empty: i64,
+    pub failed: i64,
+    pub waiting: i64,
+    /// Enumerated and never asked.
+    pub pending: i64,
+    pub rows: i64,
 }
 
 /// A machine code and its arguments (`err-<code>` in the UI).

@@ -399,6 +399,9 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
         pnex_core::FlowNodeKind::ControlSource { .. } => kind_labels(PaletteKind::ControlSource),
         pnex_core::FlowNodeKind::ActionTrigger { .. } => kind_labels(PaletteKind::ActionTrigger),
         pnex_core::FlowNodeKind::DatasetTrigger { .. } => kind_labels(PaletteKind::DatasetTrigger),
+        pnex_core::FlowNodeKind::PipelineTrigger { .. } => {
+            kind_labels(PaletteKind::PipelineTrigger)
+        }
         pnex_core::FlowNodeKind::OntologyTrigger { .. } => {
             kind_labels(PaletteKind::OntologyTrigger)
         }
@@ -526,6 +529,7 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
         pnex_core::FlowNodeKind::ControlSource { .. }
         | pnex_core::FlowNodeKind::ActionTrigger { .. }
         | pnex_core::FlowNodeKind::DatasetTrigger { .. }
+        | pnex_core::FlowNodeKind::PipelineTrigger { .. }
         | pnex_core::FlowNodeKind::OntologyTrigger { .. }
         | pnex_core::FlowNodeKind::AgentRunFinished { .. }
         | pnex_core::FlowNodeKind::MailReceived { .. }
@@ -1365,6 +1369,18 @@ fn node_subtitle(node: &FlowNode) -> String {
         pnex_core::FlowNodeKind::DatasetTrigger { config } => match config.dataset.as_str() {
             "" => "—".into(),
             d => d.to_string(),
+        },
+        // An org pipeline's id says nothing: its pack ref, or the event.
+        pnex_core::FlowNodeKind::PipelineTrigger { config } => match config.pack_key() {
+            Some(_) => config.pipeline.clone(),
+            None if config.pipeline.is_empty() => "—".into(),
+            None => match config.on.as_str() {
+                "run_finished" => t!("flows-pipeline-trigger-run-finished"),
+                "partition_completed" => t!("flows-pipeline-trigger-partition-completed"),
+                "caught_up" => t!("flows-pipeline-trigger-caught-up"),
+                _ => t!("flows-pipeline-trigger-all"),
+            }
+            .to_string(),
         },
         pnex_core::FlowNodeKind::OntologyTrigger { config } => match config.object_type.as_str() {
             "" => "—".into(),

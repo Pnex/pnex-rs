@@ -46,6 +46,7 @@ mod ontology;
 mod ontology_trigger;
 mod org_resolve;
 mod pipeline_ask;
+mod pipeline_trigger;
 mod proxy;
 mod site_crawl;
 mod web_search;

@@ -835,6 +835,63 @@ pub async fn publish_events(
         ))
         .await?;
     }
+    publish_pipeline_events(db, conn, &late, now_ms).await
+}
+
+/// Sends the progress events runs queued (D1082), in the same way: kept until
+/// sent, dropped after `PUBLISH_WITHIN`.
+async fn publish_pipeline_events(
+    db: &DatabaseConnection,
+    conn: &mut redis::aio::ConnectionManager,
+    late: &str,
+    now_ms: i64,
+) -> Result<(), DbErr> {
+    db.execute_raw(stmt(
+        &format!("DELETE FROM pipeline_events WHERE created_at < {late}"),
+        vec![],
+    ))
+    .await?;
+    let events = db
+        .query_all_raw(stmt(
+            "SELECT id, org_id, pipeline, event, payload FROM pipeline_events \
+             ORDER BY created_at LIMIT $1",
+            vec![PUBLISH_BATCH.into()],
+        ))
+        .await?;
+    for r in &events {
+        let id: Uuid = r.try_get("", "id")?;
+        let event = pnex_core::pipelines::PipelineEvent {
+            event: r.try_get("", "event")?,
+            pipeline: r.try_get("", "pipeline")?,
+            payload: r.try_get("", "payload")?,
+            ts_ms: now_ms,
+        };
+        let Ok(frame) = serde_json::to_string(&event) else {
+            continue;
+        };
+        let org: i64 = r.try_get("", "org_id")?;
+        let op = redis::AsyncCommands::publish::<_, _, i64>(
+            conn,
+            pnex_core::pipelines::pipeline_channel(org),
+            frame,
+        );
+        match tokio::time::timeout(VALKEY_TIMEOUT, op).await {
+            Ok(Ok(_)) => {}
+            Ok(Err(e)) => {
+                tracing::warn!(error = %e, "pipeline event: valkey error");
+                return Ok(());
+            }
+            Err(_) => {
+                tracing::warn!("pipeline event: valkey timeout");
+                return Ok(());
+            }
+        }
+        db.execute_raw(stmt(
+            "DELETE FROM pipeline_events WHERE id = $1",
+            vec![id.into()],
+        ))
+        .await?;
+    }
     Ok(())
 }
 

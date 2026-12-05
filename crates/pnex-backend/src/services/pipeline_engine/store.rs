@@ -165,7 +165,8 @@ pub async fn known(
     let rows = db
         .query_all_raw(stmt(
             "SELECT item, state, retry_after, failures, sha256 FROM pipeline_items \
-             WHERE org_id = $1 AND pipeline = $2 AND item <> ''",
+             WHERE org_id = $1 AND pipeline = $2 AND item <> '' AND item <> '@enumerated' \
+             AND state <> 'pending'",
             vec![org.into(), pipeline.into()],
         ))
         .await?;
@@ -295,7 +296,74 @@ pub async fn record(
     if let Some(parts) = &out.progress {
         super::observe::keep_progress(db, org, pipeline, parts).await?;
     }
+    if let Some(rows) = &out.enumerated {
+        keep_enumerated(db, org, pipeline, rows).await?;
+    }
     Ok(())
+}
+
+/// Keeps each enumerated row never asked as a `pending` item, so coverage
+/// tells it from a period the source does not have (D1081). Written only
+/// when the enumerated set changed; asked items never change here.
+async fn keep_enumerated(
+    db: &DatabaseConnection,
+    org: i64,
+    pipeline: &str,
+    rows: &[(String, String, Option<String>)],
+) -> Result<(), sea_orm::DbErr> {
+    use sha2::{Digest, Sha256};
+    let mut h = Sha256::new();
+    for (key, partition, period) in rows {
+        h.update(format!(
+            "{key}\x1f{partition}\x1f{}\x1e",
+            period.as_deref().unwrap_or("")
+        ));
+    }
+    let sha = hex::encode(h.finalize());
+    let kept = db
+        .query_one_raw(stmt(
+            "SELECT sha256 FROM pipeline_items \
+             WHERE org_id = $1 AND pipeline = $2 AND item = '@enumerated'",
+            vec![org.into(), pipeline.into()],
+        ))
+        .await?
+        .and_then(|r| r.try_get::<Option<String>>("", "sha256").ok().flatten());
+    if kept.as_deref() == Some(sha.as_str()) {
+        return Ok(());
+    }
+    let keys: Vec<String> = rows.iter().map(|r| r.0.clone()).collect();
+    let partitions: Vec<String> = rows.iter().map(|r| r.1.clone()).collect();
+    let periods: Vec<String> = rows
+        .iter()
+        .map(|r| r.2.clone().unwrap_or_default())
+        .collect();
+    db.execute_raw(stmt(
+        "INSERT INTO pipeline_items (org_id, pipeline, item, state, partition, period) \
+         SELECT $1, $2, k, 'pending', p, nullif(t, '') FROM unnest($3::text[], $4::text[], $5::text[]) AS u(k, p, t) \
+         ON CONFLICT (org_id, pipeline, item) DO NOTHING",
+        vec![org.into(), pipeline.into(), keys.clone().into(), partitions.into(), periods.into()],
+    ))
+    .await?;
+    db.execute_raw(stmt(
+        "DELETE FROM pipeline_items WHERE org_id = $1 AND pipeline = $2 \
+         AND state = 'pending' AND item <> ALL($3)",
+        vec![org.into(), pipeline.into(), keys.into()],
+    ))
+    .await?;
+    save(
+        db,
+        org,
+        pipeline,
+        "@enumerated",
+        "done",
+        None,
+        None,
+        0,
+        0,
+        Some(&sha),
+        None,
+    )
+    .await
 }
 
 /// The Starlark functions of a shipped pack, by name: what its pipelines'
@@ -547,6 +615,8 @@ pub struct DatasetSink<'a> {
     pub counts: Option<Value>,
     /// The run's journal line: the items it reserves (D1086).
     pub run: Option<Uuid>,
+    /// The installed pack's version a pack pipeline writes with (D1085).
+    pub pack_version: Option<&'a str>,
 }
 
 /// Starts the rows a run asked again, apart, once the run that asked them
@@ -647,6 +717,7 @@ impl DatasetSink<'_> {
             tables: read,
             pipeline: self.own,
             key: self.own.is_none().then_some(self.pipeline),
+            pack_version: self.pack_version,
         };
         let written =
             datasets::write_stream(self.db, self.store, self.org, id, kind, rx, read).await;
@@ -1835,6 +1906,7 @@ async fn run_core(
         cursors: Vec::new(),
         counts: None,
         run: Some(line.id),
+        pack_version: Some(&version),
     };
     let sql = super::sql::WorkerSql { db, store, org };
     inputs.live = Some(line.live.clone());
@@ -1857,10 +1929,13 @@ async fn run_core(
     )
     .await;
     let again = std::mem::take(&mut sink.asked);
+    let touched = super::observe::touched(&out);
+    let before = super::observe::complete_partitions(db, org, &id, &touched).await?;
     record(db, org, &id, &out).await?;
     let run = line.id;
-    super::observe::close(db, line, &out, steps).await?;
+    let reason = super::observe::close(db, line, &out, steps).await?;
     super::concurrency::release(db, run).await?;
+    super::observe::announce(db, org, &id, &sp.doc, run, reason, &out, &before).await?;
     ask_later(ctx, org, user, &id, again);
     for (item, failure, _) in &out.items {
         if let Some(f) = failure.as_ref().filter(|f| f.code != super::WAITING) {
@@ -1920,6 +1995,7 @@ pub async fn run_own(
         cursors: Vec::new(),
         counts: None,
         run: Some(line.id),
+        pack_version: None,
     };
     let sql = super::sql::WorkerSql {
         db: &ctx.db,
@@ -1948,10 +2024,13 @@ pub async fn run_own(
     if out.failure.is_none() {
         super::connector::keep(&ctx.db, org, &key, &sink.cursors).await?;
     }
+    let touched = super::observe::touched(&out);
+    let before = super::observe::complete_partitions(&ctx.db, org, &key, &touched).await?;
     record(&ctx.db, org, &key, &out).await?;
     let run = line.id;
-    super::observe::close(&ctx.db, line, &out, steps).await?;
+    let reason = super::observe::close(&ctx.db, line, &out, steps).await?;
     super::concurrency::release(&ctx.db, run).await?;
+    super::observe::announce(&ctx.db, org, &key, doc, run, reason, &out, &before).await?;
     // A scheduled pipeline catching up is due at the scheduler's next tick,
     // which then puts it back on its schedule (D1084).
     if out.failure.is_none() && chains(&ctx.db, org, &key, doc).await? {
@@ -1995,6 +2074,7 @@ pub async fn probe_own(
         cursors: Vec::new(),
         counts: None,
         run: None,
+        pack_version: None,
     };
     let sql = super::sql::WorkerSql {
         db: &ctx.db,
@@ -2159,6 +2239,10 @@ async fn resume_locked(
     };
     inputs.extractors = model_extractors(pack, doc);
     let store = datasets::store_of(&ctx.config)?;
+    let version = match pack {
+        "" => None,
+        _ => Some(pack_version(&ctx.db, org, pack).await?),
+    };
     let mut sink = DatasetSink {
         db: &ctx.db,
         store: &store,
@@ -2171,6 +2255,7 @@ async fn resume_locked(
         cursors: Vec::new(),
         counts: None,
         run: None,
+        pack_version: version.as_deref(),
     };
     let sql = super::sql::WorkerSql {
         db: &ctx.db,

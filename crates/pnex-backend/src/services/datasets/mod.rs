@@ -218,7 +218,7 @@ fn dataset_of(row: &QueryResult) -> Result<Dataset, DbErr> {
 // Commit times keep the precision of the column: `as_of` reads a version by its commit
 // time, and a rounded time falls before the commit it names.
 const TRANSACTION_SELECT: &str = "\
-    SELECT id, kind, state, rows, bytes, code, checks, \
+    SELECT id, kind, state, rows, bytes, code, checks, pipeline_ref, pipeline_version, \
     to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS created_at, \
     to_char(committed_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS committed_at \
     FROM dataset_transactions";
@@ -241,6 +241,17 @@ fn transaction_of(row: &QueryResult) -> Result<DatasetTransaction, DbErr> {
         bytes: row.try_get("", "bytes")?,
         code: row.try_get("", "code")?,
         checks: serde_json::from_value(row.try_get("", "checks")?).unwrap_or_default(),
+        pipeline: row
+            .try_get::<Option<String>>("", "pipeline_ref")?
+            .map(|pipeline_ref| -> Result<_, DbErr> {
+                Ok(pnex_core::datasets::TransactionWriter {
+                    pipeline_ref,
+                    version: row
+                        .try_get::<Option<String>>("", "pipeline_version")?
+                        .unwrap_or_default(),
+                })
+            })
+            .transpose()?,
         created_at: row.try_get("", "created_at")?,
         committed_at: row.try_get("", "committed_at")?,
     })
@@ -858,6 +869,8 @@ pub struct Read<'a> {
     pub pipeline: Option<(Uuid, i32)>,
     /// `<pack>/<key>` of a pack's pipeline.
     pub key: Option<&'a str>,
+    /// The installed version of that pipeline's pack (D1085).
+    pub pack_version: Option<&'a str>,
 }
 
 /// Records the file and makes the transaction visible, as one PostgreSQL write.
@@ -911,6 +924,22 @@ async fn commit(
         vec![dataset_id.into(), columns.into(), snapshot.into()],
     ))
     .await?;
+    // The pipeline that wrote it, inputs or not (D1085).
+    let writer = match (read.pipeline, read.key) {
+        (Some((id, v)), _) => Some((id.to_string(), v.to_string())),
+        (None, Some(k)) => Some((
+            k.to_string(),
+            read.pack_version.unwrap_or_default().to_string(),
+        )),
+        (None, None) => None,
+    };
+    if let Some((pipeline, version)) = writer {
+        tx.execute_raw(stmt(
+            "UPDATE dataset_transactions SET pipeline_ref = $2, pipeline_version = $3 WHERE id = $1",
+            vec![transaction_id.into(), pipeline.into(), version.into()],
+        ))
+        .await?;
+    }
     if !read.tables.is_empty() {
         let (pipeline, version) = read.pipeline.unzip();
         tx.execute_raw(stmt(

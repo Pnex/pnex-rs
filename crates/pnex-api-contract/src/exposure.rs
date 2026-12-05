@@ -93,6 +93,8 @@ pub const EXPOSED: &[&str] = &[
     "pipelines_pack_progress",
     "pipelines_partitions",
     "pipelines_pack_partitions",
+    "pipelines_coverage",
+    "pipelines_pack_coverage",
     "pipelines_pack_concurrency_get",
     "pipelines_errors",
     "pipelines_pack_runs_list",

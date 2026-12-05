@@ -114,6 +114,19 @@ pub async fn partitions(
     client::request(Method::GET, &path, None).await
 }
 
+/// `GET /api/v1/pipelines/{id}/coverage`, the latest periods at `step` (D1081).
+pub async fn coverage(
+    id: &str,
+    step: Option<pnex_core::pipelines::CoverageStep>,
+) -> Result<pnex_core::pipelines::PipelineCoverage, ApiError> {
+    let step = step
+        .and_then(|s| serde_json::to_value(s).ok())
+        .and_then(|v| v.as_str().map(|s| format!("?step={s}")))
+        .unwrap_or_default();
+    let path = format!("{}/coverage{step}", pipeline_path(id));
+    client::request(Method::GET, &path, None).await
+}
+
 /// `GET /api/v1/pipelines/{id}/errors` (D1083).
 pub async fn errors(id: &str) -> Result<pnex_core::pipelines::PipelineErrors, ApiError> {
     let path = format!("{}/errors", pipeline_path(id));

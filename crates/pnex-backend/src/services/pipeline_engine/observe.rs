@@ -147,7 +147,7 @@ pub async fn close(
     line: RunLine,
     out: &RunOutcome,
     steps: &[StepRecord],
-) -> Result<(), DbErr> {
+) -> Result<&'static str, DbErr> {
     let state = match &out.failure {
         Some(f) if super::throttled(f) => "throttled",
         Some(_) => "failed",
@@ -187,6 +187,192 @@ pub async fn close(
         ],
     ))
     .await?;
+    Ok(state)
+}
+
+/// An item still to give: never asked, waiting, or failed with a retry to come.
+const OPEN_ITEM: &str =
+    "(state IN ('pending', 'waiting') OR (state = 'failed' AND retry_after IS NOT NULL))";
+
+/// The partitions of a run with items and none open (D1082).
+pub async fn complete_partitions(
+    db: &impl ConnectionTrait,
+    org: i64,
+    pipeline: &str,
+    partitions: &[String],
+) -> Result<std::collections::HashSet<String>, DbErr> {
+    if partitions.is_empty() {
+        return Ok(Default::default());
+    }
+    db.query_all_raw(stmt(
+        &format!(
+            "SELECT partition FROM pipeline_items \
+             WHERE org_id = $1 AND pipeline = $2 AND partition = ANY($3) \
+             GROUP BY partition HAVING NOT bool_or({OPEN_ITEM})"
+        ),
+        vec![org.into(), pipeline.into(), partitions.to_vec().into()],
+    ))
+    .await?
+    .iter()
+    .map(|r| r.try_get::<String>("", "partition"))
+    .collect()
+}
+
+/// The partitions a run took items of.
+pub fn touched(out: &RunOutcome) -> Vec<String> {
+    let mut p: Vec<String> = out.places.values().map(|(p, _)| p.clone()).collect();
+    p.sort();
+    p.dedup();
+    p
+}
+
+async fn queue_event(
+    db: &impl ConnectionTrait,
+    org: i64,
+    pipeline: &str,
+    event: &str,
+    payload: Value,
+) -> Result<(), DbErr> {
+    db.execute_raw(stmt(
+        "INSERT INTO pipeline_events (org_id, pipeline, event, payload) VALUES ($1, $2, $3, $4)",
+        vec![org.into(), pipeline.into(), event.into(), payload.into()],
+    ))
+    .await?;
+    Ok(())
+}
+
+/// Queues the progress events of a closed run for flows (D1082): its end,
+/// each partition it made complete (`before`: those complete before it),
+/// and the source caught up, once, when nothing is left on any position.
+#[allow(clippy::too_many_arguments)]
+pub async fn announce(
+    db: &DatabaseConnection,
+    org: i64,
+    pipeline: &str,
+    doc: &pnex_core::pipeline::doc::Document,
+    run: Uuid,
+    reason: &str,
+    out: &RunOutcome,
+    before: &std::collections::HashSet<String>,
+) -> Result<(), DbErr> {
+    use pnex_core::pipelines::{
+        PIPELINE_CAUGHT_UP, PIPELINE_PARTITION_COMPLETED, PIPELINE_RUN_FINISHED,
+    };
+    queue_event(
+        db,
+        org,
+        pipeline,
+        PIPELINE_RUN_FINISHED,
+        json!({
+            "run": run.to_string(),
+            "reason": reason,
+            "items": out.items.len(),
+            "rows": out.written,
+            "code": out.failure.as_ref().map(|f| f.code),
+        }),
+    )
+    .await?;
+    let touched = touched(out);
+    let now = complete_partitions(db, org, pipeline, &touched).await?;
+    let done: Vec<&String> = touched
+        .iter()
+        .filter(|p| now.contains(*p) && !before.contains(*p))
+        .collect();
+    if !done.is_empty() {
+        let tables: Map<String, Value> = db
+            .query_all_raw(stmt(
+                "SELECT DISTINCT ON (d.name) d.name, t.id FROM datasets d \
+                 JOIN dataset_transactions t ON t.dataset_id = d.id \
+                 WHERE d.org_id = $1 AND d.name = ANY($2) AND t.state = 'committed' \
+                 ORDER BY d.name, t.seq DESC",
+                vec![
+                    org.into(),
+                    doc.table_writes()
+                        .iter()
+                        .map(|s| s.to_string())
+                        .collect::<Vec<_>>()
+                        .into(),
+                ],
+            ))
+            .await?
+            .iter()
+            .map(|r| {
+                Ok((
+                    r.try_get::<String>("", "name")?,
+                    Value::String(r.try_get::<Uuid>("", "id")?.to_string()),
+                ))
+            })
+            .collect::<Result<_, DbErr>>()?;
+        for p in done {
+            let kept = db
+                .query_one_raw(stmt(
+                    "SELECT axes, complete_through FROM pipeline_progress \
+                     WHERE org_id = $1 AND pipeline = $2 AND partition = $3",
+                    vec![org.into(), pipeline.into(), p.clone().into()],
+                ))
+                .await?;
+            let (axes, through) = match kept {
+                Some(r) => (
+                    r.try_get::<Value>("", "axes")?,
+                    r.try_get::<Option<String>>("", "complete_through")?,
+                ),
+                None => (json!({}), None),
+            };
+            let payload = json!({
+                "partition": p,
+                "axes": axes,
+                "complete_through": through,
+                "tables": tables,
+            });
+            queue_event(db, org, pipeline, PIPELINE_PARTITION_COMPLETED, payload).await?;
+        }
+    }
+    // A failed run says nothing of what the source has left.
+    if out.failure.is_some() {
+        return Ok(());
+    }
+    let items_left = db
+        .query_one_raw(stmt(
+            &format!(
+                "SELECT EXISTS (SELECT 1 FROM pipeline_items \
+                 WHERE org_id = $1 AND pipeline = $2 AND {OPEN_ITEM}) AS left"
+            ),
+            vec![org.into(), pipeline.into()],
+        ))
+        .await?
+        .map(|r| r.try_get::<bool>("", "left"))
+        .transpose()?
+        .unwrap_or(false);
+    let left = items_left
+        || connectors(db, org, pipeline, doc, None, None)
+            .await?
+            .iter()
+            .any(|p| !matches!(p, Position::Items(_)) && has_left(p));
+    let was = db
+        .query_one_raw(stmt(
+            "SELECT source_left FROM pipeline_runs \
+             WHERE org_id = $1 AND pipeline = $2 AND id <> $3 AND source_left IS NOT NULL \
+             ORDER BY started_at DESC LIMIT 1",
+            vec![org.into(), pipeline.into(), run.into()],
+        ))
+        .await?
+        .map(|r| r.try_get::<bool>("", "source_left"))
+        .transpose()?;
+    db.execute_raw(stmt(
+        "UPDATE pipeline_runs SET source_left = $2 WHERE id = $1",
+        vec![run.into(), left.into()],
+    ))
+    .await?;
+    if !left && was != Some(false) {
+        queue_event(
+            db,
+            org,
+            pipeline,
+            PIPELINE_CAUGHT_UP,
+            json!({ "run": run.to_string() }),
+        )
+        .await?;
+    }
     Ok(())
 }
 
@@ -1032,4 +1218,153 @@ pub async fn runs_page(
         })
         .collect::<Result<Vec<_>, DbErr>>()?;
     Ok((total, lines))
+}
+
+/// Most period columns one coverage read gives (D1081).
+pub const COVERAGE_PERIODS_MAX: i64 = 366;
+
+/// The coverage step of a periods axis: its own.
+pub fn axis_step(axis: pnex_core::pipeline::doc::Period) -> pnex_core::pipelines::CoverageStep {
+    use pnex_core::pipeline::doc::Period as P;
+    use pnex_core::pipelines::CoverageStep as S;
+    match axis {
+        P::Hour => S::Hour,
+        P::Day => S::Day,
+        P::Week => S::Week,
+        P::Month => S::Month,
+        P::Quarter => S::Quarter,
+        P::Year => S::Year,
+    }
+}
+
+/// The SQL that groups an item's `period` at `step`, or none when `step` is
+/// narrower than the axis or cuts its periods (an ISO week spans two months).
+pub fn coverage_group(
+    axis: pnex_core::pipeline::doc::Period,
+    step: pnex_core::pipelines::CoverageStep,
+) -> Option<&'static str> {
+    use pnex_core::pipeline::doc::Period as P;
+    use pnex_core::pipelines::CoverageStep as S;
+    if axis_step(axis) == step {
+        return Some("period");
+    }
+    match (axis, step) {
+        (_, S::Year) => Some("left(period, 4)"),
+        (P::Hour | P::Day | P::Month, S::Quarter) => {
+            Some("left(period, 4) || '-Q' || ((substr(period, 6, 2)::int + 2) / 3)")
+        }
+        (P::Hour | P::Day, S::Month) => Some("left(period, 7)"),
+        (P::Hour | P::Day, S::Week) => Some("to_char(left(period, 10)::date, 'IYYY-\"W\"IW')"),
+        (P::Hour, S::Day) => Some("left(period, 10)"),
+        _ => None,
+    }
+}
+
+/// The coverage grid of a tracked enumeration: `group` from [`coverage_group`],
+/// periods between `from` and `to` (the latest ones without `from`).
+#[allow(clippy::too_many_arguments)]
+pub async fn coverage(
+    db: &impl ConnectionTrait,
+    org: i64,
+    pipeline: &str,
+    step: pnex_core::pipelines::CoverageStep,
+    group: &str,
+    from: Option<&str>,
+    to: Option<&str>,
+    partition_offset: i64,
+) -> Result<pnex_core::pipelines::PipelineCoverage, DbErr> {
+    use pnex_core::pipelines::{CoverageCell, CoverageRow, PipelineCoverage};
+    let items = format!(
+        "SELECT partition, {group} AS period, state, rows FROM pipeline_items \
+         WHERE org_id = $1 AND pipeline = $2 AND partition IS NOT NULL AND period IS NOT NULL"
+    );
+    let order = if from.is_some() { "ASC" } else { "DESC" };
+    let mut periods: Vec<String> = db
+        .query_all_raw(stmt(
+            &format!(
+                "SELECT DISTINCT period FROM ({items}) g \
+                 WHERE ($3::text IS NULL OR period >= $3) AND ($4::text IS NULL OR period <= $4) \
+                 ORDER BY period {order} LIMIT {COVERAGE_PERIODS_MAX}"
+            ),
+            vec![org.into(), pipeline.into(), from.into(), to.into()],
+        ))
+        .await?
+        .iter()
+        .map(|r| r.try_get::<String>("", "period"))
+        .collect::<Result<_, _>>()?;
+    periods.sort();
+    let count = db
+        .query_one_raw(stmt(
+            "SELECT count(*) AS n FROM pipeline_progress \
+             WHERE org_id = $1 AND pipeline = $2 AND retired_at IS NULL",
+            vec![org.into(), pipeline.into()],
+        ))
+        .await?
+        .map(|r| r.try_get::<i64>("", "n"))
+        .transpose()?
+        .unwrap_or(0);
+    let names: Vec<String> = db
+        .query_all_raw(stmt(
+            "SELECT partition FROM pipeline_progress \
+             WHERE org_id = $1 AND pipeline = $2 AND retired_at IS NULL \
+             ORDER BY ord, partition LIMIT $3 OFFSET $4",
+            vec![
+                org.into(),
+                pipeline.into(),
+                PARTITIONS_PAGE_MAX.into(),
+                partition_offset.into(),
+            ],
+        ))
+        .await?
+        .iter()
+        .map(|r| r.try_get::<String>("", "partition"))
+        .collect::<Result<_, _>>()?;
+    let cells = db
+        .query_all_raw(stmt(
+            &format!(
+                "SELECT partition, period, \
+                   count(*) FILTER (WHERE state = 'done') AS done, \
+                   count(*) FILTER (WHERE state = 'empty') AS empty, \
+                   count(*) FILTER (WHERE state = 'failed') AS failed, \
+                   count(*) FILTER (WHERE state = 'waiting') AS waiting, \
+                   count(*) FILTER (WHERE state = 'pending') AS pending, \
+                   COALESCE(sum(rows), 0)::bigint AS rows \
+                 FROM ({items}) g WHERE period = ANY($3) AND partition = ANY($4) \
+                 GROUP BY partition, period ORDER BY period"
+            ),
+            vec![
+                org.into(),
+                pipeline.into(),
+                periods.clone().into(),
+                names.clone().into(),
+            ],
+        ))
+        .await?;
+    let mut by: BTreeMap<String, Vec<CoverageCell>> = BTreeMap::new();
+    for r in cells {
+        let n = |c: &str| r.try_get::<i64>("", c);
+        by.entry(r.try_get("", "partition")?)
+            .or_default()
+            .push(CoverageCell {
+                period: r.try_get("", "period")?,
+                done: n("done")?,
+                empty: n("empty")?,
+                failed: n("failed")?,
+                waiting: n("waiting")?,
+                pending: n("pending")?,
+                rows: n("rows")?,
+            });
+    }
+    Ok(PipelineCoverage {
+        step: Some(step),
+        periods,
+        partitions: count,
+        rows: names
+            .into_iter()
+            .map(|p| CoverageRow {
+                cells: by.remove(&p).unwrap_or_default(),
+                partition: p,
+            })
+            .collect(),
+    })
 }

@@ -201,6 +201,11 @@ pub enum FlowNodeKind {
         #[serde(default)]
         config: crate::pipelines::DatasetTriggerConfig,
     },
+    /// Event source fed by the progress of one pipeline (pipelines.md D1082).
+    PipelineTrigger {
+        #[serde(default)]
+        config: crate::pipelines::PipelineTriggerConfig,
+    },
     /// Starts a run of a hosted agent, or plays a saved website rule, and answers its id
     /// at once (D713, D786).
     AgentRun {
@@ -458,6 +463,9 @@ impl<'de> Deserialize<'de> for FlowNodeKind {
                     config: opt_config(config)?,
                 }),
                 "dataset_trigger" => Ok(Self::DatasetTrigger {
+                    config: opt_config(config)?,
+                }),
+                "pipeline_trigger" => Ok(Self::PipelineTrigger {
                     config: opt_config(config)?,
                 }),
                 "ontology_trigger" => Ok(Self::OntologyTrigger {

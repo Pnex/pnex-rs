@@ -1,11 +1,12 @@
 use super::*;
 
 /// Canonical list of the kinds offered for adding (mockup order).
-pub(crate) const PALETTE_KINDS: [PaletteKind; 59] = [
+pub(crate) const PALETTE_KINDS: [PaletteKind; 60] = [
     PaletteKind::Inject,
     PaletteKind::ControlSource,
     PaletteKind::ActionTrigger,
     PaletteKind::DatasetTrigger,
+    PaletteKind::PipelineTrigger,
     PaletteKind::OntologyTrigger,
     PaletteKind::AgentRunFinished,
     PaletteKind::MailReceived,
@@ -106,6 +107,7 @@ pub(crate) fn kind_key(kind: PaletteKind) -> &'static str {
         PaletteKind::ControlSource => "control-source",
         PaletteKind::ActionTrigger => "action-trigger",
         PaletteKind::DatasetTrigger => "dataset-trigger",
+        PaletteKind::PipelineTrigger => "pipeline-trigger",
         PaletteKind::OntologyTrigger => "ontology-trigger",
         PaletteKind::AgentRun => "agent-run",
         PaletteKind::PipelineAsk => "pipeline-ask",
@@ -181,6 +183,7 @@ pub(crate) fn kind_icon(kind: PaletteKind) -> (PaletteIcon, &'static str) {
         PaletteKind::ControlSource => (PaletteIcon::Gauge, "bg-signal-50 text-signal-600"),
         PaletteKind::ActionTrigger => (PaletteIcon::Gauge, "bg-amber-50 text-amber-700"),
         PaletteKind::DatasetTrigger => (PaletteIcon::Gauge, "bg-amber-50 text-amber-700"),
+        PaletteKind::PipelineTrigger => (PaletteIcon::Gauge, "bg-amber-50 text-amber-700"),
         PaletteKind::OntologyTrigger => (PaletteIcon::Gauge, "bg-amber-50 text-amber-700"),
         PaletteKind::AgentRun => (PaletteIcon::Gauge, "bg-violet-50 text-violet-800"),
         PaletteKind::PipelineAsk => (PaletteIcon::Gauge, "bg-violet-50 text-violet-800"),
@@ -249,6 +252,7 @@ pub(crate) fn kind_of(kind: &FlowNodeKind) -> PaletteKind {
         FlowNodeKind::ControlSource { .. } => PaletteKind::ControlSource,
         FlowNodeKind::ActionTrigger { .. } => PaletteKind::ActionTrigger,
         FlowNodeKind::DatasetTrigger { .. } => PaletteKind::DatasetTrigger,
+        FlowNodeKind::PipelineTrigger { .. } => PaletteKind::PipelineTrigger,
         FlowNodeKind::OntologyTrigger { .. } => PaletteKind::OntologyTrigger,
         FlowNodeKind::AgentRun { .. } => PaletteKind::AgentRun,
         FlowNodeKind::PipelineAsk { .. } => PaletteKind::PipelineAsk,
@@ -312,6 +316,7 @@ pub(crate) fn kind_category(kind: PaletteKind) -> PaletteCategory {
         | PaletteKind::ControlSource
         | PaletteKind::ActionTrigger
         | PaletteKind::DatasetTrigger
+        | PaletteKind::PipelineTrigger
         | PaletteKind::OntologyTrigger
         | PaletteKind::AgentRunFinished
         | PaletteKind::MailReceived
@@ -550,6 +555,10 @@ pub(crate) fn kind_labels(kind: PaletteKind) -> (String, String) {
         PaletteKind::DatasetTrigger => (
             t!("flows-palette-dataset-trigger").to_string(),
             t!("flows-palette-dataset-trigger-help").to_string(),
+        ),
+        PaletteKind::PipelineTrigger => (
+            t!("flows-palette-pipeline-trigger").to_string(),
+            t!("flows-palette-pipeline-trigger-help").to_string(),
         ),
         PaletteKind::OntologyTrigger => (
             t!("flows-palette-ontology-trigger").to_string(),

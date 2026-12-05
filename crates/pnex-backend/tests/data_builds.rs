@@ -941,6 +941,61 @@ async fn commits_and_syncs_reach_the_channel_of_their_org_once() {
 
 #[tokio::test]
 #[serial]
+async fn a_pipeline_trigger_needs_a_pipeline_of_the_org_to_deploy() {
+    with_app(|server, env, _ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        let graph = |pipeline: &str| {
+            json!({ "nodes": [
+                { "id": "pt", "kind": "pipeline_trigger", "config": { "pipeline": pipeline },
+                  "outputs": [{ "port": 0, "targets": ["dbg"] }] },
+                { "id": "dbg", "kind": "debug" }
+            ] })
+        };
+        let (s, f) = api
+            .call(
+                "POST",
+                "/api/v1/flows",
+                Some(json!({ "name": "On pipeline", "graph": graph("markets/histdata_m1") })),
+            )
+            .await;
+        assert_eq!(s, 201, "{f}");
+        let id = f["id"].as_i64().unwrap();
+        let deploy = format!("/api/v1/flows/{id}/deploy");
+        // The pack is not installed in this org.
+        let (s, d) = api.call("POST", &deploy, Some(json!({}))).await;
+        assert_eq!(s, 400, "{d}");
+        assert_eq!(
+            d["errors"]["violations"][0]["code"], "pipeline-not-found",
+            "{d}"
+        );
+
+        let (s, p) = api
+            .call(
+                "POST",
+                "/api/v1/pipelines",
+                Some(json!({ "name": "events", "document": document("raw", "clean") })),
+            )
+            .await;
+        assert_eq!(s, 201, "{p}");
+        let path = format!("/api/v1/flows/{id}");
+        let body =
+            json!({ "graph": graph(p["id"].as_str().unwrap()), "expected_version_number": 1 });
+        let (s, d) = api.call("PATCH", &path, Some(body)).await;
+        assert_eq!(s, 200, "{d}");
+        // The gate lets it through; the engine is off in tests.
+        let (s, d) = api.call("POST", &deploy, Some(json!({}))).await;
+        assert_ne!(s, 400, "{d}");
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
 async fn a_trigger_needs_a_table_of_the_org_to_deploy() {
     with_app(|server, env, _ctx| async move {
         let org = personal_org(&server, &env.alice).await;

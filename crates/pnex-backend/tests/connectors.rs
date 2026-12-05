@@ -1099,6 +1099,19 @@ async fn an_org_pipeline_reads_a_connector_past_its_cursor() {
             .call("GET", &format!("/api/v1/pipelines/{id}/runs?reason=nope"), None)
             .await;
         assert_eq!(s, 400);
+        // D1085: each version of the Table names the org pipeline and its version.
+        let writers = ctx
+            .db
+            .query_all_raw(sea_orm::Statement::from_sql_and_values(
+                sea_orm::DatabaseBackend::Postgres,
+                "SELECT pipeline_version FROM dataset_transactions \
+                 WHERE pipeline_ref = $1 AND state = 'committed'",
+                vec![id.clone().into()],
+            ))
+            .await
+            .unwrap();
+        assert_eq!(writers.len(), 2);
+        assert_eq!(writers[0].try_get::<String>("", "pipeline_version").unwrap(), "1");
         let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
         assert_eq!(table_rows(&list, "Events"), 3, "{list}");
 
