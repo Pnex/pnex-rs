@@ -60,7 +60,7 @@ fn not_found() -> Result<Response> {
     tag = "lineage",
     operation_id = "lineage_get",
     summary = "Read the lineage of a data object",
-    description = "The upstream and downstream of one object, one level, grouped by direction and sort: each group gives the neighbors the caller may read (the first 20, by name, with their state), their count, and how many others are hidden, never named. Edges come from the pipeline documents, the deployed flows and the lineage of transactions. Requires `lineage:read`, plus the read right of the object's sort and of each neighbor's (`pipelines:read`, `datasets:read` and markings, `ontology:read`, `flows:read`, `connectors:read`).",
+    description = "The upstream and downstream of one object, one level, grouped by direction and sort: each group gives the neighbors the caller may read (the first 20, by name, with their state), their count, and how many others are hidden, never named. Edges come from the pipeline documents, the deployed flows and the lineage of transactions; pipelines that share a Table are neighbors through it, named in `via` when the caller may read it. A pipeline's lineage carries its last run. Requires `lineage:read`, plus the read right of the object's sort and of each neighbor's (`pipelines:read`, `datasets:read` and markings, `ontology:read`, `flows:read`, `connectors:read`).",
     params(("node" = String, Path, description = "`source:host:<host>`, `source:connector:<uuid>`, `pipeline:<id>` or `pipeline:<pack>/<key>`, `table:<uuid>`, `type:<key>` or `flow:<id>`, URL-encoded")),
     responses(
         (status = 200, body = pnex_core::pipelines::ObjectLineage),

@@ -10,6 +10,7 @@ use pnex_core::pipelines::{
 
 use crate::api;
 use crate::api::error_i18n::localize;
+use crate::components::ontology::short_time;
 use crate::components::ui::{BTN_SECONDARY_SM, FIELD_HELP, PANEL};
 
 /// Downstream neighbors on one page.
@@ -260,6 +261,13 @@ pub(super) fn LineageView(node: String, steps: Vec<String>) -> Element {
                             span { class: "min-w-0 truncate font-semibold", "{l.center.name}" }
                             span { class: "ml-auto shrink-0 text-xs text-slate", "{center_state}" }
                         }
+                        if let Some(r) = &l.last_run {
+                            p {
+                                class: "mt-1 text-xs text-slate",
+                                "data-testid": "pipe-lineage-last-run",
+                                {t!("pipe-lineage-last-run", at : short_time(& r.started_at), rows : r.rows)}
+                            }
+                        }
                         if !steps.is_empty() {
                             ol { class: "mt-3 flex flex-wrap items-center gap-1",
                                 for (i, s) in steps.iter().enumerate() {
@@ -277,6 +285,7 @@ pub(super) fn LineageView(node: String, steps: Vec<String>) -> Element {
                             key: "{n.node}",
                             n: n.clone(),
                             x: X_UP,
+                            reads: false,
                             y: top(i, up.len(), height),
                             pressed: None,
                             on_pick: None,
@@ -287,6 +296,7 @@ pub(super) fn LineageView(node: String, steps: Vec<String>) -> Element {
                             key: "{n.node}",
                             n: n.clone(),
                             x: X_DOWN,
+                            reads: true,
                             y: top(i, shown.len(), height),
                             pressed: (n.kind == LineageKind::Pipeline).then(|| sel.as_deref() == Some(n.node.as_str())),
                             on_pick: (n.kind == LineageKind::Pipeline)
@@ -304,6 +314,7 @@ pub(super) fn LineageView(node: String, steps: Vec<String>) -> Element {
                             key: "next-{n.node}",
                             n: n.clone(),
                             x: X_NEXT,
+                            reads: true,
                             y: top(i, further_shown.len(), height),
                             pressed: None,
                             on_pick: None,
@@ -361,10 +372,18 @@ fn NodeBox(
     n: LineageNode,
     x: f64,
     y: f64,
+    /// Downstream: its `via` are Tables it reads; upstream, Tables it writes.
+    reads: bool,
     pressed: Option<bool>,
     on_pick: Option<EventHandler<()>>,
 ) -> Element {
-    let (dot, words) = standing(&n);
+    let (dot, state) = standing(&n);
+    // The Tables an edge goes through say more than the state the dot shows.
+    let words = match (n.via.is_empty(), reads) {
+        (true, _) => state.clone(),
+        (false, true) => t!("pipe-lineage-reads", tables : n.via.join(", ")).to_string(),
+        (false, false) => t!("pipe-lineage-writes", tables : n.via.join(", ")).to_string(),
+    };
     let shape = match n.kind {
         LineageKind::Table => "rounded border-l-4 border-l-ink",
         LineageKind::Type => "rounded-full bg-signal-soft px-5",
@@ -390,7 +409,7 @@ fn NodeBox(
             }
             span { class: "min-w-0 truncate {mono}", title: "{n.name}", "{n.name}" }
         }
-        span { class: "min-h-4 truncate text-xs text-slate", "{words}" }
+        span { class: "min-h-4 truncate text-xs text-slate", title: "{state}", "{words}" }
     };
     let class = format!(
         "absolute box-border flex flex-col gap-0.5 border border-line bg-surface px-3 py-2 text-left {shape} {ring}"

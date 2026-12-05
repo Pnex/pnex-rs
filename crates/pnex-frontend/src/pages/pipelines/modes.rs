@@ -3,6 +3,27 @@
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
+use pnex_core::pipelines::{PipelineBoardRow, PipelineState};
+
+use crate::components::editor_shell::{EditorStatus, StatusTone};
+
+/// The header's status on both pages (§6.3): the pipeline's state, its
+/// reason as the tooltip.
+pub(super) fn state_status(row: Option<&PipelineBoardRow>) -> EditorStatus {
+    let Some(r) = row else {
+        return EditorStatus::new(StatusTone::Slate, "…");
+    };
+    let tone = match r.state {
+        PipelineState::UpToDate => StatusTone::Green,
+        PipelineState::Failed => StatusTone::Red,
+        _ => StatusTone::Slate,
+    };
+    let status = EditorStatus::new(tone, super::progress::state_label(r.state));
+    match &r.reason {
+        Some(w) => status.with_tooltip(super::code_label(&w.code, Some(&w.args))),
+        None => status,
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(super) enum Mode {

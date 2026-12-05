@@ -9,7 +9,7 @@ use pnex_core::pipelines::{
     PartitionProgress, PartitionState, PipelineProgress, PipelineState, Position,
 };
 
-use super::{code_label, tone, BADGE};
+use super::code_label;
 use crate::api;
 use crate::api::error_i18n::localize;
 use crate::components::ontology::short_time;
@@ -293,8 +293,6 @@ fn ProgressView(
     runs: Element,
     extra: Option<Element>,
 ) -> Element {
-    let good = p.state == PipelineState::UpToDate;
-    let bad = p.state == PipelineState::Failed;
     let has_items = p.positions.iter().any(|x| matches!(x, Position::Items(_)));
     let failed: i64 = p
         .positions
@@ -330,11 +328,6 @@ fn ProgressView(
         div { class: "space-y-5",
             section { class: "{PANEL} space-y-4 p-5",
                 div { class: "flex flex-wrap items-center gap-x-3 gap-y-1",
-                    span {
-                        class: "{BADGE} {tone(good, bad)}",
-                        "data-testid": "pipe-progress-state",
-                        {state_label(p.state)}
-                    }
                     if let Some(r) = &p.reason {
                         p { class: "min-w-0 text-sm text-slate [overflow-wrap:anywhere]",
                             {code_label(&r.code, Some(&r.args))}

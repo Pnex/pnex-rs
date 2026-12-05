@@ -964,6 +964,8 @@ struct BoardQuery {
     origin: Option<String>,
     /// Label filter `name` / `name:value` (D218), on org and pack pipelines alike.
     label: Option<String>,
+    /// Only this pipeline: its id, or `<pack>/<key>` (a page's header).
+    pipeline: Option<String>,
 }
 
 /// `GET /api/v1/pipelines/board`
@@ -1015,6 +1017,15 @@ async fn board(
         Ok(only) => only,
         Err(resp) => return Ok(resp),
     };
+    if q.pipeline.as_ref().is_some_and(|v| v.chars().count() > 160) {
+        return Ok(super::field_error("pipeline", "max_length:160"));
+    }
+    // With a label too, only the pipeline if it carries the label.
+    let only = match (only, q.pipeline.clone()) {
+        (only, None) => only,
+        (None, Some(p)) => Some(vec![p]),
+        (Some(ids), Some(p)) => Some(ids.into_iter().filter(|i| *i == p).collect()),
+    };
     let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
     let query = board::BoardQuery {
         state,
@@ -1058,6 +1069,7 @@ async fn board(
         ("q", &q.q),
         ("origin", &q.origin),
         ("label", &q.label),
+        ("pipeline", &q.pipeline),
     ]
     .into_iter()
     .filter_map(|(k, v)| v.clone().map(|v| (k.to_string(), v)))

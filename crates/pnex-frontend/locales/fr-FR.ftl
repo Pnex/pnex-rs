@@ -7375,7 +7375,6 @@ pipe-check-line = { $check } { $column } : { $value } (limite { $limit })
 pipe-step-n = Étape { $n }
 pipe-test-n = Test { $n }
 pipe-check-summary = { $steps } étapes, { $tests } tests réussis.
-pipe-status-idle = Pas encore lancé
 pipe-save-before-run = Enregistrez d'abord : une exécution lit la version enregistrée.
 pipe-unsaved = Non enregistré
 pipe-column = Détails
@@ -7402,6 +7401,12 @@ pipe-lineage-more = { $count ->
 pipe-lineage-hidden = { $count ->
     [one] 1 voisin caché : vous n'avez pas le droit de le lire.
    *[other] { $count } voisins cachés : vous n'avez pas le droit de les lire.
+}
+pipe-lineage-reads = lit { $tables }
+pipe-lineage-writes = écrit { $tables }
+pipe-lineage-last-run = Dernière exécution { $at }, { $rows ->
+    [one] { $rows } ligne
+   *[other] { $rows } lignes
 }
 pipe-lineage-none = Rien ne l'alimente ni n'en dépend.
 pipe-lineage-kind-source = Source

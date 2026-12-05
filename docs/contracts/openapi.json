@@ -14718,12 +14718,20 @@
               "boolean",
               "null"
             ]
+          },
+          "via": {
+            "description": "A pipeline's edge goes through these Tables: those it reads (a\ndownstream pipeline) or writes (upstream). Only Tables the caller may read.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "required": [
           "node",
           "kind",
-          "name"
+          "name",
+          "via"
         ],
         "type": "object"
       },
@@ -19026,6 +19034,10 @@
               "$ref": "#/components/schemas/LineageGroup"
             },
             "type": "array"
+          },
+          "last_run": {
+            "$ref": "#/components/schemas/PipelineRunLine",
+            "description": "A pipeline's last run, from its run journal."
           }
         },
         "required": [
@@ -75192,7 +75204,7 @@
     },
     "/api/v1/lineage/{node}": {
       "get": {
-        "description": "The upstream and downstream of one object, one level, grouped by direction and sort: each group gives the neighbors the caller may read (the first 20, by name, with their state), their count, and how many others are hidden, never named. Edges come from the pipeline documents, the deployed flows and the lineage of transactions. Requires `lineage:read`, plus the read right of the object's sort and of each neighbor's (`pipelines:read`, `datasets:read` and markings, `ontology:read`, `flows:read`, `connectors:read`).",
+        "description": "The upstream and downstream of one object, one level, grouped by direction and sort: each group gives the neighbors the caller may read (the first 20, by name, with their state), their count, and how many others are hidden, never named. Edges come from the pipeline documents, the deployed flows and the lineage of transactions; pipelines that share a Table are neighbors through it, named in `via` when the caller may read it. A pipeline's lineage carries its last run. Requires `lineage:read`, plus the read right of the object's sort and of each neighbor's (`pipelines:read`, `datasets:read` and markings, `ontology:read`, `flows:read`, `connectors:read`).",
         "operationId": "lineage_get",
         "parameters": [
           {
@@ -94296,6 +94308,15 @@
             "description": "Label filter `name` / `name:value` (D218), on org and pack pipelines alike.",
             "in": "query",
             "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only this pipeline: its id, or `<pack>/<key>` (a page's header).",
+            "in": "query",
+            "name": "pipeline",
             "required": false,
             "schema": {
               "type": "string"

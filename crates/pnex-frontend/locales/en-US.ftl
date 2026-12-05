@@ -7379,7 +7379,6 @@ pipe-check-line = { $check } { $column }: { $value } (limit { $limit })
 pipe-step-n = Step { $n }
 pipe-test-n = Test { $n }
 pipe-check-summary = { $steps } steps, { $tests } tests passed.
-pipe-status-idle = Not run yet
 pipe-save-before-run = Save first: a run reads the saved version.
 pipe-unsaved = Unsaved
 pipe-column = Details
@@ -7406,6 +7405,12 @@ pipe-lineage-more = { $count ->
 pipe-lineage-hidden = { $count ->
     [one] 1 hidden neighbor: you may not read it.
    *[other] { $count } hidden neighbors: you may not read them.
+}
+pipe-lineage-reads = reads { $tables }
+pipe-lineage-writes = writes { $tables }
+pipe-lineage-last-run = Last run { $at }, { $rows ->
+    [one] { $rows } row
+   *[other] { $rows } rows
 }
 pipe-lineage-none = Nothing feeds it and nothing depends on it.
 pipe-lineage-kind-source = Source

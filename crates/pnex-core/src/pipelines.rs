@@ -1117,6 +1117,9 @@ pub struct LineageNode {
     pub late: Option<bool>,
     /// A flow deployed, then stopped.
     pub stopped: Option<bool>,
+    /// A pipeline's edge goes through these Tables: those it reads (a
+    /// downstream pipeline) or writes (upstream). Only Tables the caller may read.
+    pub via: Vec<String>,
 }
 
 /// The neighbors of one sort on one side: those the caller may read, the
@@ -1140,6 +1143,8 @@ pub struct LineageGroup {
 pub struct ObjectLineage {
     pub center: LineageNode,
     pub groups: Vec<LineageGroup>,
+    /// A pipeline's last run, from its run journal.
+    pub last_run: Option<PipelineRunLine>,
 }
 
 /// What runs of a pack pipeline may use at once (D1086).

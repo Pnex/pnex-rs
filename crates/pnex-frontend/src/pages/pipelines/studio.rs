@@ -13,7 +13,7 @@ use pnex_core::pipelines::{
 };
 
 use super::graph::{document_graph, GraphNode, TableGraph};
-use super::modes::{Mode, ModeTabs};
+use super::modes::{state_status, Mode, ModeTabs};
 use super::table::SamplePanel;
 use super::{
     build_state_label, code_label, schedule_label, schedule_of, tone, BuildSteps, BADGE, SCHEDULES,
@@ -22,7 +22,7 @@ use crate::api;
 use crate::api::error_i18n::{localize, localize_field};
 use crate::app::Route;
 use crate::components::confirm::ConfirmDialog;
-use crate::components::editor_shell::{Chip, EditorShell, EditorStatus, StatusTone};
+use crate::components::editor_shell::{Chip, EditorShell, StatusTone};
 use crate::components::modal::Modal;
 use crate::components::ontology::short_time;
 use crate::components::ui::{
@@ -101,6 +101,11 @@ pub fn PipelineStudio(id: String) -> Element {
     let saved = use_resource(move || async move {
         let _ = reload();
         api::pipelines::get(&id()).await
+    });
+    // Read again when a chained run moves or a run is started.
+    let state_row = use_resource(move || async move {
+        let _ = (generation(), build().map(|b| b.state));
+        api::pipelines::board_row(&id()).await
     });
     let tables = use_resource(move || async move {
         let _ = generation();
@@ -301,17 +306,21 @@ pub fn PipelineStudio(id: String) -> Element {
         Some(Ok(p)) => p.next_run_at.clone(),
         _ => None,
     };
-    let status = match build() {
-        Some(b) => EditorStatus::new(
+    let status = state_status(match &*state_row.read() {
+        Some(Ok(row)) => row.as_ref(),
+        _ => None,
+    });
+    // The chained run beside the state, while there is one.
+    let build_chip = build().map(|b| {
+        (
             match b.state {
                 BuildState::Done => StatusTone::Green,
                 BuildState::Failed => StatusTone::Red,
                 BuildState::Running => StatusTone::Amber,
             },
             build_state_label(b.state),
-        ),
-        None => EditorStatus::new(StatusTone::Slate, t!("pipe-status-idle")),
-    };
+        )
+    });
     let column_button = if column() {
         format!("{BTN_SECONDARY_SM} border-signal text-signal")
     } else {
@@ -345,6 +354,9 @@ pub fn PipelineStudio(id: String) -> Element {
             status,
             version: version().map(i64::from),
             extra_chips: rsx! {
+                if let Some((tone, label)) = build_chip {
+                    Chip { tone, label }
+                }
                 if dirty() {
                     Chip { tone: StatusTone::Amber, label: t!("pipe-unsaved").to_string() }
                 }

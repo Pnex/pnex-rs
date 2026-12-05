@@ -175,6 +175,23 @@ pub async fn board(
     .await
 }
 
+/// One pipeline's board line (its state for a page's header): `None` when
+/// it is not on the board.
+pub async fn board_row(
+    pipeline: &str,
+) -> Result<Option<pnex_core::pipelines::PipelineBoardRow>, ApiError> {
+    let page: pnex_core::pipelines::PipelineBoard = client::request(
+        Method::GET,
+        &format!(
+            "/api/v1/pipelines/board?pipeline={}",
+            crate::api::media::urlencode(pipeline)
+        ),
+        None,
+    )
+    .await?;
+    Ok(page.results.into_iter().next())
+}
+
 /// Every pipeline of the packs the org installed, from the board.
 pub async fn pack_pipelines() -> Result<Vec<pnex_core::pipelines::PipelineBoardRow>, ApiError> {
     client::request_all("/api/v1/pipelines/board?origin=pack").await

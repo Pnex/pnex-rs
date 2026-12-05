@@ -432,7 +432,7 @@ async fn lineage_reads_kept_edges_and_hides_what_the_caller_cannot_read() {
             async move { call(server, "GET", &path, &token, org, None).await }
         };
         let mut tables = std::collections::HashMap::new();
-        for name in ["raw", "out"] {
+        for name in ["raw", "out", "seed"] {
             let (_, d) = call(&server, "POST", "/api/v1/datasets", &env.alice, org, Some(json!({ "name": name }))).await;
             tables.insert(name, d["id"].as_str().unwrap().to_string());
         }
@@ -454,6 +454,23 @@ async fn lineage_reads_kept_edges_and_hides_what_the_caller_cannot_read() {
         assert_eq!(group(&l, "downstream", "table")["nodes"][0]["node"], format!("table:{}", tables["out"]));
         let f = &group(&l, "downstream", "flow")["nodes"][0];
         assert_eq!((f["name"].as_str(), f["edge"].as_str(), f["stopped"].as_bool()), (Some("on clean"), Some("trigger"), Some(false)), "{l}");
+        assert!(l["last_run"].is_null(), "{l}");
+
+        // A pipeline reading what `clean` writes: a neighbor through that Table.
+        let report = common::sql_pipeline("summary", &[("o", "out")], "SELECT * FROM o");
+        let (_, r) = call(&server, "POST", "/api/v1/pipelines", &env.alice, org, Some(json!({ "name": "report", "document": report }))).await;
+        let report_id = r["id"].as_str().unwrap().to_string();
+        let (_, l) = get(format!("/api/v1/lineage/pipeline:{id}")).await;
+        let down = &group(&l, "downstream", "pipeline")["nodes"][0];
+        assert_eq!((down["node"].clone(), down["via"].clone()), (json!(format!("pipeline:{report_id}")), json!(["out"])), "{l}");
+        let (_, l) = get(format!("/api/v1/lineage/pipeline:{report_id}")).await;
+        assert_eq!(group(&l, "upstream", "pipeline")["nodes"][0]["via"], json!(["out"]), "{l}");
+
+        // The board narrowed to one pipeline, for a page's header.
+        let (s, b) = get(format!("/api/v1/pipelines/board?pipeline={id}")).await;
+        assert_eq!((s, b["count"].as_i64(), b["results"][0]["name"].as_str()), (200, Some(1), Some("clean")), "{b}");
+        let (_, b) = get(format!("/api/v1/pipelines/board?pipeline={}", uuid::Uuid::nil())).await;
+        assert_eq!(b["count"], 0, "{b}");
 
         let (s, l) = get(format!("/api/v1/lineage/table:{}", tables["raw"])).await;
         assert_eq!(s, 200, "{l}");
@@ -469,6 +486,10 @@ async fn lineage_reads_kept_edges_and_hides_what_the_caller_cannot_read() {
         let (_, l) = get(format!("/api/v1/lineage/pipeline:{id}")).await;
         assert_eq!(group(&l, "upstream", "table")["nodes"][0]["name"], "out", "{l}");
 
+        // A pipeline writing `out`, now read by `clean`.
+        let (_, f) = call(&server, "POST", "/api/v1/pipelines", &env.alice, org, Some(json!({ "name": "feeder", "document": common::sql_pipeline("out", &[("s", "seed")], "SELECT * FROM s") }))).await;
+        let feeder = format!("pipeline:{}", f["id"].as_str().expect(&f.to_string()));
+
         // A marking the caller lacks: the Table is counted, not named, and
         // its own lineage is not found.
         call(&server, "POST", "/api/v1/governance/markings", &env.alice, org, Some(json!({ "key": "erp", "name": "ERP" }))).await;
@@ -478,6 +499,9 @@ async fn lineage_reads_kept_edges_and_hides_what_the_caller_cannot_read() {
         let up = group(&l, "upstream", "table");
         assert_eq!((up["count"].as_i64(), up["hidden"].as_i64()), (Some(0), Some(1)), "{l}");
         assert!(!l.to_string().contains(&tables["out"]), "{l}");
+        // The pipeline beyond it stays, without naming the Table between.
+        let fed = &group(&l, "upstream", "pipeline")["nodes"][0];
+        assert_eq!((fed["node"].as_str(), fed["via"].clone()), (Some(feeder.as_str()), json!([])), "{l}");
         let (s, e) = get(format!("/api/v1/lineage/table:{}", tables["out"])).await;
         assert_eq!((s, e["error"].as_str()), (404, Some("lineage-node-not-found")));
 

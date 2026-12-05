@@ -7,11 +7,11 @@ use dioxus_i18n::t;
 use pnex_core::pipeline::doc::Concurrency;
 use pnex_core::pipelines::PackConcurrency;
 
-use super::modes::{Mode, ModeTabs};
+use super::modes::{state_status, Mode, ModeTabs};
 use crate::api;
 use crate::api::error_i18n::localize;
 use crate::app::Route;
-use crate::components::editor_shell::{EditorShell, EditorStatus, StatusTone};
+use crate::components::editor_shell::{Chip, EditorShell, StatusTone};
 use crate::components::labels_editor::LabelsButton;
 use crate::components::ui::{
     BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT, PANEL,
@@ -26,6 +26,8 @@ pub fn PackPipeline(pack: String, pipeline: String) -> Element {
     let mut mode = use_signal(|| Mode::Observe);
     let navigator = use_navigator();
     let shipped = use_resource(move || async move { api::pipelines::pack(&pipeline_ref()).await });
+    let state_row =
+        use_resource(move || async move { api::pipelines::board_row(&pipeline_ref()).await });
     let p = match &*shipped.read() {
         None => return rsx! {},
         Some(Err(e)) => {
@@ -51,7 +53,15 @@ pub fn PackPipeline(pack: String, pipeline: String) -> Element {
                 navigator.push(Route::Pipelines {});
             },
             title: p.name.clone(),
-            status: EditorStatus::new(StatusTone::Slate, shipped_by),
+            status: state_status(
+                match &*state_row.read() {
+                    Some(Ok(row)) => row.as_ref(),
+                    _ => None,
+                },
+            ),
+            extra_chips: rsx! {
+                Chip { tone: StatusTone::Slate, label: shipped_by }
+            },
             actions: rsx! {
                 ModeTabs {
                     modes: vec![Mode::Observe, Mode::Read, Mode::Lineage],

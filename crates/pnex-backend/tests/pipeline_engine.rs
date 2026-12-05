@@ -289,6 +289,11 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
         let d = get(format!("/api/v1/pipelines/packs/markets/histdata_m1/runs/{run}")).await.json::<Value>();
         assert_eq!((d["id"].as_str(), d["reason"].as_str()), (Some(run.as_str()), Some("empty")), "{d}");
         assert!(!d["journal"].as_array().unwrap().is_empty(), "{d}");
+        // The lineage's center carries the last run.
+        let l = get("/api/v1/lineage/pipeline:markets%2Fhistdata_m1".to_string()).await.json::<Value>();
+        let last = get("/api/v1/pipelines/packs/markets/histdata_m1/runs?limit=1".into()).await.json::<Value>();
+        assert_eq!(l["last_run"]["id"], last["results"][0]["id"], "{l}");
+        assert!(l["last_run"]["id"].is_string(), "{l}");
         let res = get(format!("/api/v1/pipelines/packs/markets/histdata_m1/runs/{}", uuid::Uuid::nil())).await;
         assert_eq!(res.status_code(), 404);
         assert_eq!(res.json::<Value>()["error"], "pipeline-run-not-found");

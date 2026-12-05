@@ -3,7 +3,7 @@
 //! shipped documents of installed packs, the graphs of deployed flows and
 //! the lineage of transactions (D574, D1085). Never the graph of the org.
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use pnex_core::pipeline::doc::{DocEdges, Document};
 use pnex_core::pipelines::{
@@ -132,16 +132,79 @@ pub fn kind_of(node: &str) -> Option<Kind> {
     }
 }
 
+/// How a neighbor links: the sort of edge and the Tables it goes through.
+type Link = (Edge, BTreeSet<String>);
+
 /// A neighbor before it is named: where it is and how it links.
-type Found = BTreeMap<(Dir, Kind), BTreeMap<String, Edge>>;
+type Found = BTreeMap<(Dir, Kind), BTreeMap<String, Link>>;
 
 fn add(found: &mut Found, dir: Dir, kind: Kind, node: String, edge: Edge) {
+    add_via(found, dir, kind, node, edge, None);
+}
+
+/// [`add`], through the Table `via` (a pipeline that reads or writes it).
+fn add_via(found: &mut Found, dir: Dir, kind: Kind, node: String, edge: Edge, via: Option<&str>) {
     let slot = found.entry((dir, kind)).or_default();
+    let e = slot.entry(node).or_insert((edge, BTreeSet::new()));
     // A data edge wins over a trigger between the same two objects.
-    let e = slot.entry(node).or_insert(edge);
     if edge == Edge::Data {
-        *e = Edge::Data;
+        e.0 = Edge::Data;
     }
+    e.1.extend(via.map(str::to_string));
+}
+
+/// Org pipelines other than `own` whose kept `column` shares Tables with
+/// `names`: each with the Tables shared.
+async fn org_pipelines_sharing(
+    db: &DatabaseConnection,
+    org: i64,
+    column: &str,
+    names: &[String],
+    own: &str,
+) -> Result<Vec<(String, Vec<String>)>, DbErr> {
+    if names.is_empty() {
+        return Ok(Vec::new());
+    }
+    let sql = format!(
+        "SELECT id, ARRAY(SELECT unnest({column}) INTERSECT SELECT unnest($2::text[])) AS via \
+         FROM pipelines WHERE org_id = $1 AND {column} && $2::text[] AND id::text <> $3"
+    );
+    db.query_all_raw(stmt(
+        &sql,
+        vec![org.into(), names.to_vec().into(), own.into()],
+    ))
+    .await?
+    .iter()
+    .map(|r| {
+        Ok((
+            format!("pipeline:{}", r.try_get::<Uuid>("", "id")?),
+            r.try_get("", "via")?,
+        ))
+    })
+    .collect()
+}
+
+/// Installed pack pipelines other than `own` whose `side` shares Tables
+/// with `names`: each with the Tables shared.
+fn pack_pipelines_sharing(
+    packs: &[&'static Shipped],
+    side: fn(&DocEdges) -> &Vec<String>,
+    names: &[String],
+    own: &str,
+) -> Vec<(String, Vec<String>)> {
+    packs
+        .iter()
+        .filter(|sp| sp.id() != own)
+        .filter_map(|sp| {
+            let e = sp.doc.edges();
+            let via: Vec<String> = side(&e)
+                .iter()
+                .filter(|t| names.contains(t))
+                .cloned()
+                .collect();
+            (!via.is_empty()).then(|| (format!("pipeline:{}", sp.id()), via))
+        })
+        .collect()
 }
 
 /// A trigger or ask node of a deployed flow: its flow, its sort, its config.
@@ -302,6 +365,30 @@ async fn neighbors(db: &DatabaseConnection, org: i64, node: &str) -> Result<Opti
             for t in tables_named(db, org, &e.table_writes).await? {
                 add(&mut f, Dir::Downstream, Kind::Table, t, Edge::Data);
             }
+            // Pipelines on either side of the Tables it reads and writes.
+            let sides: [(Dir, &str, fn(&DocEdges) -> &Vec<String>, &Vec<String>); 2] = [
+                (
+                    Dir::Upstream,
+                    "lineage_table_writes",
+                    |e| &e.table_writes,
+                    &e.table_reads,
+                ),
+                (
+                    Dir::Downstream,
+                    "lineage_table_reads",
+                    |e| &e.table_reads,
+                    &e.table_writes,
+                ),
+            ];
+            for (dir, column, side, names) in sides {
+                let mut found = org_pipelines_sharing(db, org, column, names, id).await?;
+                found.extend(pack_pipelines_sharing(&packs, side, names, id));
+                for (p, via) in found {
+                    for t in &via {
+                        add_via(&mut f, dir, Kind::Pipeline, p.clone(), Edge::Data, Some(t));
+                    }
+                }
+            }
             for t in &e.type_reads {
                 add(
                     &mut f,
@@ -350,16 +437,44 @@ async fn neighbors(db: &DatabaseConnection, org: i64, node: &str) -> Result<Opti
             };
             let name: String = r.try_get("", "name")?;
             for p in org_pipelines_with(db, org, "lineage_table_writes", &name).await? {
-                add(&mut f, Dir::Upstream, Kind::Pipeline, p, Edge::Data);
+                add_via(
+                    &mut f,
+                    Dir::Upstream,
+                    Kind::Pipeline,
+                    p,
+                    Edge::Data,
+                    Some(&name),
+                );
             }
             for p in pack_pipelines_with(&packs, |e| e.table_writes.contains(&name)) {
-                add(&mut f, Dir::Upstream, Kind::Pipeline, p, Edge::Data);
+                add_via(
+                    &mut f,
+                    Dir::Upstream,
+                    Kind::Pipeline,
+                    p,
+                    Edge::Data,
+                    Some(&name),
+                );
             }
             for p in org_pipelines_with(db, org, "lineage_table_reads", &name).await? {
-                add(&mut f, Dir::Downstream, Kind::Pipeline, p, Edge::Data);
+                add_via(
+                    &mut f,
+                    Dir::Downstream,
+                    Kind::Pipeline,
+                    p,
+                    Edge::Data,
+                    Some(&name),
+                );
             }
             for p in pack_pipelines_with(&packs, |e| e.table_reads.contains(&name)) {
-                add(&mut f, Dir::Downstream, Kind::Pipeline, p, Edge::Data);
+                add_via(
+                    &mut f,
+                    Dir::Downstream,
+                    Kind::Pipeline,
+                    p,
+                    Edge::Data,
+                    Some(&name),
+                );
             }
             // What happened (D574, D1085), beside what the documents say now.
             for r in db
@@ -371,12 +486,13 @@ async fn neighbors(db: &DatabaseConnection, org: i64, node: &str) -> Result<Opti
                 .await?
             {
                 let p: String = r.try_get("", "pipeline_ref")?;
-                add(
+                add_via(
                     &mut f,
                     Dir::Upstream,
                     Kind::Pipeline,
                     format!("pipeline:{p}"),
                     Edge::Data,
+                    Some(&name),
                 );
             }
             for (dir, sql) in [
@@ -562,6 +678,7 @@ async fn described(
         pipeline_state: None,
         late: None,
         stopped: None,
+        via: Vec::new(),
     };
     let mut out = Vec::new();
     match kind {
@@ -717,13 +834,12 @@ pub async fn lineage(
     else {
         return Ok(None);
     };
+    let readable = readable_tables(db, org, rights, &found).await?;
     let mut groups = Vec::new();
     for ((dir, k), nodes) in found {
         let (shown, hidden): (Vec<_>, Vec<_>) =
             nodes.into_iter().partition(|(n, _)| rights.reads(k, n));
-        let shown: Vec<(String, Option<Edge>)> =
-            shown.into_iter().map(|(n, e)| (n, Some(e))).collect();
-        let all = described(db, org, k, &shown).await?;
+        let all = named(db, org, k, shown, &readable).await?;
         groups.push(LineageGroup {
             direction: dir,
             kind: k,
@@ -732,7 +848,74 @@ pub async fn lineage(
             nodes: all.into_iter().take(GROUP_FIRST).collect(),
         });
     }
-    Ok(Some(ObjectLineage { center, groups }))
+    // One journal read, for the object asked about only.
+    let last_run = match kind {
+        Kind::Pipeline => {
+            super::pipeline_engine::observe::runs_page(db, org, id_of(node), None, None, 1, 0)
+                .await?
+                .1
+                .pop()
+        }
+        _ => None,
+    };
+    Ok(Some(ObjectLineage {
+        center,
+        groups,
+        last_run,
+    }))
+}
+
+/// Names of the Tables a `via` may show: the caller reads Tables and is
+/// cleared for their markings. One query for the whole lineage.
+async fn readable_tables(
+    db: &DatabaseConnection,
+    org: i64,
+    rights: &Rights,
+    found: &Found,
+) -> Result<HashSet<String>, DbErr> {
+    let names: BTreeSet<&String> = found
+        .values()
+        .flat_map(|nodes| nodes.values().flat_map(|(_, via)| via.iter()))
+        .collect();
+    if !rights.tables || names.is_empty() {
+        return Ok(HashSet::new());
+    }
+    let names: Vec<String> = names.into_iter().cloned().collect();
+    db.query_all_raw(stmt(
+        "SELECT id, name FROM datasets WHERE org_id = $1 AND name = ANY($2)",
+        vec![org.into(), names.into()],
+    ))
+    .await?
+    .iter()
+    .filter_map(|r| {
+        let id: Uuid = r.try_get("", "id").ok()?;
+        (!rights.hidden_tables.contains(&id.to_string())).then(|| r.try_get("", "name").ok())?
+    })
+    .map(Ok)
+    .collect()
+}
+
+/// [`described`], each node with the readable Tables its edge goes through.
+async fn named(
+    db: &DatabaseConnection,
+    org: i64,
+    kind: Kind,
+    nodes: Vec<(String, Link)>,
+    readable: &HashSet<String>,
+) -> Result<Vec<LineageNode>, super::datasets::DatasetError> {
+    let shown: Vec<(String, Option<Edge>)> = nodes
+        .iter()
+        .map(|(n, (e, _))| (n.clone(), Some(*e)))
+        .collect();
+    let via: HashMap<String, Vec<String>> = nodes
+        .into_iter()
+        .map(|(n, (_, v))| (n, v.into_iter().filter(|t| readable.contains(t)).collect()))
+        .collect();
+    let mut all = described(db, org, kind, &shown).await?;
+    for n in &mut all {
+        n.via = via.get(&n.node).cloned().unwrap_or_default();
+    }
+    Ok(all)
 }
 
 /// One group of neighbors, by name, paged: `None` when the object is not
@@ -757,14 +940,14 @@ pub async fn group(
     let Some(mut found) = neighbors(db, org, node).await? else {
         return Ok(None);
     };
-    let shown: Vec<(String, Option<Edge>)> = found
+    let readable = readable_tables(db, org, rights, &found).await?;
+    let shown: Vec<(String, Link)> = found
         .remove(&(dir, kind))
         .unwrap_or_default()
         .into_iter()
         .filter(|(n, _)| rights.reads(kind, n))
-        .map(|(n, e)| (n, Some(e)))
         .collect();
-    let all = described(db, org, kind, &shown).await?;
+    let all = named(db, org, kind, shown, &readable).await?;
     let count = all.len() as i64;
     let page = all
         .into_iter()
