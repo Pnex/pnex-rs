@@ -30,9 +30,7 @@ fn test_message(name: &str) -> pnex_notify::Message {
 /// `enabled: false` (that is its purpose, D53). The message is
 /// supplied by the caller: built-in (channel) or rendered template (test of a
 /// template through a channel).
-#[allow(clippy::too_many_arguments)] // private test helper, call sites stay explicit
 async fn send_test(
-    settings: &NotifySettings,
     org_id: i64,
     channel_id: Uuid,
     template_id: Option<Uuid>,
@@ -43,16 +41,22 @@ async fn send_test(
     let Some(ch) = pnex_notify::channel(kind) else {
         return Ok(field_status("kind", err_codes::FIELD_INVALID));
     };
-    // Websocket channel: injected coordinates (internal loopback), never
-    // stored — the test exercises the full endpoint → broker → WS path.
-    let effective_config = if kind == "websocket" {
-        notify::in_app_runtime_config(settings, org_id, channel_id)
+    // Websocket channel: delivered in process, as the internal endpoint does
+    // (an unfenced HTTP loopback is refused once a flow worker exists, R7).
+    let outcome = if kind == "websocket" {
+        let entry = pnex_core::NotifyDeliveryEntry {
+            org_id,
+            channel_id,
+            template_id,
+            source: "test".into(),
+            ..Default::default()
+        };
+        notify::deliver_in_app(entry, &msg);
+        Ok(())
     } else {
-        config.clone()
+        ch.send(config, &msg).await
     };
-    let outcome = ch.send(&effective_config, &msg).await;
-    // The websocket loopback journals its own success (deliver endpoint);
-    // everything else — and a loopback that failed — is journaled here.
+    // `deliver_in_app` journals its own delivery; everything else is journaled here.
     if kind != "websocket" || outcome.is_err() {
         let (status, http_status, error) = match &outcome {
             Ok(()) => (pnex_core::DELIVERY_SENT, None, None),
@@ -164,14 +168,13 @@ pub(super) async fn test_draft(
     let Some(ch) = pnex_notify::channel(&params.kind) else {
         return Ok(field_status("kind", err_codes::FIELD_INVALID));
     };
-    let settings = NotifySettings::from_config(&ctx.config);
-    let effective_config = if params.kind == "websocket" {
-        notify::in_app_runtime_config(&settings, org.org.id, Uuid::nil())
-    } else {
-        plan.sendable
-    };
     let msg = test_message(&name);
-    test_answer(ch.send(&effective_config, &msg).await)
+    if params.kind == "websocket" {
+        // Straight to the org bus, in process: a draft has no row to journal.
+        notify::publish_item(org.org.id, &msg);
+        return test_answer(Ok(()));
+    }
+    test_answer(ch.send(&plan.sendable, &msg).await)
 }
 
 /// Optional body of `POST /channels/{id}/test`: with `template_id` the
@@ -234,7 +237,6 @@ pub(super) async fn test_channel(
         })?
     };
     let TestChannelBody { template_id, vars } = body;
-    let settings = NotifySettings::from_config(&ctx.config);
     // Vault references → values, in memory only (lot S4).
     let ring = match crate::controllers::secrets::keyring(&ctx) {
         Ok(ring) => ring,
@@ -248,7 +250,6 @@ pub(super) async fn test_channel(
         };
     let Some(template_id) = template_id else {
         return send_test(
-            &settings,
             org.org.id,
             m.id,
             None,
@@ -280,14 +281,5 @@ pub(super) async fn test_channel(
         serde_json::json!({ "test": true, "ts": chrono::Utc::now().to_rfc3339() }),
     )
     .map_err(|e| template_render_error(&e))?;
-    send_test(
-        &settings,
-        org.org.id,
-        m.id,
-        Some(tpl.id),
-        &m.kind,
-        &config,
-        rendered,
-    )
-    .await
+    send_test(org.org.id, m.id, Some(tpl.id), &m.kind, &config, rendered).await
 }

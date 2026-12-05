@@ -2,8 +2,7 @@
 //!
 //! Consumers: the flow runtime (`pnex-notify` node, `websocket`
 //! channel — the backend never linking the engine, the push goes through
-//! internal HTTP, N6 school partially applied) and the Test button (loopback,
-//! same send path).
+//! internal HTTP, N6 school partially applied).
 //!
 //! Auth: service token in `x-pnex-internal-token` compared with
 //! `settings.notifications.internal_token` (env `PNEX_NOTIFY_INTERNAL_TOKEN`)
@@ -135,8 +134,7 @@ async fn deliver(
     if let Some(denied) = unauthorized(&ctx, &headers) {
         return Ok(denied);
     }
-    // Fencing (D106): a flow worker that no longer owns the org never
-    // delivers (the draft test path sends no worker header).
+    // Fencing (D106): a flow worker that no longer owns the org never delivers.
     let fence = crate::services::flow_cluster::fence_header(&headers);
     if !crate::services::flow_cluster::fence_ok(&ctx.db, body.org_id, fence).await {
         tracing::warn!(
@@ -149,33 +147,6 @@ async fn deliver(
             axum::Json(serde_json::json!({ "code": "fenced" })),
         )
             .into_response());
-    }
-
-    // Draft test (`POST /api/v1/notify/channels/test-draft`): the channel
-    // has no row yet, so there is nothing to look up or journal — publish
-    // straight to the org bus.
-    // The nil UUID is the reserved draft marker and never matches a
-    // persisted channel.
-    if body.channel_id.is_nil() {
-        let msg = pnex_notify::Message {
-            subject: body.subject.clone(),
-            body: body.body.clone(),
-            meta: body.meta.clone(),
-        };
-        let item = pnex_core::NotifyItem {
-            id: 0,
-            subject: msg.subject.clone(),
-            body: msg.body.clone(),
-            meta: msg.meta.clone(),
-            created_at: chrono::Utc::now().to_rfc3339(),
-        };
-        let frame = serde_json::to_string(&item).map_err(|_| Error::InternalServerError)?;
-        let delivered = notify::publish(body.org_id, frame);
-        tracing::debug!(
-            org = body.org_id,
-            "deliver : draft test, {delivered} ws session(s)"
-        );
-        return format::json(serde_json::json!({ "delivered": delivered }));
     }
 
     // Hygiene: the channel must exist, belong to the org and be of the
@@ -204,13 +175,11 @@ async fn deliver(
         meta: body.meta.clone(),
     };
     // Context from the message meta: the flow node stamps `flow`/`node`/
-    // `template`,
-    // the Test loopback stamps `test: true`.
-    let is_test = body.meta.get("test").and_then(|v| v.as_bool()) == Some(true);
+    // `template`.
     let entry = pnex_core::NotifyDeliveryEntry {
         org_id: body.org_id,
         channel_id: body.channel_id,
-        source: if is_test { "test" } else { "flow" }.into(),
+        source: "flow".into(),
         flow_id: body
             .meta
             .get("flow")

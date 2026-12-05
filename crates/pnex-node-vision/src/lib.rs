@@ -298,6 +298,10 @@ impl VisionDetectNode {
             .get(&base)
             .query(&org)
             .header(FLOW_TOKEN_HEADER, &self.token)
+            .header(
+                pnex_core::FLOW_WORKER_HEADER,
+                pnex_core::flow_worker_fence().unwrap_or_default(),
+            )
             .send()
             .await
             .and_then(|r| r.error_for_status())
@@ -312,6 +316,10 @@ impl VisionDetectNode {
             .get(format!("{base}/content"))
             .query(&org)
             .header(FLOW_TOKEN_HEADER, &self.token)
+            .header(
+                pnex_core::FLOW_WORKER_HEADER,
+                pnex_core::flow_worker_fence().unwrap_or_default(),
+            )
             .send()
             .await
             .and_then(|r| r.error_for_status())

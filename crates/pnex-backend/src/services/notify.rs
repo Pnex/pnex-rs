@@ -363,20 +363,16 @@ pub fn deliver_in_app(
     delivered
 }
 
-/// Runtime config of a websocket channel — composed server-side (deliver URL
-/// + internal token), injected into the flow node via env (`apply_runtime_env`)
-///   and used in loopback by the Test button. Never in the DB nor flows.json.
-pub fn in_app_runtime_config(
-    settings: &NotifySettings,
-    org_id: i64,
-    channel_id: Uuid,
-) -> serde_json::Value {
-    serde_json::json!({
-        "deliver_url": settings.deliver_url,
-        "token": settings.internal_token.clone().unwrap_or_default(),
-        "org_id": org_id,
-        "channel_id": channel_id.to_string(),
-    })
+/// Publishes a draft test frame (id 0, no channel row, not journaled) to the org bus.
+pub fn publish_item(org_id: i64, msg: &pnex_notify::Message) -> usize {
+    let item = pnex_core::NotifyItem {
+        id: 0,
+        subject: msg.subject.clone(),
+        body: msg.body.clone(),
+        meta: msg.meta.clone(),
+        created_at: Utc::now().to_rfc3339(),
+    };
+    publish(org_id, serde_json::to_string(&item).unwrap_or_default())
 }
 
 /// Boot warning: without the internal token the websocket channel cannot

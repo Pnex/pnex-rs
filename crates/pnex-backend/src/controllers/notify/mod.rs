@@ -33,7 +33,6 @@ use crate::auth::OrgContext;
 use crate::controllers::pagination;
 use crate::models::_entities::{notify_channels, notify_templates};
 use crate::models::{notify_channels::NotifyChannels, notify_templates::NotifyTemplates};
-use crate::services::settings::NotifySettings;
 use crate::services::{notify, notify_journal, secrets};
 use pnex_core::{err_codes, NotifyChannel, NotifyTemplate, TemplateVar};
 

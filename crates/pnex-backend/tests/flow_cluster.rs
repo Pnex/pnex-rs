@@ -359,6 +359,13 @@ async fn crashed_worker_orgs_fail_over_and_its_writes_are_fenced() {
             .json(&serde_json::json!({ "org_id": org, "stream": "ev_s", "level": "info" }))
             .await;
         assert_eq!(ev.status_code(), 409, "{}", ev.text());
+        // Workers exist: an unstamped call does not prove its org (R7).
+        let unstamped = server
+            .post("/internal/flow/event")
+            .add_header("x-pnex-flow-token", RUNTIME_TOKEN)
+            .json(&serde_json::json!({ "org_id": org, "stream": "ev_s", "level": "info" }))
+            .await;
+        assert_eq!(unstamped.status_code(), 409, "{}", unstamped.text());
     })
     .await;
 }

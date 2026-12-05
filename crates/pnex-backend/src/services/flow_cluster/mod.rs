@@ -436,15 +436,15 @@ async fn owner_of(db: &DatabaseConnection, org_id: i64) -> Option<String> {
 type FenceCache = std::collections::HashMap<i64, (String, i64, std::time::Instant)>;
 
 /// Is a runtime write for `org_id` stamped with `fence` (`<id>:<boot>`,
-/// header [`pnex_core::FLOW_WORKER_HEADER`]) allowed? A runtime always
-/// stamps its fence; a call without one comes from the backend itself (the
-/// notify Test button goes through the same internal route) and is
-/// allowed: the service token already authenticates, fencing is about
-/// correctness, not access. Owner lookups are cached 1 s.
+/// header [`pnex_core::FLOW_WORKER_HEADER`]) allowed? A cluster runtime always
+/// stamps its fence. The runtime token is shared by every org, so once a
+/// worker is registered an unstamped call is refused (R7, SEC-76): it does
+/// not prove the org. Without workers (single-node runtime) it is allowed.
+/// Owner lookups are cached 1 s.
 pub async fn fence_ok(db: &DatabaseConnection, org_id: i64, fence: Option<&str>) -> bool {
     static CACHE: std::sync::OnceLock<std::sync::Mutex<FenceCache>> = std::sync::OnceLock::new();
     let Some(raw) = fence else {
-        return true;
+        return store::workers(db).await.is_ok_and(|w| w.is_empty());
     };
     let Some((id, boot)) = pnex_core::parse_flow_worker_fence(raw) else {
         return false;

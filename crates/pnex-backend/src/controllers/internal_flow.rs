@@ -442,22 +442,9 @@ async fn device_write(
         return Ok(r);
     }
     // SEC-76: the runtime token is shared by every org, so a sandbox escape
-    // must not actuate any device. Every runtime stamps its fence: once a
-    // runtime worker exists, an unstamped write is refused; and the device
-    // must be the target of a device-write node of a deployed flow of the
-    // org (not targeted answers like an unknown device).
-    if crate::services::flow_cluster::fence_header(&headers).is_none()
-        && crate::services::flow_cluster::store::workers(&ctx.db)
-            .await
-            .map_or(true, |w| !w.is_empty())
-    {
-        tracing::warn!(org_id = body.org_id, "device-write refused: no fence");
-        return Ok((
-            StatusCode::CONFLICT,
-            axum::Json(serde_json::json!({ "code": "fenced" })),
-        )
-            .into_response());
-    }
+    // must not actuate any device: the fence above refuses an unstamped write
+    // once a worker exists, and the device must be the target of a
+    // device-write node of a deployed flow of the org.
     if !device_targeted_by_deployed_flow(&ctx, body.org_id, &body.device_id).await? {
         tracing::warn!(
             org_id = body.org_id,

@@ -130,12 +130,21 @@ pub fn policy() -> EgressPolicy {
     *POLICY.get_or_init(|| EgressPolicy::parse(&std::env::var("PNEX_EGRESS").unwrap_or_default()))
 }
 
+/// Cloud metadata endpoints outside link-local, refused in every mode but `Open`:
+/// AWS IPv6, Alibaba, Azure WireServer, Oracle.
+const CLOUD_METADATA: [IpAddr; 4] = [
+    IpAddr::V6(Ipv6Addr::new(0xfd00, 0xec2, 0, 0, 0, 0, 0, 0x254)),
+    IpAddr::V4(Ipv4Addr::new(100, 100, 100, 200)),
+    IpAddr::V4(Ipv4Addr::new(168, 63, 129, 16)),
+    IpAddr::V4(Ipv4Addr::new(192, 0, 0, 192)),
+];
+
 /// Whether an outbound connection to `ip` is allowed under `policy`.
 pub fn ip_allowed(ip: IpAddr, policy: EgressPolicy) -> bool {
     if policy == EgressPolicy::Open {
         return true;
     }
-    if deny_cidrs().iter().any(|&c| in_cidr(ip, c)) {
+    if deny_cidrs().iter().any(|&c| in_cidr(ip, c)) || CLOUD_METADATA.contains(&ip) {
         return false;
     }
     match ip {
@@ -300,6 +309,11 @@ mod tests {
             "::ffff:127.0.0.1",
             "224.0.0.1",
             "255.255.255.255",
+            "fd00:ec2::254",
+            "100.100.100.200",
+            "168.63.129.16",
+            "192.0.0.192",
+            "::ffff:168.63.129.16",
         ] {
             assert!(!ip_allowed(ip(bad), p), "{bad} must be refused");
         }

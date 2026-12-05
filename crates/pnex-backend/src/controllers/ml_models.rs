@@ -827,6 +827,10 @@ async fn internal_spec(
     if !flow_token_ok(&ctx, &headers) {
         return Ok(StatusCode::UNAUTHORIZED.into_response());
     }
+    let fence = crate::services::flow_cluster::fence_header(&headers);
+    if !crate::services::flow_cluster::fence_ok(&ctx.db, q.org_id, fence).await {
+        return Ok(StatusCode::CONFLICT.into_response());
+    }
     let Some(m) = internal_find(&ctx, id, q.org_id).await? else {
         return Ok(StatusCode::NOT_FOUND.into_response());
     };
@@ -844,6 +848,10 @@ async fn internal_content(
 ) -> Result<Response> {
     if !flow_token_ok(&ctx, &headers) {
         return Ok(StatusCode::UNAUTHORIZED.into_response());
+    }
+    let fence = crate::services::flow_cluster::fence_header(&headers);
+    if !crate::services::flow_cluster::fence_ok(&ctx.db, q.org_id, fence).await {
+        return Ok(StatusCode::CONFLICT.into_response());
     }
     let Some(m) = internal_find(&ctx, id, q.org_id).await? else {
         return Ok(StatusCode::NOT_FOUND.into_response());
