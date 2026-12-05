@@ -956,6 +956,13 @@ Le serveur publie trois événements, choix de Shan (2026-12-04, noms neutres) :
 
 Une partition est complète quand aucun élément n'est `pending`, `waiting` ni `failed` à reprendre. Un élément `empty` réglé compte comme fini. Un client peut donc lancer sa synchro sans lire `…/progress`. La publication suit la forme de `dataset.committed` : marque en base, rien après une heure (§3.9). Un flow de l'org reçoit l'événement par un nouveau nœud `pipeline_trigger` (choix de Shan, 2026-12-04). `dataset_trigger` garde les seuls événements de Table. Un webhook vers un client externe est un nœud HTTP de ce flow, sans nouveau canal sortant (D998).
 
+Mise en œuvre (lot 4, 2026-12-05) :
+- **File** : le run met ses événements dans `pipeline_events` à sa fin. Le publieur de `dataset.committed` les envoie sur le canal Valkey de l'org, puis les supprime.
+- **Charges** : `run_finished` porte `run`, `reason`, `items`, `rows` et `code`. `partition_completed` porte `partition`, `axes`, `complete_through` et `tables` (nom de Table vers dernière transaction). `caught_up` porte `run`.
+- **Élément ouvert** : `pending`, `waiting`, ou `failed` avec une reprise prévue (`retry_after`). Un `failed` sans reprise prévue compte comme fini.
+- **Sur transition seulement** : `partition_completed` part quand une partition touchée par le run devient complète. `caught_up` part une fois, quand `pipeline_runs.source_left` passe de vrai (ou absent) à faux. Un run en échec ne dit rien de la source.
+- **Nœud** : `pipeline_trigger` prend `pipeline` (uuid d'org ou `<pack>/<key>`) et `on` (vide pour tous, ou un des trois événements). Le déploiement vérifie que le pipeline existe (`pipeline-not-found`). Violations : `pipeline_trigger_unset`, `pipeline_trigger_invalid`.
+
 ### D1083 — Reprendre les éléments en échec
 `POST …/items/retry` remet à prendre les éléments `failed` d'un pipeline, avec un filtre facultatif par `code` et par partition. La route demande `pipelines:run`. Elle ne lance pas de run : le prochain run prend ces éléments. Le MCP la garde `EXCLUDED` (motif sortant).
 
