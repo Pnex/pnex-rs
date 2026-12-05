@@ -2111,7 +2111,7 @@ async fn sec_companies_are_matched_to_their_lei_by_proposal() {
         }
         let items = count(
             &db,
-            format!("SELECT count(*) AS n FROM pipeline_items WHERE org_id = {org} AND pipeline = 'markets/gleif_identity' AND item <> ''"),
+            format!("SELECT count(*) AS n FROM pipeline_items WHERE org_id = {org} AND pipeline = 'markets/gleif_identity' AND item <> '' AND item <> '@enumerated'"),
         )
         .await;
         assert_eq!(items, 4, "each SEC company asked once");
@@ -2850,7 +2850,7 @@ async fn bulk_files_become_tables() {
                     sea_orm::DatabaseBackend::Postgres,
                     format!(
                         "SELECT item || ':' || state || ':' || rows AS s FROM pipeline_items \
-                         WHERE org_id = {org} AND pipeline = 'trade_flows/adsb_lol' AND item <> ''"
+                         WHERE org_id = {org} AND pipeline = 'trade_flows/adsb_lol' AND item <> '' AND item <> '@enumerated'"
                     ),
                 ))
                 .await

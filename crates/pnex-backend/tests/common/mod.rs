@@ -6,6 +6,14 @@
 
 #![allow(dead_code)]
 
+/// A test binary runs user Starlark in child processes of itself, like the
+/// worker (D1101). libtest owns `main`, so a child serves before it starts:
+/// it never runs the suite.
+#[ctor::ctor(unsafe)]
+fn serve_starlark_children() {
+    pnex_core::starlark_isolated::serve_if_child();
+}
+
 use axum::routing::get;
 use axum::Router;
 use tokio::net::TcpListener;

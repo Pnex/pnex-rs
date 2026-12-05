@@ -207,6 +207,8 @@ axum-test = { version = "17", features = ["ws"] }
 tokio-tungstenite = { version = "0.30", features = ["rustls-tls-webpki-roots"] }
 futures-util = "0.3"
 serial_test = { version = "4" }
+# Life before main: a test binary serves its Starlark child processes (D1101).
+ctor = "1"
 # Synthetic pictures of the Vision Lab training test (already a pnex-vision dep).
 image = { version = "0.25", default-features = false, features = ["png"] }
 # Dukascopy-like .bi5 files of the tick history test (already a pnex-core dep).
