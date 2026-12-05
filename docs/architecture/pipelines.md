@@ -131,7 +131,7 @@ flowchart LR
 
 Chaque étape lit une table de travail et en écrit une. Une colonne `file` porte une clé de fichier, jamais des octets. Un corps de plus de 4 Mo passe sur disque (`blob.rs`). Un `read` CSV est lu en flux. Les lignes typées vont dans un fichier Arrow IPC, relu par lots par `write`.
 
-Le moteur garde un journal par étape : lignes, octets, première adresse, code d'erreur. La page d'une exécution affiche ce journal (`ingest_steps`).
+Le moteur garde un journal par étape : lignes, octets, première adresse, code d'erreur. La page d'une exécution affiche ce journal (`ingest_steps`). Un run de pack y écrit aussi ses étapes, sous `pipeline:<pack>/<key>`. Les étapes d'un pipeline s'effacent avec le journal des exécutions (`PNEX_PIPELINE_RUNS_RETENTION_DAYS`).
 
 Un import peut désigner un pipeline (`mapping.pipeline: <pack>/<clé>`). Le run remplit alors la table de l'import par le moteur (écriture `replace: true`), puis la synchro D577 écrit l'ontologie. Tous les imports des packs passent par ce chemin. Un import qu'une org écrit lit une Table que son pipeline d'org remplit (`source: dataset`).
 
@@ -588,9 +588,11 @@ flowchart LR
 ```
 
 Le lignage se lit toujours à partir d'un objet, jamais pour toute l'org : une org peut avoir 10 000 pipelines. Il se lit un niveau à la fois, en quelques requêtes indexées. Les arêtes viennent de trois endroits, choix de Shan (2026-12-05) :
-- les documents des pipelines : `hosts`, connecteurs, Tables lues et écrites, types écrits par `write objects`. Un pipeline d'org écrit ces arêtes à chaque version sauvée, dans des colonnes `text[]` indexées (GIN) de `pipelines`. Un pipeline de pack les calcule en mémoire depuis le document livré, pour les packs installés.
+- les documents des pipelines : `hosts`, connecteurs, Tables lues et écrites, types écrits par `write objects`. Un pipeline d'org écrit ces arêtes à chaque version sauvée, dans des colonnes `text[]` indexées (GIN) de `pipelines` : `lineage_table_reads`, `lineage_table_writes`, `lineage_hosts`, `lineage_connectors`, `lineage_type_reads`, `lineage_type_writes`, avec `lineage_version`. La même transaction que l'écriture du pipeline les remplit. Au démarrage, le serveur remplit les pipelines dont `lineage_version` est en retard. Un pipeline de pack les calcule en mémoire depuis le document livré, pour les packs installés.
 - le lignage des transactions (D574) et l'auteur de chaque transaction (D1085). Une Table montre ainsi les Tables dont ses versions viennent, même si aucun document actuel n'explique l'arête. Une arête vue des deux côtés ne compte qu'une fois.
-- les flows déployés seulement : `dataset_trigger`, `ontology_trigger`, `pipeline_trigger` et `pipeline_ask`, lus dans leur graphe.
+- les flows déployés seulement, lus dans leur graphe : `dataset_trigger` (Table → flow), `ontology_trigger` (type → flow), `pipeline_trigger` (pipeline → flow) et `pipeline_ask` (flow → pipeline).
+
+Chaque arête a une sorte : `data` (des données passent) ou `trigger` (un événement déclenche un flow).
 
 Chaque voisin porte son état : l'état d'un pipeline (§3.15), une Table en retard (`max_age_hours`), un flow arrêté. Le lignage est un mode de la page de l'objet, à côté d'Observer et de Modifier, choix de Shan (2026-12-04). Ce mode montre un graphe plein écran :
 - à gauche, l'amont de l'objet ;
@@ -1080,7 +1082,7 @@ Routes d'observation et de graphe (D1076–D1089). `{ref}` vaut `{id}` pour un p
 | Route | Effet |
 |---|---|
 | `GET /api/v1/pipelines/packs/{pack}/{key}` | Pipeline de pack installé : document livré, horaire, version du pack (`PackPipeline`). 404 `pipeline-not-found` si le pack n'est pas installé |
-| `GET /api/v1/pipelines/packs/{pack}/{key}/runs/{run_id}` | Détail d'un run de pack : ses étapes, comme pour un run d'org (choix de Shan, 2026-12-05) |
+| `GET /api/v1/pipelines/packs/{pack}/{key}/runs/{run_id}` | Détail d'un run de pack (`PipelineRunDetail`) : la ligne du journal et `journal`, ses étapes (choix de Shan, 2026-12-05) |
 | `GET /api/v1/pipelines/board?state=&q=&origin=&limit=&offset=` | Liste des pipelines d'org et de pack : `Paginated<PipelineBoardRow>` (état, raison, 20 dernières fins, position, prochain run, Tables écrites), comptes par état, pauses d'hôte actives. Calculée en requêtes ensemblistes, jamais un appel par pipeline (`pipelines:read`, choix de Shan, 2026-12-05). Filtre `label` (D218). Un pipeline de pack porte ses étiquettes sous la sorte `pipeline` et l'id `<pack>/<key>`, tant que son pack est installé. Une ligne porte aussi `last_rows` et `position.complete_through`. La valeur d'un curseur est une donnée de la source : elle vaut `null` sans `datasets:read` et les marquages des Tables écrites. `counts` compte les lignes de `q`, `origin` et `label`, avant le filtre d'état |
 | `GET /api/v1/pipelines/{ref}/progress` | État, dernier run, prochain run, positions, débit, `eta`, pause d'hôte. 200 partitions au plus |
 | `GET /api/v1/pipelines/{ref}/partitions` | Partitions d'une position `items`, `Paginated<PartitionProgress>`, dans l'ordre de prise |
@@ -1089,8 +1091,8 @@ Routes d'observation et de graphe (D1076–D1089). `{ref}` vaut `{id}` pour un p
 | `GET /api/v1/pipelines/{ref}/coverage?from=&to=&step=&partition_offset=` | Couverture période × partition (`PipelineCoverage`). `step` vaut `hour`, `day`, `week`, `month`, `quarter` ou `year`, au pas de l'axe ou plus large, sinon `field-invalid`. `from` et `to` sont des libellés de période (`2024-03-05`, `2024-W09`, `2024-03`, `2024-Q1`, `2024`). Sans `from`, les 366 dernières périodes. Cases creuses : une période sans élément n'a pas de case. `step` vaut `null` sans axe de périodes |
 | `GET /api/v1/pipelines/{ref}/errors` | Échecs groupés par `code`, le plus gros groupe d'abord, 20 éléments au plus par groupe (`PipelineErrors`) |
 | `POST /api/v1/pipelines/{ref}/items/retry` | Remet à prendre les éléments en échec. Corps `{code?, partition?}`, réponse `{items}` (`pipelines:run`, MCP `EXCLUDED`) |
-| `GET /api/v1/lineage/{node}` | Amont et aval d'un objet, un niveau, groupés par sorte, avec l'état, les comptes et les voisins cachés comptés. `{node}` vaut `source:host:<host>`, `source:connector:<uuid>`, `pipeline:{ref}`, `table:{id}`, `type:{key}` ou `flow:{id}` |
-| `GET /api/v1/lineage/{node}/neighbors?direction=&kind=` | Un groupe de voisins, `Paginated<LineageNode>` |
+| `GET /api/v1/lineage/{node}` | Amont et aval d'un objet, un niveau. Chaque groupe porte `direction`, `kind`, `count`, `hidden` et les 20 premiers voisins par nom. Chaque voisin porte son état (`pipeline_state`, `late` pour une Table au-delà de `max_age_hours`, `stopped` pour un flow) et la sorte d'arête (`data` ou `trigger`). 404 `lineage-node-not-found` si l'objet est absent ou illisible. `{node}` vaut `source:host:<host>`, `source:connector:<uuid>`, `pipeline:{ref}`, `table:{id}`, `type:{key}` ou `flow:{id}` |
+| `GET /api/v1/lineage/{node}/neighbors?direction=&kind=` | Un groupe de voisins, `Paginated<LineageNode>`. `direction` vaut `upstream` ou `downstream`, `kind` vaut `source`, `pipeline`, `table`, `type` ou `flow` |
 | `GET /api/v1/pipelines/packs/{pack}/{key}/concurrency` | Parallélisme d'un pipeline de pack : valeur du document, valeur baissée par l'org, valeur effective (`pipelines:read`) |
 | `PUT /api/v1/pipelines/packs/{pack}/{key}/concurrency` | Baisse le parallélisme d'un pipeline de pack pour l'org, jamais au-dessus du document (`pipelines:write`) |
 | `GET /api/v1/system/orgs/{org_id}/pipeline-concurrency` | Plafond de parallélisme d'une org (admin plateforme) |
@@ -1233,12 +1235,12 @@ Ordre de livraison :
 4. Couverture, événements et lignage des transactions (D1081, D1082, D1085).
 5. Graphe d'étapes (D1088), puis lignage (D1089).
 
-Droit des routes `/lineage` : `lineage:read`, tenu par le plus bas rôle géré, choix de Shan (2026-12-05). Chaque voisin demande en plus le droit de lecture de sa sorte (`pipelines:read`, `datasets:read` et marquages, `ontology:read`, `flows:read`). Sans ce droit, il est compté comme caché. L'objet central demande son propre droit, sinon 404 : son existence ne fuit pas.
+Droit des routes `/lineage` : `lineage:read`, tenu par le plus bas rôle géré (Viewer), choix de Shan (2026-12-05). Chaque voisin demande en plus le droit de lecture de sa sorte (`pipelines:read`, `datasets:read` et marquages, `ontology:read`, `flows:read`). Une source connecteur demande `connectors:read`, une source hôte `pipelines:read`. Sans ce droit, il est compté comme caché. L'objet central demande son propre droit, sinon 404 : son existence ne fuit pas.
 
 Chaque lot va jusqu'à sa forme finale, sans code provisoire. Le premier lot a commencé sur les noms d'avant la réécriture du 2026-12-04 (`backfill`, `backfilling`). Il prend les noms de cette spec avant d'aller plus loin.
 
 - Tranches (D1090) : une source REST doit rendre ses pages dans l'ordre du curseur. Dire comment le document le déclare, ou comment le moteur le vérifie.
-- Lexique : « Avancement », « Couverture », « Complet jusqu'à », « Rattrapage », « Parallélisme », « Lignage » vont au lexique (`design-system.md` §7) et dans `lexicon_guard.rs`.
+- Lexique : « Avancement », « Couverture », « Complet jusqu'à », « Rattrapage », « Parallélisme » vont au lexique (`design-system.md` §7) et dans `lexicon_guard.rs`.
 
 **Limites de structure (audit du 2026-12-04, choix de Shan : questions ouvertes) :**
 
