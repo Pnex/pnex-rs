@@ -1,8 +1,8 @@
 //! Studio of an org's pipeline (pipelines.md §6.3, D934), in the shared editor
-//! shell (D222): the graph of the tables it reads and writes fills the stage, with
-//! the first rows of the selected one under it; a closable column holds its YAML
-//! document, checked and tested by the server as it is typed, its runs and its
-//! schedule. Versions in the shell (D221).
+//! shell (D222): the graph of its steps fills the stage, with the first rows of
+//! the Table a picked step reads or writes under it; a closable column holds the
+//! picked step's form, the YAML document, checked and tested by the server as it
+//! is typed, and its schedule (D1088). Versions in the shell (D221).
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
@@ -12,8 +12,9 @@ use pnex_core::pipelines::{
     PipelineRunEnd, PipelineViolation,
 };
 
-use super::graph::{document_graph, GraphNode, TableGraph};
+use super::graph::TableGraph;
 use super::modes::{state_status, Mode, ModeTabs};
+use super::steps::{doc_steps, last_journal, node_id, step_graph, step_index, texts, StepForm};
 use super::table::SamplePanel;
 use super::{
     build_state_label, code_label, schedule_label, schedule_of, tone, BuildSteps, BADGE, SCHEDULES,
@@ -36,6 +37,7 @@ use crate::state::access::can;
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Tab {
     Code,
+    Step,
     Schedule,
 }
 
@@ -80,6 +82,9 @@ pub fn PipelineStudio(id: String) -> Element {
     let mut opened = use_signal(|| None::<i32>);
     let mut violations = use_signal(Vec::<PipelineViolation>::new);
     let mut selected = use_signal(|| None::<String>);
+    // The step picked in the graph, edited in the Step tab (D1088).
+    let mut step = use_signal(|| None::<usize>);
+    let mut new_kind = use_signal(|| "sql".to_string());
     // Observing comes first (§6.3).
     let mut mode = use_signal(|| Mode::Observe);
     let mut tab = use_signal(|| Tab::Code);
@@ -142,6 +147,12 @@ pub fn PipelineStudio(id: String) -> Element {
         });
     });
 
+    // The last run's journal: the rows of each step on its node.
+    let last_steps = use_resource(move || async move {
+        let _ = generation();
+        last_journal(&id()).await
+    });
+
     // Code edits: parsed by the server shortly after the last keystroke.
     let mut code_edit = move |text: String| {
         yaml.set(text.clone());
@@ -166,6 +177,80 @@ pub fn PipelineStudio(id: String) -> Element {
     let mut open_tab = move |to: Tab| {
         message.set(None);
         tab.set(to);
+    };
+
+    // A field of the picked step: only its value's bytes change (D1088).
+    let set_field = move |(path, value): (Vec<String>, serde_json::Value)| {
+        let Some(i) = step() else {
+            return;
+        };
+        let Some(s) = doc_steps(&yaml.peek()).into_iter().nth(i) else {
+            return;
+        };
+        let at = format!("steps.{i}.{}.{}", s.kind, path.join("."));
+        match pnex_core::pipeline::edit::set(&yaml.peek(), &at, &value) {
+            Ok(text) => {
+                message.set(None);
+                code_edit(text);
+            }
+            Err(_) => message.set(Some(t!("pipe-step-edit-failed").to_string())),
+        }
+    };
+
+    let add_step = move |_| {
+        let kind = new_kind();
+        match pnex_core::pipeline::edit::add_step(&yaml.peek(), step(), &kind) {
+            Ok(text) => {
+                message.set(None);
+                step.set(Some(step().map_or(0, |i| i + 1)));
+                code_edit(text);
+            }
+            Err(_) => message.set(Some(t!("pipe-step-edit-failed").to_string())),
+        }
+    };
+
+    // A node picked: its step goes to the Step tab, and the Table it reads
+    // or writes, if any, to the sample under the graph.
+    let mut pick_step = move |node: String| {
+        let i = step_index(&node);
+        step.set(i);
+        let known = check()
+            .map(|c| [c.reads, c.writes].concat())
+            .unwrap_or_default();
+        let table = i
+            .and_then(|i| doc_steps(&yaml.peek()).into_iter().nth(i))
+            .and_then(|s| {
+                texts(&s.body)
+                    .into_iter()
+                    .find(|t| known.iter().any(|k| k == t))
+                    .map(str::to_string)
+            });
+        selected.set(table);
+        message.set(None);
+        tab.set(Tab::Step);
+        column.set(true);
+    };
+
+    // The code tab selects the lines of the picked step.
+    let show_code = move |_| {
+        open_tab(Tab::Code);
+        let Some(i) = step() else {
+            return;
+        };
+        let text = yaml.peek().clone();
+        let Some((a, b)) = pnex_core::pipeline::edit::step_ranges(&text)
+            .ok()
+            .and_then(|r| r.get(i).copied())
+        else {
+            return;
+        };
+        // The textarea counts UTF-16 units.
+        let a = text[..a].encode_utf16().count();
+        let b = text[..b].encode_utf16().count();
+        document::eval(&format!(
+            "requestAnimationFrame(() => {{ const t = document.querySelector('[data-testid=pipe-yaml]'); \
+             if (t) {{ t.focus(); t.setSelectionRange({a}, {b}); }} }})"
+        ));
     };
 
     let save = move |_| {
@@ -272,20 +357,16 @@ pub fn PipelineStudio(id: String) -> Element {
         _ => Vec::new(),
     };
     let dataset_of = |name: &str| known.iter().find(|t| t.name == name).cloned();
-    let (names, edges) = check().as_ref().map(document_graph).unwrap_or_default();
-    let nodes: Vec<GraphNode> = names
-        .iter()
-        .map(|name| {
-            let found = dataset_of(name);
-            GraphNode {
-                id: name.clone(),
-                detail: match &found {
-                    Some(t) if t.committed_at.is_some() => t!("pipe-rows", n : t.rows).to_string(),
-                    _ => t!("pipe-not-computed").to_string(),
-                },
-                warn: found.is_some_and(|t| t.stale),
-            }
-        })
+    let steps = doc_steps(&yaml());
+    let journal = match &*last_steps.read() {
+        Some(Some(j)) => j.clone(),
+        _ => Vec::new(),
+    };
+    let (nodes, edges) = step_graph(&steps, &journal);
+    let picked_step = step().and_then(|i| steps.get(i).cloned().map(|s| (i, s)));
+    let step_kinds: Vec<String> = pnex_core::pipeline::form::step_fields()
+        .into_iter()
+        .map(|(k, _)| k)
         .collect();
     let picked = selected();
     let picked_dataset = picked.as_deref().and_then(dataset_of);
@@ -447,11 +528,8 @@ pub fn PipelineStudio(id: String) -> Element {
                                 TableGraph {
                                     nodes,
                                     edges,
-                                    selected: picked.clone(),
-                                    on_select: move |table: String| {
-                                        selected.set(Some(table));
-                                        column.set(true);
-                                    },
+                                    selected: picked_step.as_ref().map(|(i, s)| node_id(*i, &s.kind)),
+                                    on_select: move |node: String| pick_step(node),
                                 }
                             }
                             if let Some(b) = build() {
@@ -524,9 +602,15 @@ pub fn PipelineStudio(id: String) -> Element {
                             aside { class: "flex max-h-[55%] w-full shrink-0 flex-col border-t border-line bg-surface md:max-h-none md:w-[26rem] md:border-l md:border-t-0",
                                 div { class: "{TAB_BAR} px-3 pt-2",
                                     button {
+                                        class: if tab() == Tab::Step { TAB_ACTIVE } else { TAB },
+                                        "data-testid": "pipe-tab-step",
+                                        onclick: move |_| open_tab(Tab::Step),
+                                        {t!("pipe-tab-step")}
+                                    }
+                                    button {
                                         class: if tab() == Tab::Code { TAB_ACTIVE } else { TAB },
                                         "data-testid": "pipe-tab-code",
-                                        onclick: move |_| open_tab(Tab::Code),
+                                        onclick: show_code,
                                         {t!("pipe-tab-code")}
                                     }
                                     button {
@@ -578,6 +662,49 @@ pub fn PipelineStudio(id: String) -> Element {
                                             "data-testid": "pipe-yaml",
                                             value: "{yaml}",
                                             oninput: move |e| code_edit(e.value()),
+                                        }
+                                    }
+                                    if tab() == Tab::Step {
+                                        if let Some((i, s)) = picked_step.clone() {
+                                            p { class: "text-sm font-medium text-ink", "{node_id(i, &s.kind)}" }
+                                            StepForm {
+                                                kind: s.kind.clone(),
+                                                body: s.body.clone(),
+                                                read_only: !can_write,
+                                                on_set: set_field,
+                                            }
+                                        }
+                                        if picked_step.is_none() {
+                                            p { class: FIELD_HELP, {t!("pipe-step-pick")} }
+                                        }
+                                        if can_write {
+                                            div { class: "flex items-end gap-2 border-t border-line pt-3",
+                                                div { class: "min-w-0 flex-1",
+                                                    label {
+                                                        class: FIELD_LABEL,
+                                                        r#for: "pipe-new-step",
+                                                        {t!("pipe-step-add-kind")}
+                                                    }
+                                                    select {
+                                                        id: "pipe-new-step",
+                                                        class: INPUT,
+                                                        "data-testid": "pipe-new-step",
+                                                        value: "{new_kind}",
+                                                        onchange: move |e| new_kind.set(e.value()),
+                                                        for k in step_kinds.clone() {
+                                                            option { key: "{k}", value: "{k}",
+                                                                {t!(& format!("pipe-step-kind-{k}"))}
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                                button {
+                                                    class: BTN_SECONDARY_SM,
+                                                    "data-testid": "pipe-step-add",
+                                                    onclick: add_step,
+                                                    {t!("pipe-step-add")}
+                                                }
+                                            }
                                         }
                                     }
                                     if tab() == Tab::Schedule {

@@ -5,7 +5,6 @@
 use std::collections::BTreeMap;
 
 use dioxus::prelude::*;
-use pnex_core::pipelines::PipelineCheck;
 
 const NODE_W: f64 = 190.0;
 const NODE_H: f64 = 54.0;
@@ -61,29 +60,6 @@ pub fn layout(
     let width = pos.values().map(|p| p.0).fold(0.0, f64::max) + NODE_W + GAP_Y;
     let height = pos.values().map(|p| p.1).fold(0.0, f64::max) + NODE_H + GAP_Y;
     (pos, (width, height))
-}
-
-/// Tables of a checked document, the tables it reads before those it
-/// writes, each read table feeding each written one.
-pub fn document_graph(check: &PipelineCheck) -> (Vec<String>, Vec<(String, String)>) {
-    let mut names: Vec<String> = Vec::new();
-    for t in check.reads.iter().chain(&check.writes) {
-        if !names.contains(t) {
-            names.push(t.clone());
-        }
-    }
-    let edges = check
-        .reads
-        .iter()
-        .flat_map(|r| {
-            check
-                .writes
-                .iter()
-                .filter(move |w| *w != r)
-                .map(move |w| (r.clone(), w.clone()))
-        })
-        .collect();
-    (names, edges)
 }
 
 fn short(name: &str) -> String {
@@ -257,28 +233,5 @@ mod tests {
         let nodes = [node("a"), node("b")];
         let col = columns(&nodes, &[edge("a", "b"), edge("b", "a")]);
         assert!(col.values().all(|c| *c < 2));
-    }
-
-    #[test]
-    fn a_document_gives_each_table_once() {
-        let check = PipelineCheck {
-            reads: vec!["raw".into(), "ref".into()],
-            writes: vec!["clean".into(), "ref".into()],
-            steps: Vec::new(),
-            probes: Vec::new(),
-            tests: 0,
-            rights: Vec::new(),
-            rule: None,
-        };
-        let (names, edges) = document_graph(&check);
-        assert_eq!(names, ["raw", "ref", "clean"]);
-        assert_eq!(
-            edges,
-            [
-                edge("raw", "clean"),
-                edge("raw", "ref"),
-                edge("ref", "clean")
-            ]
-        );
     }
 }

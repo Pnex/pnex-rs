@@ -7,7 +7,9 @@ use dioxus_i18n::t;
 use pnex_core::pipeline::doc::Concurrency;
 use pnex_core::pipelines::PackConcurrency;
 
+use super::graph::TableGraph;
 use super::modes::{state_status, Mode, ModeTabs};
+use super::steps::{doc_steps, last_journal, node_id, step_graph, step_index, StepForm};
 use crate::api;
 use crate::api::error_i18n::localize;
 use crate::app::Route;
@@ -28,6 +30,8 @@ pub fn PackPipeline(pack: String, pipeline: String) -> Element {
     let shipped = use_resource(move || async move { api::pipelines::pack(&pipeline_ref()).await });
     let state_row =
         use_resource(move || async move { api::pipelines::board_row(&pipeline_ref()).await });
+    let journal = use_resource(move || async move { last_journal(&pipeline_ref()).await });
+    let mut step = use_signal(|| None::<usize>);
     let p = match &*shipped.read() {
         None => return rsx! {},
         Some(Err(e)) => {
@@ -43,6 +47,15 @@ pub fn PackPipeline(pack: String, pipeline: String) -> Element {
         .clone()
         .map(|every| t!("pipe-pack-every", every : every).to_string())
         .unwrap_or_else(|| t!("onto-imp-schedule-none").to_string());
+    let steps = doc_steps(&p.document);
+    let (nodes, edges) = step_graph(
+        &steps,
+        match &*journal.read() {
+            Some(Some(j)) => j,
+            _ => &[],
+        },
+    );
+    let picked = step().and_then(|i| steps.get(i).cloned().map(|s| (i, s)));
     let shipped_by = t!(
         "pipe-pack-subtitle", pack : p.pack.clone(), version : p.pack_version.clone()
     )
@@ -92,6 +105,25 @@ pub fn PackPipeline(pack: String, pipeline: String) -> Element {
                     if mode() == Mode::Read {
                         div { class: "mx-auto max-w-5xl space-y-3 p-5",
                             p { class: FIELD_HELP, {t!("pipe-pack-read-only")} }
+                            div { class: "{PANEL} overflow-auto",
+                                TableGraph {
+                                    nodes,
+                                    edges,
+                                    selected: picked.as_ref().map(|(i, s)| node_id(*i, &s.kind)),
+                                    on_select: move |node: String| step.set(step_index(&node)),
+                                }
+                            }
+                            if let Some((i, s)) = picked {
+                                div { class: "{PANEL} space-y-3 p-4",
+                                    p { class: "text-sm font-medium text-ink", "{node_id(i, &s.kind)}" }
+                                    StepForm {
+                                        kind: s.kind.clone(),
+                                        body: s.body.clone(),
+                                        read_only: true,
+                                        on_set: move |_| {},
+                                    }
+                                }
+                            }
                             pre {
                                 class: "{PANEL} overflow-auto p-4 font-mono text-xs leading-relaxed text-ink",
                                 "data-testid": "pipe-pack-document",

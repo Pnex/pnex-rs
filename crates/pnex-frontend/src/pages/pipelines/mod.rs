@@ -12,6 +12,7 @@ mod pack;
 mod pivot;
 mod progress;
 mod query;
+mod steps;
 mod studio;
 mod table;
 

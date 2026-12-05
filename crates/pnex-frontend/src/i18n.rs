@@ -288,13 +288,18 @@ mod tests {
         }
     }
 
-    /// Every field of every pipeline step has its label and its help
+    /// Every pipeline step kind has its name, and every field its label and help
     /// (D1088): the step form reads them with a dynamic `t!`.
     #[test]
     fn pipeline_step_fields_en_fr() {
         let en = keys(include_str!("../locales/en-US.ftl"));
         let fr = keys(include_str!("../locales/fr-FR.ftl"));
         for (kind, fields) in pnex_core::pipeline::form::step_fields() {
+            let name = format!("pipe-step-kind-{kind}");
+            assert!(
+                en.contains(&name) && fr.contains(&name),
+                "`{name}` missing from a locale"
+            );
             for f in fields {
                 let label = f.label_key(&kind);
                 for key in [label.clone(), format!("{label}-help")] {

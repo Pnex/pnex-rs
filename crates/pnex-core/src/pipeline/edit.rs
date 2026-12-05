@@ -75,6 +75,11 @@ pub enum EditError {
     NotText,
 }
 
+/// The document as JSON, for views that read it without the server.
+pub fn value(doc: &str) -> Option<serde_json::Value> {
+    serde_saphyr::from_str(doc).ok()
+}
+
 fn parse(doc: &str) -> Result<Spanned<Node>, EditError> {
     serde_saphyr::from_str(doc).map_err(|_| EditError::Invalid)
 }
