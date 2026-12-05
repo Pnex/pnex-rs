@@ -11,6 +11,12 @@ asset_dir = "assets"
 identifier = "io.pnex.app"
 publisher = "PNeX"
 
+# `pnex://` deep link (return from the system browser after the login):
+# dx 0.8 adds the VIEW/BROWSABLE intent-filter; MainActivity is singleTask
+# in its template.
+[android]
+url_schemes = ["pnex"]
+
 [web.app]
 title = "PNEX"
 

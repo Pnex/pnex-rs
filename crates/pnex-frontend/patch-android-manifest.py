@@ -2,19 +2,12 @@
 with a formatting that VARIES from one generation to the next — hence patching
 with whitespace-tolerant regexes, never with literal blocks).
 
-dx cannot inject XML at the activity level (the Dioxus.toml raw manifest
-only feeds the `<manifest>` level): this script, run AFTER `dx build` and
-BEFORE the gradle re-assembly (Taskfile `build:frontend:android`), adds to
-`dev.dioxus.main.MainActivity`:
+The `pnex` deep link and `singleTask` come from dx itself (Dioxus.toml
+`[android] url_schemes`, dx 0.8 template). This script, run AFTER `dx build`
+and BEFORE the gradle re-assembly (Taskfile `android:apk`), adds what
+Dioxus.toml cannot express.
 
-- `android:launchMode="singleTask"` — a deep link does not create a second
-  instance (onNewIntent no-op, the existing UI stays as is);
-- a VIEW/BROWSABLE intent-filter on the `pnex` scheme — browsers
-  (Chromium) refuse to trigger targets without the BROWSABLE category:
-  this is what makes the automatic return to the app possible from the
-  native login bridge page (`pnex://return`, see controller `oauth2.rs`).
-
-And for the media photo capture (D21, `src/capture.rs`):
+For the media photo capture (D21, `src/capture.rs`):
 
 - a `<provider>` `androidx.core.content.FileProvider` (authority
   `{package}.fileprovider` — the package is read from the manifest itself,
@@ -46,63 +39,13 @@ import shutil
 import sys
 from pathlib import Path
 
-MARKER = 'android:scheme="pnex"'  # present = patch already applied
-
-FILTER = (
-    '<intent-filter><action android:name="android.intent.action.VIEW" />'
-    '<category android:name="android.intent.category.DEFAULT" />'
-    '<category android:name="android.intent.category.BROWSABLE" />'
-    '<data android:scheme="pnex" /></intent-filter>'
-)
-
-
 def main(path: str) -> None:
-    patch_single_task(path)
     patch_camera_permission(path)
     patch_media_provider(path)
     patch_network_security(path)
     patch_no_backup(path)
     patch_launcher_icon(path)
     patch_app_label(path)
-
-
-def patch_single_task(path: str) -> None:
-    with open(path, encoding="utf-8") as fh:
-        xml = fh.read()
-
-    if MARKER in xml:
-        print("manifest already patched")
-        return
-
-    # 1) launchMode: find the <activity …> tag (multi-line) carrying the
-    #    activity name, insert the attribute right after "<activity".
-    tag_re = re.compile(r"<activity\b[^>]*>", re.S)
-    target = None
-    for match in tag_re.finditer(xml):
-        if 'android:name="dev.dioxus.main.MainActivity"' in match.group(0):
-            target = match
-            break
-    if target is None:
-        sys.exit("MainActivity activity not found — dx template changed?")
-    xml = xml[: target.start()] + '<activity android:launchMode="singleTask" ' + xml[
-        target.start() + len("<activity") :
-    ]
-
-    # 2) deep link intent-filter: insert right after the filter carrying
-    #    ACTION_MAIN (the launcher), whatever its indentation.
-    main_re = re.compile(r"<intent-filter\b.*?</intent-filter>", re.S)
-    insert_at = None
-    for match in main_re.finditer(xml):
-        if "android.intent.action.MAIN" in match.group(0):
-            insert_at = match.end()
-            break
-    if insert_at is None:
-        sys.exit("MAIN/LAUNCHER filter not found — dx template changed?")
-    xml = xml[:insert_at] + FILTER + xml[insert_at:]
-
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(xml)
-    print("manifest patched (singleTask + pnex deep link)")
 
 
 def patch_camera_permission(path: str) -> None:

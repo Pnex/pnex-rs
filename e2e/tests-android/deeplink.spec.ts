@@ -1,6 +1,6 @@
 // `pnex://` deep links (return from the system browser after the Rauthy
 // login) reach the running app: same process, same screen, no second
-// instance (singleTask, patch-android-manifest.py).
+// instance (singleTask and `pnex` scheme from the dx manifest, Dioxus.toml).
 import * as android from '../src/android.ts';
 import { expect, test } from '../src/fixtures-android.ts';
 

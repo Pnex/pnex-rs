@@ -645,8 +645,8 @@ fn preferred_language(headers: &axum::http::HeaderMap) -> &'static str {
 /// introuvable" under Brave (quoted UI text, english-guard: allow) — because a target without the BROWSABLE category
 /// cannot be triggered from the web):
 /// 1. navigation to `pnex://return` — deep link scheme declared by the APK
-///    (VIEW/BROWSABLE intent-filter injected by
-///    `crates/pnex-frontend/patch-android-manifest.py`): the browser
+///    (VIEW/BROWSABLE intent-filter from `[android] url_schemes` in
+///    `crates/pnex-frontend/Dioxus.toml`): the browser
 ///    resolves the link, Android brings the app to the front; the code was already
 ///    handed to the app by polling, the page only serves that purpose;
 /// 2. best-effort `window.close()` (the tab was opened by the app via
@@ -681,8 +681,8 @@ fn native_bridge_page(lang: &'static str) -> String {
     <button id="back" onclick="toApp();window.close()" style="display:none;margin-top:1.5rem;padding:.6rem 1.2rem;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:14px;cursor:pointer">{back}</button>
   </div>
   <script>
-    // Deep link of the app (`pnex` scheme registered by
-    // patch-android-manifest.py, independent of the package name).
+    // Deep link of the app (`pnex` scheme declared in Dioxus.toml,
+    // independent of the package name).
     var APP = 'pnex://return';
     function toApp() {{ window.location = APP; }}
     setTimeout(toApp, 1000);
