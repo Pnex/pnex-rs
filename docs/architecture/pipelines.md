@@ -1079,7 +1079,7 @@ Routes d'observation et de graphe (D1076–D1089). `{ref}` vaut `{id}` pour un p
 
 | Route | Effet |
 |---|---|
-| `GET /api/v1/pipelines/board?state=&q=&origin=&limit=&offset=` | Liste des pipelines d'org et de pack : `Paginated<PipelineBoardRow>` (état, raison, 20 dernières fins, position, prochain run, Tables écrites), comptes par état, pauses d'hôte actives. Calculée en requêtes ensemblistes, jamais un appel par pipeline (`pipelines:read`, choix de Shan, 2026-12-05) |
+| `GET /api/v1/pipelines/board?state=&q=&origin=&limit=&offset=` | Liste des pipelines d'org et de pack : `Paginated<PipelineBoardRow>` (état, raison, 20 dernières fins, position, prochain run, Tables écrites), comptes par état, pauses d'hôte actives. Calculée en requêtes ensemblistes, jamais un appel par pipeline (`pipelines:read`, choix de Shan, 2026-12-05). Filtre `label` (D218). Une ligne porte aussi `last_rows` et `position.complete_through`. La valeur d'un curseur est une donnée de la source : elle vaut `null` sans `datasets:read` et les marquages des Tables écrites. `counts` compte les lignes de `q`, `origin` et `label`, avant le filtre d'état |
 | `GET /api/v1/pipelines/{ref}/progress` | État, dernier run, prochain run, positions, débit, `eta`, pause d'hôte. 200 partitions au plus |
 | `GET /api/v1/pipelines/{ref}/partitions` | Partitions d'une position `items`, `Paginated<PartitionProgress>`, dans l'ordre de prise |
 | `GET /api/v1/pipelines/{ref}/runs` | Journal des exécutions, `Paginated<PipelineRunLine>`, filtre `reason` |
