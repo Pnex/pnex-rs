@@ -88,3 +88,38 @@ fn endless_loops_do_not_stall_other_nodes() {
         );
     }
 }
+
+/// Audit 2026-12-05, finding 3 (SEC-104): `context.set` copies values out of
+/// the QuickJS heap into the engine's context store. A script that stores
+/// 10 MB under a new key per message must be refused past the store budget
+/// (16 MiB), and keep running, instead of filling the worker's memory.
+#[test]
+fn context_set_is_refused_past_the_store_budget() {
+    let home = common::tmp_home("fn_ctx_budget");
+    let flows = home.join("flows.json");
+    let flow = serde_json::json!([
+        { "id": "pnexflow11", "type": "tab", "label": "ctx", "pnex_flow_id": 11 },
+        {
+            "id": "c1", "type": "inject", "z": "pnexflow11",
+            "props": [{ "p": "payload" }], "repeat": "0.5", "once": true,
+            "payload": "x", "payloadType": "str", "x": 100, "y": 100, "wires": [["c2"]]
+        },
+        {
+            "id": "c2", "type": "function", "z": "pnexflow11", "outputs": 1,
+            "func": "const n = (context.get('n') || 0) + 1; context.set('n', n); try { context.set('k' + n, 'x'.repeat(10e6)); msg.payload = 'stored:' + n; } catch (e) { msg.payload = 'refused:' + n + ':' + e; } return msg;",
+            "x": 200, "y": 100, "wires": [["c3"]]
+        },
+        {
+            "id": "c3", "type": "debug", "z": "pnexflow11", "active": true,
+            "tosidebar": true, "console": false, "complete": "payload",
+            "x": 300, "y": 100, "wires": []
+        }
+    ]);
+    std::fs::write(&flows, flow.to_string()).unwrap();
+
+    let rt = common::RuntimeProc::spawn(&flows, &home);
+    rt.wait_for(|v| common::is_debug_with(v, "stored:1"), Duration::from_secs(40));
+    rt.wait_for(|v| common::is_debug_with(v, "refused:2:"), Duration::from_secs(10));
+    // The node keeps serving messages after a refusal.
+    rt.wait_for(|v| common::is_debug_with(v, "refused:3:"), Duration::from_secs(10));
+}

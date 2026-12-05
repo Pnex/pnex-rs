@@ -4,8 +4,8 @@
 
 - **Source** : notre fork <https://github.com/Pnex/edgelinkd>, synchronisé depuis l'amont
   <https://github.com/oldrev/edgelinkd> (moteur de flow compatible Node-RED en Rust).
-- **Commit épinglé** : `8905546` (2026-12-05) : SEC-103 sur `80cc1e0` (amont v4.1.16 fusionné, plus les mises à
-  jour de dépendances). L'amont ne publie pas de release versionnée, donc on épingle un SHA,
+- **Commit épinglé** : `20bef2f` (2026-12-05) : SEC-103, SEC-104 et deux correctifs du moteur sur `80cc1e0`
+  (amont v4.1.16 fusionné, plus les mises à jour de dépendances). L'amont ne publie pas de release versionnée, donc on épingle un SHA,
   jamais un tag.
 - **Licence** : Apache-2.0 (`vendor/edgelinkd/LICENSE`), Copyright Li Wei and other
   contributors. Le code du fork reste sous sa licence d'origine (workspace : MIT).
@@ -15,6 +15,11 @@
     qui partage le gestionnaire d'interruption du `timeout` par nœud de l'amont ;
   - SEC-103 : chaque nœud `function` tourne sur son propre thread système, pour qu'une
     boucle sans fin ne bloque pas les threads de tokio partagés ;
+  - SEC-104 : chaque store de contexte garde au plus 16 Mio (`context.set` sortait du tas
+    QuickJS) et refuse l'écriture au-delà ;
+  - correctifs (`f7e3e36`, `ec825e0`) : les copies d'un message envoyé sur plusieurs fils sont
+    faites avant le premier envoi et gardent `_msgid`, comme `cloneMessage` ; un flush
+    `localfilesystem` en échec remet en file les scopes non écrits au lieu de les perdre ;
   - `dirs-next` retiré.
 
   On étend toujours d'abord par nœuds custom (`crates/pnex-node-*`) et par notre binaire
