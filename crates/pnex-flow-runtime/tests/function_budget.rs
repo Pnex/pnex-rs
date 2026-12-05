@@ -118,8 +118,17 @@ fn context_set_is_refused_past_the_store_budget() {
     std::fs::write(&flows, flow.to_string()).unwrap();
 
     let rt = common::RuntimeProc::spawn(&flows, &home);
-    rt.wait_for(|v| common::is_debug_with(v, "stored:1"), Duration::from_secs(40));
-    rt.wait_for(|v| common::is_debug_with(v, "refused:2:"), Duration::from_secs(10));
+    rt.wait_for(
+        |v| common::is_debug_with(v, "stored:1"),
+        Duration::from_secs(40),
+    );
+    rt.wait_for(
+        |v| common::is_debug_with(v, "refused:2:"),
+        Duration::from_secs(10),
+    );
     // The node keeps serving messages after a refusal.
-    rt.wait_for(|v| common::is_debug_with(v, "refused:3:"), Duration::from_secs(10));
+    rt.wait_for(
+        |v| common::is_debug_with(v, "refused:3:"),
+        Duration::from_secs(10),
+    );
 }
