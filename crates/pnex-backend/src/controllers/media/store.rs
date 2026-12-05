@@ -150,10 +150,16 @@ pub(crate) async fn record_version(
         .begin()
         .await
         .map_err(|_| Error::InternalServerError)?;
-    let version = version
-        .insert(&txn)
-        .await
-        .map_err(|_| Error::InternalServerError)?;
+    let version = match version.insert(&txn).await {
+        Ok(v) => v,
+        // Lost the version number to a concurrent upload: its file is ours alone.
+        Err(_) => {
+            tokio::spawn(async move {
+                let _ = store.delete(&key).await;
+            });
+            return Err(Error::InternalServerError);
+        }
+    };
     // The new version becomes current.
     let mut a: media_assets::ActiveModel = asset.clone().into();
     a.current_version_id = Set(Some(version.id));

@@ -186,6 +186,10 @@ async fn server_crawl_registry_and_a_sealed_proof_chain() {
         let Ok(MissionSpec::CrawlSite(params)) = serde_json::from_value::<MissionSpec>(m["spec"].clone()) else {
             panic!("crawl spec");
         };
+        // A due crawl is claimed once: a second server finds nothing left.
+        let claimed = pnex_backend::services::crawl::claim_due(&ctx.db).await.unwrap();
+        assert_eq!(claimed.map(|m| m.id), Some(mission));
+        assert!(pnex_backend::services::crawl::claim_due(&ctx.db).await.unwrap().is_none());
         // A proof task cannot be created by hand.
         let (st, _) = call(&server, "POST", "/api/v1/extension/missions", &alice, org, Some(json!({
             "name": "x", "interval_secs": 3600,

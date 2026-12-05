@@ -920,8 +920,8 @@ pub async fn agent_done(
 }
 
 #[derive(Debug, FromQueryResult)]
-struct DueRow {
-    id: Uuid,
+pub struct DueRow {
+    pub id: Uuid,
     org_id: i64,
     spec: serde_json::Value,
 }
@@ -946,23 +946,35 @@ pub fn spawn_scheduler(ctx: &AppContext) {
     });
 }
 
+/// Takes the due crawls one at a time: a crawl outlasts the singleton lease, so
+/// each mission is claimed (stamped `last_crawl_at`) just before it runs.
 async fn sweep(ctx: &AppContext) -> Result<(), sea_orm::DbErr> {
-    let due = DueRow::find_by_statement(stmt(
-        "SELECT id, org_id, spec FROM extension_missions \
-         WHERE enabled AND kind = 'crawl_site' \
-           AND coalesce(spec -> 'params' ->> 'executor', 'server') = 'server' \
-           AND coalesce((cursor ->> 'last_crawl_at')::timestamptz, 'epoch'::timestamptz) \
-               + make_interval(secs => interval_secs) <= now() \
-         ORDER BY coalesce((cursor ->> 'last_crawl_at')::timestamptz, 'epoch'::timestamptz) \
-         LIMIT 5",
-        vec![],
-    ))
-    .all(&ctx.db)
-    .await?;
-    for m in due {
+    for _ in 0..5 {
+        let Some(m) = claim_due(&ctx.db).await? else {
+            break;
+        };
         run_server_crawl(ctx, &m).await?;
     }
     Ok(())
+}
+
+/// Claims the most overdue server crawl; a crash does not loop on the same site.
+pub async fn claim_due<C: ConnectionTrait>(db: &C) -> Result<Option<DueRow>, sea_orm::DbErr> {
+    DueRow::find_by_statement(stmt(
+        "UPDATE extension_missions \
+           SET cursor = coalesce(cursor, '{}'::jsonb) || jsonb_build_object('last_crawl_at', now()) \
+         WHERE id = (SELECT id FROM extension_missions \
+           WHERE enabled AND kind = 'crawl_site' \
+             AND coalesce(spec -> 'params' ->> 'executor', 'server') = 'server' \
+             AND coalesce((cursor ->> 'last_crawl_at')::timestamptz, 'epoch'::timestamptz) \
+                 + make_interval(secs => interval_secs) <= now() \
+           ORDER BY coalesce((cursor ->> 'last_crawl_at')::timestamptz, 'epoch'::timestamptz) \
+           LIMIT 1 FOR UPDATE SKIP LOCKED) \
+         RETURNING id, org_id, spec",
+        vec![],
+    ))
+    .one(db)
+    .await
 }
 
 async fn run_server_crawl(ctx: &AppContext, m: &DueRow) -> Result<(), sea_orm::DbErr> {
@@ -970,12 +982,9 @@ async fn run_server_crawl(ctx: &AppContext, m: &DueRow) -> Result<(), sea_orm::D
     else {
         return Ok(());
     };
-    // Marked first: a crash does not loop on the same site.
     ctx.db
         .execute_raw(stmt(
-            "UPDATE extension_missions SET state = 'running', state_code = NULL, \
-               cursor = coalesce(cursor, '{}'::jsonb) || jsonb_build_object('last_crawl_at', now()) \
-             WHERE id = $1",
+            "UPDATE extension_missions SET state = 'running', state_code = NULL WHERE id = $1",
             vec![m.id.into()],
         ))
         .await?;

@@ -2447,6 +2447,15 @@ pub async fn sweep(
         .for_each_concurrent(SWEEP_RUNS, |(org, sp)| {
             let store = &store;
             async move {
+                // The pass waits on earlier runs: another server may have run it since.
+                match due(&ctx.db, org, sp, now, true).await {
+                    Ok(true) => {}
+                    Ok(false) => return,
+                    Err(e) => {
+                        tracing::warn!(org, pipeline = %sp.id(), code = e.code(), "pipeline due check");
+                        return;
+                    }
+                }
                 let out = run_with(
                     Some(ctx),
                     &ctx.db,

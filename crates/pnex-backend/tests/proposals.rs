@@ -810,6 +810,16 @@ async fn notices_reach_members_only_and_stay_private() {
         )
         .await;
         assert_eq!(st, 400);
+
+        // The purge drops only what is older than the kept days.
+        sql(
+            &env.db,
+            &format!("UPDATE user_notices SET created_at = now() - interval '100 days' WHERE id = '{first}'"),
+        )
+        .await;
+        pnex_backend::services::notices::purge(&env.db).await.unwrap();
+        let (_, l) = call(&server, "GET", "/api/v1/notices", &env.alice, org, None).await;
+        assert_eq!(l["count"], 1, "{l}");
     })
     .await;
 }
@@ -1075,6 +1085,13 @@ async fn notices_leave_by_email_and_by_the_team_channel() {
             .await
             .unwrap();
         assert_eq!(tried, 2);
+        assert_eq!(
+            pnex_backend::services::notice_sends::sweep(&env.db, &env.ring)
+                .await
+                .unwrap(),
+            0,
+            "a sent row is never claimed again"
+        );
         let mails = seen.lock().await.clone();
         assert_eq!(mails.len(), 2, "{mails:?}");
         let to_alice = mails

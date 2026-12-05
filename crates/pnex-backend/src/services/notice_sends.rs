@@ -278,8 +278,10 @@ async fn send_one<C: ConnectionTrait>(db: &C, ring: &Keyring, row: &QueryResult)
 pub async fn sweep<C: ConnectionTrait>(db: &C, ring: &Keyring) -> Result<u64, DbErr> {
     let rows = db
         .query_all_raw(stmt(
+            // The claim outlasts a whole batch (50 sends with retries and timeouts), so
+            // another server never takes a row still being sent.
             "UPDATE notice_sends SET attempts = attempts + 1, \
-               next_at = now() + make_interval(mins => power(2, attempts)::int) \
+               next_at = now() + interval '15 minutes' \
              WHERE id IN (SELECT id FROM notice_sends WHERE state = 'pending' AND next_at <= now() \
                ORDER BY next_at LIMIT $1 FOR UPDATE SKIP LOCKED) \
              RETURNING id, org_id, user_id, team_id, kind, args, link, attempts",
@@ -298,7 +300,9 @@ pub async fn sweep<C: ConnectionTrait>(db: &C, ring: &Keyring) -> Result<u64, Db
         };
         db.execute_raw(stmt(
             "UPDATE notice_sends SET state = $2, channel_id = $3, error = $4, \
-               sent_at = CASE WHEN $2 = 'sent' THEN now() END WHERE id = $1",
+               sent_at = CASE WHEN $2 = 'sent' THEN now() END, \
+               next_at = now() + make_interval(mins => power(2, attempts - 1)::int) \
+             WHERE id = $1",
             vec![
                 id.into(),
                 state.into(),

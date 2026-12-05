@@ -76,10 +76,12 @@ impl MediaSettings {
         Ok(Arc::new(self.storage.store()?) as Arc<dyn MediaStore>)
     }
 
-    /// Logical key of a media version.
+    /// Logical key of a media version. The random part keeps two uploads racing for
+    /// the same version number on two keys: the unique index picks the winner.
     pub fn storage_key(org_id: i64, asset_id: Uuid, version_number: i64, filename: &str) -> String {
         format!(
-            "org_{org_id}/media/{asset_id}/{version_number}_{}",
+            "org_{org_id}/media/{asset_id}/{version_number}_{}_{}",
+            Uuid::new_v4().simple(),
             sanitize_segment(filename)
         )
     }
@@ -260,12 +262,17 @@ mod tests {
             .starts_with("inline"));
     }
 
-    /// Key format: org_{id}/media/{asset}/{version}_{filename} with
+    /// Key format: org_{id}/media/{asset}/{version}_{random}_{filename} with
     /// the file name sanitized (outside [A-Za-z0-9._-] → `_`).
     #[test]
     fn storage_key_sanitize() {
         let asset = Uuid::new_v4();
         let key = MediaSettings::storage_key(7, asset, 3, "mon panorama (1).jpg");
-        assert_eq!(key, format!("org_7/media/{asset}/3_mon_panorama__1_.jpg"));
+        assert!(key.starts_with(&format!("org_7/media/{asset}/3_")), "{key}");
+        assert!(key.ends_with("_mon_panorama__1_.jpg"), "{key}");
+        assert_ne!(
+            key,
+            MediaSettings::storage_key(7, asset, 3, "mon panorama (1).jpg")
+        );
     }
 }

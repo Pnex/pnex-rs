@@ -634,14 +634,15 @@ pub async fn update(
     };
     // A changed mailbox is tried again: its error was perhaps the cause.
     let state = if input.paused { "paused" } else { "active" };
-    txn.execute_raw(stmt(
+    // Guarded on the version read above: the checks (R9 included) hold for the row written.
+    let written = txn.execute_raw(stmt(
         "UPDATE mailboxes SET name = $3, address = $4, teams = $5, imap_host = $6, imap_port = $7, \
            imap_user = $8, secret_id = $9, folders = $10, retention_days = $11, state = $12, \
            last_error_code = CASE WHEN $12 = 'active' THEN NULL ELSE last_error_code END, \
            last_error_args = CASE WHEN $12 = 'active' THEN NULL ELSE last_error_args END, \
            smtp_host = $13, smtp_port = $14, send_mode = $15, \
            version = version + 1, updated_at = now() \
-         WHERE org_id = $1 AND id = $2",
+         WHERE org_id = $1 AND id = $2 AND version = $16",
         vec![
             org_id.into(),
             id.into(),
@@ -658,9 +659,13 @@ pub async fn update(
             c.smtp_host.into(),
             (c.smtp_port as i32).into(),
             input.send_mode.as_str().into(),
+            row.version.into(),
         ],
     ))
     .await?;
+    if written.rows_affected() == 0 {
+        return Err(invalid("expected_version", err_codes::FIELD_INVALID));
+    }
     if moved {
         txn.execute_raw(stmt(
             "DELETE FROM mail_cursors WHERE mailbox_id = $1",

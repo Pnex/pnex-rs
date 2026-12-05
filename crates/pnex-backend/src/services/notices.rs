@@ -129,17 +129,22 @@ pub fn spawn(ctx: &AppContext) {
         let mut tick = tokio::time::interval(Duration::from_secs(3600));
         loop {
             tick.tick().await;
-            let purge = db
-                .execute_raw(stmt(
-                    "DELETE FROM user_notices WHERE created_at < now() - make_interval(days => $1); \
-                     DELETE FROM notice_sends WHERE state <> 'pending' \
-                       AND created_at < now() - make_interval(days => $1)",
-                    vec![KEEP_DAYS.into()],
-                ))
-                .await;
-            if let Err(e) = purge {
+            if let Err(e) = purge(&db).await {
                 tracing::warn!(error = %e, "notice purge failed");
             }
         }
     });
+}
+
+/// Deletes the notices and finished sends older than `KEEP_DAYS`. One statement per
+/// call: a prepared statement refuses two.
+pub async fn purge<C: ConnectionTrait>(db: &C) -> Result<(), DbErr> {
+    for sql in [
+        "DELETE FROM user_notices WHERE created_at < now() - make_interval(days => $1)",
+        "DELETE FROM notice_sends WHERE state <> 'pending' \
+           AND created_at < now() - make_interval(days => $1)",
+    ] {
+        db.execute_raw(stmt(sql, vec![KEEP_DAYS.into()])).await?;
+    }
+    Ok(())
 }
