@@ -114,7 +114,8 @@ fn App() -> Element {
     // On web (same-origin) SERVER_READY is always true — see api::config.
     rsx! {
         // Favicon: X mark alone — readable at 32 px, unlike the wordmark.
-        link {
+        // `document::Link` goes to <head>: Chrome ignores an icon <link> in <body>.
+        document::Link {
             rel: "icon",
             r#type: "image/png",
             href: asset!("/assets/logo-mark.png"),
