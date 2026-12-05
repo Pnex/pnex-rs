@@ -288,6 +288,25 @@ mod tests {
         }
     }
 
+    /// Every field of every pipeline step has its label and its help
+    /// (D1088): the step form reads them with a dynamic `t!`.
+    #[test]
+    fn pipeline_step_fields_en_fr() {
+        let en = keys(include_str!("../locales/en-US.ftl"));
+        let fr = keys(include_str!("../locales/fr-FR.ftl"));
+        for (kind, fields) in pnex_core::pipeline::form::step_fields() {
+            for f in fields {
+                let label = f.label_key(&kind);
+                for key in [label.clone(), format!("{label}-help")] {
+                    assert!(
+                        en.contains(&key) && fr.contains(&key),
+                        "step field key `{key}` missing from a locale — add it to BOTH .ftl files"
+                    );
+                }
+            }
+        }
+    }
+
     /// Every catalog library of the firmware IDE has its description key
     /// (`fw-lib-<id>`, rendered with a dynamic `t!` — a missing key panics).
     #[test]
