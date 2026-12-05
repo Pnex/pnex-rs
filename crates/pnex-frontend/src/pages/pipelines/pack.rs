@@ -1,53 +1,31 @@
-//! The page of a pack pipeline (pipelines.md §6.3, D1088): read-only. It
-//! shows its progress, its runs and its document as the pack ships it; the
-//! org may only lower its concurrency (D1086).
+//! The page of a pack pipeline (pipelines.md §6.3, D1088): read-only. Its
+//! modes show its progress and runs, its document as the pack ships it, and
+//! its lineage; the org may only lower its concurrency (D1086).
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::pipeline::doc::Concurrency;
 use pnex_core::pipelines::PackConcurrency;
 
+use super::modes::{Mode, ModeTabs};
 use crate::api;
 use crate::api::error_i18n::localize;
 use crate::app::Route;
-use crate::components::crud::layout::ListLayout;
+use crate::components::editor_shell::{EditorShell, EditorStatus, StatusTone};
 use crate::components::labels_editor::LabelsButton;
 use crate::components::ui::{
-    BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT, PANEL, TAB,
-    TAB_ACTIVE, TAB_BAR,
+    BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT, PANEL,
 };
 use crate::state::access::can;
-
-#[derive(Debug, Clone, Copy, PartialEq)]
-enum Tab {
-    Progress,
-    Runs,
-    Code,
-}
 
 /// `pipeline`: its key in the pack.
 #[component]
 pub fn PackPipeline(pack: String, pipeline: String) -> Element {
     let pipeline_ref = use_signal(|| format!("{pack}/{pipeline}"));
-    let mut reload = use_signal(|| 0u32);
-    let can_observe = can("datasets:read");
     // Observing comes first, as in an org pipeline's page.
-    let mut tab = use_signal(move || {
-        if can_observe {
-            Tab::Progress
-        } else {
-            Tab::Code
-        }
-    });
+    let mut mode = use_signal(|| Mode::Observe);
     let navigator = use_navigator();
-    let shipped = use_resource(move || async move {
-        let _ = reload();
-        api::pipelines::pack(&pipeline_ref()).await
-    });
-    let runs = use_resource(move || async move {
-        let _ = reload();
-        api::pipelines::runs(&pipeline_ref(), 20).await
-    });
+    let shipped = use_resource(move || async move { api::pipelines::pack(&pipeline_ref()).await });
     let p = match &*shipped.read() {
         None => return rsx! {},
         Some(Err(e)) => {
@@ -63,20 +41,23 @@ pub fn PackPipeline(pack: String, pipeline: String) -> Element {
         .clone()
         .map(|every| t!("pipe-pack-every", every : every).to_string())
         .unwrap_or_else(|| t!("onto-imp-schedule-none").to_string());
-    let subtitle = t!(
+    let shipped_by = t!(
         "pipe-pack-subtitle", pack : p.pack.clone(), version : p.pack_version.clone()
     )
     .to_string();
     rsx! {
-        ListLayout {
-            title: p.name.clone(),
-            subtitle: Some(subtitle),
+        EditorShell {
             on_back: move |_| {
                 navigator.push(Route::Pipelines {});
             },
-            on_refresh: move |_| reload.with_mut(|r| *r += 1),
-            can_write: false,
+            title: p.name.clone(),
+            status: EditorStatus::new(StatusTone::Slate, shipped_by),
             actions: rsx! {
+                ModeTabs {
+                    modes: vec![Mode::Observe, Mode::Read, Mode::Lineage],
+                    current: mode(),
+                    on_pick: move |m| mode.set(m),
+                }
                 LabelsButton {
                     kind: pnex_core::resources::KIND_PIPELINE.to_string(),
                     id: pipeline_ref(),
@@ -84,56 +65,38 @@ pub fn PackPipeline(pack: String, pipeline: String) -> Element {
                     on_changed: move |_| {},
                 }
             },
-            tabs: rsx! {
-                div { class: TAB_BAR,
-                    if can_observe {
-                        button {
-                            class: if tab() == Tab::Progress { TAB_ACTIVE } else { TAB },
-                            onclick: move |_| tab.set(Tab::Progress),
-                            {t!("pipe-tab-progress")}
+            canvas: rsx! {
+                div { class: "h-full w-full overflow-auto bg-canvas",
+                    if mode() == Mode::Observe {
+                        div { class: "mx-auto max-w-[1360px] space-y-3 p-5",
+                            p { class: FIELD_HELP, {t!("pipe-pack-read-only")} }
+                            super::progress::Observer {
+                                pipeline_id: pipeline_ref(),
+                                schedule,
+                                extra: rsx! {
+                                    ConcurrencyCard { pipeline_ref: pipeline_ref() }
+                                },
+                            }
                         }
                     }
-                    button {
-                        class: if tab() == Tab::Runs { TAB_ACTIVE } else { TAB },
-                        onclick: move |_| tab.set(Tab::Runs),
-                        {t!("pipe-tab-runs")}
+                    if mode() == Mode::Read {
+                        div { class: "mx-auto max-w-5xl space-y-3 p-5",
+                            p { class: FIELD_HELP, {t!("pipe-pack-read-only")} }
+                            pre {
+                                class: "{PANEL} overflow-auto p-4 font-mono text-xs leading-relaxed text-ink",
+                                "data-testid": "pipe-pack-document",
+                                "{p.document}"
+                            }
+                        }
                     }
-                    button {
-                        class: if tab() == Tab::Code { TAB_ACTIVE } else { TAB },
-                        onclick: move |_| tab.set(Tab::Code),
-                        {t!("pipe-tab-code")}
+                    if mode() == Mode::Lineage {
+                        super::lineage::LineageView {
+                            node: format!("pipeline:{}", pipeline_ref()),
+                            steps: p.steps.clone(),
+                        }
                     }
                 }
             },
-            div { class: "max-w-3xl space-y-4",
-                p { class: FIELD_HELP, {t!("pipe-pack-read-only")} }
-                if tab() == Tab::Progress {
-                    section { class: "{PANEL} p-3",
-                        super::progress::ProgressPanel { pipeline_id: pipeline_ref(), schedule }
-                    }
-                    ConcurrencyCard { pipeline_ref: pipeline_ref() }
-                }
-                if tab() == Tab::Runs {
-                    section { class: "{PANEL} px-3",
-                        match &*runs.read() {
-                            Some(Ok(page)) => rsx! {
-                                super::studio::RunList { pipeline_id: pipeline_ref(), runs: page.results.clone() }
-                            },
-                            Some(Err(e)) => rsx! {
-                                p { class: "py-3 {FIELD_ERROR}", "{localize(e)}" }
-                            },
-                            None => rsx! {},
-                        }
-                    }
-                }
-                if tab() == Tab::Code {
-                    pre {
-                        class: "{PANEL} overflow-auto p-3 font-mono text-xs leading-relaxed text-ink",
-                        "data-testid": "pipe-pack-document",
-                        "{p.document}"
-                    }
-                }
-            }
         }
     }
 }

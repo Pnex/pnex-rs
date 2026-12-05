@@ -7139,7 +7139,6 @@ pipe-tab-pipelines = Pipelines
 pipe-tab-tables = Tables
 pipe-tab-builds = Exécutions enchaînées
 pipe-tab-connectors = Connecteurs
-pipe-tab-progress = Avancement
 pipe-state-due = À lancer
 pipe-state-running = En cours
 pipe-state-paused = En pause
@@ -7383,6 +7382,33 @@ pipe-column = Détails
 pipe-run = Lancer
 pipe-not-computed = Pas encore calculée
 pipe-not-computed-help = Cette table n'existe pas encore : lancez le pipeline.
+pipe-modes = Mode
+pipe-mode-observe = Observer
+pipe-mode-edit = Modifier
+pipe-mode-read = Lire le document
+pipe-mode-lineage = Lignage
+pipe-lineage-intro = Ce que { $name } lit, ses étapes, et ce qui dépend de lui. Cliquez un pipeline de l'aval pour voir son propre aval.
+pipe-lineage-data = données
+pipe-lineage-trigger = déclencheur
+pipe-lineage-upstream = Amont
+pipe-lineage-center = Le pipeline et ses étapes
+pipe-lineage-downstream = Aval, un niveau
+pipe-lineage-downstream-of = Aval de { $name }
+pipe-lineage-page = Aval { $from } à { $to } sur { $total }
+pipe-lineage-more = { $count ->
+    [one] et 1 autre
+   *[other] et { $count } autres
+}
+pipe-lineage-hidden = { $count ->
+    [one] 1 voisin caché : vous n'avez pas le droit de le lire.
+   *[other] { $count } voisins cachés : vous n'avez pas le droit de les lire.
+}
+pipe-lineage-none = Rien ne l'alimente ni n'en dépend.
+pipe-lineage-kind-source = Source
+pipe-lineage-kind-pipeline = Pipeline
+pipe-lineage-kind-table = Table
+pipe-lineage-kind-type = Type d'objet
+pipe-lineage-kind-flow = Flow
 pipe-tab-code = Code
 pipe-tab-runs = Exécutions
 pipe-tab-schedule = Planification

@@ -20458,6 +20458,13 @@
               "string",
               "null"
             ]
+          },
+          "steps": {
+            "description": "Kind of each step, in order (`fetch`, `sql`, `write`…).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -20466,6 +20473,7 @@
           "key",
           "name",
           "document",
+          "steps",
           "pack_version"
         ],
         "type": "object"

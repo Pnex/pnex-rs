@@ -13,6 +13,7 @@ use pnex_core::pipelines::{
 };
 
 use super::graph::{document_graph, GraphNode, TableGraph};
+use super::modes::{Mode, ModeTabs};
 use super::table::SamplePanel;
 use super::{
     build_state_label, code_label, schedule_label, schedule_of, tone, BuildSteps, BADGE, SCHEDULES,
@@ -31,11 +32,10 @@ use crate::components::ui::{
 use crate::components::versions_drawer::{VersionRow, VersionsDrawer};
 use crate::state::access::can;
 
+/// Tabs of the Edit mode's column.
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Tab {
-    Progress,
     Code,
-    Runs,
     Schedule,
 }
 
@@ -80,15 +80,9 @@ pub fn PipelineStudio(id: String) -> Element {
     let mut opened = use_signal(|| None::<i32>);
     let mut violations = use_signal(Vec::<PipelineViolation>::new);
     let mut selected = use_signal(|| None::<String>);
-    let can_observe = can("datasets:read");
-    // Observing comes first, like the page's Observe mode (§6.3).
-    let mut tab = use_signal(move || {
-        if can_observe {
-            Tab::Progress
-        } else {
-            Tab::Code
-        }
-    });
+    // Observing comes first (§6.3).
+    let mut mode = use_signal(|| Mode::Observe);
+    let mut tab = use_signal(|| Tab::Code);
     let mut column = use_signal(|| true);
     let mut message = use_signal(|| None::<String>);
     let mut versions_open = use_signal(|| false);
@@ -111,10 +105,6 @@ pub fn PipelineStudio(id: String) -> Element {
     let tables = use_resource(move || async move {
         let _ = generation();
         api::pipelines::tables("").await
-    });
-    let runs = use_resource(move || async move {
-        let _ = generation();
-        api::pipelines::runs(&id(), 20).await
     });
     let versions = use_resource(move || async move {
         let _ = reload();
@@ -259,6 +249,18 @@ pub fn PipelineStudio(id: String) -> Element {
         });
     };
 
+    // A table the document reads and the org lacks: made, then opened to be filled.
+    let create_table = move |name: String| {
+        spawn(async move {
+            match api::pipelines::create_table(&name).await {
+                Ok(d) => {
+                    navigator.push(Route::PipelineTable { id: d.id });
+                }
+                Err(e) => message.set(Some(localize(&e))),
+            }
+        });
+    };
+
     // ── derived view ──
     let known: Vec<Dataset> = match &*tables.read() {
         Some(Ok(v)) => v.clone(),
@@ -282,6 +284,8 @@ pub fn PipelineStudio(id: String) -> Element {
         .collect();
     let picked = selected();
     let picked_dataset = picked.as_deref().and_then(dataset_of);
+    // A table the document reads and the org lacks: made here, then filled.
+    let missing = picked.clone().filter(|_| picked_dataset.is_none());
     let reads: Vec<String> = check().map(|c| c.reads).unwrap_or_default();
     let has_errors = !violations().is_empty();
     let running = build().is_some_and(|b| b.state == BuildState::Running);
@@ -352,14 +356,24 @@ pub fn PipelineStudio(id: String) -> Element {
                 }
             },
             actions: rsx! {
-                button {
-                    class: "{column_button}",
-                    "aria-pressed": column(),
-                    onclick: move |_| column.toggle(),
-                    {t!("pipe-column")}
+                ModeTabs {
+                    modes: vec![Mode::Observe, Mode::Edit, Mode::Lineage],
+                    current: mode(),
+                    on_pick: move |m| {
+                        message.set(None);
+                        mode.set(m);
+                    },
                 }
-                button { class: BTN_SECONDARY_SM, onclick: move |_| versions_open.set(true),
-                    {t!("web-sites-versions")}
+                if mode() == Mode::Edit {
+                    button {
+                        class: "{column_button}",
+                        "aria-pressed": column(),
+                        onclick: move |_| column.toggle(),
+                        {t!("pipe-column")}
+                    }
+                    button { class: BTN_SECONDARY_SM, onclick: move |_| versions_open.set(true),
+                        {t!("web-sites-versions")}
+                    }
                 }
                 button {
                     class: BTN_SECONDARY_SM,
@@ -369,200 +383,205 @@ pub fn PipelineStudio(id: String) -> Element {
                     onclick: run_clicked,
                     {t!("pipe-run")}
                 }
-                button {
-                    class: BTN_PRIMARY_SM,
-                    disabled: !can_write || has_errors || !dirty(),
-                    "data-testid": "pipe-save",
-                    onclick: save,
-                    {t!("pipe-save")}
+                if mode() == Mode::Edit {
+                    button {
+                        class: BTN_PRIMARY_SM,
+                        disabled: !can_write || has_errors || !dirty(),
+                        "data-testid": "pipe-save",
+                        onclick: save,
+                        {t!("pipe-save")}
+                    }
                 }
             },
             canvas: rsx! {
-                div { class: "flex h-full w-full flex-col bg-canvas md:flex-row",
-                    div { class: "flex min-h-0 min-w-0 flex-1 flex-col gap-3 p-3",
-                        div { class: "min-h-0 flex-1 overflow-auto rounded-lg border border-line bg-surface",
-                            TableGraph {
-                                nodes,
-                                edges,
-                                selected: picked.clone(),
-                                on_select: move |table: String| {
-                                    selected.set(Some(table));
-                                    column.set(true);
-                                },
-                            }
-                        }
-                        if let Some(b) = build() {
-                            div { class: "rounded-lg border border-line bg-surface p-3",
-                                if let Some(code) = b.code.clone() {
-                                    p { class: "mb-2 text-sm text-alarm", "{code_label(&code, b.args.as_ref())}" }
-                                }
-                                BuildSteps { steps: b.steps.clone() }
-                            }
-                        }
-                        if let Some(table) = picked_dataset.clone() {
-                            if can_run && reads.contains(&table.name) {
-                                Link {
-                                    class: "{BTN_SECONDARY_SM} self-start",
-                                    "data-testid": "pipe-table-load",
-                                    to: Route::PipelineTable {
-                                        id: table.id.clone(),
-                                    },
-                                    {t!("pipe-table-load")}
+                if mode() == Mode::Observe {
+                    div { class: "h-full w-full overflow-y-auto bg-canvas",
+                        div { class: "mx-auto max-w-[1360px] p-5",
+                            if let Some(m) = message() {
+                                p {
+                                    class: "mb-3 text-sm text-alarm",
+                                    "data-testid": "pipe-message",
+                                    "{m}"
                                 }
                             }
-                            div { class: "max-h-72 overflow-auto rounded-lg border border-line bg-surface",
-                                SamplePanel {
-                                    key: "{table.id}",
-                                    dataset_id: table.id.clone(),
-                                    columns: table.columns.clone(),
-                                    generation: generation(),
-                                }
-                            }
-                        } else if let Some(name) = picked.clone() {
-                            // A table the document reads and the org lacks: made here, then filled.
-                            if !reads.contains(&name) {
-                                p { class: "text-sm text-slate", {t!("pipe-not-computed-help")} }
-                            } else if can_run {
-                                div { class: "flex flex-wrap items-center gap-2",
-                                    p { class: FIELD_HELP, {t!("pipe-table-missing")} }
-                                    button {
-                                        class: BTN_SECONDARY_SM,
-                                        "data-testid": "pipe-table-create",
-                                        onclick: move |_| {
-                                            let name = name.clone();
-                                            spawn(async move {
-                                                match api::pipelines::create_table(&name).await {
-                                                    Ok(d) => {
-                                                        navigator.push(Route::PipelineTable { id: d.id });
-                                                    }
-                                                    Err(e) => message.set(Some(localize(&e))),
-                                                }
-                                            });
-                                        },
-                                        {t!("pipe-table-create")}
+                            if let Some(b) = build() {
+                                div { class: "mb-5 rounded-lg border border-line bg-surface p-3",
+                                    if let Some(code) = b.code.clone() {
+                                        p { class: "mb-2 text-sm text-alarm", "{code_label(&code, b.args.as_ref())}" }
                                     }
+                                    BuildSteps { steps: b.steps.clone() }
                                 }
                             }
-                        }
-                        if let Some((step, r)) = probe() {
-                            div {
-                                class: "space-y-3 rounded-lg border border-line bg-surface p-3",
-                                "data-testid": "pipe-probe-result",
-                                div { class: "flex items-center gap-2",
-                                    p { class: "min-w-0 break-all text-sm font-medium text-ink",
-                                        {t!("pipe-probe-title", step : step)}
-                                    }
-                                    button {
-                                        class: "{BTN_SECONDARY_SM} ml-auto",
-                                        onclick: move |_| probe.set(None),
-                                        {t!("pipe-probe-close")}
-                                    }
-                                }
-                                ProbeSteps { steps: r.steps.clone() }
-                                ProbeSample { rows: r.sample.clone() }
-                                if let Some(o) = r.objects.clone() {
-                                    ObjectsPreviewView { preview: o }
-                                }
+                            super::progress::Observer {
+                                key: "{generation}",
+                                pipeline_id: id(),
+                                schedule: schedule_label(&current_schedule),
                             }
                         }
                     }
-                    if column() {
-                        aside { class: "flex max-h-[55%] w-full shrink-0 flex-col border-t border-line bg-surface md:max-h-none md:w-[26rem] md:border-l md:border-t-0",
-                            div { class: "{TAB_BAR} px-3 pt-2",
-                                if can_observe {
-                                    button {
-                                        class: if tab() == Tab::Progress { TAB_ACTIVE } else { TAB },
-                                        "data-testid": "pipe-tab-progress",
-                                        onclick: move |_| open_tab(Tab::Progress),
-                                        {t!("pipe-tab-progress")}
-                                    }
-                                }
-                                button {
-                                    class: if tab() == Tab::Code { TAB_ACTIVE } else { TAB },
-                                    "data-testid": "pipe-tab-code",
-                                    onclick: move |_| open_tab(Tab::Code),
-                                    {t!("pipe-tab-code")}
-                                }
-                                button {
-                                    class: if tab() == Tab::Runs { TAB_ACTIVE } else { TAB },
-                                    onclick: move |_| open_tab(Tab::Runs),
-                                    {t!("pipe-tab-runs")}
-                                }
-                                button {
-                                    class: if tab() == Tab::Schedule { TAB_ACTIVE } else { TAB },
-                                    onclick: move |_| open_tab(Tab::Schedule),
-                                    {t!("pipe-tab-schedule")}
+                }
+                if mode() == Mode::Lineage {
+                    div { class: "h-full w-full overflow-auto bg-canvas",
+                        super::lineage::LineageView {
+                            node: format!("pipeline:{}", id()),
+                            steps: check().map(|c| c.steps).unwrap_or_default(),
+                        }
+                    }
+                }
+                if mode() == Mode::Edit {
+                    div { class: "flex h-full w-full flex-col bg-canvas md:flex-row",
+                        div { class: "flex min-h-0 min-w-0 flex-1 flex-col gap-3 p-3",
+                            div { class: "min-h-0 flex-1 overflow-auto rounded-lg border border-line bg-surface",
+                                TableGraph {
+                                    nodes,
+                                    edges,
+                                    selected: picked.clone(),
+                                    on_select: move |table: String| {
+                                        selected.set(Some(table));
+                                        column.set(true);
+                                    },
                                 }
                             }
-                            div { class: "min-h-0 flex-1 space-y-3 overflow-y-auto p-3",
-                                if !violations().is_empty() {
-                                    ul { class: "space-y-1", "data-testid": "pipe-violations",
-                                        for (i, v) in violations().iter().enumerate() {
-                                            li { key: "{i}", class: "text-sm text-alarm",
-                                                "{violation_place(&v.path)} : {localize_field(&v.path, &v.token)}"
-                                            }
-                                        }
+                            if let Some(b) = build() {
+                                div { class: "rounded-lg border border-line bg-surface p-3",
+                                    if let Some(code) = b.code.clone() {
+                                        p { class: "mb-2 text-sm text-alarm", "{code_label(&code, b.args.as_ref())}" }
                                     }
+                                    BuildSteps { steps: b.steps.clone() }
                                 }
-                                if let Some(m) = message() {
-                                    p {
-                                        class: "text-sm text-alarm",
-                                        "data-testid": "pipe-message",
-                                        "{m}"
-                                    }
-                                }
-                                if tab() == Tab::Progress {
-                                    super::progress::ProgressPanel {
-                                        pipeline_id: id(),
-                                        schedule: schedule_label(&current_schedule),
-                                    }
-                                }
-                                if tab() == Tab::Code {
-                                    if let Some(c) = check() {
-                                        p { class: FIELD_HELP, "data-testid": "pipe-check",
-                                            {t!("pipe-check-summary", steps : c.steps.len(), tests : c.tests)}
-                                        }
-                                        if can_run && !c.probes.is_empty() {
-                                            ProbeForm {
-                                                probes: c.probes.clone(),
-                                                step: probe_step(),
-                                                busy: probing() || has_errors,
-                                                on_step: move |s: String| probe_step.set(s),
-                                                on_probe: probe_clicked,
-                                            }
-                                        }
-                                    }
-                                    textarea {
-                                        class: "{INPUT} min-h-96 font-mono text-xs",
-                                        spellcheck: "false",
-                                        disabled: !can_write,
-                                        "data-testid": "pipe-yaml",
-                                        value: "{yaml}",
-                                        oninput: move |e| code_edit(e.value()),
-                                    }
-                                }
-                                if tab() == Tab::Runs {
-                                    RunList {
-                                        pipeline_id: id(),
-                                        runs: match &*runs.read() {
-                                            Some(Ok(p)) => p.results.clone(),
-                                            _ => Vec::new(),
+                            }
+                            if let Some(table) = picked_dataset.clone() {
+                                if can_run && reads.contains(&table.name) {
+                                    Link {
+                                        class: "{BTN_SECONDARY_SM} self-start",
+                                        "data-testid": "pipe-table-load",
+                                        to: Route::PipelineTable {
+                                            id: table.id.clone(),
                                         },
+                                        {t!("pipe-table-load")}
                                     }
                                 }
-                                if tab() == Tab::Schedule {
-                                    ScheduleForm {
-                                        pipeline_id: id(),
-                                        current: current_schedule.clone(),
-                                        next_run: next_run.clone(),
-                                        can_run,
-                                        on_saved: move |_| reload.with_mut(|n| *n += 1),
+                                div { class: "max-h-72 overflow-auto rounded-lg border border-line bg-surface",
+                                    SamplePanel {
+                                        key: "{table.id}",
+                                        dataset_id: table.id.clone(),
+                                        columns: table.columns.clone(),
+                                        generation: generation(),
                                     }
-                                    if can("pipelines:delete") {
+                                }
+                            }
+                            if let Some(name) = missing.clone() {
+                                if !reads.contains(&name) {
+                                    p { class: "text-sm text-slate", {t!("pipe-not-computed-help")} }
+                                }
+                                if can_run && reads.contains(&name) {
+                                    div { class: "flex flex-wrap items-center gap-2",
+                                        p { class: FIELD_HELP, {t!("pipe-table-missing")} }
                                         button {
-                                            class: BTN_DANGER,
-                                            onclick: move |_| confirm_delete.set(true),
-                                            {t!("pipe-delete-pipeline")}
+                                            class: BTN_SECONDARY_SM,
+                                            "data-testid": "pipe-table-create",
+                                            onclick: move |_| create_table(name.clone()),
+                                            {t!("pipe-table-create")}
+                                        }
+                                    }
+                                }
+                            }
+                            if let Some((step, r)) = probe() {
+                                div {
+                                    class: "space-y-3 rounded-lg border border-line bg-surface p-3",
+                                    "data-testid": "pipe-probe-result",
+                                    div { class: "flex items-center gap-2",
+                                        p { class: "min-w-0 break-all text-sm font-medium text-ink",
+                                            {t!("pipe-probe-title", step : step)}
+                                        }
+                                        button {
+                                            class: "{BTN_SECONDARY_SM} ml-auto",
+                                            onclick: move |_| probe.set(None),
+                                            {t!("pipe-probe-close")}
+                                        }
+                                    }
+                                    ProbeSteps { steps: r.steps.clone() }
+                                    ProbeSample { rows: r.sample.clone() }
+                                    if let Some(o) = r.objects.clone() {
+                                        ObjectsPreviewView { preview: o }
+                                    }
+                                }
+                            }
+                        }
+                        if column() {
+                            aside { class: "flex max-h-[55%] w-full shrink-0 flex-col border-t border-line bg-surface md:max-h-none md:w-[26rem] md:border-l md:border-t-0",
+                                div { class: "{TAB_BAR} px-3 pt-2",
+                                    button {
+                                        class: if tab() == Tab::Code { TAB_ACTIVE } else { TAB },
+                                        "data-testid": "pipe-tab-code",
+                                        onclick: move |_| open_tab(Tab::Code),
+                                        {t!("pipe-tab-code")}
+                                    }
+                                    button {
+                                        class: if tab() == Tab::Schedule { TAB_ACTIVE } else { TAB },
+                                        onclick: move |_| open_tab(Tab::Schedule),
+                                        {t!("pipe-tab-schedule")}
+                                    }
+                                }
+                                div { class: "min-h-0 flex-1 space-y-3 overflow-y-auto p-3",
+                                    if !violations().is_empty() {
+                                        ul {
+                                            class: "space-y-1",
+                                            "data-testid": "pipe-violations",
+                                            for (i, v) in violations().iter().enumerate() {
+                                                li { key: "{i}", class: "text-sm text-alarm",
+                                                    "{violation_place(&v.path)} : {localize_field(&v.path, &v.token)}"
+                                                }
+                                            }
+                                        }
+                                    }
+                                    if let Some(m) = message() {
+                                        p {
+                                            class: "text-sm text-alarm",
+                                            "data-testid": "pipe-message",
+                                            "{m}"
+                                        }
+                                    }
+                                    if tab() == Tab::Code {
+                                        if let Some(c) = check() {
+                                            p {
+                                                class: FIELD_HELP,
+                                                "data-testid": "pipe-check",
+                                                {t!("pipe-check-summary", steps : c.steps.len(), tests : c.tests)}
+                                            }
+                                            if can_run && !c.probes.is_empty() {
+                                                ProbeForm {
+                                                    probes: c.probes.clone(),
+                                                    step: probe_step(),
+                                                    busy: probing() || has_errors,
+                                                    on_step: move |s: String| probe_step.set(s),
+                                                    on_probe: probe_clicked,
+                                                }
+                                            }
+                                        }
+                                        textarea {
+                                            class: "{INPUT} min-h-96 font-mono text-xs",
+                                            spellcheck: "false",
+                                            disabled: !can_write,
+                                            "data-testid": "pipe-yaml",
+                                            value: "{yaml}",
+                                            oninput: move |e| code_edit(e.value()),
+                                        }
+                                    }
+                                    if tab() == Tab::Schedule {
+                                        ScheduleForm {
+                                            pipeline_id: id(),
+                                            current: current_schedule.clone(),
+                                            next_run: next_run.clone(),
+                                            can_run,
+                                            on_saved: move |_| reload.with_mut(|n| *n += 1),
+                                        }
+                                        if can("pipelines:delete") {
+                                            button {
+                                                class: BTN_DANGER,
+                                                onclick: move |_| confirm_delete.set(true),
+                                                {t!("pipe-delete-pipeline")}
+                                            }
                                         }
                                     }
                                 }
@@ -667,11 +686,110 @@ pub(super) fn RunList(
             p { class: FIELD_HELP, {t!("pipe-runs-empty")} }
         };
     }
+    // Bars share one scale: the longest run of the page fills its column.
+    let widest = runs
+        .iter()
+        .map(|r| r.steps.values().sum::<i64>())
+        .max()
+        .unwrap_or(0);
+    let mut kinds: Vec<&str> = STEP_KINDS
+        .iter()
+        .map(|(k, _)| *k)
+        .filter(|k| runs.iter().any(|r| r.steps.contains_key(*k)))
+        .collect();
+    kinds.dedup();
     rsx! {
+        if !kinds.is_empty() {
+            ul { class: "flex flex-wrap gap-x-3 gap-y-1 pb-1 text-xs text-slate",
+                for k in kinds {
+                    li { key: "{k}", class: "flex items-center gap-1",
+                        span { class: "inline-block h-2 w-2 rounded-sm {step_class(k)}" }
+                        "{k}"
+                    }
+                }
+            }
+        }
         ul { class: "divide-y divide-line", "data-testid": "pipe-runs",
             for r in runs {
-                RunRow { key: "{r.id}", pipeline_id: pipeline_id.clone(), run: r }
+                RunRow {
+                    key: "{r.id}",
+                    pipeline_id: pipeline_id.clone(),
+                    run: r,
+                    widest,
+                }
             }
+        }
+    }
+}
+
+/// Step kinds in the order a document plays them, with their colour.
+const STEP_KINDS: [(&str, &str); 11] = [
+    ("enumerate", "bg-signal-soft"),
+    ("connector", "bg-signal"),
+    ("fetch", "bg-signal"),
+    ("browse", "bg-signal"),
+    ("extract", "bg-signal/70"),
+    ("unpack", "bg-signal/70"),
+    ("read", "bg-signal/40"),
+    ("sql", "bg-slate/60"),
+    ("call", "bg-slate/60"),
+    ("model", "bg-slate/60"),
+    ("write", "bg-ink"),
+];
+
+fn step_class(kind: &str) -> &'static str {
+    STEP_KINDS
+        .iter()
+        .find(|(k, _)| *k == kind)
+        .map_or("bg-line", |(_, c)| c)
+}
+
+/// `1 min 4 s`, `850 ms`: how long a run took.
+fn duration_label(ms: i64) -> String {
+    match ms {
+        ..1000 => format!("{ms} ms"),
+        ..60_000 => format!("{} s", ms / 1000),
+        _ => format!("{} min {} s", ms / 60_000, ms % 60_000 / 1000),
+    }
+}
+
+/// How long each step of a run took, on the scale of the page's longest run.
+#[component]
+fn StepBar(steps: std::collections::BTreeMap<String, i64>, widest: i64) -> Element {
+    let total: i64 = steps.values().sum();
+    if total == 0 || widest == 0 {
+        return rsx! {};
+    }
+    let mut parts: Vec<(String, i64)> = steps.into_iter().filter(|(_, ms)| *ms > 0).collect();
+    let rank = |k: &str| {
+        STEP_KINDS
+            .iter()
+            .position(|(s, _)| *s == k)
+            .unwrap_or(STEP_KINDS.len())
+    };
+    parts.sort_by(|a, b| rank(&a.0).cmp(&rank(&b.0)).then(a.0.cmp(&b.0)));
+    let summary = parts
+        .iter()
+        .map(|(k, ms)| format!("{k} {}", duration_label(*ms)))
+        .collect::<Vec<_>>()
+        .join(", ");
+    rsx! {
+        div { class: "flex items-center gap-2",
+            div {
+                class: "flex h-2.5 gap-px overflow-hidden rounded-sm",
+                style: "width: {(total as f64 * 100.0 / widest as f64).max(2.0)}%",
+                role: "img",
+                "aria-label": "{summary}",
+                for (k, ms) in parts {
+                    span {
+                        key: "{k}",
+                        class: "h-full {step_class(&k)}",
+                        style: "flex: {ms} 1 0",
+                        title: "{k} {duration_label(ms)}",
+                    }
+                }
+            }
+            span { class: "shrink-0 text-xs text-slate tabular-nums", "{duration_label(total)}" }
         }
     }
 }
@@ -692,7 +810,7 @@ pub(super) fn run_end_label(end: PipelineRunEnd) -> String {
 
 /// A line of the run journal (D1077); its steps load when opened.
 #[component]
-fn RunRow(pipeline_id: String, run: pnex_core::pipelines::PipelineRunLine) -> Element {
+fn RunRow(pipeline_id: String, run: pnex_core::pipelines::PipelineRunLine, widest: i64) -> Element {
     let mut open = use_signal(|| false);
     let mut detail = use_signal(|| None::<Vec<pnex_core::ingest::IngestStepView>>);
     let r = run;
@@ -731,6 +849,7 @@ fn RunRow(pipeline_id: String, run: pnex_core::pipelines::PipelineRunLine) -> El
                 }
                 span { class: "ml-auto text-xs text-slate", "{short_time(&r.started_at)}" }
             }
+            StepBar { steps: r.steps.clone(), widest }
             if let Some(code) = r.code.clone() {
                 p { class: "text-xs text-alarm", "{code_label(&code, r.args.as_ref())}" }
             }

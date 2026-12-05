@@ -6,6 +6,8 @@ mod board;
 mod connector_form;
 mod connectors;
 mod graph;
+mod lineage;
+mod modes;
 mod pack;
 mod pivot;
 mod progress;

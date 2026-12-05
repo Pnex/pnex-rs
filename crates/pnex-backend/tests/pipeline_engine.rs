@@ -340,6 +340,7 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
         let one = res.json::<Value>();
         assert_eq!((&one["ref"], &one["pack"]), (&json!("markets/histdata_m1"), &json!("markets")), "{one}");
         assert!(one["document"].as_str().unwrap().contains("key: histdata_m1"), "{one}");
+        assert_eq!(one["steps"][0], "enumerate", "{one}");
         assert!(!one["pack_version"].as_str().unwrap().is_empty(), "{one}");
         assert_eq!(get("/api/v1/pipelines/packs/markets/nope".into()).await.status_code(), 404);
         // D218: a pack pipeline carries the org's labels by its ref, and the list filters on them.

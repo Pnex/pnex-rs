@@ -110,7 +110,8 @@ pub async fn run_steps(
         return Ok(run(id, run_id).await?.steps);
     }
     let path = format!("{}/runs/{run_id}", pipeline_path(id));
-    let d: pnex_core::pipelines::PipelineRunDetail = client::request(Method::GET, &path, None).await?;
+    let d: pnex_core::pipelines::PipelineRunDetail =
+        client::request(Method::GET, &path, None).await?;
     Ok(d.journal)
 }
 
@@ -442,4 +443,26 @@ pub async fn test_connector(id: &str) -> Result<ConnectorTest, ApiError> {
 pub async fn connector_secret(id: &str) -> Result<ConnectorSecret, ApiError> {
     let path = format!("{}/secret", connector_path(id));
     client::request(Method::POST, &path, None).await
+}
+
+/// The lineage of a data object, one level each way (D1089).
+pub async fn object_lineage(node: &str) -> Result<pnex_core::pipelines::ObjectLineage, ApiError> {
+    let path = format!("/api/v1/lineage/{}", crate::api::media::urlencode(node));
+    client::request(Method::GET, &path, None).await
+}
+
+/// Every neighbor of one group of a lineage, by name.
+pub async fn lineage_neighbors(
+    node: &str,
+    direction: pnex_core::pipelines::LineageDirection,
+    kind: pnex_core::pipelines::LineageKind,
+) -> Result<Vec<pnex_core::pipelines::LineageNode>, ApiError> {
+    let word = |v: serde_json::Value| v.as_str().unwrap_or_default().to_string();
+    let path = format!(
+        "/api/v1/lineage/{}/neighbors?direction={}&kind={}",
+        crate::api::media::urlencode(node),
+        word(json!(direction)),
+        word(json!(kind)),
+    );
+    client::request_all(&path).await
 }

@@ -7143,7 +7143,6 @@ pipe-tab-pipelines = Pipelines
 pipe-tab-tables = Tables
 pipe-tab-builds = Chained runs
 pipe-tab-connectors = Connectors
-pipe-tab-progress = Progress
 pipe-state-due = Due
 pipe-state-running = Running
 pipe-state-paused = Paused
@@ -7387,6 +7386,33 @@ pipe-column = Details
 pipe-run = Run
 pipe-not-computed = Not computed yet
 pipe-not-computed-help = This table does not exist yet: run the pipeline.
+pipe-modes = Mode
+pipe-mode-observe = Observe
+pipe-mode-edit = Edit
+pipe-mode-read = Read the document
+pipe-mode-lineage = Lineage
+pipe-lineage-intro = What { $name } reads, its steps, and what depends on it. Click a downstream pipeline to see its own downstream.
+pipe-lineage-data = data
+pipe-lineage-trigger = trigger
+pipe-lineage-upstream = Upstream
+pipe-lineage-center = The pipeline and its steps
+pipe-lineage-downstream = Downstream, one level
+pipe-lineage-downstream-of = Downstream of { $name }
+pipe-lineage-page = Downstream { $from } to { $to } of { $total }
+pipe-lineage-more = { $count ->
+    [one] and 1 more
+   *[other] and { $count } more
+}
+pipe-lineage-hidden = { $count ->
+    [one] 1 hidden neighbor: you may not read it.
+   *[other] { $count } hidden neighbors: you may not read them.
+}
+pipe-lineage-none = Nothing feeds it and nothing depends on it.
+pipe-lineage-kind-source = Source
+pipe-lineage-kind-pipeline = Pipeline
+pipe-lineage-kind-table = Table
+pipe-lineage-kind-type = Object type
+pipe-lineage-kind-flow = Flow
 pipe-tab-code = Code
 pipe-tab-runs = Runs
 pipe-tab-schedule = Schedule

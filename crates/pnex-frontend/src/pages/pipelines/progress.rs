@@ -1,5 +1,6 @@
 //! Progress of a pipeline (pipelines.md §3.15, D1076–D1080): its state, what
-//! it read of each source and when the rest is read. Polled while it moves.
+//! it read of each source and when the rest is read, laid out as the page's
+//! Observe mode (§6.3). Polled while it moves.
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
@@ -12,7 +13,7 @@ use super::{code_label, tone, BADGE};
 use crate::api;
 use crate::api::error_i18n::localize;
 use crate::components::ontology::short_time;
-use crate::components::ui::{BTN_SECONDARY_SM, FIELD_HELP};
+use crate::components::ui::{BTN_SECONDARY_SM, FIELD_HELP, PANEL};
 
 /// Seconds between two reads while the pipeline moves.
 const POLL_SECS: u64 = 5;
@@ -282,8 +283,16 @@ fn InboxView(i: InboxPosition) -> Element {
     }
 }
 
+/// The Observe mode of a pipeline (§6.3): where it stands, its coverage, its
+/// runs with how long each step took, then its schedule, errors and Tables.
 #[component]
-fn ProgressView(pipeline_id: String, schedule: String, p: PipelineProgress) -> Element {
+fn ProgressView(
+    pipeline_id: String,
+    schedule: String,
+    p: PipelineProgress,
+    runs: Element,
+    extra: Option<Element>,
+) -> Element {
     let good = p.state == PipelineState::UpToDate;
     let bad = p.state == PipelineState::Failed;
     let has_items = p.positions.iter().any(|x| matches!(x, Position::Items(_)));
@@ -318,101 +327,122 @@ fn ProgressView(pipeline_id: String, schedule: String, p: PipelineProgress) -> E
             .join(" ")
     });
     rsx! {
-        div { class: "space-y-4",
-            div { class: "space-y-1",
-                span {
-                    class: "{BADGE} {tone(good, bad)}",
-                    "data-testid": "pipe-progress-state",
-                    {state_label(p.state)}
-                }
-                if let Some(r) = &p.reason {
-                    p { class: "text-sm text-slate [overflow-wrap:anywhere]",
-                        {code_label(&r.code, Some(&r.args))}
+        div { class: "space-y-5",
+            section { class: "{PANEL} space-y-4 p-5",
+                div { class: "flex flex-wrap items-center gap-x-3 gap-y-1",
+                    span {
+                        class: "{BADGE} {tone(good, bad)}",
+                        "data-testid": "pipe-progress-state",
+                        {state_label(p.state)}
                     }
-                }
-                if let Some(item) = current {
-                    p { class: "truncate text-sm", title: "{item}",
-                        {t!("pipe-progress-current", item : item.clone())}
+                    if let Some(r) = &p.reason {
+                        p { class: "min-w-0 text-sm text-slate [overflow-wrap:anywhere]",
+                            {code_label(&r.code, Some(&r.args))}
+                        }
                     }
-                }
-            }
-            dl { class: "space-y-1",
-                if let Some(at) = &p.next_run_at {
-                    Fact {
-                        label: t!("pipe-progress-next-run").to_string(),
-                        value: short_time(at),
-                    }
-                }
-                if has_items {
-                    Fact {
-                        label: t!("pipe-progress-eta").to_string(),
-                        value: eta_label(&p.eta),
-                    }
-                    Fact {
-                        label: t!("pipe-progress-rate").to_string(),
-                        value: rate.clone(),
-                    }
-                }
-            }
-            if p.positions.is_empty() {
-                p { class: FIELD_HELP, {t!("pipe-progress-no-position")} }
-            }
-            for (i, pos) in p.positions.iter().enumerate() {
-                div { key: "{i}", class: "border-t border-line pt-3",
-                    match pos {
-                        Position::Items(items) => rsx! {
-                            ItemsView { pipeline_id: pipeline_id.clone(), items: items.clone() }
-                            CoverageCard {
-                                pipeline_id: pipeline_id.clone(),
-                                moved: items.by_state.done + items.by_state.empty + items.by_state.failed,
-                            }
-                        },
-                        Position::Cursor(c) => rsx! {
-                            CursorView { c: c.clone() }
-                        },
-                        Position::Inbox(b) => rsx! {
-                            InboxView { i: b.clone() }
-                        },
-                    }
-                }
-            }
-            section { class: "space-y-1 border-t border-line pt-3",
-                p { class: "text-sm font-medium", {t!("pipe-progress-concurrency")} }
-                dl { class: "space-y-1",
-                    Fact {
-                        label: t!("pipe-progress-schedule").to_string(),
-                        value: schedule.clone(),
-                    }
-                    Fact {
-                        label: t!("pipe-progress-concurrency-runs").to_string(),
-                        value: p.concurrency.runs.to_string(),
-                    }
-                    if has_items {
-                        Fact {
-                            label: t!("pipe-progress-concurrency-items").to_string(),
-                            value: p.concurrency.items.to_string(),
+                    if let Some(item) = current {
+                        p {
+                            class: "min-w-0 truncate text-sm",
+                            title: "{item}",
+                            {t!("pipe-progress-current", item : item.clone())}
                         }
                     }
                 }
-                if p.state == PipelineState::CatchingUp {
-                    p { class: FIELD_HELP, {t!("pipe-progress-schedule-catching-up")} }
+                if p.positions.is_empty() {
+                    p { class: FIELD_HELP, {t!("pipe-progress-no-position")} }
                 }
-                if ordered {
-                    p { class: FIELD_HELP, {t!("pipe-progress-concurrency-ordered")} }
+                for (i, pos) in p.positions.iter().enumerate() {
+                    div { key: "{i}", class: "max-w-4xl",
+                        match pos {
+                            Position::Items(items) => rsx! {
+                                ItemsView { pipeline_id: pipeline_id.clone(), items: items.clone() }
+                            },
+                            Position::Cursor(c) => rsx! {
+                                CursorView { c: c.clone() }
+                            },
+                            Position::Inbox(b) => rsx! {
+                                InboxView { i: b.clone() }
+                            },
+                        }
+                    }
+                }
+                dl { class: "flex flex-wrap gap-x-8 gap-y-1",
+                    if let Some(at) = &p.next_run_at {
+                        Fact {
+                            label: t!("pipe-progress-next-run").to_string(),
+                            value: short_time(at),
+                        }
+                    }
+                    if has_items {
+                        Fact {
+                            label: t!("pipe-progress-eta").to_string(),
+                            value: eta_label(&p.eta),
+                        }
+                        Fact {
+                            label: t!("pipe-progress-rate").to_string(),
+                            value: rate.clone(),
+                        }
+                    }
                 }
             }
-            if failed > 0 && crate::state::access::can("pipelines:read") {
-                ErrorsCard { pipeline_id: pipeline_id.clone(), failed }
+            for (i, pos) in p.positions.iter().enumerate() {
+                if let Position::Items(items) = pos {
+                    section { key: "{i}", class: "{PANEL} p-5",
+                        CoverageCard {
+                            pipeline_id: pipeline_id.clone(),
+                            moved: items.by_state.done + items.by_state.empty + items.by_state.failed,
+                        }
+                    }
+                }
             }
-            if !p.tables.is_empty() {
-                section { class: "space-y-1 border-t border-line pt-3",
-                    p { class: "text-sm font-medium", {t!("pipe-progress-tables")} }
-                    dl { class: "space-y-1",
-                        for tc in p.tables.iter() {
+            div { class: "flex flex-wrap items-start gap-5",
+                section { class: "{PANEL} min-w-0 flex-[2_1_34rem] p-5",
+                    p { class: "mb-2 text-base font-semibold", {t!("pipe-tab-runs")} }
+                    {runs}
+                }
+                aside { class: "flex min-w-0 flex-[1_1_18rem] flex-col gap-5",
+                    section { class: "{PANEL} space-y-2 p-5",
+                        p { class: "text-base font-semibold", {t!("pipe-progress-concurrency")} }
+                        dl { class: "space-y-1",
                             Fact {
-                                key: "{tc.table}",
-                                label: tc.table.clone(),
-                                value: tc.committed_at.as_deref().map(short_time).unwrap_or(never.clone()),
+                                label: t!("pipe-progress-schedule").to_string(),
+                                value: schedule.clone(),
+                            }
+                            Fact {
+                                label: t!("pipe-progress-concurrency-runs").to_string(),
+                                value: p.concurrency.runs.to_string(),
+                            }
+                            if has_items {
+                                Fact {
+                                    label: t!("pipe-progress-concurrency-items").to_string(),
+                                    value: p.concurrency.items.to_string(),
+                                }
+                            }
+                        }
+                        if p.state == PipelineState::CatchingUp {
+                            p { class: FIELD_HELP, {t!("pipe-progress-schedule-catching-up")} }
+                        }
+                        if ordered {
+                            p { class: FIELD_HELP, {t!("pipe-progress-concurrency-ordered")} }
+                        }
+                    }
+                    {extra}
+                    if failed > 0 && crate::state::access::can("pipelines:read") {
+                        section { class: "{PANEL} p-5",
+                            ErrorsCard { pipeline_id: pipeline_id.clone(), failed }
+                        }
+                    }
+                    if !p.tables.is_empty() {
+                        section { class: "{PANEL} space-y-2 p-5",
+                            p { class: "text-base font-semibold", {t!("pipe-progress-tables")} }
+                            dl { class: "space-y-1",
+                                for tc in p.tables.iter() {
+                                    Fact {
+                                        key: "{tc.table}",
+                                        label: tc.table.clone(),
+                                        value: tc.committed_at.as_deref().map(short_time).unwrap_or(never.clone()),
+                                    }
+                                }
                             }
                         }
                     }
@@ -422,7 +452,6 @@ fn ProgressView(pipeline_id: String, schedule: String, p: PipelineProgress) -> E
     }
 }
 
-/// The colour of a coverage cell and what it says: holes first.
 fn cell_tone(c: &CoverageCell) -> (&'static str, String) {
     let taken = c.done + c.empty;
     if c.failed > 0 {
@@ -505,9 +534,9 @@ fn CoverageCard(pipeline_id: String, moved: i64) -> Element {
         ),
     ];
     rsx! {
-        section { class: "mt-3 space-y-2", "data-testid": "pipe-coverage",
+        section { class: "space-y-2", "data-testid": "pipe-coverage",
             div { class: "flex flex-wrap items-center gap-2",
-                p { class: "text-sm font-medium", {t!("pipe-coverage")} }
+                p { class: "text-base font-semibold", {t!("pipe-coverage")} }
                 if choices.len() > 1 {
                     div {
                         class: "ml-auto flex overflow-hidden rounded-md border border-line text-xs",
@@ -606,8 +635,8 @@ fn ErrorsCard(pipeline_id: String, failed: i64) -> Element {
         .filter_map(|i| i.retry_at.clone())
         .min();
     rsx! {
-        section { class: "space-y-2 border-t border-line pt-3",
-            p { class: "text-sm font-medium", {t!("pipe-errors")} }
+        section { class: "space-y-2",
+            p { class: "text-base font-semibold", {t!("pipe-errors")} }
             p { class: "text-sm",
                 span { class: "font-medium", {t!("pipe-errors-failed", count : e.failed)} }
                 " "
@@ -653,15 +682,25 @@ fn ErrorsCard(pipeline_id: String, failed: i64) -> Element {
     }
 }
 
-/// The progress of an org pipeline, read again every few seconds while it
-/// runs, catches up or waits for a host, every 30 s otherwise.
+/// The Observe mode of a pipeline, read again every few seconds while it
+/// runs, catches up or waits for a host, every 30 s otherwise. Without the
+/// right to read Tables, only the run journal shows. `extra`: cards of the
+/// side column the page adds (a pack pipeline's concurrency).
 #[component]
-pub(super) fn ProgressPanel(pipeline_id: String, schedule: String) -> Element {
+pub(super) fn Observer(pipeline_id: String, schedule: String, extra: Option<Element>) -> Element {
     let id = use_signal(|| pipeline_id.clone());
     let mut tick = use_signal(|| 0u32);
+    let can_observe = crate::state::access::can("datasets:read");
     let progress = use_resource(move || async move {
         let _ = tick();
-        api::pipelines::progress(&id()).await
+        match can_observe {
+            true => Some(api::pipelines::progress(&id()).await),
+            false => None,
+        }
+    });
+    let runs = use_resource(move || async move {
+        let _ = tick();
+        api::pipelines::runs(&id(), 20).await
     });
     use_future(move || async move {
         let mut beats = 0u32;
@@ -669,22 +708,40 @@ pub(super) fn ProgressPanel(pipeline_id: String, schedule: String) -> Element {
             crate::util::sleep(std::time::Duration::from_secs(POLL_SECS)).await;
             beats += 1;
             // A due pipeline starts by itself: read it again, only less often.
-            let fast = matches!(&*progress.peek(), Some(Ok(p)) if moving(p.state));
+            let fast = matches!(&*progress.peek(), Some(Some(Ok(p))) if moving(p.state));
             if fast || beats % STILL_EVERY == 0 {
                 tick.with_mut(|n| *n += 1);
             }
         }
     });
+    let journal = match &*runs.read() {
+        Some(Ok(page)) => rsx! {
+            super::studio::RunList { pipeline_id: id(), runs: page.results.clone() }
+        },
+        Some(Err(e)) => rsx! {
+            p { class: "text-sm text-alarm", {localize(e)} }
+        },
+        None => rsx! {},
+    };
     let read = progress.read().clone();
     match read {
         None => rsx! {
             p { class: FIELD_HELP, {t!("pipe-progress-loading")} }
         },
-        Some(Err(e)) => rsx! {
+        Some(None) => rsx! {
+            section { class: "{PANEL} p-5", {journal} }
+        },
+        Some(Some(Err(e))) => rsx! {
             p { class: "text-sm text-alarm", {localize(&e)} }
         },
-        Some(Ok(p)) => rsx! {
-            ProgressView { pipeline_id: id(), schedule: schedule.clone(), p }
+        Some(Some(Ok(p))) => rsx! {
+            ProgressView {
+                pipeline_id: id(),
+                schedule: schedule.clone(),
+                p,
+                runs: journal,
+                extra,
+            }
         },
     }
 }

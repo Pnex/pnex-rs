@@ -1166,6 +1166,8 @@ pub struct PackPipeline {
     pub name: String,
     /// The YAML document, as written in the pack.
     pub document: String,
+    /// Kind of each step, in order (`fetch`, `sql`, `write`…).
+    pub steps: Vec<String>,
     /// Its schedule's step (`24h`), `null` without one.
     pub schedule: Option<String>,
     /// The version of the pack the org installed.

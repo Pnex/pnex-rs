@@ -311,6 +311,7 @@ async fn pack_one(
         key: sp.doc.key.clone(),
         name: sp.name(),
         document: sp.text.to_string(),
+        steps: sp.doc.steps.iter().map(|s| s.name().to_string()).collect(),
         schedule: sp.doc.schedule.clone(),
         pack_version,
     })
