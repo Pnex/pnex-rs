@@ -511,7 +511,7 @@ Tout le code du front est formaté par deux outils. La CI vérifie le résultat.
 | Outil | Formate | Ignore |
 |---|---|---|
 | `cargo fmt` (rustfmt) | tout le Rust | l'intérieur des macros `rsx!` |
-| `dx fmt` (dioxus-autofmt 0.7.10, épinglé en CI) | l'intérieur des `rsx!` : arbre, attributs, `x: x` → `x`, corps des closures | le Rust hors `rsx!` |
+| `dx fmt` (dioxus-autofmt 0.8.0-alpha.4, épinglé en CI) | l'intérieur des `rsx!` : arbre, attributs, `x: x` → `x`, corps des closures | le Rust hors `rsx!` |
 
 ```mermaid
 ---
@@ -549,6 +549,9 @@ Quand `task fmt` refuse un fichier, la cause est presque toujours une constructi
 | 5 | `sig.with_mut(\|s\| { … })` multi-ligne | `sig.write()` : `let mut set = expanded.write(); if !set.remove(&k) { set.insert(k); }` |
 | 6 | Gros handler que rien ci-dessus ne débloque | le sortir dans `let on_x = move \|e\| { … };`, l'attribut devient `onx: on_x` |
 | 7 | Bras de `match` dont le corps est un autre `match` multi-ligne (`A => match y { … },`) | `A => {` / `match y { … }` / `}` |
+| 8 | `if c { … } else { … }` trop long pour une ligne en valeur d'attribut (dx 0.8 le coupe et peut perdre le `else` ou déplacer des commentaires) | calculer la valeur dans un `let` avant le `rsx!`, ou des constantes courtes (`if on { SIGNAL } else { SIGNAL_SOFT }`) ; pour une classe, interpoler la partie variable (`"… {dim}{toggle_class}"`) |
+| 9 | Enfant `if c { {a} } else { {b} }` dont les branches sont des blocs d'expression | une seule expression : `{if c { a } else { b }}` |
+| 10 | Ligne Rust d'une closure plus longue que ce que rustfmt garde (dx 0.8 ajoute la ligne coupée sans retirer l'ancienne) | écrire la ligne déjà découpée comme rustfmt |
 
 Un commentaire dans l'une de ces constructions rend le défaut visible (commentaire déplacé ou dupliqué). La construction est la cause, pas le commentaire. Ces constructions rendent aussi le balisage dur à lire : la garde pousse vers des composants plus plats.
 

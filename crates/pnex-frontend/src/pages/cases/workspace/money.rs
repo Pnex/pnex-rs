@@ -386,7 +386,14 @@ pub(super) fn Money(workspace: CaseWorkspace) -> Element {
                                         width: "{NODE_W}",
                                         height: "{n.h.max(2.0)}",
                                         rx: "2",
-                                        fill: if n.kind == NodeKind::Untraced { "url(#money-hatch)" } else if is_obj { colour[i] } else { "var(--color-idle)" },
+                                        fill:
+                                        if n.kind == NodeKind::Untraced {
+                                            "url(#money-hatch)"
+                                        } else if is_obj {
+                                            colour[i]
+                                        } else {
+                                            "var(--color-idle)"
+                                        },
                                         stroke: if sel { "var(--color-signal)" } else { "none" },
                                         stroke_width: "3",
                                     }

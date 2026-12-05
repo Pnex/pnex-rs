@@ -260,9 +260,9 @@ pub fn EditorShell(
                                 autofocus: true,
                                 oninput: move |e: Event<FormData>| draft.set(e.value()),
                                 onkeydown: move |e: KeyboardEvent| {
-                                    if e.key() == Key::Escape {
+                                    if e.key() == Key::Named(NamedKey::Escape) {
                                         renaming.set(false);
-                                    } else if e.key() == Key::Enter {
+                                    } else if e.key() == Key::Named(NamedKey::Enter) {
                                         renaming.set(false);
                                         let value = draft().trim().to_string();
                                         if !value.is_empty() && value != title_enter {
@@ -337,14 +337,24 @@ pub fn EditorShell(
                 // button) never counts as a click outside.
                 if let Some(p) = palette {
                     div {
-                        class: if palette_inset { "absolute left-4 top-4 z-20 lg:left-[21rem]" } else { "absolute left-4 top-4 z-20" },
+                        class:
+                        if palette_inset {
+                            "absolute left-4 top-4 z-20 lg:left-[21rem]"
+                        } else {
+                            "absolute left-4 top-4 z-20"
+                        },
                         "data-floating": "true",
                         {p}
                     }
                 }
                 if let Some(t) = tools {
                     div {
-                        class: if palette_inset { "absolute left-[4.5rem] top-4 z-20 lg:left-[24.5rem]" } else { "absolute left-[4.5rem] top-4 z-20" },
+                        class:
+                        if palette_inset {
+                            "absolute left-[4.5rem] top-4 z-20 lg:left-[24.5rem]"
+                        } else {
+                            "absolute left-[4.5rem] top-4 z-20"
+                        },
                         "data-floating": "true",
                         {t}
                     }

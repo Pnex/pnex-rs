@@ -186,7 +186,14 @@ pub fn NotifyChannelForm(
 
     rsx! {
         crate::components::modal::Modal {
-            title: if system { t!("system-mail-title").to_string() } else if is_edit { t!("notify-edit-channel-title").to_string() } else { t!("notify-new-channel-title").to_string() },
+            title:
+            if system {
+                t!("system-mail-title").to_string()
+            } else if is_edit {
+                t!("notify-edit-channel-title").to_string()
+            } else {
+                t!("notify-new-channel-title").to_string()
+            },
             max_width: "max-w-lg".to_string(),
             on_close,
             div { class: "space-y-4",

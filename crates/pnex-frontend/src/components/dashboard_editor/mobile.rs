@@ -332,7 +332,12 @@ fn ComposerCard(mut cx: EditorCx, w: Widget, section_id: String) -> Element {
                     }
                     SectionButton {
                         disabled: false,
-                        title: if half { t!("db-card-full").to_string() } else { t!("db-card-half").to_string() },
+                        title:
+                        if half {
+                            t!("db-card-full").to_string()
+                        } else {
+                            t!("db-card-half").to_string()
+                        },
                         on_click: move |_| {
                             let id = id_span.clone();
                             let span = if half { 2 } else { 1 };

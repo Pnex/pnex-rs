@@ -167,7 +167,12 @@ fn Runner(app: AppView, screen: String, query: String) -> Element {
                 for s in navigable {
                     Link {
                         key: "{s.key}",
-                        class: if s.key == screen { "rounded-md bg-surface px-3 py-1.5 text-sm font-semibold text-ink shadow-[0_0_0_1px_var(--color-line)]" } else { "rounded-md px-3 py-1.5 text-sm text-ink hover:bg-surface" },
+                        class:
+                        if s.key == screen {
+                            "rounded-md bg-surface px-3 py-1.5 text-sm font-semibold text-ink shadow-[0_0_0_1px_var(--color-line)]"
+                        } else {
+                            "rounded-md px-3 py-1.5 text-sm text-ink hover:bg-surface"
+                        },
                         to: Route::AppRun {
                             app: app_key.clone(),
                             screen: s.key.clone(),

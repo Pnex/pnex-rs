@@ -152,7 +152,12 @@ pub(super) fn StepBlocks(
                 }
             }
             li {
-                class: if over() == Some(n) { "rounded-md border-2 border-dashed border-signal-400 px-2 py-3 text-center text-xs text-signal-700" } else { "rounded-md border-2 border-dashed border-line px-2 py-3 text-center text-xs text-slate" },
+                class:
+                if over() == Some(n) {
+                    "rounded-md border-2 border-dashed border-signal-400 px-2 py-3 text-center text-xs text-signal-700"
+                } else {
+                    "rounded-md border-2 border-dashed border-line px-2 py-3 text-center text-xs text-slate"
+                },
                 ondragover: move |e| {
                     e.prevent_default();
                     over.set(Some(n));

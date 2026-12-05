@@ -136,7 +136,12 @@ pub fn VersionsDrawer(
                     for v in list.clone() {
                         li {
                             key: "{v.version}",
-                            class: if shown == v.version { "space-y-2 bg-signal-50 px-4 py-3" } else { "space-y-2 px-4 py-3" },
+                            class:
+                            if shown == v.version {
+                                "space-y-2 bg-signal-50 px-4 py-3"
+                            } else {
+                                "space-y-2 px-4 py-3"
+                            },
                             div { class: "flex items-center gap-2 text-sm",
                                 span { class: "font-semibold text-ink", "v{v.version}" }
                                 if v.version == active_version {

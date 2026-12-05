@@ -639,7 +639,12 @@ fn VersionRow(
                     // (blob from /versions/{n}/content).
                     if !is_current {
                         button {
-                            class: if is_viewed { "text-xs font-medium text-amber-600 hover:underline" } else { "text-xs text-signal-600 hover:underline" },
+                            class:
+                            if is_viewed {
+                                "text-xs font-medium text-amber-600 hover:underline"
+                            } else {
+                                "text-xs text-signal-600 hover:underline"
+                            },
                             onclick: move |_| {
                                 if is_viewed {
                                     viewing_version.set(None);

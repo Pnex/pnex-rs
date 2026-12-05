@@ -126,7 +126,7 @@ pub fn LabelChipsInput(
                     value: "{input}",
                     oninput: move |evt| input.set(evt.value()),
                     onkeydown: move |evt: KeyboardEvent| {
-                        if evt.key() == Key::Enter {
+                        if evt.key() == Key::Named(NamedKey::Enter) {
                             evt.prevent_default();
                             let raw = input.take();
                             match parse_entry(&raw) {

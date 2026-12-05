@@ -222,7 +222,14 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
                         tr {
                             key: "{key}",
                             aria_current: if is_active { "true" } else { "false" },
-                            class: if is_active { "group bg-signal-soft cursor-pointer" } else if row_click.is_some() { "group hover:bg-gray-50 cursor-pointer" } else { "group hover:bg-gray-50" },
+                            class:
+                            if is_active {
+                                "group bg-signal-soft cursor-pointer"
+                            } else if row_click.is_some() {
+                                "group hover:bg-gray-50 cursor-pointer"
+                            } else {
+                                "group hover:bg-gray-50"
+                            },
                             onclick: move |_| {
                                 if let Some(cb) = row_click.as_ref() {
                                     cb.call(key.clone());

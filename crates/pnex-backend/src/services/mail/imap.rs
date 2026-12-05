@@ -47,6 +47,8 @@ fn tls_config() -> Arc<rustls::ClientConfig> {
             for cert in rustls_native_certs::load_native_certs().certs {
                 let _ = roots.add(cert);
             }
+            // ring stays the provider (ring-only cross builds); post-quantum needs aws-lc-rs, an open choice.
+            #[allow(deprecated)]
             let provider = Arc::new(rustls::crypto::ring::default_provider());
             Arc::new(
                 rustls::ClientConfig::builder_with_provider(provider)

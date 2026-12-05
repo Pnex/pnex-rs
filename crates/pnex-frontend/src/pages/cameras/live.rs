@@ -54,7 +54,12 @@ pub(crate) fn LiveView(device: i64, #[props(default)] fill: bool) -> Element {
     });
 
     rsx! {
-        div { class: if fill { "relative w-full h-full bg-gray-900 overflow-hidden" } else { "relative aspect-video bg-gray-900 rounded-lg overflow-hidden" },
+        div { class:
+            if fill {
+                "relative w-full h-full bg-gray-900 overflow-hidden"
+            } else {
+                "relative aspect-video bg-gray-900 rounded-lg overflow-hidden"
+            },
             div { id: "{host_id}", class: "w-full h-full" }
             if failed() {
                 div { class: "absolute inset-0 flex items-center justify-center text-sm text-gray-300 p-4 text-center",

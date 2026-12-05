@@ -291,7 +291,12 @@ pub(super) fn EnvironmentEditor(env_id: String, on_back: Callback<()>) -> Elemen
                         for name in file_names {
                             button {
                                 key: "{name}",
-                                class: if selected.as_deref() == Some(name.as_str()) { TAB_ACTIVE } else { TAB },
+                                class:
+                                if selected.as_deref() == Some(name.as_str()) {
+                                    TAB_ACTIVE
+                                } else {
+                                    TAB
+                                },
                                 r#type: "button",
                                 role: "tab",
                                 aria_selected: selected.as_deref() == Some(name.as_str()),

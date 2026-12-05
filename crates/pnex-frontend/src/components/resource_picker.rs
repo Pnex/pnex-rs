@@ -185,7 +185,12 @@ pub fn ResourcePicker(
                     {
                         button {
                             key: "{tab_def.1}",
-                            class: if tab() == tab_def.0 { "px-3 py-1.5 text-sm font-medium text-signal-700 bg-signal-50 rounded-full" } else { "px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 rounded-full transition-colors" },
+                            class:
+                            if tab() == tab_def.0 {
+                                "px-3 py-1.5 text-sm font-medium text-signal-700 bg-signal-50 rounded-full"
+                            } else {
+                                "px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
+                            },
                             onclick: move |_| {
                                 tab.set(tab_def.0);
                                 page.set(0);

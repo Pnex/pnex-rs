@@ -12,7 +12,7 @@ path = "src/main.rs"
 
 [dependencies]
 # Apache-2.0. Features chosen for what the allow list of functions exposes.
-datafusion = { version = "=55.2.0", default-features = false, features = [
+datafusion = { version = "=55.3.0", default-features = false, features = [
   "parquet",
   "sql",
   "datetime_expressions",

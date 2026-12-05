@@ -331,7 +331,7 @@ fn AssistantDrawer(on_close: Callback, start_turn: Callback<AiSendMessage>) -> E
                             placeholder: t!("ai-placeholder"),
                             oninput: move |event| input.set(event.value()),
                             onkeydown: move |event: Event<KeyboardData>| {
-                                if event.key() == Key::Enter {
+                                if event.key() == Key::Named(NamedKey::Enter) {
                                     event.prevent_default();
                                     let text = input();
                                     send(text, None);
@@ -509,14 +509,19 @@ fn ConversationRow(
     let date: String = conv.last_message_at.chars().take(10).collect();
     let current = CURRENT() == Some(id);
     rsx! {
-        div { class: if current { "flex items-center gap-2 rounded-md px-2 py-1.5 bg-signal-50" } else { "flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-gray-50" },
+        div { class:
+            if current {
+                "flex items-center gap-2 rounded-md px-2 py-1.5 bg-signal-50"
+            } else {
+                "flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-gray-50"
+            },
             if let Some(text) = editing {
                 input {
                     class: "flex-1 border border-gray-300 rounded px-2 py-1 text-sm",
                     value: "{text}",
                     oninput: move |e| on_edit_input.call(e.value()),
                     onkeydown: move |e: Event<KeyboardData>| {
-                        if e.key() == Key::Enter {
+                        if e.key() == Key::Named(NamedKey::Enter) {
                             on_edit_commit.call(());
                         }
                     },
@@ -595,7 +600,12 @@ fn Bubble(bubble: ChatBubble, latest: bool, on_confirm: EventHandler<(u32, Strin
                                 ul { class: "px-2 py-1 space-y-0.5",
                                     for entry in trace.iter() {
                                         li { class: "flex items-start gap-1",
-                                            span { class: if entry.ok { "text-green-600" } else { "text-red-600" },
+                                            span { class:
+                                                if entry.ok {
+                                                    "text-green-600"
+                                                } else {
+                                                    "text-red-600"
+                                                },
                                                 {if entry.ok { "✓" } else { "✗" }}
                                             }
                                             span { class: "font-mono", {entry.name.clone()} }

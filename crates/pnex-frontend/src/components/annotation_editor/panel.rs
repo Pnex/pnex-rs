@@ -280,7 +280,12 @@ pub fn AnnotationLayerPanel(
                 }
             }
             // ─── Publication: status + publish latest saved version ───
-            div { class: if up_to_date { "px-3 py-2 border-b border-gray-200 flex items-center gap-2" } else { "px-3 py-2 border-b border-amber-200 bg-amber-50 flex items-center gap-2" },
+            div { class:
+                if up_to_date {
+                    "px-3 py-2 border-b border-gray-200 flex items-center gap-2"
+                } else {
+                    "px-3 py-2 border-b border-amber-200 bg-amber-50 flex items-center gap-2"
+                },
                 div { class: "min-w-0 flex-1",
                     if let Some(version) = published_now {
                         span { class: "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800",
@@ -299,7 +304,12 @@ pub fn AnnotationLayerPanel(
                     button {
                         class: "px-3 py-1.5 text-xs bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium disabled:opacity-40 shrink-0",
                         disabled: publish_disabled,
-                        title: if dirty { t!("annot-publish-save-first") } else { t!("annot-publish-latest") },
+                        title:
+                        if dirty {
+                            t!("annot-publish-save-first")
+                        } else {
+                            t!("annot-publish-latest")
+                        },
                         onclick: move |_| {
                             let id = cx.layer_id.cloned().unwrap_or_default();
                             publishing.set(true);
@@ -322,7 +332,12 @@ pub fn AnnotationLayerPanel(
             if can_write && cx.layer_id.cloned().is_some() {
                 div { class: "px-3 py-2 border-b border-gray-200 flex items-center gap-2",
                     button {
-                        class: if placing_now { "px-3 py-1.5 text-xs bg-signal-600 text-white rounded-lg font-medium" } else { "px-3 py-1.5 text-xs bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50" },
+                        class:
+                        if placing_now {
+                            "px-3 py-1.5 text-xs bg-signal-600 text-white rounded-lg font-medium"
+                        } else {
+                            "px-3 py-1.5 text-xs bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50"
+                        },
                         onclick: move |_| cx.placing.toggle(),
                         {t!("annot-place-toggle")}
                     }
@@ -407,7 +422,12 @@ pub fn AnnotationLayerPanel(
                     for r in rows_now.clone() {
                         li { key: "row-{r.id}",
                             button {
-                                class: if cx.selected.cloned().as_deref() == Some(r.id.as_str()) { "w-full text-left px-3 py-2 hover:bg-gray-50 bg-signal-50" } else { "w-full text-left px-3 py-2 hover:bg-gray-50" },
+                                class:
+                                if cx.selected.cloned().as_deref() == Some(r.id.as_str()) {
+                                    "w-full text-left px-3 py-2 hover:bg-gray-50 bg-signal-50"
+                                } else {
+                                    "w-full text-left px-3 py-2 hover:bg-gray-50"
+                                },
                                 onclick: move |_| cx.selected.set(Some(r.id.clone())),
                                 div { class: "flex items-center gap-2",
                                     span { class: "inline-block h-2.5 w-2.5 rounded-full {crate::components::annotation_editor::popover::annot_dot_color(&r.kind)}" }

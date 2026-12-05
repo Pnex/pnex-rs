@@ -26,7 +26,7 @@ pub fn ConfirmDialog(
                 aria_label: "{title}",
                 onclick: move |event| event.stop_propagation(),
                 onkeydown: move |event| {
-                    if event.key() == Key::Escape {
+                    if event.key() == Key::Named(NamedKey::Escape) {
                         // Only the innermost dialog closes.
                         event.stop_propagation();
                         on_cancel.call(());

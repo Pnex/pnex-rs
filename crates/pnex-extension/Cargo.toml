@@ -14,13 +14,13 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = "0.11"
 wasm-bindgen = "0.2"
-wasm-bindgen-futures = "0.4"
 js-sys = "0.3"
 
 # snow pulls three getrandom generations: the browser's crypto.getRandomValues
 # for each (0.3 also needs `--cfg getrandom_backend="wasm_js"`, set by
 # build-dist.sh).
 [target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen-futures = "0.4"
 getrandom = { version = "0.2", features = ["js"] }
 getrandom03 = { package = "getrandom", version = "0.3", features = ["wasm_js"] }
 getrandom04 = { package = "getrandom", version = "0.4", features = ["wasm_js"] }

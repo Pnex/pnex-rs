@@ -147,7 +147,7 @@ pub fn TableGraph(
                             "data-testid": "table-node-{n.id}",
                             onclick: move |_| on_select.call(click.clone()),
                             onkeydown: move |e: KeyboardEvent| {
-                                if e.key() == Key::Enter {
+                                if e.key() == Key::Named(NamedKey::Enter) {
                                     on_select.call(key.clone());
                                 }
                             },

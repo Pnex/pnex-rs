@@ -458,7 +458,12 @@ pub fn Devices() -> Element {
             title: t!("nav-devices").to_string(),
             subtitle: Some(t!("devices-subtitle").to_string()),
             // Refresh is a list action: not shown on a device detail.
-            on_refresh: if selected().is_none() { Some(Callback::new(move |_| reload.with_mut(|r| *r += 1))) } else { None },
+            on_refresh:
+            if selected().is_none() {
+                Some(Callback::new(move |_| reload.with_mut(|r| *r += 1)))
+            } else {
+                None
+            },
             // Device detail open → no "+ Register" (we do not register
             // a device from another one's page).
             can_write,
@@ -607,7 +612,12 @@ pub fn Devices() -> Element {
                 ListStates {
                     state: list_state,
                     is_empty,
-                    empty_message: if filtered { t!("devices-empty-filtered").to_string() } else { t!("devices-empty").to_string() },
+                    empty_message:
+                    if filtered {
+                        t!("devices-empty-filtered").to_string()
+                    } else {
+                        t!("devices-empty").to_string()
+                    },
                     DataTable {
                         columns,
                         rows,
@@ -829,9 +839,19 @@ fn RebuildModal(
                             for opt in options {
                                 button {
                                     key: "{opt.label}",
-                                    class: if opt.active { "inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50" } else { "inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-teal-300 text-teal-700 hover:bg-teal-50 disabled:opacity-50" },
+                                    class:
+                                    if opt.active {
+                                        "inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50"
+                                    } else {
+                                        "inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-teal-300 text-teal-700 hover:bg-teal-50 disabled:opacity-50"
+                                    },
                                     disabled: launching() || opt.locked,
-                                    title: if opt.locked { t!("board-screen-locked").to_string() } else { String::new() },
+                                    title:
+                                    if opt.locked {
+                                        t!("board-screen-locked").to_string()
+                                    } else {
+                                        String::new()
+                                    },
                                     onclick: move |_| screen_pick.set(Some(opt.kind.clone())),
                                     {opt.label.clone()}
                                 }
@@ -1002,7 +1022,12 @@ fn BulkModal(
                             key: "{pk}",
                             class: "flex items-center justify-between gap-3 px-3 py-2 text-sm",
                             code { class: "font-medium", {device_id} }
-                            span { class: if ok { "text-xs text-gray-700" } else { "text-xs text-gray-500" },
+                            span { class:
+                                if ok {
+                                    "text-xs text-gray-700"
+                                } else {
+                                    "text-xs text-gray-500"
+                                },
                                 {text}
                             }
                         }

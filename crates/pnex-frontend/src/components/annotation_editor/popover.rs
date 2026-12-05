@@ -103,7 +103,12 @@ pub fn AnnotationPopover(item: ResolvedAnnotationItem, on_close: Callback<()>) -
                 // Target: resolved or dead (greyed out — tolerated reference, S7).
                 div {
                     hidden: surface,
-                    class: if is_dead { "mt-3 text-xs rounded-lg px-3 py-2 bg-gray-50 text-gray-500 border border-gray-100" } else { "mt-3 text-xs rounded-lg px-3 py-2 bg-signal-50 text-signal-800 border border-signal-100" },
+                    class:
+                    if is_dead {
+                        "mt-3 text-xs rounded-lg px-3 py-2 bg-gray-50 text-gray-500 border border-gray-100"
+                    } else {
+                        "mt-3 text-xs rounded-lg px-3 py-2 bg-signal-50 text-signal-800 border border-signal-100"
+                    },
                     {target_block}
                 }
 
@@ -118,8 +123,18 @@ pub fn AnnotationPopover(item: ResolvedAnnotationItem, on_close: Callback<()>) -
                                         {value.unwrap_or_else(|| t!("annot-popover-none").to_string())}
                                     }
                                 }
-                                span { class: if connected { "ml-auto inline-flex items-center gap-1 text-emerald-600" } else { "ml-auto inline-flex items-center gap-1 text-gray-500" },
-                                    span { class: if connected { "h-2 w-2 rounded-full bg-emerald-500" } else { "h-2 w-2 rounded-full bg-gray-300" } }
+                                span { class:
+                                    if connected {
+                                        "ml-auto inline-flex items-center gap-1 text-emerald-600"
+                                    } else {
+                                        "ml-auto inline-flex items-center gap-1 text-gray-500"
+                                    },
+                                    span { class:
+                                        if connected {
+                                            "h-2 w-2 rounded-full bg-emerald-500"
+                                        } else {
+                                            "h-2 w-2 rounded-full bg-gray-300"
+                                        } }
                                     {
                                         if connected {
                                             t!("annot-popover-connected").to_string()

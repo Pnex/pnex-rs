@@ -23,7 +23,7 @@ static RELOAD: GlobalSignal<u32> = GlobalSignal::new(|| 0);
 
 fn loaded() -> Option<Roles> {
     // Outside a running app (unit tests) nothing is loaded.
-    dioxus::dioxus_core::Runtime::try_current()?;
+    dioxus::core::Runtime::try_current()?;
     let org_id = org::current()?;
     ROLES.read().clone().filter(|r| r.org_id == org_id)
 }

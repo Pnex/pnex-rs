@@ -113,7 +113,12 @@ pub(super) fn VisionDetectForm(
                                 key: "{label}",
                                 r#type: "button",
                                 disabled: !can_write,
-                                class: if on { "px-2 py-0.5 rounded-full text-xs bg-fuchsia-600 text-white" } else { "px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-700 hover:bg-gray-200" },
+                                class:
+                                if on {
+                                    "px-2 py-0.5 rounded-full text-xs bg-fuchsia-600 text-white"
+                                } else {
+                                    "px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-700 hover:bg-gray-200"
+                                },
                                 onclick: {
                                     let label = label.clone();
                                     move |_| {
@@ -140,7 +145,12 @@ pub(super) fn VisionDetectForm(
             label { class: "block",
                 span { class: FIELD_LABEL, {t!("flows-vision-min-score")} }
                 input {
-                    class: if score_invalid() { "w-full px-2 py-1.5 border border-red-400 bg-red-50 rounded-lg text-sm" } else { "w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm" },
+                    class:
+                    if score_invalid() {
+                        "w-full px-2 py-1.5 border border-red-400 bg-red-50 rounded-lg text-sm"
+                    } else {
+                        "w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm"
+                    },
                     r#type: "number",
                     min: "0",
                     max: "1",
@@ -200,7 +210,12 @@ pub(super) fn VisionDetectForm(
             label { class: "block",
                 span { class: FIELD_LABEL, {t!("flows-camera-max-fps")} }
                 input {
-                    class: if fps_invalid() { "w-full px-2 py-1.5 border border-red-400 bg-red-50 rounded-lg text-sm" } else { "w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm" },
+                    class:
+                    if fps_invalid() {
+                        "w-full px-2 py-1.5 border border-red-400 bg-red-50 rounded-lg text-sm"
+                    } else {
+                        "w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm"
+                    },
                     r#type: "number",
                     min: "0",
                     max: "25",

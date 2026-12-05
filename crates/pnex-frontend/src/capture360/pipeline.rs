@@ -91,7 +91,7 @@ pub fn start_finish_job(frames: Arc<Mutex<Vec<CapturedFrame>>>, hfov_deg: f32) {
         if spawned.is_ok() { "ok" } else { "FAILED" }
     ));
 
-    dioxus::dioxus_core::spawn_forever(async move {
+    dioxus::core::spawn_forever(async move {
         // Non-blocking wait for the stitch result (with the hfov adjusted
         // to the real orientation of the frames — see stitch_frames).
         let (stitched, s_hfov) = loop {
@@ -206,7 +206,7 @@ async fn submit_server_job(
 /// the media asset reloads in the media UI (new version served by
 /// the backend on a page pull).
 fn spawn_job_poller(asset_id: String, job_id: String) {
-    dioxus::dioxus_core::spawn_forever(async move {
+    dioxus::core::spawn_forever(async move {
         for _ in 0..450 {
             crate::util::sleep(std::time::Duration::from_secs(2)).await;
             match api::stitch_jobs::get(&job_id).await {

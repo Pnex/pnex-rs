@@ -134,8 +134,8 @@ pub fn ScrubBar(
                 onpointerleave: move |_| dragging.set(false),
                 onkeydown: move |e| {
                     let step = match e.key() {
-                        Key::ArrowLeft => -1.0,
-                        Key::ArrowRight => 1.0,
+                        Key::Named(NamedKey::ArrowLeft) => -1.0,
+                        Key::Named(NamedKey::ArrowRight) => 1.0,
                         _ => return,
                     };
                     on_seek.call((at.unwrap_or(0.0) + step).clamp(0.0, 100.0));

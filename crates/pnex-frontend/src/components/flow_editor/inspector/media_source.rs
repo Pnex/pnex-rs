@@ -124,7 +124,12 @@ pub(super) fn MediaSourceForm(
             label { class: "block",
                 span { class: FIELD_LABEL, {t!("flows-media-source-min-confidence")} }
                 input {
-                    class: if conf_invalid() { "w-full px-2 py-1.5 border border-red-400 bg-red-50 rounded-lg text-sm" } else { "w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm" },
+                    class:
+                    if conf_invalid() {
+                        "w-full px-2 py-1.5 border border-red-400 bg-red-50 rounded-lg text-sm"
+                    } else {
+                        "w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm"
+                    },
                     r#type: "number",
                     min: "0",
                     max: "1",

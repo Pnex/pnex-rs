@@ -716,7 +716,12 @@ fn stepper(current: Step) -> Element {
                     if index > 0 {
                         span { class: "text-gray-300 mx-0.5", "→" }
                     }
-                    span { class: if index <= current_index { "flex items-center justify-center w-7 h-7 rounded-full text-xs font-semibold bg-signal-600 text-white" } else { "flex items-center justify-center w-7 h-7 rounded-full text-xs font-semibold bg-gray-200 text-gray-500" },
+                    span { class:
+                        if index <= current_index {
+                            "flex items-center justify-center w-7 h-7 rounded-full text-xs font-semibold bg-signal-600 text-white"
+                        } else {
+                            "flex items-center justify-center w-7 h-7 rounded-full text-xs font-semibold bg-gray-200 text-gray-500"
+                        },
                         "{index + 1}"
                     }
                     // Phone: only the current step keeps its label, so the

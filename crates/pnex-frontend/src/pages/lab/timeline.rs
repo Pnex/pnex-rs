@@ -287,7 +287,12 @@ pub(super) fn LabTimeline(
                 PlayButton { playing, on_toggle: move |_| on_play.call(!playing) }
                 // Photos have no time: their rank alone.
                 Clock {
-                    time: if base == TimeBase::Rank { format!("{} / {}", pos + 1, src.frames.len()) } else { base.clock(cursor) },
+                    time:
+                    if base == TimeBase::Rank {
+                        format!("{} / {}", pos + 1, src.frames.len())
+                    } else {
+                        base.clock(cursor)
+                    },
                     sub: (base != TimeBase::Rank).then(|| format!("{} / {}", pos + 1, src.frames.len())),
                 }
                 SpeedPicker {
@@ -322,7 +327,12 @@ pub(super) fn LabTimeline(
                 }
                 div { class: "ml-auto flex items-center gap-1",
                     button {
-                        class: if show_classes() { "h-8 rounded-md border border-signal bg-signal-soft px-2.5 text-sm text-signal" } else { "h-8 rounded-md border border-line-strong bg-surface px-2.5 text-sm text-ink hover:bg-gray-50" },
+                        class:
+                        if show_classes() {
+                            "h-8 rounded-md border border-signal bg-signal-soft px-2.5 text-sm text-signal"
+                        } else {
+                            "h-8 rounded-md border border-line-strong bg-surface px-2.5 text-sm text-ink hover:bg-gray-50"
+                        },
                         r#type: "button",
                         "aria-pressed": show_classes(),
                         title: t!("lab-tl-classes-help"),

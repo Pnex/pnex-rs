@@ -28,7 +28,12 @@ pub(super) fn EventLogForm(mut cx: EditorCx, initial: EventLogConfig, can_write:
             label { class: "block",
                 span { class: FIELD_LABEL, {t!("flows-event-log-stream")} }
                 input {
-                    class: if stream_bad { "w-full px-2 py-1.5 border border-red-400 bg-red-50 rounded-lg text-sm" } else { "w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm" },
+                    class:
+                    if stream_bad {
+                        "w-full px-2 py-1.5 border border-red-400 bg-red-50 rounded-lg text-sm"
+                    } else {
+                        "w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm"
+                    },
                     r#type: "text",
                     value: "{stream}",
                     placeholder: "events",
@@ -90,7 +95,12 @@ pub(super) fn EventLogForm(mut cx: EditorCx, initial: EventLogConfig, can_write:
             label { class: "block",
                 span { class: FIELD_LABEL, {t!("flows-event-log-message")} }
                 textarea {
-                    class: if message_len > MESSAGE_MAX { "w-full h-16 px-2 py-1.5 border border-red-400 bg-red-50 rounded-lg text-sm" } else { "w-full h-16 px-2 py-1.5 border border-gray-300 rounded-lg text-sm" },
+                    class:
+                    if message_len > MESSAGE_MAX {
+                        "w-full h-16 px-2 py-1.5 border border-red-400 bg-red-50 rounded-lg text-sm"
+                    } else {
+                        "w-full h-16 px-2 py-1.5 border border-gray-300 rounded-lg text-sm"
+                    },
                     value: "{message}",
                     disabled: !can_write,
                     oninput: move |event| {

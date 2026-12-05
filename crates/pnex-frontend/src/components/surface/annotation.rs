@@ -214,7 +214,12 @@ pub fn AnnotModeToggle(
             for (m, key) in options {
                 button {
                     key: "{key}",
-                    class: if m == mode { "px-2.5 py-1.5 text-xs font-medium bg-signal-600 text-white" } else { "px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-white" },
+                    class:
+                    if m == mode {
+                        "px-2.5 py-1.5 text-xs font-medium bg-signal-600 text-white"
+                    } else {
+                        "px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-white"
+                    },
                     aria_pressed: if m == mode { "true" } else { "false" },
                     onclick: move |_| on_change.call(m),
                     {dioxus_i18n::t!(key)}
@@ -240,7 +245,12 @@ pub fn AnnotationCardsOverlay(
         div {
             id: "{overlay_id}",
             // Flat cards may stand above the image top edge: no clipping.
-            class: if flat { "absolute inset-0 z-20 pointer-events-none" } else { "absolute inset-0 z-20 pointer-events-none overflow-hidden" },
+            class:
+            if flat {
+                "absolute inset-0 z-20 pointer-events-none"
+            } else {
+                "absolute inset-0 z-20 pointer-events-none overflow-hidden"
+            },
             for (item, w) in widgets {
                 if flat {
                     if let pnex_core::AnnotationGeometry::Flat { x, y } = item.geometry {

@@ -144,7 +144,12 @@ pub(crate) fn PinCard(
     };
 
     rsx! {
-        div { class: if connected { "rounded-lg border border-gray-200 p-4 space-y-3" } else { "rounded-lg border border-gray-200 p-4 space-y-3 opacity-90" },
+        div { class:
+            if connected {
+                "rounded-lg border border-gray-200 p-4 space-y-3"
+            } else {
+                "rounded-lg border border-gray-200 p-4 space-y-3 opacity-90"
+            },
             // Explicit read-only when the device is offline: the
             // controls are already disabled (`disabled: busy() || !connected`),
             // the banner says why.
@@ -263,9 +268,10 @@ pub(crate) fn PinCard(
                             interval_ms: None,
                             confirm_stop_flows: None,
                         };
+                        let dim = if is_reserved { "opacity-40 " } else { "" };
                         rsx! {
                             button {
-                                class: if is_reserved { "px-3 py-1.5 text-xs font-semibold text-white rounded-lg transition-colors opacity-40 {toggle_class}" } else { "px-3 py-1.5 text-xs font-semibold text-white rounded-lg transition-colors {toggle_class}" },
+                                class: "px-3 py-1.5 text-xs font-semibold text-white rounded-lg transition-colors {dim}{toggle_class}",
                                 disabled: busy() || !connected || is_reserved,
                                 onclick: move |_| send(cmd.clone()),
                                 {toggle_label}
@@ -420,7 +426,12 @@ fn DutyControl(
     let mut duty = use_signal(move || initial.to_string());
     let mut busy = use_signal(|| false);
     rsx! {
-        div { class: if disabled { "flex items-center gap-1 opacity-40" } else { "flex items-center gap-1" },
+        div { class:
+            if disabled {
+                "flex items-center gap-1 opacity-40"
+            } else {
+                "flex items-center gap-1"
+            },
             input {
                 r#type: "number",
                 class: "w-16 px-2 py-1.5 border border-gray-300 rounded-lg text-xs",

@@ -640,7 +640,12 @@ fn ItemView(
                 class: if item.dim { "opacity-40" },
                 style: "left: {left}%; top: {top}px; {axis::anchor(left)}",
                 title: "{tip}",
-                "data-testid": if item.kind == ItemKind::Signal { "timeline-signal" } else { "timeline-proposal" },
+                "data-testid":
+                if item.kind == ItemKind::Signal {
+                    "timeline-signal"
+                } else {
+                    "timeline-proposal"
+                },
                 onpointerdown: move |e: PointerEvent| e.stop_propagation(),
                 onclick: move |_| on_item.call((lane_id.clone(), id.clone())),
                 span { class: "truncate", "{item.label}" }
@@ -663,7 +668,12 @@ fn ItemView(
         if period {
             div {
                 class: "pointer-events-none absolute h-3 rounded-sm border",
-                class: if item.selected { "border-signal bg-signal-soft" } else { "border-ink bg-gray-100" },
+                class:
+                if item.selected {
+                    "border-signal bg-signal-soft"
+                } else {
+                    "border-ink bg-gray-100"
+                },
                 style: "left: {left}%; width: max(6px, {right - left}%); top: {top + 4.0}px",
             }
         }
@@ -694,7 +704,7 @@ fn ItemView(
                 }
             },
             onkeydown: move |e: KeyboardEvent| {
-                if e.key() == Key::Enter {
+                if e.key() == Key::Named(NamedKey::Enter) {
                     on_item.call((key_lane.clone(), key_id.clone()));
                 }
             },
@@ -709,7 +719,12 @@ fn ItemView(
             if !item.label.is_empty() {
                 span {
                     class: "relative rounded-md border bg-surface px-1.5 leading-5",
-                    class: if item.selected || item.targeted { "border-signal text-signal" } else { "border-line-strong text-ink" },
+                    class:
+                    if item.selected || item.targeted {
+                        "border-signal text-signal"
+                    } else {
+                        "border-line-strong text-ink"
+                    },
                     class: if item.targeted { "ring-2 ring-signal" },
                     class: if period { "ml-1.5" },
                     span {

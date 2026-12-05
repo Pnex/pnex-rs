@@ -115,7 +115,7 @@ fn gate_layout(
                                     // Detached on purpose: `check()` flips GATE to Checking,
                                     // which unmounts this layout — a scoped `spawn` would be
                                     // cancelled mid-probe and leave the gate stuck on Checking.
-                                    dioxus::dioxus_core::spawn_forever(async {
+                                    dioxus::core::spawn_forever(async {
                                         crate::state::compat::check().await;
                                     });
                                 },

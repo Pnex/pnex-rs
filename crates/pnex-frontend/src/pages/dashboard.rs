@@ -307,7 +307,14 @@ pub fn Dashboard() -> Element {
                                             }
                                         }
                                         StateMark {
-                                            state: if device.live { State::Ok } else if device.last_seen.is_some() { State::Idle } else { State::Never },
+                                            state:
+                                            if device.live {
+                                                State::Ok
+                                            } else if device.last_seen.is_some() {
+                                                State::Idle
+                                            } else {
+                                                State::Never
+                                            },
                                             label: device
                                                 .last_seen
                                                 .as_deref()

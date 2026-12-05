@@ -543,7 +543,7 @@ pub fn PoiTreeSection(
                     value: "{new_folder}",
                     oninput: move |e| new_folder.set(e.value()),
                     onkeydown: move |e| {
-                        if e.key() == Key::Enter {
+                        if e.key() == Key::Named(NamedKey::Enter) {
                             create_folder_now(());
                         }
                     },
@@ -559,7 +559,12 @@ pub fn PoiTreeSection(
                     // handle + D43 placement card.
                     div {
                         key: "{row.key}",
-                        class: if row.is_dragged { "flex items-start gap-1 opacity-40" } else { "flex items-start gap-1" },
+                        class:
+                        if row.is_dragged {
+                            "flex items-start gap-1 opacity-40"
+                        } else {
+                            "flex items-start gap-1"
+                        },
                         span {
                             class: "select-none cursor-grab text-gray-300 hover:text-gray-500 pt-2 shrink-0",
                             onpointerdown: move |e| {
@@ -620,7 +625,16 @@ pub fn PoiTreeSection(
                 } else {
                     button {
                         key: "{row.key}",
-                        class: if row.is_dragged { "w-full text-left px-2 py-1.5 flex items-center gap-1 rounded opacity-40 transition-colors" } else if row.is_folder { "w-full text-left px-2 py-1.5 flex items-center gap-1 rounded hover:bg-signal-50 transition-colors" } else if row.is_previewed { "w-full text-left px-2 py-1.5 flex items-center gap-1 rounded bg-signal-50 transition-colors" } else { "w-full text-left px-2 py-1.5 flex items-center gap-1 rounded hover:bg-gray-50 transition-colors" },
+                        class:
+                        if row.is_dragged {
+                            "w-full text-left px-2 py-1.5 flex items-center gap-1 rounded opacity-40 transition-colors"
+                        } else if row.is_folder {
+                            "w-full text-left px-2 py-1.5 flex items-center gap-1 rounded hover:bg-signal-50 transition-colors"
+                        } else if row.is_previewed {
+                            "w-full text-left px-2 py-1.5 flex items-center gap-1 rounded bg-signal-50 transition-colors"
+                        } else {
+                            "w-full text-left px-2 py-1.5 flex items-center gap-1 rounded hover:bg-gray-50 transition-colors"
+                        },
                         style: format!("padding-left: {}px", row.depth * 14 + 4),
                         onpointerup: move |e| {
                             e.stop_propagation();
@@ -665,7 +679,14 @@ pub fn PoiTreeSection(
                         } else {
                             KindIcon { kind: row.icon_kind.clone().unwrap_or_default() }
                         }
-                        span { class: if row.is_dead { "truncate text-xs text-gray-500 line-through flex-1" } else if row.is_folder { "truncate text-sm font-medium text-gray-900 flex-1" } else { "truncate text-sm text-gray-700 flex-1" },
+                        span { class:
+                            if row.is_dead {
+                                "truncate text-xs text-gray-500 line-through flex-1"
+                            } else if row.is_folder {
+                                "truncate text-sm font-medium text-gray-900 flex-1"
+                            } else {
+                                "truncate text-sm text-gray-700 flex-1"
+                            },
                             {row.name.clone()}
                         }
                         if let Some(sub) = &row.subtitle {
@@ -676,8 +697,18 @@ pub fn PoiTreeSection(
                         // pinned by the drawer).
                         if let Some(pin_target) = row.pin_target.clone() {
                             span {
-                                class: if row.is_pinned { "shrink-0 text-yellow-500 cursor-pointer hover:text-yellow-600 text-sm leading-none" } else { "shrink-0 text-gray-300 hover:text-yellow-500 cursor-pointer text-sm leading-none" },
-                                title: if row.is_pinned { t!("poi-unpin").to_string() } else { t!("poi-pin").to_string() },
+                                class:
+                                if row.is_pinned {
+                                    "shrink-0 text-yellow-500 cursor-pointer hover:text-yellow-600 text-sm leading-none"
+                                } else {
+                                    "shrink-0 text-gray-300 hover:text-yellow-500 cursor-pointer text-sm leading-none"
+                                },
+                                title:
+                                if row.is_pinned {
+                                    t!("poi-unpin").to_string()
+                                } else {
+                                    t!("poi-pin").to_string()
+                                },
                                 onclick: move |e| {
                                     e.stop_propagation();
                                     on_pin.call(pin_target.clone());
@@ -835,7 +866,7 @@ fn DevicePlacementRow(
                         autofocus: true,
                         oninput: move |e| value.set(e.value()),
                         onkeydown: move |e| {
-                            if e.key() == Key::Enter {
+                            if e.key() == Key::Named(NamedKey::Enter) {
                                 on_save_location.call((placement_id, value()));
                                 editing.set(false);
                             }

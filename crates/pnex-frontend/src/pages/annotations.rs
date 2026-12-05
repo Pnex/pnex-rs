@@ -215,6 +215,16 @@ pub fn Annotations() -> Element {
     let preview_now = preview();
     // Leaving the editor would drop unsaved edits (panel re-boots).
     let preview_disabled = cx.is_dirty();
+    let preview_class = if preview_now {
+        "ml-auto inline-flex items-center px-3 py-1.5 text-xs font-medium bg-signal-600 text-white rounded-lg"
+    } else {
+        "ml-auto inline-flex items-center px-3 py-1.5 text-xs text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-40"
+    };
+    let preview_title = if preview_disabled {
+        t!("annot-preview-save-first")
+    } else {
+        t!("annot-preview-hint")
+    };
     let sets_now = page_slice(&sets, sets_page());
     let sets_other = sets.clone();
     let media_filter_now = selected_media_filter.cloned();
@@ -392,9 +402,9 @@ pub fn Annotations() -> Element {
                         })}
                         if open_set.as_ref().is_some_and(|s| s.media_asset_id.is_some() || s.tour_id.is_some()) {
                             button {
-                                class: if preview_now { "ml-auto inline-flex items-center px-3 py-1.5 text-xs font-medium bg-signal-600 text-white rounded-lg" } else { "ml-auto inline-flex items-center px-3 py-1.5 text-xs text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-40" },
+                                class: preview_class,
                                 disabled: !preview_now && preview_disabled,
-                                title: if preview_disabled { t!("annot-preview-save-first") } else { t!("annot-preview-hint") },
+                                title: preview_title,
                                 onclick: move |_| preview.toggle(),
                                 icons::Eye { class: "h-3.5 w-3.5 mr-1" }
                                 if preview_now {

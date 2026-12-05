@@ -59,7 +59,12 @@ pub(super) fn ModeTabs(modes: Vec<Mode>, current: Mode, on_pick: EventHandler<Mo
                     role: "tab",
                     "aria-selected": m == current,
                     "data-testid": "pipe-mode",
-                    class: if m == current { "rounded-md bg-surface px-3 py-1 text-sm font-medium text-ink shadow-sm" } else { "rounded-md px-3 py-1 text-sm text-slate hover:text-ink" },
+                    class:
+                    if m == current {
+                        "rounded-md bg-surface px-3 py-1 text-sm font-medium text-ink shadow-sm"
+                    } else {
+                        "rounded-md px-3 py-1 text-sm text-slate hover:text-ink"
+                    },
                     onclick: move |_| on_pick.call(m),
                     {label(m)}
                 }

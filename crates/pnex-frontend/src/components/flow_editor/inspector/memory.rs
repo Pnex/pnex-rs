@@ -110,7 +110,12 @@ pub(super) fn MemoryWriteForm(
             label { class: "block",
                 span { class: FIELD_LABEL, {t!("flows-memory-key")} }
                 input {
-                    class: if key_bad { "w-full px-2 py-1.5 border border-red-400 bg-red-50 rounded-lg text-sm font-mono" } else { "w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm font-mono" },
+                    class:
+                    if key_bad {
+                        "w-full px-2 py-1.5 border border-red-400 bg-red-50 rounded-lg text-sm font-mono"
+                    } else {
+                        "w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm font-mono"
+                    },
                     r#type: "text",
                     value: "{key}",
                     placeholder: "cycle.p1",
@@ -128,7 +133,12 @@ pub(super) fn MemoryWriteForm(
                         );
                     },
                 }
-                span { class: if key_bad { "text-xs text-red-600 mt-1 block" } else { "text-xs text-gray-500 mt-1 block" },
+                span { class:
+                    if key_bad {
+                        "text-xs text-red-600 mt-1 block"
+                    } else {
+                        "text-xs text-gray-500 mt-1 block"
+                    },
                     {t!("flows-memory-key-rule", max : MEMORY_KEY_MAX_LEN)}
                 }
             }
@@ -150,7 +160,12 @@ pub(super) fn MemoryWriteForm(
                         );
                     },
                 }
-                span { class: if ttl_bad { "text-xs text-red-600 mt-1 block" } else { "text-xs text-gray-500 mt-1 block" },
+                span { class:
+                    if ttl_bad {
+                        "text-xs text-red-600 mt-1 block"
+                    } else {
+                        "text-xs text-gray-500 mt-1 block"
+                    },
                     {t!("flows-memory-ttl-help")}
                 }
             }
@@ -252,7 +267,7 @@ pub(super) fn MemoryReadForm(
                             placeholder: "cycle.p1",
                             oninput: move |event| draft.set(event.value()),
                             onkeydown: move |event| {
-                                if event.key() == Key::Enter {
+                                if event.key() == Key::Named(NamedKey::Enter) {
                                     add_key();
                                 }
                             },

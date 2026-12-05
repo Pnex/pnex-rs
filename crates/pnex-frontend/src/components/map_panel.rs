@@ -93,7 +93,12 @@ pub fn MapPanelRow(
     rsx! {
         button {
             r#type: "button",
-            class: if selected { "w-full text-left px-4 py-2.5 border-b border-gray-100 bg-signal-50 transition-colors" } else { "w-full text-left px-4 py-2.5 border-b border-gray-100 hover:bg-gray-50 transition-colors" },
+            class:
+            if selected {
+                "w-full text-left px-4 py-2.5 border-b border-gray-100 bg-signal-50 transition-colors"
+            } else {
+                "w-full text-left px-4 py-2.5 border-b border-gray-100 hover:bg-gray-50 transition-colors"
+            },
             onclick: move |_| onclick.call(()),
             div { class: "flex items-center gap-2",
                 {lead}

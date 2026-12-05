@@ -12,7 +12,12 @@ pub(super) fn CalcForm(mut cx: EditorCx, initial: CalcConfig, can_write: bool) -
             label { class: "block",
                 span { class: FIELD_LABEL, {t!("flows-calc-expression")} }
                 textarea {
-                    class: if !errors.cloned().is_empty() { "w-full h-20 px-2 py-1.5 border border-red-400 rounded-lg text-sm font-mono" } else { "w-full h-20 px-2 py-1.5 border border-gray-300 rounded-lg text-sm font-mono" },
+                    class:
+                    if !errors.cloned().is_empty() {
+                        "w-full h-20 px-2 py-1.5 border border-red-400 rounded-lg text-sm font-mono"
+                    } else {
+                        "w-full h-20 px-2 py-1.5 border border-gray-300 rounded-lg text-sm font-mono"
+                    },
                     value: "{expression}",
                     disabled: !can_write,
                     oninput: move |event| {
@@ -108,7 +113,12 @@ pub(super) fn ValueForm(mut cx: EditorCx, initial: ValueConfig, can_write: bool)
             // ── Pane toggle: key/value (non-developers) vs raw JSON ──
             div { class: "flex gap-1",
                 button {
-                    class: if pane() == ValuePane::Kv { "px-2 py-0.5 rounded-full text-xs bg-signal-600 text-white" } else { "px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-600 hover:bg-gray-200" },
+                    class:
+                    if pane() == ValuePane::Kv {
+                        "px-2 py-0.5 rounded-full text-xs bg-signal-600 text-white"
+                    } else {
+                        "px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-600 hover:bg-gray-200"
+                    },
                     disabled: !can_write,
                     onclick: move |_| {
                         pane.set(ValuePane::Kv);
@@ -116,7 +126,12 @@ pub(super) fn ValueForm(mut cx: EditorCx, initial: ValueConfig, can_write: bool)
                     {t!("flows-value-pane-kv")}
                 }
                 button {
-                    class: if pane() == ValuePane::Json { "px-2 py-0.5 rounded-full text-xs bg-signal-600 text-white" } else { "px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-600 hover:bg-gray-200" },
+                    class:
+                    if pane() == ValuePane::Json {
+                        "px-2 py-0.5 rounded-full text-xs bg-signal-600 text-white"
+                    } else {
+                        "px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-600 hover:bg-gray-200"
+                    },
                     disabled: !can_write,
                     onclick: move |_| {
                         raw.set(value_json_to_raw(&value.read().clone()));

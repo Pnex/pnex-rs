@@ -63,7 +63,12 @@ pub(super) fn PivotPanel() -> Element {
                                         for (j, v) in row.iter().enumerate() {
                                             td {
                                                 key: "{j}",
-                                                class: if j == 0 { "border-b border-line px-2 py-1 text-ink font-medium" } else { "border-b border-line px-2 py-1 text-ink text-right" },
+                                                class:
+                                                if j == 0 {
+                                                    "border-b border-line px-2 py-1 text-ink font-medium"
+                                                } else {
+                                                    "border-b border-line px-2 py-1 text-ink text-right"
+                                                },
                                                 "{v}"
                                             }
                                         }

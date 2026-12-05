@@ -212,7 +212,12 @@ pub fn NotifyTemplateForm(
 
     rsx! {
         crate::components::modal::Modal {
-            title: if is_edit || saved { t!("notify-edit-template-title").to_string() } else { t!("notify-new-template-title").to_string() },
+            title:
+            if is_edit || saved {
+                t!("notify-edit-template-title").to_string()
+            } else {
+                t!("notify-new-template-title").to_string()
+            },
             max_width: "max-w-2xl".to_string(),
             on_close,
             div { class: "space-y-4",

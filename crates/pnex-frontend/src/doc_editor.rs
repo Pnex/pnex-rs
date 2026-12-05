@@ -148,7 +148,7 @@ pub async fn reconnect(host: &str, ws_url: &str) {
 /// Fire-and-forget unmount (component drop).
 pub fn unmount(host: &str) {
     let js = format!("window.pnexDoc?.unmount({})", lit(host));
-    dioxus::dioxus_core::spawn_forever(async move {
+    dioxus::core::spawn_forever(async move {
         eval(&js).await;
     });
 }

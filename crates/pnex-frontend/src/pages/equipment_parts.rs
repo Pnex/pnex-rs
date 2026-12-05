@@ -254,7 +254,12 @@ pub fn EquipmentParts(object: ObjectView) -> Element {
                 for line in lines.into_iter().filter(|l| l.applies || all()) {
                     li {
                         key: "{line.part_id}",
-                        class: if line.applies { "flex items-center gap-3 px-3 py-2" } else { "flex items-center gap-3 px-3 py-2 opacity-50" },
+                        class:
+                        if line.applies {
+                            "flex items-center gap-3 px-3 py-2"
+                        } else {
+                            "flex items-center gap-3 px-3 py-2 opacity-50"
+                        },
                         "data-testid": "equipment-part",
                         span { class: "w-12 shrink-0 font-mono text-xs text-slate",
                             {line.attrs.get("position").and_then(Value::as_str).unwrap_or("").to_string()}

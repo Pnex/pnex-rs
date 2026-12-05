@@ -119,7 +119,7 @@ fn capture_impl(msgs: CaptureMessages) -> bool {
 /// version 1, then purges the temporary file in every case.
 #[cfg(target_os = "android")]
 fn spawn_watcher(temp: std::path::PathBuf, captured: String, failed: String) {
-    dioxus::dioxus_core::spawn_forever(async move {
+    dioxus::core::spawn_forever(async move {
         // Global timeout ~10 min (login bridge style: 500 ms × 1200).
         let mut last_size: Option<u64> = None;
         let mut stable: u32 = 0;

@@ -78,7 +78,12 @@ pub fn EdgeRefs() -> Element {
                     for tab_def in [(Tab::Wifi, "edgerefs-tab-wifi"), (Tab::Hosts, "edgerefs-tab-hosts")] {
                         button {
                             key: "{tab_def.1}",
-                            class: if tab() == tab_def.0 { crate::components::ui::TAB_ACTIVE } else { crate::components::ui::TAB },
+                            class:
+                            if tab() == tab_def.0 {
+                                crate::components::ui::TAB_ACTIVE
+                            } else {
+                                crate::components::ui::TAB
+                            },
                             r#type: "button",
                             role: "tab",
                             aria_selected: tab() == tab_def.0,

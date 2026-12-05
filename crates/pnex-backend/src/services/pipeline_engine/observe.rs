@@ -643,15 +643,14 @@ pub async fn partitions(
 
 /// Items read per hour over the last day (D1079).
 async fn items_per_hour(db: &impl ConnectionTrait, org: i64, pipeline: &str) -> Result<f64, DbErr> {
-    Ok(db
-        .query_one_raw(stmt(
-            "SELECT COALESCE(SUM(items), 0)::float8 / 24 AS rate FROM pipeline_runs \
+    db.query_one_raw(stmt(
+        "SELECT COALESCE(SUM(items), 0)::float8 / 24 AS rate FROM pipeline_runs \
              WHERE org_id = $1 AND pipeline = $2 AND state <> 'running' \
                AND finished_at > now() - interval '24 hours'",
-            vec![org.into(), pipeline.into()],
-        ))
-        .await?
-        .map_or(Ok(0.0), |r| r.try_get("", "rate"))?)
+        vec![org.into(), pipeline.into()],
+    ))
+    .await?
+    .map_or(Ok(0.0), |r| r.try_get("", "rate"))
 }
 
 /// A page of the partitions at the measured rate (`…/partitions`).
@@ -1085,49 +1084,6 @@ async fn tables(
     Ok(out)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// D1079: the end comes from the measured rate, never from a cadence.
-    #[test]
-    fn eta_comes_from_the_measured_rate() {
-        let now = DateTime::parse_from_rfc3339("2026-12-04T10:00:00Z")
-            .unwrap()
-            .with_timezone(&Utc);
-        assert_eq!(eta(0, 30.0, now).reason.as_deref(), Some("complete"));
-        let none = eta(10, 0.0, now);
-        assert_eq!(
-            (none.at, none.reason.as_deref()),
-            (None, Some("no_measure"))
-        );
-        let at = eta(60, 30.0, now);
-        assert_eq!(at.at.as_deref(), Some("2026-12-04T12:00:00Z"));
-        assert_eq!(at.reason, None);
-    }
-
-    /// A push back counts for its host: a 429, a 503 or a lost connection.
-    #[test]
-    fn push_backs_name_their_host() {
-        let f = |code, args| super::super::fail(code, args);
-        let url = "https://datafeed.example.org/a/b.bi5";
-        assert_eq!(
-            pushed_by(&f("http_status", json!({ "url": url, "status": 429 }))).as_deref(),
-            Some("datafeed.example.org")
-        );
-        assert_eq!(
-            pushed_by(&f("unreachable", json!({ "url": url }))).as_deref(),
-            Some("datafeed.example.org")
-        );
-        assert_eq!(
-            pushed_by(&f("http_status", json!({ "url": url, "status": 404 }))),
-            None
-        );
-        // A refusal of the pause itself is not a push back of the host.
-        assert_eq!(pushed_by(&f("throttled", json!({ "host": "x" }))), None);
-    }
-}
-
 /// Failed items of a group a page shows at most.
 const ERRORS_PER_CODE: i64 = 20;
 
@@ -1417,4 +1373,47 @@ pub async fn coverage(
             })
             .collect(),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// D1079: the end comes from the measured rate, never from a cadence.
+    #[test]
+    fn eta_comes_from_the_measured_rate() {
+        let now = DateTime::parse_from_rfc3339("2026-12-04T10:00:00Z")
+            .unwrap()
+            .with_timezone(&Utc);
+        assert_eq!(eta(0, 30.0, now).reason.as_deref(), Some("complete"));
+        let none = eta(10, 0.0, now);
+        assert_eq!(
+            (none.at, none.reason.as_deref()),
+            (None, Some("no_measure"))
+        );
+        let at = eta(60, 30.0, now);
+        assert_eq!(at.at.as_deref(), Some("2026-12-04T12:00:00Z"));
+        assert_eq!(at.reason, None);
+    }
+
+    /// A push back counts for its host: a 429, a 503 or a lost connection.
+    #[test]
+    fn push_backs_name_their_host() {
+        let f = |code, args| super::super::fail(code, args);
+        let url = "https://datafeed.example.org/a/b.bi5";
+        assert_eq!(
+            pushed_by(&f("http_status", json!({ "url": url, "status": 429 }))).as_deref(),
+            Some("datafeed.example.org")
+        );
+        assert_eq!(
+            pushed_by(&f("unreachable", json!({ "url": url }))).as_deref(),
+            Some("datafeed.example.org")
+        );
+        assert_eq!(
+            pushed_by(&f("http_status", json!({ "url": url, "status": 404 }))),
+            None
+        );
+        // A refusal of the pause itself is not a push back of the host.
+        assert_eq!(pushed_by(&f("throttled", json!({ "host": "x" }))), None);
+    }
 }

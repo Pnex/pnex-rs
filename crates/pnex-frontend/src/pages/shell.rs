@@ -93,7 +93,12 @@ fn ShellContent() -> Element {
 
             // Desktop sidebar — expanded w-64 or icon rail w-16 (full
             // literal classes via match, required by the Tailwind scan).
-            div { class: if rail { "hidden lg:fixed lg:inset-y-0 lg:flex lg:w-16 lg:flex-col lg:bg-rail lg:border-r lg:border-line" } else { "hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col lg:bg-rail lg:border-r lg:border-line" },
+            div { class:
+                if rail {
+                    "hidden lg:fixed lg:inset-y-0 lg:flex lg:w-16 lg:flex-col lg:bg-rail lg:border-r lg:border-line"
+                } else {
+                    "hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col lg:bg-rail lg:border-r lg:border-line"
+                },
                 // Rail toggle next to the logo, away from logout.
                 if rail {
                     div { class: "flex flex-col items-center gap-1 px-3 pt-4 pb-2",
@@ -144,7 +149,12 @@ fn ShellContent() -> Element {
                 // Mobile header
                 // Hidden while a full-screen editor is open: its own bar
                 // has the back button (saves 64 px of canvas on phones).
-                div { class: if *ui::EDITORS_OPEN.read() > 0 { "hidden" } else { "sticky top-0 z-40 lg:hidden" },
+                div { class:
+                    if *ui::EDITORS_OPEN.read() > 0 {
+                        "hidden"
+                    } else {
+                        "sticky top-0 z-40 lg:hidden"
+                    },
                     div { class: "flex h-14 items-center justify-between border-b border-line bg-rail px-2",
                         button {
                             class: "inline-flex h-11 w-11 items-center justify-center rounded-md text-ink hover:bg-surface",
@@ -774,7 +784,12 @@ fn SidebarFooter(rail: bool, on_navigate: Option<Callback<()>>) -> Element {
             crate::components::notice_bell::NoticeBell { rail }
             if crate::state::ai::visible() {
                 button {
-                    class: if rail { "flex w-full items-center justify-center rounded-md py-2 text-slate hover:bg-surface hover:text-ink" } else { "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-ink hover:bg-surface" },
+                    class:
+                    if rail {
+                        "flex w-full items-center justify-center rounded-md py-2 text-slate hover:bg-surface hover:text-ink"
+                    } else {
+                        "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-ink hover:bg-surface"
+                    },
                     r#type: "button",
                     title: "{ai_title}",
                     aria_label: "{ai_title}",
@@ -804,7 +819,12 @@ fn SidebarFooter(rail: bool, on_navigate: Option<Callback<()>>) -> Element {
                 div { class: "flex items-center gap-1",
                     Link {
                         to: Route::Profile {},
-                        class: if route == (Route::Profile {}) { "min-w-0 flex-1 truncate rounded-md px-2 py-2 text-sm font-semibold text-ink bg-surface" } else { "min-w-0 flex-1 truncate rounded-md px-2 py-2 text-sm text-slate hover:bg-surface hover:text-ink" },
+                        class:
+                        if route == (Route::Profile {}) {
+                            "min-w-0 flex-1 truncate rounded-md px-2 py-2 text-sm font-semibold text-ink bg-surface"
+                        } else {
+                            "min-w-0 flex-1 truncate rounded-md px-2 py-2 text-sm text-slate hover:bg-surface hover:text-ink"
+                        },
                         title: t!("nav-profile"),
                         onclick: move |_| {
                             if let Some(cb) = on_navigate {
@@ -961,18 +981,18 @@ fn SidebarSearch(
                     },
                     onkeydown: move |event| {
                         match event.key() {
-                            Key::ArrowDown => {
+                            Key::Named(NamedKey::ArrowDown) => {
                                 let len = flat.len();
                                 if len > 0 {
                                     let next = (active() + 1).min(len - 1);
                                     active.set(next);
                                 }
                             }
-                            Key::ArrowUp => {
+                            Key::Named(NamedKey::ArrowUp) => {
                                 let next = active().saturating_sub(1);
                                 active.set(next);
                             }
-                            Key::Enter => {
+                            Key::Named(NamedKey::Enter) => {
                                 let len = flat.len();
                                 let idx = active().min(len.saturating_sub(1));
                                 if let Some((entity_type, hit)) = flat.get(idx) {
@@ -983,7 +1003,7 @@ fn SidebarSearch(
                                     }
                                 }
                             }
-                            Key::Escape => {
+                            Key::Named(NamedKey::Escape) => {
                                 q.set(String::new());
                                 debounced.set(String::new());
                                 active.set(0);
@@ -1193,7 +1213,12 @@ fn SearchHitRow(
             }
         }
         button {
-            class: if active { "flex w-full items-center gap-3 px-3 py-2 text-left bg-signal-600/10" } else { "flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-gray-100" },
+            class:
+            if active {
+                "flex w-full items-center gap-3 px-3 py-2 text-left bg-signal-600/10"
+            } else {
+                "flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-gray-100"
+            },
             onclick: move |_| {
                 open_hit(&navigator, &entity_type, &hit);
                 if let Some(cb) = on_navigate {

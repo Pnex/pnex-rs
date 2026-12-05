@@ -116,7 +116,12 @@ fn SiteStep(site_id: String, text: String, strong: bool, unfold: Vec<String>) ->
     rsx! {
         button {
             r#type: "button",
-            class: if strong { "font-medium text-signal-700 hover:underline" } else { "hover:underline" },
+            class:
+            if strong {
+                "font-medium text-signal-700 hover:underline"
+            } else {
+                "hover:underline"
+            },
             onclick: move |_| {
                 *OPEN_POI.write() = Some(site_id.clone());
                 *OPEN_POI_FOLDERS.write() = unfold.clone();

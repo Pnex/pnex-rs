@@ -152,7 +152,12 @@ pub(super) fn RecordingImport(
                         oninput: move |e| every.set(e.value()),
                     }
                 }
-                p { class: if count.is_some() { "text-xs text-slate" } else { "text-xs text-amber-700" },
+                p { class:
+                    if count.is_some() {
+                        "text-xs text-slate"
+                    } else {
+                        "text-xs text-amber-700"
+                    },
                     "{hint}"
                 }
                 div { class: "flex justify-end gap-2 pt-2",

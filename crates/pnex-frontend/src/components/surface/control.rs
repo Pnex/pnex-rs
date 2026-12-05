@@ -469,7 +469,12 @@ pub fn ControlBody(
     let state_line = state_line.filter(|_| !compact);
     rsx! {
         div { class: frame, title: "{last_by}",
-            div { class: if compact { "hidden" } else { "flex items-center justify-between gap-2 px-3 pt-2" },
+            div { class:
+                if compact {
+                    "hidden"
+                } else {
+                    "flex items-center justify-between gap-2 px-3 pt-2"
+                },
                 span { class: "truncate text-xs font-medium text-gray-500", "{title}" }
                 if missing {
                     span { class: "shrink-0 rounded bg-red-50 px-1.5 text-xs font-medium text-red-700",

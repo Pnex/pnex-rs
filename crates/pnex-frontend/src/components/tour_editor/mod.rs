@@ -388,7 +388,12 @@ pub fn TourEditor(
         EditorShell {
             on_back,
             title: tour_name,
-            on_rename: if can_write { Some(Callback::new(move |name: String| save.call(Some(name)))) } else { None },
+            on_rename:
+            if can_write {
+                Some(Callback::new(move |name: String| save.call(Some(name))))
+            } else {
+                None
+            },
             status: editor_status,
             version: if saved_version() > 0 { Some(saved_version()) } else { None },
             extra_chips: rsx! {
@@ -494,7 +499,8 @@ pub fn TourEditor(
             tools: rsx! {
                 div {
                     button {
-                        class: if floors_panel_open() {
+                        class:
+                        if floors_panel_open() {
                             "flex h-10 w-10 items-center justify-center rounded-full bg-signal-600 text-white shadow-lg"
                         } else {
                             "flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 shadow-lg hover:bg-gray-50"
@@ -511,7 +517,8 @@ pub fn TourEditor(
                                 for (floor, is_active, count) in floor_buttons.clone() {
                                     button {
                                         key: "{floor.id}",
-                                        class: if is_active {
+                                        class:
+                                        if is_active {
                                             "w-full text-left px-2 py-1.5 text-sm rounded-lg bg-signal-50 text-signal-700 border border-signal-200"
                                         } else {
                                             "w-full text-left px-2 py-1.5 text-sm rounded-lg hover:bg-gray-50 text-gray-700 border border-transparent"
@@ -525,11 +532,7 @@ pub fn TourEditor(
                                         },
                                         div { class: "flex items-center justify-between gap-1",
                                             span { class: "truncate",
-                                                if floor.name.is_empty() {
-                                                    {floor.id.clone()}
-                                                } else {
-                                                    {floor.name.clone()}
-                                                }
+                                                {if floor.name.is_empty() { floor.id.clone() } else { floor.name.clone() }}
                                             }
                                             span { class: "text-xs text-gray-500", "{count}" }
                                         }
@@ -538,7 +541,8 @@ pub fn TourEditor(
                             }
                             if can_write {
                                 button {
-                                    class: if link_mode() {
+                                    class:
+                                    if link_mode() {
                                         "w-full px-2 py-1.5 text-sm text-amber-700 bg-amber-50 border border-amber-300 rounded-lg"
                                     } else {
                                         "w-full px-2 py-1.5 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"

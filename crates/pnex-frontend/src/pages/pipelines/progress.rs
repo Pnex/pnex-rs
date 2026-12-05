@@ -539,7 +539,12 @@ fn CoverageCard(pipeline_id: String, moved: i64) -> Element {
                             button {
                                 key: "{step_label(s)}",
                                 r#type: "button",
-                                class: if s == shown { "bg-signal-soft px-2 py-1 text-signal" } else { "px-2 py-1 text-slate hover:text-ink" },
+                                class:
+                                if s == shown {
+                                    "bg-signal-soft px-2 py-1 text-signal"
+                                } else {
+                                    "px-2 py-1 text-slate hover:text-ink"
+                                },
                                 "aria-pressed": "{s == shown}",
                                 onclick: move |_| async move {
                                     step.set(Some(s));
@@ -702,7 +707,7 @@ pub(super) fn Observer(pipeline_id: String, schedule: String, extra: Option<Elem
             beats += 1;
             // A due pipeline starts by itself: read it again, only less often.
             let fast = matches!(&*progress.peek(), Some(Some(Ok(p))) if moving(p.state));
-            if fast || beats % STILL_EVERY == 0 {
+            if fast || beats.is_multiple_of(STILL_EVERY) {
                 tick.with_mut(|n| *n += 1);
             }
         }

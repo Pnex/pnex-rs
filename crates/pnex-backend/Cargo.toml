@@ -167,7 +167,7 @@ chrono = { workspace = true }
 # the tree through loco (tokio-cron-scheduler).
 chrono-tz = "0.10"
 # Next runs of the flows that play a site recipe (D326); already locked via edgelink.
-croner = "4"
+croner = "5"
 # GPX track import (cases.md K26); MIT, same version as pnex-core's.
 quick-xml = "0.42"
 # Same versions as opendal: signs the S3 calls it has no API for (multipart listing).
@@ -183,7 +183,7 @@ tokio-tungstenite = { version = "0.30", features = ["rustls-tls-webpki-roots"] }
 # v10: a crypto backend must be chosen. rust_crypto (loco default):
 # also enabling aws_lc_rs would create a union of 2 backends -> runtime panic
 # ("exactly one of the 'rust_crypto' and 'aws_lc_rs' features")
-jsonwebtoken = { version = "11", features = ["rust_crypto"] }
+jsonwebtoken = { version = "12", features = ["rust_crypto"] }
 thiserror = "2"
 # Assistant knowledge cards embedded in the binary (D142, MIT/Apache-2.0).
 include_dir = "0.7"

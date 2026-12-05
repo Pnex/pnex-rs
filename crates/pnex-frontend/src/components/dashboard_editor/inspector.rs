@@ -594,7 +594,12 @@ fn widget_panel(
             AppearancePanel { cx, widget: w.clone(), can_write }
             div { class: "pt-2 flex flex-col gap-2 border-t border-gray-100",
                 button {
-                    class: if can_write && !is_app { "inline-flex items-center justify-center px-3 py-1.5 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50" } else { "hidden" },
+                    class:
+                    if can_write && !is_app {
+                        "inline-flex items-center justify-center px-3 py-1.5 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50"
+                    } else {
+                        "hidden"
+                    },
                     onclick: move |_| {
                         let Some(widget_id) = selected_widget_id(&cx) else { return };
                         cx.save_as.set(Some(widget_id));
@@ -603,7 +608,12 @@ fn widget_panel(
                     {t!("insp-to-library")}
                 }
                 button {
-                    class: if can_write { "inline-flex items-center justify-center px-3 py-1.5 text-sm text-red-600 border border-red-200 rounded-lg hover:bg-red-50" } else { "hidden" },
+                    class:
+                    if can_write {
+                        "inline-flex items-center justify-center px-3 py-1.5 text-sm text-red-600 border border-red-200 rounded-lg hover:bg-red-50"
+                    } else {
+                        "hidden"
+                    },
                     onclick: move |_| {
                         let Some(widget_id) = selected_widget_id(&cx) else { return };
                         let current = cx.layout.read().clone();

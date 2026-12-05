@@ -130,7 +130,7 @@ pub(super) fn PinDrawer(
             class: "fixed inset-y-0 right-0 z-40 flex w-96 max-w-full flex-col border-l border-gray-200 bg-white shadow-xl animate-slide-in",
             tabindex: "0",
             onkeydown: move |e: KeyboardEvent| {
-                if e.key() == Key::Escape {
+                if e.key() == Key::Named(NamedKey::Escape) {
                     selected.set(None);
                 }
             },

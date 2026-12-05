@@ -259,7 +259,12 @@ pub fn HomeCardBody(widget: Widget, values: Option<LiveValues>) -> Element {
         .any(|r| r.required && widget.source_of(r.role).is_none_or(|s| s.is_unset()));
     rsx! {
         div {
-            class: if stale { "flex h-full w-full flex-col gap-2 overflow-hidden rounded-lg p-3 opacity-50 grayscale" } else { "flex h-full w-full flex-col gap-2 overflow-hidden rounded-lg p-3" },
+            class:
+            if stale {
+                "flex h-full w-full flex-col gap-2 overflow-hidden rounded-lg p-3 opacity-50 grayscale"
+            } else {
+                "flex h-full w-full flex-col gap-2 overflow-hidden rounded-lg p-3"
+            },
             title: if stale { t!("db-stale").to_string() } else { String::new() },
             {body}
             if to_configure {

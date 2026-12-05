@@ -79,7 +79,12 @@ pub fn AiRetentionCard(platform: bool) -> Element {
                         class: "w-28 border border-gray-300 rounded-md px-2 py-1 text-sm",
                         r#type: "number",
                         min: "1",
-                        max: if platform { "3650".to_string() } else { current.platform_days.to_string() },
+                        max:
+                        if platform {
+                            "3650".to_string()
+                        } else {
+                            current.platform_days.to_string()
+                        },
                         placeholder: t!("ai-retention-placeholder"),
                         value: "{input}",
                         oninput: move |e| input.set(e.value()),

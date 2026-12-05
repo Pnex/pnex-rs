@@ -37,7 +37,7 @@ pub fn InspectorPanel(
             class: "absolute inset-y-0 right-0 z-30 flex h-full w-full sm:w-80 flex-col border-l border-gray-200 bg-white shadow-xl",
             tabindex: "0",
             onkeydown: move |e: KeyboardEvent| {
-                if e.key() == Key::Escape {
+                if e.key() == Key::Named(NamedKey::Escape) {
                     on_close.call(());
                 }
             },

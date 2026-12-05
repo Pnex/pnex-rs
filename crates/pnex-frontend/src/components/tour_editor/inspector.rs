@@ -193,7 +193,12 @@ fn SceneForm(cx: TourEditorCx, can_write: bool, scene: pnex_core::TourScene) -> 
 
             if can_write {
                 button {
-                    class: if is_start { "w-full px-3 py-2 text-sm text-emerald-700 bg-emerald-50 border border-emerald-300 rounded-lg" } else { "w-full px-3 py-2 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors" },
+                    class:
+                    if is_start {
+                        "w-full px-3 py-2 text-sm text-emerald-700 bg-emerald-50 border border-emerald-300 rounded-lg"
+                    } else {
+                        "w-full px-3 py-2 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                    },
                     disabled: is_start,
                     onclick: move |_| {
                         let Some(Select::Scene(id)) = cx.selected.cloned() else {
@@ -301,7 +306,12 @@ fn SceneLinks(cx: TourEditorCx, can_write: bool, scene_id: String) -> Element {
                 div {
                     key: "{link_id}",
                     class: "flex items-center gap-2 rounded-lg border border-gray-200 px-2 py-1.5",
-                    span { class: if is_stair { "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-violet-50 text-violet-700 border border-violet-200" } else { "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-signal-50 text-signal-700 border border-signal-200" },
+                    span { class:
+                        if is_stair {
+                            "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-violet-50 text-violet-700 border border-violet-200"
+                        } else {
+                            "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-signal-50 text-signal-700 border border-signal-200"
+                        },
                         {
                             if is_stair { t!("studio-link-kind-stair") } else { t!("studio-link-kind-walk") }
                         }

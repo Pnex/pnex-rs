@@ -258,23 +258,6 @@ pub fn vars_from_rows(rows: Vec<(String, String)>) -> Vec<TemplateVar> {
         .collect()
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn vars_from_rows_ignores_empty() {
-        let vars = vars_from_rows(vec![
-            ("seuil".into(), "80".into()),
-            ("  ".into(), "x".into()),
-            ("device".into(), "{{ msg.device }}".into()),
-        ]);
-        assert_eq!(vars.len(), 2);
-        assert_eq!(vars[0].name, "seuil");
-        assert_eq!(vars[1].example, "{{ msg.device }}");
-    }
-}
-
 /// `GET /api/v1/notify/notice-settings` — the org's channel of notice e-mails (D1068).
 pub async fn notice_settings() -> Result<pnex_core::notice::NoticeSettings, ApiError> {
     client::request(reqwest::Method::GET, "/api/v1/notify/notice-settings", None).await
@@ -321,4 +304,21 @@ pub async fn reset_notice_template(purpose: &str) -> Result<(), ApiError> {
         None,
     )
     .await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn vars_from_rows_ignores_empty() {
+        let vars = vars_from_rows(vec![
+            ("seuil".into(), "80".into()),
+            ("  ".into(), "x".into()),
+            ("device".into(), "{{ msg.device }}".into()),
+        ]);
+        assert_eq!(vars.len(), 2);
+        assert_eq!(vars[0].name, "seuil");
+        assert_eq!(vars[1].example, "{{ msg.device }}");
+    }
 }

@@ -1133,7 +1133,12 @@ fn Annotator(
                 }
                 if zoom > ZOOM_MIN {
                     button {
-                        class: if hand { "flex h-7 w-7 items-center justify-center rounded-full bg-white/30" } else { ZOOM_BTN },
+                        class:
+                        if hand {
+                            "flex h-7 w-7 items-center justify-center rounded-full bg-white/30"
+                        } else {
+                            ZOOM_BTN
+                        },
                         r#type: "button",
                         title: t!("lab-zoom-hand"),
                         "aria-label": t!("lab-zoom-hand"),
@@ -1191,14 +1196,24 @@ fn ClassAdd(
             onpointerdown: move |e: PointerEvent| e.stop_propagation(),
             onkeydown: move |e: KeyboardEvent| e.stop_propagation(),
             button {
-                class: if shown { "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-signal text-white shadow-lg" } else { "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-signal/60 text-white shadow-lg backdrop-blur-sm transition-colors duration-150 hover:bg-signal active:scale-[0.97]" },
+                class:
+                if shown {
+                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-signal text-white shadow-lg"
+                } else {
+                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-signal/60 text-white shadow-lg backdrop-blur-sm transition-colors duration-150 hover:bg-signal active:scale-[0.97]"
+                },
                 r#type: "button",
                 title: t!("lab-class-add"),
                 "aria-label": t!("lab-class-add"),
                 "aria-expanded": shown,
                 "data-testid": "lab-class-add",
                 onclick: move |_| open.set(!shown),
-                icons::Plus { class: if shown { "h-5 w-5 rotate-45 transition-transform duration-150 ease-out-ui" } else { "h-5 w-5 transition-transform duration-150 ease-out-ui" } }
+                icons::Plus { class:
+                    if shown {
+                        "h-5 w-5 rotate-45 transition-transform duration-150 ease-out-ui"
+                    } else {
+                        "h-5 w-5 transition-transform duration-150 ease-out-ui"
+                    } }
             }
             if shown {
                 div {
@@ -1207,7 +1222,12 @@ fn ClassAdd(
                     for (i, name) in classes.iter().enumerate() {
                         button {
                             key: "{i}",
-                            class: if i as u32 == current { "flex w-full items-center gap-2 rounded-md bg-signal/10 px-2 py-1.5 text-left text-sm font-medium text-ink" } else { "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-rail" },
+                            class:
+                            if i as u32 == current {
+                                "flex w-full items-center gap-2 rounded-md bg-signal/10 px-2 py-1.5 text-left text-sm font-medium text-ink"
+                            } else {
+                                "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-rail"
+                            },
                             r#type: "button",
                             "aria-pressed": i as u32 == current,
                             onclick: move |_| {
@@ -1233,8 +1253,8 @@ fn ClassAdd(
                             value: "{typing}",
                             oninput: move |e| typing.set(e.value()),
                             onkeydown: move |e: KeyboardEvent| match e.key() {
-                                Key::Enter => submit(),
-                                Key::Escape => open.set(false),
+                                Key::Named(NamedKey::Enter) => submit(),
+                                Key::Named(NamedKey::Escape) => open.set(false),
                                 _ => {}
                             },
                         }
@@ -1449,7 +1469,12 @@ fn ImageTools(
             if can_write {
                 span { class: "mx-1 h-6 w-px bg-line", "aria-hidden": "true" }
                 button {
-                    class: if negative { "inline-flex items-center gap-1.5 rounded-md border border-ink bg-ink px-3 py-1.5 text-sm font-medium text-white" } else { BTN_SECONDARY_SM },
+                    class:
+                    if negative {
+                        "inline-flex items-center gap-1.5 rounded-md border border-ink bg-ink px-3 py-1.5 text-sm font-medium text-white"
+                    } else {
+                        BTN_SECONDARY_SM
+                    },
                     r#type: "button",
                     "aria-pressed": negative,
                     title: t!("lab-negative-help"),
@@ -1538,7 +1563,12 @@ fn StatsPanel(classes: Vec<String>, stats: lab::LabStats) -> Element {
                 for (i, name, imgs) in rows {
                     li { key: "{i}", class: "flex items-center gap-2 text-sm",
                         span {
-                            class: if imgs >= min { "w-5 text-center font-bold text-emerald-600" } else { "w-5 text-center font-bold text-amber-600" },
+                            class:
+                            if imgs >= min {
+                                "w-5 text-center font-bold text-emerald-600"
+                            } else {
+                                "w-5 text-center font-bold text-amber-600"
+                            },
                             "aria-hidden": "true",
                             if imgs >= min {
                                 "✓"

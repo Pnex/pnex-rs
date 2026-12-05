@@ -340,7 +340,12 @@ pub fn Proposals(origin: String) -> Element {
                         for g in Group::ALL {
                             button {
                                 key: "{g.label()}",
-                                class: if group() == g { "rounded-full border border-signal bg-signal-soft px-3 py-1 text-sm text-signal-800" } else { "rounded-full border border-line-strong bg-surface px-3 py-1 text-sm text-ink hover:bg-gray-50" },
+                                class:
+                                if group() == g {
+                                    "rounded-full border border-signal bg-signal-soft px-3 py-1 text-sm text-signal-800"
+                                } else {
+                                    "rounded-full border border-line-strong bg-surface px-3 py-1 text-sm text-ink hover:bg-gray-50"
+                                },
                                 r#type: "button",
                                 aria_pressed: group() == g,
                                 onclick: move |_| {
@@ -358,7 +363,12 @@ pub fn Proposals(origin: String) -> Element {
                         for (value, key) in ASSIGNED {
                             button {
                                 key: "{key}",
-                                class: if assigned() == value { "rounded-full border border-signal bg-signal-soft px-3 py-1 text-sm text-signal-800" } else { "rounded-full border border-line-strong bg-surface px-3 py-1 text-sm text-ink hover:bg-gray-50" },
+                                class:
+                                if assigned() == value {
+                                    "rounded-full border border-signal bg-signal-soft px-3 py-1 text-sm text-signal-800"
+                                } else {
+                                    "rounded-full border border-line-strong bg-surface px-3 py-1 text-sm text-ink hover:bg-gray-50"
+                                },
                                 r#type: "button",
                                 aria_pressed: assigned() == value,
                                 onclick: move |_| {
@@ -642,11 +652,21 @@ fn Detail(
                                         class: "border-t border-ground align-top",
                                         td { class: "px-2.5 py-2 text-slate", "{field}" }
                                         if has_before {
-                                            td { class: if was != now { "px-2.5 py-2 text-slate line-through decoration-idle" } else { "px-2.5 py-2 text-slate" },
+                                            td { class:
+                                                if was != now {
+                                                    "px-2.5 py-2 text-slate line-through decoration-idle"
+                                                } else {
+                                                    "px-2.5 py-2 text-slate"
+                                                },
                                                 "{was}"
                                             }
                                         }
-                                        td { class: if was != now { "bg-signal-soft px-2.5 py-2 font-medium text-signal-800" } else { "px-2.5 py-2 text-slate" },
+                                        td { class:
+                                            if was != now {
+                                                "bg-signal-soft px-2.5 py-2 font-medium text-signal-800"
+                                            } else {
+                                                "px-2.5 py-2 text-slate"
+                                            },
                                             "{now}"
                                         }
                                     }
@@ -721,7 +741,12 @@ fn Detail(
                         }
                     }
                     if let Some((d, late)) = due {
-                        p { class: if late { "text-xs font-medium text-warn" } else { "text-xs text-slate" },
+                        p { class:
+                            if late {
+                                "text-xs font-medium text-warn"
+                            } else {
+                                "text-xs text-slate"
+                            },
                             {t!("proposals-due", at : d)}
                         }
                     }

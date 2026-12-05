@@ -413,7 +413,12 @@ fn Toolbar() -> Element {
                 div { class: "ml-auto flex items-center gap-1",
                     DetectionsButton {}
                     button {
-                        class: if show_signals() { "h-8 rounded-md border border-signal bg-signal-soft px-2.5 text-sm text-signal" } else { "h-8 rounded-md border border-line-strong bg-surface px-2.5 text-sm text-ink hover:bg-gray-50" },
+                        class:
+                        if show_signals() {
+                            "h-8 rounded-md border border-signal bg-signal-soft px-2.5 text-sm text-signal"
+                        } else {
+                            "h-8 rounded-md border border-line-strong bg-surface px-2.5 text-sm text-ink hover:bg-gray-50"
+                        },
                         r#type: "button",
                         "aria-pressed": show_signals(),
                         title: t!("cw-signals-help"),
@@ -426,14 +431,24 @@ fn Toolbar() -> Element {
                             class: "{BTN_SECONDARY_SM} h-8",
                             r#type: "button",
                             disabled: too_wide,
-                            title: if too_wide { t!("cw-detect-too-wide") } else { t!("cw-detect-help") },
+                            title:
+                            if too_wide {
+                                t!("cw-detect-too-wide")
+                            } else {
+                                t!("cw-detect-help")
+                            },
                             "data-testid": "case-detect",
                             onclick: move |_| ws.detect(),
                             {t!("cw-detect")}
                         }
                     }
                     button {
-                        class: if compact() { "h-8 rounded-md border border-signal bg-signal-soft px-2.5 text-sm text-signal" } else { "h-8 rounded-md border border-line-strong bg-surface px-2.5 text-sm text-ink hover:bg-gray-50" },
+                        class:
+                        if compact() {
+                            "h-8 rounded-md border border-signal bg-signal-soft px-2.5 text-sm text-signal"
+                        } else {
+                            "h-8 rounded-md border border-line-strong bg-surface px-2.5 text-sm text-ink hover:bg-gray-50"
+                        },
                         r#type: "button",
                         "aria-pressed": compact(),
                         title: t!("cw-compact-help"),
@@ -515,7 +530,12 @@ fn DetectionsButton() -> Element {
         .count();
     rsx! {
         button {
-            class: if n > 0 { "h-8 rounded-md border border-signal bg-signal-soft px-2.5 text-sm text-signal" } else { "h-8 rounded-md border border-line-strong bg-surface px-2.5 text-sm text-slate hover:bg-gray-50" },
+            class:
+            if n > 0 {
+                "h-8 rounded-md border border-signal bg-signal-soft px-2.5 text-sm text-signal"
+            } else {
+                "h-8 rounded-md border border-line-strong bg-surface px-2.5 text-sm text-slate hover:bg-gray-50"
+            },
             r#type: "button",
             title: t!("cw-detections-open"),
             "data-testid": "case-detections-open",

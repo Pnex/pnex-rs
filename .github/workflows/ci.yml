@@ -201,7 +201,7 @@ jobs:
       # runs dx on stdin only (`dx fmt --check` rewrites files).
       - uses: cargo-bins/cargo-binstall@main
       - name: Install dx
-        run: cargo binstall -y --locked dioxus-cli@0.7.10
+        run: cargo binstall -y --locked dioxus-cli@0.8.0-alpha.4
       - name: rsx fmt
         run: python3 crates/pnex-frontend/scripts/rsx_fmt.py check
 
@@ -274,11 +274,11 @@ jobs:
       # Prebuilt dx, same version as deploy/docker/Dockerfile.
       - uses: cargo-bins/cargo-binstall@main
       - name: Installer dx
-        run: cargo binstall -y --locked dioxus-cli@0.7.10
+        run: cargo binstall -y --locked dioxus-cli@0.8.0-alpha.4
       - name: Build front (release)
         run: |
           cd crates/pnex-frontend
-          dx build --platform web --release
+          dx build --package pnex-frontend --platform web --release
       - name: Copier vers dist (format servi par Loco)
         run: |
           rm -rf crates/pnex-frontend/dist

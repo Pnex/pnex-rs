@@ -58,7 +58,7 @@ pub fn SearchInput(
                 }
             },
             onkeydown: move |event| {
-                if event.key() == Key::Enter {
+                if event.key() == Key::Named(NamedKey::Enter) {
                     event.prevent_default();
                     on_submit.call(());
                 }
@@ -123,7 +123,7 @@ pub fn LabelFilterInput(
                 onkeydown: move |event| {
                     let mut terms = for_keys.clone();
                     match event.key() {
-                        Key::Enter => {
+                        Key::Named(NamedKey::Enter) => {
                             event.prevent_default();
                             if draft.peek().trim().is_empty() {
                                 on_submit.call(());
@@ -141,7 +141,9 @@ pub fn LabelFilterInput(
                                 Err(msg) => toasts::error(msg),
                             }
                         }
-                        Key::Backspace if draft.peek().is_empty() && !terms.is_empty() => {
+                        Key::Named(
+                            NamedKey::Backspace,
+                        ) if draft.peek().is_empty() && !terms.is_empty() => {
                             terms.pop();
                             commit(terms);
                         }

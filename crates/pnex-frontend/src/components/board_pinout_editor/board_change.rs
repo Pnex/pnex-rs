@@ -110,7 +110,12 @@ fn BoardOption(board: api::boards::Board, mut picked: Signal<i64>, current_id: i
     rsx! {
         label {
             r#for: "{input_id}",
-            class: if picked() == id { "flex items-center gap-3 rounded-lg border border-signal-500 ring-1 ring-signal-500 px-3 py-2 cursor-pointer" } else { "flex items-center gap-3 rounded-lg border border-gray-300 px-3 py-2 cursor-pointer hover:border-signal-400" },
+            class:
+            if picked() == id {
+                "flex items-center gap-3 rounded-lg border border-signal-500 ring-1 ring-signal-500 px-3 py-2 cursor-pointer"
+            } else {
+                "flex items-center gap-3 rounded-lg border border-gray-300 px-3 py-2 cursor-pointer hover:border-signal-400"
+            },
             input {
                 id: "{input_id}",
                 r#type: "radio",

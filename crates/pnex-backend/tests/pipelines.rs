@@ -488,7 +488,7 @@ async fn lineage_reads_kept_edges_and_hides_what_the_caller_cannot_read() {
 
         // A pipeline writing `out`, now read by `clean`.
         let (_, f) = call(&server, "POST", "/api/v1/pipelines", &env.alice, org, Some(json!({ "name": "feeder", "document": common::sql_pipeline("out", &[("s", "seed")], "SELECT * FROM s") }))).await;
-        let feeder = format!("pipeline:{}", f["id"].as_str().expect(&f.to_string()));
+        let feeder = format!("pipeline:{}", f["id"].as_str().unwrap_or_else(|| panic!("{f}")));
 
         // A marking the caller lacks: the Table is counted, not named, and
         // its own lineage is not found.

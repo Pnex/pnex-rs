@@ -568,7 +568,12 @@ fn OrgRow(row: OrgSystemRow, tiers: Vec<TierOption>, on_saved: Callback<()>) -> 
                     }
                 }
             }
-            td { class: if over { "py-2 pr-4 text-red-700 font-medium" } else { "py-2 pr-4 text-gray-600" },
+            td { class:
+                if over {
+                    "py-2 pr-4 text-red-700 font-medium"
+                } else {
+                    "py-2 pr-4 text-gray-600"
+                },
                 {usage}
                 if let Some(n) = row.stream_count {
                     span { class: "ml-2 text-xs text-gray-500", {t!("admin-orgs-streams", count : n)} }
@@ -643,7 +648,12 @@ fn TableQuotaCell(org_id: i64, org: String) -> Element {
     };
     rsx! {
         div { class: "flex flex-col gap-1",
-            span { class: if over { "text-red-700 font-medium whitespace-nowrap" } else { "text-gray-700 whitespace-nowrap" },
+            span { class:
+                if over {
+                    "text-red-700 font-medium whitespace-nowrap"
+                } else {
+                    "text-gray-700 whitespace-nowrap"
+                },
                 {usage}
                 if !explicit {
                     span { class: "ml-2 text-xs text-gray-500", {t!("admin-orgs-tables-default")} }

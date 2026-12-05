@@ -88,7 +88,12 @@ pub fn WidgetBody(
         .is_some_and(|p| pnex_core::is_series_stale(&w.options, p, crate::util::now_secs()));
     rsx! {
         div {
-            class: if stale { "flex h-full w-full flex-col overflow-hidden rounded-lg opacity-50 grayscale" } else { "flex h-full w-full flex-col overflow-hidden rounded-lg" },
+            class:
+            if stale {
+                "flex h-full w-full flex-col overflow-hidden rounded-lg opacity-50 grayscale"
+            } else {
+                "flex h-full w-full flex-col overflow-hidden rounded-lg"
+            },
             title: if stale { t!("db-stale").to_string() } else { String::new() },
             // Header: title + unit.
             if !w.title.trim().is_empty() || header_unit.is_some() {

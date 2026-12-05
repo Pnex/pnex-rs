@@ -341,7 +341,7 @@ pub fn MediaReview(id: String) -> Element {
                     }
                 }
             }
-            if e.key() == Key::Escape {
+            if e.key() == Key::Named(NamedKey::Escape) {
                 selection.set(Vec::new());
                 picked.set(None);
             }
@@ -617,7 +617,14 @@ fn Stage(
                 for (j, (word, s, e)) in b.words[from..to].iter().cloned().enumerate() {
                     span {
                         key: "{j}",
-                        class: if pos >= s && pos < e { "cursor-pointer rounded bg-signal-soft text-signal-700" } else if e <= pos { "cursor-pointer text-ink" } else { "cursor-pointer text-gray-500" },
+                        class:
+                        if pos >= s && pos < e {
+                            "cursor-pointer rounded bg-signal-soft text-signal-700"
+                        } else if e <= pos {
+                            "cursor-pointer text-ink"
+                        } else {
+                            "cursor-pointer text-gray-500"
+                        },
                         onclick: move |_| on_seek.call(s),
                         "{word} "
                     }
@@ -1070,7 +1077,12 @@ fn BlockView(
         // The speaker's colour as a rule on the left edge; the block under
         // the playhead takes the signal tint.
         div {
-            class: if pos >= start && pos < stop { "space-y-1.5 bg-signal-soft px-4 py-3" } else { "space-y-1.5 px-4 py-3" },
+            class:
+            if pos >= start && pos < stop {
+                "space-y-1.5 bg-signal-soft px-4 py-3"
+            } else {
+                "space-y-1.5 px-4 py-3"
+            },
             style: "box-shadow: inset 3px 0 0 {color}",
             div { class: "flex min-w-0 items-center gap-2 text-xs",
                 if let Some(label) = block.speaker.clone() {
@@ -1110,7 +1122,12 @@ fn BlockView(
                 for (j, (word, from, to)) in block.words.into_iter().enumerate() {
                     span {
                         key: "{j}",
-                        class: if pos >= from && pos < to { "cursor-pointer rounded bg-signal-100 text-signal-900" } else { "cursor-pointer rounded hover:bg-gray-100" },
+                        class:
+                        if pos >= from && pos < to {
+                            "cursor-pointer rounded bg-signal-100 text-signal-900"
+                        } else {
+                            "cursor-pointer rounded hover:bg-gray-100"
+                        },
                         onclick: move |_| on_seek.call(from),
                         "{word} "
                     }

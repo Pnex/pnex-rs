@@ -70,7 +70,7 @@ pub async fn error(host_id: &str) -> Option<String> {
 /// dies with its scope before it runs.
 pub fn unmount(host_id: &str) {
     let host_id = host_id.to_string();
-    dioxus::dioxus_core::spawn_forever(async move {
+    dioxus::core::spawn_forever(async move {
         let _ = invoke("unmount", &host_id, None).await;
     });
 }

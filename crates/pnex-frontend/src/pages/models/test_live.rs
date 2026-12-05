@@ -233,14 +233,29 @@ pub(super) fn TestLiveModal(
                                             width: "{d.bbox[2]}",
                                             height: "{d.bbox[3]}",
                                             fill: "none",
-                                            stroke: if d.score >= thr { box_color(d.class_id) } else { BELOW_COLOR },
+                                            stroke:
+                                            if d.score >= thr {
+                                                box_color(d.class_id)
+                                            } else {
+                                                BELOW_COLOR
+                                            },
                                             stroke_width: "{stroke}",
-                                            stroke_dasharray: if d.score >= thr { "none".to_string() } else { format!("{} {}", stroke * 3.0, stroke * 2.0) },
+                                            stroke_dasharray:
+                                            if d.score >= thr {
+                                                "none".to_string()
+                                            } else {
+                                                format!("{} {}", stroke * 3.0, stroke * 2.0)
+                                            },
                                         }
                                         text {
                                             x: "{d.bbox[0] + font * 0.3}",
                                             y: "{(d.bbox[1] + font * 1.1).min(r.result.height as f32)}",
-                                            fill: if d.score >= thr { box_color(d.class_id) } else { BELOW_COLOR },
+                                            fill:
+                                            if d.score >= thr {
+                                                box_color(d.class_id)
+                                            } else {
+                                                BELOW_COLOR
+                                            },
                                             font_size: "{font}",
                                             font_family: "sans-serif",
                                             "{d.label} {d.score:.2}"

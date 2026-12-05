@@ -93,25 +93,6 @@ fn jwt_live(token: &str, now_secs: f64) -> bool {
         .is_some_and(|exp| exp > now_secs)
 }
 
-#[cfg(test)]
-mod jwt_tests {
-    use super::jwt_live;
-    use base64::Engine;
-
-    fn token(payload: &str) -> String {
-        let b = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(payload);
-        format!("h.{b}.s")
-    }
-
-    #[test]
-    fn expiry_of_the_hint() {
-        assert!(jwt_live(&token(r#"{"exp":200}"#), 100.0));
-        assert!(!jwt_live(&token(r#"{"exp":100}"#), 200.0));
-        assert!(!jwt_live(&token(r#"{"sub":"x"}"#), 0.0));
-        assert!(!jwt_live("not-a-jwt", 0.0));
-    }
-}
-
 /// Rauthy logout: full-page navigation to the backend proxy, which serves
 /// an auto-submitted form POSTing the end-session at TOP-LEVEL — Rauthy's
 /// final 302 to `post_logout_redirect_uri` becomes a real navigation: the
@@ -218,5 +199,24 @@ pub fn take_pkce_verifier() -> Option<String> {
 fn navigate(url: &str) {
     if let Some(window) = web_sys::window() {
         let _ = window.location().set_href(url);
+    }
+}
+
+#[cfg(test)]
+mod jwt_tests {
+    use super::jwt_live;
+    use base64::Engine;
+
+    fn token(payload: &str) -> String {
+        let b = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(payload);
+        format!("h.{b}.s")
+    }
+
+    #[test]
+    fn expiry_of_the_hint() {
+        assert!(jwt_live(&token(r#"{"exp":200}"#), 100.0));
+        assert!(!jwt_live(&token(r#"{"exp":100}"#), 200.0));
+        assert!(!jwt_live(&token(r#"{"sub":"x"}"#), 0.0));
+        assert!(!jwt_live("not-a-jwt", 0.0));
     }
 }

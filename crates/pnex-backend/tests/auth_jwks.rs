@@ -97,7 +97,7 @@ async fn non_rs256_token_rejected() {
     let token = jsonwebtoken::encode(
         &header,
         &claims,
-        &jsonwebtoken::EncodingKey::from_secret(b"secret"),
+        &jsonwebtoken::EncodingKey::from_secret(b"secret").expect("HS256 key"),
     )
     .expect("token HS256");
     assert!(v.verify(&token).await.is_err());

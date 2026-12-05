@@ -79,7 +79,7 @@ pub fn SymbolPanel(cx: EditorCx) -> Element {
                     autofocus: true,
                     oninput: move |e: Event<FormData>| search.set(e.value()),
                     onkeydown: move |e: KeyboardEvent| {
-                        if e.key() == Key::Escape {
+                        if e.key() == Key::Named(NamedKey::Escape) {
                             symbols_open.set(false);
                         }
                     },

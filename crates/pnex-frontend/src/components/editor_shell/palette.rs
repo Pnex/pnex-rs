@@ -256,8 +256,6 @@ pub fn PalettePopover(
 
     rsx! {
         div { // wrapper anchored by the parent slot
-
-
             button {
                 class: "flex h-10 w-10 items-center justify-center rounded-full bg-ink text-white shadow-lg transition-colors hover:bg-gray-800",
                 title: "{add_title}",
@@ -267,7 +265,12 @@ pub fn PalettePopover(
                     search.set(String::new());
                 },
                 // One glyph: the plus turns 45° into the close cross.
-                icons::Plus { class: if open() { "h-5 w-5 rotate-45 transition-transform duration-150 ease-out-ui" } else { "h-5 w-5 transition-transform duration-150 ease-out-ui" } }
+                icons::Plus { class:
+                    if open() {
+                        "h-5 w-5 rotate-45 transition-transform duration-150 ease-out-ui"
+                    } else {
+                        "h-5 w-5 transition-transform duration-150 ease-out-ui"
+                    } }
             }
             if open() {
                 div { class: "pnex-pop-in absolute left-0 top-12 z-30 flex w-72 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl",
@@ -288,7 +291,7 @@ pub fn PalettePopover(
                             autofocus: true,
                             oninput: move |e: Event<FormData>| search.set(e.value()),
                             onkeydown: move |e: KeyboardEvent| {
-                                if e.key() == Key::Escape {
+                                if e.key() == Key::Named(NamedKey::Escape) {
                                     open.set(false);
                                 }
                             },

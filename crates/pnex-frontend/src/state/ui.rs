@@ -19,7 +19,7 @@ pub struct InFlight(bool);
 
 impl InFlight {
     pub fn start() -> Self {
-        let live = dioxus::dioxus_core::Runtime::try_current().is_some();
+        let live = dioxus::core::Runtime::try_current().is_some();
         if live {
             *IN_FLIGHT.write() += 1;
         }
@@ -29,7 +29,7 @@ impl InFlight {
 
 impl Drop for InFlight {
     fn drop(&mut self) {
-        if self.0 && dioxus::dioxus_core::Runtime::try_current().is_some() {
+        if self.0 && dioxus::core::Runtime::try_current().is_some() {
             let mut n = IN_FLIGHT.write();
             *n = n.saturating_sub(1);
         }

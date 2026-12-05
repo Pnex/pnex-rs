@@ -339,7 +339,12 @@ pub fn PersonConnection(person_id: String, can_capture: bool) -> Element {
                         r#type: "button",
                         class: crate::components::ui::BTN_SECONDARY_SM,
                         disabled: !connected || open || busy(),
-                        title: if !connected { t!("connection-explore-needs-connected") } else { t!("connection-explore-help") },
+                        title:
+                        if !connected {
+                            t!("connection-explore-needs-connected")
+                        } else {
+                            t!("connection-explore-help")
+                        },
                         "data-testid": "connection-explore",
                         onclick: move |_| {
                             let id = explore_id.clone();

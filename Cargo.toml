@@ -70,8 +70,6 @@ exclude = ["vendor/edgelinkd"]
 version = "0.3.0"
 edition = "2021"
 license = "MIT"
-# 1.88: edgelink-core (vendored, edition 2024) uses let-chains
-rust-version = "1.88"
 
 # Local patches — Android SIGABRT crashes (native SSO login, observed
 # 2026-09-08): ndk-context re-initialised on the 2nd onCreate (assert
@@ -82,8 +80,8 @@ rust-version = "1.88"
 [patch.crates-io]
 ndk-context = { path = "vendor/patches/ndk-context" }
 webbrowser = { path = "vendor/patches/webbrowser" }
-# Fix #1551 ported to 0.53.5: no panic on custom protocol timeout
-# Android (camera return) — see vendor/patches/README.md
+# wry 0.57.4 + feature `pnex-automation` (Linux e2e WebDriver) — see
+# vendor/patches/README.md
 wry = { path = "vendor/patches/wry" }
 
 [workspace.dependencies]

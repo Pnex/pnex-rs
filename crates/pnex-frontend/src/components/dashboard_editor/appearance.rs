@@ -142,7 +142,12 @@ pub fn AppearancePanel(cx: EditorCx, widget: Widget, can_write: bool) -> Element
                             },
                         }
                         button {
-                            class: if can_write { "text-gray-300 hover:text-red-500" } else { "hidden" },
+                            class:
+                            if can_write {
+                                "text-gray-300 hover:text-red-500"
+                            } else {
+                                "hidden"
+                            },
                             onclick: move |_| edit_widget(
                                 cx,
                                 |w| {
@@ -156,7 +161,12 @@ pub fn AppearancePanel(cx: EditorCx, widget: Widget, can_write: bool) -> Element
                     }
                 }
                 button {
-                    class: if can_write { "text-xs font-medium text-signal-600 hover:text-signal-800" } else { "hidden" },
+                    class:
+                    if can_write {
+                        "text-xs font-medium text-signal-600 hover:text-signal-800"
+                    } else {
+                        "hidden"
+                    },
                     onclick: move |_| add_threshold(cx),
                     {t!("appear-add-threshold")}
                 }
@@ -179,7 +189,12 @@ pub fn AppearancePanel(cx: EditorCx, widget: Widget, can_write: bool) -> Element
                 }
                 if rules.len() < STATE_RULES_MAX {
                     button {
-                        class: if can_write { "text-xs font-medium text-signal-600 hover:text-signal-800" } else { "hidden" },
+                        class:
+                        if can_write {
+                            "text-xs font-medium text-signal-600 hover:text-signal-800"
+                        } else {
+                            "hidden"
+                        },
                         onclick: move |_| add_rule(cx),
                         {t!("appear-add-state")}
                     }
@@ -286,7 +301,12 @@ fn StateRuleRow(cx: EditorCx, index: usize, rule: StateRule, can_write: bool) ->
                     },
                 }
                 input {
-                    class: if has_color { "h-7 w-8 cursor-pointer rounded border border-gray-300" } else { "h-7 w-8 cursor-pointer rounded border border-dashed border-gray-300 opacity-40" },
+                    class:
+                    if has_color {
+                        "h-7 w-8 cursor-pointer rounded border border-gray-300"
+                    } else {
+                        "h-7 w-8 cursor-pointer rounded border border-dashed border-gray-300 opacity-40"
+                    },
                     "type": "color",
                     disabled: !can_write,
                     value: "{color}",
@@ -296,7 +316,12 @@ fn StateRuleRow(cx: EditorCx, index: usize, rule: StateRule, can_write: bool) ->
                     },
                 }
                 button {
-                    class: if can_write { "ml-auto text-gray-300 hover:text-red-500" } else { "hidden" },
+                    class:
+                    if can_write {
+                        "ml-auto text-gray-300 hover:text-red-500"
+                    } else {
+                        "hidden"
+                    },
                     onclick: move |_| edit_widget(
                         cx,
                         |w| {

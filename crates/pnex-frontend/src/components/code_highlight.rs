@@ -908,7 +908,7 @@ pub fn FunctionCodeEditor(
                             .unwrap_or((0, 0));
                         let (sel_start, sel_end) = (to_byte(Some(sel_start)), to_byte(Some(sel_end)));
                         let edit = match key {
-                            Key::Tab => {
+                            Key::Named(NamedKey::Tab) => {
                                 Some(
                                     code_editing::tab_indent(
                                         &value,
@@ -919,7 +919,7 @@ pub fn FunctionCodeEditor(
                                     ),
                                 )
                             }
-                            Key::Enter if !readonly => {
+                            Key::Named(NamedKey::Enter) if !readonly => {
                                 Some(code_editing::enter_smart(&value, sel_start, language))
                             }
                             _ => None,

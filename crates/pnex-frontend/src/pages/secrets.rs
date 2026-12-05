@@ -220,7 +220,12 @@ pub fn Secrets() -> Element {
             },
             if form_open {
                 FormDialog {
-                    title: if is_edit { t!("secrets-edit-title").to_string() } else { t!("secrets-new-title").to_string() },
+                    title:
+                    if is_edit {
+                        t!("secrets-edit-title").to_string()
+                    } else {
+                        t!("secrets-new-title").to_string()
+                    },
                     submit_label: t!("secrets-save").to_string(),
                     on_close: move |_| editing.set(None),
                     on_submit: move |_| {

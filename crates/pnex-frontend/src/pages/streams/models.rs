@@ -658,7 +658,12 @@ fn ImportModel(on_close: Callback<()>, on_saved: Callback<()>) -> Element {
     rsx! {
         FormDialog {
             title: t!("asr-models-import-title").to_string(),
-            submit_label: if busy() { t!("asr-models-importing").to_string() } else { t!("asr-models-import").to_string() },
+            submit_label:
+            if busy() {
+                t!("asr-models-importing").to_string()
+            } else {
+                t!("asr-models-import").to_string()
+            },
             on_close,
             on_submit: save,
             busy: busy(),

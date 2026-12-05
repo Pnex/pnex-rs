@@ -514,7 +514,12 @@ fn TemplatePicker(
                     button {
                         key: "{label}",
                         r#type: "button",
-                        class: if selected == value { "flex items-center gap-1.5 rounded-full border border-signal-500 bg-signal-50 px-3 py-1.5 text-sm text-signal-700" } else { "flex items-center gap-1.5 rounded-full border border-gray-200 px-3 py-1.5 text-sm text-gray-700 hover:border-signal-300" },
+                        class:
+                        if selected == value {
+                            "flex items-center gap-1.5 rounded-full border border-signal-500 bg-signal-50 px-3 py-1.5 text-sm text-signal-700"
+                        } else {
+                            "flex items-center gap-1.5 rounded-full border border-gray-200 px-3 py-1.5 text-sm text-gray-700 hover:border-signal-300"
+                        },
                         onclick: move |_| on_pick.call(value),
                         crate::components::home_icons::HomeIconView { id: icon, class: "h-4 w-4" }
                         "{label}"

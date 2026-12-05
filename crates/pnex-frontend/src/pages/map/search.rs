@@ -69,7 +69,7 @@ pub(super) fn AddressSearch(
                     });
                 },
                 onkeydown: move |e| {
-                    if e.key() == Key::Enter {
+                    if e.key() == Key::Named(NamedKey::Enter) {
                         run();
                     }
                 },

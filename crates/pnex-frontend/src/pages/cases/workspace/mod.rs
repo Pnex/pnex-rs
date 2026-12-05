@@ -162,7 +162,7 @@ impl Ws {
     /// closes on the click (the inspector after "Remove from the case")
     /// would otherwise cancel the request with itself.
     fn spawn(self, fut: impl std::future::Future<Output = ()> + 'static) {
-        dioxus::dioxus_core::Runtime::current().in_scope(self.data.origin_scope(), || spawn(fut));
+        dioxus::core::Runtime::current().in_scope(self.data.origin_scope(), || spawn(fut));
     }
 
     fn id(&self) -> String {
@@ -541,7 +541,7 @@ fn CaseWorkspaceOf(id: String) -> Element {
                     ws.retain(p.id.clone(), proposal_title(&p));
                 }
             }
-            Key::Escape => {
+            Key::Named(NamedKey::Escape) => {
                 if help() {
                     help.set(false);
                 } else if frame_open() {
@@ -558,9 +558,9 @@ fn CaseWorkspaceOf(id: String) -> Element {
                     follow.set(None);
                 }
             }
-            Key::ArrowRight | Key::ArrowLeft => {
+            Key::Named(NamedKey::ArrowRight) | Key::Named(NamedKey::ArrowLeft) => {
                 e.prevent_default();
-                let right = e.key() == Key::ArrowRight;
+                let right = e.key() == Key::Named(NamedKey::ArrowRight);
                 if e.modifiers().shift() {
                     let win = window();
                     let step = model::tick_step(win, 8);
@@ -815,7 +815,12 @@ fn Actions(workspace: Workspace) -> Element {
                         disabled: !ws.can_write,
                         "aria-pressed": status == s,
                         "data-status": "{s}",
-                        class: if status == s { "px-3 py-1.5 text-sm bg-signal-soft text-signal font-medium" } else { "px-3 py-1.5 text-sm text-slate hover:bg-gray-50" },
+                        class:
+                        if status == s {
+                            "px-3 py-1.5 text-sm bg-signal-soft text-signal font-medium"
+                        } else {
+                            "px-3 py-1.5 text-sm text-slate hover:bg-gray-50"
+                        },
                         onclick: {
                             let save = save_status.clone();
                             move |_| save(s.to_string())

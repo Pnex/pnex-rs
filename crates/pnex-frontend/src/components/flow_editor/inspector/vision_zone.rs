@@ -117,7 +117,12 @@ pub(super) fn VisionZoneForm(
                     }
                 }
                 svg {
-                    class: if can_write { "absolute inset-0 w-full h-full cursor-crosshair" } else { "absolute inset-0 w-full h-full" },
+                    class:
+                    if can_write {
+                        "absolute inset-0 w-full h-full cursor-crosshair"
+                    } else {
+                        "absolute inset-0 w-full h-full"
+                    },
                     view_box: "0 0 1 1",
                     preserve_aspect_ratio: "none",
                     onmounted: move |e| svg_el.set(Some(e.data())),
@@ -301,7 +306,12 @@ pub(super) fn VisionZoneForm(
             label { class: "block",
                 span { class: FIELD_LABEL, {t!("flows-zone-min-dwell")} }
                 input {
-                    class: if dwell_invalid { "w-full px-2 py-1.5 border border-red-400 bg-red-50 rounded-lg text-sm" } else { "w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm" },
+                    class:
+                    if dwell_invalid {
+                        "w-full px-2 py-1.5 border border-red-400 bg-red-50 rounded-lg text-sm"
+                    } else {
+                        "w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm"
+                    },
                     r#type: "number",
                     min: "0",
                     max: "{TRACK_LOST_MAX_SECS}",

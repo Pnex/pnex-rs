@@ -281,8 +281,18 @@ pub fn DecisionDialog(
         .collect();
     rsx! {
         FormDialog {
-            title: if reject { t!("proposals-reject").to_string() } else { t!("proposals-correct").to_string() },
-            submit_label: if reject { t!("proposals-reject").to_string() } else { t!("proposals-accept").to_string() },
+            title:
+            if reject {
+                t!("proposals-reject").to_string()
+            } else {
+                t!("proposals-correct").to_string()
+            },
+            submit_label:
+            if reject {
+                t!("proposals-reject").to_string()
+            } else {
+                t!("proposals-accept").to_string()
+            },
             on_close: move |_| on_close.call(()),
             on_submit: submit,
             busy: busy(),

@@ -234,7 +234,12 @@ pub(super) fn Story(workspace: CaseWorkspace) -> Element {
                     g {
                         key: "t{o.id}",
                         class: "cursor-pointer",
-                        opacity: if focus.as_ref().is_some_and(|f| !f.contains(&i)) { "0.2" } else { "1" },
+                        opacity:
+                        if focus.as_ref().is_some_and(|f| !f.contains(&i)) {
+                            "0.2"
+                        } else {
+                            "1"
+                        },
                         onmouseenter: move |_| hovered.set(Some(i)),
                         onmouseleave: move |_| hovered.set(None),
                         onclick: {
@@ -288,7 +293,12 @@ pub(super) fn Story(workspace: CaseWorkspace) -> Element {
                             width: "28",
                             height: "{on.iter().map(|i| cols[c + 1][*i]).fold(f64::MIN, f64::max) - on.iter().map(|i| cols[c + 1][*i]).fold(f64::MAX, f64::min) + 28.0}",
                             rx: "14",
-                            class: if gathering() == Some(c) { "cursor-pointer fill-signal/15 stroke-signal" } else { "cursor-pointer fill-transparent" },
+                            class:
+                            if gathering() == Some(c) {
+                                "cursor-pointer fill-signal/15 stroke-signal"
+                            } else {
+                                "cursor-pointer fill-transparent"
+                            },
                             stroke_width: "2",
                             onmouseenter: move |_| gathering.set(Some(c)),
                             onmouseleave: move |_| gathering.set(None),

@@ -493,7 +493,7 @@ mod tests {
         let pano = "00000000-0000-0000-0000-000000000000".to_string();
         let plan = "00000000-0000-0000-0000-000000000001".to_string();
         TourDoc {
-            mode: TOUR_MODE_PANORAMA.into(),
+            mode: TOUR_MODE_PANORAMA,
             start_scene: Some("s1".into()),
             floors: vec![TourFloor {
                 id: "f1".into(),
@@ -537,7 +537,7 @@ mod tests {
                 to: "s2".into(),
                 yaw: 90.0,
                 pitch: 0.0,
-                kind: TOUR_LINK_WALK.into(),
+                kind: TOUR_LINK_WALK,
                 label: Some("Vers cuisine".into()),
             }],
         }
@@ -585,7 +585,7 @@ mod tests {
             to: "zz".into(),
             yaw: 0.0,
             pitch: 0.0,
-            kind: TOUR_LINK_WALK.into(),
+            kind: TOUR_LINK_WALK,
             label: None,
         });
         doc.links.push(TourLink {
@@ -594,7 +594,7 @@ mod tests {
             to: "s1".into(),
             yaw: 0.0,
             pitch: 0.0,
-            kind: TOUR_LINK_WALK.into(),
+            kind: TOUR_LINK_WALK,
             label: None,
         });
         doc.links.push(TourLink {
@@ -603,7 +603,7 @@ mod tests {
             to: "s2".into(),
             yaw: 0.0,
             pitch: 0.0,
-            kind: TOUR_LINK_WALK.into(),
+            kind: TOUR_LINK_WALK,
             label: None,
         });
         let violations = validate_tour_doc(&doc);

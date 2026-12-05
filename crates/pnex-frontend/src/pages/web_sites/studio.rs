@@ -538,19 +538,24 @@ pub fn WebSiteStudio(site: String) -> Element {
                     {t!("web-sites-save")}
                 }
             },
-            palette: if can_write { Some(rsx! {
-                PalettePopover {
-                    add_title: t!("web-sites-add-step").to_string(),
-                    title: t!("web-sites-actions").to_string(),
-                    search_placeholder: t!("web-sites-search-action").to_string(),
-                    items: palette_items,
-                    on_pick: move |key: String| {
-                        if let Some(a) = ACTIONS.iter().find(|a| **a == key) {
-                            add_step(a);
+            palette:
+            if can_write {
+                Some(rsx! {
+                        PalettePopover {
+                            add_title: t!("web-sites-add-step").to_string(),
+                            title: t!("web-sites-actions").to_string(),
+                            search_placeholder: t!("web-sites-search-action").to_string(),
+                            items: palette_items,
+                            on_pick: move |key: String| {
+                                if let Some(a) = ACTIONS.iter().find(|a| **a == key) {
+                                    add_step(a);
+                                }
+                            },
                         }
-                    },
-                }
-            }) } else { None },
+                    })
+            } else {
+                None
+            },
             canvas: rsx! {
                 div { class: "flex h-full w-full bg-canvas",
                     div { class: "flex min-w-0 flex-1 flex-col gap-3 p-3 pt-16",
@@ -722,7 +727,12 @@ fn RuleTabs(
             for x in list {
                 button {
                     key: "{x.id}",
-                    class: if current.as_deref() == Some(x.id.as_str()) { BTN_PRIMARY_SM } else { BTN_SECONDARY_SM },
+                    class:
+                    if current.as_deref() == Some(x.id.as_str()) {
+                        BTN_PRIMARY_SM
+                    } else {
+                        BTN_SECONDARY_SM
+                    },
                     onclick: {
                         let x = x.clone();
                         move |_| on_open.call(x.clone())

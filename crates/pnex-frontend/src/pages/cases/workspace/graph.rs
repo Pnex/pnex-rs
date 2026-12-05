@@ -43,6 +43,8 @@ const SIGMA_CAP: usize = 2_000;
 const LABELS_UNDER: usize = 40;
 const SVG_ID: &str = "cw-graph";
 const GRAPH_HOST: &str = "cw-graph-sigma";
+const SIGNAL: &str = "var(--color-signal, #1f6f8b)";
+const SIGNAL_SOFT: &str = "var(--color-signal-soft, #e3f0f4)";
 
 #[derive(Debug, Clone, PartialEq)]
 pub(super) struct GNode {
@@ -1007,7 +1009,12 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
                         key: "{f}",
                         r#type: "button",
                         class: "rounded-full border px-2 py-0.5 text-xs",
-                        class: if families.read().contains(f) { "border-line text-slate line-through" } else { "border-line-strong text-ink" },
+                        class:
+                        if families.read().contains(f) {
+                            "border-line text-slate line-through"
+                        } else {
+                            "border-line-strong text-ink"
+                        },
                         "aria-pressed": !families.read().contains(f),
                         "data-testid": "cw-family-{f}",
                         onclick: move |_| {
@@ -1111,7 +1118,12 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
                             {
                                 button {
                                     key: "{key}",
-                                    class: if view() == key && orbit().is_empty() { format!("{BTN_GHOST} bg-signal-soft") } else { BTN_GHOST.to_string() },
+                                    class:
+                                    if view() == key && orbit().is_empty() {
+                                        format!("{BTN_GHOST} bg-signal-soft")
+                                    } else {
+                                        BTN_GHOST.to_string()
+                                    },
                                     r#type: "button",
                                     title: help,
                                     "aria-pressed": view() == key && orbit().is_empty(),
@@ -1274,7 +1286,7 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
                                             cx: "{x}",
                                             cy: "{y}",
                                             r: "9",
-                                            fill: if on { "var(--color-signal, #1f6f8b)" } else { "var(--color-signal-soft, #e3f0f4)" },
+                                            fill: if on { SIGNAL } else { SIGNAL_SOFT },
                                             stroke: "var(--color-signal, #1f6f8b)",
                                             stroke_width: "2",
                                             stroke_dasharray: if n.extra { "3 3" } else { "none" },

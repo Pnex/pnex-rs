@@ -576,7 +576,12 @@ fn MailboxForm(
 
     rsx! {
         FormDialog {
-            title: if is_edit { t!("mailboxes-edit-title").to_string() } else { t!("mailboxes-new").to_string() },
+            title:
+            if is_edit {
+                t!("mailboxes-edit-title").to_string()
+            } else {
+                t!("mailboxes-new").to_string()
+            },
             submit_label: if is_edit { t!("common-save").to_string() } else { t!("common-add").to_string() },
             on_close,
             on_submit: submit,

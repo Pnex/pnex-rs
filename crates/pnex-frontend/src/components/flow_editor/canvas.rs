@@ -199,12 +199,14 @@ pub(crate) fn Canvas(
                 onwheel: move |event| canvas_wheel(event, cx),
                 onkeydown: move |event| {
                     // Escape: deselect (the inspector collapses with it).
-                    if event.key() == Key::Escape {
+                    if event.key() == Key::Named(NamedKey::Escape) {
                         cx.selected_node.set(None);
                         return;
                     }
-                    let is_delete =
-                        event.key() == Key::Delete || event.key() == Key::Backspace;
+                    let is_delete = matches!(
+                        event.key(),
+                        Key::Named(NamedKey::Delete | NamedKey::Backspace)
+                    );
                     if !is_delete {
                         return;
                     }
@@ -263,7 +265,12 @@ pub(crate) fn Canvas(
                             // Red wire when one end carries a
                             // violation (invalid graph or pin/device
                             // staleness — the broken link stands out).
-                            stroke: if violation_nodes.contains(&source_id) || violation_nodes.contains(&target_id) { geometry::VIOLATION_STROKE } else { kind.color() },
+                            stroke:
+                            if violation_nodes.contains(&source_id) || violation_nodes.contains(&target_id) {
+                                geometry::VIOLATION_STROKE
+                            } else {
+                                kind.color()
+                            },
                             "stroke-width": "2",
                             "pointer-events": "none",
                         }
@@ -1048,7 +1055,12 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
                         fill: badge_fill,
                         stroke: badge_stroke,
                         "stroke-width": "1",
-                        style: if badge_clickable { "cursor: pointer" } else { "pointer-events: none" },
+                        style:
+                        if badge_clickable {
+                            "cursor: pointer"
+                        } else {
+                            "pointer-events: none"
+                        },
                     }
                     text {
                         x: "{geometry::NODE_W / 2.0}",

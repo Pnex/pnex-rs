@@ -77,32 +77,24 @@ Si bump de dioxus/wry/tao : re-vérifier que les crashs sont corrigés amont
 et supprimer ces patches. Les deux crates sont minuscules ; le diff est
 commenté `PATCH PNeX (date)`.
 
-## wry 0.53.5 (2026-09-09)
+## wry 0.57.4 (2026-12-05)
 
-**Symptôme** : SIGABRT au retour de l'appareil photo Android (intent caméra =
-app en arrière-plan → pipe IPC du webview suspendu ; à la reprise, une
-requête de protocole custom timeout) — `rx.recv_timeout(MAIN_PIPE_TIMEOUT)
-.unwrap()` panique (`panic_cannot_unwind` dans `handleRequest`, école
-[wry #1551](https://github.com/tauri-apps/wry/issues/1551)).
-
-**Fix** (portage sur 0.53.5 du commit amont a535fd95/#1699) : timeout ×3 +
-`.map(Some).inspect_err(trace).ok().flatten()` — une réponse vide au lieu
-d'un abort. Fichier : `wry/src/android/mod.rs` (chemin du protocole custom).
+Dioxus 0.8 exige wry 0.57. Le correctif amont de [wry #1551](https://github.com/tauri-apps/wry/issues/1551)
+(SIGABRT au retour de l'appareil photo Android) est intégré depuis wry 0.54 : le
+patch PNeX de 0.53.5 a été retiré.
 
 Câblage : `wry = { path = "vendor/patches/wry" }` dans `[patch.crates-io]`.
-Le fix est intégré en amont ≥ 0.54 — à retirer quand dioxus monte wry.
-`src/lib.rs` porte un `#![allow(deprecated, unused_variables, …)]` : vendu
-par chemin, le crate affichait ses warnings amont (cappés pour un crate du
-registre). À retirer avec le patch.
+`src/lib.rs` porte un `#![allow(deprecated, unused_variables, …)]`. Vendu par
+chemin, le crate affiche ses warnings amont, que cargo cache pour un crate du
+registre.
 
-Second patch (2026-10-04) : feature `pnex-automation` (désactivée par
+Patch (2026-10-04) : feature `pnex-automation` (désactivée par
 défaut) dans `wry/src/webkitgtk/web_context.rs`. Le contexte WebKitGTK
 n'autorise une session WebDriver (WebKitWebDriver, suite e2e Linux) que si
 la feature est compilée — uniquement via la feature `e2e` de pnex-frontend
 (`task build:frontend:linux:e2e`) — **et** que `PNEX_E2E_AUTOMATION` est posé
 au lancement. Aucun build distribué ne l'active (revue sécurité D130). Le
-retrait du fix #1551 ne doit pas emporter ce patch : le garder tant que la
-suite `e2e/tests-linux` existe.
+garder tant que la suite `e2e/tests-linux` existe.
 
 ## coolprop/ (mécanisme différent : patch C++ au build)
 

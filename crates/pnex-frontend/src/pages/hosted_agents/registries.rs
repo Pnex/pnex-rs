@@ -197,7 +197,12 @@ fn RegistryForm(
     rsx! {
         FormDialog {
             title: title.to_string(),
-            submit_label: if current.is_some() { t!("common-save").to_string() } else { t!("common-create").to_string() },
+            submit_label:
+            if current.is_some() {
+                t!("common-save").to_string()
+            } else {
+                t!("common-create").to_string()
+            },
             on_close: move |_| editing.set(None),
             busy: busy(),
             valid,

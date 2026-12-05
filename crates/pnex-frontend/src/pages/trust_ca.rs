@@ -65,7 +65,7 @@ fn accept(pending: crate::pages::server_url::PendingCa) {
     #[cfg(not(target_arch = "wasm32"))]
     {
         crate::api::tls::pin_ca(&pending.pem);
-        dioxus::dioxus_core::spawn_forever(async move {
+        dioxus::core::spawn_forever(async move {
             let _ = crate::pages::server_url::apply_server(&pending.base).await;
         });
     }

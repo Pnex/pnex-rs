@@ -248,7 +248,12 @@ pub fn FluidMixtures() -> Element {
                 // cancel/save footer is the standard footer; the
                 // sum=fractions validation locks submit via `valid`).
                 FormDialog {
-                    title: if is_edit { t!("mixtures-edit-title").to_string() } else { t!("mixtures-new-title").to_string() },
+                    title:
+                    if is_edit {
+                        t!("mixtures-edit-title").to_string()
+                    } else {
+                        t!("mixtures-new-title").to_string()
+                    },
                     submit_label: t!("mixtures-save").to_string(),
                     on_close: move |_| editing_id.set(None),
                     on_submit: move |_| { save_mixture(editing_id, name, description, basis, rows, error, reload) },

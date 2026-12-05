@@ -392,7 +392,7 @@ fn TitleField(id: Uuid, title: Signal<String>, can_write: bool) -> Element {
             oninput: move |e| title.set(e.value()),
             onblur: move |_| save(),
             onkeydown: move |e| {
-                if e.key() == Key::Enter {
+                if e.key() == Key::Named(NamedKey::Enter) {
                     save();
                 }
             },

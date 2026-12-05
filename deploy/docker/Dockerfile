@@ -18,9 +18,9 @@
 # >= 2.39. Binaries link against trixie's glibc 2.41; the Chainguard images
 # ship 2.44 (forward compatible).
 
-ARG RUST_VERSION=1.96
+ARG RUST_VERSION=1.100
 ARG BUN_VERSION=1.4
-ARG DIOXUS_CLI_VERSION=0.7.10
+ARG DIOXUS_CLI_VERSION=0.8.0-alpha.4
 ARG PLATFORMIO_VERSION=6.2.0
 ARG ESPTOOL_VERSION=5.4.0
 # Media ingest (media.md D160, D166). Pinned by sha256 (R20): the
@@ -95,7 +95,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,id=pnex-cargo-registry-w
     set -eux; \
     rm -rf target/dx/pnex-frontend/release/web/public; \
     deploy/docker/touch-changed.sh target/.src-manifest; \
-    (cd crates/pnex-frontend && dx build --platform web --release); \
+    (cd crates/pnex-frontend && dx build --package pnex-frontend --platform web --release); \
     mv target/.src-manifest.new target/.src-manifest; \
     cp -r target/dx/pnex-frontend/release/web/public /dist; \
     crates/pnex-extension/build-dist.sh /ext-dist

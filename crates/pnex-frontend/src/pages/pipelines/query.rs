@@ -74,7 +74,7 @@ pub(super) fn QueryPanel() -> Element {
                     value: "{sql}",
                     oninput: move |e| sql.set(e.value()),
                     onkeydown: move |e| {
-                        if e.key() == Key::Enter && e.modifiers().ctrl() {
+                        if e.key() == Key::Named(NamedKey::Enter) && e.modifiers().ctrl() {
                             e.prevent_default();
                             run();
                         }

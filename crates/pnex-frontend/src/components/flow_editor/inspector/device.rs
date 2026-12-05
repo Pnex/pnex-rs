@@ -286,7 +286,12 @@ pub(super) fn DeviceReadForm(
                 for (pin, checked, is_output_pin) in pin_rows.clone() {
                     label {
                         key: "{pin.gpio.unwrap_or(-1)}-{pin.label}",
-                        class: if is_output_pin && !checked { "flex items-center gap-2 text-sm opacity-40" } else { "flex items-center gap-2 text-sm" },
+                        class:
+                        if is_output_pin && !checked {
+                            "flex items-center gap-2 text-sm opacity-40"
+                        } else {
+                            "flex items-center gap-2 text-sm"
+                        },
                         input {
                             r#type: "checkbox",
                             disabled: !can_write || (is_output_pin && !checked),
@@ -526,7 +531,12 @@ pub(super) fn DeviceWriteForm(
                         // its own line below (a side-by-side flex row wraps
                         // badly in the narrow inspector panel).
                         div { class: "min-w-0 flex-1 leading-tight",
-                            span { class: if reserved_elsewhere { "font-mono text-xs opacity-40" } else { "font-mono text-xs" },
+                            span { class:
+                                if reserved_elsewhere {
+                                    "font-mono text-xs opacity-40"
+                                } else {
+                                    "font-mono text-xs"
+                                },
                                 {
                                     if pin.source == "overlay" {
                                         format!(

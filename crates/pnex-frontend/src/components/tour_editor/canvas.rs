@@ -245,7 +245,7 @@ pub(crate) fn Canvas(cx: TourEditorCx, can_write: bool) -> Element {
                 onwheel: move |event| canvas_wheel(event, cx),
                 onkeydown: move |event| {
                     // Escape: deselect (the inspector folds with it).
-                    if event.key() == Key::Escape {
+                    if event.key() == Key::Named(NamedKey::Escape) {
                         cx.selected.set(None);
                     }
                 },

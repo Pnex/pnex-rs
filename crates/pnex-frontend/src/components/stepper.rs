@@ -47,7 +47,12 @@ pub fn Stepper(
                     }
                     if i < last {
                         span {
-                            class: if s.done { "mx-1 h-0.5 w-6 rounded-full bg-signal sm:w-10" } else { "mx-1 h-0.5 w-6 rounded-full bg-line-strong sm:w-10" },
+                            class:
+                            if s.done {
+                                "mx-1 h-0.5 w-6 rounded-full bg-signal sm:w-10"
+                            } else {
+                                "mx-1 h-0.5 w-6 rounded-full bg-line-strong sm:w-10"
+                            },
                             "aria-hidden": "true",
                         }
                     }

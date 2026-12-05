@@ -77,7 +77,12 @@ pub(super) fn PoiFormModal(
 
     rsx! {
         Modal {
-            title: if is_edit { t!("poi-edit-title").to_string() } else { t!("poi-add-title").to_string() },
+            title:
+            if is_edit {
+                t!("poi-edit-title").to_string()
+            } else {
+                t!("poi-add-title").to_string()
+            },
             max_width: "max-w-md".to_string(),
             on_close: move |_| on_close.call(()),
             div { class: "space-y-4",
@@ -103,7 +108,12 @@ pub(super) fn PoiFormModal(
                         aria_labelledby: "form-field-emoji-label",
                         for e in PALETTE {
                             button {
-                                class: if emoji() == e { "w-9 h-9 text-xl rounded-lg border-2 border-signal-500 bg-signal-50" } else { "w-9 h-9 text-xl rounded-lg border border-gray-200 hover:border-signal-300" },
+                                class:
+                                if emoji() == e {
+                                    "w-9 h-9 text-xl rounded-lg border-2 border-signal-500 bg-signal-50"
+                                } else {
+                                    "w-9 h-9 text-xl rounded-lg border border-gray-200 hover:border-signal-300"
+                                },
                                 onclick: move |_| emoji.set(e.to_string()),
                                 "{e}"
                             }

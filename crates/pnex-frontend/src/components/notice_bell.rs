@@ -66,7 +66,12 @@ pub fn NoticeBell(rail: bool) -> Element {
     rsx! {
         div { class: "relative",
             button {
-                class: if rail { "relative flex w-full items-center justify-center rounded-md py-2 text-slate hover:bg-surface hover:text-ink" } else { "relative flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-ink hover:bg-surface" },
+                class:
+                if rail {
+                    "relative flex w-full items-center justify-center rounded-md py-2 text-slate hover:bg-surface hover:text-ink"
+                } else {
+                    "relative flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-ink hover:bg-surface"
+                },
                 r#type: "button",
                 title: "{label}",
                 aria_label: "{label}",
@@ -78,7 +83,12 @@ pub fn NoticeBell(rail: bool) -> Element {
                     span { {t!("notices")} }
                 }
                 if count > 0 {
-                    span { class: if rail { "absolute right-1 top-1 min-w-4 rounded-full bg-signal px-1 text-center font-mono text-xs leading-4 text-white" } else { "ml-auto min-w-5 rounded-full bg-signal px-1.5 text-center font-mono text-xs leading-5 text-white" },
+                    span { class:
+                        if rail {
+                            "absolute right-1 top-1 min-w-4 rounded-full bg-signal px-1 text-center font-mono text-xs leading-4 text-white"
+                        } else {
+                            "ml-auto min-w-5 rounded-full bg-signal px-1.5 text-center font-mono text-xs leading-5 text-white"
+                        },
                         if count > 99 {
                             "99+"
                         } else {
@@ -124,7 +134,7 @@ fn NoticeList(on_close: EventHandler<()>) -> Element {
             "aria-label": t!("notices"),
             "data-testid": "notice-list",
             onkeydown: move |e: KeyboardEvent| {
-                if e.key() == Key::Escape {
+                if e.key() == Key::Named(NamedKey::Escape) {
                     on_close.call(());
                 }
             },
@@ -174,11 +184,21 @@ fn NoticeList(on_close: EventHandler<()>) -> Element {
                                         }
                                     },
                                     span {
-                                        class: if n.read_at.is_none() { "mt-1.5 h-2 w-2 shrink-0 rounded-full bg-signal" } else { "mt-1.5 h-2 w-2 shrink-0" },
+                                        class:
+                                        if n.read_at.is_none() {
+                                            "mt-1.5 h-2 w-2 shrink-0 rounded-full bg-signal"
+                                        } else {
+                                            "mt-1.5 h-2 w-2 shrink-0"
+                                        },
                                         "aria-hidden": "true",
                                     }
                                     span { class: "min-w-0 flex-1",
-                                        span { class: if n.read_at.is_none() { "block text-sm font-medium text-ink wrap-anywhere" } else { "block text-sm text-slate wrap-anywhere" },
+                                        span { class:
+                                            if n.read_at.is_none() {
+                                                "block text-sm font-medium text-ink wrap-anywhere"
+                                            } else {
+                                                "block text-sm text-slate wrap-anywhere"
+                                            },
                                             {text(&n)}
                                         }
                                         span { class: "block text-xs text-slate", {date_label(&n.created_at)} }

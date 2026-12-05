@@ -260,7 +260,12 @@ pub fn FlowEditor(
             on_back,
             title: flow_name,
             subtitle: flow_subtitle,
-            on_rename: if can_write { Some(Callback::new(move |name: String| save.call(Some(name)))) } else { None },
+            on_rename:
+            if can_write {
+                Some(Callback::new(move |name: String| save.call(Some(name))))
+            } else {
+                None
+            },
             status: editor_status,
             version: if saved_version() > 0 { Some(saved_version()) } else { None },
             extra_chips: rsx! {
@@ -330,7 +335,8 @@ pub fn FlowEditor(
                 // + pid · vN tooltip — error on hover).
                 if debug_tools() {
                     button {
-                        class: if debug_open() {
+                        class:
+                        if debug_open() {
                             "px-3 py-1.5 text-sm text-cyan-700 bg-cyan-50 border border-cyan-400 rounded-lg transition-colors"
                         } else {
                             "px-3 py-1.5 text-sm text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
@@ -455,7 +461,12 @@ pub fn FlowEditor(
                 }
             },
             inspector: inspector_slot,
-            empty_hint: if cx.graph.cloned().nodes.is_empty() { Some(t!("eshell-empty-hint").to_string()) } else { None },
+            empty_hint:
+            if cx.graph.cloned().nodes.is_empty() {
+                Some(t!("eshell-empty-hint").to_string())
+            } else {
+                None
+            },
         }
 
         // ─── Debug drawer (mounted only if open: the poll dies with it) ───

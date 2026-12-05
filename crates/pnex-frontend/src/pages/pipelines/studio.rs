@@ -887,7 +887,7 @@ fn step_class(kind: &str) -> &'static str {
 fn duration_label(ms: i64) -> String {
     match ms {
         ..1000 => format!("{ms} ms"),
-        ..60_000 => format!("{} s", ms / 1000),
+        1000..60_000 => format!("{} s", ms / 1000),
         _ => format!("{} min {} s", ms / 60_000, ms % 60_000 / 1000),
     }
 }

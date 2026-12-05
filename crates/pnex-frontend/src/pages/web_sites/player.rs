@@ -305,7 +305,12 @@ pub(super) fn RunTimeline(
                     },
                 }
                 Clock {
-                    time: if n > 0 { t!("web-sites-step-of", n : i + 1, total : n).to_string() } else { "—".to_string() },
+                    time:
+                    if n > 0 {
+                        t!("web-sites-step-of", n : i + 1, total : n).to_string()
+                    } else {
+                        "—".to_string()
+                    },
                     sub: steps.get(i).map(|s| format!("{} ms", s.ms)),
                 }
                 SpeedPicker {

@@ -8,6 +8,9 @@
 //! bare `Router` gets deep links and browser back/forward without
 //! configuration.
 
+// The `Routable` derive emits code after an infallible parse; rustc flags it.
+#![allow(unreachable_code)]
+
 use crate::pages::access::Access;
 use crate::pages::apps::{AppBuild, AppRun, Apps};
 use crate::pages::browser_agents::BrowserAgents;

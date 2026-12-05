@@ -220,7 +220,7 @@ pub(crate) async fn apply_server(raw: &str) -> Result<(), SetupError> {
     // the current subtree (ServerUrl/login/scan) with the gate — a task
     // bound to the scope would be cancelled mid-check and GATE would stay
     // stuck on Checking (finding 2026-09-09 on device).
-    dioxus::dioxus_core::spawn_forever(async {
+    dioxus::core::spawn_forever(async {
         crate::state::compat::check().await;
     });
     SERVER_READY.with_mut(|v| *v = true);

@@ -60,7 +60,12 @@ pub(super) fn CreateFunctionModal(on_close: Callback<()>, on_created: Callback<i
             label { class: "block",
                 span { class: FIELD_LABEL, {t!("functions-field-name")} }
                 input {
-                    class: if name_error() { "w-full px-3 py-2 border border-red-400 bg-red-50 rounded-lg text-sm" } else { "w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" },
+                    class:
+                    if name_error() {
+                        "w-full px-3 py-2 border border-red-400 bg-red-50 rounded-lg text-sm"
+                    } else {
+                        "w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                    },
                     r#type: "text",
                     value: "{name}",
                     oninput: move |event| {
@@ -90,7 +95,12 @@ pub(super) fn CreateFunctionModal(on_close: Callback<()>, on_created: Callback<i
                                 }
                             };
                             rsx! {
-                                label { class: if language() == lang_opt { "flex gap-2.5 p-3 border-2 border-signal-700 bg-signal-50 rounded-xl cursor-pointer" } else { "flex gap-2.5 p-3 border border-gray-300 rounded-xl cursor-pointer hover:border-gray-400" },
+                                label { class:
+                                    if language() == lang_opt {
+                                        "flex gap-2.5 p-3 border-2 border-signal-700 bg-signal-50 rounded-xl cursor-pointer"
+                                    } else {
+                                        "flex gap-2.5 p-3 border border-gray-300 rounded-xl cursor-pointer hover:border-gray-400"
+                                    },
                                     input {
                                         r#type: "radio",
                                         name: "fn-lang",
@@ -119,7 +129,12 @@ pub(super) fn CreateFunctionModal(on_close: Callback<()>, on_created: Callback<i
                             let title = t!(kind.title_key());
                             let sig = t!(kind.sig_key());
                             rsx! {
-                                label { class: if selected { "flex flex-col gap-1.5 p-3 border-2 border-signal-700 bg-signal-50 rounded-xl cursor-pointer" } else { "flex flex-col gap-1.5 p-3 border border-gray-300 rounded-xl cursor-pointer hover:border-gray-400" },
+                                label { class:
+                                    if selected {
+                                        "flex flex-col gap-1.5 p-3 border-2 border-signal-700 bg-signal-50 rounded-xl cursor-pointer"
+                                    } else {
+                                        "flex flex-col gap-1.5 p-3 border border-gray-300 rounded-xl cursor-pointer hover:border-gray-400"
+                                    },
                                     span { class: "flex items-center gap-2",
                                         input {
                                             r#type: "radio",

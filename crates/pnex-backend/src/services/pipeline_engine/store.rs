@@ -211,6 +211,7 @@ pub async fn known(
     Ok((items, shas))
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn save(
     db: &impl ConnectionTrait,
     org: i64,
@@ -2486,13 +2487,13 @@ pub fn spawn(ctx: &AppContext) {
     let ctx = ctx.clone();
     tokio::spawn(async move {
         let mut tick = tokio::time::interval(Duration::from_secs(60));
-        for pass in 0u64.. {
+        for pass in (0..60u32).cycle() {
             tick.tick().await;
             if let Err(e) = sweep(&ctx, &HttpTransport, Utc::now()).await {
                 tracing::warn!(code = e.code(), "pipeline scheduler pass stopped");
             }
             // The run journal keeps its retention, checked once an hour.
-            if pass % 60 == 0 {
+            if pass == 0 {
                 if let Err(e) = super::observe::purge(&ctx.db).await {
                     tracing::warn!(error = %e, "pipeline run journal purge");
                 }

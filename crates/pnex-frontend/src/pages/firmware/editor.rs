@@ -381,7 +381,12 @@ fn CheckReport(
                 }
                 for d in relevant(&status) {
                     div { class: "font-mono text-xs",
-                        span { class: if d.severity == "error" { "text-red-700 font-semibold mr-2" } else { "text-amber-700 font-semibold mr-2" },
+                        span { class:
+                            if d.severity == "error" {
+                                "text-red-700 font-semibold mr-2"
+                            } else {
+                                "text-amber-700 font-semibold mr-2"
+                            },
                             {format!("{}:{}", d.file, d.line)}
                         }
                         span { class: "break-words", {d.message.clone()} }

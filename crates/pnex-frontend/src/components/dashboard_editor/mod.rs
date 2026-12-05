@@ -395,7 +395,12 @@ pub fn DashboardEditor(
         EditorShell {
             on_back: move |_| on_back.call(()),
             title: cx.name.cloned(),
-            on_rename: if can_write { Some(Callback::new(move |name: String| save(cx, Some(name)))) } else { None },
+            on_rename:
+            if can_write {
+                Some(Callback::new(move |name: String| save(cx, Some(name))))
+            } else {
+                None
+            },
             status: EditorStatus::new(StatusTone::Green, t!("eshell-status-live")),
             version: Some(cx.saved_version.cloned()),
             extra_chips: rsx! {
@@ -485,7 +490,12 @@ pub fn DashboardEditor(
                 }
             },
             inspector: inspector_slot,
-            empty_hint: if cx.layout.cloned().widgets.is_empty() && !mobile_format { Some(t!("eshell-empty-hint").to_string()) } else { None },
+            empty_hint:
+            if cx.layout.cloned().widgets.is_empty() && !mobile_format {
+                Some(t!("eshell-empty-hint").to_string())
+            } else {
+                None
+            },
         }
         // ── Modals / versions drawer
         if conflict() {
@@ -519,7 +529,12 @@ fn ToolsPill(mut cx: EditorCx, mobile: bool) -> Element {
         div { class: "flex items-center gap-1 rounded-full border border-gray-200 bg-white p-1 shadow-lg",
             button {
                 hidden: mobile,
-                class: if cx.tool.cloned() == Tool::Select { "flex h-8 w-8 items-center justify-center rounded-full bg-signal-600 text-white" } else { "flex h-8 w-8 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100" },
+                class:
+                if cx.tool.cloned() == Tool::Select {
+                    "flex h-8 w-8 items-center justify-center rounded-full bg-signal-600 text-white"
+                } else {
+                    "flex h-8 w-8 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100"
+                },
                 title: "{select_title}",
                 onclick: move |_| {
                     cx.tool.set(Tool::Select);
@@ -529,7 +544,12 @@ fn ToolsPill(mut cx: EditorCx, mobile: bool) -> Element {
             }
             button {
                 hidden: mobile,
-                class: if cx.tool.cloned() == Tool::Wire { "flex h-8 w-8 items-center justify-center rounded-full bg-signal-600 text-white" } else { "flex h-8 w-8 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100" },
+                class:
+                if cx.tool.cloned() == Tool::Wire {
+                    "flex h-8 w-8 items-center justify-center rounded-full bg-signal-600 text-white"
+                } else {
+                    "flex h-8 w-8 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100"
+                },
                 title: "{wire_title}",
                 onclick: move |_| {
                     cx.tool.set(Tool::Wire);
@@ -539,7 +559,12 @@ fn ToolsPill(mut cx: EditorCx, mobile: bool) -> Element {
                 icons::Spline { class: "h-4 w-4" }
             }
             button {
-                class: if cx.symbols_open.cloned() { "flex h-8 w-8 items-center justify-center rounded-full bg-violet-600 text-white" } else { "flex h-8 w-8 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100" },
+                class:
+                if cx.symbols_open.cloned() {
+                    "flex h-8 w-8 items-center justify-center rounded-full bg-violet-600 text-white"
+                } else {
+                    "flex h-8 w-8 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100"
+                },
                 title: "{symbols_title}",
                 onclick: move |_| cx.symbols_open.toggle(),
                 icons::Shapes { class: "h-4 w-4" }

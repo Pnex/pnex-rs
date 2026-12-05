@@ -427,7 +427,12 @@ pub(super) fn FunctionEditor(fn_id: i64, can_write: bool, on_back: Callback<()>)
                             div { class: "flex flex-wrap gap-2 mt-2",
                                 for u in undeclared.clone() {
                                     button {
-                                        class: if u.kind == PortKind::Input { "h-8 px-3 rounded-full border border-teal-700 bg-teal-50 text-teal-800 font-mono text-sm" } else { "h-8 px-3 rounded-full border border-amber-600 bg-amber-100 text-amber-900 font-mono text-sm" },
+                                        class:
+                                        if u.kind == PortKind::Input {
+                                            "h-8 px-3 rounded-full border border-teal-700 bg-teal-50 text-teal-800 font-mono text-sm"
+                                        } else {
+                                            "h-8 px-3 rounded-full border border-amber-600 bg-amber-100 text-amber-900 font-mono text-sm"
+                                        },
                                         onclick: declare_ports(vec![(u.name.clone(), u.kind == PortKind::Input)]),
                                         "+ {u.name}"
                                     }

@@ -16,12 +16,6 @@ ignore = [
     # also require TLS, so that path is never taken (pipelines.md D792). No fixed
     # release upstream.
     { id = "RUSTSEC-2023-0071", reason = "public-key operations only, MySQL under TLS, no fix upstream" },
-    # curve25519-dalek 4.1.3 (snow for the device link, ed25519-dalek via
-    # jsonwebtoken): wrong results only with the AVX-512 backend, which 4.1.3
-    # enables on nightly alone. We build on stable, with no backend cfg and no
-    # target-cpu flag (.cargo/config.toml, CI, images): the serial or AVX2
-    # backend runs. Every version up to 5.0.0 is listed, no fixed release.
-    { id = "RUSTSEC-2026-0620", reason = "AVX-512 backend only (nightly on 4.1.3); stable build, no backend cfg" },
     # Unmaintained, no vulnerability, no maintained drop-in upstream.
     { id = "RUSTSEC-2025-0141", reason = "bincode unmaintained (edgelinkd / flow nodes)" },
     { id = "RUSTSEC-2026-0215", reason = "smallstr unmaintained (edgelinkd / flow nodes)" },
@@ -41,12 +35,6 @@ ignore = [
     # rrgen (code generator). Our own YAML parsing, incl. user-uploaded ontology
     # packs, uses serde-saphyr (safe Rust).
     { id = "RUSTSEC-2024-0449", reason = "unsafe-libyaml unmaintained (loco-rs config / rrgen), no untrusted input" },
-    # crypto-bigint 0.5.5 (timing branches in constant-time arithmetic, fixed
-    # in 0.7.6 only) comes through jsonwebtoken 10 → p256 / p384 0.13. We only
-    # verify RS256 tokens with Rauthy's public key: the elliptic-curve code
-    # never runs on a secret. Drop when jsonwebtoken moves to the next
-    # RustCrypto curves.
-    { id = "RUSTSEC-2026-0387", reason = "crypto-bigint 0.5 via jsonwebtoken EC curves, unused on secrets (RS256 verify only)" },
     # libsqlite3-sys 0.30 (bundled SQLite < 3.54: stale page-cache bytes when a
     # crafted -wal file sits next to the database), only in pnex-mirror, which
     # opens the mirror file it writes itself; the server links no SQLite since
@@ -54,12 +42,6 @@ ignore = [
     # optional dependency of sqlx, still caps it below 0.38 and cargo checks
     # `links` across optional dependencies. Drop when sqlx allows 0.39.
     { id = "RUSTSEC-2026-0459", reason = "SQLite wal page-size bug: no SQLite file from a less trusted party is opened; sqlx pins 0.30" },
-    # zip < 9 flaws in `extract()` (SUID bits, symlink escape and permissions,
-    # abort on a large symlink), same zip 2 in the same build script (SEC-42).
-    { id = "RUSTSEC-2026-0367", reason = "zip 2 in sherpa-onnx-sys build script only (SEC-42)" },
-    { id = "RUSTSEC-2026-0368", reason = "zip 2 in sherpa-onnx-sys build script only (SEC-42)" },
-    { id = "RUSTSEC-2026-0369", reason = "zip 2 in sherpa-onnx-sys build script only (SEC-42)" },
-    { id = "RUSTSEC-2026-0429", reason = "zip 2 in sherpa-onnx-sys build script only (SEC-42)" },
     # quick-xml 0.39 in object_store 0.13, pinned by DataFusion 55: it parses the
     # answers of our own S3, never a user file. Remove when DataFusion moves to
     # object_store 0.14, which fixes it (pipelines.md §3.8).

@@ -48,7 +48,6 @@ pub(super) fn CanvasView(cx: EditorCx) -> Element {
             },
             onwheel: move |event| canvas_wheel(event, cx),
             onkeydown: move |event| key_handler(event, cx),
-
             div { style: "transform: translate({pan_x}px, {pan_y}px) scale({zoom}); transform-origin: 0 0; width: {canvas.width}px; height: {canvas.height}px; background-color: {bg}; position: absolute;",
                 // ── Widgets (absolute divs, below the anchors)
                 for w in &widgets {
@@ -208,7 +207,7 @@ fn canvas_wheel(event: WheelEvent, mut cx: EditorCx) {
 /// (undo/redo = toolbar buttons).
 fn key_handler(event: KeyboardEvent, mut cx: EditorCx) {
     let key = event.key();
-    if key == Key::Delete || key == Key::Backspace {
+    if key == Key::Named(NamedKey::Delete) || key == Key::Named(NamedKey::Backspace) {
         let Some(sel) = cx.selected.cloned() else {
             return;
         };
@@ -223,7 +222,7 @@ fn key_handler(event: KeyboardEvent, mut cx: EditorCx) {
             }
         }
         cx.selected.set(None);
-    } else if key == Key::Escape {
+    } else if key == Key::Named(NamedKey::Escape) {
         cx.selected.set(None);
         cx.wire_draft.set(None);
     }

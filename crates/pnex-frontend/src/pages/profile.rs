@@ -55,7 +55,6 @@ pub fn Profile() -> Element {
             title: t!("nav-profile").to_string(),
             subtitle: t!("profile-subtitle").to_string(),
             can_write: false,
-
             div { class: "grid grid-cols-1 lg:grid-cols-3 gap-8",
                 div { class: "lg:col-span-2 space-y-6",
                     // Identity — managed by the Rauthy IdP, read-only.

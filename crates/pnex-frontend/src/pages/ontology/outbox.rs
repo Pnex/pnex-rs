@@ -253,8 +253,18 @@ fn ConsumerForm(
     let nothing = object_types.read().is_empty() && link_types.read().is_empty();
     rsx! {
         FormDialog {
-            title: if editing { t!("onto-outbox-edit").to_string() } else { t!("onto-outbox-new").to_string() },
-            submit_label: if editing { t!("common-save").to_string() } else { t!("common-create").to_string() },
+            title:
+            if editing {
+                t!("onto-outbox-edit").to_string()
+            } else {
+                t!("onto-outbox-new").to_string()
+            },
+            submit_label:
+            if editing {
+                t!("common-save").to_string()
+            } else {
+                t!("common-create").to_string()
+            },
             busy: busy(),
             valid: !key().trim().is_empty() && !nothing,
             on_close: move |_| on_close.call(()),

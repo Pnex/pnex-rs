@@ -510,7 +510,12 @@ fn EventPanel(event: CaseEvent, workspace: CaseWorkspace) -> Element {
         if ws.can_write {
             div {
                 class: "rounded-md border border-dashed p-2.5 text-center text-xs",
-                class: if targeted { "border-signal bg-signal-soft text-signal" } else { "border-line-strong text-slate" },
+                class:
+                if targeted {
+                    "border-signal bg-signal-soft text-signal"
+                } else {
+                    "border-line-strong text-slate"
+                },
                 onpointermove: on_zone_move,
                 {t!("cw-drop-here")}
             }

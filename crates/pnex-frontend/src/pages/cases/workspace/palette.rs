@@ -220,7 +220,12 @@ fn Tray() -> Element {
     rsx! {
         section {
             class: "flex flex-col gap-2 rounded-lg border border-dashed p-2 min-h-24",
-            class: if targeted { "border-signal bg-signal-soft" } else { "border-line-strong bg-surface" },
+            class:
+            if targeted {
+                "border-signal bg-signal-soft"
+            } else {
+                "border-line-strong bg-surface"
+            },
             "aria-label": t!("cw-undated"),
             "data-testid": "case-tray",
             onpointermove: move |_| {

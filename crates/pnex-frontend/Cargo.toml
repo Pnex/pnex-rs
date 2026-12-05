@@ -6,7 +6,7 @@ license.workspace = true
 description = "Web UI PNEX — Dioxus 0.7, pure CSR, served statically by the Loco backend"
 
 [dependencies]
-dioxus = { version = "0.7", features = ["router"] }
+dioxus = { version = "=0.8.0-alpha.4", features = ["router"] }
 pnex-core = { workspace = true }
 # serde-only (NEVER v4: getrandom does not compile on wasm32) — reading notif UUIDs.
 uuid = { version = "1", default-features = false, features = ["serde"] }
@@ -26,12 +26,12 @@ reqwest = { version = "0.12", default-features = false, features = ["json"] }
 sha2 = "0.11"
 base64 = "0.23"
 # QR code of the root CA download link (Profile → About, D70) — SVG only.
-qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+qrcode = { version = "0.15", default-features = false, features = ["svg"] }
 futures = "0.3"
 # wasm+native timer (toast auto-dismiss; future WS pings).
 futures-timer = "3"
 # Fluent i18n (fr-FR + en-US), reactive through Dioxus's I18n signal.
-dioxus-i18n = "0.6"
+dioxus-i18n = "=0.7.0-alpha.1"
 # Markdown rendering of the AI assistant's answers (assistant.rs component):
 # tables, code, lists — pulldown-cmark is pure Rust, compiles on wasm32.
 # Raw HTML filtered by hand (XSS sanitising, see components/markdown.rs).
@@ -98,7 +98,7 @@ webbrowser = "1"
 # Linux e2e only (feature `e2e`): turns on the vendored wry patch that lets
 # WebKitWebDriver drive the app. Same crate dioxus-desktop already uses.
 [target.'cfg(target_os = "linux")'.dependencies]
-wry = { version = "0.53", default-features = false, optional = true }
+wry = { version = "0.57", default-features = false, optional = true }
 
 # Native store persistence (tokens, server URL) — Android: resolves the app's
 # files directory through ndk_context + raw JNI (same approach as the vendored
