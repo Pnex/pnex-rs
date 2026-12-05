@@ -1160,10 +1160,14 @@ positions:
 
 `/pipelines` a trois onglets : Pipelines, Tables, Connecteurs. La liste des pipelines montre les pipelines d'org et de pack, avec leur origine, leur état, leurs dernières fins, leur position en une ligne et leur prochain run. Un pipeline en échec ou en pause dit dans sa cellule d'état ce qu'il touche à un niveau (D1089). Les exécutions enchaînées passent dans la page de leur cible.
 
-La page d'un pipeline a trois modes :
-- **Observer**, par défaut : état, position selon sa sorte, couverture s'il y a un axe de progression, exécutions avec la durée de chaque étape, erreurs groupées par code avec l'action « Reprendre les éléments en échec », pause d'hôte.
-- **Modifier** : le graphe d'étapes et le texte (D1088), la sonde, les tests, l'horaire et le parallélisme. Un pipeline de pack n'a pas ce mode.
-- **Lignage** : le graphe de l'amont, du pipeline et de son aval (§3.16, D1089).
+La page d'un pipeline a trois modes dans son en-tête :
+- **Observer**, par défaut. Une carte de synthèse montre l'état, sa raison, l'élément en cours, la position selon sa sorte, le prochain run, la fin estimée et le débit. La couverture suit, sur toute la largeur, s'il y a un axe de progression. Puis les exécutions, avec une barre par run : la durée de chaque étape, à l'échelle du run le plus long de la page. À côté : horaire et parallélisme, erreurs groupées par code avec l'action « Reprendre les éléments en échec », Tables écrites, pause d'hôte. Sans `datasets:read`, Observer montre seulement le journal.
+- **Modifier** : le graphe d'étapes et le texte (D1088), la sonde, les tests, l'horaire et le parallélisme. Jusqu'à D1088, ce mode garde l'éditeur actuel avec ses onglets Code et Planification. « Colonne », « Versions » et « Enregistrer » n'apparaissent que dans ce mode.
+- **Lignage** : le graphe de l'amont, du pipeline et de son aval (§3.16, D1089). L'aval montre 8 voisins par page. Un pipeline de l'aval ouvre son propre aval : 8 voisins, puis « et N autres ». Les voisins cachés sont comptés en bas. La troisième ligne d'un voisin dit son état : état du pipeline, « En retard » pour une Table, « Arrêté » pour un flow. La boîte centrale montre le nom, l'état et les sortes d'étapes dans l'ordre.
+
+L'état d'un pipeline s'affiche en haut d'Observer, pas dans l'en-tête. « Exécuter » apparaît dans tous les modes d'un pipeline d'org.
+
+La page d'un pipeline de pack a la même coquille d'éditeur (D222). Ses modes sont Observer, Lire le document (le YAML livré, en lecture seule) et Lignage. Elle n'a pas « Exécuter ». L'en-tête montre le pack et sa version, et le bouton des étiquettes. `PackPipeline` donne `steps`, les sortes d'étapes dans l'ordre.
 
 La page d'une Table, d'un type d'objet ou d'un flow a aussi un mode Lignage, avec le même graphe centré sur elle (D1089).
 
@@ -1239,6 +1243,7 @@ Droit des routes `/lineage` : `lineage:read`, tenu par le plus bas rôle géré 
 
 Chaque lot va jusqu'à sa forme finale, sans code provisoire. Le premier lot a commencé sur les noms d'avant la réécriture du 2026-12-04 (`backfill`, `backfilling`). Il prend les noms de cette spec avant d'aller plus loin.
 
+- Lignage, à trancher par Shan : chaque arête peut dire ce qui passe (« lit erp_orders », « écrite, 1,2 M lignes »), comme la maquette. Il faut alors un champ par arête dans `LineageNode`. La boîte centrale peut aussi montrer le dernier run et ses lignes.
 - Tranches (D1090) : une source REST doit rendre ses pages dans l'ordre du curseur. Dire comment le document le déclare, ou comment le moteur le vérifie.
 - Lexique : « Avancement », « Couverture », « Complet jusqu'à », « Rattrapage », « Parallélisme » vont au lexique (`design-system.md` §7) et dans `lexicon_guard.rs`.
 
