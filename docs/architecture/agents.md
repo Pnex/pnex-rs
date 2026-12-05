@@ -24,6 +24,9 @@ Ce document décrit les agents de PneX et tout ce qui les exécute. Il s'adresse
 - **Passage** : run d'une règle.
 - **Porte de validation (porte)** : mode qui dit qui décide chaque écriture d'un agent interne.
 - **Validateur** : agent interne qui accepte ou refuse les demandes d'un autre agent.
+- **Session de site** : état de connexion d'un site (cookies et stockage local), gardé au coffre (§3.20).
+- **Relais humain** : pause d'un passage pendant que son lanceur agit lui-même dans le navigateur du serveur (§3.20).
+- **Passage connecté** : passage d'une règle qui porte une session de site (§3.20).
 
 ```mermaid
 classDiagram
@@ -693,6 +696,124 @@ flowchart LR
 - **Budget en argent et file (D1036)** : un run réserve son budget en argent avant de partir. La réservation est revérifiée avant le premier appel au modèle. Un modèle sans prix connu est refusé, il ne compte jamais comme gratuit. Une alerte part à 80 %. À 100 %, l'arrêt est dur, et reprendre demande une décision humaine. Un frein par org coupe les runs automatiques après trop d'échecs ou de refus du fournisseur. Il ne coupe jamais un run lancé par une personne. Dans la file, un run humain passe d'abord, et un départ sur quatre va au run qui attend depuis le plus longtemps.
 - **Porte des agents hébergés (D1037)** : une demande de permission du harnais tiers devient une proposition de la porte, comme une écriture d'agent interne. Le runner branche cette demande sur PneX quand le harnais l'accepte. Avant le validateur, un étage déterministe classe le risque par règles. Le risque déclaré par le modèle ne suffit jamais, car une injection peut le baisser.
 
+### 3.20 Session de site, relais humain, identité (proposition non construite, D1091–D1099)
+
+Une règle `session: required` part aujourd'hui seulement sur l'extension, dans le navigateur de l'utilisateur (§3.15). Cette section permet au navigateur du serveur (Chrome headless-shell ou Obscura) de jouer une règle connectée, sans navigateur ouvert chez l'utilisateur. Deux usages la motivent :
+
+- jouer des règles connectées à heure fixe, poste éteint.
+- jouer les tests de bout en bout d'une application web de l'org, derrière une connexion ou un SSO.
+
+La veille du 2026-12-05 (`docs/journal/bench/browser-sessions.md`) montre quatre étages dans les outils d'automatisation. PneX les suit dans cet ordre de préférence :
+
+| Étage | Pratique du secteur | Réponse de PneX |
+|---|---|---|
+| API | OAuth, jeton délégué | Un connecteur (`pipelines.md`), jamais une session de navigateur |
+| Session | Cookie jar rejoué (`storageState`, contextes persistants) | Session de site au coffre (D1091–D1095) |
+| Relais humain | L'agent s'arrête au login, l'humain se connecte dans le navigateur de l'agent | Prise en main dans la vue en direct (D1097) |
+| Identité | Requêtes signées (Web Bot Auth), droits délégués | Requêtes du navigateur du serveur signées (D1099) |
+
+Le paiement reste hors de PneX à tous les étages (D1098). Le secteur paie par des jetons à usage unique (carte virtuelle, mandat signé), émis hors de l'agent. PneX ne garde aucun moyen de paiement et ne passe aucune commande.
+
+**Danger :** une session de site donne l'accès complet au compte, sans mot de passe ni second facteur. Sur un site marchand, elle donne aussi la carte enregistrée sur le compte. N'importez une session que pour un compte dédié (D265), et supprimez-la quand elle ne sert plus.
+
+#### Export et import (D1092)
+
+```mermaid
+sequenceDiagram
+  participant U as Utilisateur
+  participant X as Extension PneX
+  participant S as Serveur
+  participant V as Coffre
+  U->>X: « Envoyer ma session de ce site »
+  X->>X: demande la permission cookies pour l'origine
+  X->>X: cookies.getAll + stockage local de l'origine
+  X->>S: état de stockage (canal signé D262)
+  S->>S: filtre sur le site, valide le format
+  S->>V: chiffre et range (secret dédié)
+```
+
+Trois voies créent une session, dans cet ordre de préférence :
+
+1. **Relais humain** : l'utilisateur se connecte dans la vue en direct d'un passage (D1097). Le serveur garde la session à la fin. Aucun export n'a lieu.
+2. **Extension PneX** : la popup offre « Envoyer ma session de ce site » sur l'onglet actif. L'extension demande `cookies` en permission optionnelle, pour cette origine seulement. Elle lit les cookies par l'API `cookies` du navigateur, `httpOnly` et partitionnés compris. Elle lit aussi le stockage local de l'origine par `scripting`. L'envoi passe par le canal signé de l'extension (D262). Aucun fichier ne touche le disque. Le même code sert Chrome et Firefox (D264).
+3. **Fichier** : pour un navigateur sans l'extension, l'utilisateur importe un fichier dans l'UI. Le serveur admet trois formats :
+   - le `cookies.txt` Netscape, celui de curl et wget.
+   - un tableau JSON de cookies, forme de CDP et des extensions d'édition de cookies.
+   - un `storageState`, avec les cookies et le stockage local par origine.
+
+   Le serveur lit le fichier en mémoire, garde la valeur normalisée et jette le fichier.
+
+PneX ne lit jamais la base de cookies d'un navigateur sur le disque. Chrome la chiffre par application depuis la version 127, et cette lecture est la technique d'un vol de cookies.
+
+#### Stockage (D1091, D1093)
+
+Une session de site est une ligne `site_sessions` de l'org : nom, site, propriétaire, `secret_id`, source (`takeover`, `extension` ou `file`), dates d'import, de dernier usage et d'expiration. La valeur est un `storageState` normalisé, rangé au coffre sous le secret dédié `site-session/<nom>/state`.
+
+- Le serveur garde seulement les cookies dont le domaine couvre le site ou un de ses `allow_hosts`. Il écarte les autres et dit combien.
+- Un SSO demande l'hôte de l'IdP dans `allow_hosts`. Les cookies de l'IdP sont alors gardés, et la redirection SSO revient connectée sans formulaire.
+- La date d'expiration est la plus proche des cookies persistants gardés.
+- La lecture rend le nombre de cookies, les domaines et les dates, jamais un nom ni une valeur de cookie (D117, R4).
+
+#### Passage connecté (D1094, D1095, D1098)
+
+```mermaid
+stateDiagram-v2
+  [*] --> contexte : contexte neuf, session injectée
+  contexte --> etapes
+  etapes --> relais : mur de connexion
+  relais --> etapes : lanceur connecté
+  relais --> echec : 10 min sans geste
+  etapes --> ecriture : requête non GET vers le site
+  ecriture --> etapes : étape déclarée et validée
+  ecriture --> echec : non déclarée ou refusée
+  etapes --> fin : dernière étape
+  fin --> [*] : cookies relus, contexte fermé
+  echec --> [*] : contexte fermé, rien réécrit
+```
+
+- **Isolation (D1094)** : le moteur ouvre un contexte de navigation neuf (`Target.createBrowserContext`). Il injecte les cookies (`Storage.setCookies`) et le stockage local avant la première étape. Il ferme le contexte à la fin, réussite ou échec. Le navigateur de la plateforme est partagé entre les orgs, donc un navigateur sans contextes isolés refuse un passage connecté (`browser-no-isolation`). Un navigateur à stockage persistant (`--storage-dir` d'Obscura) ne joue jamais un passage connecté.
+- **Lecture seule (D1098)** : un passage connecté bloque toute requête non `GET` vers le site et ses `allow_hosts`, par l'interception `Fetch` de CDP. Une étape qui doit écrire porte `writes: true`. Chaque passage demande alors l'accord de son lanceur par la porte de validation (D833–D840). Une requête bloquée termine le passage en `write-blocked`. Un moteur sans interception refuse un passage connecté (`browser-no-interception`).
+- **Paiement (D1098)** : PneX ne garde aucun moyen de paiement, ni au coffre ni dans une règle. Une règle ne remplit jamais un champ de paiement (`autocomplete="cc-*"`), comme un champ de mot de passe (D789). Une étape `writes: true` vers une page de paiement ou de commande est refusée (`payment-forbidden`).
+- **Rotation (D1095)** : à la fin d'un passage réussi, le serveur relit les cookies des domaines gardés. Si la valeur a changé, il réécrit le secret. Un passage échoué ne réécrit rien. Quand la date d'expiration passe, la session prend l'état `expired` et son propriétaire reçoit une notification.
+
+#### Relais humain (D1097)
+
+Un passage connecté peut rencontrer un mur de connexion : formulaire, SSO, popup, second facteur. Le passage se met alors en pause et notifie son lanceur. Le lanceur ouvre la vue en direct du studio et prend la main. La vue passe en flux continu (`Page.startScreencast`), et ses clics et touches vont au navigateur par CDP (`Input.dispatch*`). À la fin, le lanceur rend la main et le passage reprend à l'étape arrêtée. Le serveur range alors la session (source `takeover`).
+
+Pendant le relais :
+
+- Seul le lanceur du passage peut prendre la main. Un autre membre voit la pause, pas l'écran.
+- Les touches traversent le serveur en mémoire seulement. Le journal, O2 et Valkey ne gardent aucune touche.
+- Aucune capture n'est gardée. Le journal note seulement le début et la fin du relais.
+- Aucun modèle ne reçoit d'image ni de texte de la page.
+- Le passage échoue après 10 min sans geste (`takeover-timeout`).
+
+Le relais remplace aussi l'onglet de l'extension pour un SSO avec second facteur ou une popup. `browser.rs` suit pour cela les onglets ouverts par la page (`Target.setDiscoverTargets`), sur le site et ses `allow_hosts` seulement.
+
+#### Identité (D1099)
+
+Le navigateur du serveur signe ses requêtes selon Web Bot Auth (RFC 9421 : en-têtes `Signature`, `Signature-Input`, `Signature-Agent`). La clé publique est servie à `/.well-known/http-message-signatures-directory`. Un site peut ainsi reconnaître PneX et l'admettre, au lieu de le bloquer. La signature passe par l'interception `Fetch`, comme la lecture seule. Le mode furtif d'un moteur (empreinte masquée) reste coupé : il contredit D254.
+
+#### Routage et droits (D1096)
+
+Une session est personnelle à son importateur. Pour une règle `session: required`, un lanceur qui a une session valide du site joue la règle sur le navigateur du serveur. Sinon, le routage de §3.15 reste en vigueur. Les autres règles :
+
+- Le nœud de flow et le partage d'une session à l'org attendent le choix de Shan (§7).
+- L'assistant ne joue jamais une règle à session (`site-recipe-needs-session`), n'importe jamais une session et ne prend jamais la main.
+- Les routes de session et de relais sont `EXCLUDED` du MCP (motif secret).
+- Le journal et la vue en direct masquent les en-têtes `Cookie` et `Set-Cookie`.
+
+#### Interfaces proposées
+
+| Élément | Valeur |
+|---|---|
+| Routes | `GET/POST /site-sessions`, `GET/PUT/DELETE /site-sessions/{id}` (`PUT` = nouvel import), `POST /extension/site-sessions` (canal de l'extension), `POST /navigations/{id}/takeover`, `POST /navigations/{id}/release`, WebSocket `/ws/navigations/{id}/takeover` |
+| IAM | `site-sessions:read`, `site-sessions:write` (sa propre session), `browse:use` pour le relais (lanceur seulement), `Machine` pour l'extension |
+| Règle | `writes: true` sur une étape |
+| Codes d'erreur | `site-session-format`, `site-session-site-mismatch`, `site-session-too-large`, `site-session-expired`, `browser-no-isolation`, `browser-no-interception`, `write-blocked`, `payment-forbidden`, `takeover-timeout` |
+| Plafonds | 300 cookies et 256 Kio par session, relais de 10 min sans geste |
+| Lecture | `{id, name, site, owner, source, cookie_count, domains, imported_at, last_used_at, expires_at, status}` |
+
 ## 4. Exigences
 
 1. Un run doit avoir une seule forme (`runner_jobs` + `agent_runs`), quel que soit son moteur.
@@ -718,6 +839,11 @@ flowchart LR
 21. L'extension doit jouer seulement le plan scellé par le serveur. Le serveur doit revérifier chaque page au retour.
 22. Aucun agent ne doit agir sur le physique, déployer, arrêter ni supprimer (D123, D144, D391).
 23. Les limites de la fabric doivent être des réglages globaux `settings.agents.*`, modifiables par un admin plateforme.
+24. Un passage connecté doit tourner dans un contexte de navigation neuf, fermé à la fin (D1094).
+25. Un passage connecté doit bloquer toute requête non `GET` vers le site, sauf une étape `writes: true` validée par son lanceur (D1098).
+26. PneX ne doit garder aucun moyen de paiement ni passer aucune commande (D1098).
+27. Pendant un relais humain, aucune touche ni capture ne doit être gardée, et aucun modèle ne doit voir la page (D1097).
+28. Aucune session de site ne doit sortir du coffre en lecture, ni servir un autre site que le sien (D1091, D1093).
 
 ## 5. Décisions
 
@@ -844,6 +970,15 @@ flowchart LR
 | D1035 | Boucle interne : conclusion forcée, refus doux, sorties plafonnées, résumé du contexte | ⬜ proposée |
 | D1036 | Budget en argent réservé, alerte, frein par org, file équitable | ⬜ proposée |
 | D1037 | Porte de validation pour les harnais hébergés, étage déterministe avant le validateur | ⬜ proposée |
+| D1091 | Session de site : état de stockage d'un site, au coffre, pour le navigateur du serveur | ⬜ proposée |
+| D1092 | Session créée par relais humain, par l'extension PneX ou par fichier (Netscape, JSON, `storageState`), jamais par lecture de la base du navigateur | ⬜ proposée |
+| D1093 | Une session sert seulement son site et ses `allow_hosts`, IdP compris (R9), les autres cookies sont écartés à l'import | ⬜ proposée |
+| D1094 | Contexte de navigation neuf par passage connecté, refus sans isolation | ⬜ proposée |
+| D1095 | Rotation : un passage réussi réécrit la valeur si les cookies ont changé | ⬜ proposée |
+| D1096 | Session personnelle à son importateur, jamais jouée, importée ni prise en main par l'assistant | ⬜ proposée |
+| D1097 | Relais humain : au mur de connexion, le lanceur prend la main dans la vue en direct, sans touche ni capture gardée | ⬜ proposée |
+| D1098 | Passage connecté en lecture seule par défaut, écriture déclarée et validée, aucun paiement ni commande | ⬜ proposée |
+| D1099 | Requêtes du navigateur du serveur signées (Web Bot Auth), mode furtif coupé, connecteur OAuth avant navigateur | ⬜ proposée |
 
 Décisions liées, définies ailleurs : D123, D144 (`ai-assistant.md`, `security.md`), D221, D222 (`design-system.md`), D254, D258, D333, D341, D550 (`browser-agents.md`, `crm.md`), D367 (`proposals.md`), D441 (`external-apps.md`), D563, D564, D998 (`operational-platform.md`).
 
@@ -914,4 +1049,12 @@ Un admin plateforme les remplace dans la carte « Limites des agents hébergés 
 - **D787** : canaux d'un agent. À décider avant de coder : envoi seul ou validé, quotas d'envoi, tenue de D123.
 - **Fabric de workers** (§3.18, choix de Shan) : garder, réduire ou abandonner la proposition (worker GPU, pools, mesh, générateur de script d'installation).
 - **Page des images** : statut et score de scan de chaque image (D728, non prioritaire).
+- **§3.20 (D1091–D1099)**, à trancher par Shan avant de coder :
+  - D1091 lève en partie D265 et l'exigence 3 de `browser-agents.md` (« aucun identifiant de plateforme stocké »). Amender D265 pour tous les sites, ou seulement pour un compte de test sur un site de l'org ?
+  - Partage : une session reste-t-elle personnelle, ou un admin peut-il la rendre commune à l'org, comme un agent commun (D550) ? Un nœud de flow peut-il jouer une session ?
+  - Sites de D254 : une session sert-elle tous les sites, ou seulement les cas bornés de D254 (D333, D779, D784, D976) ?
+  - Lecture seule : certains sites lisent leurs données en `POST`. Une règle peut-elle déclarer des chemins `POST` en lecture, sans la porte ?
+  - Web Bot Auth : une clé par instance de PneX, ou une clé par org ? Qui inscrit la clé chez Cloudflare ?
+  - Obscura : vérifier `Storage.setCookies`, `Target.createBrowserContext`, `Fetch`, `Target.setDiscoverTargets`, `Page.startScreencast` et `Input.dispatch*` sur la version déployée. Sans isolation ni interception, seul Chrome headless-shell joue un passage connecté.
+  - Adresse IP : un site peut bloquer un compte quand la session passe du poste à un centre de données. Faut-il un proxy de sortie par session ?
 - **§3.19 (D1031–D1037)** : lots AE1 traces, AE2 export OTLP, AE3 évaluations, AE4 reprise, AE5 boucle, AE6 budget en argent et file, AE7 porte des agents hébergés. Ordre proposé : AE1 → AE5 → AE3 → AE4, puis AE2, AE6, AE7. Fiches : `docs/journal/bench/agents-ops-correlation/`. À trancher : contenu des étapes visible dans la trace (jamais, ou au choix de l'org) et campagne réussie obligatoire avant activation d'une compétence.
