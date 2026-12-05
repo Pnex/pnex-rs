@@ -43,7 +43,13 @@ pub async fn run(request_path: &str) -> std::process::ExitCode {
                 outputs: req.outputs.clone(),
             };
             let res = tokio::task::spawn_blocking(move || {
-                pnex_node_starlark::executor::execute(&code, &sig, &msg, timeout_ms)
+                pnex_core::starlark_isolated::execute_with(
+                    &code,
+                    &sig,
+                    &msg,
+                    timeout_ms,
+                    &serde_json::Map::new(),
+                )
             })
             .await
             .unwrap_or_else(|e| Err(anyhow::anyhow!("execution task: {e}")));

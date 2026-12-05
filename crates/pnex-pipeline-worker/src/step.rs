@@ -119,9 +119,39 @@ pub fn call_in_memory(
     settings: &Map<String, Value>,
     input: &[RecordBatch],
 ) -> Result<Vec<RecordBatch>, String> {
+    call_via(
+        pnex_core::starlark_sandbox::call_rows,
+        code,
+        settings,
+        input,
+    )
+}
+
+type CallRows =
+    fn(&str, &[Value], &Map<String, Value>, u64) -> anyhow::Result<Vec<Map<String, Value>>>;
+
+/// `call_in_memory` with the user code in a child process: what the worker runs.
+fn call_isolated(
+    code: &str,
+    settings: &Map<String, Value>,
+    input: &[RecordBatch],
+) -> Result<Vec<RecordBatch>, String> {
+    call_via(
+        pnex_core::starlark_isolated::call_rows,
+        code,
+        settings,
+        input,
+    )
+}
+
+fn call_via(
+    run: CallRows,
+    code: &str,
+    settings: &Map<String, Value>,
+    input: &[RecordBatch],
+) -> Result<Vec<RecordBatch>, String> {
     let rows = records(input)?;
-    let out = pnex_core::starlark_sandbox::call_rows(code, &rows, settings, CALL_TIMEOUT_MS)
-        .map_err(|e| cut(&e.to_string()))?;
+    let out = run(code, &rows, settings, CALL_TIMEOUT_MS).map_err(|e| cut(&e.to_string()))?;
     if out.len() > CALL_ROWS_MAX {
         return Err(format!("more than {CALL_ROWS_MAX} rows"));
     }
@@ -261,7 +291,7 @@ impl Worker {
                 .map_err(Failure::storage)?;
         }
         let (code, settings) = (q.sql.clone(), q.settings.clone());
-        let out = tokio::task::spawn_blocking(move || call_in_memory(&code, &settings, &input))
+        let out = tokio::task::spawn_blocking(move || call_isolated(&code, &settings, &input))
             .await
             .map_err(Failure::storage)?
             .map_err(|reason| {

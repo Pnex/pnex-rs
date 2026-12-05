@@ -1,0 +1,318 @@
+//! User Starlark run in child processes (audit 2026-12-05 finding 2, D1101).
+//!
+//! The Starlark heap limit is only checked between steps, so one builtin
+//! (`join`, `replace`, `%`, `str`, `json.encode`…) can ask for any size at
+//! once. Rust aborts the process when an allocation fails: in-process, that
+//! is the shared runtime with every org of the worker. Here each call runs in
+//! a child process of the same binary, under a data-size limit: an abort
+//! kills that child only, and the call fails with a clear message.
+//!
+//! The limit is not a setting: a quarter of the container memory limit
+//! (`memory.max` of the cgroup), 512 MiB without one.
+//!
+//! Every binary that calls this module must call [`serve_if_child`] first
+//! thing in `main`. Tests that only check the language call the in-process
+//! functions of [`crate::starlark_sandbox`] directly.
+
+use std::io::{BufRead, BufReader, Write};
+use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+use std::sync::{Condvar, Mutex, OnceLock};
+
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
+
+use crate::starlark_sandbox::{self as sandbox, ExecOutcome};
+
+/// Set on a child process: its `main` serves requests instead of starting.
+const CHILD_ENV: &str = "PNEX_STARLARK_CHILD";
+/// Limit when the container has none (`memory.max` = `max` or no cgroup v2).
+const FALLBACK_LIMIT: u64 = 512 * 1024 * 1024;
+const MAX_CHILDREN: usize = 8;
+/// Set by [`serve_if_child`]: only a binary that serves can start children,
+/// else a test binary would start itself and run its whole suite.
+static SERVES: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+#[derive(Serialize, Deserialize)]
+#[serde(tag = "op", rename_all = "snake_case")]
+enum Request {
+    Check {
+        code: String,
+    },
+    Execute {
+        code: String,
+        sig: crate::FunctionSignature,
+        msg: Value,
+        timeout_ms: u64,
+        settings: Map<String, Value>,
+    },
+    CallRows {
+        code: String,
+        rows: Vec<Value>,
+        settings: Map<String, Value>,
+        timeout_ms: u64,
+    },
+}
+
+/// `Ok` carries the JSON result of the request, `Err` the script error.
+type Reply = Result<Value, String>;
+
+/// Same contract as [`sandbox::compile_check`], in a child process.
+pub fn compile_check(code: &str) -> Result<(), String> {
+    call(&Request::Check {
+        code: code.to_owned(),
+    })
+    .map(|_| ())
+}
+
+/// Same contract as [`sandbox::execute_with`], in a child process.
+pub fn execute_with(
+    code: &str,
+    sig: &crate::FunctionSignature,
+    msg: &Value,
+    timeout_ms: u64,
+    settings: &Map<String, Value>,
+) -> anyhow::Result<ExecOutcome> {
+    let req = Request::Execute {
+        code: code.to_owned(),
+        sig: sig.clone(),
+        msg: msg.clone(),
+        timeout_ms,
+        settings: settings.clone(),
+    };
+    let out = call(&req).map_err(|e| anyhow::anyhow!(e))?;
+    Ok(ExecOutcome {
+        return_json: out.get("return_json").cloned().filter(|v| !v.is_null()),
+        outputs: sig.outputs.clone(),
+        logs: Vec::new(),
+        duration_ms: out.get("duration_ms").and_then(Value::as_u64).unwrap_or(0),
+    })
+}
+
+/// Same contract as [`sandbox::call_rows`], in a child process.
+pub fn call_rows(
+    code: &str,
+    rows: &[Value],
+    settings: &Map<String, Value>,
+    timeout_ms: u64,
+) -> anyhow::Result<Vec<Map<String, Value>>> {
+    let req = Request::CallRows {
+        code: code.to_owned(),
+        rows: rows.to_vec(),
+        settings: settings.clone(),
+        timeout_ms,
+    };
+    let out = call(&req).map_err(|e| anyhow::anyhow!(e))?;
+    Ok(serde_json::from_value(out)?)
+}
+
+/// In a child process, serves requests until stdin closes, then exits.
+/// Elsewhere, returns at once.
+pub fn serve_if_child() {
+    SERVES.store(true, std::sync::atomic::Ordering::Relaxed);
+    if std::env::var_os(CHILD_ENV).is_none() {
+        return;
+    }
+    limit_self();
+    let stdout = std::io::stdout();
+    let mut out = stdout.lock();
+    for line in std::io::stdin().lock().lines() {
+        let Ok(line) = line else { break };
+        let reply: Reply = match serde_json::from_str::<Request>(&line) {
+            Ok(req) => handle(req),
+            Err(e) => Err(format!("invalid request: {e}")),
+        };
+        let text = serde_json::to_string(&reply).unwrap_or_default();
+        if writeln!(out, "{text}").and_then(|_| out.flush()).is_err() {
+            break;
+        }
+    }
+    std::process::exit(0);
+}
+
+fn handle(req: Request) -> Reply {
+    match req {
+        Request::Check { code } => sandbox::compile_check(&code).map(|_| Value::Null),
+        Request::Execute {
+            code,
+            sig,
+            msg,
+            timeout_ms,
+            settings,
+        } => {
+            let out = sandbox::execute_with(&code, &sig, &msg, timeout_ms, &settings)
+                .map_err(|e| e.to_string())?;
+            Ok(serde_json::json!({
+                "return_json": out.return_json,
+                "duration_ms": out.duration_ms,
+            }))
+        }
+        Request::CallRows {
+            code,
+            rows,
+            settings,
+            timeout_ms,
+        } => {
+            let out = sandbox::call_rows(&code, &rows, &settings, timeout_ms)
+                .map_err(|e| e.to_string())?;
+            serde_json::to_value(out).map_err(|e| e.to_string())
+        }
+    }
+}
+
+/// Data-size limit of a child, in bytes.
+fn limit_bytes() -> u64 {
+    std::fs::read_to_string("/sys/fs/cgroup/memory.max")
+        .ok()
+        .and_then(|s| s.trim().parse::<u64>().ok())
+        .map(|max| max / 4)
+        .unwrap_or(FALLBACK_LIMIT)
+}
+
+#[cfg(unix)]
+fn limit_self() {
+    let bytes = limit_bytes() as libc::rlim_t;
+    let lim = libc::rlimit {
+        rlim_cur: bytes,
+        rlim_max: bytes,
+    };
+    // RLIMIT_DATA counts the heap and anonymous mappings, not the mapped binary.
+    // SAFETY: plain syscall on a valid struct.
+    if unsafe { libc::setrlimit(libc::RLIMIT_DATA, &lim) } != 0 {
+        // Never serve without the limit: the parent sees the exit and fails the call.
+        std::process::exit(70);
+    }
+    // If the container still runs out of memory, the kernel kills a child first.
+    let _ = std::fs::write("/proc/self/oom_score_adj", "1000");
+}
+
+// shortcut: no memory limit outside unix, add one if the runtime ships on Windows.
+#[cfg(not(unix))]
+fn limit_self() {}
+
+struct Proc {
+    child: Child,
+    stdin: ChildStdin,
+    stdout: BufReader<ChildStdout>,
+}
+
+impl Proc {
+    fn spawn() -> Result<Proc, String> {
+        // `/proc/self/exe` still works after the binary was replaced on disk.
+        let exe = if cfg!(target_os = "linux") {
+            std::path::PathBuf::from("/proc/self/exe")
+        } else {
+            std::env::current_exe().map_err(|e| format!("starlark sandbox: {e}"))?
+        };
+        let mut child = Command::new(exe)
+            .env(CHILD_ENV, "1")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|e| format!("starlark sandbox: cannot start a process: {e}"))?;
+        let stdin = child.stdin.take().ok_or("starlark sandbox: no stdin")?;
+        let stdout = BufReader::new(child.stdout.take().ok_or("starlark sandbox: no stdout")?);
+        Ok(Proc {
+            child,
+            stdin,
+            stdout,
+        })
+    }
+
+    /// `Err(None)` = the process died: it must not go back to the pool.
+    fn send(&mut self, line: &str) -> Result<Reply, Option<String>> {
+        let mut reply = String::new();
+        let io = writeln!(self.stdin, "{line}")
+            .and_then(|_| self.stdin.flush())
+            .and_then(|_| self.stdout.read_line(&mut reply));
+        match io {
+            Ok(n) if n > 0 => serde_json::from_str(&reply)
+                .map_err(|e| Some(format!("starlark sandbox: bad reply: {e}"))),
+            _ => Err(None),
+        }
+    }
+
+    fn death(mut self) -> String {
+        let _ = self.child.kill();
+        let status = self.child.wait().ok();
+        #[cfg(unix)]
+        let signal = std::os::unix::process::ExitStatusExt::signal(&status.unwrap_or_default());
+        #[cfg(not(unix))]
+        let signal: Option<i32> = None;
+        let mib = limit_bytes() / (1024 * 1024);
+        match signal {
+            // SIGABRT: a refused allocation. SIGKILL: our kill after a closed pipe, or the OOM killer.
+            Some(6) | Some(9) => format!(
+                "starlark: the call was stopped, it went over the memory limit of {mib} MiB \
+                 (a quarter of the worker memory limit)"
+            ),
+            _ => format!("starlark: the sandbox process stopped ({status:?})"),
+        }
+    }
+}
+
+#[derive(Default)]
+struct Pool {
+    /// Idle processes, and the number of live ones.
+    state: Mutex<(Vec<Proc>, usize)>,
+    freed: Condvar,
+}
+
+fn pool() -> &'static Pool {
+    static POOL: OnceLock<Pool> = OnceLock::new();
+    POOL.get_or_init(Pool::default)
+}
+
+fn max_children() -> usize {
+    std::thread::available_parallelism()
+        .map_or(2, |n| n.get())
+        .min(MAX_CHILDREN)
+}
+
+fn call(req: &Request) -> Reply {
+    if !SERVES.load(std::sync::atomic::Ordering::Relaxed) {
+        return Err("starlark sandbox: this binary does not call serve_if_child".into());
+    }
+    let line = serde_json::to_string(req).map_err(|e| e.to_string())?;
+    let pool = pool();
+    let mut proc = {
+        let mut st = pool.state.lock().unwrap_or_else(|e| e.into_inner());
+        loop {
+            if let Some(p) = st.0.pop() {
+                break p;
+            }
+            if st.1 < max_children() {
+                st.1 += 1;
+                drop(st);
+                match Proc::spawn() {
+                    Ok(p) => break p,
+                    Err(e) => {
+                        pool.state.lock().unwrap_or_else(|e| e.into_inner()).1 -= 1;
+                        pool.freed.notify_one();
+                        return Err(e);
+                    }
+                }
+            }
+            st = pool.freed.wait(st).unwrap_or_else(|e| e.into_inner());
+        }
+    };
+    // shortcut: no parent-side deadline; the child's evaluator enforces the
+    // call's wall time, add one if a child is ever seen hung outside it.
+    let res = proc.send(&line);
+    let mut st = pool.state.lock().unwrap_or_else(|e| e.into_inner());
+    match res {
+        Ok(reply) => {
+            st.0.push(proc);
+            drop(st);
+            pool.freed.notify_one();
+            reply
+        }
+        Err(bad) => {
+            st.1 -= 1;
+            drop(st);
+            pool.freed.notify_one();
+            let death = proc.death();
+            Err(bad.unwrap_or(death))
+        }
+    }
+}

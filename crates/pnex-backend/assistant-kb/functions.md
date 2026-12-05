@@ -29,3 +29,4 @@ The Functions page (Automation menu) is the organization's registry of versioned
 - Testing needs the flow runtime enabled on the server.
 - The assistant can list, read, check, test (sandbox) and write functions (code and declared ports), each save being a new version; it never changes the version a deployed flow pins — you select it in the node and redeploy.
 - Viewers see functions read-only.
+- **A Starlark call fails with "went over the memory limit".** The code built a value too large in one step (a huge `join`, `replace` or `%`). Only this call stops; the flow keeps running. Build smaller values, or split the work over several messages. The limit comes from the server size: ask the platform admin if a real need goes over it.

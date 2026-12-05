@@ -44,6 +44,8 @@ use std::process::ExitCode;
 use edgelink_core::runtime::registry::RegistryBuilder;
 
 fn main() -> ExitCode {
+    // A Starlark child serves before the logger, the panic hook or any thread.
+    pnex_core::starlark_isolated::serve_if_child();
     let logger = logger::JsonLogger::from_env();
     log::set_boxed_logger(Box::new(logger)).expect("logger unique");
     log::set_max_level(logger::max_level_from_env());

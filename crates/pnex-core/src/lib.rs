@@ -34,6 +34,8 @@ pub mod rca;
 /// Runners of the worker fabric (agents.md §3.3).
 pub mod runners;
 #[cfg(feature = "starlark")]
+pub mod starlark_isolated;
+#[cfg(feature = "starlark")]
 pub mod starlark_sandbox;
 
 pub mod api;

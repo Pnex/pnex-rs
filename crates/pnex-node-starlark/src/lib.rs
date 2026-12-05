@@ -78,7 +78,7 @@ impl StarlarkNode {
         // Compiles + evaluates the module (defs only) and requires `handle`:
         // error = rejection at BUILD → `--check` pre-flight fails (400
         // engine_load) — the editor sees the real engine error at deploy.
-        executor::compile_check(&cfg.code)
+        pnex_core::starlark_isolated::compile_check(&cfg.code)
             .map_err(|e| EdgelinkError::BadFlowsJson(format!("pnex-starlark : {e}")))?;
 
         Ok(Box::new(StarlarkNode {
@@ -111,7 +111,13 @@ impl StarlarkNode {
             outputs: self.config.outputs.clone(),
         };
         let exec = tokio::task::spawn_blocking(move || {
-            executor::execute_with(&code, &sig, &incoming_exec, timeout_ms, &settings)
+            pnex_core::starlark_isolated::execute_with(
+                &code,
+                &sig,
+                &incoming_exec,
+                timeout_ms,
+                &settings,
+            )
         });
         let outcome = tokio::select! {
             res = exec => res.map_err(|e| {

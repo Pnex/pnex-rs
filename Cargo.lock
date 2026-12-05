@@ -10030,6 +10030,7 @@ dependencies = [
  "deunicode",
  "ed25519-dalek 3.0.0",
  "hex",
+ "libc",
  "lopdf",
  "lzma-rs",
  "petgraph",
@@ -10573,6 +10574,7 @@ dependencies = [
 name = "pnex-pipeline-worker"
 version = "0.3.0"
 dependencies = [
+ "anyhow",
  "bytes",
  "chrono",
  "datafusion",

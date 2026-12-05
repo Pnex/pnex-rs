@@ -10,7 +10,7 @@ name = "pnex-flow-runtime"
 path = "src/main.rs"
 
 [dependencies]
-pnex-core = { workspace = true }
+pnex-core = { workspace = true, features = ["starlark"] }
 pnex-node-device = { workspace = true }
 pnex-node-display = { workspace = true }
 pnex-node-value = { workspace = true }

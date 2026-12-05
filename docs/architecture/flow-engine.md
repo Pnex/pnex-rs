@@ -16,6 +16,7 @@ Un flow est un graphe de nœuds qu'une personne dessine dans l'éditeur `/flows`
 - **Worker** : un superviseur et son runtime. Il exécute les flows des orgs placées chez lui.
 - **Contrôleur** : rôle élu qui place chaque org sur un worker. Il n'exécute aucun flow.
 - **Fonction** : code utilisateur versionné (JS ou Starlark) de la page `/functions`, appelé par un nœud `function`.
+- **Enfant Starlark** (§3.10) : processus enfant du runtime ou du worker de pipelines. Il évalue le code Starlark d'un utilisateur sous une limite mémoire.
 - **Consommation** (proposée, §3.9) : temps CPU et pic mémoire des fonctions d'un flow, sur une fenêtre de 7 jours.
 - **Point de consommation** (proposé, §3.9) : valeurs d'un flow pour 60 s, écrites dans le stream de métriques O2 de l'org.
 
@@ -228,7 +229,7 @@ Le code définit `handle(inputs, msg)`. L'interface est une donnée de la versio
 - **Mode message** : aucune sortie déclarée. Une entrée, une sortie. `None` jette le message, un dict avec `payload` fusionne, une autre valeur devient `payload`.
 - **Mode ports** : au moins une sortie. Un port par sortie, dans l'ordre. Un dict est routé par clé, une liste par position.
 - **JS** : la projection génère un wrapper (`build_js_wrapper`) et l'inline dans le builtin `function` (QuickJS). Le budget du fork borne chaque appel (SEC-67, voir `vendor/README.md`). Le pré-flight ne voit pas les erreurs de syntaxe JS : le test en live les montre.
-- **Starlark** : nœud `pnex-starlark`, sans I/O. Le module est évalué au build du nœud, donc le pré-flight attrape les erreurs (400 `engine_load`). L'évaluateur borne les ticks, le tas, la pile et la durée.
+- **Starlark** : nœud `pnex-starlark`, sans I/O. Le module est évalué au build du nœud, donc le pré-flight attrape les erreurs (400 `engine_load`). L'évaluateur borne les ticks, le tas, la pile et la durée. Le code tourne dans un processus enfant (§3.10).
 - **Artefact autonome** : la projection inline le code de la version épinglée. Modifier une fonction ne change pas un flow déployé avant son redeploy. Une référence non résolue au deploy donne 400 `function_unresolved`.
 - **Parité** : le test en live lance le même binaire que le superviseur. Starlark utilise le même exécuteur. JS évalue le même texte de wrapper dans un miroir rquickjs.
 
@@ -258,7 +259,7 @@ sequenceDiagram
   end
 ```
 
-- **Starlark** : l'appel tourne dans `spawn_blocking`, donc sur un seul thread. La mesure entoure `executor::execute_with`. Un appel en erreur est aussi compté.
+- **Starlark** : l'appel tourne dans un processus enfant (§3.10). L'enfant mesure le CPU de son thread autour de l'appel et le renvoie avec le résultat. Un appel en erreur est aussi compté.
 - **JS** : la mesure CPU entoure `filter_msg`. Elle est juste, car chaque nœud JS tourne sur son propre thread système.
 - **Autres langages** : PneX va aussi exécuter des fonctions en VRL et en Luau, le dialecte Lua de Roblox. L'accumulateur ne dépend pas du langage. Le nœud d'un nouveau langage doit appeler `report_call` autour de chaque appel, et `report_mem` avec la mesure mémoire de son moteur.
 - **Attribution** : un nœud connaît l'`ElementId` de son tab. Le runtime traduit cet id en `flow_id` avec la table de la ferme d'engines. Un id inconnu est jeté.
@@ -267,6 +268,49 @@ sequenceDiagram
 - **Rétention** : le stream suit la rétention effective de l'org (30 jours par défaut, D72). L'indicateur affiche 7 jours.
 - **Org sans O2** : il n'y a pas de consommation. Les routes répondent `null`.
 - **Limite** : la mémoire des buffers de nœuds et du contexte (`context.set`, `flow.set`) n'est pas comptée. Le constat 3 de l'audit (contexte JS sans limite) reste donc invisible dans cet indicateur.
+
+### 3.10 Processus Starlark isolé (D1101)
+
+Le tas Starlark est contrôlé entre deux étapes seulement. Une seule fonction intégrée (`join`, `replace`, `%`, `str`, `json.encode`) peut donc demander une très grande taille d'un coup. Le projet `starlark` ne garantit pas son bac à sable face à du code malveillant. Pour cette raison, le code Starlark d'un utilisateur tourne dans un processus enfant, sous une limite mémoire.
+
+```mermaid
+sequenceDiagram
+  participant N as Nœud ou pas call
+  participant P as Pool
+  participant E as Enfant Starlark
+  N->>P: requête (une ligne JSON)
+  P->>E: enfant libre, ou nouvel enfant
+  E->>E: évalue sous RLIMIT_DATA
+  alt appel normal
+    E-->>P: réponse (une ligne JSON)
+    P-->>N: résultat, l'enfant retourne au pool
+  else limite dépassée
+    E->>E: allocation refusée, arrêt
+    P-->>N: erreur « memory limit », l'enfant est jeté
+  end
+```
+
+- **Enfant** : le même binaire, relancé avec la variable interne `PNEX_STARLARK_CHILD`. Il pose sa limite, puis sert les requêtes sur stdin. S'il ne peut pas poser sa limite, il s'arrête.
+- **Limite mémoire** : un quart de la limite du conteneur (`memory.max` du cgroup), 512 Mio sans limite. La limite porte sur le tas et les zones anonymes (`RLIMIT_DATA`), pas sur le binaire.
+- **Priorité OOM** : chaque enfant a `oom_score_adj = 1000`. Si le conteneur manque quand même de mémoire, le noyau tue d'abord un enfant.
+- **Pool** : un enfant par CPU, 8 au plus. Les enfants servent plusieurs appels. Un enfant mort est remplacé au prochain appel.
+- **Points d'entrée** : l'exécution du nœud, l'évaluation du module au build du nœud, le Test de `/functions` (`--test-function`) et le pas `call` des pipelines. L'analyse syntaxique seule (`check`) reste dans le processus, car elle n'exécute rien.
+- **Erreur** : le message rejeté porte `starlark: the call was stopped, it went over the memory limit of <N> MiB (a quarter of the worker memory limit)`. Le runtime l'écrit dans ses logs (niveau WARN).
+- **CPU** : pas de limite propre. Les ticks et la durée d'un appel arrêtent une boucle. Un worker chargé tourne plus lentement, sans arrêt.
+
+Pourquoi un processus enfant, et pas seulement la limite du pod :
+
+- Sur un nœud Kubernetes, `vm.overcommit_memory` vaut 1 : le système accepte une demande de plusieurs To, puis la mémoire monte vraiment pendant l'écriture.
+- Le conteneur atteint alors sa limite. Le noyau tue tout le conteneur (`memory.oom.group`), backend compris.
+- Au redémarrage, le flow refait le même appel. Le pod redémarre en boucle, avec toutes les orgs du worker.
+- Augmenter la limite du pod ne règle rien : le code peut demander 10 fois plus.
+
+Exploitation :
+
+- Aucune variable d'environnement à poser. `PNEX_STARLARK_CHILD` est interne au binaire.
+- Le seul réglage est la limite mémoire du pod (`resources.limits.memory`). La limite d'un enfant en découle.
+- L'image doit permettre au processus de lancer des processus enfants (seccomp, limite de PID).
+- Un binaire qui appelle `pnex_core::starlark_isolated` doit appeler `serve_if_child()` au début de `main`. Sinon, chaque appel échoue avec `this binary does not call serve_if_child`.
 
 ## 4. Exigences
 
@@ -295,7 +339,13 @@ Exigences proposées de la consommation (§3.9, D1100) :
 20. `GET /api/v1/flows` doit lire la consommation de tous les flows en une requête PromQL, jamais une requête par flow.
 21. Le surcoût de la mesure doit rester sous 1 µs par appel.
 
-Tests de référence : `tests/flows.rs::deploy_edit_rollback_cycle_with_runtime`, `pnex-flow-runtime/tests/inject_debug.rs`, `tests/flow_cluster.rs`, `tests/flow_cluster_e2e.rs` (`--ignored`, deux vrais `pnex-server`).
+Exigences de l'isolation Starlark (§3.10, D1101) :
+
+22. Le code Starlark d'un utilisateur ne doit jamais tourner dans le processus du runtime ni du worker de pipelines.
+23. Un enfant doit poser sa limite mémoire avant de lire une requête, et s'arrêter s'il ne peut pas la poser.
+24. Un appel qui tue son enfant doit échouer seul : le runtime et les appels suivants continuent.
+
+Tests de référence : `tests/flows.rs::deploy_edit_rollback_cycle_with_runtime`, `pnex-flow-runtime/tests/inject_debug.rs`, `pnex-flow-runtime/tests/starlark_isolation.rs`, `pnex-pipeline-worker/tests/starlark_child.rs`, `tests/flow_cluster.rs`, `tests/flow_cluster_e2e.rs` (`--ignored`, deux vrais `pnex-server`).
 
 ## 5. Décisions
 
@@ -311,6 +361,7 @@ Tests de référence : `tests/flows.rs::deploy_edit_rollback_cycle_with_runtime`
 - **D131, D133** : une surface enregistrée apparaît dans l'inspecteur de `control-source`. Ce nœud n'a pas d'entrée.
 - **D497** : la signature d'une fonction est une donnée de sa version (§3.8).
 - **D998** : les flows organisent, les pipelines ingèrent (`operational-platform.md`).
+- **D1101** (2026-12-05, choix de Shan) : le code Starlark d'un utilisateur tourne dans un processus enfant, sous une limite mémoire déduite de celle du pod. Pas de réglage par flow ni par org : la limite du pod est le seul réglage (§3.10).
 - **D1100** (proposée, stockage choisi par Shan le 2026-12-05) : la consommation d'un flow est le CPU et le pic mémoire de ses fonctions. La fenêtre dure 7 jours. Le runtime l'envoie par le canal stdout du superviseur. Le superviseur la contrôle, puis l'écrit dans le stream de métriques O2 de l'org. La rétention est celle de l'org (D72). Une org sans O2 n'a pas de consommation.
 
 ## 6. Interfaces
@@ -439,7 +490,7 @@ pub usage_7d: Option<FlowUsageTotals>,
 10. **Éditeur** (roadmap P2.21) : groupes de nœuds, valeur déclarée affichée sur le canevas.
 11. **Consommation d'un flow** (§3.9, D1100) : à construire dans cet ordre.
     1. Accumulateur dans le fork (`edgelink_core::runtime::usage`), patch noté dans `vendor/README.md`.
-    2. Mesure dans le nœud `pnex-starlark`.
+    2. Mesure dans l'enfant Starlark (§3.10).
     3. Tâche de 60 s dans le runtime, événement `flow_usage`.
     4. Contrôle et bornes dans le superviseur, écriture par lots dans O2.
     5. DTO, champ `usage_7d`, route `flows_usage` (IAM, MCP, OpenAPI, bump `CONTRACT`).

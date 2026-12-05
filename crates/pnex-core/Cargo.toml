@@ -29,7 +29,7 @@ openapi = ["dep:utoipa"]
 tz = ["dep:chrono-tz"]
 # Sandboxed Starlark (functions, a pipeline's `call` step) — flow runtime and
 # pipeline worker; never the wasm front nor the server.
-starlark = ["dep:starlark", "dep:anyhow"]
+starlark = ["dep:starlark", "dep:anyhow", "dep:libc"]
 
 [dependencies]
 serde = { workspace = true }
@@ -48,6 +48,8 @@ chrono = { version = "0.4", default-features = false, features = ["serde", "allo
 chrono-tz = { version = "0.10", optional = true }
 starlark = { version = "0.14.2", optional = true }
 anyhow = { version = "1", optional = true }
+# Memory limit of the Starlark child processes (setrlimit).
+libc = { version = "0.2", optional = true }
 # Secret destinations (R9): same parser as reqwest, wasm-safe.
 url = "2"
 # Apache-2.0, maintained (libphonenumber metadata): national numbers to E.164.
