@@ -23,6 +23,10 @@ pub fn Login() -> Element {
     let signin = move |_| api::auth::start_pkce_login(None);
     let register = move |_| api::auth::start_pkce_login(Some("register"));
     let reset = move |_| api::auth::start_pkce_login(Some("reset"));
+    let mut theme = use_signal(|| {
+        use crate::storage::{local, KeyValueStorage, KEY_THEME};
+        crate::state::theme::normalize(&local().get(KEY_THEME).unwrap_or_default()).to_string()
+    });
     // One of the `login-quote-*` lines, drawn once per visit.
     let quote = use_hook(|| {
         let mut byte = [0u8; 1];
@@ -49,10 +53,16 @@ pub fn Login() -> Element {
                         // Branding: official wordmark — the logo already holds
                         // the name, no redundant text title.
                         div { class: "text-center",
+                            // Navy letters on the light card; the white variant on the night theme.
                             img {
                                 src: asset!("/assets/logo.png"),
                                 alt: "PNeX",
-                                class: "mx-auto h-16 w-auto mb-5",
+                                class: "mx-auto h-16 w-auto mb-5 dark:hidden",
+                            }
+                            img {
+                                src: asset!("/assets/logo-light.png"),
+                                alt: "PNeX",
+                                class: "mx-auto h-16 w-auto mb-5 hidden dark:block",
                             }
                             p { class: "text-sm text-gray-600 mb-1", {t!("login-tagline")} }
                             p { class: "text-xs text-gray-500", {t!(& quote)} }
@@ -61,7 +71,8 @@ pub fn Login() -> Element {
                         // Actions
                         div { class: "space-y-4",
                             button {
-                                class: "w-full flex justify-center items-center py-3 px-4 rounded-lg text-sm font-semibold text-white \
+                                // `text-[#fff]`: the night theme remaps `white`, the fixed teal fill does not change.
+                                class: "w-full flex justify-center items-center py-3 px-4 rounded-lg text-sm font-semibold text-[#fff] \
                                         bg-gradient-to-r from-[#187891] to-[#13627a] hover:from-[#13627a] hover:to-[#0f4f63] \
                                         shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-[translate,box-shadow] duration-150 ease-out-ui",
                                 onclick: signin,
@@ -86,12 +97,27 @@ pub fn Login() -> Element {
 
                         div { class: "pt-6 border-t border-gray-200 flex items-center justify-between",
                             p { class: "text-xs text-gray-500", {t!("login-footer")} }
-                            select {
-                                class: "text-xs border border-gray-300 rounded-lg px-2 py-1 bg-white text-gray-700",
-                                value: "{i18n::current_tag()}",
-                                onchange: move |event| i18n::set_locale(&event.value()),
-                                option { value: "fr-FR", "Français" }
-                                option { value: "en-US", "English" }
+                            div { class: "flex items-center gap-2",
+                                // Before login the choice lives in local storage; the profile wins after.
+                                select {
+                                    class: "text-xs border border-gray-300 rounded-lg px-2 py-1 bg-white text-gray-700",
+                                    aria_label: t!("profile-theme"),
+                                    value: "{theme}",
+                                    onchange: move |event| {
+                                        crate::state::theme::apply(&event.value());
+                                        theme.set(event.value());
+                                    },
+                                    option { value: "light", {t!("profile-theme-light")} }
+                                    option { value: "dark", {t!("profile-theme-dark")} }
+                                    option { value: "auto", {t!("profile-theme-auto")} }
+                                }
+                                select {
+                                    class: "text-xs border border-gray-300 rounded-lg px-2 py-1 bg-white text-gray-700",
+                                    value: "{i18n::current_tag()}",
+                                    onchange: move |event| i18n::set_locale(&event.value()),
+                                    option { value: "fr-FR", "Français" }
+                                    option { value: "en-US", "English" }
+                                }
                             }
                         }
                         // App version — visible before any login:
