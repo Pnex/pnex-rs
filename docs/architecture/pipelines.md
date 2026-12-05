@@ -587,10 +587,10 @@ flowchart LR
   fl -->|pipeline_ask| pl
 ```
 
-Le lignage se lit toujours à partir d'un objet, jamais pour toute l'org : une org peut avoir 10 000 pipelines. Il est calculé à la lecture, un niveau à la fois. Les arêtes viennent de trois endroits. Seuls les flows déployés comptent.
-- les documents des pipelines : `hosts`, connecteurs, Tables lues et écrites, types écrits par `write objects`.
-- le lignage des transactions (D574), et l'auteur de chaque transaction (D1085).
-- les flows déployés : leurs déclencheurs et leurs nœuds `pipeline_ask`.
+Le lignage se lit toujours à partir d'un objet, jamais pour toute l'org : une org peut avoir 10 000 pipelines. Il se lit un niveau à la fois, en quelques requêtes indexées. Les arêtes viennent de trois endroits, choix de Shan (2026-12-05) :
+- les documents des pipelines : `hosts`, connecteurs, Tables lues et écrites, types écrits par `write objects`. Un pipeline d'org écrit ces arêtes à chaque version sauvée, dans des colonnes `text[]` indexées (GIN) de `pipelines`. Un pipeline de pack les calcule en mémoire depuis le document livré, pour les packs installés.
+- le lignage des transactions (D574) et l'auteur de chaque transaction (D1085). Une Table montre ainsi les Tables dont ses versions viennent, même si aucun document actuel n'explique l'arête. Une arête vue des deux côtés ne compte qu'une fois.
+- les flows déployés seulement : `dataset_trigger`, `ontology_trigger`, `pipeline_trigger` et `pipeline_ask`, lus dans leur graphe.
 
 Chaque voisin porte son état : l'état d'un pipeline (§3.15), une Table en retard (`max_age_hours`), un flow arrêté. Le lignage est un mode de la page de l'objet, à côté d'Observer et de Modifier, choix de Shan (2026-12-04). Ce mode montre un graphe plein écran :
 - à gauche, l'amont de l'objet ;
