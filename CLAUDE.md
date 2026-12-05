@@ -17,6 +17,13 @@
 - **Moteur générique d'abord** (2026-11-30) : les besoins d'un client (pnex-sales, une org de test) orientent les évolutions, mais chaque réponse prend la forme d'une capacité générique du moteur ou d'un pack, utile à toute org. Jamais de nom de client, de champ, de route ni de règle propre à un client dans pnex-rust. Si une demande ne se généralise pas, elle reste chez le client.
 - **Un but vérifiable** : bug → un test qui le reproduit, puis passe ; validation → des tests d'entrées invalides ; refactor → tests verts avant et après. Tâche en plusieurs étapes : un plan numéroté court, une vérification par étape.
 
+## Dette de l'audit avant les features (règle permanente, 2026-12-05)
+
+- Un audit ponytail tourne chaque vendredi. Son rapport va dans `docs/journal/audit-<date>.md`, avec un tableau « Suivi » (premier : `audit-2026-12-05.md`).
+- **Avant de démarrer une feature**, lire le tableau « Suivi » du dernier audit et compter les constats ouverts (ni « corrigé » ni « rejeté »).
+- S'il reste un constat ouvert dans « À corriger », ou plus de 5 constats ouverts en tout : le dire à Shan avant de coder. Conseiller de traiter ces constats d'abord, plutôt que d'ajouter du code et de la dette. Shan décide.
+- Un constat d'audit est un survol : avant de le corriger, le vérifier dans le code (relire, reproduire par un test). Faux → « rejeté » avec sa raison. Après correction, mettre à jour « Suivi » (statut, commit) dans le même commit. Sécurité confirmée → registre `security.md` §7.
+
 ## Specs et PRD : français STE + Mermaid (règle permanente, 2026-11-20)
 
 Tout document de `docs/` (spec technique, PRD, architecture) suit l'ASD-STE100 adapté au français. Dosage : environ 80 % de prose STE, 20 % de forme dev classique (tableaux, blocs de code, routes, YAML, schémas).
