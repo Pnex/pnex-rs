@@ -1190,7 +1190,6 @@ La page d'une Table, d'un type d'objet ou d'un flow a aussi un mode Lignage, ave
 **Écarts connus du moteur :**
 
 - `unpack`, `extract` et `read` tournent dans le serveur, pas dans le worker (D943).
-- Cadence et pause par processus, pas pour la plateforme (D938). D1080 lève cet écart (non codé).
 - XML et JSON lus en mémoire, 64 Mo au plus.
 - Un événement archivé par un membre peut être recréé au run suivant : clé d'unicité sur les archivés, générique.
 - Les lignes passent au bac à sable Starlark en JSON : une table large de 200 000 lignes peut dépasser 64 Mo.
@@ -1238,19 +1237,9 @@ La page d'une Table, d'un type d'objet ou d'un flow a aussi un mode Lignage, ave
 
 **Observation, parallélisme et graphes (§3.15, §3.16, D1076–D1089) :**
 
-Ordre de livraison :
-1. Position et état (D1078–D1080, D1084, D1087), avec les trois sortes `items`, `cursor` et `inbox`.
-2. Parallélisme (D1086) : réservation des éléments, plafond par org, retrait de `PIPELINE_RUN`, `runs: 1` pour toute étape `connector`, route qui baisse le parallélisme d'un pipeline de pack. Lecture à curseur par tranches (D1090).
-3. Journal et erreurs (D1077, D1083).
-4. Couverture, événements et lignage des transactions (D1081, D1082, D1085).
-5. Graphe d'étapes (D1088), puis lignage (D1089).
-
 Droit des routes `/lineage` : `lineage:read`, tenu par le plus bas rôle géré (Viewer), choix de Shan (2026-12-05). Chaque voisin demande en plus le droit de lecture de sa sorte (`pipelines:read`, `datasets:read` et marquages, `ontology:read`, `flows:read`). Une source connecteur demande `connectors:read`, une source hôte `pipelines:read`. Sans ce droit, il est compté comme caché. L'objet central demande son propre droit, sinon 404 : son existence ne fuit pas.
 
-Chaque lot va jusqu'à sa forme finale, sans code provisoire. Le premier lot a commencé sur les noms d'avant la réécriture du 2026-12-04 (`backfill`, `backfilling`). Il prend les noms de cette spec avant d'aller plus loin.
-
 - Tranches (D1090) : une source REST doit rendre ses pages dans l'ordre du curseur. Dire comment le document le déclare, ou comment le moteur le vérifie.
-- Lexique : « Avancement », « Couverture », « Complet jusqu'à », « Rattrapage », « Parallélisme » vont au lexique (`design-system.md` §7) et dans `lexicon_guard.rs`.
 
 **Limites de structure (audit du 2026-12-04, choix de Shan : questions ouvertes) :**
 
