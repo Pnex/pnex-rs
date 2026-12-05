@@ -259,7 +259,7 @@ sequenceDiagram
 ```
 
 - **Starlark** : l'appel tourne dans `spawn_blocking`, donc sur un seul thread. La mesure entoure `executor::execute_with`. Un appel en erreur est aussi compté.
-- **JS** : la mesure CPU entoure `filter_msg`. Elle est juste seulement si chaque nœud JS tourne sur son propre thread (constat 4 de `docs/journal/audit-2026-12-05.md`).
+- **JS** : la mesure CPU entoure `filter_msg`. Elle est juste, car chaque nœud JS tourne sur son propre thread système.
 - **Autres langages** : PneX va aussi exécuter des fonctions en VRL et en Luau, le dialecte Lua de Roblox. L'accumulateur ne dépend pas du langage. Le nœud d'un nouveau langage doit appeler `report_call` autour de chaque appel, et `report_mem` avec la mesure mémoire de son moteur.
 - **Attribution** : un nœud connaît l'`ElementId` de son tab. Le runtime traduit cet id en `flow_id` avec la table de la ferme d'engines. Un id inconnu est jeté.
 - **Stockage** : le superviseur écrit chaque point dans O2 avec le client du backend (`services/openobserve`), étiqueté par `flow_id`. Un flow qui change de worker reste juste, car chaque worker écrit ses propres points.
@@ -443,7 +443,7 @@ pub usage_7d: Option<FlowUsageTotals>,
     3. Tâche de 60 s dans le runtime, événement `flow_usage`.
     4. Contrôle et bornes dans le superviseur, écriture par lots dans O2.
     5. DTO, champ `usage_7d`, route `flows_usage` (IAM, MCP, OpenAPI, bump `CONTRACT`).
-    6. Mesure dans le nœud JS, seulement après le correctif du constat 4 de l'audit du 2026-12-05.
+    6. Mesure dans le nœud JS.
     7. Fiche flows de `assistant-kb`.
     8. Nœuds VRL et Luau, quand ils existent : même appel à l'accumulateur (exigence 12).
 12. **Langages de fonction VRL et Luau** : à ajouter à `/functions` (Luau = dialecte Lua de Roblox, choix de Shan du 2026-12-05). Chaque langage doit avoir un sandbox borné, comme Starlark (ticks, tas, durée).

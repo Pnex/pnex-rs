@@ -4,8 +4,8 @@
 
 - **Source** : notre fork <https://github.com/Pnex/edgelinkd>, synchronisé depuis l'amont
   <https://github.com/oldrev/edgelinkd> (moteur de flow compatible Node-RED en Rust).
-- **Commit épinglé** : `80cc1e0` (2026-11-07) : amont v4.1.16 fusionné, plus les mises à
-  jour de dépendances. L'amont ne publie pas de release versionnée, donc on épingle un SHA,
+- **Commit épinglé** : `8905546` (2026-12-05) : SEC-103 sur `80cc1e0` (amont v4.1.16 fusionné, plus les mises à
+  jour de dépendances). L'amont ne publie pas de release versionnée, donc on épingle un SHA,
   jamais un tag.
 - **Licence** : Apache-2.0 (`vendor/edgelinkd/LICENSE`), Copyright Li Wei and other
   contributors. Le code du fork reste sous sa licence d'origine (workspace : MIT).
@@ -13,6 +13,8 @@
   - SEC-3 : l'environnement du processus n'est pas copié dans le magasin d'env du moteur ;
   - SEC-67 : budget du nœud `function` (128 Mio de mémoire, 1 Mio de pile, 10 s par appel),
     qui partage le gestionnaire d'interruption du `timeout` par nœud de l'amont ;
+  - SEC-103 : chaque nœud `function` tourne sur son propre thread système, pour qu'une
+    boucle sans fin ne bloque pas les threads de tokio partagés ;
   - `dirs-next` retiré.
 
   On étend toujours d'abord par nœuds custom (`crates/pnex-node-*`) et par notre binaire

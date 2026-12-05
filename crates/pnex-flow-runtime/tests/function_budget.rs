@@ -38,3 +38,53 @@ fn endless_loop_is_interrupted_and_node_keeps_running() {
         Duration::from_secs(40),
     );
 }
+
+/// Audit 2026-12-05, finding 4: endless JS loops must not hold the tokio
+/// workers. Three looping nodes on a two-worker runtime, and an
+/// inject -> debug path that must keep its 0.5 s pace.
+#[test]
+fn endless_loops_do_not_stall_other_nodes() {
+    let home = common::tmp_home("fn_busy");
+    let flows = home.join("flows.json");
+    let mut nodes = vec![
+        serde_json::json!({ "id": "pnexflow10", "type": "tab", "label": "busy", "pnex_flow_id": 10 }),
+        serde_json::json!({
+            "id": "a1", "type": "inject", "z": "pnexflow10",
+            "props": [{ "p": "payload" }], "repeat": "0.5", "once": true,
+            "payload": "alive", "payloadType": "str", "x": 100, "y": 50, "wires": [["a2"]]
+        }),
+        serde_json::json!({
+            "id": "a2", "type": "debug", "z": "pnexflow10", "active": true,
+            "tosidebar": true, "console": false, "complete": "payload",
+            "x": 200, "y": 50, "wires": []
+        }),
+    ];
+    for i in 0..3 {
+        nodes.push(serde_json::json!({
+            "id": format!("l{i}"), "type": "inject", "z": "pnexflow10",
+            "props": [{ "p": "payload" }], "repeat": "1", "once": true,
+            "payload": "x", "payloadType": "str", "x": 100, "y": 100 + i * 50,
+            "wires": [[format!("f{i}")]]
+        }));
+        nodes.push(serde_json::json!({
+            "id": format!("f{i}"), "type": "function", "z": "pnexflow10", "outputs": 1,
+            "func": "while (true) {}", "x": 200, "y": 100 + i * 50, "wires": [[]]
+        }));
+    }
+    std::fs::write(&flows, serde_json::Value::Array(nodes).to_string()).unwrap();
+
+    let rt = common::RuntimeProc::spawn_with_env(&flows, &home, [("TOKIO_WORKER_THREADS", "2")]);
+    rt.wait_for(
+        |v| common::is_debug_with(v, "alive"),
+        Duration::from_secs(20),
+    );
+    // Let the loops start. At most ~5 lines are buffered meanwhile, so the
+    // last waits only pass on lines that arrive live.
+    std::thread::sleep(Duration::from_secs(2));
+    for _ in 0..12 {
+        rt.wait_for(
+            |v| common::is_debug_with(v, "alive"),
+            Duration::from_secs(3),
+        );
+    }
+}
