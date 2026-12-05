@@ -34,6 +34,8 @@ starlark = ["dep:starlark", "dep:anyhow", "dep:libc"]
 [dependencies]
 serde = { workspace = true }
 serde_json = { workspace = true }
+# Byte spans of a pipeline document, to rewrite one value in place (D1088).
+serde-saphyr = "2"
 # serde-only (NEVER `v4`: getrandom does not compile for wasm32) — notify
 # UUIDs are generated on the backend only.
 uuid = { version = "1", default-features = false, features = ["serde"] }

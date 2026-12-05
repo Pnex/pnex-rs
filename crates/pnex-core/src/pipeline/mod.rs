@@ -4,6 +4,7 @@
 
 pub mod ask;
 pub mod doc;
+pub mod edit;
 pub mod periods;
 pub mod template;
 pub mod track;
