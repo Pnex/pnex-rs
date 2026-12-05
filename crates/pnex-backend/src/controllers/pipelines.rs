@@ -36,6 +36,7 @@ pub fn routes() -> Routes {
         .add("/pipelines/packs/{pack}/{key}/progress", get(pack_progress))
         .add("/pipelines/{id}/errors", get(errors))
         .add("/pipelines/packs/{pack}/{key}/runs", get(pack_runs))
+        .add("/pipelines/packs/{pack}/{key}/runs/{run_id}", get(pack_run))
         .add("/pipelines/packs/{pack}/{key}/errors", get(pack_errors))
         .add("/pipelines/{id}/items/retry", post(retry))
         .add(
@@ -84,6 +85,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         errors,
         pack_errors,
         pack_runs,
+        pack_run,
         retry,
         pack_retry,
         partitions,
@@ -1456,6 +1458,7 @@ async fn runs_of(
         org,
         key,
         q.reason.as_deref(),
+        None,
         page.limit,
         page.offset,
     );
@@ -1537,6 +1540,59 @@ async fn pack_runs(
     match pack_key(&ctx, org.org.id, &pack, &key).await {
         Ok(key) => runs_of(&ctx, org.org.id, &key, &path, &q).await,
         Err(refused) => refused,
+    }
+}
+
+/// `GET /api/v1/pipelines/packs/{pack}/{key}/runs/{run_id}`
+#[utoipa::path(
+    get,
+    path = "/api/v1/pipelines/packs/{pack}/{key}/runs/{run_id}",
+    tag = "pipelines",
+    operation_id = "pipelines_pack_runs_get",
+    summary = "Get a run of a pack pipeline",
+    description = "One line of the run journal of a pipeline of a pack the org installed, with the steps it played: the rows each gave and the error of the one that failed. Requires `pipelines:read`.",
+    params(
+        ("pack" = String, Path, description = "Pack key"),
+        ("key" = String, Path, description = "Pipeline key in the pack"),
+        ("run_id" = String, Path, format = "uuid", description = "Run id (UUID), a line of the run journal")
+    ),
+    responses(
+        (status = 200, body = pnex_core::pipelines::PipelineRunDetail),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`pipeline-not-found` or `pipeline-run-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn pack_run(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path((pack, key, run_id)): Path<(String, String, Uuid)>,
+) -> Result<Response> {
+    let key = match pack_key(&ctx, org.org.id, &pack, &key).await {
+        Ok(key) => key,
+        Err(refused) => return refused,
+    };
+    let db = &ctx.db;
+    let read = crate::services::pipeline_engine::observe::runs_page(
+        db,
+        org.org.id,
+        &key,
+        None,
+        Some(run_id),
+        1,
+        0,
+    );
+    let line = match read.await {
+        Ok((_, mut lines)) => match lines.pop() {
+            Some(line) => line,
+            None => return pipeline_error(PipelineError::RunNotFound),
+        },
+        Err(e) => return pipeline_error(PipelineError::Db(e)),
+    };
+    let node = format!("pipeline:{key}");
+    match crate::services::ingest::run_steps(db, org.org.id, &node, run_id).await {
+        Ok(journal) => format::json(pnex_core::pipelines::PipelineRunDetail { line, journal }),
+        Err(e) => pipeline_error(PipelineError::Db(e)),
     }
 }
 

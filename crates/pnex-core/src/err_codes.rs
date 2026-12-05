@@ -722,6 +722,8 @@ pub const IMPORT_KEY_REQUIRED: &str = "import-key-required";
 pub const IMPORT_KEY_HOST: &str = "import-key-host";
 /// No pipeline of the org has this id (D571).
 pub const PIPELINE_NOT_FOUND: &str = "pipeline-not-found";
+/// The object of a lineage does not exist in the org, or the caller may not read it (D1089).
+pub const LINEAGE_NODE_NOT_FOUND: &str = "lineage-node-not-found";
 /// A pipeline of the org already has this name.
 pub const PIPELINE_NAME_TAKEN: &str = "pipeline-name-taken";
 /// The pipeline changed since it was read (args `current`).
@@ -1431,6 +1433,7 @@ pub const ALL: &[&str] = &[
     IMPORT_KEY_REQUIRED,
     IMPORT_KEY_HOST,
     PIPELINE_NOT_FOUND,
+    LINEAGE_NODE_NOT_FOUND,
     PIPELINE_NAME_TAKEN,
     PIPELINE_VERSION_CONFLICT,
     PIPELINE_DOCUMENT_INVALID,

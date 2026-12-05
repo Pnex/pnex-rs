@@ -1065,6 +1065,83 @@ pub struct ItemsRetried {
     pub items: i64,
 }
 
+/// The sort of a data object in the lineage (D1089).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum LineageKind {
+    /// A host or a connector a pipeline reads.
+    Source,
+    Pipeline,
+    Table,
+    /// An object type.
+    Type,
+    Flow,
+}
+
+/// Which side of the object a neighbor is on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum LineageDirection {
+    /// What feeds the object.
+    Upstream,
+    /// What the object feeds.
+    Downstream,
+}
+
+/// How data moves along an edge: rows read or written, or an event that
+/// starts something (a flow trigger, a pipeline asked by a flow).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum LineageEdge {
+    Data,
+    Trigger,
+}
+
+/// An object of the lineage with its state.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct LineageNode {
+    /// `source:host:<host>`, `source:connector:<uuid>`, `pipeline:<id or pack/key>`,
+    /// `table:<uuid>`, `type:<key>` or `flow:<id>`.
+    pub node: String,
+    pub kind: LineageKind,
+    pub name: String,
+    /// The edge to the object asked about; `null` for that object itself.
+    pub edge: Option<LineageEdge>,
+    /// A pipeline's state (§3.15).
+    pub pipeline_state: Option<PipelineState>,
+    /// A Table older than its `max_age_hours`.
+    pub late: Option<bool>,
+    /// A flow deployed, then stopped.
+    pub stopped: Option<bool>,
+}
+
+/// The neighbors of one sort on one side: those the caller may read, the
+/// first page of them, and how many others are hidden.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct LineageGroup {
+    pub direction: LineageDirection,
+    pub kind: LineageKind,
+    /// Neighbors the caller may read.
+    pub count: i64,
+    /// Neighbors the caller may not read: counted, never named.
+    pub hidden: i64,
+    /// The first neighbors, by name; the rest through `…/neighbors`.
+    pub nodes: Vec<LineageNode>,
+}
+
+/// The lineage of one object, one level each way (D1089).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ObjectLineage {
+    pub center: LineageNode,
+    pub groups: Vec<LineageGroup>,
+}
+
 /// What runs of a pack pipeline may use at once (D1086).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -1290,6 +1367,16 @@ pub struct PipelineRunLine {
     pub code: Option<String>,
     #[cfg_attr(feature = "openapi", schema(value_type = Option<Object>))]
     pub args: Option<serde_json::Value>,
+}
+
+/// One run of the journal with the steps it played, rows and errors (D1077).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct PipelineRunDetail {
+    #[serde(flatten)]
+    pub line: PipelineRunLine,
+    /// Its steps, in order: the rows each gave and the error of the one that failed.
+    pub journal: Vec<crate::ingest::IngestStepView>,
 }
 
 /// A row of a tracked enumeration: its partition and its period.

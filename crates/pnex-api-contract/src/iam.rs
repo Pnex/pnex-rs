@@ -103,6 +103,8 @@ pub const PERMISSIONS: &[(&str, Level)] = &[
     ("image-registries:write", Level::Admin),
     ("pipelines:delete", Level::Member),
     ("pipelines:read", Level::Viewer),
+    // pipelines.md D1089: the lineage of an object; each neighbor needs its own read right.
+    ("lineage:read", Level::Viewer),
     ("pipelines:run", Level::Member),
     ("pipelines:write", Level::Member),
     ("datasets:delete", Level::Member),
@@ -521,6 +523,8 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("pipelines_pack_coverage", Access::Org("datasets:read")),
     ("pipelines_coverage", Access::Org("datasets:read")),
     ("pipelines_board", Access::Org("pipelines:read")),
+    ("lineage_get", Access::Org("lineage:read")),
+    ("lineage_neighbors", Access::Org("lineage:read")),
     ("pipelines_pack_get", Access::Org("pipelines:read")),
     ("pipelines_pack_progress", Access::Org("datasets:read")),
     (
@@ -539,6 +543,7 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("pipelines_partitions", Access::Org("datasets:read")),
     ("pipelines_progress", Access::Org("datasets:read")),
     ("pipelines_runs_get", Access::Org("pipelines:read")),
+    ("pipelines_pack_runs_get", Access::Org("pipelines:read")),
     ("pipelines_runs_list", Access::Org("pipelines:read")),
     ("pipelines_runs_start", Access::Org("pipelines:run")),
     ("pipelines_schedule_set", Access::Org("pipelines:run")),

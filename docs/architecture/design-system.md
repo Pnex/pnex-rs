@@ -259,6 +259,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Document YAML d'étapes qui lit une source ou des tables et écrit une table ou l'ontologie (D934) | Pipeline | Pipeline | pas « flux », pas « flow », pas « import » |
 | Opération fermée d'un pipeline : `fetch`, `read`, `sql`, `write`… (D936) | Étape | Step | pas « traitement », pas « transformation », pas « nœud » (= flow) |
 | Résultat nommé d'une étape, lu par l'étape suivante, qui vit le temps de l'exécution (D935) | Table de travail | Working table | pas « table temporaire », pas « table » seule (= Table versionnée) |
+| Ce qui alimente un objet de données et ce qu'il alimente : sources, pipelines, Tables, types d'objets, flows (D1089) | Lignage | Lineage | pas « filiation », pas « provenance » (= origine d'une version, D184, D1066) |
 | Lecture qui montre ce qui passe en un point, sans rien écrire : nœud d'affichage d'un flow, ou pipeline lu jusqu'à une étape (D944) | Sonde | Probe | — |
 | `SELECT` à paramètres typés livré par un pack, joué depuis Analyse (D948) | Requête nommée | Named query | pas « ensemble d'objets » (= application, D434) |
 | Un passage d'un pipeline (D358) | Exécution | Run | pas « passage » (= règle de navigation), pas « job » |

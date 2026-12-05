@@ -71,7 +71,12 @@ pub async fn board(
 ) -> Result<BoardPage, DatasetError> {
     let mut entries = Vec::new();
     // shortcut: every org document is parsed per read (as the pipeline list already does); keep its hosts, connectors and writes on the version if lists of thousands get slow.
-    for p in crate::services::pipelines::all(db, org).await? {
+    // With `only`, only those documents are read.
+    let own_ids: Option<Vec<Uuid>> = q
+        .only
+        .as_ref()
+        .map(|ids| ids.iter().filter_map(|i| i.parse().ok()).collect());
+    for p in crate::services::pipelines::all(db, org, own_ids.as_deref()).await? {
         entries.push(Entry {
             key: p.id.clone(),
             name: p.name,
@@ -86,7 +91,11 @@ pub async fn board(
             upstream: None,
         });
     }
-    for sp in super::store::installed_all(db, org).await? {
+    for sp in super::store::installed_all(db, org)
+        .await?
+        .into_iter()
+        .filter(|sp| q.only.as_ref().is_none_or(|ids| ids.contains(&sp.id())))
+    {
         let schedule = super::store::pack_schedule(db, org, sp, now).await?;
         entries.push(Entry {
             key: sp.id(),

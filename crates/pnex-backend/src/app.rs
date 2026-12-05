@@ -148,6 +148,7 @@ pub fn app_routes() -> AppRoutes {
         .add_route(controllers::taxonomies::routes())
         .add_route(controllers::datasets::routes())
         .add_route(controllers::pipelines::routes())
+        .add_route(controllers::lineage::routes())
         .add_route(controllers::connectors::routes())
         .add_route(controllers::hooks::routes())
         .add_route(controllers::mt5::routes())
@@ -265,6 +266,12 @@ impl Hooks for App {
         crate::services::secrets::boot_guard(&ctx.config)
             .map_err(|e| loco_rs::Error::string(&e.to_string()))?;
         seed_catalog_at_boot(ctx).await;
+        // D1089: pipelines written before the lineage index, or by a path that missed it.
+        match crate::services::lineage::sweep(&ctx.db).await {
+            Ok(0) => {}
+            Ok(n) => tracing::info!(pipelines = n, "lineage index refreshed"),
+            Err(e) => tracing::error!(error = %e, "lineage index refresh failed"),
+        }
         // Telemetry batcher → OpenObserve (no-op if not configured: the noop
         // sink stays in place — tests, deployments without telemetry).
         crate::services::openobserve::spawn_batcher(ctx).await;

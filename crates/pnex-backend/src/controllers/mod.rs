@@ -52,6 +52,7 @@ pub mod internal_flow;
 pub mod internal_notify;
 /// Time ranges (media.md D169).
 pub mod lab;
+pub mod lineage;
 pub mod mailboxes;
 pub mod market_decisions;
 pub mod markets;

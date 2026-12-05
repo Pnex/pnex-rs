@@ -69,6 +69,7 @@ pub mod job_logs;
 pub mod lab;
 pub mod lab_train;
 pub mod last_cache;
+pub mod lineage;
 pub mod mail;
 pub mod markets;
 pub mod mcp;

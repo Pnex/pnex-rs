@@ -284,6 +284,14 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
         let j = get("/api/v1/pipelines/packs/markets/histdata_m1/runs?reason=empty".into()).await.json::<Value>();
         assert_eq!(j["count"], 3, "{j}");
         assert_eq!(j["results"][0]["reason"], "empty");
+        // A pack run journals its steps, read on one run.
+        let run = j["results"][0]["id"].as_str().unwrap().to_string();
+        let d = get(format!("/api/v1/pipelines/packs/markets/histdata_m1/runs/{run}")).await.json::<Value>();
+        assert_eq!((d["id"].as_str(), d["reason"].as_str()), (Some(run.as_str()), Some("empty")), "{d}");
+        assert!(!d["journal"].as_array().unwrap().is_empty(), "{d}");
+        let res = get(format!("/api/v1/pipelines/packs/markets/histdata_m1/runs/{}", uuid::Uuid::nil())).await;
+        assert_eq!(res.status_code(), 404);
+        assert_eq!(res.json::<Value>()["error"], "pipeline-run-not-found");
 
         // D1081: the coverage by year and pair; a year never asked is `pending`.
         let c = get("/api/v1/pipelines/packs/markets/histdata_m1/coverage".into()).await.json::<Value>();

@@ -690,15 +690,13 @@ pub(super) fn run_end_label(end: PipelineRunEnd) -> String {
     .to_string()
 }
 
-/// A line of the run journal (D1077); its steps load when opened. A pack
-/// pipeline's run journals no steps: its line has none to open.
+/// A line of the run journal (D1077); its steps load when opened.
 #[component]
 fn RunRow(pipeline_id: String, run: pnex_core::pipelines::PipelineRunLine) -> Element {
     let mut open = use_signal(|| false);
     let mut detail = use_signal(|| None::<Vec<pnex_core::ingest::IngestStepView>>);
     let r = run;
     let run_id = r.id.clone();
-    let has_steps = !pipeline_id.contains('/');
     rsx! {
         li { class: "space-y-1 py-2 text-sm",
             div { class: "flex flex-wrap items-center gap-2",
@@ -711,7 +709,6 @@ fn RunRow(pipeline_id: String, run: pnex_core::pipelines::PipelineRunLine) -> El
                 button {
                     class: "text-xs text-slate underline hover:text-ink",
                     r#type: "button",
-                    hidden: !has_steps,
                     "aria-expanded": "{open()}",
                     "data-testid": "pipe-run-steps-toggle",
                     onclick: move |_| {
@@ -721,8 +718,8 @@ fn RunRow(pipeline_id: String, run: pnex_core::pipelines::PipelineRunLine) -> El
                             let (id, run_id) = (pipeline_id.clone(), run_id.clone());
                             spawn(async move {
                                 // A run that cannot be read shows no steps rather than nothing.
-                                let d = api::pipelines::run(&id, &run_id).await;
-                                detail.set(Some(d.map(|d| d.steps).unwrap_or_default()));
+                                let d = api::pipelines::run_steps(&id, &run_id).await;
+                                detail.set(Some(d.unwrap_or_default()));
                             });
                         }
                     },

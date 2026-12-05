@@ -50,6 +50,13 @@ const RULES: &[Rule] = &[
         use_instead: "parallélisme",
         allowed_keys: &[],
     },
+    // pipelines.md D1089: what feeds a data object and what it feeds.
+    Rule {
+        scope: Scope::Fr,
+        term: "filiation",
+        use_instead: "lignage",
+        allowed_keys: &[],
+    },
     // pipelines.md D1081: items by period and partition.
     Rule {
         scope: Scope::Fr,

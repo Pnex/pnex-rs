@@ -313,7 +313,7 @@ pub fn paged<T: Serialize>(
 }
 
 /// Minimal percent-encoding of filter values in the links.
-fn urlencode(value: &str) -> String {
+pub(crate) fn urlencode(value: &str) -> String {
     let mut out = String::new();
     for byte in value.bytes() {
         match byte {

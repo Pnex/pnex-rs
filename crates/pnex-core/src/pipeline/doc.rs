@@ -1482,6 +1482,63 @@ impl Document {
     }
 }
 
+/// What a document reads and writes, for the lineage (D1089): each list
+/// sorted, without repeats.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct DocEdges {
+    pub table_reads: Vec<String>,
+    pub table_writes: Vec<String>,
+    pub hosts: Vec<String>,
+    /// Names of the connectors its `connector` steps read.
+    pub connectors: Vec<String>,
+    /// Object types an enumeration reads.
+    pub type_reads: Vec<String>,
+    /// Object types a `write: objects` step writes.
+    pub type_writes: Vec<String>,
+}
+
+impl Document {
+    pub fn edges(&self) -> DocEdges {
+        fn sorted(mut v: Vec<String>) -> Vec<String> {
+            v.sort_unstable();
+            v.dedup();
+            v
+        }
+        let mut e = DocEdges {
+            table_reads: self.table_reads().into_iter().map(str::to_string).collect(),
+            table_writes: self
+                .table_writes()
+                .into_iter()
+                .map(str::to_string)
+                .collect(),
+            hosts: sorted(self.hosts.clone()),
+            ..Default::default()
+        };
+        for step in &self.steps {
+            match step {
+                Step::Connector(c) => e.connectors.push(c.name.clone()),
+                Step::Enumerate(en) => e.type_reads.extend(
+                    en.cross
+                        .iter()
+                        .filter_map(|a| a.objects.as_ref())
+                        .map(|o| o.type_key.clone()),
+                ),
+                Step::Write(w) => {
+                    if let Some(o) = &w.objects {
+                        e.type_writes
+                            .extend(o.objects.iter().map(|m| m.type_key.clone()));
+                    }
+                }
+                _ => {}
+            }
+        }
+        e.connectors = sorted(e.connectors);
+        e.type_reads = sorted(e.type_reads);
+        e.type_writes = sorted(e.type_writes);
+        e
+    }
+}
+
 /// Recorded answers and tables an org's pipeline holds inline, in all.
 pub const ORG_FIXTURES_MAX_BYTES: usize = 64 * 1024;
 
@@ -1940,6 +1997,28 @@ mod tests {
             .into_iter()
             .map(|v| format!("{} {}", v.path, v.token))
             .collect()
+    }
+
+    #[test]
+    fn edges_name_what_a_document_reads_and_writes() {
+        let d = doc(json!([
+            {"enumerate": {"as": "c", "cross": [{"as": "company", "objects": {"type": "company", "property": "siren"}}]}},
+            {"connector": {"as": "raw", "name": "erp", "query": "SELECT 1"}},
+            {"sql": {"as": "q", "sql": "SELECT * FROM a", "tables": {"a": "orders"}}},
+            {"write": {"from": "q", "table": {"name": "orders_clean"}}},
+            {"write": {"from": "q", "objects": {"objects": [{"as": "o", "type": "order", "key": "ref"}]}}},
+        ]));
+        let e = d.edges();
+        assert_eq!(e.hosts, ["data.example.io"]);
+        assert_eq!(e.connectors, ["erp"]);
+        assert_eq!(
+            (e.table_reads, e.table_writes),
+            (vec!["orders".to_string()], vec!["orders_clean".to_string()])
+        );
+        assert_eq!(
+            (e.type_reads, e.type_writes),
+            (vec!["company".to_string()], vec!["order".to_string()])
+        );
     }
 
     #[test]

@@ -905,6 +905,7 @@ pub async fn install_copies(
                     .await?
                     .ok_or(OntologyError::NotFound)?
                     .try_get("", "id")?;
+                crate::services::lineage::index(&tx, id).await?;
                 tx.execute_raw(stmt(
                     "INSERT INTO pipeline_versions (pipeline_id, version, document, source_ref) \
                      VALUES ($1, 1, $2, $3)",
@@ -930,6 +931,7 @@ pub async fn install_copies(
                     vec![id.into(), document.clone().into(), written.into()],
                 ))
                 .await?;
+                crate::services::lineage::index(&tx, id).await?;
                 tx.execute_raw(stmt(
                     "INSERT INTO pipeline_versions (pipeline_id, version, document, source_ref) \
                      VALUES ($1, $2, $3, $4)",

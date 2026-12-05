@@ -339,6 +339,7 @@ async fn isolation_between_orgs_and_viewer_read_only() {
         for path in [
             "/api/v1/pipelines/board",
             "/api/v1/pipelines/packs/markets/histdata_m1",
+            "/api/v1/pipelines/packs/markets/histdata_m1/runs/00000000-0000-0000-0000-000000000000",
         ] {
             let (s, _) = call(&server, "GET", path, &env.bob, org_a, None).await;
             assert_eq!(s, 403, "{path}");
@@ -414,6 +415,89 @@ async fn lineage_of_a_dataset_nothing_computed_is_empty() {
         let (s, e) = call(&server, "GET", &path, &env.bob, org_b, None).await;
         assert_eq!(s, 404);
         assert_eq!(e["error"], "dataset-not-found");
+    })
+    .await;
+}
+
+/// D1089: the lineage of a pipeline, a Table and a flow, from the edges kept
+/// at save; a Table under a marking is counted, never named; another org
+/// sees nothing.
+#[tokio::test]
+#[serial]
+async fn lineage_reads_kept_edges_and_hides_what_the_caller_cannot_read() {
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let get = |path: String| {
+            let (server, token) = (&server, env.alice.clone());
+            async move { call(server, "GET", &path, &token, org, None).await }
+        };
+        let mut tables = std::collections::HashMap::new();
+        for name in ["raw", "out"] {
+            let (_, d) = call(&server, "POST", "/api/v1/datasets", &env.alice, org, Some(json!({ "name": name }))).await;
+            tables.insert(name, d["id"].as_str().unwrap().to_string());
+        }
+        let (_, p) = call(&server, "POST", "/api/v1/pipelines", &env.alice, org, Some(json!({ "name": "clean", "document": doc() }))).await;
+        let id = p["id"].as_str().unwrap().to_string();
+        // A deployed flow that starts on the pipeline.
+        let flow = sql(&ctx, "INSERT INTO flows (name, status, org_id) VALUES ('on clean', 'deployed', $1) RETURNING id::text", vec![org.into()]).await[0][0].as_str().unwrap().to_string();
+        let graph = json!({"nodes": [{"id": "n1", "kind": "pipeline_trigger", "config": {"pipeline": id, "on": "succeeded"}}]});
+        sql(&ctx, "WITH v AS (INSERT INTO flow_versions (version_number, graph, flow_id, source_ref) VALUES (1, $1, $2::bigint, 'manual') RETURNING id) UPDATE flows SET deployed_version_id = (SELECT id FROM v) WHERE id = $2::bigint", vec![graph.into(), flow.clone().into()]).await;
+
+        let (s, l) = get(format!("/api/v1/lineage/pipeline:{id}")).await;
+        assert_eq!(s, 200, "{l}");
+        assert_eq!(l["center"]["name"], "clean");
+        assert_eq!(l["center"]["pipeline_state"], "up_to_date", "{l}");
+        let group = |l: &Value, dir: &str, kind: &str| -> Value {
+            l["groups"].as_array().unwrap().iter().find(|g| g["direction"] == dir && g["kind"] == kind).cloned().unwrap_or(Value::Null)
+        };
+        assert_eq!(group(&l, "upstream", "table")["nodes"][0]["name"], "raw", "{l}");
+        assert_eq!(group(&l, "downstream", "table")["nodes"][0]["node"], format!("table:{}", tables["out"]));
+        let f = &group(&l, "downstream", "flow")["nodes"][0];
+        assert_eq!((f["name"].as_str(), f["edge"].as_str(), f["stopped"].as_bool()), (Some("on clean"), Some("trigger"), Some(false)), "{l}");
+
+        let (s, l) = get(format!("/api/v1/lineage/table:{}", tables["raw"])).await;
+        assert_eq!(s, 200, "{l}");
+        assert_eq!(group(&l, "downstream", "pipeline")["nodes"][0]["node"], format!("pipeline:{id}"));
+        let (s, l) = get(format!("/api/v1/lineage/flow:{flow}")).await;
+        assert_eq!(s, 200, "{l}");
+        assert_eq!(group(&l, "upstream", "pipeline")["count"], 1, "{l}");
+
+        // An edit re-indexes: the pipeline now reads `out`.
+        let doc2 = common::sql_pipeline("raw", &[("r", "out")], "SELECT * FROM r");
+        let (s, _) = call(&server, "PUT", &format!("/api/v1/pipelines/{id}"), &env.alice, org, Some(json!({ "document": doc2, "expected_version": 1 }))).await;
+        assert_eq!(s, 200);
+        let (_, l) = get(format!("/api/v1/lineage/pipeline:{id}")).await;
+        assert_eq!(group(&l, "upstream", "table")["nodes"][0]["name"], "out", "{l}");
+
+        // A marking the caller lacks: the Table is counted, not named, and
+        // its own lineage is not found.
+        call(&server, "POST", "/api/v1/governance/markings", &env.alice, org, Some(json!({ "key": "erp", "name": "ERP" }))).await;
+        let (s, _) = call(&server, "POST", &format!("/api/v1/datasets/{}/markings", tables["out"]), &env.alice, org, Some(json!({ "markings": ["erp"] }))).await;
+        assert!(s < 300, "{s}");
+        let (_, l) = get(format!("/api/v1/lineage/pipeline:{id}")).await;
+        let up = group(&l, "upstream", "table");
+        assert_eq!((up["count"].as_i64(), up["hidden"].as_i64()), (Some(0), Some(1)), "{l}");
+        assert!(!l.to_string().contains(&tables["out"]), "{l}");
+        let (s, e) = get(format!("/api/v1/lineage/table:{}", tables["out"])).await;
+        assert_eq!((s, e["error"].as_str()), (404, Some("lineage-node-not-found")));
+
+        // Paging a group, and its validation.
+        let (s, page) = get(format!("/api/v1/lineage/pipeline:{id}/neighbors?direction=downstream&kind=table&limit=1")).await;
+        assert_eq!(s, 200, "{page}");
+        assert_eq!((page["count"].as_i64(), page["results"][0]["name"].as_str()), (Some(1), Some("raw")), "{page}");
+        let (s, _) = get(format!("/api/v1/lineage/pipeline:{id}/neighbors?direction=sideways&kind=table")).await;
+        assert_eq!(s, 400);
+        for bad in ["nope", "table:raw", "pipeline:00000000-0000-0000-0000-000000000000"] {
+            let (s, _) = get(format!("/api/v1/lineage/{bad}")).await;
+            assert_eq!(s, 404, "{bad}");
+        }
+
+        // Another org: no member, 403; its own org, 404 (R1).
+        let org_b = personal_org(&server, &env.bob).await;
+        let path = format!("/api/v1/lineage/pipeline:{id}");
+        assert_eq!(call(&server, "GET", &path, &env.bob, org, None).await.0, 403);
+        assert_eq!(call(&server, "GET", &format!("{path}/neighbors?direction=upstream&kind=table"), &env.bob, org, None).await.0, 403);
+        assert_eq!(call(&server, "GET", &path, &env.bob, org_b, None).await.0, 404);
     })
     .await;
 }

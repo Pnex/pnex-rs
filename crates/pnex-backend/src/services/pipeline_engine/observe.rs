@@ -468,13 +468,20 @@ fn retention_days() -> i64 {
         .unwrap_or(90)
 }
 
-/// Deletes the runs older than the retention.
+/// Deletes the runs older than the retention, with the steps they journaled.
 pub async fn purge(db: &impl ConnectionTrait) -> Result<u64, DbErr> {
+    let days = retention_days() as i32;
+    db.execute_raw(stmt(
+        "DELETE FROM ingest_steps WHERE flow_id = 0 AND node_id LIKE 'pipeline:%' \
+           AND created_at < now() - make_interval(days => $1)",
+        vec![days.into()],
+    ))
+    .await?;
     Ok(db
         .execute_raw(stmt(
             "DELETE FROM pipeline_runs WHERE state <> 'running' \
                AND started_at < now() - make_interval(days => $1)",
-            vec![(retention_days() as i32).into()],
+            vec![days.into()],
         ))
         .await?
         .rows_affected())
@@ -1184,17 +1191,20 @@ pub async fn retry(
 }
 
 /// A page of the run journal of a pipeline, newest first; `reason` keeps
-/// the runs that ended so (D1077).
+/// the runs that ended so (D1077), `run` only that run.
 pub async fn runs_page(
     db: &impl ConnectionTrait,
     org: i64,
     pipeline: &str,
     reason: Option<&str>,
+    run: Option<Uuid>,
     limit: i64,
     offset: i64,
 ) -> Result<(i64, Vec<pnex_core::pipelines::PipelineRunLine>), DbErr> {
-    let filter = "org_id = $1 AND pipeline = $2 AND ($3::text IS NULL OR state = $3)";
-    let args = || -> Vec<sea_orm::Value> { vec![org.into(), pipeline.into(), reason.into()] };
+    let filter = "org_id = $1 AND pipeline = $2 AND ($3::text IS NULL OR state = $3) \
+                  AND ($4::uuid IS NULL OR id = $4)";
+    let args =
+        || -> Vec<sea_orm::Value> { vec![org.into(), pipeline.into(), reason.into(), run.into()] };
     let total: i64 = db
         .query_one_raw(stmt(
             &format!("SELECT count(*) AS n FROM pipeline_runs WHERE {filter}"),
@@ -1209,7 +1219,7 @@ pub async fn runs_page(
             &format!(
                 "SELECT id, version, state, started_at, finished_at, items, done, empty, failed, \
                    rows, bytes, pushbacks, steps, code, args FROM pipeline_runs WHERE {filter} \
-                 ORDER BY started_at DESC, id LIMIT $4 OFFSET $5"
+                 ORDER BY started_at DESC, id LIMIT $5 OFFSET $6"
             ),
             values,
         ))

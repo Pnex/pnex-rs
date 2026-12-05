@@ -14592,6 +14592,69 @@
         ],
         "type": "object"
       },
+      "LineageDirection": {
+        "description": "Which side of the object a neighbor is on.",
+        "enum": [
+          "upstream",
+          "downstream"
+        ],
+        "type": "string"
+      },
+      "LineageEdge": {
+        "description": "How data moves along an edge: rows read or written, or an event that\nstarts something (a flow trigger, a pipeline asked by a flow).",
+        "enum": [
+          "data",
+          "trigger"
+        ],
+        "type": "string"
+      },
+      "LineageGroup": {
+        "description": "The neighbors of one sort on one side: those the caller may read, the\nfirst page of them, and how many others are hidden.",
+        "properties": {
+          "count": {
+            "description": "Neighbors the caller may read.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/LineageDirection"
+          },
+          "hidden": {
+            "description": "Neighbors the caller may not read: counted, never named.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/LineageKind"
+          },
+          "nodes": {
+            "description": "The first neighbors, by name; the rest through `…/neighbors`.",
+            "items": {
+              "$ref": "#/components/schemas/LineageNode"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "direction",
+          "kind",
+          "count",
+          "hidden",
+          "nodes"
+        ],
+        "type": "object"
+      },
+      "LineageKind": {
+        "description": "The sort of a data object in the lineage (D1089).",
+        "enum": [
+          "source",
+          "pipeline",
+          "table",
+          "type",
+          "flow"
+        ],
+        "type": "string"
+      },
       "LineageLink": {
         "description": "A dataset linked to another by a pipeline run.",
         "properties": {
@@ -14618,6 +14681,49 @@
           "dataset_id",
           "dataset_name",
           "pipeline_name"
+        ],
+        "type": "object"
+      },
+      "LineageNode": {
+        "description": "An object of the lineage with its state.",
+        "properties": {
+          "edge": {
+            "$ref": "#/components/schemas/LineageEdge",
+            "description": "The edge to the object asked about; `null` for that object itself."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/LineageKind"
+          },
+          "late": {
+            "description": "A Table older than its `max_age_hours`.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "node": {
+            "description": "`source:host:<host>`, `source:connector:<uuid>`, `pipeline:<id or pack/key>`,\n`table:<uuid>`, `type:<key>` or `flow:<id>`.",
+            "type": "string"
+          },
+          "pipeline_state": {
+            "$ref": "#/components/schemas/PipelineState",
+            "description": "A pipeline's state (§3.15)."
+          },
+          "stopped": {
+            "description": "A flow deployed, then stopped.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "node",
+          "kind",
+          "name"
         ],
         "type": "object"
       },
@@ -18909,6 +19015,25 @@
         },
         "type": "object"
       },
+      "ObjectLineage": {
+        "description": "The lineage of one object, one level each way (D1089).",
+        "properties": {
+          "center": {
+            "$ref": "#/components/schemas/LineageNode"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/LineageGroup"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "center",
+          "groups"
+        ],
+        "type": "object"
+      },
       "ObjectPageInput": {
         "description": "`POST /ontology/objects/{id}/pages`: a page from a template, filled from\nthe object.",
         "properties": {
@@ -23167,6 +23292,42 @@
         ],
         "type": "object"
       },
+      "Paginated_LineageNode": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/LineageNode"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
       "Paginated_LinkTypeView": {
         "description": "Envelope of a paginated list.",
         "properties": {
@@ -27360,6 +27521,29 @@
           "created_at"
         ],
         "type": "object"
+      },
+      "PipelineRunDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PipelineRunLine"
+          },
+          {
+            "properties": {
+              "journal": {
+                "description": "Its steps, in order: the rows each gave and the error of the one that failed.",
+                "items": {
+                  "$ref": "#/components/schemas/IngestStepView"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "journal"
+            ],
+            "type": "object"
+          }
+        ],
+        "description": "One run of the journal with the steps it played, rows and errors (D1077)."
       },
       "PipelineRunEnd": {
         "description": "How a run ended (D1077).",
@@ -74998,6 +75182,208 @@
         ]
       }
     },
+    "/api/v1/lineage/{node}": {
+      "get": {
+        "description": "The upstream and downstream of one object, one level, grouped by direction and sort: each group gives the neighbors the caller may read (the first 20, by name, with their state), their count, and how many others are hidden, never named. Edges come from the pipeline documents, the deployed flows and the lineage of transactions. Requires `lineage:read`, plus the read right of the object's sort and of each neighbor's (`pipelines:read`, `datasets:read` and markings, `ontology:read`, `flows:read`, `connectors:read`).",
+        "operationId": "lineage_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "`source:host:<host>`, `source:connector:<uuid>`, `pipeline:<id>` or `pipeline:<pack>/<key>`, `table:<uuid>`, `type:<key>` or `flow:<id>`, URL-encoded",
+            "in": "path",
+            "name": "node",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectLineage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `lineage:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`lineage-node-not-found`: no such object in the org, or the caller may not read it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the lineage of a data object",
+        "tags": [
+          "lineage"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/lineage/{node}/neighbors": {
+      "get": {
+        "description": "One group of the lineage of an object, by name, with the same rights as `GET /lineage/{node}`: only the neighbors the caller may read. Requires `lineage:read`. Paginated (`limit`/`offset`).",
+        "operationId": "lineage_neighbors",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The object, as in `GET /lineage/{node}`, URL-encoded",
+            "in": "path",
+            "name": "node",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "direction",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/LineageDirection"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/LineageKind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_LineageNode"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-required` or `field-invalid` on `direction` or `kind`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `lineage:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`lineage-node-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Page through a group of neighbors",
+        "tags": [
+          "lineage"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
     "/api/v1/mailboxes": {
       "get": {
         "description": "Mailboxes of the organization polled by PneX: personal ones (a member or a service account), shared ones (read by their teams), with their state and last error. Never a password; `readable` says whether the caller reads its messages. Filtered by `label` (D218) and `search` on the name. Any member.",
@@ -94876,6 +95262,104 @@
           }
         ],
         "summary": "List the run journal of a pack pipeline",
+        "tags": [
+          "pipelines"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/pipelines/packs/{pack}/{key}/runs/{run_id}": {
+      "get": {
+        "description": "One line of the run journal of a pipeline of a pack the org installed, with the steps it played: the rows each gave and the error of the one that failed. Requires `pipelines:read`.",
+        "operationId": "pipelines_pack_runs_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Pack key",
+            "in": "path",
+            "name": "pack",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Pipeline key in the pack",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Run id (UUID), a line of the run journal",
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineRunDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `pipelines:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`pipeline-not-found` or `pipeline-run-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a run of a pack pipeline",
         "tags": [
           "pipelines"
         ],

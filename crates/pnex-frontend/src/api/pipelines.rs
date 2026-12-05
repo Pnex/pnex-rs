@@ -100,6 +100,20 @@ pub async fn run(id: &str, run_id: &str) -> Result<PipelineRun, ApiError> {
     client::request(Method::GET, &path, None).await
 }
 
+/// The steps a run journaled, for both kinds of pipelines: a pack run is
+/// read as its journal line.
+pub async fn run_steps(
+    id: &str,
+    run_id: &str,
+) -> Result<Vec<pnex_core::ingest::IngestStepView>, ApiError> {
+    if !id.contains('/') {
+        return Ok(run(id, run_id).await?.steps);
+    }
+    let path = format!("{}/runs/{run_id}", pipeline_path(id));
+    let d: pnex_core::pipelines::PipelineRunDetail = client::request(Method::GET, &path, None).await?;
+    Ok(d.journal)
+}
+
 pub async fn runs(
     id: &str,
     limit: i64,

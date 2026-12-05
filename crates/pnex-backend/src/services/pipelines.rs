@@ -438,6 +438,7 @@ pub async fn create(
         .await?
         .ok_or(PipelineError::NameTaken)?;
     let id: Uuid = row.try_get("", "id")?;
+    crate::services::lineage::index(&tx, id).await?;
     tx.execute_raw(stmt(
         "INSERT INTO pipeline_versions (pipeline_id, version, document, source_ref, ai_generated, \
            ai_model, approved_by, approved_at) VALUES ($1, 1, $2, $3, $4, $5, $6, $7)",
@@ -555,14 +556,25 @@ pub async fn list(
     Ok((total, items))
 }
 
-/// Every pipeline of the org, by name, with its current document.
-pub async fn all(db: &DatabaseConnection, org_id: i64) -> Result<Vec<Pipeline>, DbErr> {
-    let sql = format!("{} WHERE org_id = $1 ORDER BY name", pipeline_select());
-    db.query_all_raw(stmt(&sql, vec![org_id.into()]))
-        .await?
-        .iter()
-        .map(pipeline_of)
-        .collect()
+/// The pipelines of the org, by name, with their current document: all of
+/// them, or only those of `only`.
+pub async fn all(
+    db: &DatabaseConnection,
+    org_id: i64,
+    only: Option<&[Uuid]>,
+) -> Result<Vec<Pipeline>, DbErr> {
+    let sql = format!(
+        "{} WHERE org_id = $1 AND ($2::uuid[] IS NULL OR id = ANY($2)) ORDER BY name",
+        pipeline_select()
+    );
+    db.query_all_raw(stmt(
+        &sql,
+        vec![org_id.into(), only.map(<[Uuid]>::to_vec).into()],
+    ))
+    .await?
+    .iter()
+    .map(pipeline_of)
+    .collect()
 }
 
 /// Saves a new version over the one that was read.
@@ -600,6 +612,7 @@ pub async fn update(
             current: current.version,
         });
     }
+    crate::services::lineage::index(&tx, id).await?;
     tx.execute_raw(stmt(
         "INSERT INTO pipeline_versions (pipeline_id, version, document, source_ref, ai_generated, \
            ai_model, approved_by, approved_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",

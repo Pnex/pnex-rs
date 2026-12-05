@@ -1947,6 +1947,7 @@ async fn run_core(
     let run = line.id;
     let reason = super::observe::close(db, line, &out, steps).await?;
     super::concurrency::release(db, run).await?;
+    self::journal(db, org, &format!("pipeline:{id}"), run, steps).await?;
     super::observe::announce(db, org, &id, &sp.doc, run, reason, &out, &before).await?;
     ask_later(ctx, org, user, &id, again);
     for (item, failure, _) in &out.items {
