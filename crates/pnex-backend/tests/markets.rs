@@ -2860,6 +2860,18 @@ async fn bulk_files_become_tables() {
                 .collect::<Vec<_>>()
             }
         };
+        // Every scheduled pipeline of the pack is due in one pass: past the
+        // default cap of the org, which ones start would depend on timing (D1086).
+        db.execute_raw(Statement::from_string(
+            sea_orm::DatabaseBackend::Postgres,
+            format!(
+                "INSERT INTO system_settings (key, value, created_at, updated_at) \
+                 VALUES ('pipeline_concurrency:{org}', '{{\"runs\": 64, \"items\": 4}}', now(), now()) \
+                 ON CONFLICT (key) DO NOTHING"
+            ),
+        ))
+        .await
+        .unwrap();
         store::sweep(&ctx, &store::HttpTransport, now).await.unwrap();
         assert!(item().await.is_empty(), "no quota set: nothing asked");
         db.execute_raw(Statement::from_string(
