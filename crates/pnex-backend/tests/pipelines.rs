@@ -1224,6 +1224,35 @@ async fn the_run_queue_is_fair_and_gives_up_on_a_run_that_kills() {
         .await;
         assert!(run_next(&ctx).await.unwrap(), "the run is tried again");
         assert_eq!(job_state(&ctx, &once).await.0, "done");
+
+        // Audit 2026-12-05 #1: a dead run whose pipeline has a run queued
+        // already fails, and the queue keeps moving.
+        let sibling = queued(&ctx, busy, &first, "").await;
+        let blocked = queued(
+            &ctx,
+            busy,
+            &first,
+            "'running', 1, now() - interval '12 minutes', now()",
+        )
+        .await;
+        assert!(run_next(&ctx).await.unwrap(), "the queue still moves");
+        assert_eq!(job_state(&ctx, &sibling).await.0, "done");
+
+        // Audit #12: finished jobs past the retention are purged; a failed
+        // one whose notice is not sent yet stays.
+        sql(&ctx, "UPDATE pipeline_jobs SET finished_at = now() - interval '400 days' WHERE id IN ($1::uuid, $2::uuid)", vec![sibling.clone().into(), twice.clone().into()]).await;
+        sql(&ctx, "UPDATE pipeline_jobs SET notified_at = NULL WHERE id = $1::uuid", vec![twice.clone().into()]).await;
+        pnex_backend::services::pipeline_engine::observe::purge(&ctx.db).await.unwrap();
+        let left = sql(&ctx, "SELECT id::text FROM pipeline_jobs WHERE id IN ($1::uuid, $2::uuid)", vec![sibling.clone().into(), twice.clone().into()]).await;
+        assert_eq!(left.len(), 1, "{left:?}");
+        assert_eq!(left[0][0].as_str(), Some(twice.as_str()));
+        assert_eq!(
+            job_state(&ctx, &blocked).await,
+            (
+                "failed".to_string(),
+                Some("pipeline-worker-lost".to_string())
+            )
+        );
     })
     .await;
 }

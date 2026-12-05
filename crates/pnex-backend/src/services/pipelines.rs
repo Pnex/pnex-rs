@@ -895,21 +895,23 @@ struct Job {
 async fn sweep_dead(db: &DatabaseConnection) -> Result<(), DbErr> {
     // One minute past the 10 after which a dead run's open table transaction
     // is freed: requeued sooner, the retry would find it still open.
+    // Back to the queue: one dead run per pipeline, and only when none is
+    // queued already (one queued run per pipeline, audit 2026-12-05 #1).
     db.execute_raw(stmt(
-        "UPDATE pipeline_jobs SET state = 'failed', code = $1, finished_at = now() \
-         WHERE state = 'running' AND heartbeat_at < now() - interval '11 minutes' \
-         AND attempts >= $2",
-        vec![
-            pnex_core::err_codes::PIPELINE_WORKER_LOST.into(),
-            MAX_ATTEMPTS.into(),
-        ],
+        "UPDATE pipeline_jobs SET state = 'queued' WHERE id IN ( \
+           SELECT DISTINCT ON (d.pipeline_id) d.id FROM pipeline_jobs d \
+           WHERE d.state = 'running' AND d.heartbeat_at < now() - interval '11 minutes' \
+             AND d.attempts < $1 AND NOT EXISTS ( \
+               SELECT 1 FROM pipeline_jobs q WHERE q.pipeline_id = d.pipeline_id AND q.state = 'queued') \
+           ORDER BY d.pipeline_id, d.started_at)",
+        vec![MAX_ATTEMPTS.into()],
     ))
     .await?;
+    // Every other dead run: out of attempts, or covered by the queued one.
     db.execute_raw(stmt(
-        "UPDATE pipeline_jobs SET state = 'queued' \
-         WHERE state = 'running' AND heartbeat_at < now() - interval '11 minutes' \
-         AND attempts < $1",
-        vec![MAX_ATTEMPTS.into()],
+        "UPDATE pipeline_jobs SET state = 'failed', code = $1, finished_at = now() \
+         WHERE state = 'running' AND heartbeat_at < now() - interval '11 minutes'",
+        vec![pnex_core::err_codes::PIPELINE_WORKER_LOST.into()],
     ))
     .await?;
     Ok(())
@@ -1210,8 +1212,16 @@ pub async fn run_next(ctx: &AppContext) -> Result<bool, DbErr> {
     if matches!(&outcome, Err((code, _)) if code == crate::services::pipeline_engine::store::BUSY) {
         ctx.db
             .execute_raw(stmt(
-                "UPDATE pipeline_jobs SET state = 'queued', attempts = attempts - 1 \
-                 WHERE id = $1 AND state = 'running' AND attempts = $2",
+                "UPDATE pipeline_jobs j SET state = 'queued', attempts = attempts - 1 \
+                 WHERE id = $1 AND state = 'running' AND attempts = $2 AND NOT EXISTS ( \
+                   SELECT 1 FROM pipeline_jobs q WHERE q.pipeline_id = j.pipeline_id AND q.state = 'queued')",
+                vec![job.id.into(), job.attempts.into()],
+            ))
+            .await?;
+        // A run of the pipeline is queued already: this one, which never ran, goes.
+        ctx.db
+            .execute_raw(stmt(
+                "DELETE FROM pipeline_jobs WHERE id = $1 AND state = 'running' AND attempts = $2",
                 vec![job.id.into(), job.attempts.into()],
             ))
             .await?;

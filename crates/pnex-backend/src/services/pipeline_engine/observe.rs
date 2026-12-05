@@ -477,6 +477,21 @@ pub async fn purge(db: &impl ConnectionTrait) -> Result<u64, DbErr> {
         vec![days.into()],
     ))
     .await?;
+    // Finished jobs of the run queue (audit 2026-12-05 #12); a failed one
+    // waits for its notice to be sent.
+    db.execute_raw(stmt(
+        "DELETE FROM pipeline_jobs WHERE state IN ('done', 'failed') \
+           AND (state = 'done' OR notified_at IS NOT NULL) \
+           AND finished_at < now() - make_interval(days => $1)",
+        vec![days.into()],
+    ))
+    .await?;
+    db.execute_raw(stmt(
+        "DELETE FROM pipeline_step_jobs WHERE state IN ('done', 'failed') \
+           AND finished_at < now() - make_interval(days => $1)",
+        vec![days.into()],
+    ))
+    .await?;
     Ok(db
         .execute_raw(stmt(
             "DELETE FROM pipeline_runs WHERE state <> 'running' \

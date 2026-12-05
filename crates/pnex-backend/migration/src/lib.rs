@@ -197,6 +197,7 @@ mod m20261205_000202_pipeline_concurrency;
 mod m20261205_000203_pipeline_run_job;
 mod m20261205_000204_pipeline_lot4;
 mod m20261205_000205_pipeline_lineage;
+mod m20261205_000206_pipeline_jobs_by_org;
 
 pub struct Migrator;
 
@@ -390,6 +391,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261205_000203_pipeline_run_job::Migration),
             Box::new(m20261205_000204_pipeline_lot4::Migration),
             Box::new(m20261205_000205_pipeline_lineage::Migration),
+            Box::new(m20261205_000206_pipeline_jobs_by_org::Migration),
         ]
     }
 }
