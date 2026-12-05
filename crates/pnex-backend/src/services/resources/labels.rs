@@ -221,6 +221,13 @@ pub async fn hidden_ids(
     }
 }
 
+/// `(pack, key)` of a pack pipeline's ref, for the pipeline kind.
+fn pack_pipeline<'a>(kind: &str, id: &'a str) -> Option<(&'a str, &'a str)> {
+    (kind == pnex_core::resources::KIND_PIPELINE)
+        .then(|| id.split_once('/'))
+        .flatten()
+}
+
 /// Whether `id` is a row of the org for a label-only kind: `None` when the
 /// kind is not label-only (the caller checks the ontology registry).
 pub async fn label_only_exists(
@@ -229,6 +236,14 @@ pub async fn label_only_exists(
     kind: &str,
     id: &str,
 ) -> Result<Option<bool>, DbErr> {
+    // A pack pipeline is labelled by its ref `<pack>/<key>`, while its pack is installed.
+    if let Some((pack, key)) = pack_pipeline(kind, id) {
+        return Ok(Some(
+            crate::services::pipeline_engine::store::installed(db, org_id, pack, key)
+                .await?
+                .is_some(),
+        ));
+    }
     let Some((table, _, _)) = label_only_table(kind) else {
         return Ok(None);
     };
@@ -249,6 +264,13 @@ pub async fn label_only_name(
     kind: &str,
     id: &str,
 ) -> Result<Option<String>, DbErr> {
+    if let Some((pack, key)) = pack_pipeline(kind, id) {
+        return Ok(
+            crate::services::pipeline_engine::store::installed(db, org_id, pack, key)
+                .await?
+                .map(|sp| sp.name()),
+        );
+    }
     let Some((table, title, _)) = label_only_table(kind) else {
         return Ok(None);
     };

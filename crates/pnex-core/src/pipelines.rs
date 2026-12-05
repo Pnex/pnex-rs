@@ -1065,6 +1065,36 @@ pub struct ItemsRetried {
     pub items: i64,
 }
 
+/// What runs of a pack pipeline may use at once (D1086).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct PackConcurrency {
+    /// What the pipeline's document declares.
+    pub document: crate::pipeline::doc::Concurrency,
+    /// The lower value the org set, `null` when none.
+    pub lowered: Option<crate::pipeline::doc::Concurrency>,
+    /// What a run uses: the smallest of the document, the lower value and the org's cap.
+    pub effective: crate::pipeline::doc::Concurrency,
+}
+
+/// A pipeline of a pack the org installed, as the pack ships it: read-only.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct PackPipeline {
+    /// `<pack>/<key>`.
+    #[serde(rename = "ref")]
+    pub pipeline_ref: String,
+    pub pack: String,
+    pub key: String,
+    pub name: String,
+    /// The YAML document, as written in the pack.
+    pub document: String,
+    /// Its schedule's step (`24h`), `null` without one.
+    pub schedule: Option<String>,
+    /// The version of the pack the org installed.
+    pub pack_version: String,
+}
+
 /// Where a pipeline comes from: the org wrote it, or a pack it installed ships it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]

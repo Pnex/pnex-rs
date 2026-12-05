@@ -29,12 +29,23 @@ static PACKS_DIR: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/packs");
 pub struct Shipped {
     pub pack: String,
     pub doc: Document,
+    /// The document as written in the pack.
+    pub text: &'static str,
 }
 
 impl Shipped {
     /// Its name in the registry: `<pack>/<key>`.
     pub fn id(&self) -> String {
         format!("{}/{}", self.pack, self.doc.key)
+    }
+
+    /// The name shown: the document's, else its key.
+    pub fn name(&self) -> String {
+        if self.doc.name.is_empty() {
+            self.doc.key.clone()
+        } else {
+            self.doc.name.clone()
+        }
     }
 }
 
@@ -92,6 +103,7 @@ pub fn shipped() -> &'static [Shipped] {
                 out.push(Shipped {
                     pack: key.clone(),
                     doc,
+                    text,
                 });
             }
         }
@@ -2302,7 +2314,7 @@ async fn resume_locked(
 }
 
 /// The version of a pack the org installed (`''` when it is not).
-async fn pack_version(
+pub async fn pack_version(
     db: &impl ConnectionTrait,
     org: i64,
     pack: &str,

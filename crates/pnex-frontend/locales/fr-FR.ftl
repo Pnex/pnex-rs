@@ -7250,6 +7250,13 @@ pipe-board-inbox = { $unread ->
 }
 pipe-board-pause = { $host } en pause jusqu'à { $until }.
 pipe-board-pause-help = L'hôte a refusé des appels. Les pipelines qui le lisent reprennent seuls à cette heure.
+pipe-pack-subtitle = Pack { $pack }, version { $version }
+pipe-pack-read-only = Ce pipeline vient du pack. Il se lit et s'observe, il ne se modifie pas.
+pipe-pack-every = Toutes les { $every }
+pipe-pack-concurrency = Parallélisme
+pipe-pack-concurrency-help = Le document permet { $runs } runs à la fois et { $items } éléments par run. L'org peut abaisser ces valeurs, jamais les dépasser.
+pipe-pack-concurrency-lower = Abaisser
+pipe-pack-concurrency-reset = Reprendre les valeurs du document
 pipe-col-started = Lancée
 pipe-needs-table = Aucune table pour l'instant : un pipeline lit au moins une table. Créez-en une dans l'onglet Tables.
 pipe-source = Table lue

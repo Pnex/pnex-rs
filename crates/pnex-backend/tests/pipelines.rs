@@ -336,16 +336,13 @@ async fn isolation_between_orgs_and_viewer_read_only() {
         .await;
         assert_eq!(s, 403);
         // The list holds the caller's org only (R1), and needs a member of it.
-        let (s, _) = call(
-            &server,
-            "GET",
+        for path in [
             "/api/v1/pipelines/board",
-            &env.bob,
-            org_a,
-            None,
-        )
-        .await;
-        assert_eq!(s, 403);
+            "/api/v1/pipelines/packs/markets/histdata_m1",
+        ] {
+            let (s, _) = call(&server, "GET", path, &env.bob, org_a, None).await;
+            assert_eq!(s, 403, "{path}");
+        }
         let (s, b) = call(
             &server,
             "GET",

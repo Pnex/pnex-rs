@@ -6,12 +6,14 @@ mod board;
 mod connector_form;
 mod connectors;
 mod graph;
+mod pack;
 mod pivot;
 mod progress;
 mod query;
 mod studio;
 mod table;
 
+pub use pack::PackPipeline;
 pub use studio::PipelineStudio;
 pub use table::PipelineTable;
 
@@ -19,7 +21,7 @@ use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::datasets::Dataset;
 use pnex_core::pipelines::{
-    Build, BuildState, BuildStep, BuildStepState, PipelineBoardRow, PipelineOrigin, PipelineState,
+    Build, BuildState, BuildStep, BuildStepState, PipelineBoardRow, PipelineState,
 };
 
 use crate::api;
@@ -224,6 +226,20 @@ pub fn Pipelines() -> Element {
     }
 }
 
+/// The page of a pipeline: an org pipeline's studio by its id, a pack
+/// pipeline's page by its ref `<pack>/<key>`.
+pub fn pipeline_route(pipeline_ref: &str) -> Route {
+    match pipeline_ref.split_once('/') {
+        Some((pack, key)) => Route::PackPipeline {
+            pack: pack.to_string(),
+            pipeline: key.to_string(),
+        },
+        None => Route::PipelineStudio {
+            id: pipeline_ref.to_string(),
+        },
+    }
+}
+
 /// The whole list, filtered by name and paged here.
 fn page_of<T: Clone>(
     all: Vec<T>,
@@ -263,12 +279,7 @@ fn PipelineList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
     // D218: own labels of the org pipelines shown; a pack pipeline has none.
     let row_labels = use_row_labels(pnex_core::resources::KIND_PIPELINE, move || {
         match &*list.read() {
-            Some(Ok(b)) => b
-                .results
-                .iter()
-                .filter(|r| r.origin == PipelineOrigin::Org)
-                .map(|r| r.pipeline_ref.clone())
-                .collect(),
+            Some(Ok(b)) => b.results.iter().map(|r| r.pipeline_ref.clone()).collect(),
             _ => Vec::new(),
         }
     });
@@ -354,17 +365,14 @@ fn PipelineList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
         }),
         Column::new(String::new(), move |r: &PipelineBoardRow| {
             let id = r.pipeline_ref.clone();
-            let org = r.origin == PipelineOrigin::Org;
             rsx! {
-                // The row opens the studio: a click here (or in the modal) stays here.
-                if org {
-                    span { onclick: move |e: MouseEvent| e.stop_propagation(),
-                        LabelsButton {
-                            kind: pnex_core::resources::KIND_PIPELINE.to_string(),
-                            id,
-                            can_write,
-                            on_changed: move |_| reload.with_mut(|r| *r += 1),
-                        }
+                // The row opens the pipeline's page: a click here (or in the modal) stays here.
+                span { onclick: move |e: MouseEvent| e.stop_propagation(),
+                    LabelsButton {
+                        kind: pnex_core::resources::KIND_PIPELINE.to_string(),
+                        id,
+                        can_write,
+                        on_changed: move |_| reload.with_mut(|r| *r += 1),
                     }
                 }
             }
@@ -447,10 +455,7 @@ fn PipelineList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
                         rows,
                         row_key: RowKey::new(|r: &PipelineBoardRow| r.pipeline_ref.clone()),
                         on_row_click: move |id: String| {
-                            // shortcut: a pack pipeline has no page of its own yet; its row opens nothing until one exists.
-                            if !id.contains('/') {
-                                navigator.push(Route::PipelineStudio { id });
-                            }
+                            navigator.push(pipeline_route(&id));
                         },
                     }
                     ListPager { count, page }

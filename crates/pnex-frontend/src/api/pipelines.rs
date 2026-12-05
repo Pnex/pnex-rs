@@ -21,8 +21,17 @@ use crate::api::client;
 use crate::api::error::ApiError;
 use crate::api::media::urlencode;
 
+/// An org pipeline by id, or a pack pipeline by its ref `<pack>/<key>`:
+/// the pack routes mirror the org ones.
 fn pipeline_path(id: &str) -> String {
-    format!("/api/v1/pipelines/{}", urlencode(id))
+    match id.split_once('/') {
+        Some((pack, key)) => format!(
+            "/api/v1/pipelines/packs/{}/{}",
+            urlencode(pack),
+            urlencode(key)
+        ),
+        None => format!("/api/v1/pipelines/{}", urlencode(id)),
+    }
 }
 
 fn table_path(id: &str) -> String {
@@ -97,6 +106,29 @@ pub async fn runs(
 ) -> Result<Paginated<pnex_core::pipelines::PipelineRunLine>, ApiError> {
     let path = format!("{}/runs?limit={limit}", pipeline_path(id));
     client::request(Method::GET, &path, None).await
+}
+
+/// `GET /api/v1/pipelines/packs/{pack}/{key}`: a pack pipeline as shipped.
+pub async fn pack(pipeline_ref: &str) -> Result<pnex_core::pipelines::PackPipeline, ApiError> {
+    client::request(Method::GET, &pipeline_path(pipeline_ref), None).await
+}
+
+/// `GET /api/v1/pipelines/packs/{pack}/{key}/concurrency` (D1086).
+pub async fn pack_concurrency(
+    pipeline_ref: &str,
+) -> Result<pnex_core::pipelines::PackConcurrency, ApiError> {
+    let path = format!("{}/concurrency", pipeline_path(pipeline_ref));
+    client::request(Method::GET, &path, None).await
+}
+
+/// `PUT …/concurrency`: `None` takes the document's back.
+pub async fn lower_pack_concurrency(
+    pipeline_ref: &str,
+    lowered: Option<pnex_core::pipeline::doc::Concurrency>,
+) -> Result<pnex_core::pipelines::PackConcurrency, ApiError> {
+    let path = format!("{}/concurrency", pipeline_path(pipeline_ref));
+    let body = json!({ "concurrency": lowered });
+    client::request(Method::PUT, &path, Some(body)).await
 }
 
 /// `GET /api/v1/pipelines/board` (§6.3): one page of the org and pack

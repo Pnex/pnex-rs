@@ -84,18 +84,21 @@ pub async fn labels_catalog() -> Result<Vec<LabelCatalogEntry>, ApiError> {
     client::request_all("/api/v1/resources/labels/catalog").await
 }
 
+/// The id is encoded: a pack pipeline's ref holds a `/`.
+fn labels_path(kind: &str, id: &str) -> String {
+    format!(
+        "/api/v1/resources/{kind}/{}/labels",
+        crate::api::media::urlencode(id)
+    )
+}
+
 /// `GET /api/v1/resources/{kind}/{id}/labels`.
 pub async fn get_labels(kind: &str, id: &str) -> Result<LabelSet, ApiError> {
     #[derive(Deserialize)]
     struct Dto {
         labels: LabelSet,
     }
-    let dto: Dto = client::request(
-        reqwest::Method::GET,
-        &format!("/api/v1/resources/{kind}/{id}/labels"),
-        None,
-    )
-    .await?;
+    let dto: Dto = client::request(reqwest::Method::GET, &labels_path(kind, id), None).await?;
     Ok(dto.labels)
 }
 
@@ -107,7 +110,7 @@ pub async fn put_labels(kind: &str, id: &str, labels: &LabelSet) -> Result<Label
     }
     let dto: Dto = client::request(
         reqwest::Method::PUT,
-        &format!("/api/v1/resources/{kind}/{id}/labels"),
+        &labels_path(kind, id),
         Some(serde_json::json!({ "labels": labels })),
     )
     .await?;

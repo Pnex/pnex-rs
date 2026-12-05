@@ -326,6 +326,27 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
         assert_eq!(b["count"], 0, "{b}");
         let res = get("/api/v1/pipelines/board?state=nope".into()).await;
         assert_eq!(res.status_code(), 400);
+        // §6.3: the pack pipeline's own page reads its document, read-only.
+        let res = get("/api/v1/pipelines/packs/markets/histdata_m1".into()).await;
+        assert_eq!(res.status_code(), 200, "{}", res.text());
+        let one = res.json::<Value>();
+        assert_eq!((&one["ref"], &one["pack"]), (&json!("markets/histdata_m1"), &json!("markets")), "{one}");
+        assert!(one["document"].as_str().unwrap().contains("key: histdata_m1"), "{one}");
+        assert!(!one["pack_version"].as_str().unwrap().is_empty(), "{one}");
+        assert_eq!(get("/api/v1/pipelines/packs/markets/nope".into()).await.status_code(), 404);
+        // D218: a pack pipeline carries the org's labels by its ref, and the list filters on them.
+        let labels = "/api/v1/resources/pipeline/markets%2Fhistdata_m1/labels";
+        let res = server
+            .put(labels)
+            .add_header("Authorization", auth.clone())
+            .add_header("X-Org-Id", org.to_string())
+            .json(&json!({ "labels": { "fx": null } }))
+            .await;
+        assert_eq!(res.status_code(), 200, "{}", res.text());
+        let b = get("/api/v1/pipelines/board?label=fx".into()).await.json::<Value>();
+        assert_eq!((&b["count"], &b["results"][0]["ref"]), (&json!(1), &json!("markets/histdata_m1")), "{b}");
+        let res = get("/api/v1/resources/pipeline/markets%2Fnope/labels".into()).await;
+        assert_eq!(res.status_code(), 404, "a pack pipeline the org does not have has no labels");
 
         // D1083: failed items grouped by code, taken again by the next run.
         ctx.db
@@ -443,6 +464,7 @@ async fn a_pipeline_writes_objects_without_preview() {
         let sp = pnex_backend::services::pipeline_engine::store::Shipped {
             pack: "companies".into(),
             doc,
+            text: "",
         };
         let store = pnex_backend::services::datasets::store_of(&ctx.config).unwrap();
         let net = Fixtures { calls: AtomicUsize::new(0) };
@@ -485,6 +507,7 @@ async fn a_table_write_keeps_lineage_retention_and_checks() {
             let sp = pnex_backend::services::pipeline_engine::store::Shipped {
                 pack: "companies".into(),
                 doc,
+                text: "",
             };
             let (db, store, net) = (&ctx.db, &store, &net);
             async move { run_for_org(db, store, org, &sp, net, Utc::now(), None).await.unwrap() }
@@ -548,6 +571,7 @@ async fn run_steps(
     let sp = pnex_backend::services::pipeline_engine::store::Shipped {
         pack: "companies".into(),
         doc,
+        text: "",
     };
     let store = pnex_backend::services::datasets::store_of(&ctx.config).unwrap();
     let net = Fixtures {

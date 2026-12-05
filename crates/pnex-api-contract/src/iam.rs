@@ -521,6 +521,7 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("pipelines_pack_coverage", Access::Org("datasets:read")),
     ("pipelines_coverage", Access::Org("datasets:read")),
     ("pipelines_board", Access::Org("pipelines:read")),
+    ("pipelines_pack_get", Access::Org("pipelines:read")),
     ("pipelines_pack_progress", Access::Org("datasets:read")),
     (
         "pipelines_pack_concurrency_get",

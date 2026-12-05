@@ -32,6 +32,7 @@ pub fn routes() -> Routes {
         .add("/pipelines/{id}/runs/{run_id}", get(run))
         .add("/pipelines/{id}/schedule", put(schedule))
         .add("/pipelines/{id}/progress", get(progress))
+        .add("/pipelines/packs/{pack}/{key}", get(pack_one))
         .add("/pipelines/packs/{pack}/{key}/progress", get(pack_progress))
         .add("/pipelines/{id}/errors", get(errors))
         .add("/pipelines/packs/{pack}/{key}/runs", get(pack_runs))
@@ -76,6 +77,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         run,
         schedule,
         progress,
+        pack_one,
         pack_progress,
         pack_concurrency_get,
         pack_concurrency_put,
@@ -267,6 +269,51 @@ async fn pack_progress(
     }
 }
 
+/// `GET /api/v1/pipelines/packs/{pack}/{key}`
+#[utoipa::path(
+    get,
+    path = "/api/v1/pipelines/packs/{pack}/{key}",
+    tag = "pipelines",
+    operation_id = "pipelines_pack_get",
+    summary = "Get a pack pipeline",
+    description = "A pipeline of a pack the org installed: its name, its document as the pack ships it and the installed pack version. Read-only. Requires `pipelines:read`.",
+    params(
+        ("pack" = String, Path, description = "Pack key"),
+        ("key" = String, Path, description = "Pipeline key in the pack")
+    ),
+    responses(
+        (status = 200, body = pnex_core::pipelines::PackPipeline),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`pipeline-not-found`: no such pipeline, or the org did not install its pack", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn pack_one(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path((pack, key)): Path<(String, String)>,
+) -> Result<Response> {
+    use crate::services::pipeline_engine::store;
+    let sp = match store::installed(&ctx.db, org.org.id, &pack, &key).await {
+        Ok(Some(sp)) => sp,
+        Ok(None) => return pipeline_error(PipelineError::NotFound),
+        Err(e) => return pipeline_error(PipelineError::Db(e)),
+    };
+    let pack_version = match store::pack_version(&ctx.db, org.org.id, &sp.pack).await {
+        Ok(v) => v,
+        Err(e) => return pipeline_error(PipelineError::Db(e)),
+    };
+    format::json(pnex_core::pipelines::PackPipeline {
+        pipeline_ref: sp.id(),
+        pack: sp.pack.clone(),
+        key: sp.doc.key.clone(),
+        name: sp.name(),
+        document: sp.text.to_string(),
+        schedule: sp.doc.schedule.clone(),
+        pack_version,
+    })
+}
+
 /// The journal key of an org pipeline the org holds, or the refusal.
 async fn own_key(
     ctx: &AppContext,
@@ -430,16 +477,7 @@ async fn pack_retry(
     }
 }
 
-/// What runs of a pack pipeline may use at once (D1086).
-#[derive(Debug, serde::Serialize, utoipa::ToSchema)]
-pub struct PackConcurrency {
-    /// What the pipeline's document declares.
-    pub document: pnex_core::pipeline::doc::Concurrency,
-    /// The lower value the org set, `null` when none.
-    pub lowered: Option<pnex_core::pipeline::doc::Concurrency>,
-    /// What a run uses: the smallest of the document, the lower value and the org's cap.
-    pub effective: pnex_core::pipeline::doc::Concurrency,
-}
+use pnex_core::pipelines::PackConcurrency;
 
 /// A lower value for a pack pipeline (D1086).
 #[derive(Debug, serde::Deserialize, utoipa::ToSchema)]
@@ -921,7 +959,7 @@ struct BoardQuery {
     /// Only the org's pipelines or only those of its packs.
     #[param(value_type = Option<pnex_core::pipelines::PipelineOrigin>)]
     origin: Option<String>,
-    /// Label filter `name` / `name:value` (D218): org pipelines only, a pack pipeline carries no labels.
+    /// Label filter `name` / `name:value` (D218), on org and pack pipelines alike.
     label: Option<String>,
 }
 
@@ -932,7 +970,7 @@ struct BoardQuery {
     tag = "pipelines",
     operation_id = "pipelines_board",
     summary = "List the pipelines with their state",
-    description = "The org's pipelines and those of the packs it installed, by name: state and reason, how the last 20 runs ended, the first position, the next run and the Tables written. A cursor's `value` is given only to a holder of `datasets:read` cleared for every marking of the Tables the pipeline writes. `counts` gives the number of pipelines in each state among those matching `q` and `origin`; `pauses` the host pauses now. `label` keeps the org pipelines that carry the labels (D218). Requires `pipelines:read`. Paginated (`limit`/`offset`).",
+    description = "The org's pipelines and those of the packs it installed, by name: state and reason, how the last 20 runs ended, the first position, the next run and the Tables written. A cursor's `value` is given only to a holder of `datasets:read` cleared for every marking of the Tables the pipeline writes. `counts` gives the number of pipelines in each state among those matching `q` and `origin`; `pauses` the host pauses now. `label` keeps the pipelines, org or pack, that carry the labels (D218). Requires `pipelines:read`. Paginated (`limit`/`offset`).",
     params(BoardQuery),
     responses(
         (status = 200, body = pnex_core::pipelines::PipelineBoard),
@@ -963,13 +1001,13 @@ async fn board(
     if q.q.as_ref().is_some_and(|v| v.chars().count() > 255) {
         return Ok(super::field_error("q", "max_length:255"));
     }
-    let labeled = pagination::LabeledPageQuery {
-        label: q.label.clone(),
-        ..Default::default()
-    };
-    let only = match labeled
-        .uuids(&ctx.db, org.org.id, pnex_core::resources::KIND_PIPELINE)
-        .await
+    let only = match pagination::label_ids(
+        &ctx.db,
+        org.org.id,
+        q.label.as_deref(),
+        pnex_core::resources::KIND_PIPELINE,
+    )
+    .await
     {
         Ok(only) => only,
         Err(resp) => return Ok(resp),
@@ -979,7 +1017,7 @@ async fn board(
         state,
         q: q.q.as_deref(),
         origin,
-        only: only.map(|ids| ids.iter().map(Uuid::to_string).collect()),
+        only,
         limit: page.limit,
         offset: page.offset,
     };

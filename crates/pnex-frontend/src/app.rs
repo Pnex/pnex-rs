@@ -18,7 +18,7 @@ use crate::pages::mailboxes::Mailboxes;
 use crate::pages::market_decisions::MarketDecisions;
 use crate::pages::mt5_terminals::{Mt5TerminalDetail, Mt5Terminals};
 use crate::pages::parts::Parts;
-use crate::pages::pipelines::{PipelineStudio, PipelineTable, Pipelines};
+use crate::pages::pipelines::{PackPipeline, PipelineStudio, PipelineTable, Pipelines};
 use crate::pages::proposals::Proposals;
 use crate::pages::qr::{QrScan, QrSheet, QrTags};
 use crate::pages::rules::Rules;
@@ -241,6 +241,9 @@ pub enum Route {
 
         #[route("/pipelines/tables/:id")]
         PipelineTable { id: String },
+
+        #[route("/pipelines/packs/:pack/:pipeline")]
+        PackPipeline { pack: String, pipeline: String },
 
         #[route("/pipelines/:id")]
         PipelineStudio { id: String },

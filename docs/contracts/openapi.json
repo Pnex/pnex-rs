@@ -20303,6 +20303,48 @@
         },
         "type": "object"
       },
+      "PackPipeline": {
+        "description": "A pipeline of a pack the org installed, as the pack ships it: read-only.",
+        "properties": {
+          "document": {
+            "description": "The YAML document, as written in the pack.",
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pack": {
+            "type": "string"
+          },
+          "pack_version": {
+            "description": "The version of the pack the org installed.",
+            "type": "string"
+          },
+          "ref": {
+            "description": "`<pack>/<key>`.",
+            "type": "string"
+          },
+          "schedule": {
+            "description": "Its schedule's step (`24h`), `null` without one.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ref",
+          "pack",
+          "key",
+          "name",
+          "document",
+          "pack_version"
+        ],
+        "type": "object"
+      },
       "PackSetting": {
         "description": "A point of a pack the org may set (ontology.md D368).",
         "properties": {
@@ -93798,7 +93840,7 @@
     },
     "/api/v1/pipelines/board": {
       "get": {
-        "description": "The org's pipelines and those of the packs it installed, by name: state and reason, how the last 20 runs ended, the first position, the next run and the Tables written. A cursor's `value` is given only to a holder of `datasets:read` cleared for every marking of the Tables the pipeline writes. `counts` gives the number of pipelines in each state among those matching `q` and `origin`; `pauses` the host pauses now. `label` keeps the org pipelines that carry the labels (D218). Requires `pipelines:read`. Paginated (`limit`/`offset`).",
+        "description": "The org's pipelines and those of the packs it installed, by name: state and reason, how the last 20 runs ended, the first position, the next run and the Tables written. A cursor's `value` is given only to a holder of `datasets:read` cleared for every marking of the Tables the pipeline writes. `counts` gives the number of pipelines in each state among those matching `q` and `origin`; `pauses` the host pauses now. `label` keeps the pipelines, org or pack, that carry the labels (D218). Requires `pipelines:read`. Paginated (`limit`/`offset`).",
         "operationId": "pipelines_board",
         "parameters": [
           {
@@ -93857,7 +93899,7 @@
             }
           },
           {
-            "description": "Label filter `name` / `name:value` (D218): org pipelines only, a pack pipeline carries no labels.",
+            "description": "Label filter `name` / `name:value` (D218), on org and pack pipelines alike.",
             "in": "query",
             "name": "label",
             "required": false,
@@ -93914,6 +93956,94 @@
           }
         ],
         "summary": "List the pipelines with their state",
+        "tags": [
+          "pipelines"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/pipelines/packs/{pack}/{key}": {
+      "get": {
+        "description": "A pipeline of a pack the org installed: its name, its document as the pack ships it and the installed pack version. Read-only. Requires `pipelines:read`.",
+        "operationId": "pipelines_pack_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Pack key",
+            "in": "path",
+            "name": "pack",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Pipeline key in the pack",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackPipeline"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `pipelines:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`pipeline-not-found`: no such pipeline, or the org did not install its pack"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a pack pipeline",
         "tags": [
           "pipelines"
         ],

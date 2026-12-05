@@ -30,8 +30,8 @@ pub struct BoardQuery<'a> {
     /// Part of a name, a ref or a Table written, case ignored.
     pub q: Option<&'a str>,
     pub origin: Option<PipelineOrigin>,
-    /// Ids of the org pipelines that carry the labels asked (D218): the
-    /// others and every pack pipeline leave the list.
+    /// Refs of the pipelines, org ids or `<pack>/<key>`, that carry the
+    /// labels asked (D218): the others leave the list.
     pub only: Option<Vec<String>>,
     pub limit: i64,
     pub offset: i64,
@@ -90,11 +90,7 @@ pub async fn board(
         let schedule = super::store::pack_schedule(db, org, sp, now).await?;
         entries.push(Entry {
             key: sp.id(),
-            name: if sp.doc.name.is_empty() {
-                sp.doc.key.clone()
-            } else {
-                sp.doc.name.clone()
-            },
+            name: sp.name(),
             origin: PipelineOrigin::Pack,
             pack: Some(sp.pack.clone()),
             doc: Some(sp.doc.clone()),

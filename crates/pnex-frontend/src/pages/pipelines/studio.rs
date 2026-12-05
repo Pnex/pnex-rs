@@ -658,7 +658,10 @@ pub fn PipelineStudio(id: String) -> Element {
 }
 
 #[component]
-fn RunList(pipeline_id: String, runs: Vec<pnex_core::pipelines::PipelineRunLine>) -> Element {
+pub(super) fn RunList(
+    pipeline_id: String,
+    runs: Vec<pnex_core::pipelines::PipelineRunLine>,
+) -> Element {
     if runs.is_empty() {
         return rsx! {
             p { class: FIELD_HELP, {t!("pipe-runs-empty")} }
@@ -673,7 +676,6 @@ fn RunList(pipeline_id: String, runs: Vec<pnex_core::pipelines::PipelineRunLine>
     }
 }
 
-/// A line of the run journal (D1077); its steps load when opened.
 /// How a run ended, in words (D1077).
 pub(super) fn run_end_label(end: PipelineRunEnd) -> String {
     match end {
@@ -688,12 +690,15 @@ pub(super) fn run_end_label(end: PipelineRunEnd) -> String {
     .to_string()
 }
 
+/// A line of the run journal (D1077); its steps load when opened. A pack
+/// pipeline's run journals no steps: its line has none to open.
 #[component]
 fn RunRow(pipeline_id: String, run: pnex_core::pipelines::PipelineRunLine) -> Element {
     let mut open = use_signal(|| false);
     let mut detail = use_signal(|| None::<Vec<pnex_core::ingest::IngestStepView>>);
     let r = run;
     let run_id = r.id.clone();
+    let has_steps = !pipeline_id.contains('/');
     rsx! {
         li { class: "space-y-1 py-2 text-sm",
             div { class: "flex flex-wrap items-center gap-2",
@@ -706,6 +711,7 @@ fn RunRow(pipeline_id: String, run: pnex_core::pipelines::PipelineRunLine) -> El
                 button {
                     class: "text-xs text-slate underline hover:text-ink",
                     r#type: "button",
+                    hidden: !has_steps,
                     "aria-expanded": "{open()}",
                     "data-testid": "pipe-run-steps-toggle",
                     onclick: move |_| {
