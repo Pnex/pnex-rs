@@ -35,7 +35,7 @@ pub const CARD_ATTRS: [&str; 6] = ["href", "src", "title", "alt", "aria-label", 
 
 /// Locates an element: exactly one of `text`, `text_contains`,
 /// `selector`, `role` (with an optional accessible `name`).
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct Target {
@@ -54,7 +54,7 @@ pub struct Target {
     pub optional: bool,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct WaitSpec {
@@ -70,7 +70,7 @@ pub struct WaitSpec {
     pub optional: bool,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct PdfSpec {
@@ -87,7 +87,7 @@ pub struct PdfSpec {
     pub optional: bool,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct ExtractSpec {
@@ -113,7 +113,7 @@ pub struct ExtractSpec {
 
 /// A list of cards (D790): `selector` finds each card, every field reads a
 /// sub-element of it (the card itself without a selector).
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct CardsSpec {
@@ -126,7 +126,7 @@ pub struct CardsSpec {
 
 /// One field of a card: the text of a sub-element, or one of its
 /// attributes ([`CARD_ATTRS`]); a link is read absolute.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct CardField {
@@ -139,7 +139,7 @@ pub struct CardField {
 /// Types into a search field (D789): the field is found by `selector` or
 /// `role`, else the page's first search field; anything but a search field
 /// (a password, a login form, a plain form field) is refused at play time.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct TypeSpec {
@@ -156,7 +156,7 @@ pub struct TypeSpec {
 /// Opens each link of a `cards` extract and plays `steps` on it (D790), in
 /// card order, [`FOR_EACH_MAX`] links at most. The extracts of the steps are
 /// named `<as>.<n>` (n from 1).
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct ForEachSpec {
@@ -171,7 +171,7 @@ pub struct ForEachSpec {
     pub steps: Vec<Step>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct CountMin {
@@ -180,7 +180,7 @@ pub struct CountMin {
 }
 
 /// Exactly one check.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct AssertSpec {
@@ -199,7 +199,7 @@ pub struct AssertSpec {
 
 /// One closed action. No login, no script, no form input but a search
 /// field (D254, D258, D789).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(rename_all = "snake_case")]
 pub enum Step {

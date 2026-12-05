@@ -36,6 +36,8 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 # Byte spans of a pipeline document, to rewrite one value in place (D1088).
 serde-saphyr = "2"
+# Schema of the pipeline steps, the source of the step form (D1088).
+schemars = { version = "1", default-features = false, features = ["derive", "std", "chrono04"] }
 # serde-only (NEVER `v4`: getrandom does not compile for wasm32) — notify
 # UUIDs are generated on the backend only.
 uuid = { version = "1", default-features = false, features = ["serde"] }

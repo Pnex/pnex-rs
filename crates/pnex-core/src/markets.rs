@@ -22,7 +22,7 @@ fn is_date(s: &str) -> bool {
 
 /// Where a mapping's observations belong: the live object of this type whose
 /// unique property holds the value the record was queried with.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct ObservationTarget {

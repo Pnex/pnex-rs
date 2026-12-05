@@ -26,7 +26,7 @@ pub const STREAM_MAX_BYTES: u64 = 64 * 1024 * 1024 * 1024;
 pub const PARTS_MAX: usize = 100;
 
 /// A pipeline as written.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Document {
     pub key: String,
@@ -65,7 +65,7 @@ pub struct Document {
 }
 
 /// What a document allows at once (D1086).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct Concurrency {
@@ -103,7 +103,7 @@ impl Concurrency {
 /// One closed step (D936).
 // Parsed once per pipeline, a handful per document: boxing buys nothing.
 #[allow(clippy::large_enum_variant)]
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Step {
     Enumerate(Enumerate),
@@ -120,7 +120,7 @@ pub enum Step {
 }
 
 /// Rows from settings, periods, objects or a range, crossed (D936).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Enumerate {
     #[serde(rename = "as")]
@@ -185,7 +185,7 @@ impl Enumerate {
 }
 
 /// One axis: exactly one of `values`, `setting`, `periods`, `objects`, `range`.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Axis {
     /// Column name of this axis in the rows.
@@ -238,14 +238,14 @@ pub struct Axis {
     pub asked: Option<Vec<String>>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Case {
     Upper,
     Lower,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Period {
     Year,
@@ -274,7 +274,7 @@ impl Period {
 }
 
 /// The values of a property on the org's live objects of a type.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ObjectsAxis {
     #[serde(rename = "type")]
@@ -302,7 +302,7 @@ pub struct ObjectsAxis {
 }
 
 /// Codes of a comma-separated setting compared, upper-cased, to a property.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CodesFilter {
     /// `<pack>.<key>`.
@@ -331,7 +331,9 @@ impl ObjectsAxis {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, schemars::JsonSchema,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum Method {
     #[default]
@@ -340,7 +342,9 @@ pub enum Method {
 }
 
 /// What an empty answer means (D937).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, schemars::JsonSchema,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum Empty {
     /// Nothing to read there, for good.
@@ -351,7 +355,7 @@ pub enum Empty {
 }
 
 /// One HTTP request per row (D936), or one when `for_each` is absent.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Fetch {
     #[serde(rename = "as")]
@@ -418,7 +422,7 @@ pub struct Fetch {
 }
 
 /// Page numbers of a JSON answer (D936).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Pages {
     /// Query parameter holding the page number.
@@ -445,7 +449,7 @@ fn first_page() -> u32 {
 }
 
 /// Where a vault key goes: exactly one of a query parameter or a header.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct FetchSecret {
     /// Name of the org's vault secret, sent as it is.
@@ -468,7 +472,7 @@ pub struct FetchSecret {
 /// vault secrets `user` and `password` (as `username` and `password`, or as
 /// `client_id` and `client_secret` for `client_credentials`) and fixed
 /// `fields`; the token is the answer's JSON field `field`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TokenGrant {
     #[serde(default, skip_serializing_if = "GrantKind::is_password")]
@@ -483,7 +487,9 @@ pub struct TokenGrant {
 }
 
 /// OAuth2 grant of a [`TokenGrant`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, schemars::JsonSchema,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum GrantKind {
     #[default]
@@ -512,7 +518,7 @@ fn token_field() -> String {
 /// One read of a connector of the org (D352, D793, D795): a database query,
 /// a REST request, or the calls a webhook received. Its working table has
 /// one row whose `file` holds the result as CSV, for a `read`.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Connector {
     #[serde(rename = "as")]
@@ -531,7 +537,7 @@ pub struct Connector {
 }
 
 /// Navigation actions (agents.md D323) played per row (D936).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Browse {
     #[serde(rename = "as")]
@@ -559,7 +565,7 @@ pub struct Browse {
 }
 
 /// Rows drawn from the files of a table: exactly one of the kinds.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Extract {
     #[serde(rename = "as")]
@@ -589,7 +595,9 @@ pub struct Extract {
     pub latest_by: Option<String>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, schemars::JsonSchema,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum Archive {
     /// From the first bytes.
@@ -601,7 +609,7 @@ pub enum Archive {
     Lzma,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Unpack {
     #[serde(rename = "as")]
@@ -614,7 +622,7 @@ pub struct Unpack {
     pub entries: Vec<String>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Format {
     Csv,
@@ -630,7 +638,9 @@ pub enum Format {
     Xlsx,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, schemars::JsonSchema,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum ColumnType {
     #[default]
@@ -647,7 +657,7 @@ pub enum ColumnType {
 }
 
 /// A column of a read: where it is and what it holds (D939).
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Column {
     pub name: String,
@@ -709,7 +719,7 @@ pub struct Column {
 }
 
 /// Files → typed rows, by a format reader (D939).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Read {
     #[serde(rename = "as")]
@@ -798,6 +808,15 @@ impl Serialize for Header {
     }
 }
 
+impl schemars::JsonSchema for Header {
+    fn schema_name() -> std::borrow::Cow<'static, str> {
+        "Header".into()
+    }
+    fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
+        schemars::json_schema!({ "anyOf": [{ "type": "boolean" }, { "const": "auto" }] })
+    }
+}
+
 impl<'de> Deserialize<'de> for Header {
     fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
         match serde_json::Value::deserialize(d)? {
@@ -810,7 +829,7 @@ impl<'de> Deserialize<'de> for Header {
 }
 
 /// A DataFusion query on working tables and tables of the org (D572).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Sql {
     #[serde(rename = "as")]
@@ -827,7 +846,7 @@ pub struct Sql {
 }
 
 /// A Starlark function of the org or the pack, the last resort (D940).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Call {
     #[serde(rename = "as")]
@@ -840,7 +859,7 @@ pub struct Call {
 /// column (markets-research.md D841): one row per item kept, its values and
 /// quotes as JSON (`values`, `evidence`), the row's other columns kept. A
 /// value whose quote is not in the text is dropped. Runs on the server.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Model {
     #[serde(rename = "as")]
@@ -866,7 +885,7 @@ fn model_daily_max() -> u32 {
 }
 
 /// Where the rows end (D941): exactly one target.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Write {
     pub from: String,
@@ -901,11 +920,11 @@ pub struct Write {
 }
 
 /// Rows asked again of the pipeline; nothing to set yet.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct AskTarget {}
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct MediaTarget {
     /// Link type from the object to the document.
@@ -921,7 +940,7 @@ pub struct MediaTarget {
     pub keep_days: Option<u32>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ProposalsTarget {
     /// Who proposes (`markets.gleif`), shown with each proposal.
@@ -932,11 +951,11 @@ pub struct ProposalsTarget {
 }
 
 /// The org's time ranges as a write target; nothing to set yet.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct RangesTarget {}
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TableTarget {
     pub name: String,
@@ -960,7 +979,7 @@ pub struct TableTarget {
 }
 
 /// The ontology sync (D577) of the D301 mapping.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ObjectsTarget {
     pub objects: Vec<ObjectMap>,
@@ -984,7 +1003,7 @@ pub struct ObjectsTarget {
 }
 
 /// A replay test (D945): recorded answers, and what must come out.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TestCase {
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -1016,7 +1035,7 @@ pub struct TestCase {
     pub expect: BTreeMap<String, Expect>,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Expect {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1029,7 +1048,7 @@ pub struct Expect {
 }
 
 /// A problem of a document: where, and a machine token.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 pub struct Violation {
     pub path: String,
     pub token: String,

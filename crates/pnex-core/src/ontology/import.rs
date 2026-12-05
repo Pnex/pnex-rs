@@ -69,8 +69,9 @@ impl SourceFormat {
 
 /// A value read from the record: a column path or a constant, then the
 /// conversions in order.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, schemars::JsonSchema)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[schemars(transform = path_or_full)]
 pub struct FieldSpec {
     /// Column name, or a dot path in a JSON/XML record; `.` = the element
     /// of an `each`, `#` = its position (from 1), `^path` = the record
@@ -94,6 +95,12 @@ pub struct FieldSpec {
     /// and its links are left out of the row.
     #[serde(default, skip_serializing_if = "Missing::is_error")]
     pub invalid: Missing,
+}
+
+/// The schema of a field: a bare column path or the full spec.
+fn path_or_full(s: &mut schemars::Schema) {
+    let full = s.clone();
+    *s = schemars::json_schema!({ "anyOf": [{ "type": "string" }, full] });
 }
 
 /// A field is written either as a bare column path or as a full spec.
@@ -262,6 +269,20 @@ impl Serialize for Convert {
     }
 }
 
+/// A conversion is a string (`left:9`) or `{enum: {source: target}}`.
+impl schemars::JsonSchema for Convert {
+    fn schema_name() -> std::borrow::Cow<'static, str> {
+        "Convert".into()
+    }
+    fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
+        schemars::json_schema!({ "anyOf": [
+            { "type": "string" },
+            { "type": "object", "required": ["enum"], "additionalProperties": false,
+              "properties": { "enum": { "type": "object", "additionalProperties": { "type": "string" } } } }
+        ] })
+    }
+}
+
 impl<'de> Deserialize<'de> for Convert {
     fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
         use serde::de::Error;
@@ -343,7 +364,7 @@ pub struct PerObjectOnly {
 }
 
 /// Latitude and longitude of a `map_pin` created by the import.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct LocationSpec {
@@ -352,7 +373,7 @@ pub struct LocationSpec {
 }
 
 /// Objects produced by each record.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct ObjectMap {
@@ -408,7 +429,7 @@ pub struct ObjectMap {
     pub needs: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct When {
@@ -419,7 +440,9 @@ pub struct When {
     pub not: bool,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, schemars::JsonSchema,
+)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(rename_all = "snake_case")]
 pub enum Missing {
@@ -435,7 +458,7 @@ impl Missing {
 }
 
 /// Links produced by each record, between two entries of the mapping.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct LinkMap {

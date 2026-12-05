@@ -412,7 +412,7 @@ pub fn egress_policy(
 pub const CURSOR_PLACEHOLDER: &str = "{{cursor}}";
 
 /// An incremental read (pipelines.md D794).
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, schemars::JsonSchema)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct CursorSpec {
     /// SQL: a column of the result. REST: a JSON pointer inside a record.

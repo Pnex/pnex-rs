@@ -15,7 +15,7 @@ pub const RETAIN_DAYS_MAX: u16 = 3650;
 pub const BUILD_STEPS_MAX: usize = 200;
 
 /// What a computed result must hold before it is committed (D576).
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct Checks {
