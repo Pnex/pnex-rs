@@ -563,7 +563,7 @@ flowchart LR
 - Un nœud est une étape. Une arête est une table de travail : le `as` d'une étape vers le `from` ou le `for_each` d'une autre.
 - La palette propose les étapes fermées de D936. L'inspecteur montre les champs de l'étape choisie.
 - Chaque nœud montre ce que le dernier run a fait à cette étape : lignes, durée, code d'erreur.
-- Une modification dans le graphe change seulement le bloc YAML de cette étape. Les commentaires et les autres blocs restent tels quels.
+- Une modification dans le graphe change seulement la valeur du champ touché. Les commentaires et le reste du document restent tels quels.
 - La sonde (D944) part du nœud choisi.
 - Un pipeline de pack s'ouvre en lecture seule.
 
@@ -587,9 +587,9 @@ flowchart LR
   fl -->|pipeline_ask| pl
 ```
 
-Le lignage se lit toujours à partir d'un objet, jamais pour toute l'org : une org peut avoir 10 000 pipelines. Il est calculé à la lecture, un niveau à la fois. Les arêtes viennent de trois endroits :
+Le lignage se lit toujours à partir d'un objet, jamais pour toute l'org : une org peut avoir 10 000 pipelines. Il est calculé à la lecture, un niveau à la fois. Les arêtes viennent de trois endroits. Seuls les flows déployés comptent.
 - les documents des pipelines : `hosts`, connecteurs, Tables lues et écrites, types écrits par `write objects`.
-- le lignage des transactions (D574).
+- le lignage des transactions (D574), et l'auteur de chaque transaction (D1085).
 - les flows déployés : leurs déclencheurs et leurs nœuds `pipeline_ask`.
 
 Chaque voisin porte son état : l'état d'un pipeline (§3.15), une Table en retard (`max_age_hours`), un flow arrêté. Le lignage est un mode de la page de l'objet, à côté d'Observer et de Modifier, choix de Shan (2026-12-04). Ce mode montre un graphe plein écran :
@@ -651,7 +651,7 @@ Un pipeline en échec ou en pause dit dans la liste ce qu'il touche à un niveau
 13. Une écriture de position ne doit jamais ralentir un run : battement et compteurs au plus toutes les 5 s (D1077).
 14. Le parallélisme effectif ne doit jamais dépasser le plafond de l'org. Aucune variable d'environnement ne doit le régler (D1086).
 15. Deux runs ne doivent jamais prendre le même élément. Une écriture `replace: true` ou une étape `connector` avec `runs` au-dessus de 1 doit être refusée à la validation (D1086).
-16. Le graphe d'étapes et le texte doivent produire le même document, vérifié et testé de la même façon. Une modification dans le graphe ne doit changer que le bloc de l'étape touchée (D1088).
+16. Le graphe d'étapes et le texte doivent produire le même document, vérifié et testé de la même façon. Une modification dans le graphe ne doit changer que la valeur du champ touché (D1088).
 17. Le lignage ne doit montrer que les voisins que l'appelant peut lire. Un voisin caché ne doit jamais être nommé, seulement compté (R1, R2, D1089).
 18. Le lignage doit se lire à partir d'un objet, un niveau par appel. Aucune route ne doit rendre le graphe de toute l'org. Chaque groupe de voisins doit être paginé (D1089).
 
@@ -1001,7 +1001,7 @@ Mise en œuvre (lot 2, 2026-12-04) :
 Choix de Shan (2026-12-04). Les périodes d'un axe sont `hour`, `day`, `week` (semaine ISO, `2026-W49`), `month`, `quarter` (`2026-Q4`) et `year`. L'axe de progression est l'axe de périodes au pas le plus large. Les autres axes de périodes entrent dans la case : une case jour compte ses heures. Le document peut nommer un autre axe par `progress: <as>` sur l'énumération. Une partition est faite des axes qui ne sont pas des périodes.
 
 ### D1088 — Un document, deux vues : graphe d'étapes et texte
-Choix de Shan (2026-12-04). Le studio édite le même document YAML dans un graphe d'étapes et dans le texte (§3.16). Le graphe utilise `EditorShell` (D222) : palette des étapes de D936, inspecteur par étape, état du dernier run par nœud. Une modification dans le graphe réécrit seulement le bloc de l'étape touchée. Vérification et tests restent ceux de D934 et D945. Un pipeline de pack s'ouvre en lecture seule. Remplace le graphe de tables en lecture seule du studio.
+Choix de Shan (2026-12-04). Le studio édite le même document YAML dans un graphe d'étapes et dans le texte (§3.16). Le graphe utilise `EditorShell` (D222) : palette des étapes de D936, inspecteur par étape, état du dernier run par nœud. Une modification dans le graphe réécrit seulement la valeur du champ touché, choix de Shan (2026-12-05). Une fonction pure de `pnex-core` trouve son emplacement avec les marques du parseur `saphyr`, et remplace ces octets. Le reste du document garde ses octets, commentaires compris. Le formulaire de l'inspecteur vient des types des étapes : un schéma JSON (`schemars`) et un seul formulaire générique, choix de Shan (2026-12-05). Ses libellés et aides sont les clés `pipe-step-<kind>-<field>` des deux `.ftl`. Un test vérifie qu'aucune ne manque. Vérification et tests restent ceux de D934 et D945. Un pipeline de pack s'ouvre en lecture seule. Remplace le graphe de tables en lecture seule du studio.
 
 ### D1089 — Lignage à partir d'un objet, flows compris
 Choix de Shan (2026-12-04). Le lignage se lit à partir d'un objet de données, un niveau à la fois, jamais pour toute l'org : un graphe de 10 000 pipelines ne se lit pas (§3.16). `GET /lineage/{node}` rend l'amont et l'aval de l'objet, groupés par sorte, avec leur état et un compte par groupe. `GET /lineage/{node}/neighbors` pagine un groupe. Les flows en font partie, pour montrer où passe le volume (pipelines) et où passe le réactif (flows), selon D998. L'UI montre le lignage dans un mode Lignage de la page de l'objet, à côté d'Observer et de Modifier : un graphe plein écran, aval paginé. L'appelant voit seulement les voisins qu'il peut lire. Les autres sont comptés, jamais nommés.
@@ -1079,6 +1079,7 @@ Routes d'observation et de graphe (D1076–D1089). `{ref}` vaut `{id}` pour un p
 
 | Route | Effet |
 |---|---|
+| `GET /api/v1/pipelines/board?state=&q=&origin=&limit=&offset=` | Liste des pipelines d'org et de pack : `Paginated<PipelineBoardRow>` (état, raison, 20 dernières fins, position, prochain run, Tables écrites), comptes par état, pauses d'hôte actives. Calculée en requêtes ensemblistes, jamais un appel par pipeline (`pipelines:read`, choix de Shan, 2026-12-05) |
 | `GET /api/v1/pipelines/{ref}/progress` | État, dernier run, prochain run, positions, débit, `eta`, pause d'hôte. 200 partitions au plus |
 | `GET /api/v1/pipelines/{ref}/partitions` | Partitions d'une position `items`, `Paginated<PartitionProgress>`, dans l'ordre de prise |
 | `GET /api/v1/pipelines/{ref}/runs` | Journal des exécutions, `Paginated<PipelineRunLine>`, filtre `reason` |
@@ -1086,7 +1087,7 @@ Routes d'observation et de graphe (D1076–D1089). `{ref}` vaut `{id}` pour un p
 | `GET /api/v1/pipelines/{ref}/coverage?from=&to=&step=&partition_offset=` | Couverture période × partition (`PipelineCoverage`). `step` vaut `hour`, `day`, `week`, `month`, `quarter` ou `year`, au pas de l'axe ou plus large, sinon `field-invalid`. `from` et `to` sont des libellés de période (`2024-03-05`, `2024-W09`, `2024-03`, `2024-Q1`, `2024`). Sans `from`, les 366 dernières périodes. Cases creuses : une période sans élément n'a pas de case. `step` vaut `null` sans axe de périodes |
 | `GET /api/v1/pipelines/{ref}/errors` | Échecs groupés par `code`, le plus gros groupe d'abord, 20 éléments au plus par groupe (`PipelineErrors`) |
 | `POST /api/v1/pipelines/{ref}/items/retry` | Remet à prendre les éléments en échec. Corps `{code?, partition?}`, réponse `{items}` (`pipelines:run`, MCP `EXCLUDED`) |
-| `GET /api/v1/lineage/{node}` | Amont et aval d'un objet, un niveau, groupés par sorte, avec l'état, les comptes et les voisins cachés comptés. `{node}` vaut `source:…`, `pipeline:{ref}`, `table:{id}`, `type:{key}` ou `flow:{id}` |
+| `GET /api/v1/lineage/{node}` | Amont et aval d'un objet, un niveau, groupés par sorte, avec l'état, les comptes et les voisins cachés comptés. `{node}` vaut `source:host:<host>`, `source:connector:<uuid>`, `pipeline:{ref}`, `table:{id}`, `type:{key}` ou `flow:{id}` |
 | `GET /api/v1/lineage/{node}/neighbors?direction=&kind=` | Un groupe de voisins, `Paginated<LineageNode>` |
 | `GET /api/v1/pipelines/packs/{pack}/{key}/concurrency` | Parallélisme d'un pipeline de pack : valeur du document, valeur baissée par l'org, valeur effective (`pipelines:read`) |
 | `PUT /api/v1/pipelines/packs/{pack}/{key}/concurrency` | Baisse le parallélisme d'un pipeline de pack pour l'org, jamais au-dessus du document (`pipelines:write`) |
@@ -1230,13 +1231,12 @@ Ordre de livraison :
 4. Couverture, événements et lignage des transactions (D1081, D1082, D1085).
 5. Graphe d'étapes (D1088), puis lignage (D1089).
 
-Droit des routes `/lineage` : chaque voisin demande le droit de lecture de sa sorte (`pipelines:read`, `datasets:read` et marquages, `ontology:read`, `flows:read`). Le droit de la route elle-même est à inscrire dans `iam.rs` au codage.
+Droit des routes `/lineage` : `lineage:read`, tenu par le plus bas rôle géré, choix de Shan (2026-12-05). Chaque voisin demande en plus le droit de lecture de sa sorte (`pipelines:read`, `datasets:read` et marquages, `ontology:read`, `flows:read`). Sans ce droit, il est compté comme caché. L'objet central demande son propre droit, sinon 404 : son existence ne fuit pas.
 
 Chaque lot va jusqu'à sa forme finale, sans code provisoire. Le premier lot a commencé sur les noms d'avant la réécriture du 2026-12-04 (`backfill`, `backfilling`). Il prend les noms de cette spec avant d'aller plus loin.
 
 - Tranches (D1090) : une source REST doit rendre ses pages dans l'ordre du curseur. Dire comment le document le déclare, ou comment le moteur le vérifie.
 - Lexique : « Avancement », « Couverture », « Complet jusqu'à », « Rattrapage », « Parallélisme », « Lignage » vont au lexique (`design-system.md` §7) et dans `lexicon_guard.rs`.
-- Graphe d'étapes : choisir la façon de réécrire un seul bloc YAML sans perdre les commentaires, et la source du formulaire de l'inspecteur (schéma du document).
 
 **Limites de structure (audit du 2026-12-04, choix de Shan : questions ouvertes) :**
 
