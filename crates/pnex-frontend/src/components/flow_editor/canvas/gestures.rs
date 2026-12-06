@@ -106,7 +106,7 @@ pub(super) fn canvas_pointer_move(event: PointerEvent, mut cx: EditorCx) {
                 start_pan.1 + client.1 - start_client.1,
             ));
         }
-        Interaction::Dragging { id, grab, rect } => {
+        Interaction::Dragging { id, grab, rect, .. } => {
             let point = geometry::to_graph(client, rect, cx.pan.cloned(), cx.zoom.cloned());
             let pos = Position {
                 x: geometry::snap(point.0 - grab.0),
@@ -213,8 +213,8 @@ pub(super) fn canvas_pointer_up(mut cx: EditorCx) {
             });
             cx.interaction.set(Interaction::Idle);
         }
-        Interaction::Dragging { id, .. } => {
-            cx.update_graph(move |graph| groups::settle_node(graph, &id));
+        Interaction::Dragging { id, frame, .. } => {
+            cx.update_graph(move |graph| groups::settle_node(graph, &id, frame));
             cx.interaction.set(Interaction::Idle);
         }
         _ => end_gesture(cx),

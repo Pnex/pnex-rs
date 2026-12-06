@@ -21,16 +21,12 @@ pub fn group_of<'a>(graph: &'a FlowGraph, node_id: &str) -> Option<&'a FlowGroup
         .find(|g| g.nodes.iter().any(|n| n == node_id))
 }
 
-/// Bounding box of the members' cards, one member left out.
-fn members_box(
-    graph: &FlowGraph,
-    group: &FlowGroup,
-    except: Option<&str>,
-) -> Option<(f64, f64, f64, f64)> {
+/// Bounding box of the members' cards.
+fn members_box(graph: &FlowGraph, group: &FlowGroup) -> Option<(f64, f64, f64, f64)> {
     let boxes: Vec<(f64, f64, f64, f64)> = graph
         .nodes
         .iter()
-        .filter(|n| group.nodes.contains(&n.id) && Some(n.id.as_str()) != except)
+        .filter(|n| group.nodes.contains(&n.id))
         .filter_map(|n| {
             let p = n.position?;
             Some((p.x, p.y, p.x + NODE_W, p.y + geometry::node_height_for(n)))
@@ -45,15 +41,7 @@ fn members_box(
 /// Frame of a group as (x, y, w, h): around its members, one card when
 /// folded, at its own place when it has no member yet.
 pub fn frame(graph: &FlowGraph, group: &FlowGroup) -> Option<(f64, f64, f64, f64)> {
-    frame_without(graph, group, None)
-}
-
-fn frame_without(
-    graph: &FlowGraph,
-    group: &FlowGroup,
-    except: Option<&str>,
-) -> Option<(f64, f64, f64, f64)> {
-    match members_box(graph, group, except) {
+    match members_box(graph, group) {
         Some((x0, y0, _, _)) if group.collapsed => Some((x0, y0, NODE_W, NODE_H)),
         Some((x0, y0, x1, y1)) => Some((
             x0 - PAD,
@@ -61,7 +49,6 @@ fn frame_without(
             x1 - x0 + 2.0 * PAD,
             y1 - y0 + 2.0 * PAD + HEAD,
         )),
-        None if except.is_some() && !group.nodes.is_empty() => None,
         None => group.position.map(|p| (p.x, p.y, EMPTY_W, EMPTY_H)),
     }
 }
@@ -138,45 +125,71 @@ pub fn move_group(graph: &mut FlowGraph, id: &str, dx: f64, dy: f64) {
     }
 }
 
-/// After a node is dropped: it joins the open group whose frame holds its
-/// centre, and leaves its group only when its card no longer touches what the
-/// other members frame, so a member dragged past the edge stretches the frame.
-/// The last member of a group stays in it (the frame follows it).
-pub fn settle_node(graph: &mut FlowGraph, node_id: &str) {
+/// A frame as (x, y, w, h).
+pub type Frame = (f64, f64, f64, f64);
+
+/// After a node is dropped. `start`: the frame of its group as drawn when the
+/// drag began. The node stays in its group when its centre lies in that
+/// frame, else it leaves, even the last member (the empty frame keeps its
+/// place). Out of its group, it joins the open group whose frame holds its
+/// centre. Then a card dropped on another one slides under it.
+pub fn settle_node(graph: &mut FlowGraph, node_id: &str, start: Option<Frame>) {
     let Some(node) = graph.nodes.iter().find(|n| n.id == node_id) else {
         return;
     };
     let Some(p) = node.position else { return };
-    let h = geometry::node_height_for(node);
-    let centre = (p.x + NODE_W / 2.0, p.y + h / 2.0);
-    let touches = |f: (f64, f64, f64, f64)| {
-        p.x <= f.0 + f.2 && p.x + NODE_W >= f.0 && p.y <= f.1 + f.3 && p.y + h >= f.1
-    };
-    let inside = |f: (f64, f64, f64, f64)| {
+    let centre = (
+        p.x + NODE_W / 2.0,
+        p.y + geometry::node_height_for(node) / 2.0,
+    );
+    let inside = |f: Frame| {
         centre.0 >= f.0 && centre.0 <= f.0 + f.2 && centre.1 >= f.1 && centre.1 <= f.1 + f.3
     };
     let current = group_of(graph, node_id).map(|g| g.id.clone());
-    let target = graph
-        .groups
-        .iter()
-        .filter(|g| !g.collapsed && Some(&g.id) != current.as_ref())
-        .find(|g| frame(graph, g).is_some_and(inside))
-        .map(|g| g.id.clone());
-    let leaves = current.as_ref().is_some_and(|id| {
-        graph
+    let leaves = current.is_some() && start.is_some_and(|f| !inside(f));
+    if current.is_none() || leaves {
+        let target = graph
             .groups
             .iter()
-            .find(|g| &g.id == id)
-            .and_then(|g| frame_without(graph, g, Some(node_id)))
-            .is_some_and(|f| !touches(f))
-    });
-    if target.is_none() && !leaves {
-        return;
+            .filter(|g| !g.collapsed && Some(&g.id) != current.as_ref())
+            .find(|g| frame(graph, g).is_some_and(inside))
+            .map(|g| g.id.clone());
+        for g in &mut graph.groups {
+            if g.nodes.iter().any(|n| n == node_id) {
+                g.nodes.retain(|n| n != node_id);
+                if let (true, Some(f)) = (g.nodes.is_empty(), start) {
+                    g.position = Some(Position { x: f.0, y: f.1 });
+                }
+            }
+            if Some(&g.id) == target.as_ref() {
+                g.nodes.push(node_id.to_owned());
+            }
+        }
     }
-    for g in &mut graph.groups {
-        g.nodes.retain(|n| n != node_id);
-        if Some(&g.id) == target.as_ref() {
-            g.nodes.push(node_id.to_owned());
+    clear_overlap(graph, node_id);
+}
+
+/// Slides a card down, on the grid, until it covers no other card.
+fn clear_overlap(graph: &mut FlowGraph, node_id: &str) {
+    for _ in 0..graph.nodes.len() {
+        let Some(me) = graph.nodes.iter().find(|n| n.id == node_id) else {
+            return;
+        };
+        let Some(p) = me.position else { return };
+        let h = geometry::node_height_for(me);
+        let below = graph.nodes.iter().find_map(|o| {
+            let q = o.position?;
+            let oh = geometry::node_height_for(o);
+            let covers = o.id != node_id
+                && p.x < q.x + NODE_W
+                && p.x + NODE_W > q.x
+                && p.y < q.y + oh
+                && p.y + h > q.y;
+            covers.then(|| geometry::snap(q.y + oh + 2.0 * geometry::GRID))
+        });
+        let Some(y) = below else { return };
+        if let Some(me) = graph.nodes.iter_mut().find(|n| n.id == node_id) {
+            me.position = Some(Position { x: p.x, y });
         }
     }
 }
@@ -235,20 +248,24 @@ mod tests {
             Position { x: 400.0, y: 400.0 },
         );
         place(&mut g, "c", 420.0, 420.0);
-        settle_node(&mut g, "c");
+        settle_node(&mut g, "c", None);
         assert_eq!(g.groups[0].nodes, vec!["c".to_string()]);
-        // The last member stays: the frame follows it.
+        // The last member leaves too; the empty frame keeps the drawn place.
+        let drawn = frame(&g, &g.groups[0]).unwrap();
         place(&mut g, "c", 2000.0, 2000.0);
-        settle_node(&mut g, "c");
-        assert_eq!(g.groups[0].nodes, vec!["c".to_string()]);
-        // With another member, a drop far away leaves the group.
-        g.groups[0].nodes.push("b".into());
-        settle_node(&mut g, "c");
-        assert_eq!(g.groups[0].nodes, vec!["b".to_string()]);
+        settle_node(&mut g, "c", Some(drawn));
+        assert!(g.groups[0].nodes.is_empty());
+        assert_eq!(
+            g.groups[0].position,
+            Some(Position {
+                x: drawn.0,
+                y: drawn.1
+            })
+        );
     }
 
     #[test]
-    fn a_member_dragged_just_past_the_edge_stretches_the_frame() {
+    fn a_member_stays_inside_the_drawn_frame_whatever_the_side() {
         let mut g = graph();
         add_group(
             &mut g,
@@ -256,10 +273,26 @@ mod tests {
             vec!["a".into(), "b".into()],
             Position { x: 0.0, y: 0.0 },
         );
-        // Its centre leaves the frame of "a", its card still touches it.
-        place(&mut g, "b", 0.0, NODE_H + PAD);
-        settle_node(&mut g, "b");
+        let drawn = frame(&g, &g.groups[0]).unwrap();
+        // Right of "a", centre still in the drawn frame: stays.
+        place(&mut g, "b", NODE_W / 2.0 - 8.0, 96.0);
+        settle_node(&mut g, "b", Some(drawn));
         assert_eq!(g.groups[0].nodes, vec!["a".to_string(), "b".to_string()]);
+        // Just right of the drawn frame: leaves, as below it would.
+        let drawn = frame(&g, &g.groups[0]).unwrap();
+        place(&mut g, "b", drawn.0 + drawn.2 + 8.0, 0.0);
+        settle_node(&mut g, "b", Some(drawn));
+        assert_eq!(g.groups[0].nodes, vec!["a".to_string()]);
+    }
+
+    #[test]
+    fn a_card_dropped_on_another_slides_under_it() {
+        let mut g = graph();
+        place(&mut g, "b", 20.0, 10.0);
+        settle_node(&mut g, "b", None);
+        let y = g.nodes[1].position.unwrap().y;
+        assert!(y >= NODE_H, "b still covers a at y = {y}");
+        assert_eq!(y % geometry::GRID, 0.0);
     }
 
     #[test]

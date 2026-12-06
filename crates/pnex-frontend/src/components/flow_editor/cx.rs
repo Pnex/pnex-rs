@@ -16,6 +16,8 @@ pub(crate) enum Interaction {
         id: String,
         grab: (f64, f64),
         rect: (f64, f64, f64, f64),
+        /// Frame of the node's group as drawn when the drag began.
+        frame: Option<super::groups::Frame>,
     },
     /// Moving a node group: last cursor point in graph coords.
     MovingGroup { id: String, last: (f64, f64) },

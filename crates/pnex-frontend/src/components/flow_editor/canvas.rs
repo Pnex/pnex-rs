@@ -1085,11 +1085,17 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
                 let grab = (point.0 - pos.x, point.1 - pos.y);
                 cx.selected_node.set(Some(node_id.clone()));
                 cx.selected_group.set(None);
+                let frame = {
+                    let graph = cx.graph.peek();
+                    groups::group_of(&graph, &node_id)
+                        .and_then(|g| groups::frame(&graph, g))
+                };
                 cx.interaction
                     .set(Interaction::Dragging {
                         id: node_id.clone(),
                         grab,
                         rect,
+                        frame,
                     });
             },
             title { "{title_full}" }

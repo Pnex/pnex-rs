@@ -337,7 +337,10 @@ stateDiagram-v2
 ```
 
 - Le bouton « Grouper » crée un groupe autour du nœud sélectionné, ou un groupe vide.
-- L'utilisateur glisse un nœud dans un cadre pour le mettre dans le groupe. Il le glisse hors du cadre pour l'en sortir. Le dernier nœud d'un groupe y reste : le cadre le suit.
+- L'utilisateur glisse un nœud dans un cadre pour le mettre dans le groupe. Le centre de la carte décide.
+- Un nœud reste dans son groupe s'il est lâché dans le cadre dessiné au début du glisser. Sinon, il sort, même le dernier nœud. Le groupe vide garde alors sa place.
+- Pour agrandir un cadre, l'utilisateur lâche le nœud sur son bord. Le cadre entoure alors tous ses nœuds.
+- Une carte lâchée sur une autre carte glisse sous elle, sur la grille.
 - L'utilisateur glisse le cadre pour déplacer tout le groupe.
 - L'inspecteur du groupe change son nom et sa teinte : une des six familles, ou le neutre. Il replie le groupe ou le dégroupe. La touche Suppr dégroupe aussi. Les nœuds restent.
 - L'ajout rapide pose trois groupes vides déjà nommés : « Entrées », « Traitement », « Sorties ». Ce sont des groupes ordinaires : l'utilisateur les renomme, les supprime ou en ajoute.
@@ -400,6 +403,8 @@ Exigences de la refonte visuelle (§3.11, D1112, D1113) :
 28. Après « Réorganiser », chaque fil doit aller de gauche à droite, sauf un fil de cycle.
 29. Après « Réorganiser », deux nœuds ne doivent pas se chevaucher, et un groupe ne doit chevaucher aucun nœud hors de lui.
 30. L'assistant doit garder les groupes d'un flow qu'il modifie (`FLOW_AUTHORING_RULES`).
+31. Après un glisser, une carte ne doit couvrir aucune autre carte.
+32. Un nœud lâché hors du cadre dessiné de son groupe doit quitter le groupe, même s'il en est le dernier nœud.
 
 Tests de référence : `tests/flows.rs::deploy_edit_rollback_cycle_with_runtime`, `pnex-flow-runtime/tests/inject_debug.rs`, `pnex-flow-runtime/tests/starlark_isolation.rs`, `pnex-pipeline-worker/tests/starlark_child.rs`, `tests/flow_cluster.rs`, `tests/flow_cluster_e2e.rs` (`--ignored`, deux vrais `pnex-server`).
 
