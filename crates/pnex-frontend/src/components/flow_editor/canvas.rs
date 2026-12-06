@@ -997,7 +997,9 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
     let left_reserve = match in_anchor_rows
         .iter()
         .zip(&pills)
-        .map(|(r, p)| r.2.chars().count() as f64 * 5.0 + p.as_deref().map_or(0.0, |t| pill_w(t) + 4.0))
+        .map(|(r, p)| {
+            r.2.chars().count() as f64 * 5.0 + p.as_deref().map_or(0.0, |t| pill_w(t) + 4.0)
+        })
         .fold(0.0, f64::max)
     {
         w if w > 0.0 => (w + 14.0).clamp(0.0, 84.0),
@@ -1008,7 +1010,12 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
         .zip(&pills)
         .filter_map(|(r, p)| {
             let text = p.clone()?;
-            Some((r.0, 8.0 + r.2.chars().count() as f64 * 5.0 + 4.0, pill_w(&text), text))
+            Some((
+                r.0,
+                8.0 + r.2.chars().count() as f64 * 5.0 + 4.0,
+                pill_w(&text),
+                text,
+            ))
         })
         .collect();
     // Icon tile at the left of the text zone, the text left-aligned after it.
