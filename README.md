@@ -117,6 +117,7 @@ flowchart LR
         pw["Pipeline worker<br/>DataFusion"]
         runner["pnex-runner<br/>Kubernetes · Podman · Firecracker"]
         sb["Sandboxes<br/>builds · scans · agent runs"]
+        chrome["Headless Chrome<br/>navigation rules · CDP"]
     end
 
     subgraph store["Storage"]
@@ -130,6 +131,7 @@ flowchart LR
     app["PNeX app<br/>web · desktop · Android"]
     ext["MCP clients · pnex CLI<br/>applications (mirror)"]
     idp["Rauthy<br/>OIDC"]
+    kms["OpenBao<br/>Transit · master key"]
     llm["Org's LLM"]
 
     dev -- "WSS · X.509 · ChaCha20" --> api
@@ -152,6 +154,8 @@ flowchart LR
     gw -.-> llm
     server --> store
     api -.-> idp
+    api -- "wrap · unwrap data keys" --> kms
+    api -- "CDP" --> chrome
     api -.-> llm
 ```
 
@@ -316,7 +320,7 @@ Agents run on the org's own infrastructure, governed in one place
 
 ### App
 
-`pnex-frontend` is a client-side Dioxus 0.7 app: compiled to wasm and served by the server
+`pnex-frontend` is a client-side Dioxus 0.8 (alpha) app: compiled to wasm and served by the server
 for the web, and built natively for Linux, Windows and Android. It talks to the server over
 plain HTTP/WebSocket, the same contract as any client (`pnex-api-contract`). Every string goes
 through Fluent (`fr-FR` / `en-US`), and server errors are machine codes translated by the app.
@@ -373,15 +377,21 @@ Options (domain, Let's Encrypt, S3, SMTP, image pinning) are in
 
 ## Development
 
-Requirements: Rust stable (MSRV 1.88) with `wasm32-unknown-unknown`,
-[dioxus-cli](https://dioxuslabs.com) 0.7, [bun](https://bun.sh), Docker and
+Requirements: Rust stable (1.100 or later) with `wasm32-unknown-unknown`,
+[dioxus-cli](https://dioxuslabs.com) 0.8.0-alpha.4, [bun](https://bun.sh), Docker and
 [Task](https://taskfile.dev). Firmware work also needs PlatformIO
 (`uv tool install platformio esptool`).
+
+The server does not start without a master key provider for the secrets vault. The dev server
+and `compose.app.yaml` use the OpenBao that `task db:up` starts (`PNEX_SECRETS_KEK=openbao`,
+Transit key set up on first start). Production defaults to the `local` key, and an external
+provider is required from the `critical` floor up
+([`security.md`](docs/architecture/security.md), D1104).
 
 ```bash
 git clone https://github.com/Pnex/pnex-rs.git && cd pnex-rs
 git submodule update --init   # vendor/edgelinkd (not recursive)
-task db:up        # PostgreSQL, Rauthy, OpenObserve, Valkey, RustFS, mailcrab
+task db:up        # PostgreSQL, Rauthy, OpenObserve, Valkey, RustFS, OpenBao, headless Chrome, mailcrab
 task db:migrate
 task db:seed
 task dev          # app build + server on http://localhost:5150
