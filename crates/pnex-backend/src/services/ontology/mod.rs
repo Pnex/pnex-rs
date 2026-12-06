@@ -300,6 +300,11 @@ pub async fn schema<C: ConnectionTrait>(
         .await?;
     org_links.sort_by(|a, b| a.key.cmp(&b.key));
     for l in org_links {
+        // A system key wins: an org row left from a pack that shipped the
+        // link before the core took it would list the key twice.
+        if links.iter().any(|(s, _, _)| s.system && s.key == l.key) {
+            continue;
+        }
         if let Ok(def) = serde_json::from_value::<LinkTypeDef>(l.definition) {
             links.push((def, l.version, l.pack_key));
         }

@@ -381,6 +381,34 @@ async fn a_path_from_too_many_starts_still_walks() {
     .await;
 }
 
+/// A system link key also left in the org's rows (a pack shipped it before the
+/// core took it) is listed once: the system one.
+#[tokio::test]
+#[serial]
+async fn a_system_link_key_left_in_the_org_is_listed_once() {
+    with_app(|server, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        env.db
+            .execute_unprepared(&format!(
+                "INSERT INTO link_types (org_id, key, definition, version, pack_key) \
+                 VALUES ({org}, 'involves', '{{\"key\": \"involves\", \"from_types\": [\"event\"], \"to_types\": \"*\"}}', 1, 'investigation')"
+            ))
+            .await
+            .unwrap();
+        let (st, l) = call(&server, "GET", "/api/v1/ontology/link-types?limit=100", &env.alice, org, None).await;
+        assert_eq!(st, 200, "{l}");
+        let involves: Vec<&Value> = l["results"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|x| x["def"]["key"] == "involves")
+            .collect();
+        assert_eq!(involves.len(), 1, "{l}");
+        assert_eq!(involves[0]["version"], 0, "the system one wins: {l}");
+    })
+    .await;
+}
+
 /// D589: past the cap, the answer says it is partial; it is never a silent cut.
 #[tokio::test]
 #[serial]
