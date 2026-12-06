@@ -521,8 +521,12 @@ fn GroupFrame(mut cx: EditorCx, view: GroupView) -> Element {
                     fill: view.family.soft(),
                     "pointer-events": "none",
                 }
-                g {
-                    transform: "translate(14 {(geometry::NODE_H - geometry::TILE) / 2.0 + 6.0})",
+                // Sized by attributes: see the node icon in `CanvasNode`.
+                svg {
+                    x: "14",
+                    y: "{(geometry::NODE_H - geometry::TILE) / 2.0 + 6.0}",
+                    width: "16",
+                    height: "16",
                     style: "color: {view.family.color()}",
                     "pointer-events": "none",
                     crate::components::icons::SquareDashed { class: "h-4 w-4" }
@@ -585,10 +589,13 @@ fn GroupFrame(mut cx: EditorCx, view: GroupView) -> Element {
                 },
                 title { {if collapsed { t!("flows-group-expand") } else { t!("flows-group-collapse") }} }
                 rect { width: "16", height: "16", fill: "transparent" }
-                if collapsed {
-                    crate::components::icons::ChevronRight { class: "h-4 w-4" }
-                } else {
-                    crate::components::icons::ChevronDown { class: "h-4 w-4" }
+                // Sized by attributes: see the node icon in `CanvasNode`.
+                svg { width: "16", height: "16",
+                    if collapsed {
+                        crate::components::icons::ChevronRight { class: "h-4 w-4" }
+                    } else {
+                        crate::components::icons::ChevronDown { class: "h-4 w-4" }
+                    }
                 }
             }
         }
