@@ -55,8 +55,8 @@ pub fn ListLayout(
     /// Never in a search bar, a tab row or a filter row.
     #[props(default)]
     on_refresh: Option<Callback<()>>,
-    /// Render the header row at all — full-page detail subviews that draw
-    /// their own header (functions editor) pass `false` to drop the CRUD
+    /// Show the header row — full-page detail subviews that draw
+    /// their own header (functions editor) pass `false` to hide the CRUD
     /// title / add-button row entirely.
     #[props(default = true)]
     header: bool,
@@ -79,48 +79,54 @@ pub fn ListLayout(
         // Phone: tighter gutters, bottom room so the floating assistant
         // button never covers the last row; desktop values from md up.
         div { class: "p-4 pb-24 md:p-6",
-            if header {
-                div { class: "mb-4 md:mb-8 flex items-center justify-between flex-wrap gap-3",
-                    // The title block takes the free width and wraps a long
-                    // subtitle, so the buttons stay on the right.
-                    div { class: "flex min-w-0 flex-1 basis-72 flex-wrap items-center gap-3",
-                        if let Some(back) = on_back {
-                            button {
-                                class: BTN_SECONDARY,
-                                r#type: "button",
-                                onclick: move |_| back.call(()),
-                                icons::ArrowLeft { class: "h-5 w-5" }
-                            }
-                        }
-                        TitleBlock { title, subtitle }
-                        if let Some(aside) = title_aside {
-                            div { class: "md:ml-4", {aside} }
+            // Hidden, never unmounted: Dioxus 0.8.0-alpha.4 panics (vdom
+            // mount.rs:242) when this `if` drops while the children swap
+            // list -> editor. shortcut: back to `if header` once Dioxus fixes it.
+            div { class:
+                if header {
+                    "mb-4 md:mb-8 flex items-center justify-between flex-wrap gap-3"
+                } else {
+                    "hidden"
+                },
+                // The title block takes the free width and wraps a long
+                // subtitle, so the buttons stay on the right.
+                div { class: "flex min-w-0 flex-1 basis-72 flex-wrap items-center gap-3",
+                    if let Some(back) = on_back {
+                        button {
+                            class: BTN_SECONDARY,
+                            r#type: "button",
+                            onclick: move |_| back.call(()),
+                            icons::ArrowLeft { class: "h-5 w-5" }
                         }
                     }
-                    // One right-aligned group: extra actions sit next to
-                    // the add button, never floating mid-header.
-                    div { class: "ml-auto flex shrink-0 items-center gap-2 flex-wrap",
-                        if let Some(actions) = actions {
-                            {actions}
-                        }
-                        if can_write {
-                            // Documented contract: "add" button rendered iff
-                            // `on_add` AND `add_label` are provided (add_label None =
-                            // page in detail mode, no creation here).
-                            if let (Some(add), Some(label)) = (on_add, add_label) {
-                                button {
-                                    class: PRIMARY_BTN,
-                                    r#type: "button",
-                                    "data-testid": "list-add",
-                                    onclick: move |_| add.call(()),
-                                    icons::Plus { class: "h-4 w-4 inline mr-1" }
-                                    {label}
-                                }
+                    TitleBlock { title, subtitle }
+                    if let Some(aside) = title_aside {
+                        div { class: "md:ml-4", {aside} }
+                    }
+                }
+                // One right-aligned group: extra actions sit next to
+                // the add button, never floating mid-header.
+                div { class: "ml-auto flex shrink-0 items-center gap-2 flex-wrap",
+                    if let Some(actions) = actions {
+                        {actions}
+                    }
+                    if can_write {
+                        // Documented contract: "add" button rendered iff
+                        // `on_add` AND `add_label` are provided (add_label None =
+                        // page in detail mode, no creation here).
+                        if let (Some(add), Some(label)) = (on_add, add_label) {
+                            button {
+                                class: PRIMARY_BTN,
+                                r#type: "button",
+                                "data-testid": "list-add",
+                                onclick: move |_| add.call(()),
+                                icons::Plus { class: "h-4 w-4 inline mr-1" }
+                                {label}
                             }
                         }
-                        if let Some(refresh) = on_refresh {
-                            crate::components::crud::filters::RefreshButton { on_click: refresh }
-                        }
+                    }
+                    if let Some(refresh) = on_refresh {
+                        crate::components::crud::filters::RefreshButton { on_click: refresh }
                     }
                 }
             }
