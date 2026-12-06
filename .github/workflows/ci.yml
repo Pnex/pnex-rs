@@ -20,7 +20,8 @@ env:
 # Cancel superseded runs on the same ref.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # main is not cancelled: cargo test takes ~45 min, frequent pushes would never let it finish.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   check:
