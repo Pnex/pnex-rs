@@ -56,6 +56,7 @@ pub mod icons;
 pub mod labels_editor;
 pub mod lan_detect;
 pub mod llm_providers;
+pub mod flow_usage;
 pub mod llm_usage;
 pub mod loading_overlay;
 pub mod location_breadcrumb;

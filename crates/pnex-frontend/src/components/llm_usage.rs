@@ -6,8 +6,6 @@ use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::LlmUsageRow;
 
-use crate::components::editor_shell::{Chip, StatusTone};
-
 /// Days shown for a node and a flow.
 pub const FLOW_DAYS: u32 = 7;
 /// Days shown in the provider list.
@@ -23,7 +21,7 @@ fn compact(n: u64) -> String {
 }
 
 /// Costs per currency, in the order met: "0.42 EUR + 1.10 USD".
-fn costs(rows: &[&LlmUsageRow]) -> Option<String> {
+pub fn costs(rows: &[&LlmUsageRow]) -> Option<String> {
     let mut sums: Vec<(String, f64)> = Vec::new();
     for r in rows {
         let (Some(cost), Some(cur)) = (r.cost, &r.currency) else {
@@ -92,27 +90,6 @@ pub fn NodeLlmUsage(flow_id: i64, node_id: String) -> Element {
             span { class: "font-medium text-gray-600", {t!("llm-usage-node", days : FLOW_DAYS)} }
             " "
             {text}
-        }
-    }
-}
-
-/// LLM consumption of a flow over [`FLOW_DAYS`], as a header chip; nothing
-/// when the flow made no call.
-#[component]
-pub fn FlowLlmUsageChip(flow_id: i64) -> Element {
-    let usage = use_resource(move || async move {
-        crate::api::flows::llm_usage(flow_id, FLOW_DAYS)
-            .await
-            .ok()
-            .and_then(|s| usage_text(&s.rows))
-    });
-    let Some(Some(text)) = usage.value().read().clone() else {
-        return rsx! {};
-    };
-    rsx! {
-        Chip {
-            tone: StatusTone::Slate,
-            label: t!("llm-usage-flow", days : FLOW_DAYS, usage : text).to_string(),
         }
     }
 }

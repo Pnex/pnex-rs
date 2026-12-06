@@ -1,8 +1,8 @@
 //! Generic table of the CRUD base — declarative columns, custom cell
 //! rendering, exact markup of the historical tables (`.th`/`.td` tokens).
-//! No sorting nor pagination here: sorting exists in no page (V2
-//! extension point), pagination composes with the existing `Pager` in the
-//! page body. States are delegated to `ListStates`.
+//! No pagination here: it composes with the existing `Pager` in the page
+//! body. A column may be sortable: the page sorts its rows, the header only
+//! shows the state and calls back. States are delegated to `ListStates`.
 
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -50,6 +50,9 @@ pub struct Column<T: 'static> {
     pub kind: ColumnKind,
     /// Header kept for screen readers only (visually empty `<th>`).
     pub header_sr_only: bool,
+    /// Sortable column: whether the rows are sorted by it (descending), and
+    /// the click on its header. The page sorts the rows.
+    pub sort: Option<(bool, Callback<()>)>,
 }
 
 /// Mobile behaviour of a [`Column`]. Below the `md` breakpoint the table
@@ -99,7 +102,14 @@ impl<T: 'static> Column<T> {
             cell: Rc::new(cell),
             kind: ColumnKind::Normal,
             header_sr_only: false,
+            sort: None,
         }
+    }
+
+    /// Makes the header a sort button; `active` = rows sorted by this column.
+    pub fn sortable(mut self, active: bool, on_sort: Callback<()>) -> Self {
+        self.sort = Some((active, on_sort));
+        self
     }
 
     /// Hides the header text visually but keeps it for assistive
@@ -138,6 +148,7 @@ impl<T> PartialEq for Column<T> {
             && self.td_class == other.td_class
             && self.kind == other.kind
             && self.header_sr_only == other.header_sr_only
+            && self.sort.map(|s| s.0) == other.sort.map(|s| s.0)
             && Rc::ptr_eq(&self.cell, &other.cell)
     }
 }
@@ -204,8 +215,28 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
                             }
                         }
                         for col in columns.iter() {
-                            th { class: "th {col.kind.th_class()}",
-                                if col.header_sr_only {
+                            th {
+                                class: "th {col.kind.th_class()}",
+                                aria_sort: match col.sort {
+                                    Some((true, _)) => "descending",
+                                    Some((false, _)) => "none",
+                                    None => "",
+                                },
+                                if let Some((active, on_sort)) = col.sort {
+                                    button {
+                                        class:
+                                        if active {
+                                            "inline-flex items-center gap-1 text-signal"
+                                        } else {
+                                            "inline-flex items-center gap-1 hover:text-gray-900"
+                                        },
+                                        onclick: move |_| on_sort.call(()),
+                                        {col.header.clone()}
+                                        if active {
+                                            crate::components::icons::ChevronDown { class: "h-3 w-3" }
+                                        }
+                                    }
+                                } else if col.header_sr_only {
                                     span { class: "sr-only", {col.header.clone()} }
                                 } else {
                                     {col.header.clone()}

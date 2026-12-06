@@ -278,6 +278,16 @@ pub async fn llm_usage(id: i64, days: u32) -> Result<pnex_core::LlmUsageSummary,
     .await
 }
 
+/// `GET /api/v1/flows/{id}/usage` — consumption of the flow over 7 days (D1100).
+pub async fn usage(id: i64) -> Result<pnex_core::FlowUsage, ApiError> {
+    client::request(
+        reqwest::Method::GET,
+        &format!("/api/v1/flows/{id}/usage"),
+        None,
+    )
+    .await
+}
+
 pub async fn node_status(id: i64) -> Result<FlowDebugFeed, ApiError> {
     client::request(
         reqwest::Method::GET,

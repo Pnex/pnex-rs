@@ -46,6 +46,20 @@ const RULES: &[Rule] = &[
         use_instead: "node group",
         allowed_keys: &[],
     },
+    // design-system.md §7, D1100: CPU, memory, tokens and cost of a flow
+    // or a provider are its « Consommation », one word in each language.
+    Rule {
+        scope: Scope::Fr,
+        term: "conso",
+        use_instead: "consommation",
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "resource usage",
+        use_instead: "consumption",
+        allowed_keys: &[],
+    },
     // design-system.md §7: the menu says « Appareils ». Routes and code
     // identifiers stay `device`: `pins-not-provisioned` quotes `/ws/device`.
     Rule {

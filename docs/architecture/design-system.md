@@ -249,6 +249,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Service qui garde les mesures et l'historique (télémétrie, événements) | Service de mesures | Metrics service | pas le nom du produit, sauf sur les pages d'admin plateforme |
 | Service qui authentifie les membres | Serveur de connexion | Sign-in server | pas le nom du produit, sauf sur les pages d'admin plateforme |
 | Mémoire des dernières valeurs, lue par les flows et les tableaux de bord live | Cache live | Live cache | pas le nom du produit, sauf sur les pages d'admin plateforme |
+| CPU, mémoire, jetons et coût d'un flow ou d'un fournisseur LLM sur une fenêtre (D1100, D1110) | Consommation | Consumption | pas « conso », ni « usage » en anglais |
 | Donnée portée par un message de flow (`msg.payload`) | Payload | Payload | terme technique des flows, défini dans l'aide de l'éditeur ; pas « charge utile » |
 | Classement libre d'un objet, pour filtrer et chercher (D42) | Étiquettes | Labels | ni une propriété d'ontologie, ni une annotation |
 | Fait métier typé d'un objet | Propriété | Property | une étiquette |

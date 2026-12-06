@@ -61,6 +61,8 @@ pub fn Flows(id: String) -> Element {
     let mut deleting = use_signal(|| None::<i64>);
 
     let can_write = crate::state::access::can("flows:write");
+    // Sort of the page by CPU over 7 days (D1100), most consuming first.
+    let mut sort_cpu = use_signal(|| false);
 
     let list = use_resource(move || {
         let filters = api::flows::FlowFilters {
@@ -109,6 +111,18 @@ pub fn Flows(id: String) -> Element {
         ),
         Some(Err(err)) => (Some(Err(err.clone())), false, 0, Vec::new()),
     };
+    let mut rows = rows;
+    if sort_cpu() {
+        // A flow without data goes last.
+        rows.sort_by(|a, b| {
+            let cpu = |f: &FlowSummary| f.usage_7d.as_ref().map_or(-1.0, |u| u.cpu_seconds);
+            cpu(b).total_cmp(&cpu(a))
+        });
+    }
+    let max_cpu = rows
+        .iter()
+        .filter_map(|f| f.usage_7d.as_ref().map(|u| u.cpu_seconds))
+        .fold(0.0_f64, f64::max);
 
     // Table columns — the action closures capture the page's (Copy)
     // signals; historical td classes via with_td_class.
@@ -142,6 +156,31 @@ pub fn Flows(id: String) -> Element {
             }
         })
         .with_td_class("text-sm text-gray-600").secondary(),
+        Column::new(t!("flows-col-cpu").to_string(), move |flow: &FlowSummary| {
+            match &flow.usage_7d {
+                Some(u) => {
+                    let bar = if max_cpu > 0.0 { (u.cpu_seconds / max_cpu * 100.0).max(2.0) } else { 0.0 };
+                    let hint = crate::components::flow_usage::usage_hint(u);
+                    rsx! {
+                        div { class: "flex items-center gap-2", title: "{hint}",
+                            span { class: "min-w-16 tabular-nums text-gray-900",
+                                {crate::components::flow_usage::cpu_text(u.cpu_seconds)}
+                            }
+                            span {
+                                class: "inline-block h-1 w-16 overflow-hidden rounded-full bg-gray-200",
+                                aria_hidden: "true",
+                                span { class: "block h-1 bg-signal", style: "width: {bar}%" }
+                            }
+                        }
+                    }
+                }
+                None => rsx! {
+                    span { class: "text-gray-600", title: t!("flow-usage-none-help"), "—" }
+                },
+            }
+        })
+        .sortable(sort_cpu(), Callback::new(move |_| sort_cpu.toggle()))
+        .secondary(),
         Column::new(t!("flows-col-updated").to_string(), |flow: &FlowSummary| {
             rsx! { {date_label(&flow.updated_at)} }
         })
