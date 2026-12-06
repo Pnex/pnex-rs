@@ -24,8 +24,8 @@ tokio = { version = "1.45", features = ["rt-multi-thread", "macros", "net", "tim
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio"] }
 tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "__rustls-tls"] }
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
-# ring provider only: aws-lc-rs needs cmake/NASM in every cross toolchain.
-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+# aws-lc-rs provider (post-quantum key exchange); ring is deprecated in rustls.
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12", "logging"] }
 rustls-pki-types = { version = "1.10", features = ["std"] }
 webpki-roots = "1"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
@@ -48,5 +48,5 @@ windows-service = "0.8"
 tempfile = "3"
 # TLS fake server of the resilience tests (the agent speaks wss only).
 rcgen = "0.14"
-tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }
 reqwest = { version = "0.12", default-features = false, features = ["json"] }
