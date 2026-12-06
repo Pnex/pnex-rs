@@ -467,7 +467,7 @@ pins-mode-adc = Analog — read (analog_in)
 # ─────────────── ETL flows (D18) — list and editor ───────────────
 nav-automation = Automation
 nav-flows = Flows
-flows-subtitle = ETL pipelines: create, edit and deploy your flows
+flows-subtitle = Create, edit and deploy your flows
 flows-new = New flow
 flows-empty = No flows yet
 flows-search-placeholder = Search a flow…
@@ -1311,7 +1311,7 @@ ver-restored = Live version moved back to v{ $n }
 # Fluid mixtures (CoolProp)
 nav-mixtures = Fluid Mixtures
 mixtures-title = Fluid mixtures
-mixtures-subtitle = Organization custom mixtures, usable in ETL flows and thermodynamic diagrams (CoolProp engine).
+mixtures-subtitle = Organization custom mixtures, usable in flows and thermodynamic diagrams (CoolProp engine).
 mixtures-new = New mixture
 mixtures-search-placeholder = Search a mixture…
 mixtures-empty = No mixture yet

@@ -22,11 +22,14 @@ Commit lu : `c94837ae`, plus l'arbre de travail non commité du même jour. La p
 | 6 | corrigé | `38310b2c` | `lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100`. |
 | 7 | corrigé | `38310b2c` | 6 textes en `gray-500`. Rejeté pour `media/preview.rs:284` et `poi_preview.rs:221` : ils sont sur une scène noire, où `gray-400` contraste mieux. |
 | 8 | corrigé | `38310b2c` | `transition-[width]`. |
-| 9 | à vérifier | | à confirmer au rendu |
+| 9 | à vérifier | | Au rendu, Tableaux de bord, Médias et Système montrent un seul bouton plein. Statut plateforme : ses boutons « Enregistrer » sont sous la ligne de flottaison, le tour ne les a pas vus. L'assistant d'ajout d'appareil montre un bouton plein par étape (lecture du code). |
 | 10 | corrigé | `38310b2c` + suivant | 291 `rounded` nus → `rounded-md`. `design_guard` refuse `rounded` nu. Les marques de moins de 12 px gardent `rounded-sm`. Les 228 `rounded-full` sont hors de ce choix : la règle §2 les admet pour les états, avatars, interrupteurs et bouton flottant. |
 | 11 | corrigé | `38310b2c` | 12 libellés en « service de mesures », « serveur de connexion », « cache live ». Règles `lexicon_guard` (FR et EN), avec exception pour `system-`, `admin-`, `err-o2-` et `toast-system-`. |
 | 12 | corrigé | `38310b2c` | 67 libellés en « appareil », avec élision. Les routes, clés et variables `{ $device }` gardent `device`. Règle `lexicon_guard`, avec exception pour `pins-not-provisioned`, qui cite `/ws/device`. |
 | 13 | corrigé | `38310b2c` | Ligne au lexique. Définition dans l'aide du panneau Debug (`flows-debug-hint`) : l'éditeur n'a pas de panneau d'aide générale. |
+| 14 | à corriger | | Nouveau (rendu) : Organisation courante montre 4 boutons pleins (Renommer, Inviter, Ajouter un fournisseur, Ajouter un fournisseur géo) |
+| 15 | corrigé | ce commit | Nouveau (rendu) : « Pipelines ETL » en sous-titre de Flows, et « flux ETL » dans Mélanges |
+| 16 | à vérifier | | Nouveau (rendu) : 26 écrans vides disent seulement « Aucun … » sans geste proposé |
 
 ## 1. Lecture du code
 
@@ -67,12 +70,29 @@ Commit lu : `c94837ae`, plus l'arbre de travail non commité du même jour. La p
 
 ## 2. Rendu dans Playwright
 
-À remplir au prochain tour de la boucle. Le serveur local était arrêté (conteneur plus ancien que la base). `task dev` attend le verrou de build.
+Tour du 2026-12-06 au soir, serveur de dev sur `localhost:5150`, org `E2E` (vide), interface en français. Les 33 routes de `e2e/src/routes.ts` ont été ouvertes en clair et en sombre, à 1600 px et à 390 px : 132 captures. Le thème est posé sur `data-theme` après le chargement. La spec temporaire `e2e/tests/_ds_tour.spec.ts` est supprimée après le tour.
 
-Plan du tour :
-1. Ouvrir chaque route de `e2e/src/routes.ts` en clair et en sombre, à 1600 px puis à 390 px.
-2. Confirmer les constats 1 et 9.
-3. Noter ce qui étonne un débutant : écran vide sans geste proposé, sigle non expliqué, bouton dont l'effet n'est pas clair.
+Mesures sur chaque capture :
+- **Défilement horizontal à 390 px** : aucun, sur les 33 routes.
+- **Boutons pleins visibles** : un au plus partout, sauf Organisation courante (constat 14).
+
+Constats nouveaux :
+
+| # | Constat | Où | Correctif proposé |
+|---|---|---|---|
+| 14 | Organisation courante montre 4 boutons pleins sur un écran (Renommer, Inviter, Ajouter un fournisseur, Ajouter un fournisseur géo). La règle 7 permet un seul bouton plein par écran. | `/orgs/current` (`pages/orgs.rs`, `components/llm_providers.rs`, `components/geo_providers.rs`) | Garder « Inviter » plein. Les trois autres passent en `BTN_SECONDARY`. |
+| 15 | Le sous-titre de Flows dit « Pipelines ETL ». Le lexique réserve « Pipeline » à un autre concept (D934). « ETL » est du jargon pour un débutant. Mélanges dit aussi « flux ETL ». | `flows-subtitle`, `mixtures-subtitle` | Corrigé : « Créez, éditez et déployez vos flows », « utilisables dans les flows ». |
+| 16 | Un écran vide dit « Aucun flow pour l'instant » sans dire quoi faire. 26 clés `*-empty` de `fr-FR.ftl` ont cette forme. | par exemple `flows-empty` | Une phrase d'action par écran vide (« Créez un flow avec Nouveau flow »). À trancher : texte seul, ou bouton dans `ListStates`. |
+
+Contrôlé et trouvé sain au rendu :
+- Statut plateforme et Système en sombre : panneaux plats à filet, sans ombre (constat 3).
+- Le menu, les listes et les champs suivent le thème sombre.
+
+Non vu au rendu :
+- Les scènes de média (constat 1) : l'org `E2E` n'a ni média, ni caméra, ni modèle. Le contrôle repose sur `design_guard`.
+- Les éditeurs plein écran et les modales : le tour ouvre seulement les routes.
+
+Environnement : Rauthy signe ses jetons avec l'émetteur `https://192.168.1.185:8443/auth/v1/`, alors que `deploy/edge/edge.env` règle le serveur sur `https://shan-hapster.home`. Le serveur a donc rejeté les jetons (`invalid issuer`). Le tour a tourné avec `RAUTHY_ISSUER_URL=https://192.168.1.185:8443`. Il faut aligner `PUB_URL` de Rauthy et `edge.env`.
 
 ## 3. Non lu
 
