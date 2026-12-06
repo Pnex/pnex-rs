@@ -515,12 +515,23 @@ pub fn sandbox_manifests(
             mounts.push(json!({ "name": volume, "mountPath": path }));
             volumes.push(json!({ "name": volume, "emptyDir": { "sizeLimit": "4Gi" } }));
         }
+        // Service env holds generated passwords (D717): through the Secret, like the tokens.
+        let env: Vec<Value> = service
+            .env
+            .iter()
+            .enumerate()
+            .map(|(i, (k, v))| {
+                let key = format!("service-{}-{i}", service.name);
+                data.insert(key.clone(), json!(v));
+                json!({ "name": k, "valueFrom": { "secretKeyRef": { "name": name, "key": key } } })
+            })
+            .collect();
         // A native sidecar: it runs from here on, and the next step waits for its probe.
         init.push(json!({
             "name": format!("service-{}", service.name),
             "image": service.image,
             "restartPolicy": "Always",
-            "env": service.env.iter().map(|(k, v)| json!({ "name": k, "value": v })).collect::<Vec<_>>(),
+            "env": env,
             "startupProbe": {
                 "exec": { "command": service.ready_command },
                 "periodSeconds": 2,
@@ -1393,7 +1404,10 @@ mod tests {
             services: vec![SandboxService {
                 name: "valkey".into(),
                 image: "valkey@sha256:abc".into(),
-                env: BTreeMap::new(),
+                env: BTreeMap::from([(
+                    "VALKEY_PASSWORD".to_string(),
+                    "service-password-value".to_string(),
+                )]),
                 ready_command: vec!["valkey-cli".into(), "ping".into()],
                 data_paths: vec!["/data".into()],
                 run_as_user: None,
@@ -1539,6 +1553,11 @@ mod tests {
         let (secret, policy, pod) = sandbox_manifests("j", "r", &spec(), &sandbox_input(), None);
         let text = pod.to_string();
         assert!(!text.contains("clone-token-value") && !text.contains("run-secret-value"));
+        assert!(!text.contains("service-password-value"), "SEC-106");
+        assert_eq!(
+            secret["stringData"]["service-valkey-0"],
+            "service-password-value"
+        );
         assert!(!policy.to_string().contains("secret"));
         assert_eq!(secret["stringData"]["clone-token-0"], "clone-token-value");
         assert_eq!(secret["stringData"]["env-api-token"], "run-secret-value");
@@ -1562,6 +1581,7 @@ mod tests {
         };
         assert!(init[0]["env"].is_null(), "the gate holds nothing");
         assert_eq!(refs(&init[1]), ["clone-token-0"]);
+        assert_eq!(refs(&init[2]), ["service-valkey-0"]);
         assert!(refs(&init[3]).is_empty(), "setup runs repository code");
         let agent = &s["containers"][0];
         assert_eq!(

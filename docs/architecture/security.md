@@ -359,7 +359,7 @@ Détail et correctifs dans `docs/journal/audit-2026-11-06.md` (référence entre
 | SEC-103 | MEDIUM | **Boucle JS sans fin qui gèle le worker** (audit 2026-12-05 n° 4) : le nœud `function` exécutait QuickJS sur les threads de tokio partagés. N boucles `while(true){}` (N = nombre de threads) gelaient tous les flows de toutes les orgs du worker pendant 10 s par message | SEC-67 | corrigé 2026-12-05 : un thread système par nœud JS (patch du fork `vendor/edgelinkd`) ; test `function_budget.rs::endless_loops_do_not_stall_other_nodes` |
 | SEC-104 | MEDIUM | **`context.set` hors de la limite QuickJS** (audit 2026-12-05 n° 3) : `context.set`, `flow.set` et `global.set` copiaient la valeur dans le store de contexte Rust, hors des 128 Mio du tas QuickJS. Un script qui stocke 10 Mo sous une nouvelle clé par message remplissait la RAM du worker, toutes orgs comprises | SEC-67 | corrigé 2026-12-05 : chaque store de contexte du moteur garde au plus 16 Mio et refuse l'écriture au-delà (patch du fork `vendor/edgelinkd`) ; test `function_budget.rs::context_set_is_refused_past_the_store_budget` |
 | SEC-105 | HIGH | **Une fonction Starlark fait tomber le runtime partagé** (audit 2026-12-05 n° 2) : le tas Starlark n'est contrôlé qu'entre deux étapes. `"".join([s]*8000000)` demande des To d'un coup. Avec l'overcommit des nœuds Kubernetes, la mémoire monte jusqu'à la limite du conteneur, qui tombe en entier avec toutes les orgs du worker, puis redémarre en boucle. Le pas `call` des pipelines avait le même défaut | R5, SEC-68 | corrigé 2026-12-05 : processus enfant sous `RLIMIT_DATA` (un quart de la limite du pod), `oom_score_adj = 1000` (D1101) ; tests `starlark_isolation.rs`, `starlark_child.rs` |
-| SEC-106 | LOW | **Mots de passe des services de test en clair dans la spec du pod** (revue des flux de secrets, 2026-12-06) : le runner k8s écrit le `env` des services d'un run en valeurs, alors que le commentaire de `sandbox_manifests` dit qu'aucun secret n'est dans la spec. Les mots de passe sont générés par run (D717) et jetables, mais un lecteur des pods du namespace les voit | R10 | ouvert : passer le `env` des services par le Secret du pod (`secretKeyRef`), comme les jetons |
+| SEC-106 | LOW | **Mots de passe des services de test en clair dans la spec du pod** (revue des flux de secrets, 2026-12-06) : le runner k8s écrit le `env` des services d'un run en valeurs, alors que le commentaire de `sandbox_manifests` dit qu'aucun secret n'est dans la spec. Les mots de passe sont générés par run (D717) et jetables, mais un lecteur des pods du namespace les voit | R10 | corrigé : le `env` des services passe par le Secret du pod (`secretKeyRef`), comme les jetons |
 
 ## 8. Profils de sécurité
 
@@ -900,7 +900,7 @@ Les consommateurs reçoivent une valeur par `store::reveal`, dans le serveur. Le
 | Processus | Transport | Contrôle |
 |---|---|---|
 | Runtime de flows | `GET /internal/flow/secret/{id}` | jeton du runtime, fence du worker (SEC-76), référence par un flow déployé (D111) |
-| Runner (k8s, firecracker) | réponse de `POST /api/v1/runner/jobs/claim`, puis Secret k8s ou env de la VM | jeton du runner, org du jeton (R1) ; SEC-106 |
+| Runner (k8s, firecracker) | réponse de `POST /api/v1/runner/jobs/claim`, puis Secret k8s ou env de la VM | jeton du runner, org du jeton (R1) |
 | Builder firmware | même processus, puis env et `-D` du build | les valeurs finissent dans l'image du firmware (SEC-8, SEC-20) |
 | Edge agent | `/ws/media`, message `Streams` scellé par Noise | jeton device, TLS mutuel, Noise NNpsk0 |
 
