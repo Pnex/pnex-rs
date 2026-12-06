@@ -4,7 +4,7 @@
 
 Ce document fixe la sécurité de PneX comme une garde permanente (D130).
 Il donne le modèle de menace, les règles invariantes R1–R23, la grille de revue et le registre des findings.
-Il décrit aussi les profils de sécurité, du maker au souverain (D148–D158), et le coffre de secrets des orgs (D110–D119).
+Il décrit aussi les profils de sécurité, du maker au souverain (D148–D158), les certifications possibles (§8.7, D1102) et le coffre de secrets des orgs (D110–D119).
 Toute modification de code passe la grille du §6 avant commit. Un finding va au registre du §7, même s'il n'est pas corrigé.
 
 ## 1. Concepts
@@ -623,6 +623,69 @@ flowchart LR
 4. Le download UART n'est jamais désactivé hors `sovereign` (D151).
 5. Le profil `open` ne perd jamais une capacité : flash navigateur, reflash libre, ESP8266.
 
+### 8.7 Certifications cryptographiques et de produit
+
+PneX n'a aucune certification. Cette section dit ce que chaque certification exige, ce qu'elle change dans PneX et la charge estimée. Un lot de certification démarre seulement sur la demande écrite d'un client (D1102).
+
+- **FIPS 140-3** : validation américaine (programme CMVP du NIST) d'un module cryptographique. Elle certifie la bibliothèque, pas le produit. Elle compte seulement dans les environnements d'exploitation testés du certificat.
+- **CSPN** : Certification de Sécurité de Premier Niveau de l'ANSSI. Un laboratoire agréé (CESTI) teste le produit en temps contraint. Le certificat est valable 3 ans au plus.
+- **Critères Communs (CC)** : évaluation de produit selon ISO/IEC 15408, à un niveau EAL. Le schéma européen EUCC s'appuie sur eux.
+- **Qualification ANSSI** : une certification (CSPN ou CC) plus la conformité aux référentiels de l'ANSSI. Certains acheteurs publics l'exigent.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  ask[Demande client] --> who{Exigence}
+  who -- "acheteur US régulé" --> fips[FIPS 140-3<br/>module crypto]
+  who -- "acheteur public FR" --> cspn[CSPN]
+  who -- "marché UE, haut niveau" --> cc[Critères Communs<br/>EUCC]
+  cspn --> crypto[Revue crypto<br/>référentiel ANSSI]
+  cc --> crypto
+```
+
+#### Crypto actuelle et écart
+
+| Usage | Mécanisme | Bibliothèque | FIPS 140-3 | Point ANSSI |
+|---|---|---|---|---|
+| TLS sortant : IMAP, edge agent | TLS 1.2/1.3, X25519MLKEM768 | rustls + aws-lc-rs | oui avec la feature `fips` | conforme |
+| TLS des devices (D158) | TLS mutuel, ECDSA P-256 | nginx (OpenSSL) | oui avec le fournisseur FIPS d'OpenSSL | conforme |
+| TLS de sqlx, lettre, reqwest, vérification X.509 | TLS, ECDSA, RSA | ring | non : à basculer sur aws-lc-rs | conforme |
+| Trames devices (D156) | Noise NNpsk0, X25519, ChaCha20-Poly1305 | snow, firmware | non : ChaCha20 et X25519 seul hors liste | à revoir |
+| Coffre de secrets (D112) | XChaCha20-Poly1305 | chacha20poly1305 | non : AES-256-GCM exigé | à revoir |
+| Signature OTA | Ed25519 | ed25519-dalek | algorithme admis, bibliothèque hors module | à revoir |
+| JWT, HMAC des webhooks, empreintes | HMAC, SHA-2 | jsonwebtoken (`rust_crypto`), hmac, sha2 | non : hors module | conforme |
+| Signature de l'extension | ECDSA P-256 | ring | non : à basculer sur aws-lc-rs | conforme |
+
+La colonne « Point ANSSI » est une lecture du guide de sélection des algorithmes de l'ANSSI. Elle doit être confirmée sur le référentiel en vigueur (SSI-PA-083, 2026) avant une évaluation.
+
+#### Charge estimée
+
+Les charges sont des estimations faites sur une lecture des dépendances, sans essai. Elles comptent le travail interne seulement.
+
+| Lot | Contenu | Charge |
+|---|---|---|
+| F1 | Feature `fips` d'aws-lc-rs, Go et CMake dans le Dockerfile, contrôle `fips()` de rustls au boot | 1 j |
+| F2 | sqlx, lettre, reqwest et webpki sur aws-lc-rs | 1 j |
+| F3 | jsonwebtoken sur `aws_lc_rs`, HMAC, SHA-2 et ECDSA de l'extension sur aws-lc-rs | 2 à 3 j |
+| F4 | Coffre en AES-256-GCM, re-chiffrement des secrets existants | 2 j |
+| F5 | nginx avec le fournisseur FIPS d'OpenSSL | 1 j |
+| F6 | Garde CI : aucun ring ni primitive RustCrypto dans les binaires du périmètre | 1 j |
+| F7 | Trames devices en AES-GCM et P-256, firmware, reflash de toutes les cartes | 5 à 10 j |
+| C1 | CSPN : cible de sécurité, documentation, durcissement du périmètre | 10 à 20 j |
+| C2 | CSPN : analyse crypto au référentiel ANSSI | 3 à 5 j |
+| C3 | CSPN : évaluation par le CESTI (25 à 35 j-h, 2 mois par défaut ; coût fixé au contrat) | suivi 5 j |
+| E1 | Critères Communs EAL2 à EAL4 : conception, gestion de configuration, livraison, tests | 40 à 80 j, sur 6 à 18 mois |
+
+- **FIPS, serveur seul (F1 à F6)** : 8 à 10 jours. Les devices et l'edge agent restent hors du périmètre.
+- **FIPS avec les devices (F1 à F7)** : 13 à 20 jours. Le firmware ESP n'utilise pas de module certifié, donc les devices ne peuvent pas être FIPS. F7 rend seulement le serveur cohérent.
+- **CSPN** : 20 à 30 jours internes plus l'évaluation. Le périmètre doit rester étroit : serveur et point d'entrée devices, par exemple.
+- **Critères Communs** : un projet de plusieurs mois. Il suppose une CSPN réussie ou un processus de développement déjà formalisé.
+
+**Attention :** l'edge agent n'est pas certifiable FIPS sur armv7 ni sur Windows mingw. Le module FIPS d'aws-lc-rs n'y est pas pris en charge. Un client FIPS doit donc recevoir un agent Linux x86_64 ou aarch64.
+
 ## 9. Coffre de secrets
 
 Le coffre garde tous les secrets d'une org en un seul endroit, chiffrés (D110).
@@ -808,6 +871,7 @@ flowchart LR
 | D156 | Couche interne = Noise NNpsk0, une seule pile crypto avec le M2M |
 | D157 | Aucune compatibilité avant release : D8 supprimé, reflash obligatoire ; repli jeton en `open` pour une carte en échec HIL |
 | D158 | Point d'entrée devices dédié, jamais derrière un proxy TLS ; CA de l'instance ; 8883 réservé à MQTT |
+| D1102 | Provider TLS rustls = aws-lc-rs (échange post-quantique) ; FIPS, CSPN et Critères Communs seulement sur demande écrite d'un client, en lot dédié (§8.7) |
 
 ## 11. Reste à faire
 
@@ -821,4 +885,5 @@ flowchart LR
   3. Socle de V4 : migration ESP-IDF (C++) ou firmware Rust (esp-hal) ?
   4. `sovereign` : quel matériel (élément sécurisé, filaire, automates derrière passerelle) ? À trancher avec un client réel.
   5. Format d'export et de séquestre des clés (EX-E4, D150).
+  6. Certification (§8.7) : laquelle, sur quel périmètre, et pour quel client ?
 - **Coffre, hors périmètre** : chiffrement au repos des clés device et des tokens agent ; jeton d'ingestion O2 par org à la place du mot de passe root dans le runtime ; « révéler une valeur », coffre externe (Vault, KMS), clé par org (crypto-shredding).
