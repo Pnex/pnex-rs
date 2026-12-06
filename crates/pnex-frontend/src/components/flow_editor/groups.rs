@@ -125,6 +125,16 @@ pub fn move_group(graph: &mut FlowGraph, id: &str, dx: f64, dy: f64) {
     }
 }
 
+/// The two graphs differ at most by which groups are folded.
+pub fn same_but_folds(a: &FlowGraph, b: &FlowGraph) -> bool {
+    let unfolded = |g: &FlowGraph| {
+        let mut g = g.clone();
+        g.groups.iter_mut().for_each(|g| g.collapsed = false);
+        g
+    };
+    unfolded(a) == unfolded(b)
+}
+
 /// A frame as (x, y, w, h).
 pub type Frame = (f64, f64, f64, f64);
 
@@ -283,6 +293,22 @@ mod tests {
         place(&mut g, "b", drawn.0 + drawn.2 + 8.0, 0.0);
         settle_node(&mut g, "b", Some(drawn));
         assert_eq!(g.groups[0].nodes, vec!["a".to_string()]);
+    }
+
+    #[test]
+    fn folding_a_group_alone_is_no_change() {
+        let mut g = graph();
+        let id = add_group(
+            &mut g,
+            "G".into(),
+            vec!["a".into()],
+            Position { x: 0.0, y: 0.0 },
+        );
+        let saved = g.clone();
+        update_group(&mut g, &id, |g| g.collapsed = true);
+        assert!(same_but_folds(&g, &saved));
+        update_group(&mut g, &id, |g| g.name = "H".into());
+        assert!(!same_but_folds(&g, &saved));
     }
 
     #[test]

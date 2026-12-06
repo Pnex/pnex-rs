@@ -89,8 +89,9 @@ pub fn FlowEditor(
         expanded_display,
     };
 
-    // Derived dirty — never a dedicated signal to keep up to date.
-    let dirty = graph() != saved_graph();
+    // Derived dirty — never a dedicated signal to keep up to date. Folding a
+    // group is a view change: it alone never asks for a new version.
+    let dirty = !groups::same_but_folds(&graph(), &saved_graph());
 
     staleness::use_pin_staleness(graph, stale);
 
