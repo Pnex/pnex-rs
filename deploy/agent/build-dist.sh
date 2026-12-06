@@ -6,7 +6,7 @@
 # plus SHA256SUMS. Usage: deploy/agent/build-dist.sh [OUT_DIR]
 #
 # Linux targets link through zig (cargo-zigbuild): no per-target C cross
-# toolchain for ring. zig is fetched (pinned sha256) when not on PATH.
+# toolchain for ring and aws-lc. zig is fetched (pinned sha256) when not on PATH.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"

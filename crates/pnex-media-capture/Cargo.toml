@@ -10,7 +10,7 @@ pnex-core = { workspace = true, features = ["egress"] }
 bytes = "1"
 chrono = { workspace = true }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
-# rustls (ring provider) only: the edge agent cross-builds without cmake/NASM.
+# reqwest's rustls with its own ring provider (no process-wide provider needed).
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
 # RTSP client of IP cameras (D160): session opened on the egress-validated
 # IP, TCP interleaved only, redirects refused. MIT OR Apache-2.0.
