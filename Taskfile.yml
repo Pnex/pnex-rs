@@ -743,6 +743,16 @@ tasks:
       - python3 crates/pnex-frontend/scripts/rsx_key_guard.py selftest
       - python3 crates/pnex-frontend/scripts/rsx_key_guard.py check
 
+  design-system:
+    desc: Regenerate the claude.ai design system files (crates/pnex-frontend/design-system/project) from the front's styles
+    cmds:
+      - python3 crates/pnex-frontend/design-system/build.py
+
+  design-system:check:
+    desc: Check the claude.ai design system files match the front's styles
+    cmds:
+      - python3 crates/pnex-frontend/design-system/build.py --check
+
   lint:english:
     desc: No French in code comments and messages, on the lines added since main (same gate as CI job `english`)
     cmds:

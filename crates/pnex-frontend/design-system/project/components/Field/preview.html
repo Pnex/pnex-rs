@@ -1,0 +1,12 @@
+<!-- @dsCard group="Forms" height=200 subtitle="Label, input, help, error" -->
+<style>
+label { display: block; font-weight: 500; margin-bottom: 6px; }
+input { width: 280px; box-sizing: border-box; padding: 8px 12px; border: 1px solid var(--color-line-strong); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-ink); font: 14px/20px var(--font-sans); }
+input.focus { border-color: var(--color-signal); box-shadow: 0 0 0 3px var(--color-signal-200); outline: none; }
+.help { margin-top: 6px; font-size: 12px; color: var(--color-slate); }
+.error { margin-top: 6px; font-size: 12px; color: var(--color-alarm); }
+</style>
+<div class="row" style="align-items:flex-start;gap:24px">
+  <div><label>Nom du flow</label><input class="focus" value="Relevé des compteurs"><div class="help">Visible dans la liste des flows.</div></div>
+  <div><label>Clé</label><input value=""><div class="error">Champ requis</div></div>
+</div>

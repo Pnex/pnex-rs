@@ -1,0 +1,17 @@
+<!-- @dsCard group="Status" height=72 subtitle="Ok / idle / never / warn / alarm" -->
+<style>
+.s { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.m { width: 8px; height: 8px; flex-shrink: 0; }
+.ok .m { border-radius: 50%; background: var(--color-ok); }
+.idle { color: var(--color-slate); } .idle .m { border-radius: 50%; background: var(--color-idle); }
+.never { color: var(--color-slate); } .never .m { border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--color-idle); }
+.warn { color: var(--color-warn-text); font-weight: 500; } .warn .m { transform: rotate(45deg); background: var(--color-warn); }
+.alarm { color: var(--color-alarm); font-weight: 600; } .alarm .m { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 9px solid var(--color-alarm); }
+</style>
+<div class="row" style="gap:24px">
+  <span class="s ok"><span class="m"></span>En ligne</span>
+  <span class="s idle"><span class="m"></span>Arrêté</span>
+  <span class="s never"><span class="m"></span>Jamais vu</span>
+  <span class="s warn"><span class="m"></span>Alerte</span>
+  <span class="s alarm"><span class="m"></span>Alarme</span>
+</div>

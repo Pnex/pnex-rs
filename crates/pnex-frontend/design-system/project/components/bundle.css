@@ -1,0 +1,9 @@
+/* Static previews: the classes of ui.rs, spelled with the tokens (the app is Dioxus, no JS bundle). */
+body { margin: 0; padding: 16px; font-family: var(--font-sans); font-size: 14px; color: var(--color-ink); background: var(--color-ground); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 16px; border-radius: var(--radius-md); font: 500 14px/20px var(--font-sans); border: 1px solid transparent; cursor: pointer; }
+.btn.sm { min-height: 0; padding: 6px 12px; }
+.primary { background: var(--color-ink); color: var(--color-white); }
+.secondary { background: var(--color-surface); color: var(--color-ink); border-color: var(--color-line-strong); }
+.ghost { background: none; color: var(--color-signal); }
+.danger { background: var(--color-surface); color: var(--color-alarm); border-color: var(--color-alarm); }

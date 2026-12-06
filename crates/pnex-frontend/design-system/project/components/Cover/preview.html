@@ -1,0 +1,32 @@
+<!-- @dsCard height=288 -->
+<style>
+body { margin: 0; padding: 0; background: var(--color-ground); }
+.c { position: relative; width: 960px; height: 288px; }
+svg { position: absolute; left: 480px; top: 0; }
+.ink { fill: var(--color-ink); } .sig { fill: var(--color-signal); } .soft { fill: var(--color-signal-soft); } .mark { fill: var(--color-mark); } .rail { fill: var(--color-rail); }
+.b { rx: var(--radius-md); }
+.dot { fill: var(--color-line-strong); }
+.name { position: absolute; left: 48px; bottom: 72px; margin: 0; font: 600 120px/0.92 var(--font-sans); color: var(--color-ink); }
+.tag { position: absolute; left: 48px; bottom: 44px; max-width: 440px; margin: 0; font: 14px/20px var(--font-sans); color: var(--color-slate); }
+</style>
+<div class="c">
+  <!-- blocks: color-ink 192x288 slab, color-signal 128x128, color-signal-soft 128x144, color-rail 96x96, color-mark 32x32 (the landmark, small)
+       arrangement: one tall slab bleeding off top and bottom with satellites, like a control panel
+       pattern: dot grid at space-4 (16px), the trame of every PneX graph: "precise, technical, mono"
+       steps and radii: space-4 pitch, 16px gaps, radius-md corners -->
+  <svg width="480" height="288" viewBox="0 0 480 288">
+    <g>
+      <circle class="dot" cx="16" cy="16" r="1.5"/><circle class="dot" cx="48" cy="16" r="1.5"/><circle class="dot" cx="80" cy="16" r="1.5"/><circle class="dot" cx="112" cy="16" r="1.5"/>
+      <circle class="dot" cx="16" cy="48" r="1.5"/><circle class="dot" cx="48" cy="48" r="1.5"/><circle class="dot" cx="80" cy="48" r="1.5"/><circle class="dot" cx="112" cy="48" r="1.5"/>
+      <circle class="dot" cx="16" cy="240" r="1.5"/><circle class="dot" cx="48" cy="240" r="1.5"/><circle class="dot" cx="80" cy="240" r="1.5"/><circle class="dot" cx="112" cy="240" r="1.5"/>
+      <circle class="dot" cx="16" cy="272" r="1.5"/><circle class="dot" cx="48" cy="272" r="1.5"/><circle class="dot" cx="80" cy="272" r="1.5"/><circle class="dot" cx="112" cy="272" r="1.5"/>
+    </g>
+    <rect class="rail b" x="32" y="96" width="96" height="96"/>
+    <rect class="soft b" x="144" y="128" width="128" height="144"/>
+    <rect class="sig b" x="144" y="-8" width="128" height="120"/>
+    <rect class="ink" x="288" y="0" width="192" height="288"/>
+    <rect class="mark" x="96" y="160" width="32" height="32"/>
+  </svg>
+  <p class="name">PneX</p>
+  <p class="tag">Un poste de contrôle pour les données.</p>
+</div>

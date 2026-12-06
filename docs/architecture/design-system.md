@@ -2,7 +2,7 @@
 
 ## Résumé
 
-Ce document fixe l'identité visuelle, les primitives et le vocabulaire de l'interface PNeX. Il s'adresse à toute personne qui écrit un écran du front Dioxus. Le code porte les règles (`style/tailwind.css`, `components/ui.rs`, socle `components/crud/`). Trois gardes bloquent la dérive : `design_guard.rs`, `lexicon_guard.rs` et le formatage gardé du `rsx!` (§9). Le document couvre aussi la coquille d'éditeur (§8) et l'affichage sur téléphone (§4, règle 11).
+Ce document fixe l'identité visuelle, les primitives et le vocabulaire de l'interface PNeX. Il s'adresse à toute personne qui écrit un écran du front Dioxus. Le code porte les règles (`style/tailwind.css`, `components/ui.rs`, socle `components/crud/`). Trois gardes bloquent la dérive : `design_guard.rs`, `lexicon_guard.rs` et le formatage gardé du `rsx!` (§9). Le design system « PneX » de claude.ai est une copie générée de ces fichiers. Toute maquette, tout deck et tout croquis part de lui (§10). Le document couvre aussi la coquille d'éditeur (§8) et l'affichage sur téléphone (§4, règle 11).
 
 ## 1. Concepts : un poste d'instrumentation pour les données
 
@@ -50,7 +50,7 @@ flowchart LR
 - **Cyan** : le signal a son échelle `signal-50` … `signal-950`. `design_guard` refuse toute classe `blue-*`.
 - **Typographie** : IBM Plex Sans (400/500/600) et IBM Plex Mono (400/500). Un sous-ensemble latin est embarqué en data URI dans `style/fonts.css`, pour un rendu identique sur web, desktop et APK hors ligne. Le mono sert seulement au code, aux clés et aux identifiants.
 - **Licence des polices** : SIL OFL 1.1 (`style/fonts-OFL.txt`). C'est l'exception à la règle MIT/BSD/Apache, propre aux polices. L'OFL est permissive et non contaminante.
-- **Tailles** : 12 / 14 / 16 / 20 / 24 / 32 px (`text-xs` … `text-3xl`). `design_guard` refuse une taille arbitraire (`text-[11px]`), un libellé en majuscules et un espacement de lettres.
+- **Tailles** : 12 / 14 / 16 / 18 / 20 / 24 / 30 px (`text-xs` … `text-3xl`). `design_guard` refuse une taille arbitraire (`text-[11px]`), un libellé en majuscules et un espacement de lettres.
 - **Rayons** : 6 px pour les contrôles (`rounded-md`), 8 à 10 px pour les surfaces et les modales. La pastille ronde sert seulement aux états.
 
 ## 3. Mode sombre
@@ -437,7 +437,7 @@ Choix de Shan (2026-12-06), non construit. Le graphe d'un flow, le graphe d'éta
 | Actions | `#a4573a` | `Devices`, `Integrations` | — |
 | Afficher | `#5e6a77` (`gray-500`) | `Debug` | — |
 
-Les quatre teintes hors du thème deviennent des jetons du bloc `@theme`, avec leur fond de tuile et leur valeur en mode sombre.
+Les six familles sont des jetons `family-*` du bloc `@theme`, avec leur fond de tuile (`-soft`) et leur valeur en mode sombre (`dark.css`). `components/graph_style.rs` les expose au rendu.
 
 ## 8. Coquille d'éditeur (`EditorShell`)
 
@@ -606,6 +606,7 @@ Dioxus 0.8.0-alpha.4 panique quand un `if` disparaît dans le même rendu où de
 | Catalogue d'étiquettes | `GET /api/v1/resources/labels/catalog` |
 | Recherche par étiquette | `GET /api/v1/resources/search` |
 | Stockage local | `pnex.theme`, `pnex.sidebar_rail` |
+| Design system des maquettes | `crates/pnex-frontend/design-system/` : `build.py` génère `project/` depuis `style/` et `assets/`. `task design-system` régénère, `task design-system:check` vérifie. Le dossier se publie dans l'artefact « PneX » de type Design System sur claude.ai, en lecture seule (`editing: code`). |
 | Formatage | `task fmt`, `task fmt:check`, `crates/pnex-frontend/scripts/rsx_fmt.py`, `crates/pnex-frontend/scripts/rsx_key_guard.py` |
 
 ## 11. Reste à faire

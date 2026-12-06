@@ -1,0 +1,18 @@
+<!-- @dsCard group="Graphs" height=220 subtitle="Node card, families, right-angle link (D1111)" -->
+<style>
+.g { position: relative; height: 180px; background-color: var(--color-ground); background-image: radial-gradient(var(--color-line-strong) 1px, transparent 1px); background-size: 16px 16px; }
+.n { position: absolute; display: flex; align-items: center; gap: 8px; width: 176px; padding: 8px; box-sizing: border-box; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-md); }
+.tile { width: 32px; height: 32px; border-radius: var(--radius-md); flex-shrink: 0; }
+.name { font-size: 13px; line-height: 16px; }
+.kind { font: 11px/14px var(--font-mono); color: var(--color-slate); }
+.src { background: var(--color-family-source-soft); } .tr { background: var(--color-family-transform-soft); } .ac { background: var(--color-family-action-soft); }
+svg { position: absolute; inset: 0; }
+.link { fill: none; stroke: var(--color-gray-400); stroke-width: 1.5; }
+.port { fill: var(--color-surface); stroke: var(--color-gray-400); stroke-width: 1.5; }
+</style>
+<div class="g">
+  <svg width="100%" height="180"><path class="link" d="M200 46 H232 Q240 46 240 54 V106 Q240 114 248 114 H272"/><path class="link" d="M200 46 H272"/><circle class="port" cx="200" cy="46" r="3.5"/><circle class="port" cx="272" cy="46" r="3.5"/><circle class="port" cx="272" cy="114" r="3.5"/></svg>
+  <div class="n" style="left:24px;top:24px"><span class="tile src"></span><div><div class="name">Toutes les 5 min</div><div class="kind">inject</div></div></div>
+  <div class="n" style="left:272px;top:24px"><span class="tile tr"></span><div><div class="name">Calculer l'écart</div><div class="kind">function</div></div></div>
+  <div class="n" style="left:272px;top:92px"><span class="tile ac"></span><div><div class="name">Alerter l'équipe</div><div class="kind">notify</div></div></div>
+</div>
