@@ -139,17 +139,19 @@ pub fn move_group(graph: &mut FlowGraph, id: &str, dx: f64, dy: f64) {
 }
 
 /// After a node is dropped: it joins the open group whose frame holds its
-/// centre, and leaves its group when dropped outside what the other members
-/// frame. The last member of a group stays in it (the frame follows it).
+/// centre, and leaves its group only when its card no longer touches what the
+/// other members frame, so a member dragged past the edge stretches the frame.
+/// The last member of a group stays in it (the frame follows it).
 pub fn settle_node(graph: &mut FlowGraph, node_id: &str) {
     let Some(node) = graph.nodes.iter().find(|n| n.id == node_id) else {
         return;
     };
     let Some(p) = node.position else { return };
-    let centre = (
-        p.x + NODE_W / 2.0,
-        p.y + geometry::node_height_for(node) / 2.0,
-    );
+    let h = geometry::node_height_for(node);
+    let centre = (p.x + NODE_W / 2.0, p.y + h / 2.0);
+    let touches = |f: (f64, f64, f64, f64)| {
+        p.x <= f.0 + f.2 && p.x + NODE_W >= f.0 && p.y <= f.1 + f.3 && p.y + h >= f.1
+    };
     let inside = |f: (f64, f64, f64, f64)| {
         centre.0 >= f.0 && centre.0 <= f.0 + f.2 && centre.1 >= f.1 && centre.1 <= f.1 + f.3
     };
@@ -166,7 +168,7 @@ pub fn settle_node(graph: &mut FlowGraph, node_id: &str) {
             .iter()
             .find(|g| &g.id == id)
             .and_then(|g| frame_without(graph, g, Some(node_id)))
-            .is_some_and(|f| !inside(f))
+            .is_some_and(|f| !touches(f))
     });
     if target.is_none() && !leaves {
         return;
@@ -243,6 +245,21 @@ mod tests {
         g.groups[0].nodes.push("b".into());
         settle_node(&mut g, "c");
         assert_eq!(g.groups[0].nodes, vec!["b".to_string()]);
+    }
+
+    #[test]
+    fn a_member_dragged_just_past_the_edge_stretches_the_frame() {
+        let mut g = graph();
+        add_group(
+            &mut g,
+            "G".into(),
+            vec!["a".into(), "b".into()],
+            Position { x: 0.0, y: 0.0 },
+        );
+        // Its centre leaves the frame of "a", its card still touches it.
+        place(&mut g, "b", 0.0, NODE_H + PAD);
+        settle_node(&mut g, "b");
+        assert_eq!(g.groups[0].nodes, vec!["a".to_string(), "b".to_string()]);
     }
 
     #[test]

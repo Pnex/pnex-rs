@@ -1104,8 +1104,13 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
                     rx: "5",
                     fill: family.soft(),
                 }
-                g {
-                    transform: "translate(6 6)",
+                // Chrome ignores CSS width/height on a nested <svg>: the
+                // 16 px viewport has to come from SVG attributes.
+                svg {
+                    x: "6",
+                    y: "6",
+                    width: "16",
+                    height: "16",
                     style: "color: {family.color()}",
                     IconView { icon: kind_glyph, class: "h-4 w-4".to_string() }
                 }
