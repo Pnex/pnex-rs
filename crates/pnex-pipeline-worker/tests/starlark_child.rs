@@ -32,7 +32,8 @@ fn call_rows_runs_and_a_huge_allocation_stops_the_child() {
     let mut line = String::new();
     stdout.read_line(&mut line).unwrap();
     let reply: serde_json::Value = serde_json::from_str(&line).unwrap();
-    assert_eq!(reply, serde_json::json!({ "Ok": [{ "n": "2" }] }));
+    assert_eq!(reply["reply"], serde_json::json!({ "Ok": [{ "n": "2" }] }));
+    assert!(reply["cpu_ns"].as_u64().is_some(), "{reply}");
 
     let bomb = call(
         "def handle(rows):\n    s = \"x\" * 1000000\n    return [{\"n\": \"\".join([s] * 8000000)}]\n",

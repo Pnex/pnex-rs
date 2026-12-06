@@ -46,29 +46,42 @@ fn functions_report_usage_per_flow() {
 
     let rt =
         common::RuntimeProc::spawn_with_env(&flows, &home, [("PNEX_FLOW_USAGE_WINDOW_S", "2")]);
-    let ev = rt.wait_for(
-        |v| v["event"] == "flow_usage" && v["flow"] == 21 && v["calls"].as_u64().unwrap_or(0) >= 4,
+    // One wait keeps the first matching line of each flow: `wait_for` drops
+    // the lines it skips, and flows print in any order within a window.
+    let seen = std::cell::RefCell::new(std::collections::HashMap::new());
+    rt.wait_for(
+        |v| {
+            let wanted = v["event"] == "flow_usage"
+                && match v["flow"].as_i64() {
+                    Some(21) => v["calls"].as_u64().unwrap_or(0) >= 4,
+                    // The JS node reads its heap on its first call, then once a minute.
+                    Some(22) => v.get("mem_peak_bytes").is_some(),
+                    Some(23) => true,
+                    _ => false,
+                };
+            let mut seen = seen.borrow_mut();
+            if wanted {
+                seen.entry(v["flow"].as_i64().unwrap())
+                    .or_insert_with(|| v.clone());
+            }
+            seen.len() == 3
+        },
         Duration::from_secs(30),
     );
-    assert_eq!(ev["flow"], 21);
+    let seen = seen.into_inner();
+
+    let ev = &seen[&21];
     assert_eq!(ev["window_s"], 2);
     assert!(ev["cpu_ms"].as_f64().unwrap() > 0.0, "{ev}");
     // Starlark reports its heap on each call: the peak is always there.
     assert!(ev["mem_peak_bytes"].as_u64().unwrap() > 0, "{ev}");
 
-    // The JS node reads its heap on its first call, then once a minute.
-    let ev = rt.wait_for(
-        |v| v["event"] == "flow_usage" && v["flow"] == 22,
-        Duration::from_secs(30),
-    );
+    let ev = &seen[&22];
     assert!(ev["calls"].as_u64().unwrap() > 0, "{ev}");
     assert!(ev["mem_peak_bytes"].as_u64().unwrap() > 0, "{ev}");
 
     // A flow without functions still counts the CPU of its nodes.
-    let ev = rt.wait_for(
-        |v| v["event"] == "flow_usage" && v["flow"] == 23,
-        Duration::from_secs(30),
-    );
+    let ev = &seen[&23];
     assert_eq!(ev["calls"], 0, "{ev}");
     assert!(ev["cpu_ms"].as_f64().unwrap() > 0.0, "{ev}");
     assert!(ev.get("mem_peak_bytes").is_none(), "{ev}");
