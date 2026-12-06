@@ -1,12 +1,15 @@
 # Publish the multi-arch (amd64 + arm64) Docker images on main — same
 # Dockerfile as `task docker:publish`, gated on a green CI run of that
-# commit. One GitHub-hosted amd64 runner: deploy/docker/Dockerfile assumes an
-# amd64 build host (arm64 binaries are cross-compiled, the edge agent
-# distribution needs x86_64 zig/mingw); QEMU only runs the arm64 PlatformIO
-# prewarm of the builder image. Both images share their build stages, so
-# they are built in the same job, server first.
+# commit. One job per architecture, each on its own GitHub-hosted amd64
+# runner: with both architectures in one BuildKit, two release builds of
+# pnex-server ran side by side and the runner was shut down mid-build.
+# deploy/docker/Dockerfile assumes an amd64 build host (arm64 binaries are
+# cross-compiled, the edge agent distribution needs x86_64 zig/mingw); QEMU
+# only runs the arm64 PlatformIO prewarm of the builder image. Each job
+# pushes its images by digest; the `merge` job then tags the multi-arch
+# manifests.
 #
-# Tags pushed for each image (pnex-server-rs, pnex-builder-rs):
+# Tags pushed for each image (pnex-server-rs, pnex-builder-rs, ...):
 #   main-<shortsha>  immutable, pin it in pnex-deploy (--tag / VERSION)
 #   main, latest     moving tags, always the latest green main
 #   <version>        on a release tag `v<version>` (e.g. v0.1.0-beta.1 ->
@@ -51,19 +54,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
-    name: docker buildx (server + builder)
+  build:
+    name: docker buildx (${{ matrix.arch }})
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.event_name == 'push' ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
-    env:
-      PLATFORMS: linux/amd64,linux/arm64
+    strategy:
+      matrix:
+        arch: [amd64, arm64]
     steps:
-      # Two release Rust builds + the wasm front + the agent distribution
-      # need more than the ~14 GB free on a hosted runner.
+      # A release Rust build + the wasm front + the agent distribution need
+      # more than the ~14 GB free on a hosted runner.
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
@@ -74,34 +78,11 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           # vendor/edgelinkd is part of the build context (COPY . .).
           submodules: true
-      - name: Tags
-        id: tags
-        run: |
-          short=$(git rev-parse --short=7 HEAD)
-          echo "short=$short" >> "$GITHUB_OUTPUT"
-          if [[ $GITHUB_EVENT_NAME == push && $GITHUB_REF == refs/tags/v* ]]; then
-            version=${GITHUB_REF_NAME#v}
-            server="$REGISTRY/pnex-server-rs:$version"
-            builder="$REGISTRY/pnex-builder-rs:$version"
-            pipeline="$REGISTRY/pnex-pipeline-worker-rs:$version"
-            runner="$REGISTRY/pnex-runner-rs:$version"
-            sandbox_init="$REGISTRY/pnex-sandbox-init:$version"
-            image_builder="$REGISTRY/pnex-image-builder:$version"
-          else
-            server="$REGISTRY/pnex-server-rs:main-$short,$REGISTRY/pnex-server-rs:main,$REGISTRY/pnex-server-rs:latest"
-            builder="$REGISTRY/pnex-builder-rs:main-$short,$REGISTRY/pnex-builder-rs:main,$REGISTRY/pnex-builder-rs:latest"
-            pipeline="$REGISTRY/pnex-pipeline-worker-rs:main-$short,$REGISTRY/pnex-pipeline-worker-rs:main,$REGISTRY/pnex-pipeline-worker-rs:latest"
-            runner="$REGISTRY/pnex-runner-rs:main-$short,$REGISTRY/pnex-runner-rs:main,$REGISTRY/pnex-runner-rs:latest"
-            sandbox_init="$REGISTRY/pnex-sandbox-init:main-$short,$REGISTRY/pnex-sandbox-init:main"
-            image_builder="$REGISTRY/pnex-image-builder:main-$short,$REGISTRY/pnex-image-builder:main"
-          fi
-          echo "server=$server" >> "$GITHUB_OUTPUT"
-          echo "builder=$builder" >> "$GITHUB_OUTPUT"
-          echo "pipeline=$pipeline" >> "$GITHUB_OUTPUT"
-          echo "runner=$runner" >> "$GITHUB_OUTPUT"
-          echo "sandbox_init=$sandbox_init" >> "$GITHUB_OUTPUT"
-          echo "image_builder=$image_builder" >> "$GITHUB_OUTPUT"
+      - name: Commit
+        id: sha
+        run: echo "short=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-qemu-action@v4
+        if: matrix.arch == 'arm64'
         with:
           platforms: arm64
       - uses: docker/setup-buildx-action@v4
@@ -110,82 +91,125 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_TOKEN }}
       - name: Build + push pnex-server-rs
+        id: server
         uses: docker/build-push-action@v7
         with:
           context: .
           file: deploy/docker/Dockerfile
           target: server
-          platforms: ${{ env.PLATFORMS }}
-          push: true
-          build-args: BUILD_SHA=${{ steps.tags.outputs.short }}
-          tags: ${{ steps.tags.outputs.server }}
-          cache-from: type=gha,scope=pnex-images
-          cache-to: type=gha,scope=pnex-images,mode=max
+          platforms: linux/${{ matrix.arch }}
+          outputs: type=image,name=${{ env.REGISTRY }}/pnex-server-rs,push-by-digest=true,name-canonical=true,push=true
+          build-args: BUILD_SHA=${{ steps.sha.outputs.short }}
+          cache-from: type=gha,scope=pnex-images-${{ matrix.arch }}
+          cache-to: type=gha,scope=pnex-images-${{ matrix.arch }},mode=max
       # Same BuildKit instance: the shared stages come from the server build.
       - name: Build + push pnex-builder-rs
+        id: builder
         uses: docker/build-push-action@v7
         with:
           context: .
           file: deploy/docker/Dockerfile
           target: builder
-          platforms: ${{ env.PLATFORMS }}
-          push: true
-          build-args: BUILD_SHA=${{ steps.tags.outputs.short }}
-          tags: ${{ steps.tags.outputs.builder }}
-          cache-from: type=gha,scope=pnex-images
+          platforms: linux/${{ matrix.arch }}
+          outputs: type=image,name=${{ env.REGISTRY }}/pnex-builder-rs,push-by-digest=true,name-canonical=true,push=true
+          build-args: BUILD_SHA=${{ steps.sha.outputs.short }}
+          cache-from: type=gha,scope=pnex-images-${{ matrix.arch }}
       # Its own build: the query engine stays out of the server image (D573).
       - name: Build + push pnex-pipeline-worker-rs
+        id: pipeline
         uses: docker/build-push-action@v7
         with:
           context: .
           file: deploy/docker/Dockerfile
           target: pipeline-worker
-          platforms: ${{ env.PLATFORMS }}
-          push: true
-          tags: ${{ steps.tags.outputs.pipeline }}
+          platforms: linux/${{ matrix.arch }}
+          outputs: type=image,name=${{ env.REGISTRY }}/pnex-pipeline-worker-rs,push-by-digest=true,name-canonical=true,push=true
           cache-from: |
-            type=gha,scope=pnex-images
-            type=gha,scope=pnex-images-pipeline
-          cache-to: type=gha,scope=pnex-images-pipeline,mode=max
+            type=gha,scope=pnex-images-${{ matrix.arch }}
+            type=gha,scope=pnex-images-pipeline-${{ matrix.arch }}
+          cache-to: type=gha,scope=pnex-images-pipeline-${{ matrix.arch }},mode=max
       # Installed apart from the server (helm chart pnex-runner of pnex-deploy).
       - name: Build + push pnex-runner-rs
+        id: runner
         uses: docker/build-push-action@v7
         with:
           context: .
           file: deploy/docker/Dockerfile
           target: runner
-          platforms: ${{ env.PLATFORMS }}
-          push: true
-          tags: ${{ steps.tags.outputs.runner }}
+          platforms: linux/${{ matrix.arch }}
+          outputs: type=image,name=${{ env.REGISTRY }}/pnex-runner-rs,push-by-digest=true,name-canonical=true,push=true
           cache-from: |
-            type=gha,scope=pnex-images
-            type=gha,scope=pnex-images-runner
-          cache-to: type=gha,scope=pnex-images-runner,mode=max
+            type=gha,scope=pnex-images-${{ matrix.arch }}
+            type=gha,scope=pnex-images-runner-${{ matrix.arch }}
+          cache-to: type=gha,scope=pnex-images-runner-${{ matrix.arch }},mode=max
       # Images the server hands to runners: PNEX_SANDBOX_INIT_IMAGE, PNEX_IMAGE_BUILDER.
       - name: Build + push pnex-sandbox-init
+        id: sandbox_init
         uses: docker/build-push-action@v7
         with:
           context: deploy/docker
           file: deploy/docker/sandbox-init.Dockerfile
-          platforms: ${{ env.PLATFORMS }}
-          push: true
-          tags: ${{ steps.tags.outputs.sandbox_init }}
+          platforms: linux/${{ matrix.arch }}
+          outputs: type=image,name=${{ env.REGISTRY }}/pnex-sandbox-init,push-by-digest=true,name-canonical=true,push=true
       - name: Build + push pnex-image-builder
+        id: image_builder
         uses: docker/build-push-action@v7
         with:
           context: deploy/docker
           file: deploy/docker/image-builder.Dockerfile
-          platforms: ${{ env.PLATFORMS }}
-          push: true
-          tags: ${{ steps.tags.outputs.image_builder }}
-      - name: Summary
+          platforms: linux/${{ matrix.arch }}
+          outputs: type=image,name=${{ env.REGISTRY }}/pnex-image-builder,push-by-digest=true,name-canonical=true,push=true
+      - name: Export digests
         run: |
-          {
-            echo "### Published (linux/amd64 + linux/arm64)"
-            echo "- \`${{ steps.tags.outputs.server }}\`"
-            echo "- \`${{ steps.tags.outputs.builder }}\`"
-            echo "- \`${{ steps.tags.outputs.pipeline }}\`"
-            echo "- \`${{ steps.tags.outputs.runner }}\`"
-            echo "- \`${{ steps.tags.outputs.sandbox_init }}\`"
-            echo "- \`${{ steps.tags.outputs.image_builder }}\`"
-          } >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p digests
+          echo "${{ steps.server.outputs.digest }}" > digests/pnex-server-rs-${{ matrix.arch }}
+          echo "${{ steps.builder.outputs.digest }}" > digests/pnex-builder-rs-${{ matrix.arch }}
+          echo "${{ steps.pipeline.outputs.digest }}" > digests/pnex-pipeline-worker-rs-${{ matrix.arch }}
+          echo "${{ steps.runner.outputs.digest }}" > digests/pnex-runner-rs-${{ matrix.arch }}
+          echo "${{ steps.sandbox_init.outputs.digest }}" > digests/pnex-sandbox-init-${{ matrix.arch }}
+          echo "${{ steps.image_builder.outputs.digest }}" > digests/pnex-image-builder-${{ matrix.arch }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: digests-${{ matrix.arch }}
+          path: digests/
+          retention-days: 1
+
+  merge:
+    name: multi-arch tags
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: digests-*
+          merge-multiple: true
+          path: digests
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_TOKEN }}
+      - name: Tag the multi-arch images
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          short=${SHA:0:7}
+          if [[ $GITHUB_EVENT_NAME == push && $GITHUB_REF == refs/tags/v* ]]; then
+            tags=("${GITHUB_REF_NAME#v}")
+          else
+            tags=("main-$short" main)
+          fi
+          echo "### Published (linux/amd64 + linux/arm64)" >> "$GITHUB_STEP_SUMMARY"
+          for image in pnex-server-rs pnex-builder-rs pnex-pipeline-worker-rs pnex-runner-rs pnex-sandbox-init pnex-image-builder; do
+            image_tags=("${tags[@]}")
+            # The sandbox images never get `latest`: the server pins them.
+            if [[ ${#tags[@]} -gt 1 && $image != pnex-sandbox-init && $image != pnex-image-builder ]]; then
+              image_tags+=(latest)
+            fi
+            args=()
+            for tag in "${image_tags[@]}"; do args+=(-t "$REGISTRY/$image:$tag"); done
+            docker buildx imagetools create "${args[@]}" \
+              "$REGISTRY/$image@$(cat "digests/$image-amd64")" \
+              "$REGISTRY/$image@$(cat "digests/$image-arm64")"
+            echo "- \`$REGISTRY/$image\`: ${image_tags[*]}" >> "$GITHUB_STEP_SUMMARY"
+          done
