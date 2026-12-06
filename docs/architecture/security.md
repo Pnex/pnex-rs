@@ -881,11 +881,35 @@ Une org reçoit sa clé de données à son premier secret. Le serveur lit la cl�
 | Fournisseur | `kek_id` | Lot | Licence |
 |---|---|---|---|
 | `local` : `PNEX_SECRETS_KEYS` | id de la clé du trousseau | P0 (codé) | sans objet |
-| `openbao` : moteur Transit, API de Vault | `openbao:<nom de clé>` | P1 | MPL-2.0, service séparé jamais lié |
+| `openbao` : moteur Transit, API de Vault | `openbao:<nom de clé>:v<version>` | P1 (codé) | MPL-2.0, service séparé jamais lié (exception acceptée par Shan le 2026-12-06) |
 | `pkcs11` : HSM, SoftHSM2 en test | `pkcs11:<label>` | P1 | SoftHSM2 BSD-2 |
 | KMS cloud (AWS, Azure, Scaleway) | `<cloud>:<id>` | P4, sur demande d'un client | sans objet |
 
 HashiCorp Vault (BUSL depuis la 1.15) et Cosmian KMS (BUSL) sont exclus par la politique de licences. OpenBao garde l'API de Vault : le fournisseur `openbao` parle aussi à un Vault qu'un client opère lui-même.
+
+Le fournisseur `openbao` emballe chaque clé de données par `transit/encrypt`, avec l'AAD du propriétaire en `associated_data`. Le `kek_id` porte la version de la clé Transit. Après une rotation de la clé dans OpenBao, l'admin compte donc les coffres sous une ancienne version, et le rechiffrement les réemballe. Le serveur s'authentifie par l'auth Kubernetes : il relit le jeton du compte de service à chaque connexion. L'auth par jeton fixe sert au dev seulement. Le chart `pnex-deploy` déploie OpenBao et crée la clé, la politique et le rôle.
+
+La migration de `local` vers `openbao` suit cet ordre :
+
+1. Mettez `PNEX_SECRETS_KEK=openbao` et gardez `PNEX_SECRETS_KEYS`.
+2. Redémarrez tous les pods.
+3. Lancez « Rechiffrer les coffres » dans /admin/status.
+4. Quand l'admin affiche 0 coffre sous une ancienne clé, retirez `PNEX_SECRETS_KEYS`.
+
+Configuration (`settings.secrets`) :
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `PNEX_SECRETS_KEK` | `local` | fournisseur : `local` ou `openbao` |
+| `PNEX_OPENBAO_ADDR` | aucun | adresse d'OpenBao |
+| `PNEX_OPENBAO_TRANSIT_MOUNT` | `transit` | point de montage Transit |
+| `PNEX_OPENBAO_KEY` | `pnex` | nom de la clé Transit (`aes256-gcm96`) |
+| `PNEX_OPENBAO_AUTH` | `kubernetes` | `kubernetes` ou `token` (dev) |
+| `PNEX_OPENBAO_ROLE`, `PNEX_OPENBAO_K8S_MOUNT` | `pnex-backend`, `kubernetes` | auth Kubernetes |
+| `PNEX_OPENBAO_TOKEN` | aucun | auth par jeton |
+| `PNEX_OPENBAO_CACERT` | aucun | certificat PEM d'une autorité privée |
+
+Politique requise : `update` sur `transit/encrypt/pnex` et `transit/decrypt/pnex`, `read` sur `transit/keys/pnex`.
 
 Exigences :
 
@@ -953,6 +977,5 @@ Une demande de compatibilité externe des valeurs (valeurs gardées hors de Post
   4. `sovereign` : quel matériel (élément sécurisé, filaire, automates derrière passerelle) ? À trancher avec un client réel.
   5. Format d'export et de séquestre des clés (EX-E4, D150).
   6. Certification (§8.7) : laquelle, sur quel périmètre, et pour quel client ?
-- **Coffre, lots suivants (§9.8)** : P1 fournisseurs `openbao` et `pkcs11` ; garde du plancher au boot quand `security_floor` existe (V2) ; rotation des clés de données d'une org.
-- **Licence OpenBao (MPL-2.0)** : exception à confirmer par Shan, sur le modèle de PostGIS (service séparé, jamais lié).
+- **Coffre, lots suivants (§9.8)** : P1 fournisseur `pkcs11` ; essai du fournisseur `openbao` contre un vrai OpenBao (testé contre un faux Transit seulement) ; garde du plancher au boot quand `security_floor` existe (V2) ; rotation des clés de données d'une org.
 - **Coffre, hors périmètre** : chiffrement au repos des clés device et des tokens agent ; jeton d'ingestion O2 par org à la place du mot de passe root dans le runtime ; « révéler une valeur », coffre externe (Vault, KMS), clé par org (crypto-shredding).

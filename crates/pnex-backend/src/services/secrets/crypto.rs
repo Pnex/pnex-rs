@@ -8,7 +8,9 @@
 //!
 //! The local KEK is the keyring (`settings.secrets.keys`, env
 //! `PNEX_SECRETS_KEYS` in production): `"k2:<b64>,k1:<b64>"` — the first key
-//! wraps new DEKs, the others only unwrap (rotation, §9.7).
+//! wraps new DEKs, the others only unwrap (rotation, §9.7). With
+//! `settings.secrets.kek = "openbao"`, OpenBao Transit wraps every new DEK
+//! and the local keys, if any, only unwrap (migration by the rekey).
 
 use aws_lc_rs::aead::{Aad, LessSafeKey, Nonce, UnboundKey, AES_256_GCM};
 use aws_lc_rs::rand::{SecureRandom, SystemRandom};
@@ -41,6 +43,10 @@ pub enum KeyringError {
     BadKey(String),
     #[error("secrets keyring key id `{0}` appears twice")]
     Duplicate(String),
+    #[error("secrets master key provider `openbao`: {0}")]
+    OpenBao(String),
+    #[error("secrets master key provider `{0}` is unknown (local or openbao)")]
+    UnknownProvider(String),
 }
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
@@ -61,6 +67,9 @@ pub enum SecretCryptoError {
     NotUtf8,
     #[error("secret data key storage failed: {0}")]
     Db(String),
+    /// The master key provider is unreachable or refused the call.
+    #[error("secrets master key provider failed: {0}")]
+    Provider(String),
 }
 
 impl From<sea_orm::DbErr> for SecretCryptoError {
@@ -79,15 +88,19 @@ pub struct Sealed {
 }
 
 pub struct Keyring {
-    /// First entry = wrap key.
+    /// First entry = wrap key, unless `openbao` is set: then they only unwrap.
     keys: Vec<(String, [u8; 32])>,
+    openbao: Option<super::openbao::OpenBao>,
 }
 
 impl std::fmt::Debug for Keyring {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         // Never print key material.
         let ids: Vec<&str> = self.keys.iter().map(|(id, _)| id.as_str()).collect();
-        f.debug_struct("Keyring").field("key_ids", &ids).finish()
+        f.debug_struct("Keyring")
+            .field("key_ids", &ids)
+            .field("openbao", &self.openbao)
+            .finish()
     }
 }
 
@@ -127,29 +140,78 @@ impl Keyring {
         if keys.is_empty() {
             return Err(KeyringError::Missing);
         }
-        Ok(Self { keys })
+        Ok(Self {
+            keys,
+            openbao: None,
+        })
     }
 
-    /// Keyring of `settings.secrets.keys`.
+    /// Keyring of `settings.secrets`: `keys`, and the provider `kek`
+    /// (`local` by default, or `openbao` with `settings.secrets.openbao`).
     pub fn from_config(config: &Config) -> Result<Self, KeyringError> {
-        let spec = config
+        let secrets = config
             .settings
             .as_ref()
             .and_then(|s| s.get("secrets"))
-            .and_then(|s| s.get("keys"))
-            .and_then(|v| v.as_str())
+            .cloned()
             .unwrap_or_default();
-        Self::parse(spec)
+        let spec = secrets["keys"].as_str().unwrap_or_default();
+        match secrets["kek"].as_str().map(str::trim).unwrap_or("") {
+            "" | "local" => Self::parse(spec),
+            "openbao" => {
+                let openbao = super::openbao::OpenBao::from_settings(&secrets["openbao"])?;
+                let keys = match Self::parse(spec) {
+                    Ok(ring) => ring.keys,
+                    Err(KeyringError::Missing) => Vec::new(),
+                    Err(e) => return Err(e),
+                };
+                Ok(Self {
+                    keys,
+                    openbao: Some(openbao),
+                })
+            }
+            other => Err(KeyringError::UnknownProvider(other.to_string())),
+        }
     }
 
-    /// Id of the wrap key (stamped on every new data key).
-    pub fn primary_id(&self) -> &str {
-        &self.keys[0].0
+    /// Display id of the wrap key: a local key id, or `openbao:<key>`.
+    pub fn primary_id(&self) -> String {
+        match &self.openbao {
+            Some(bao) => bao.id(),
+            None => self.keys[0].0.clone(),
+        }
     }
 
-    /// Ids of every key, wrap key first.
+    /// Ids of the local keys, wrap key first.
     pub fn key_ids(&self) -> impl Iterator<Item = &str> {
         self.keys.iter().map(|(id, _)| id.as_str())
+    }
+
+    /// kek_id stamped on a data key wrapped now (asks OpenBao for its
+    /// latest key version).
+    pub async fn wrap_id(&self) -> Result<String, SecretCryptoError> {
+        match &self.openbao {
+            Some(bao) => bao.wrap_id().await,
+            None => Ok(self.keys[0].0.clone()),
+        }
+    }
+
+    /// True when this keyring can unwrap a data key under `kek_id`.
+    pub fn knows(&self, kek_id: &str) -> bool {
+        self.keys.iter().any(|(id, _)| id == kek_id)
+            || self.openbao.as_ref().is_some_and(|b| b.owns(kek_id))
+    }
+
+    /// Boot check: the provider answers and round-trips a wrap.
+    pub async fn probe(&self) -> Result<(), SecretCryptoError> {
+        let Some(bao) = &self.openbao else {
+            return Ok(());
+        };
+        let (wrapped, _) = bao.encrypt(b"probe", b"pnex-probe").await?;
+        match bao.decrypt(&wrapped, b"pnex-probe").await? {
+            p if p == b"probe" => Ok(()),
+            _ => Err(SecretCryptoError::Auth),
+        }
     }
 
     fn key(&self, id: &str) -> Result<&[u8; 32], SecretCryptoError> {
@@ -160,19 +222,25 @@ impl Keyring {
             .ok_or_else(|| SecretCryptoError::UnknownKey(id.to_string()))
     }
 
-    /// Wraps a data key with the wrap key: `(nonce, wrapped, kek_id)`.
-    pub(super) fn wrap_dek(
+    /// Wraps a data key with the wrap key: `(nonce, wrapped, kek_id)`. An
+    /// OpenBao wrap has an empty nonce: Transit carries its own.
+    pub(super) async fn wrap_dek(
         &self,
         org_id: Option<i64>,
         dek_id: Uuid,
         dek: &[u8; 32],
-    ) -> (Vec<u8>, Vec<u8>, String) {
+    ) -> Result<(Vec<u8>, Vec<u8>, String), SecretCryptoError> {
+        let aad = aad(DEK_DOMAIN, org_id, dek_id);
+        if let Some(bao) = &self.openbao {
+            let (wrapped, kek_id) = bao.encrypt(dek, &aad).await?;
+            return Ok((Vec::new(), wrapped, kek_id));
+        }
         let (kek_id, kek) = &self.keys[0];
-        let (nonce, wrapped) = aes_seal(kek, &aad(DEK_DOMAIN, org_id, dek_id), dek);
-        (nonce, wrapped, kek_id.clone())
+        let (nonce, wrapped) = aes_seal(kek, &aad, dek);
+        Ok((nonce, wrapped, kek_id.clone()))
     }
 
-    pub(super) fn unwrap_dek(
+    pub(super) async fn unwrap_dek(
         &self,
         kek_id: &str,
         org_id: Option<i64>,
@@ -180,12 +248,11 @@ impl Keyring {
         nonce: &[u8],
         wrapped: &[u8],
     ) -> Result<[u8; 32], SecretCryptoError> {
-        let plain = aes_open(
-            self.key(kek_id)?,
-            nonce,
-            &aad(DEK_DOMAIN, org_id, dek_id),
-            wrapped,
-        )?;
+        let aad = aad(DEK_DOMAIN, org_id, dek_id);
+        let plain = match &self.openbao {
+            Some(bao) if bao.owns(kek_id) => bao.decrypt(wrapped, &aad).await?,
+            _ => aes_open(self.key(kek_id)?, nonce, &aad, wrapped)?,
+        };
         plain.try_into().map_err(|_| SecretCryptoError::Auth)
     }
 
@@ -349,28 +416,33 @@ mod tests {
         );
     }
 
-    #[test]
-    fn dek_wrap_rotation_and_binding() {
+    #[tokio::test]
+    async fn dek_wrap_rotation_and_binding() {
         let old = ring(&format!("k1:{K1}"));
         let dek = random_key();
         let id = Uuid::new_v4();
-        let (nonce, wrapped, kek_id) = old.wrap_dek(Some(7), id, &dek);
+        let (nonce, wrapped, kek_id) = old.wrap_dek(Some(7), id, &dek).await.unwrap();
         assert_eq!(kek_id, "k1");
         let rotated = ring(&format!("k2:{K2},k1:{K1}"));
         assert_eq!(
             rotated
                 .unwrap_dek("k1", Some(7), id, &nonce, &wrapped)
+                .await
                 .unwrap(),
             dek
         );
-        assert_eq!(rotated.wrap_dek(Some(7), id, &dek).2, "k2");
+        assert_eq!(rotated.wrap_dek(Some(7), id, &dek).await.unwrap().2, "k2");
         assert_eq!(
-            rotated.unwrap_dek("k1", Some(8), id, &nonce, &wrapped),
+            rotated
+                .unwrap_dek("k1", Some(8), id, &nonce, &wrapped)
+                .await,
             Err(SecretCryptoError::Auth)
         );
         let dropped = ring(&format!("k2:{K2}"));
         assert_eq!(
-            dropped.unwrap_dek("k1", Some(7), id, &nonce, &wrapped),
+            dropped
+                .unwrap_dek("k1", Some(7), id, &nonce, &wrapped)
+                .await,
             Err(SecretCryptoError::UnknownKey("k1".into()))
         );
     }

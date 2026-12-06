@@ -73,6 +73,19 @@ settings:
   # older keys only decrypt (rotation). Generate: `openssl rand -base64 32`.
   secrets:
     keys: "<%= get_env(name="PNEX_SECRETS_KEYS", default="") %>"
+    # Master key provider (§9.8): `local` = the keys above; `openbao` =
+    # OpenBao/Vault Transit wraps every new data key, the keys above (if
+    # any) only unwrap until the rekey has moved them.
+    kek: "<%= get_env(name="PNEX_SECRETS_KEK", default="local") %>"
+    openbao:
+      addr: "<%= get_env(name="PNEX_OPENBAO_ADDR", default="") %>"
+      transit_mount: "<%= get_env(name="PNEX_OPENBAO_TRANSIT_MOUNT", default="transit") %>"
+      key: "<%= get_env(name="PNEX_OPENBAO_KEY", default="pnex") %>"
+      auth: "<%= get_env(name="PNEX_OPENBAO_AUTH", default="kubernetes") %>"
+      role: "<%= get_env(name="PNEX_OPENBAO_ROLE", default="pnex-backend") %>"
+      k8s_mount: "<%= get_env(name="PNEX_OPENBAO_K8S_MOUNT", default="kubernetes") %>"
+      token: "<%= get_env(name="PNEX_OPENBAO_TOKEN", default="") %>"
+      cacert: "<%= get_env(name="PNEX_OPENBAO_CACERT", default="") %>"
   openobserve:
     base_url: <%= get_env(name="OPENOBSERVE_URL", default="http://localhost:5080") %>
     root_email: <%= get_env(name="OPENOBSERVE_ROOT_EMAIL", default="root@pnex.local") %>

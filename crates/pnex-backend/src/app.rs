@@ -264,7 +264,8 @@ impl Hooks for App {
         crate::services::device_liveness::init(&ctx.config).await?;
         // The secrets keyring is mandatory too (D112).
         crate::services::secrets::boot_guard(&ctx.config)
-            .map_err(|e| loco_rs::Error::string(&e.to_string()))?;
+            .await
+            .map_err(|e| loco_rs::Error::string(&e))?;
         seed_catalog_at_boot(ctx).await;
         // D1089: pipelines written before the lineage index, or by a path that missed it.
         match crate::services::lineage::sweep(&ctx.db).await {

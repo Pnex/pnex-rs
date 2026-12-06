@@ -23,7 +23,7 @@ fn stmt(sql: &str, values: Vec<Value>) -> Statement {
     Statement::from_sql_and_values(DatabaseBackend::Postgres, sql, values)
 }
 
-fn unwrap_row(
+async fn unwrap_row(
     ring: &Keyring,
     org_id: Option<i64>,
     row: &sea_orm::QueryResult,
@@ -32,7 +32,9 @@ fn unwrap_row(
     let wrapped: Vec<u8> = row.try_get("", "wrapped")?;
     let nonce: Vec<u8> = row.try_get("", "nonce")?;
     let kek_id: String = row.try_get("", "kek_id")?;
-    let key = ring.unwrap_dek(&kek_id, org_id, id, &nonce, &wrapped)?;
+    let key = ring
+        .unwrap_dek(&kek_id, org_id, id, &nonce, &wrapped)
+        .await?;
     Ok(DataKey { id, key })
 }
 
@@ -47,10 +49,10 @@ pub(super) async fn owner_key<C: ConnectionTrait>(
         .query_one_raw(stmt(SELECT_OWNER, vec![org_id.into()]))
         .await?
     {
-        return unwrap_row(ring, org_id, &row);
+        return unwrap_row(ring, org_id, &row).await;
     }
     let id = Uuid::new_v4();
-    let (nonce, wrapped, kek_id) = ring.wrap_dek(org_id, id, &random_key());
+    let (nonce, wrapped, kek_id) = ring.wrap_dek(org_id, id, &random_key()).await?;
     db.execute_raw(stmt(
         "INSERT INTO secret_data_keys (id, org_id, wrapped, nonce, kek_id) \
          VALUES ($1, $2, $3, $4, $5) ON CONFLICT ((COALESCE(org_id, 0))) DO NOTHING",
@@ -67,7 +69,7 @@ pub(super) async fn owner_key<C: ConnectionTrait>(
         .query_one_raw(stmt(SELECT_OWNER, vec![org_id.into()]))
         .await?
         .ok_or(SecretCryptoError::UnknownDataKey)?;
-    unwrap_row(ring, org_id, &row)
+    unwrap_row(ring, org_id, &row).await
 }
 
 /// Data key `id`, only if it belongs to `org_id`.
@@ -85,7 +87,7 @@ pub(super) async fn key_by_id<C: ConnectionTrait>(
         ))
         .await?
         .ok_or(SecretCryptoError::UnknownDataKey)?;
-    unwrap_row(ring, org_id, &row)
+    unwrap_row(ring, org_id, &row).await
 }
 
 /// Data keys per class, as seen by `ring`: `(not under the wrap key,
@@ -94,19 +96,25 @@ pub(super) async fn stats<C: ConnectionTrait>(
     db: &C,
     ring: &Keyring,
 ) -> Result<(u64, u64), SecretCryptoError> {
-    let known: Vec<String> = ring.key_ids().map(str::to_string).collect();
-    let row = db
-        .query_one_raw(stmt(
-            "SELECT count(*) FILTER (WHERE kek_id <> $1) AS stale, \
-                    count(*) FILTER (WHERE NOT (kek_id = ANY($2))) AS unknown \
-             FROM secret_data_keys",
-            vec![ring.primary_id().into(), known.into()],
+    let wrap_id = ring.wrap_id().await?;
+    let rows = db
+        .query_all_raw(stmt(
+            "SELECT kek_id, count(*) AS n FROM secret_data_keys GROUP BY kek_id",
+            vec![],
         ))
-        .await?
-        .ok_or(SecretCryptoError::UnknownDataKey)?;
-    let stale: i64 = row.try_get("", "stale")?;
-    let unknown: i64 = row.try_get("", "unknown")?;
-    Ok((stale as u64, unknown as u64))
+        .await?;
+    let (mut stale, mut unknown) = (0, 0);
+    for row in rows {
+        let kek_id: String = row.try_get("", "kek_id")?;
+        let n: i64 = row.try_get("", "n")?;
+        if kek_id != wrap_id {
+            stale += n as u64;
+        }
+        if !ring.knows(&kek_id) {
+            unknown += n as u64;
+        }
+    }
+    Ok((stale, unknown))
 }
 
 /// Rewraps every data key not under the wrap key (KEK rotation): no value
@@ -118,14 +126,14 @@ pub(super) async fn rewrap<C: ConnectionTrait>(
     let rows = db
         .query_all_raw(stmt(
             "SELECT id, org_id, wrapped, nonce, kek_id FROM secret_data_keys WHERE kek_id <> $1",
-            vec![ring.primary_id().into()],
+            vec![ring.wrap_id().await?.into()],
         ))
         .await?;
     let (mut done, mut unreadable, mut skipped) = (0, 0, 0);
     for row in rows {
         let org_id: Option<i64> = row.try_get("", "org_id")?;
         let old_kek: String = row.try_get("", "kek_id")?;
-        let dek = match unwrap_row(ring, org_id, &row) {
+        let dek = match unwrap_row(ring, org_id, &row).await {
             Ok(dek) => dek,
             Err(e) => {
                 tracing::warn!(dek_id = ?row.try_get::<Uuid>("", "id").ok(), kek_id = %old_kek,
@@ -134,7 +142,7 @@ pub(super) async fn rewrap<C: ConnectionTrait>(
                 continue;
             }
         };
-        let (nonce, wrapped, kek_id) = ring.wrap_dek(org_id, dek.id, &dek.key);
+        let (nonce, wrapped, kek_id) = ring.wrap_dek(org_id, dek.id, &dek.key).await?;
         let res = db
             .execute_raw(stmt(
                 "UPDATE secret_data_keys SET wrapped = $1, nonce = $2, kek_id = $3 \

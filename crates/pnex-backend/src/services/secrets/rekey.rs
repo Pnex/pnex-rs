@@ -78,7 +78,7 @@ pub async fn rekey_singleton(
         rewritten = report.rewritten,
         unreadable = report.unreadable,
         skipped = report.skipped,
-        write_key = ring.primary_id(),
+        write_key = %ring.primary_id(),
         "secrets rekey done"
     );
     Ok(report)
