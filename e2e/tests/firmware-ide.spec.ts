@@ -4,6 +4,28 @@ import { expect, test } from '../src/fixtures.ts';
 import { confirmDialog, dialog } from '../src/pages/shell.ts';
 
 test.describe('firmware IDE', { tag: '@firmware' }, () => {
+  // Regression: "Open" in the list panicked the wasm (Dioxus 0.8 alpha, f51bfc96).
+  test('a project reopens from the list', async ({ app, page, prefix }) => {
+    const name = `${prefix} reopen`;
+    await app.goto('/firmware');
+    await page.getByRole('main').getByRole('button', { name: app.t('firmware-new') }).click();
+    const dlg = dialog(page, app.t('firmware-create-title'));
+    await dlg.getByRole('textbox', { name: app.t('firmware-field-name') }).fill(name);
+    await dlg.getByRole('combobox', { name: new RegExp(`^${app.t('firmware-field-chip')}`) }).selectOption({ label: 'ESP32-C3' });
+    await dlg.getByRole('button', { name: app.t('common-create'), exact: true }).click();
+    await expect(dlg).toBeHidden();
+
+    await app.goto('/firmware');
+    const row = page.locator('main tr').filter({ hasText: name });
+    await row.getByRole('button', { name: app.t('firmware-open') }).click();
+    await expect(page.getByRole('main').locator('textarea').first()).toHaveValue(/PnexDevice pnex;/);
+
+    await app.goto('/firmware');
+    await row.getByRole('button', { name: app.t('firmware-delete') }).click();
+    await confirmDialog(page, app.t('firmware-confirm-delete-title')).getByRole('button', { name: app.t('firmware-delete') }).click();
+    await expect(row).toHaveCount(0);
+  });
+
   test('ESP32-C3 starter compiles; a broken revision does not', async ({ app, page, prefix, capture }) => {
     test.setTimeout(20 * 60_000);
     const name = `${prefix} blink`;

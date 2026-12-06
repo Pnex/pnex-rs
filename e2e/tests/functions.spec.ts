@@ -49,6 +49,18 @@ test.describe('functions', { tag: '@functions' }, () => {
     expect(await api.named('/functions', name)).toHaveLength(0);
   });
 
+  // Regression: "Open" in the list panicked the wasm (Dioxus 0.8 alpha, f51bfc96).
+  test('a function reopens from the list', async ({ app, prefix }) => {
+    const name = `${prefix} reopen`;
+    const fns = new FunctionsPage(app);
+    await fns.open();
+    const created = await fns.create(name, 'starlark');
+    await created.back();
+    await fns.openFunction(name);
+    await fns.open();
+    await fns.delete(name);
+  });
+
   test('javascript runtime error is reported by the live test', async ({ app, prefix }) => {
     const fns = new FunctionsPage(app);
     await fns.open();

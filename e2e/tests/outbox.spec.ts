@@ -2,7 +2,7 @@
 // for it, change its types, then delete it. The key is derived from the test prefix:
 // consumers are not swept between runs.
 import { expect, test } from '../src/fixtures.ts';
-import { dialog } from '../src/pages/shell.ts';
+import { confirmDialog, dialog } from '../src/pages/shell.ts';
 
 test.describe('outbox', { tag: ['@ontology', '@i18n'] }, () => {
   test.beforeEach(async ({ api }) => {
@@ -46,12 +46,13 @@ test.describe('outbox', { tag: ['@ontology', '@i18n'] }, () => {
     await row.getByTestId('outbox-edit').click();
     const edit = dialog(page, app.t('onto-outbox-edit'));
     await expect(edit.getByLabel(app.t('onto-outbox-consumer'))).toBeDisabled();
-    await edit.getByRole('checkbox', { name: /line/ }).check();
+    // The type key ends the name; \b keeps `bom_line` of other packs out.
+    await edit.getByRole('checkbox', { name: /\bline$/ }).check();
     await edit.getByRole('button', { name: app.t('common-save') }).click();
     await expect(row).toContainText(/line/i);
 
     await row.getByRole('button', { name: app.t('common-delete') }).click();
-    await dialog(page, app.t('onto-outbox-delete'))
+    await confirmDialog(page, app.t('onto-outbox-delete'))
       .getByRole('button', { name: app.t('common-delete') })
       .click();
     await expect(page.getByRole('row').filter({ hasText: key })).toHaveCount(0);
