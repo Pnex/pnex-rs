@@ -54,7 +54,7 @@ pub fn PoiPreviewPanel(
                 span { class: "min-w-0 text-sm font-semibold text-gray-900 truncate",
                     "{target.name}"
                 }
-                span { class: "hidden text-xs text-gray-400 shrink-0 sm:inline", "{kind_label}" }
+                span { class: "hidden text-xs text-gray-500 shrink-0 sm:inline", "{kind_label}" }
                 div { class: "flex-1" }
                 button {
                     class: "{BTN_SECONDARY_SM} shrink-0",
@@ -93,7 +93,7 @@ pub fn PoiPreviewPanel(
                         },
                         _ => rsx! {
                             div { class: "flex-1 flex items-center justify-center",
-                                p { class: "text-sm text-gray-400", "…" }
+                                p { class: "text-sm text-gray-500", "…" }
                             }
                         },
                     }
@@ -201,7 +201,7 @@ fn MediaAssetView(asset: api::media::MediaAsset) -> Element {
     });
 
     rsx! {
-        div { class: "relative flex-1 min-h-0 bg-gray-900 flex items-center justify-center",
+        div { class: "relative flex-1 min-h-0 scene bg-black flex items-center justify-center",
             if is_image {
                 if let Some(url) = image_url() {
                     img {

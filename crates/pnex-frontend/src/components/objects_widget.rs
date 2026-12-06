@@ -343,9 +343,9 @@ fn ObjectsBars(
                         _ => None,
                     };
                     let class = if on {
-                        "mb-0.5 block w-full rounded px-1 py-1 text-left text-xs bg-signal-50 font-medium"
+                        "mb-0.5 block w-full rounded-md px-1 py-1 text-left text-xs bg-signal-50 font-medium"
                     } else {
-                        "mb-0.5 block w-full rounded px-1 py-1 text-left text-xs hover:bg-gray-50"
+                        "mb-0.5 block w-full rounded-md px-1 py-1 text-left text-xs hover:bg-gray-50"
                     };
                     rsx! {
                         if let Some((mut vars, var, k)) = target {
@@ -388,9 +388,9 @@ fn BarLine(label: String, text: String, pct: f64) -> Element {
             span { class: "truncate", "{label}" }
             span { class: "shrink-0 tabular-nums", "{text}" }
         }
-        div { class: "mt-0.5 h-1.5 rounded bg-gray-200",
+        div { class: "mt-0.5 h-1.5 rounded-md bg-gray-200",
             div {
-                class: "h-full rounded bg-signal-500",
+                class: "h-full rounded-md bg-signal-500",
                 style: "width: {pct}%;",
             }
         }

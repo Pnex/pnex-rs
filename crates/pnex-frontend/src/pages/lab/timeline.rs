@@ -149,16 +149,19 @@ pub(super) fn presence(times: &[i64], has: &[bool]) -> Vec<(i64, i64)> {
     out
 }
 
+/// A picture waiting for a review.
+const REVIEW: &str = "var(--color-signal, #0e7c9c)";
+
 /// Fill of a picture's mark: to review, no object, labeled, to label.
 fn state_fill(img: &LabImage) -> &'static str {
     if img.review {
-        "#8b5cf6"
+        REVIEW
     } else if img.negative {
-        "#9ca3af"
+        "var(--color-idle, #8793a0)"
     } else if img.boxes.is_empty() {
-        "#fbbf24"
+        "var(--color-warn, #c77700)"
     } else {
-        "#10b981"
+        "var(--color-ok, #2b7a4b)"
     }
 }
 
@@ -382,10 +385,19 @@ pub(super) fn LabTimeline(
                 on_frame: move |w: (i64, i64)| zoom.set(Some((src.key.clone(), w))),
             }
             div { class: "flex flex-wrap items-center gap-3 border-t border-line px-3 py-2 text-xs text-slate",
-                Legend { color: "#fbbf24", text: t!("lab-state-todo") }
-                Legend { color: "#10b981", text: t!("lab-tl-labeled") }
-                Legend { color: "#9ca3af", text: t!("lab-state-negative") }
-                Legend { color: "#8b5cf6", text: t!("lab-tl-review") }
+                Legend {
+                    color: "var(--color-warn, #c77700)",
+                    text: t!("lab-state-todo"),
+                }
+                Legend {
+                    color: "var(--color-ok, #2b7a4b)",
+                    text: t!("lab-tl-labeled"),
+                }
+                Legend {
+                    color: "var(--color-idle, #8793a0)",
+                    text: t!("lab-state-negative"),
+                }
+                Legend { color: REVIEW, text: t!("lab-tl-review") }
             }
         }
     }

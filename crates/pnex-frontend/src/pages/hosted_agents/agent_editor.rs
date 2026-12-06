@@ -696,7 +696,7 @@ fn ToolsSection(draft: Signal<Draft>, role: AgentRole) -> Element {
             if viewer {
                 p { class: "text-xs text-slate", {t!("agents-edit-tools-viewer")} }
             }
-            div { class: "max-h-80 overflow-auto rounded border border-gray-200 divide-y divide-gray-100",
+            div { class: "max-h-80 overflow-auto rounded-md border border-gray-200 divide-y divide-gray-100",
                 for tool in list {
                     ToolRow {
                         key: "{tool.name}",
@@ -765,7 +765,7 @@ fn ToolRow(tool: AgentToolInfo, checked: bool, disabled: bool, draft: Signal<Dra
                     }
                     select {
                         id: "{select_id}",
-                        class: "rounded border border-gray-300 bg-white px-2 py-1 text-xs",
+                        class: "rounded-md border border-gray-300 bg-white px-2 py-1 text-xs",
                         disabled: tool.never_delegated,
                         onchange: move |e| {
                             draft.write().gate.insert(gate_name.clone(), mode_of(&e.value()));

@@ -134,7 +134,7 @@ pub fn Secrets() -> Element {
                         for (route, label) in usages {
                             Link {
                                 to: route,
-                                class: "rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-700 hover:bg-gray-200",
+                                class: "rounded-md bg-gray-100 px-2 py-0.5 text-xs text-gray-700 hover:bg-gray-200",
                                 {label}
                             }
                         }

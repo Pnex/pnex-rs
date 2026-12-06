@@ -462,7 +462,9 @@ fn DocHitRow(hit: api::media::SearchHit, on_open: Callback<String>) -> Element {
             p { class: "mt-1 text-sm text-gray-700",
                 for (text, highlighted) in parts {
                     if highlighted {
-                        mark { class: "rounded bg-yellow-100 px-0.5 text-gray-900", "{text}" }
+                        mark { class: "rounded-md bg-yellow-100 px-0.5 text-gray-900",
+                            "{text}"
+                        }
                     } else {
                         span { "{text}" }
                     }

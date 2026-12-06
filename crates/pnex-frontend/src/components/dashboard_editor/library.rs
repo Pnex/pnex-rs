@@ -319,7 +319,7 @@ fn library_rows(
             rsx! {
                 div {
                     key: "{widget.id}",
-                    class: "group flex items-center justify-between px-2 py-1.5 rounded border border-gray-100 hover:border-signal-200 hover:bg-signal-50 cursor-grab select-none",
+                    class: "group flex items-center justify-between px-2 py-1.5 rounded-md border border-gray-100 hover:border-signal-200 hover:bg-signal-50 cursor-grab select-none",
                     onpointerdown: move |_| {
                         // Arms the drag: the drop happens on pointerup
                         // on the canvas (snapshot at drop, D41).
@@ -330,7 +330,7 @@ fn library_rows(
                         p { class: "text-xs text-gray-500", "{caption}" }
                     }
                     button {
-                        class: "shrink-0 text-gray-300 hover:text-red-500 opacity-0 group-hover:opacity-100",
+                        class: "shrink-0 text-gray-300 hover:text-red-500 lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100",
                         onclick: move |event| {
                             event.stop_propagation();
                             deleting.set(Some(wid_delete.clone()));

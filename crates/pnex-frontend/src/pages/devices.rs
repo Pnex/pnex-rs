@@ -1700,7 +1700,7 @@ fn black_box_outputs(device: &pnex_core::Device) -> Element {
     rsx! {
         div { class: "space-y-2",
             h3 { class: "text-sm font-semibold text-gray-500 mb-3", {t!("blackbox-outputs-title")} }
-            div { class: "rounded-lg border border-gray-800 bg-gray-900 p-4 space-y-2",
+            div { class: "rounded-lg border border-gray-800 bg-ink p-4 space-y-2",
                 div { class: "flex items-center gap-2",
                     span { class: "inline-block h-2.5 w-2.5 rounded-full bg-green-500" }
                     span { class: "font-mono text-xs text-gray-500", {device.device_id.clone()} }

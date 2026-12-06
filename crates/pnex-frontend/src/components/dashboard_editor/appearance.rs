@@ -107,7 +107,7 @@ pub fn AppearancePanel(cx: EditorCx, widget: Widget, can_write: bool) -> Element
                         aria_labelledby: "appearance-thresholds-label",
                         span { class: "text-xs text-gray-500", "≥" }
                         input {
-                            class: "w-24 rounded border border-gray-300 px-2 py-1 text-sm",
+                            class: "w-24 rounded-md border border-gray-300 px-2 py-1 text-sm",
                             "type": "number",
                             step: "any",
                             disabled: !can_write,
@@ -125,7 +125,7 @@ pub fn AppearancePanel(cx: EditorCx, widget: Widget, can_write: bool) -> Element
                             },
                         }
                         input {
-                            class: "h-7 w-10 cursor-pointer rounded border border-gray-300",
+                            class: "h-7 w-10 cursor-pointer rounded-md border border-gray-300",
                             "type": "color",
                             disabled: !can_write,
                             value: "{th.color}",
@@ -212,7 +212,7 @@ pub fn AppearancePanel(cx: EditorCx, widget: Widget, can_write: bool) -> Element
                 }
                 input {
                     id: "appearance-field-1",
-                    class: "w-full rounded border border-gray-300 px-2 py-1 text-sm",
+                    class: "w-full rounded-md border border-gray-300 px-2 py-1 text-sm",
                     "type": "number",
                     min: "{pnex_core::STALE_AFTER_MIN_S}",
                     max: "{pnex_core::STALE_AFTER_MAX_S}",
@@ -269,12 +269,12 @@ fn StateRuleRow(cx: EditorCx, index: usize, rule: StateRule, can_write: bool) ->
     let label = rule.label.clone().unwrap_or_default();
     rsx! {
         div {
-            class: "space-y-1 rounded border border-gray-100 p-1.5",
+            class: "space-y-1 rounded-md border border-gray-100 p-1.5",
             role: "group",
             aria_labelledby: "appearance-states-label",
             div { class: "flex items-center gap-1.5",
                 select {
-                    class: "rounded border border-gray-300 bg-white px-1 py-1 text-sm",
+                    class: "rounded-md border border-gray-300 bg-white px-1 py-1 text-sm",
                     disabled: !can_write,
                     value: op_key(rule.op),
                     onchange: move |e| {
@@ -290,7 +290,7 @@ fn StateRuleRow(cx: EditorCx, index: usize, rule: StateRule, can_write: bool) ->
                     option { value: "lte", "≤" }
                 }
                 input {
-                    class: "w-16 rounded border border-gray-300 px-1.5 py-1 text-sm",
+                    class: "w-16 rounded-md border border-gray-300 px-1.5 py-1 text-sm",
                     "type": "number",
                     step: "any",
                     disabled: !can_write,
@@ -303,9 +303,9 @@ fn StateRuleRow(cx: EditorCx, index: usize, rule: StateRule, can_write: bool) ->
                 input {
                     class:
                     if has_color {
-                        "h-7 w-8 cursor-pointer rounded border border-gray-300"
+                        "h-7 w-8 cursor-pointer rounded-md border border-gray-300"
                     } else {
-                        "h-7 w-8 cursor-pointer rounded border border-dashed border-gray-300 opacity-40"
+                        "h-7 w-8 cursor-pointer rounded-md border border-dashed border-gray-300 opacity-40"
                     },
                     "type": "color",
                     disabled: !can_write,
@@ -335,7 +335,7 @@ fn StateRuleRow(cx: EditorCx, index: usize, rule: StateRule, can_write: bool) ->
             }
             div { class: "flex items-start gap-1.5",
                 input {
-                    class: "min-w-0 flex-1 rounded border border-gray-300 px-1.5 py-1 text-sm",
+                    class: "min-w-0 flex-1 rounded-md border border-gray-300 px-1.5 py-1 text-sm",
                     maxlength: "{pnex_core::STATE_LABEL_MAX}",
                     placeholder: t!("appear-state-label").to_string(),
                     disabled: !can_write,
@@ -383,7 +383,7 @@ fn VisibilityRule(cx: EditorCx, rule: Option<StateRule>, can_write: bool) -> Ele
             if active {
                 div { class: "flex items-center gap-1.5",
                     select {
-                        class: "rounded border border-gray-300 bg-white px-1 py-1 text-sm",
+                        class: "rounded-md border border-gray-300 bg-white px-1 py-1 text-sm",
                         disabled: !can_write,
                         value: op_key(r.op),
                         onchange: move |e| {
@@ -406,7 +406,7 @@ fn VisibilityRule(cx: EditorCx, rule: Option<StateRule>, can_write: bool) -> Ele
                         option { value: "lte", "≤" }
                     }
                     input {
-                        class: "w-20 rounded border border-gray-300 px-1.5 py-1 text-sm",
+                        class: "w-20 rounded-md border border-gray-300 px-1.5 py-1 text-sm",
                         "type": "number",
                         step: "any",
                         disabled: !can_write,

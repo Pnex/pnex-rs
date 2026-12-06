@@ -635,7 +635,7 @@ fn VersionRow(
                         "{version.filename} · {format_size(version.size_bytes)} · {date_label(&version.created_at)}"
                     }
                     if let Some(note) = &version.note {
-                        p { class: "text-xs text-gray-400 italic mt-0.5", "{note}" }
+                        p { class: "text-xs text-gray-500 italic mt-0.5", "{note}" }
                     }
                 }
                 div { class: "flex items-center gap-1 flex-shrink-0",

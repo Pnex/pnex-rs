@@ -252,7 +252,7 @@ pub fn Events() -> Element {
                 }
             }
             if !available {
-                div { class: "text-center py-12 bg-white rounded-lg shadow border border-gray-200",
+                div { class: "text-center py-12 rounded-lg border border-line bg-surface",
                     icons::History { class: "h-8 w-8 text-gray-500 mx-auto" }
                     p { class: "text-gray-900 font-medium mt-3", {t!("events-unavailable-title")} }
                     p { class: "text-gray-600 mt-2 max-w-xl mx-auto text-sm",
@@ -271,7 +271,7 @@ pub fn Events() -> Element {
                         p { class: "text-gray-600 mt-2 max-w-xl mx-auto", {t!("events-empty-message")} }
                     },
                     div { class: "space-y-4",
-                        div { class: "overflow-x-auto bg-white rounded-lg shadow border border-gray-200",
+                        div { class: "overflow-x-auto rounded-lg border border-line bg-surface",
                             table { class: "min-w-full divide-y divide-gray-200 text-sm",
                                 thead { class: "bg-gray-50",
                                     tr {

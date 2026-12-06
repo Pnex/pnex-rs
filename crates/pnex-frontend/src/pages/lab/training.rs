@@ -281,9 +281,9 @@ fn RunRow(run: LabTrainingRun, can_write: bool, on_change: EventHandler<()>) -> 
                 span { class: "text-xs text-slate", "{status}" }
             }
             if active {
-                div { class: "h-1.5 rounded bg-gray-100 overflow-hidden",
+                div { class: "h-1.5 rounded-md bg-gray-100 overflow-hidden",
                     div {
-                        class: "h-full bg-signal-500 transition-all",
+                        class: "h-full bg-signal-500 transition-[width]",
                         style: "width: {width}%",
                     }
                 }

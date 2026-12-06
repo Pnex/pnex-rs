@@ -349,7 +349,7 @@ fn NewSecret(secret: String) -> Element {
         div { class: "rounded-md border border-signal-200 bg-signal-50 p-3 space-y-2",
             p { class: "text-sm font-medium text-signal-800", {t!("access-secret-once")} }
             div { class: "flex items-center gap-2",
-                code { class: "flex-1 break-all rounded bg-surface px-2 py-1 font-mono text-xs text-ink",
+                code { class: "flex-1 break-all rounded-md bg-surface px-2 py-1 font-mono text-xs text-ink",
                     {secret}
                 }
                 button {
@@ -394,7 +394,7 @@ fn KeyRow(account_id: String, k: AccessKey, reload: Signal<u32>) -> Element {
             code { class: "font-mono text-xs text-ink", "{k.prefix}…" }
             span { class: "text-slate", {state} }
             if k.point_in_time {
-                span { class: "rounded border border-line px-1.5 text-xs text-slate",
+                span { class: "rounded-md border border-line px-1.5 text-xs text-slate",
                     {t!("access-key-point-in-time-badge")}
                 }
             }

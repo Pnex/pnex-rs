@@ -333,7 +333,7 @@ pub fn FluidMixtures() -> Element {
                                 {t!("mixtures-components")}
                             }
                             button {
-                                class: "px-2 py-1 text-sm text-signal-600 hover:bg-signal-50 rounded",
+                                class: "px-2 py-1 text-sm text-signal-600 hover:bg-signal-50 rounded-md",
                                 onclick: move |_| rows.push(("".into(), "".into())),
                                 {t!("mixtures-add-component")}
                             }
@@ -361,7 +361,7 @@ pub fn FluidMixtures() -> Element {
                                                 oninput: move |e| rows.with_mut(|r| r[item.0].1 = e.value()),
                                             }
                                             button {
-                                                class: "px-2 py-1 text-sm text-red-600 rounded",
+                                                class: "px-2 py-1 text-sm text-red-600 rounded-md",
                                                 onclick: move |_| {
                                                     let idx = item.0;
                                                     rows.with_mut(|r| {

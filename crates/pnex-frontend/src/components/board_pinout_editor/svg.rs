@@ -323,7 +323,7 @@ pub(super) fn Legend(items: Vec<(&'static str, &'static str)>) -> Element {
                     key: "{key}",
                     class: "inline-flex items-center gap-1.5 text-xs text-gray-500",
                     span {
-                        class: "inline-block w-3 h-3 rounded",
+                        class: "inline-block w-3 h-3 rounded-md",
                         style: "background:{color}",
                     }
                     {legend_label(key)}

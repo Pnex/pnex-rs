@@ -131,7 +131,7 @@ pub fn SpecFields(
     rsx! {
         div { class: "space-y-2",
             if k == ControlKind::Color {
-                div { class: "flex gap-1 rounded border border-gray-200 p-0.5",
+                div { class: "flex gap-1 rounded-md border border-gray-200 p-0.5",
                     ModeButton {
                         label: rgb_label,
                         active: rgb,
@@ -199,7 +199,7 @@ pub fn SpecFields(
                     label { class: "block",
                         span { class: FIELD_LABEL, {t!("controls-form-unit")} }
                         input {
-                            class: "w-full rounded border border-gray-300 px-2 py-1.5 text-sm",
+                            class: "w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm",
                             value: "{unit_text}",
                             placeholder: "%",
                             disabled,
@@ -231,9 +231,9 @@ fn ModeButton(label: String, active: bool, disabled: bool, on_press: EventHandle
             r#type: "button",
             class:
             if active {
-                "flex-1 rounded bg-signal-600 px-2 py-1 text-xs font-medium text-white"
+                "flex-1 rounded-md bg-signal-600 px-2 py-1 text-xs font-medium text-white"
             } else {
-                "flex-1 rounded px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100"
+                "flex-1 rounded-md px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100"
             },
             disabled,
             onclick: move |_| on_press.call(()),
@@ -267,7 +267,7 @@ fn NumInput(
         label { class: "block",
             span { class: FIELD_LABEL, "{label}" }
             input {
-                class: "w-full rounded border border-gray-300 px-2 py-1.5 text-sm",
+                class: "w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm",
                 r#type: "text",
                 inputmode: "decimal",
                 value: "{shown}",
@@ -377,9 +377,9 @@ fn OptionRow(
         on_change.call(next);
     });
     let key_class = if valid_option_key(&option.key) {
-        "w-24 rounded border border-gray-300 px-1.5 py-1 font-mono text-xs"
+        "w-24 rounded-md border border-gray-300 px-1.5 py-1 font-mono text-xs"
     } else {
-        "w-24 rounded border border-red-400 px-1.5 py-1 font-mono text-xs"
+        "w-24 rounded-md border border-red-400 px-1.5 py-1 font-mono text-xs"
     };
     let hint = crate::components::surface::option_label(&ControlOption {
         label: None,
@@ -399,7 +399,7 @@ fn OptionRow(
                 oninput: move |e| set_key.call(e.value()),
             }
             input {
-                class: "min-w-0 flex-1 rounded border border-gray-300 px-1.5 py-1 text-xs",
+                class: "min-w-0 flex-1 rounded-md border border-gray-300 px-1.5 py-1 text-xs",
                 maxlength: "{CONTROL_OPTION_LABEL_MAX}",
                 placeholder: "{hint}",
                 value: "{label_text}",
@@ -407,7 +407,7 @@ fn OptionRow(
                 oninput: move |e| set_label.call(e.value()),
             }
             input {
-                class: "w-14 rounded border border-gray-300 px-1.5 py-1 text-xs",
+                class: "w-14 rounded-md border border-gray-300 px-1.5 py-1 text-xs",
                 title: t!("controls-form-option-value").to_string(),
                 inputmode: "decimal",
                 value: "{option.value}",

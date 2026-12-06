@@ -156,9 +156,9 @@ fn FlatAnnotatedImage(asset_id: String, compact: bool) -> Element {
     let cards_key = ids_key(&cards);
     let overlay_id = format!("annot-flat-cards-{}", asset_id.replace('-', ""));
     let frame_class = if compact {
-        "relative flex-1 min-h-0 bg-gray-900 flex items-center justify-center p-3"
+        "relative flex-1 min-h-0 scene bg-black flex items-center justify-center p-3"
     } else {
-        "relative bg-gray-900 rounded-lg flex items-center justify-center h-[70vh] p-3"
+        "relative scene bg-black rounded-lg flex items-center justify-center h-[70vh] p-3"
     };
 
     rsx! {
@@ -351,9 +351,9 @@ fn SplatAnnotatedView(asset_id: String, host_id: String, compact: bool) -> Eleme
     });
 
     let frame_class = if compact {
-        "relative flex-1 min-h-0 w-full bg-gray-900 overflow-hidden"
+        "relative flex-1 min-h-0 w-full scene bg-black overflow-hidden"
     } else {
-        "relative w-full h-[70vh] bg-gray-900 rounded-lg overflow-hidden"
+        "relative w-full h-[70vh] scene bg-black rounded-lg overflow-hidden"
     };
     rsx! {
         div { class: "{frame_class}",

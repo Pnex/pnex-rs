@@ -151,7 +151,7 @@ pub fn ObjectQr(object_id: String) -> Element {
             if let Some(t) = tag() {
                 if let Some(svg) = api::qr::svg(&api::qr::address(&t.token)) {
                     div {
-                        class: "h-24 w-24 rounded border border-line bg-white p-1",
+                        class: "h-24 w-24 rounded-md border border-line bg-white p-1",
                         "data-testid": "object-qr-code",
                         dangerous_inner_html: "{svg}",
                     }

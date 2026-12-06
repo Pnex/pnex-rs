@@ -283,7 +283,7 @@ fn QuickCreate(on_created: EventHandler<Uuid>) -> Element {
                     p { class: "text-xs text-red-600", {e.to_string()} }
                 }
                 button {
-                    class: "w-full px-3 py-1.5 rounded-lg text-sm bg-gray-900 text-white disabled:opacity-40",
+                    class: "w-full px-3 py-1.5 rounded-lg text-sm bg-ink text-white disabled:opacity-40",
                     disabled: !ok,
                     onclick: submit,
                     {t!("flows-control-source-create-submit")}

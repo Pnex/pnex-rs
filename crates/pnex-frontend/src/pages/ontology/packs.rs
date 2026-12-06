@@ -39,7 +39,7 @@ pub fn PacksTab(tabs: Element) -> Element {
                         span { class: "font-medium text-gray-900", {tr(&pack.name, &pack.names)} }
                         span { class: "text-xs text-gray-500", "v{pack.version}" }
                         if let Some(v) = installed {
-                            span { class: "rounded bg-green-50 px-2 py-0.5 text-xs text-green-700",
+                            span { class: "rounded-md bg-green-50 px-2 py-0.5 text-xs text-green-700",
                                 {t!("onto-pack-installed", version : v)}
                             }
                         }

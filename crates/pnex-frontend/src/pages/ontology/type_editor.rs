@@ -239,7 +239,7 @@ fn Editor(
             },
             div { class: "space-y-4",
                 if let Some(e) = err_text {
-                    p { class: "rounded bg-red-50 px-3 py-2 text-sm text-red-700",
+                    p { class: "rounded-md bg-red-50 px-3 py-2 text-sm text-red-700",
                         "{e}"
                     }
                 }
@@ -613,7 +613,7 @@ fn PropertyRow(
     let kind = p.kind.wire();
     rsx! {
         div {
-            class: "rounded border border-gray-200 p-3 space-y-2",
+            class: "rounded-md border border-gray-200 p-3 space-y-2",
             "data-property-row": "{index}",
             div { class: "grid grid-cols-1 gap-2 sm:grid-cols-4",
                 input {

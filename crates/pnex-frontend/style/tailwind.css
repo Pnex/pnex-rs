@@ -82,6 +82,17 @@
   --color-family-action-soft: #f6ebe6;
   --color-family-display: var(--color-gray-500);
   --color-family-display-soft: var(--color-gray-100);
+  /* Category palette (speakers, persons, pin kinds, property tones): eight
+     distinct hues that never mean a state. States use ok / warn / idle /
+     alarm. dark.css lifts each one for the dark ground. */
+  --color-cat-1: #0e7c9c;
+  --color-cat-2: #c77700;
+  --color-cat-3: #7b5a94;
+  --color-cat-4: #3d7266;
+  --color-cat-5: #a4573a;
+  --color-cat-6: #4a6390;
+  --color-cat-7: #b8487a;
+  --color-cat-8: #6b7f1e;
 }
 
 @layer base {

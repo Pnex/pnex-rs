@@ -217,7 +217,7 @@ pub fn Streams() -> Element {
                         p { class: "text-gray-600 mt-2 max-w-xl mx-auto", {t!("streams-empty-message")} }
                     },
                     div { class: "space-y-4",
-                        div { class: "overflow-x-auto bg-white rounded-lg shadow border border-gray-200",
+                        div { class: "overflow-x-auto rounded-lg border border-line bg-surface",
                             table { class: "min-w-full divide-y divide-gray-200 text-sm",
                                 thead { class: "bg-gray-50",
                                     tr {
@@ -439,7 +439,7 @@ fn StreamRow(
             }
             td { class: "td hidden text-gray-600 md:table-cell", {stream.kind.wire()} }
             td { class: "td",
-                span { class: "inline-flex px-2 py-0.5 rounded text-xs font-medium {badge_class}",
+                span { class: "inline-flex px-2 py-0.5 rounded-md text-xs font-medium {badge_class}",
                     {badge_label}
                 }
                 if let Some(err) = stream.capture_error.as_deref() {

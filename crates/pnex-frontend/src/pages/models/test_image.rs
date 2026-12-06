@@ -104,7 +104,7 @@ pub(super) fn TestImageModal(model: MlModel, on_close: Callback<()>) -> Element 
                     }
                 }
                 if let Some(url) = image_url() {
-                    div { class: "relative w-full bg-gray-900 rounded-lg overflow-hidden",
+                    div { class: "relative w-full scene bg-black rounded-lg overflow-hidden",
                         img {
                             class: "block w-full h-auto",
                             src: "{url}",

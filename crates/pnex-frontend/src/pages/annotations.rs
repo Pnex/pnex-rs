@@ -495,7 +495,7 @@ pub fn Annotations() -> Element {
                                         } else if is_splat {
                                             div {
                                                 key: "splat-{set.id}",
-                                                class: "relative flex-1 min-w-0 h-[70vh] bg-gray-900 rounded-lg overflow-hidden",
+                                                class: "relative flex-1 min-w-0 h-[70vh] scene bg-black rounded-lg overflow-hidden",
                                                 SplatHost { asset_id: media.clone(), host_id: host_id.clone() }
                                             }
                                         } else {
@@ -871,7 +871,7 @@ fn FlatAnnotViewer(media_id: String, cx: AnnotationEditorCx, set_name: String) -
 
     rsx! {
         div { class: "flex-1 min-w-0",
-            div { class: "relative bg-gray-900 rounded-lg overflow-hidden flex items-center justify-center h-[70vh] p-3",
+            div { class: "relative scene bg-black rounded-lg overflow-hidden flex items-center justify-center h-[70vh] p-3",
                 match blob_url.cloned() {
                     Some(url) => rsx! {
                         div {

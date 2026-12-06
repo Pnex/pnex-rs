@@ -89,7 +89,7 @@ fn gate_layout(
     hint: Option<String>,
 ) -> Element {
     rsx! {
-        div { class: "relative min-h-screen overflow-hidden bg-gray-900",
+        div { class: "relative min-h-screen overflow-hidden",
             div {
                 class: "absolute inset-0",
                 style: "background: linear-gradient(135deg, #040d10 0%, #0b2830 100%)",

@@ -179,7 +179,7 @@ fn SectionBlock(
             },
             div { class: "flex items-center gap-1",
                 input {
-                    class: "min-w-0 flex-1 rounded bg-transparent px-1 py-0.5 text-xs font-semibold text-gray-600 hover:bg-white focus:bg-white",
+                    class: "min-w-0 flex-1 rounded-md bg-transparent px-1 py-0.5 text-xs font-semibold text-gray-600 hover:bg-white focus:bg-white",
                     value: "{section.title}",
                     placeholder: "{title_hint}",
                     onchange: move |e| {
@@ -247,7 +247,7 @@ fn SectionButton(
     rsx! {
         button {
             r#type: "button",
-            class: "rounded p-1 text-gray-500 hover:bg-white hover:text-gray-700 disabled:opacity-30",
+            class: "rounded-md p-1 text-gray-500 hover:bg-white hover:text-gray-700 disabled:opacity-30",
             disabled,
             title: "{title}",
             onclick: move |e| {
@@ -414,7 +414,7 @@ fn PageEditor(cx: EditorCx, page: pnex_core::MobilePage) -> Element {
                 },
             }
             input {
-                class: "min-w-0 flex-1 rounded px-1 py-0.5 text-sm",
+                class: "min-w-0 flex-1 rounded-md px-1 py-0.5 text-sm",
                 value: "{page.title}",
                 placeholder: t!("db-page-title").to_string(),
                 maxlength: "40",
@@ -468,7 +468,7 @@ fn SectionOptions(
                 },
             }
             select {
-                class: "rounded border border-gray-300 bg-white px-1 py-0.5 text-xs",
+                class: "rounded-md border border-gray-300 bg-white px-1 py-0.5 text-xs",
                 value: "{style}",
                 onchange: move |e| {
                     let next = match e.value().as_str() {
@@ -485,7 +485,7 @@ fn SectionOptions(
             }
             if pages.len() > 1 {
                 select {
-                    class: "rounded border border-gray-300 bg-white px-1 py-0.5 text-xs",
+                    class: "rounded-md border border-gray-300 bg-white px-1 py-0.5 text-xs",
                     value: "{current_page}",
                     title: t!("db-section-page").to_string(),
                     onchange: move |e| {

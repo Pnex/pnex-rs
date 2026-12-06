@@ -225,7 +225,7 @@ pub fn RangesTab(
             }
             if !rows.is_empty() {
                 RangesTimeline { rows: rows.clone(), day: current_day }
-                div { class: "overflow-x-auto bg-white rounded-lg shadow border border-gray-200",
+                div { class: "overflow-x-auto rounded-lg border border-line bg-surface",
                     table { class: "min-w-full divide-y divide-gray-200 text-sm",
                         thead { class: "bg-gray-50",
                             tr {
@@ -354,14 +354,14 @@ fn RangesTimeline(rows: Vec<TimeRange>, day: chrono::NaiveDate) -> Element {
         })
         .collect();
     rsx! {
-        div { class: "bg-white rounded-lg shadow border border-gray-200 p-3 space-y-1",
+        div { class: "rounded-lg border border-line bg-surface p-3 space-y-1",
             div { class: "flex items-center gap-4 text-xs text-gray-500",
                 span { class: "inline-flex items-center gap-1",
-                    span { class: "inline-block h-2 w-4 rounded bg-sky-300" }
+                    span { class: "inline-block h-2 w-4 rounded-md bg-sky-300" }
                     {t!("ranges-col-planned")}
                 }
                 span { class: "inline-flex items-center gap-1",
-                    span { class: "inline-block h-2 w-4 rounded bg-teal-600" }
+                    span { class: "inline-block h-2 w-4 rounded-md bg-teal-600" }
                     {t!("ranges-col-actual")}
                 }
             }
@@ -416,16 +416,16 @@ fn TimelineRow(range: TimeRange, t0: i64, len: i64) -> Element {
     rsx! {
         div { class: "flex items-center", title: "{title}",
             p { class: "w-28 shrink-0 truncate pr-2 text-xs text-gray-700", "{range.label}" }
-            div { class: "relative h-6 flex-1 rounded bg-gray-50",
+            div { class: "relative h-6 flex-1 rounded-md bg-gray-50",
                 if let Some((left, width)) = planned {
                     div {
-                        class: "absolute top-0.5 h-2 rounded bg-sky-300",
+                        class: "absolute top-0.5 h-2 rounded-md bg-sky-300",
                         style: "left: {left}%; width: {width}%;",
                     }
                 }
                 if let Some((left, width)) = actual {
                     div {
-                        class: "absolute bottom-0.5 h-2 rounded bg-teal-600",
+                        class: "absolute bottom-0.5 h-2 rounded-md bg-teal-600",
                         style: "left: {left}%; width: {width}%;",
                     }
                 }

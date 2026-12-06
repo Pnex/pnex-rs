@@ -44,7 +44,7 @@ use crate::components::ui::{
 };
 use crate::state::access::can;
 
-pub(super) const BADGE: &str = "rounded border px-1.5 py-0.5 text-xs";
+pub(super) const BADGE: &str = "rounded-md border px-1.5 py-0.5 text-xs";
 const GOOD: &str = "bg-green-50 text-green-800 border-green-200";
 const BAD: &str = "bg-red-50 text-alarm border-red-200";
 const WAITING: &str = "bg-gray-50 text-slate border-line";

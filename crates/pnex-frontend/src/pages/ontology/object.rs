@@ -253,29 +253,29 @@ pub fn OntologyObject(id: String) -> Element {
                 }
                 div { class: "flex flex-wrap items-center gap-2 text-sm",
                     TypeIcon { icon, class: "h-5 w-5 text-signal-600" }
-                    span { class: "rounded bg-signal-50 px-2 py-0.5 text-signal-700",
+                    span { class: "rounded-md bg-signal-50 px-2 py-0.5 text-signal-700",
                         "{kind}"
                     }
                     if tv.def.system {
-                        span { class: "rounded bg-gray-100 px-2 py-0.5 text-gray-600",
+                        span { class: "rounded-md bg-gray-100 px-2 py-0.5 text-gray-600",
                             {t!("onto-system")}
                         }
                     }
                     if archived {
-                        span { class: "rounded bg-amber-50 px-2 py-0.5 text-amber-700",
+                        span { class: "rounded-md bg-amber-50 px-2 py-0.5 text-amber-700",
                             {t!("onto-archived")}
                         }
                     }
                     if let Some(at) = &erased {
                         span {
-                            class: "rounded bg-red-50 px-2 py-0.5 text-red-700",
+                            class: "rounded-md bg-red-50 px-2 py-0.5 text-red-700",
                             "data-testid": "onto-erased",
                             {t!("onto-erased", at : short_time(at))}
                         }
                     }
                     if masked_notice {
                         span {
-                            class: "rounded bg-amber-50 px-2 py-0.5 text-amber-700",
+                            class: "rounded-md bg-amber-50 px-2 py-0.5 text-amber-700",
                             "data-testid": "onto-masked-notice",
                             {t!("onto-masked-notice")}
                         }
@@ -724,7 +724,7 @@ fn LinkRow(
                 },
                 "{other.title}"
             }
-            span { class: "text-xs text-gray-400", "{kind}" }
+            span { class: "text-xs text-gray-500", "{kind}" }
             if !attrs.is_empty() {
                 span { class: "text-xs text-gray-500 font-mono", {attrs.join(" · ")} }
             }
@@ -1087,7 +1087,7 @@ fn GraphPanel(id: String, link_types: Vec<LinkTypeView>, types: Vec<ObjectTypeVi
                     for r in impacted {
                         li { key: "{r.id}",
                             Link {
-                                class: "rounded bg-gray-100 px-2 py-0.5 text-sm text-gray-800 hover:bg-gray-200",
+                                class: "rounded-md bg-gray-100 px-2 py-0.5 text-sm text-gray-800 hover:bg-gray-200",
                                 to: Route::OntologyObject {
                                     id: r.id.clone(),
                                 },

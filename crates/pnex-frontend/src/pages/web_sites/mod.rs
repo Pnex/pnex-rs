@@ -115,7 +115,7 @@ pub fn WebSites() -> Element {
             |s: &WebSite| match (s.last_run_at.clone(), s.last_status) {
                 (Some(at), Some(st)) => rsx! {
                     span { class: "inline-flex items-center gap-2",
-                        span { class: "rounded border px-1.5 py-0.5 text-xs {status_class(st)}",
+                        span { class: "rounded-md border px-1.5 py-0.5 text-xs {status_class(st)}",
                             "{status_label(st)}"
                         }
                         span { class: "text-slate", "{short_time(&at)}" }

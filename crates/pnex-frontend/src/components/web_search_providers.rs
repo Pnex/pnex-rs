@@ -59,16 +59,16 @@ pub fn WebSearchProviders(can_manage: bool) -> Element {
                     p { class: "text-sm text-slate", {t!("web-search-empty")} }
                 },
                 Some(Ok(rows)) => rsx! {
-                    ul { class: "divide-y divide-line rounded border border-line",
+                    ul { class: "divide-y divide-line rounded-md border border-line",
                         for p in rows.clone() {
                             li { key: "{p.id}", class: "p-2 space-y-1",
                                 div { class: "flex flex-wrap items-center gap-2 text-sm",
                                     span { class: "font-medium text-ink", "{p.name}" }
-                                    span { class: "rounded border border-line px-1.5 text-xs text-slate",
+                                    span { class: "rounded-md border border-line px-1.5 text-xs text-slate",
                                         "{p.kind.as_str()}"
                                     }
                                     if p.is_default {
-                                        span { class: "rounded border border-line px-1.5 text-xs text-slate",
+                                        span { class: "rounded-md border border-line px-1.5 text-xs text-slate",
                                             {t!("web-search-default")}
                                         }
                                     }
@@ -183,7 +183,7 @@ fn ProviderForm(form: Form, on_done: EventHandler<()>, on_cancel: EventHandler<(
         .default_base_url()
         .unwrap_or("https://searx.example.org");
     rsx! {
-        div { class: "rounded border border-line p-3 space-y-2",
+        div { class: "rounded-md border border-line p-3 space-y-2",
             label { class: "block text-xs text-gray-600", {t!("web-search-name")} }
             input {
                 class: INPUT,

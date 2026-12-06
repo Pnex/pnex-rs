@@ -214,7 +214,7 @@ fn ListView(
                 DashboardFormat::Mobile => (t!("db-format-mobile"), "bg-teal-50 text-teal-700"),
             };
             rsx! {
-                span { class: "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium {class}",
+                span { class: "inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium {class}",
                     "{label}"
                 }
             }
@@ -222,7 +222,7 @@ fn ListView(
         Column::new(t!("db-version").to_string(), |d: &VizDashboardSummary| {
             let version_label = t!("db-current-version", version: d.current_version_number).to_string();
             rsx! {
-                span { class: "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-50 text-green-700",
+                span { class: "inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-green-50 text-green-700",
                     "{version_label}"
                 }
             }
@@ -600,12 +600,12 @@ fn FormatCard(mobile: bool, selected: bool, on_pick: EventHandler<()>) -> Elemen
 #[component]
 fn DesktopSketch() -> Element {
     rsx! {
-        div { class: "relative h-20 w-36 rounded border border-gray-300 bg-white",
+        div { class: "relative h-20 w-36 rounded-md border border-gray-300 bg-white",
             div { class: "absolute left-2 top-2 h-7 w-7 rounded-full border-4 border-signal-300" }
-            div { class: "absolute left-12 top-3 h-6 w-16 rounded bg-signal-100" }
-            div { class: "absolute left-6 bottom-2 h-5 w-24 rounded bg-gray-100" }
+            div { class: "absolute left-12 top-3 h-6 w-16 rounded-md bg-signal-100" }
+            div { class: "absolute left-6 bottom-2 h-5 w-24 rounded-md bg-gray-100" }
             div { class: "absolute left-9 top-9 h-px w-10 bg-gray-400" }
-            div { class: "absolute right-2 top-2 h-4 w-6 rounded bg-emerald-100" }
+            div { class: "absolute right-2 top-2 h-4 w-6 rounded-md bg-emerald-100" }
         }
     }
 }
@@ -615,17 +615,17 @@ fn DesktopSketch() -> Element {
 fn MobileSketch() -> Element {
     rsx! {
         div { class: "flex h-24 w-14 flex-col gap-1 rounded-lg border-2 border-gray-300 bg-white p-1",
-            div { class: "h-1 w-6 self-center rounded bg-gray-200" }
+            div { class: "h-1 w-6 self-center rounded-md bg-gray-200" }
             div { class: "flex gap-1",
-                div { class: "flex h-4 flex-1 items-center justify-center rounded bg-teal-50",
+                div { class: "flex h-4 flex-1 items-center justify-center rounded-md bg-teal-50",
                     div { class: "h-1.5 w-3 rounded-full bg-teal-400" }
                 }
-                div { class: "h-4 flex-1 rounded bg-gray-100" }
+                div { class: "h-4 flex-1 rounded-md bg-gray-100" }
             }
-            div { class: "flex h-4 items-center rounded bg-gray-100 px-1",
-                div { class: "h-0.5 w-full rounded bg-teal-300" }
+            div { class: "flex h-4 items-center rounded-md bg-gray-100 px-1",
+                div { class: "h-0.5 w-full rounded-md bg-teal-300" }
             }
-            div { class: "h-4 rounded bg-teal-100" }
+            div { class: "h-4 rounded-md bg-teal-100" }
         }
     }
 }
@@ -759,7 +759,7 @@ fn LiveSubView(
                     }
                 }
                 div { class: "flex w-full items-center gap-3 sm:w-auto",
-                    span { class: "inline-flex shrink-0 items-center whitespace-nowrap rounded px-2 py-0.5 text-xs font-medium bg-green-50 text-green-700",
+                    span { class: "inline-flex shrink-0 items-center whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium bg-green-50 text-green-700",
                         "{version_label}"
                     }
                     div { class: "ml-auto sm:ml-0",

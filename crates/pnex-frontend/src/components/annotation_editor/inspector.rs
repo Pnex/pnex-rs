@@ -267,7 +267,7 @@ pub fn AnnotationInspector(cx: AnnotationEditorCx, can_write: bool) -> Element {
                 input {
                     id: "inspector-field-2",
                     r#type: "color",
-                    class: "h-7 w-10 rounded border border-gray-300",
+                    class: "h-7 w-10 rounded-md border border-gray-300",
                     value: "{color_now}",
                     onchange: move |e| {
                         let color = e.value();

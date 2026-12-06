@@ -458,7 +458,7 @@ pub(super) fn Money(workspace: CaseWorkspace) -> Element {
                                                 span { class: "font-mono text-xs text-slate", "{when}" }
                                                 span { class: "flex-1 truncate text-ink", "{title}" }
                                                 if bare {
-                                                    span { class: "rounded border border-line-strong px-1 text-xs text-slate",
+                                                    span { class: "rounded-md border border-line-strong px-1 text-xs text-slate",
                                                         {t!("money-unsourced")}
                                                     }
                                                 }

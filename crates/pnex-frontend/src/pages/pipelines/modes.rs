@@ -49,7 +49,7 @@ fn label(m: Mode) -> String {
 pub(super) fn ModeTabs(modes: Vec<Mode>, current: Mode, on_pick: EventHandler<Mode>) -> Element {
     rsx! {
         div {
-            class: "flex rounded-lg bg-canvas p-0.5",
+            class: crate::components::ui::TAB_BAR,
             role: "tablist",
             "aria-label": t!("pipe-modes").to_string(),
             for m in modes {
@@ -61,9 +61,9 @@ pub(super) fn ModeTabs(modes: Vec<Mode>, current: Mode, on_pick: EventHandler<Mo
                     "data-testid": "pipe-mode",
                     class:
                     if m == current {
-                        "rounded-md bg-surface px-3 py-1 text-sm font-medium text-ink shadow-sm"
+                        crate::components::ui::TAB_ACTIVE
                     } else {
-                        "rounded-md px-3 py-1 text-sm text-slate hover:text-ink"
+                        crate::components::ui::TAB
                     },
                     onclick: move |_| on_pick.call(m),
                     {label(m)}

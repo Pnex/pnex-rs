@@ -1179,7 +1179,7 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
             }
             if svg_mode && !empty {
                 p {
-                    class: "absolute bottom-2 left-2 z-10 rounded border border-line bg-surface px-2 py-0.5 text-xs text-slate",
+                    class: "absolute bottom-2 left-2 z-10 rounded-md border border-line bg-surface px-2 py-0.5 text-xs text-slate",
                     "data-testid": "case-graph-simplified",
                     {t!("cw-graph-simplified")}
                 }

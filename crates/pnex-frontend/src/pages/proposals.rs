@@ -735,7 +735,7 @@ fn Detail(
                     p { class: "text-sm text-ink wrap-anywhere",
                         {who.unwrap_or_else(|| t!("proposals-assignee-none").to_string())}
                         if p.escalated {
-                            span { class: "ml-2 rounded bg-amber-50 px-1.5 py-0.5 text-xs text-amber-900",
+                            span { class: "ml-2 rounded-md bg-amber-50 px-1.5 py-0.5 text-xs text-amber-900",
                                 {t!("proposals-escalated")}
                             }
                         }
@@ -1117,8 +1117,10 @@ fn notice_state(state: &str) -> String {
 
 fn notice_state_class(state: &str) -> &'static str {
     match state {
-        "failed" => "shrink-0 rounded bg-red-50 px-1.5 py-0.5 text-xs text-alarm",
-        "pending" | "unread" => "shrink-0 rounded bg-amber-50 px-1.5 py-0.5 text-xs text-amber-900",
-        _ => "shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-slate",
+        "failed" => "shrink-0 rounded-md bg-red-50 px-1.5 py-0.5 text-xs text-alarm",
+        "pending" | "unread" => {
+            "shrink-0 rounded-md bg-amber-50 px-1.5 py-0.5 text-xs text-amber-900"
+        }
+        _ => "shrink-0 rounded-md bg-gray-100 px-1.5 py-0.5 text-xs text-slate",
     }
 }

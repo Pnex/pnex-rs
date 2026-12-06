@@ -130,7 +130,7 @@ pub fn Models() -> Element {
                     p { class: "text-gray-600 mt-2 max-w-xl mx-auto", {t!("models-empty-message")} }
                 },
                 div { class: "space-y-4",
-                    div { class: "overflow-x-auto bg-white rounded-lg shadow border border-gray-200",
+                    div { class: "overflow-x-auto rounded-lg border border-line bg-surface",
                         table { class: "min-w-full divide-y divide-gray-200 text-sm",
                             thead { class: "bg-gray-50",
                                 tr {
@@ -276,7 +276,7 @@ fn ModelRow(
             td { class: "td hidden text-gray-600 md:table-cell", "{model.spec.labels.len()}" }
             td { class: "td hidden text-gray-600 md:table-cell", "{model.spec.score_threshold:.2}" }
             td { class: "td min-w-[8rem] max-w-xs",
-                span { class: "inline-flex px-2 py-0.5 rounded text-xs font-medium {badge_class}",
+                span { class: "inline-flex px-2 py-0.5 rounded-md text-xs font-medium {badge_class}",
                     {badge_label}
                 }
                 if let Some(speed) = speed {

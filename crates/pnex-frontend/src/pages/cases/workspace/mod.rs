@@ -979,7 +979,7 @@ fn KeyHelp() -> Element {
             dl { class: "grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm",
                 for (k, label) in keys {
                     dt { key: "{k}",
-                        kbd { class: "rounded border border-line-strong bg-gray-50 px-1.5 font-mono text-xs text-ink",
+                        kbd { class: "rounded-md border border-line-strong bg-gray-50 px-1.5 font-mono text-xs text-ink",
                             "{k}"
                         }
                     }

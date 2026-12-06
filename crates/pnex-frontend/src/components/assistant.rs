@@ -517,7 +517,7 @@ fn ConversationRow(
             },
             if let Some(text) = editing {
                 input {
-                    class: "flex-1 border border-gray-300 rounded px-2 py-1 text-sm",
+                    class: "flex-1 border border-gray-300 rounded-md px-2 py-1 text-sm",
                     value: "{text}",
                     oninput: move |e| on_edit_input.call(e.value()),
                     onkeydown: move |e: Event<KeyboardData>| {
@@ -686,7 +686,7 @@ fn HeldAction(index: u32, entry: AiToolTrace, on_confirm: EventHandler<(u32, Str
             "data-testid": "ai-held-action",
             p { class: "font-medium text-amber-900", {t!("ai-confirm-title", tool : tool.clone())} }
             p { class: "text-xs text-amber-800", {t!("ai-confirm-hint")} }
-            pre { class: "text-xs bg-white border border-amber-200 rounded p-2 overflow-x-auto max-h-48",
+            pre { class: "text-xs bg-white border border-amber-200 rounded-md p-2 overflow-x-auto max-h-48",
                 {arguments}
             }
             if cancelled() {

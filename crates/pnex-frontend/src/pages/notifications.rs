@@ -23,6 +23,8 @@ use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::gerbe::Gerbe;
 use crate::components::icons;
 use crate::components::labels_editor::{use_row_labels, LabelChips, LabelsButton};
+use crate::components::modal::{Modal, MODAL_FOOTER};
+use crate::components::ui::BTN_SECONDARY;
 use crate::state::{org, toasts};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -600,63 +602,48 @@ fn KindPickerModal(
     on_close: EventHandler<()>,
 ) -> Element {
     rsx! {
-        div { class: "fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4",
-            div {
-                class: "bg-white rounded-lg shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col",
-                role: "dialog",
-                aria_modal: "true",
-                aria_label: t!("notify-pick-title"),
-                div { class: "flex items-center justify-between border-b border-gray-200 px-4 py-3",
-                    h2 { class: "text-lg font-semibold text-gray-900", {t!("notify-pick-title")} }
-                    button {
-                        class: "text-gray-500 hover:text-gray-600",
-                        title: t!("common-close"),
-                        aria_label: t!("common-close"),
-                        onclick: move |_| on_close.call(()),
-                        icons::X { class: "h-5 w-5" }
-                    }
-                }
-                match &*kinds.value().read() {
-                    Some(Ok(list)) => rsx! {
-                        div { class: "grid gap-2 p-4 overflow-y-auto sm:grid-cols-2",
-                            for info in list.clone() {
-                                button {
-                                    key: "{info.kind}",
-                                    class: "flex items-start gap-3 rounded-lg border border-gray-200 p-3 text-left hover:border-signal-400 hover:bg-signal-50",
-                                    onclick: move |_| on_pick.call(info.clone()),
-                                    span { class: "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-700",
-                                        {kind_icon(&info.kind)}
-                                    }
-                                    span { class: "min-w-0",
-                                        span { class: "block font-medium text-gray-900", {t!(kind_label(& info.kind))} }
-                                        {
-                                            match kind_desc(&info.kind) {
-                                                "" => rsx! {},
-                                                desc => rsx! {
-                                                    span { class: "block text-xs text-gray-500", {t!(desc)} }
-                                                },
-                                            }
+        Modal {
+            title: t!("notify-pick-title"),
+            max_width: "max-w-lg",
+            on_close: move |_| on_close.call(()),
+            match &*kinds.value().read() {
+                Some(Ok(list)) => rsx! {
+                    div { class: "grid gap-2 sm:grid-cols-2",
+                        for info in list.clone() {
+                            button {
+                                key: "{info.kind}",
+                                class: "flex items-start gap-3 rounded-lg border border-gray-200 p-3 text-left hover:border-signal-400 hover:bg-signal-50",
+                                onclick: move |_| on_pick.call(info.clone()),
+                                span { class: "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-700",
+                                    {kind_icon(&info.kind)}
+                                }
+                                span { class: "min-w-0",
+                                    span { class: "block font-medium text-gray-900", {t!(kind_label(& info.kind))} }
+                                    {
+                                        match kind_desc(&info.kind) {
+                                            "" => rsx! {},
+                                            desc => rsx! {
+                                                span { class: "block text-xs text-gray-500", {t!(desc)} }
+                                            },
                                         }
                                     }
                                 }
                             }
                         }
-                    },
-                    Some(Err(err)) => rsx! {
-                        div { class: "p-4 text-sm text-red-700", {err.message.clone()} }
-                    },
-                    None => rsx! {
-                        div { class: "flex justify-center p-8",
-                            Gerbe { size: 36 }
-                        }
-                    },
-                }
-                div { class: "border-t border-gray-200 px-4 py-3 text-right",
-                    button {
-                        class: "px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50",
-                        onclick: move |_| on_close.call(()),
-                        {t!("notify-pick-cancel")}
                     }
+                },
+                Some(Err(err)) => rsx! {
+                    div { class: "text-sm text-red-700", {err.message.clone()} }
+                },
+                None => rsx! {
+                    div { class: "flex justify-center p-8",
+                        Gerbe { size: 36 }
+                    }
+                },
+            }
+            div { class: MODAL_FOOTER,
+                button { class: BTN_SECONDARY, onclick: move |_| on_close.call(()),
+                    {t!("notify-pick-cancel")}
                 }
             }
         }

@@ -87,17 +87,17 @@ pub(super) fn ControlPanel(cx: EditorCx, widget: Widget, can_write: bool) -> Ele
         div { class: "space-y-2 rounded-lg border border-teal-100 bg-teal-50/40 p-2",
             p { class: "block text-xs font-medium text-gray-500", {t!("insp-control")} }
             if current.is_none() {
-                div { class: "rounded border border-dashed border-teal-300 bg-white px-2 py-1.5 text-xs",
+                div { class: "rounded-md border border-dashed border-teal-300 bg-white px-2 py-1.5 text-xs",
                     p { class: "font-mono text-teal-800", "{reference}" }
                     p { class: "text-gray-500", {t!("insp-source-pending")} }
                 }
             } else if let Some(d) = def.clone() {
                 if own {
-                    div { class: "rounded border border-teal-200 bg-white px-2 py-1.5 text-xs",
+                    div { class: "rounded-md border border-teal-200 bg-white px-2 py-1.5 text-xs",
                         p { class: "font-mono text-teal-800", "{reference}" }
                     }
                 } else {
-                    div { class: "rounded border border-indigo-200 bg-white px-2 py-1.5 text-xs space-y-1",
+                    div { class: "rounded-md border border-indigo-200 bg-white px-2 py-1.5 text-xs space-y-1",
                         p { class: "text-indigo-800",
                             {
                                 t!("insp-source-shared", label : crate ::components::surface::control_label(& d))
@@ -116,12 +116,12 @@ pub(super) fn ControlPanel(cx: EditorCx, widget: Widget, can_write: bool) -> Ele
                 }
                 ControlInfo { control: d }
             } else if controls.read().is_some() {
-                p { class: "rounded bg-red-50 px-2 py-1 text-xs text-red-700",
+                p { class: "rounded-md bg-red-50 px-2 py-1 text-xs text-red-700",
                     {t!("controls-missing")}
                 }
             }
             if can_write {
-                details { class: "rounded border border-gray-200 bg-white p-2",
+                details { class: "rounded-md border border-gray-200 bg-white p-2",
                     summary { class: "cursor-pointer text-xs font-medium text-gray-600",
                         {t!("insp-source-link")}
                     }
@@ -129,7 +129,7 @@ pub(super) fn ControlPanel(cx: EditorCx, widget: Widget, can_write: bool) -> Ele
                         p { class: "text-xs text-gray-500", {t!("insp-source-link-help")} }
                         select {
                             id: "insp-control",
-                            class: "w-full px-2 py-1.5 border border-gray-300 rounded text-sm bg-white",
+                            class: "w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm bg-white",
                             onchange: move |e| {
                                 let Ok(id) = e.value().parse::<Uuid>() else { return };
                                 patch_widget(
@@ -157,7 +157,7 @@ pub(super) fn ControlPanel(cx: EditorCx, widget: Widget, can_write: bool) -> Ele
                 }
             }
             details {
-                class: "rounded border border-gray-200 bg-white p-2",
+                class: "rounded-md border border-gray-200 bg-white p-2",
                 open: kind.has_options(),
                 summary { class: "cursor-pointer text-xs font-medium text-gray-600",
                     {t!("insp-control-domain")}
@@ -236,7 +236,7 @@ fn ControlInfo(control: UiControl) -> Element {
                 " · {domain}"
             }
             if names.is_empty() {
-                p { class: "rounded bg-amber-50 px-2 py-1 text-amber-800",
+                p { class: "rounded-md bg-amber-50 px-2 py-1 text-amber-800",
                     {t!("controls-idle-help")}
                 }
             } else {
@@ -300,14 +300,14 @@ pub(super) fn FlowDraft(control: UiControl, dirty: bool) -> Element {
     let ready = device().is_some() && target().is_some() && !dirty;
 
     rsx! {
-        details { class: "rounded border border-gray-200 bg-white p-2",
+        details { class: "rounded-md border border-gray-200 bg-white p-2",
             summary { class: "cursor-pointer text-xs font-medium text-teal-700",
                 {t!("insp-control-flow")}
             }
             div { class: "mt-2 space-y-1",
                 p { class: "text-xs text-gray-500", {t!("insp-control-flow-help")} }
                 select {
-                    class: "w-full px-2 py-1.5 border border-gray-300 rounded text-sm bg-white",
+                    class: "w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm bg-white",
                     onchange: move |e| {
                         let v = e.value();
                         let found = devices
@@ -332,7 +332,7 @@ pub(super) fn FlowDraft(control: UiControl, dirty: bool) -> Element {
                 }
                 if device().is_some() {
                     select {
-                        class: "w-full px-2 py-1.5 border border-gray-300 rounded text-sm bg-white",
+                        class: "w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm bg-white",
                         onchange: move |e| {
                             let v = e.value();
                             let found = targets
@@ -368,7 +368,7 @@ pub(super) fn FlowDraft(control: UiControl, dirty: bool) -> Element {
                     p { class: "text-xs text-amber-700", {t!("insp-control-flow-save-first")} }
                 }
                 button {
-                    class: "w-full rounded bg-teal-600 px-2 py-1 text-xs font-medium text-white disabled:opacity-40",
+                    class: "w-full rounded-md bg-teal-600 px-2 py-1 text-xs font-medium text-white disabled:opacity-40",
                     disabled: !ready,
                     onclick: move |_| {
                         if let (Some((_, slug)), Some(t)) = (device(), target()) {

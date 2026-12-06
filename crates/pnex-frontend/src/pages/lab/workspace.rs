@@ -1300,7 +1300,7 @@ fn BoxView(
                 on_select.call(index);
             },
             span {
-                class: "absolute left-0 -top-5 px-1 rounded text-xs font-medium text-white whitespace-nowrap",
+                class: "absolute left-0 -top-5 px-1 rounded-md text-xs font-medium text-white whitespace-nowrap",
                 style: "background: {color};",
                 "{label}"
             }
@@ -1336,7 +1336,7 @@ fn SuggestionView(
                 on_accept.call(index);
             },
             span {
-                class: "absolute left-0 -bottom-5 px-1 rounded text-xs text-white whitespace-nowrap opacity-90",
+                class: "absolute left-0 -bottom-5 px-1 rounded-md text-xs text-white whitespace-nowrap opacity-90",
                 style: "background: {color};",
                 "{label}"
             }

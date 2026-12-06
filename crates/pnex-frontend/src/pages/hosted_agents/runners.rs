@@ -153,7 +153,7 @@ fn JoinTokenDialog(joining: Signal<bool>) -> Element {
                         {t!("agents-runner-join-once", expires : super::short_date(& token.expires_at))}
                     }
                     div { class: "flex items-center gap-2",
-                        code { class: "flex-1 break-all rounded bg-gray-50 p-2 font-mono text-xs text-ink",
+                        code { class: "flex-1 break-all rounded-md bg-gray-50 p-2 font-mono text-xs text-ink",
                             {token.token.clone()}
                         }
                         button {
@@ -166,7 +166,7 @@ fn JoinTokenDialog(joining: Signal<bool>) -> Element {
                         }
                     }
                     p { class: "text-sm text-ink", {t!("agents-runner-join-install")} }
-                    pre { class: "overflow-auto rounded bg-gray-50 p-3 font-mono text-xs leading-5 text-ink",
+                    pre { class: "overflow-auto rounded-md bg-gray-50 p-3 font-mono text-xs leading-5 text-ink",
                         {commands}
                     }
                     button {

@@ -657,7 +657,7 @@ fn ObjectPanel(id: String, workspace: CaseWorkspace) -> Element {
                     {model::span(&e.event).map(|s| model::stamp(s.0, local)).unwrap_or_default()}
                 }
                 span { class: "min-w-0 flex-1 truncate text-ink", "{e.event.title}" }
-                span { class: "rounded border border-line-strong px-1.5 text-xs text-slate",
+                span { class: "rounded-md border border-line-strong px-1.5 text-xs text-slate",
                     {role_label(&role)}
                 }
             }
@@ -992,7 +992,7 @@ fn Ownership(id: String) -> Element {
                     "{title}"
                 }
                 if flag {
-                    span { class: "rounded border border-signal px-1 text-xs text-signal",
+                    span { class: "rounded-md border border-signal px-1 text-xs text-signal",
                         {t!("cw-own-beneficial")}
                     }
                 }

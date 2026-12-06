@@ -629,9 +629,9 @@ fn ItemView(
     let (id, lane_id) = (item.id.clone(), lane.clone());
     if matches!(item.kind, ItemKind::Signal | ItemKind::Proposal) {
         let chip = if item.kind == ItemKind::Signal {
-            "absolute flex max-w-48 -translate-x-1 items-center gap-1 rounded border border-dashed border-line-strong bg-surface px-1.5 text-xs leading-5 text-slate hover:border-signal"
+            "absolute flex max-w-48 -translate-x-1 items-center gap-1 rounded-md border border-dashed border-line-strong bg-surface px-1.5 text-xs leading-5 text-slate hover:border-signal"
         } else {
-            "absolute flex max-w-48 -translate-x-1 items-center gap-1 rounded border border-signal bg-signal-soft px-1.5 text-xs leading-5 text-ink"
+            "absolute flex max-w-48 -translate-x-1 items-center gap-1 rounded-md border border-signal bg-signal-soft px-1.5 text-xs leading-5 text-ink"
         };
         return rsx! {
             button {
@@ -782,14 +782,14 @@ fn SpanLane(
             for (i, (a, b)) in spans.iter().copied().enumerate() {
                 div {
                     key: "s{i}",
-                    class: "absolute top-1.5 h-4 rounded",
+                    class: "absolute top-1.5 h-4 rounded-md",
                     style: "left: {scale.pct(a)}%; width: max(2px, {scale.pct(b) - scale.pct(a)}%); background: color-mix(in srgb, {color} 28%, transparent); border: 1px solid color-mix(in srgb, {color} 60%, transparent)",
                 }
             }
             for (i, (a, b)) in holes.iter().copied().enumerate() {
                 div {
                     key: "g{i}",
-                    class: "absolute top-1.5 h-4 rounded",
+                    class: "absolute top-1.5 h-4 rounded-md",
                     style: "left: {scale.pct(a)}%; width: {scale.pct(b) - scale.pct(a)}%; background: repeating-linear-gradient(135deg, transparent 0 4px, var(--color-line-strong, #c3cbd3) 4px 5px)",
                 }
             }

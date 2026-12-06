@@ -64,7 +64,7 @@ fn CheckRow(check: CaseCheck) -> Element {
             span { class: "text-slate", {t!("cases-checks-since", at : since, runs : runs)} }
             for r in check.rules.iter().filter(|r| r.result != "ok") {
                 span {
-                    class: "rounded px-1.5 py-0.5 {result_class(&r.result)}",
+                    class: "rounded-md px-1.5 py-0.5 {result_class(&r.result)}",
                     title: r.reason.clone().unwrap_or_default(),
                     "{r.code}"
                 }

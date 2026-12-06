@@ -108,7 +108,7 @@ pub fn ControlTargetEditor(
         div { class: "space-y-2 rounded-lg border border-teal-100 bg-teal-50/40 p-2",
             p { class: "text-xs font-medium text-gray-500", {t!("insp-control")} }
             if pending {
-                div { class: "rounded border border-dashed border-teal-300 bg-white px-2 py-1.5 text-xs",
+                div { class: "rounded-md border border-dashed border-teal-300 bg-white px-2 py-1.5 text-xs",
                     p { class: "font-mono text-teal-800", "{reference}" }
                     p { class: "text-gray-500", {t!("annot-source-pending")} }
                 }
@@ -141,12 +141,12 @@ pub fn ControlTargetEditor(
                 }
             } else if let Some(d) = def.clone() {
                 if own {
-                    div { class: "rounded border border-teal-200 bg-white px-2 py-1.5 text-xs",
+                    div { class: "rounded-md border border-teal-200 bg-white px-2 py-1.5 text-xs",
                         p { class: "font-mono text-teal-800", "{reference}" }
                         p { class: "text-gray-500", {kind_text(d.spec.kind)} }
                     }
                 } else {
-                    div { class: "rounded border border-indigo-200 bg-white px-2 py-1.5 text-xs space-y-1",
+                    div { class: "rounded-md border border-indigo-200 bg-white px-2 py-1.5 text-xs space-y-1",
                         p { class: "text-indigo-800",
                             {t!("insp-source-shared", label : d.label.clone())}
                         }
@@ -171,12 +171,12 @@ pub fn ControlTargetEditor(
                     " · {spec_summary(&d.spec)}"
                 }
                 if d.listened_by.is_empty() {
-                    p { class: "rounded bg-amber-50 px-2 py-1 text-xs text-amber-800",
+                    p { class: "rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-800",
                         {t!("controls-idle-help")}
                     }
                 }
             } else if loaded {
-                div { class: "rounded bg-red-50 px-2 py-1 text-xs text-red-700 space-y-1",
+                div { class: "rounded-md bg-red-50 px-2 py-1 text-xs text-red-700 space-y-1",
                     p { {t!("controls-missing")} }
                     button {
                         class: "text-xs underline",
@@ -194,7 +194,7 @@ pub fn ControlTargetEditor(
                     }
                 }
             }
-            details { class: "rounded border border-gray-200 bg-white p-2",
+            details { class: "rounded-md border border-gray-200 bg-white p-2",
                 summary { class: "cursor-pointer text-xs font-medium text-gray-600",
                     {t!("insp-source-link")}
                 }

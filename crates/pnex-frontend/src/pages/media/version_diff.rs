@@ -95,7 +95,7 @@ fn DiffBody(diff: TextDiff) -> Element {
             for (i, h) in diff.hunks.iter().enumerate() {
                 div {
                     key: "{i}",
-                    class: "rounded border border-gray-200 p-2 space-y-1",
+                    class: "rounded-md border border-gray-200 p-2 space-y-1",
                     p { class: "text-xs text-gray-500",
                         match h.change {
                             Change::Added => t!("media-diff-added"),
@@ -106,14 +106,14 @@ fn DiffBody(diff: TextDiff) -> Element {
                     for (k, line) in h.before.iter().enumerate() {
                         p {
                             key: "b{k}",
-                            class: "rounded bg-red-50 px-2 text-red-800 line-through",
+                            class: "rounded-md bg-red-50 px-2 text-red-800 line-through",
                             "{line}"
                         }
                     }
                     for (k, line) in h.after.iter().enumerate() {
                         p {
                             key: "a{k}",
-                            class: "rounded bg-green-50 px-2 text-green-800",
+                            class: "rounded-md bg-green-50 px-2 text-green-800",
                             "{line}"
                         }
                     }

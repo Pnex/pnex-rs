@@ -247,7 +247,7 @@ pub fn DevicePanel(cx: EditorCx, by_source: BTreeMap<String, Vec<String>>) -> El
             }
             div { class: "space-y-3 overflow-y-auto p-3",
                 select {
-                    class: "w-full px-2 py-1.5 border border-gray-300 rounded text-sm bg-white",
+                    class: "w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm bg-white",
                     onchange: move |e| {
                         let v = e.value();
                         let found = devices
@@ -336,7 +336,7 @@ fn PinRow(
                 span { class: "truncate text-sm text-gray-800", "{pin}" }
                 div { class: "flex shrink-0 gap-1",
                     button {
-                        class: "rounded border border-amber-300 px-2 py-0.5 text-xs font-medium text-amber-800 hover:bg-amber-50",
+                        class: "rounded-md border border-amber-300 px-2 py-0.5 text-xs font-medium text-amber-800 hover:bg-amber-50",
                         onclick: move |_| {
                             add_home_from_device(
                                 cx,
@@ -350,7 +350,7 @@ fn PinRow(
                         {t!("db-from-device-add-light")}
                     }
                     button {
-                        class: "rounded bg-teal-600 px-2 py-0.5 text-xs font-medium text-white hover:bg-teal-700",
+                        class: "rounded-md bg-teal-600 px-2 py-0.5 text-xs font-medium text-white hover:bg-teal-700",
                         onclick: move |_| add_pin_card(cx, d.clone(), p.clone(), kind, m.clone(), created),
                         "{action}"
                     }
@@ -361,7 +361,7 @@ fn PinRow(
                     p { class: "text-xs text-amber-700", {t!("insp-control-flow-save-first")} }
                 } else {
                     button {
-                        class: "w-full rounded border border-teal-200 px-2 py-0.5 text-xs text-teal-700 hover:bg-teal-50",
+                        class: "w-full rounded-md border border-teal-200 px-2 py-0.5 text-xs text-teal-700 hover:bg-teal-50",
                         onclick: move |_| create_flow_draft(&control, &device, &DraftTarget::Pin(pin.clone())),
                         {t!("insp-control-flow-create")}
                     }
@@ -388,7 +388,7 @@ fn MetricRow(cx: EditorCx, device: String, metric: String, siblings: Vec<String>
             div { class: "flex flex-wrap gap-1",
                 if let Some((card, role, variant)) = suggestion {
                     button {
-                        class: "rounded border border-amber-300 px-1.5 py-0.5 text-xs text-amber-800 hover:bg-amber-50",
+                        class: "rounded-md border border-amber-300 px-1.5 py-0.5 text-xs text-amber-800 hover:bg-amber-50",
                         title: t!("db-from-device-home-card").to_string(),
                         onclick: move |_| {
                             let sources = suggested_sources(card, role, &sd, &sm, &siblings);

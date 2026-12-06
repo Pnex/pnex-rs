@@ -92,22 +92,22 @@ pub fn ProvenanceLine(p: Provenance, #[props(default)] approve: Option<ApproveTa
             span { {source_label(&p.source_ref)} }
             if p.ai_generated {
                 span {
-                    class: "rounded bg-violet-50 px-1.5 text-violet-800",
+                    class: "rounded-md bg-violet-50 px-1.5 text-violet-800",
                     title: p.ai_model.clone().unwrap_or_default(),
                     {t!("version-ai")}
                 }
             }
             if let Some(text) = reviewed {
-                span { class: "rounded bg-emerald-50 px-1.5 text-emerald-800", "{text}" }
+                span { class: "rounded-md bg-emerald-50 px-1.5 text-emerald-800", "{text}" }
             } else if p.ai_generated {
-                span { class: "rounded bg-amber-50 px-1.5 text-amber-800",
+                span { class: "rounded-md bg-amber-50 px-1.5 text-amber-800",
                     {t!("version-ai-unreviewed")}
                 }
             }
             if let Some(target) = pending {
                 button {
                     r#type: "button",
-                    class: "rounded border border-emerald-300 px-1.5 text-emerald-800 hover:bg-emerald-50",
+                    class: "rounded-md border border-emerald-300 px-1.5 text-emerald-800 hover:bg-emerald-50",
                     onclick: move |e| {
                         e.stop_propagation();
                         let target = target.clone();

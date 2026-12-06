@@ -206,7 +206,7 @@ pub fn ObjectsSourcePanel(cx: EditorCx, widget: Widget, can_write: bool) -> Elem
         return rsx! {
             div { class: "mb-3",
                 button {
-                    class: "w-full rounded border border-gray-300 px-2 py-1.5 text-sm",
+                    class: "w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm",
                     "data-testid": "objects-source-on",
                     disabled: !can_write,
                     onclick: move |_| {

@@ -64,7 +64,7 @@ pub const PANEL: &str = "rounded-lg border border-line bg-surface";
 #[component]
 pub fn LabelTag(name: String, value: Option<String>, children: Element) -> Element {
     rsx! {
-        span { class: "inline-flex items-stretch overflow-hidden rounded border border-line-strong bg-surface text-xs leading-4",
+        span { class: "inline-flex items-stretch overflow-hidden rounded-md border border-line-strong bg-surface text-xs leading-4",
             if let Some(value) = value {
                 span { class: "bg-gray-50 px-1.5 py-0.5 text-slate border-r border-line-strong",
                     "{name}"

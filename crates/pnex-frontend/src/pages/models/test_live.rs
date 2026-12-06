@@ -214,7 +214,7 @@ pub(super) fn TestLiveModal(
                     LiveInfo { result: r }
                 }
                 if let Some(url) = image_url() {
-                    div { class: "relative w-full bg-gray-900 rounded-lg overflow-hidden",
+                    div { class: "relative w-full scene bg-black rounded-lg overflow-hidden",
                         img {
                             class: "block w-full h-auto",
                             src: "{url}",
@@ -365,7 +365,7 @@ fn LiveInfo(result: LiveTestResult) -> Element {
             for w in r.warnings.iter() {
                 p {
                     key: "{w}",
-                    class: "text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1",
+                    class: "text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2 py-1",
                     {warning_text(w)}
                 }
             }

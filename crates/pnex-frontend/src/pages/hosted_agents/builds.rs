@@ -117,7 +117,7 @@ pub(super) fn BuildsPanel(
             }
             if log_of().is_some() {
                 h3 { class: "text-sm font-semibold text-ink", {t!("agents-log")} }
-                pre { class: "max-h-96 overflow-auto rounded bg-gray-50 p-3 text-xs leading-5 text-ink",
+                pre { class: "max-h-96 overflow-auto rounded-md bg-gray-50 p-3 text-xs leading-5 text-ink",
                     if shown.is_empty() {
                         {t!("agents-no-log")}
                     }

@@ -285,7 +285,7 @@ fn Header(
     #[props(default)] right: Option<Element>,
 ) -> Element {
     let halo = match &tint {
-        Some(c) => format!("background-color: {c}22; color: {c}"),
+        Some(c) => format!("background-color: color-mix(in srgb, {c} 13%, transparent); color: {c}"),
         None => "background-color: var(--color-gray-100, #f3f4f6); color: var(--color-gray-500, #6b7280)".to_string(),
     };
     rsx! {
@@ -317,10 +317,10 @@ fn Role(widget: Widget, home: HomeCardOptions, role: String) -> Element {
     }
 }
 
-const AMBER: &str = "#f59e0b";
-const TEAL: &str = "#0d9488";
-const RED: &str = "#dc2626";
-const BLUE: &str = "#2563eb";
+const AMBER: &str = "var(--color-warn, #c77700)";
+const TEAL: &str = "var(--color-ok, #2b7a4b)";
+const RED: &str = "var(--color-alarm, #b42318)";
+const BLUE: &str = "var(--color-signal, #0e7c9c)";
 
 #[component]
 fn LightCard(

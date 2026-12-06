@@ -183,7 +183,7 @@ fn SegmentRow(segment: MediaSegment) -> Element {
             }
             td { class: "td hidden text-gray-600 sm:table-cell", "{secs} s" }
             td { class: "td",
-                span { class: "inline-flex px-2 py-0.5 rounded text-xs font-medium {state_class(segment.state)}",
+                span { class: "inline-flex px-2 py-0.5 rounded-md text-xs font-medium {state_class(segment.state)}",
                     {state_label(segment.state)}
                 }
                 if let Some(err) = segment.error.as_deref() {

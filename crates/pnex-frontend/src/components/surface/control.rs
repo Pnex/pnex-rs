@@ -262,7 +262,7 @@ pub fn ControlBody(
                         input {
                             r#type: "number",
                             aria_label: "{title}",
-                            class: "min-w-0 flex-1 rounded border border-gray-300 px-2 py-1 text-sm",
+                            class: "min-w-0 flex-1 rounded-md border border-gray-300 px-2 py-1 text-sm",
                             min: "{min}",
                             max: "{max}",
                             step: "{step}",
@@ -272,7 +272,7 @@ pub fn ControlBody(
                         }
                         button {
                             r#type: "submit",
-                            class: "rounded bg-teal-600 px-2 py-1 text-xs font-medium text-white disabled:opacity-50",
+                            class: "rounded-md bg-teal-600 px-2 py-1 text-xs font-medium text-white disabled:opacity-50",
                             disabled: !interactive || draft().trim().is_empty(),
                             {t!("controls-send")}
                         }
@@ -313,7 +313,7 @@ pub fn ControlBody(
                     div { class: "flex flex-1 items-center px-3",
                         select {
                             aria_label: "{title}",
-                            class: "w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-sm disabled:opacity-50",
+                            class: "w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm disabled:opacity-50",
                             disabled: !interactive,
                             value: "{selected}",
                             onchange: move |e| {
@@ -477,12 +477,12 @@ pub fn ControlBody(
                 },
                 span { class: "truncate text-xs font-medium text-gray-500", "{title}" }
                 if missing {
-                    span { class: "shrink-0 rounded bg-red-50 px-1.5 text-xs font-medium text-red-700",
+                    span { class: "shrink-0 rounded-md bg-red-50 px-1.5 text-xs font-medium text-red-700",
                         {t!("controls-missing")}
                     }
                 } else if idle {
                     span {
-                        class: "shrink-0 rounded bg-amber-50 px-1.5 text-xs font-medium text-amber-700",
+                        class: "shrink-0 rounded-md bg-amber-50 px-1.5 text-xs font-medium text-amber-700",
                         title: t!("controls-idle-help").to_string(),
                         {t!("controls-idle")}
                     }

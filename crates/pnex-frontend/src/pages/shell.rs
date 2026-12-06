@@ -1208,7 +1208,7 @@ fn SearchHitRow(
     let navigator = use_navigator();
     rsx! {
         if is_group_start {
-            div { class: "px-3 pt-2 pb-1 text-xs font-semibold text-gray-400 bg-gray-50",
+            div { class: "px-3 pt-2 pb-1 text-xs font-semibold text-gray-500 bg-gray-50",
                 {t!(search_group_key(& entity_type))}
             }
         }

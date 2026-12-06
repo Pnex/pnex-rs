@@ -129,7 +129,7 @@ pub fn Controls() -> Element {
             rsx! {
                 if names.is_empty() {
                     span {
-                        class: "inline-flex rounded bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700",
+                        class: "inline-flex rounded-md bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700",
                         title: t!("controls-idle-help").to_string(),
                         {t!("controls-idle")}
                     }

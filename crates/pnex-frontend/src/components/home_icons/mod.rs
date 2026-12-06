@@ -103,7 +103,7 @@ pub fn HomeIconPicker(
             div { class: "flex items-center gap-2",
                 button {
                     r#type: "button",
-                    class: "flex h-8 w-8 items-center justify-center rounded border border-gray-300 bg-white text-gray-700 hover:bg-gray-50",
+                    class: "flex h-8 w-8 items-center justify-center rounded-md border border-gray-300 bg-white text-gray-700 hover:bg-gray-50",
                     disabled,
                     title: t!("hicon-picker").to_string(),
                     onclick: move |_| {
@@ -128,7 +128,7 @@ pub fn HomeIconPicker(
             if open() && !disabled {
                 div { class: "rounded-lg border border-gray-200 bg-white p-2",
                     input {
-                        class: "mb-2 w-full rounded border border-gray-300 px-2 py-1 text-xs",
+                        class: "mb-2 w-full rounded-md border border-gray-300 px-2 py-1 text-xs",
                         placeholder: t!("hicon-search").to_string(),
                         value: "{query}",
                         oninput: move |e| query.set(e.value()),
@@ -170,9 +170,9 @@ fn IconCell(id: String, title: String, selected: bool, on_pick: EventHandler<Str
             r#type: "button",
             class:
             if selected {
-                "flex h-8 items-center justify-center rounded bg-signal-600 text-white"
+                "flex h-8 items-center justify-center rounded-md bg-signal-600 text-white"
             } else {
-                "flex h-8 items-center justify-center rounded text-gray-700 hover:bg-gray-100"
+                "flex h-8 items-center justify-center rounded-md text-gray-700 hover:bg-gray-100"
             },
             title: "{title}",
             onclick: move |_| on_pick.call(pick.clone()),

@@ -404,7 +404,7 @@ fn Toolbar() -> Element {
                     sub: Some(model::day(cursor, local())),
                 }
                 button {
-                    class: "h-6 rounded border border-line px-1.5 text-xs text-slate hover:border-signal hover:text-signal",
+                    class: "h-6 rounded-md border border-line px-1.5 text-xs text-slate hover:border-signal hover:text-signal",
                     r#type: "button",
                     title: t!("cw-zone-toggle"),
                     onclick: move |_| local.set(!local()),
@@ -592,7 +592,7 @@ fn MiniBar() -> Element {
                 sub: Some(model::day(cursor, local())),
             }
             button {
-                class: "h-6 rounded border border-line px-1.5 text-xs text-slate hover:border-signal hover:text-signal",
+                class: "h-6 rounded-md border border-line px-1.5 text-xs text-slate hover:border-signal hover:text-signal",
                 r#type: "button",
                 title: t!("cw-zone-toggle"),
                 onclick: move |_| local.set(!local()),

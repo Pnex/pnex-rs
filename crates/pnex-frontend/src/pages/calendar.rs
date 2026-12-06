@@ -169,7 +169,7 @@ fn DayCell(
             for r in ranges {
                 button {
                     key: "{r.id}",
-                    class: "block w-full truncate rounded px-1 text-left {chip_class(occurrence_state(&r, now))}",
+                    class: "block w-full truncate rounded-md px-1 text-left {chip_class(occurrence_state(&r, now))}",
                     "data-range": "{r.id}",
                     "data-state": "{occurrence_state(&r, now)}",
                     title: "{r.label}",
@@ -279,7 +279,7 @@ pub fn OccurrenceDialog(
                 }
             },
             p { class: "text-sm",
-                span { class: "rounded px-1 {chip_class(state)}",
+                span { class: "rounded-md px-1 {chip_class(state)}",
                     {t!("calendar-state", state : state)}
                 }
             }
@@ -372,7 +372,7 @@ pub fn OccurrencesCard(object_id: String, can_write: bool) -> Element {
                                 let r = r.clone();
                                 move |_| open.set(Some(r.clone()))
                             },
-                            span { class: "rounded px-1 text-xs {chip_class(occurrence_state(&r, now))}",
+                            span { class: "rounded-md px-1 text-xs {chip_class(occurrence_state(&r, now))}",
                                 {t!("calendar-state", state : occurrence_state(& r, now))}
                             }
                             span { class: "font-mono",

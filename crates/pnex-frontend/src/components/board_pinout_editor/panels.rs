@@ -82,7 +82,7 @@ fn PinConfigPanel(
                 span { class: "text-xs text-gray-500", {gpio_label(pin.gpio)} }
             }
             span {
-                class: "inline-block w-3 h-3 rounded",
+                class: "inline-block w-3 h-3 rounded-md",
                 style: "background:{color}",
             }
             for w in pin.warnings {
@@ -136,7 +136,7 @@ pub(super) fn PinDrawer(
             },
             div { class: "flex items-center gap-2.5 border-b border-gray-200 px-4 py-3",
                 span {
-                    class: "inline-block h-2.5 w-2.5 shrink-0 rounded",
+                    class: "inline-block h-2.5 w-2.5 shrink-0 rounded-md",
                     style: "background:{dot}",
                 }
                 span { class: "min-w-0 truncate font-mono text-sm font-semibold text-gray-900",

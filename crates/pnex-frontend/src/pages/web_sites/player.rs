@@ -121,7 +121,7 @@ pub(super) fn Stage(run: Option<SiteRecipeRun>, index: usize) -> Element {
                 },
             }
             if running && live().is_some() {
-                span { class: "absolute left-3 top-3 rounded bg-alarm px-2 py-0.5 text-xs font-semibold text-white",
+                span { class: "absolute left-3 top-3 rounded-md bg-alarm px-2 py-0.5 text-xs font-semibold text-white",
                     {t!("web-sites-live")}
                 }
             }
@@ -418,7 +418,7 @@ fn ExtractCard(
         });
     };
     rsx! {
-        div { class: "rounded border border-line p-2 space-y-1",
+        div { class: "rounded-md border border-line p-2 space-y-1",
             div { class: "flex flex-wrap items-center gap-2 text-sm",
                 span { class: "font-medium text-ink", "{extract.name}" }
                 span { class: "text-xs text-slate",
@@ -427,7 +427,7 @@ fn ExtractCard(
                 }
                 match &diff {
                     Some(d) => rsx! {
-                        span { class: "rounded border border-amber-200 bg-amber-50 px-1.5 text-xs text-amber-800",
+                        span { class: "rounded-md border border-amber-200 bg-amber-50 px-1.5 text-xs text-amber-800",
                             {t!("web-sites-changed", summary : d.summary())}
                         }
                     },
@@ -456,7 +456,7 @@ fn ExtractCard(
                         for (i, h) in d.hunks.iter().enumerate() {
                             div {
                                 key: "{i}",
-                                class: "rounded bg-gray-50 p-1 text-xs",
+                                class: "rounded-md bg-gray-50 p-1 text-xs",
                                 for line in h.before.iter() {
                                     p { class: "text-alarm line-through whitespace-pre-wrap",
                                         "{line}"
@@ -471,7 +471,7 @@ fn ExtractCard(
                         }
                     }
                 }
-                pre { class: "max-h-96 overflow-auto whitespace-pre-wrap rounded bg-gray-50 p-2 text-xs text-ink",
+                pre { class: "max-h-96 overflow-auto whitespace-pre-wrap rounded-md bg-gray-50 p-2 text-xs text-ink",
                     "{extract.text}"
                 }
             }

@@ -22,7 +22,7 @@ pub fn MediaDownloadProgress(progress: Option<DownloadProgress>) -> Element {
         None => t!("media-downloading-received", received: mb(received)).to_string(),
     };
     rsx! {
-        div { class: "absolute inset-0 z-20 flex items-center justify-center bg-gray-900/80 pointer-events-none",
+        div { class: "absolute inset-0 z-20 flex items-center justify-center scene bg-black/70 pointer-events-none",
             div { class: "flex w-64 max-w-[80%] flex-col items-center gap-2",
                 Gerbe { size: 36, inherit: true }
                 span { class: "text-sm font-medium text-white", {t!("media-downloading")} }

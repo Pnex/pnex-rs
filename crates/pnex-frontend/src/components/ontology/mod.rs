@@ -261,16 +261,16 @@ pub fn mark_class(color: &str) -> &'static str {
     }
 }
 
-/// Hex of a property colour token, for SVG strokes (same palette as
+/// CSS colour of a property colour token, for SVG strokes (same palette as
 /// [`mark_class`] and map.js).
 pub fn tone_hex(color: &str) -> &'static str {
     match color {
-        "green" => "#22c55e",
-        "amber" => "#f59e0b",
-        "red" => "#ef4444",
-        "blue" => "#3b82f6",
-        "violet" => "#8b5cf6",
-        _ => "#9ca3af",
+        "green" => "var(--color-ok, #2b7a4b)",
+        "amber" => "var(--color-warn, #c77700)",
+        "red" => "var(--color-alarm, #b42318)",
+        "blue" => "var(--color-signal, #0e7c9c)",
+        "violet" => "var(--color-cat-3, #7b5a94)",
+        _ => "var(--color-idle, #8793a0)",
     }
 }
 

@@ -201,7 +201,7 @@ pub fn SecretField(
                     class: "flex items-center gap-2",
                     role: "group",
                     aria_labelledby: "{label_id}",
-                    span { class: "inline-flex items-center gap-1 rounded bg-green-50 border border-green-200 px-2 py-1 text-xs text-green-800",
+                    span { class: "inline-flex items-center gap-1 rounded-md bg-green-50 border border-green-200 px-2 py-1 text-xs text-green-800",
                         icons::Key { class: "h-3.5 w-3.5" }
                         {t!("secret-field-set")}
                         if let Some(name) = shown {

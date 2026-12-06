@@ -195,7 +195,7 @@ pub fn LinkTypesTab(tabs: Element) -> Element {
             let view = l.clone();
             rsx! {
                 if system {
-                    span { class: "rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-600", {t!("onto-system")} }
+                    span { class: "rounded-md bg-gray-100 px-2 py-0.5 text-xs text-gray-600", {t!("onto-system")} }
                 } else if admin {
                     if has_enum {
                         button {

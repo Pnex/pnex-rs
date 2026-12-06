@@ -22,6 +22,9 @@ fn violation(token: &str) -> Option<&'static str> {
     if token.contains("blue-") {
         return Some("the signal cyan is `signal-*`, not the stock blue scale");
     }
+    if token == "bg-gray-900" {
+        return Some("dark.css turns gray-900 light: a media scene is `scene bg-black`, an inverted fill is `bg-ink`");
+    }
     let size = token.strip_prefix("text-[")?;
     if size.ends_with("px]") || size.ends_with("rem]") {
         return Some("font sizes come from the scale (text-xs … text-3xl)");
@@ -38,6 +41,14 @@ fn dark_violation(token: &str) -> Option<&'static str> {
         .parse::<u16>()
         .is_ok()
         .then_some("dark.css mirrors the scales already: no `dark:` on a shade")
+}
+
+/// A solid black ground is a media scene: it carries `scene`, so overlay
+/// text keeps its day values on the dark theme (dark.css).
+fn scene_violation(literal: &str) -> Option<&'static str> {
+    let tokens: Vec<&str> = literal.split_whitespace().collect();
+    (tokens.contains(&"bg-black") && !tokens.contains(&"scene"))
+        .then_some("a solid `bg-black` is a media scene: add `scene`")
 }
 
 /// Every whitespace-separated token of every string literal of a line.
@@ -84,6 +95,11 @@ fn class_literals_follow_the_design_system() {
             if line.trim_start().starts_with("//") {
                 continue;
             }
+            for literal in line.split('"').skip(1).step_by(2) {
+                if let Some(rule) = scene_violation(literal) {
+                    findings.push(format!("{}:{} `{literal}`: {rule}", path.display(), no + 1));
+                }
+            }
             for token in literal_tokens(line) {
                 // Responsive and state variants carry the same rule.
                 let base = token.rsplit(':').next().unwrap_or(token);
@@ -107,6 +123,10 @@ fn violation_rules() {
     assert!(violation("text-[11px]").is_some());
     assert!(violation("text-xs").is_none());
     assert!(violation("text-[var(--x)]").is_none());
+    assert!(violation("bg-gray-900").is_some());
+    assert!(scene_violation("relative bg-black").is_some());
+    assert!(scene_violation("scene bg-black p-3").is_none());
+    assert!(scene_violation("bg-black/60 text-white").is_none());
     assert!(dark_violation("dark:bg-gray-950").is_some());
     assert!(dark_violation("dark:bg-red-900/40").is_some());
     assert!(dark_violation("dark:bg-black/60").is_none());

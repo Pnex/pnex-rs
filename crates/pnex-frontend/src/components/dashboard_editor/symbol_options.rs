@@ -75,7 +75,7 @@ pub fn SymbolOptionsPanel(cx: EditorCx, widget: Widget, can_write: bool) -> Elem
                     label { r#for: "symbol-options-field-1", class: FIELD_LABEL, {t!("sym-stroke")} }
                     input {
                         id: "symbol-options-field-1",
-                        class: "h-8 w-full cursor-pointer rounded border border-gray-300",
+                        class: "h-8 w-full cursor-pointer rounded-md border border-gray-300",
                         "type": "color",
                         disabled: !can_write,
                         value: "{stroke}",
@@ -89,7 +89,7 @@ pub fn SymbolOptionsPanel(cx: EditorCx, widget: Widget, can_write: bool) -> Elem
                     label { r#for: "symbol-options-field-2", class: FIELD_LABEL, {t!("sym-fill")} }
                     input {
                         id: "symbol-options-field-2",
-                        class: "h-8 w-full cursor-pointer rounded border border-gray-300",
+                        class: "h-8 w-full cursor-pointer rounded-md border border-gray-300",
                         "type": "color",
                         disabled: !can_write,
                         value: "{fill}",
@@ -103,7 +103,7 @@ pub fn SymbolOptionsPanel(cx: EditorCx, widget: Widget, can_write: bool) -> Elem
                     label { r#for: "symbol-options-field-3", class: FIELD_LABEL, {t!("sym-rotation")} }
                     select {
                         id: "symbol-options-field-3",
-                        class: "w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-sm",
+                        class: "w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm",
                         disabled: !can_write,
                         onchange: move |e| {
                             let v = e.value().parse::<u16>().unwrap_or(0);
@@ -209,7 +209,7 @@ pub fn SymbolOptionsPanel(cx: EditorCx, widget: Widget, can_write: bool) -> Elem
                             aria_labelledby: "symbol-options-states-label",
                             span { class: "text-xs text-gray-500", "≥" }
                             input {
-                                class: "w-24 rounded border border-gray-300 px-2 py-1 text-sm",
+                                class: "w-24 rounded-md border border-gray-300 px-2 py-1 text-sm",
                                 "type": "number",
                                 step: "any",
                                 disabled: !can_write,
@@ -227,7 +227,7 @@ pub fn SymbolOptionsPanel(cx: EditorCx, widget: Widget, can_write: bool) -> Elem
                                 },
                             }
                             input {
-                                class: "h-7 w-10 cursor-pointer rounded border border-gray-300",
+                                class: "h-7 w-10 cursor-pointer rounded-md border border-gray-300",
                                 "type": "color",
                                 disabled: !can_write,
                                 value: "{th.color}",

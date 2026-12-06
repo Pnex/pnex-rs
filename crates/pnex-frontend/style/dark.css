@@ -238,4 +238,30 @@
   --color-warn: #e39a2d;
   --color-warn-text: #f0b45a;
   --color-alarm: #f0645a;
+  --color-cat-1: #4bb6d3;
+  --color-cat-2: #e39a2d;
+  --color-cat-3: #c6add9;
+  --color-cat-4: #8fc4b6;
+  --color-cat-5: #e2a68b;
+  --color-cat-6: #a3b4d8;
+  --color-cat-7: #e58ab3;
+  --color-cat-8: #b5c75a;
+}
+
+/* A media scene (video, image, 3D, camera) keeps a black ground in both
+ * themes: its content is not themed. Inside it, white and the grays keep their
+ * day values, so overlay text (`text-white`, `text-gray-300`) stays light. */
+:root[data-theme="dark"] .scene {
+  --color-white: #fff;
+  --color-gray-50: #f7f9fa;
+  --color-gray-100: #eef1f4;
+  --color-gray-200: #e4e9ee;
+  --color-gray-300: #d5dbe1;
+  --color-gray-400: #a9b3bd;
+  --color-gray-500: #5e6a77;
+  --color-gray-600: #4c5966;
+  --color-gray-700: #36424e;
+  --color-gray-800: #232e39;
+  --color-gray-900: #16212b;
+  --color-gray-950: #0e151c;
 }

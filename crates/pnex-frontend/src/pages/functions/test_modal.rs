@@ -99,7 +99,7 @@ pub(super) fn FunctionTestModal(
                                 if has_port_rows {
                                     div { class: "space-y-1.5",
                                         for (label, muted, pretty) in port_rows {
-                                            div { class: "flex items-start gap-2 rounded-lg bg-gray-900 p-2",
+                                            div { class: "flex items-start gap-2 rounded-lg bg-ink p-2",
                                                 span { class: "shrink-0 w-40 text-xs text-cyan-300 font-mono pt-0.5 truncate",
                                                     {label}
                                                 }
@@ -116,7 +116,7 @@ pub(super) fn FunctionTestModal(
                                         }
                                     }
                                 } else {
-                                    pre { class: "rounded-lg bg-gray-900 text-gray-100 p-3 text-xs font-mono overflow-x-auto",
+                                    pre { class: "rounded-lg bg-ink text-gray-100 p-3 text-xs font-mono overflow-x-auto",
                                         {serde_json::to_string_pretty(&resp.outputs).unwrap_or_default()}
                                     }
                                     p { class: "text-xs text-gray-500 italic mt-1", {t!("functions-test-no-outputs")} }
@@ -183,7 +183,7 @@ fn test_field(
                 },
                 FunctionType::Bool => rsx! {
                     input {
-                        class: "h-4 w-4 text-signal-600 border-gray-300 rounded",
+                        class: "h-4 w-4 text-signal-600 border-gray-300 rounded-md",
                         r#type: "checkbox",
                         checked: raw == "true",
                         onchange: move |event| setter(event.checked().to_string()),

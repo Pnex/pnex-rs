@@ -387,7 +387,7 @@ pub(crate) fn RecordingPlayer(
 
     rsx! {
         div { class: "space-y-3",
-            div { class: "relative aspect-video bg-gray-900 rounded-lg overflow-hidden flex items-center justify-center",
+            div { class: "relative aspect-video scene bg-black rounded-lg overflow-hidden flex items-center justify-center",
                 if let Some(src) = url() {
                     img {
                         class: "w-full h-full object-contain",

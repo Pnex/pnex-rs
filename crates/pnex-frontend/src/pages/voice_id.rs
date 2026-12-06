@@ -78,7 +78,7 @@ pub fn VoiceId() -> Element {
         .secondary(),
         Column::new(t!("voice-col-status").to_string(), |p: &VoiceProfileView| {
             rsx! {
-                span { class: "rounded bg-gray-100 px-2 py-0.5 text-xs text-ink", {status_label(p.status.wire())} }
+                span { class: "rounded-md bg-gray-100 px-2 py-0.5 text-xs text-ink", {status_label(p.status.wire())} }
             }
         }),
     ];

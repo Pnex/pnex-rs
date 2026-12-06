@@ -148,7 +148,7 @@ pub fn MeshViewer(
 
     rsx! {
         div { class: "space-y-3",
-            div { class: "relative rounded-lg bg-gray-900 overflow-hidden",
+            div { class: "relative rounded-lg scene bg-black overflow-hidden",
                 div {
                     id: "{host_id}",
                     class: "w-full h-[420px]",

@@ -118,7 +118,7 @@ pub(super) fn MediaPreview(
         // `relative`: the container anchors the HD overlay (absolute
         // inset-0).
         div {
-            class: "relative bg-gray-900 rounded-lg overflow-hidden flex items-center justify-center min-h-[300px]",
+            class: "relative scene bg-black rounded-lg overflow-hidden flex items-center justify-center min-h-[300px]",
             // Kind + version pills (top-RIGHT overlay, non-interactive —
             // never above the 360 drags; top-left is owned by pannellum's
             // native zoom/fullscreen controls, seen overlapping on screen).

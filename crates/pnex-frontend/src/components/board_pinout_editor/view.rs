@@ -83,16 +83,16 @@ pub(super) fn cap_color(fns: &[String], kind: Option<&str>) -> (&'static str, &'
         }
     };
     match key {
-        "power" => ("#e11d48", "board-legend-power"),
-        "gnd" => ("#334155", "board-legend-gnd"),
-        "en" => ("#a1a1aa", "board-legend-en"),
-        "adc" => ("#f59e0b", "board-legend-adc"),
-        "touch" => ("#ec4899", "board-legend-touch"),
-        "dac" => ("#f97316", "board-legend-dac"),
-        "i2c" => ("#14b8a6", "board-legend-i2c"),
-        "spi" => ("#8b5cf6", "board-legend-spi"),
-        "uart" => ("#0ea5e9", "board-legend-uart"),
-        _ => ("#64748b", "board-legend-gpio"),
+        "power" => ("var(--color-alarm, #b42318)", "board-legend-power"),
+        "gnd" => ("var(--color-ink, #16212b)", "board-legend-gnd"),
+        "en" => ("var(--color-idle, #8793a0)", "board-legend-en"),
+        "adc" => ("var(--color-cat-2, #c77700)", "board-legend-adc"),
+        "touch" => ("var(--color-cat-7, #b8487a)", "board-legend-touch"),
+        "dac" => ("var(--color-cat-5, #a4573a)", "board-legend-dac"),
+        "i2c" => ("var(--color-cat-4, #3d7266)", "board-legend-i2c"),
+        "spi" => ("var(--color-cat-3, #7b5a94)", "board-legend-spi"),
+        "uart" => ("var(--color-cat-1, #0e7c9c)", "board-legend-uart"),
+        _ => ("var(--color-slate, #4c5966)", "board-legend-gpio"),
     }
 }
 
@@ -213,7 +213,7 @@ pub(super) fn legend_of(views: &[PinView]) -> Vec<(&'static str, &'static str)> 
                 .iter()
                 .find(|v| v.legend_key == k)
                 .map(|v| v.color)
-                .unwrap_or("#64748b");
+                .unwrap_or("var(--color-slate, #4c5966)");
             (k, color)
         })
         .collect()

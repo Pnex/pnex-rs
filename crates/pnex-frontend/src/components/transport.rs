@@ -308,7 +308,7 @@ pub fn MediaPlayer(
                 div { class: "relative",
                     video {
                         id: "{id}",
-                        class: "w-full max-h-[420px] rounded-lg bg-gray-900 cursor-pointer",
+                        class: "w-full max-h-[420px] rounded-lg scene bg-black cursor-pointer",
                         src: "{src}",
                         preload: "metadata",
                         "playsinline": "true",

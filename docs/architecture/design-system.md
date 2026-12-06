@@ -45,13 +45,15 @@ flowchart LR
 | `signal` / `signal-soft` | `#0e7c9c` / `#e3f2f6` | interactif, sélection |
 | `mark` | `#e5482d` | repère de navigation |
 | `ok` / `idle` / `warn` / `alarm` | `#2b7a4b` / `#8793a0` / `#c77700` / `#b42318` | états |
+| `cat-1` … `cat-8` | `#0e7c9c` … `#6b7f1e` | catégories (locuteurs, personnes, types de broche, teintes de propriété) ; jamais un état |
 
 - **Gris** : l'échelle `gray-*` de Tailwind est réaccordée sur le gris acier. Les classes existantes suivent l'identité sans réécriture.
 - **Cyan** : le signal a son échelle `signal-50` … `signal-950`. `design_guard` refuse toute classe `blue-*`.
 - **Typographie** : IBM Plex Sans (400/500/600) et IBM Plex Mono (400/500). Un sous-ensemble latin est embarqué en data URI dans `style/fonts.css`, pour un rendu identique sur web, desktop et APK hors ligne. Le mono sert seulement au code, aux clés et aux identifiants.
 - **Licence des polices** : SIL OFL 1.1 (`style/fonts-OFL.txt`). C'est l'exception à la règle MIT/BSD/Apache, propre aux polices. L'OFL est permissive et non contaminante.
 - **Tailles** : 12 / 14 / 16 / 18 / 20 / 24 / 30 px (`text-xs` … `text-3xl`). `design_guard` refuse une taille arbitraire (`text-[11px]`), un libellé en majuscules et un espacement de lettres.
-- **Rayons** : 6 px pour les contrôles (`rounded-md`), 8 à 10 px pour les surfaces et les modales. La pastille ronde sert seulement aux états.
+- **Catégories** : une seule palette de 8 jetons `cat-*`. Une couleur dessinée en SVG ou en style s'écrit `var(--color-cat-n, #hex)`. Un état prend `ok`, `warn`, `idle` ou `alarm`, jamais une couleur de catégorie. Les cadres de détection dessinés sur une photo gardent leur propre palette : la photo ne suit pas le thème.
+- **Rayons** : 6 px (`rounded-md`) pour tout ce qui n'est pas une surface (contrôle, étiquette, badge, puce de code). 8 px (`rounded-lg`) pour une surface et une modale, 12 px (`rounded-xl`) pour la feuille du bas sur téléphone. Une marque de moins de 12 px (pastille de légende, tic) prend `rounded-sm`. `design_guard` refuse `rounded` nu. La pastille ronde (`rounded-full`) sert aux états, aux avatars, aux interrupteurs et au bouton flottant.
 
 ## 3. Mode sombre
 
@@ -69,6 +71,12 @@ sequenceDiagram
 ```
 
 `style/dark.css` redéfinit les variables. Les échelles de Tailwind sont miroitées (50 ↔ 950) : une teinte `-50` reste la plus discrète. Le gris acier passe en gris de nuit, le cyan s'éclaircit et `white` devient la surface sombre. La clé `pnex.theme` évite un flash au démarrage. La variante `dark:` suit l'attribut `data-theme` (`@custom-variant`). Toutes les pages suivent sans modification.
+
+Deux cas ne suivent pas le miroir :
+- **Scène de média** (vidéo, image, caméra, vue 3D) : son contenu ne suit pas le thème. Elle prend `scene bg-black`. Dans `.scene`, `white` et les gris gardent leurs valeurs de jour : le texte posé sur le média (`text-white`, `text-gray-300`) reste clair.
+- **Fond inversé** (bouton ou pastille sombre en clair, console) : il prend `bg-ink`, qui s'inverse avec le thème.
+
+`design_guard` refuse `bg-gray-900`, qui devient clair en sombre, et un `bg-black` plein sans `scene`.
 
 ## 4. Primitives (`crates/pnex-frontend/src/components/ui.rs`)
 
@@ -237,6 +245,11 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Événement commercial avec un coût, où l'on rencontre des prospects (Q-AG1) | Salon | Trade show | — |
 | Liste des pièces d'un modèle d'appareil, bornée par série, date et variante (parts-docs.md D960) | Nomenclature | Parts list | pas « BOM » ni « bill of materials » |
 | Écriture d'une pièce chez un fabricant ou un distributeur, gardée normalisée (D961) | Référence de pièce | Part reference | pas le numéro interne de l'org (« Référence interne ») |
+| Objet physique qui mesure ou agit, relié à PNeX (carte, caméra, agent edge) | Appareil | Device | pas « device » en français ; les routes et le code gardent `device` |
+| Service qui garde les mesures et l'historique (télémétrie, événements) | Service de mesures | Metrics service | pas le nom du produit, sauf sur les pages d'admin plateforme |
+| Service qui authentifie les membres | Serveur de connexion | Sign-in server | pas le nom du produit, sauf sur les pages d'admin plateforme |
+| Mémoire des dernières valeurs, lue par les flows et les tableaux de bord live | Cache live | Live cache | pas le nom du produit, sauf sur les pages d'admin plateforme |
+| Donnée portée par un message de flow (`msg.payload`) | Payload | Payload | terme technique des flows, défini dans l'aide de l'éditeur ; pas « charge utile » |
 | Classement libre d'un objet, pour filtrer et chercher (D42) | Étiquettes | Labels | ni une propriété d'ontologie, ni une annotation |
 | Fait métier typé d'un objet | Propriété | Property | une étiquette |
 | Relation typée entre deux objets | Lien | Link | une étiquette |

@@ -147,7 +147,7 @@ pub fn PagesPanel(
                             }
                             if p.id == conclusion {
                                 span {
-                                    class: "rounded bg-signal-soft px-1.5 py-0.5 text-xs font-medium text-signal",
+                                    class: "rounded-md bg-signal-soft px-1.5 py-0.5 text-xs font-medium text-signal",
                                     "data-testid": "case-page-conclusion",
                                     {t!("case-page-conclusion")}
                                 }

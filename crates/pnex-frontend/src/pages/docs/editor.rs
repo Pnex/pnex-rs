@@ -50,7 +50,7 @@ const CHROME: &[(&str, &str)] = &[
 const LIVE_STALE_MS: u64 = 300_000;
 
 const HEADER_BTN: &str =
-    "inline-flex items-center gap-1 rounded px-2 py-1 text-sm text-gray-600 hover:bg-gray-100";
+    "inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-gray-600 hover:bg-gray-100";
 
 /// Stable cursor color of a user (presence).
 fn user_color(id: i64) -> &'static str {
@@ -271,7 +271,7 @@ pub fn DocEditor(id: Uuid) -> Element {
                         span { class: "px-2", {t!("docs-peers", count : s.peers)} }
                     }
                     if !can_write {
-                        span { class: "rounded bg-gray-100 px-2 py-0.5 text-xs",
+                        span { class: "rounded-md bg-gray-100 px-2 py-0.5 text-xs",
                             {t!("docs-read-only")}
                         }
                     }
@@ -385,7 +385,7 @@ fn TitleField(id: Uuid, title: Signal<String>, can_write: bool) -> Element {
     rsx! {
         input {
             class: "w-full bg-transparent text-4xl font-bold text-gray-900 outline-none placeholder:text-gray-300",
-            class: if error() { "rounded ring-1 ring-red-400" },
+            class: if error() { "rounded-md ring-1 ring-red-400" },
             aria_label: t!("docs-field-title"),
             placeholder: t!("docs-field-title"),
             value: "{title}",
@@ -418,7 +418,7 @@ fn LinkBar(host: String, href: String, link_href: Signal<Option<String>>) -> Ele
     rsx! {
         div { class: "mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 p-2",
             input {
-                class: "min-w-0 flex-1 rounded border border-gray-300 px-2 py-1 text-sm",
+                class: "min-w-0 flex-1 rounded-md border border-gray-300 px-2 py-1 text-sm",
                 placeholder: "https://",
                 aria_label: t!("docs-cmd-link"),
                 value: "{href}",

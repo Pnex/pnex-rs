@@ -31,11 +31,11 @@ fn CommandBlock(command: String) -> Element {
     let to_copy = command.clone();
     rsx! {
         div { class: "relative",
-            pre { class: "whitespace-pre-wrap break-all rounded-lg bg-gray-900 p-3 pr-20 font-mono text-xs text-green-300",
+            pre { class: "whitespace-pre-wrap break-all rounded-lg bg-ink p-3 pr-20 font-mono text-xs text-green-300",
                 "{command}"
             }
             button {
-                class: "absolute right-2 top-2 rounded bg-gray-700 px-2 py-1 text-xs text-white hover:bg-gray-600",
+                class: "absolute right-2 top-2 rounded-md bg-gray-700 px-2 py-1 text-xs text-white hover:bg-gray-600",
                 r#type: "button",
                 onclick: move |_| {
                     crate::util::copy_text(&to_copy);

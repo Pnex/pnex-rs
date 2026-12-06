@@ -79,7 +79,7 @@ pub fn NoticesTab(channels: Vec<NotifyChannel>, can_write: bool) -> Element {
         Column::new(t!("notices-col-text").to_string(), |r: &NoticeTemplate| {
             rsx! {
                 if r.overridden {
-                    span { class: "rounded bg-signal-soft px-2 py-0.5 text-xs font-medium text-ink",
+                    span { class: "rounded-md bg-signal-soft px-2 py-0.5 text-xs font-medium text-ink",
                         {t!("notices-text-own")}
                     }
                 } else {

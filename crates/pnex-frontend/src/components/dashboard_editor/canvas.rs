@@ -246,8 +246,8 @@ fn WidgetElement(
         (false, false) => {
             "bg-white shadow-sm rounded-lg ring-1 ring-gray-200 hover:ring-signal-300"
         }
-        (true, true) => "rounded ring-2 ring-signal-500",
-        (true, false) => "rounded hover:ring-1 hover:ring-signal-300",
+        (true, true) => "rounded-md ring-2 ring-signal-500",
+        (true, false) => "rounded-md hover:ring-1 hover:ring-signal-300",
     };
     let busy = matches!(
         interaction,

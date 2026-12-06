@@ -95,7 +95,7 @@ pub fn AdminStatus() -> Element {
             }
             AgentLimitsCard {}
             SystemMailCard {}
-            section { class: "mt-8 bg-white rounded-lg shadow p-5",
+            section { class: "mt-8 rounded-lg border border-line bg-surface p-5",
                 SecretsRekey {
                     stale: stale_secrets(&status.value().read()),
                     on_done: move |_| reload.with_mut(|r| *r += 1),
@@ -256,7 +256,7 @@ fn ComponentCard(comp: ComponentStatus) -> Element {
         None,
     );
     rsx! {
-        section { class: "bg-white rounded-lg shadow p-5 space-y-3",
+        section { class: "rounded-lg border border-line bg-surface p-5 space-y-3",
             div { class: "flex items-center justify-between gap-2",
                 h2 { class: "font-semibold text-gray-900", {title} }
                 span { class: "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium {pill_class}",
@@ -268,7 +268,7 @@ fn ComponentCard(comp: ComponentStatus) -> Element {
                 p { class: "text-xs text-gray-500", {t!("admin-status-latency", ms : ms)} }
             }
             if let Some(detail) = comp.detail.clone() {
-                p { class: "text-xs text-gray-600 bg-gray-50 rounded p-2 font-mono break-all",
+                p { class: "text-xs text-gray-600 bg-gray-50 rounded-md p-2 font-mono break-all",
                     {detail}
                 }
             }
@@ -310,9 +310,9 @@ fn MetricRow(metric: StatusMetric) -> Element {
             }
             dd { class: "text-gray-900 font-medium text-right", {value} }
             if let Some(r) = ratio {
-                dd { class: "basis-full mt-1 h-1.5 bg-gray-100 rounded",
+                dd { class: "basis-full mt-1 h-1.5 bg-gray-100 rounded-md",
                     div {
-                        class: "h-1.5 rounded {bar_class}",
+                        class: "h-1.5 rounded-md {bar_class}",
                         style: "width: {r * 100.0:.1}%",
                     }
                 }
@@ -348,7 +348,7 @@ fn OrgsOverview() -> Element {
         _ => None,
     };
     rsx! {
-        section { class: "mt-8 bg-white rounded-lg shadow p-5 space-y-4",
+        section { class: "mt-8 rounded-lg border border-line bg-surface p-5 space-y-4",
             div {
                 h2 { class: "text-lg font-semibold text-gray-900", {t!("admin-orgs-title")} }
                 p { class: "text-sm text-gray-600", {t!("admin-orgs-help")} }
@@ -431,7 +431,7 @@ fn PlatformDefaultRetention(days: Option<u32>, on_saved: Callback<()>) -> Elemen
             div { class: "flex gap-2",
                 input {
                     id: "admin-retention-global",
-                    class: "w-24 px-2 py-1 border border-gray-300 rounded",
+                    class: "w-24 px-2 py-1 border border-gray-300 rounded-md",
                     r#type: "number",
                     min: "1",
                     max: "3650",
@@ -520,7 +520,7 @@ fn OrgRow(row: OrgSystemRow, tiers: Vec<TierOption>, on_saved: Callback<()>) -> 
             td { class: "py-2 pr-4 font-medium text-gray-900", {row.name.clone()} }
             td { class: "py-2 pr-4",
                 select {
-                    class: "px-2 py-1 border border-gray-300 rounded bg-white text-gray-700",
+                    class: "px-2 py-1 border border-gray-300 rounded-md bg-white text-gray-700",
                     aria_label: "{tier_label}",
                     disabled: busy(),
                     onchange: move |e| save_tier(e.value()),
@@ -542,7 +542,7 @@ fn OrgRow(row: OrgSystemRow, tiers: Vec<TierOption>, on_saved: Callback<()>) -> 
             td { class: "py-2 pr-4",
                 div { class: "flex gap-2",
                     input {
-                        class: "w-24 px-2 py-1 border border-gray-300 rounded",
+                        class: "w-24 px-2 py-1 border border-gray-300 rounded-md",
                         aria_label: "{override_label}",
                         r#type: "number",
                         min: "1",
@@ -661,7 +661,7 @@ fn TableQuotaCell(org_id: i64, org: String) -> Element {
             }
             div { class: "flex gap-2",
                 input {
-                    class: "w-24 px-2 py-1 border border-gray-300 rounded",
+                    class: "w-24 px-2 py-1 border border-gray-300 rounded-md",
                     aria_label: "{label}",
                     r#type: "number",
                     min: "1",
@@ -772,7 +772,7 @@ fn AgentLimitsCard() -> Element {
         api::system::agent_limits().await
     });
     rsx! {
-        section { class: "mt-8 bg-white rounded-lg shadow p-5 space-y-4",
+        section { class: "mt-8 rounded-lg border border-line bg-surface p-5 space-y-4",
             div {
                 h2 { class: "text-lg font-semibold text-gray-900", {t!("system-agents-title")} }
                 p { class: "text-sm text-gray-600", {t!("system-agents-help")} }
@@ -1005,7 +1005,7 @@ fn SystemMailCard() -> Element {
         });
     };
     rsx! {
-        section { class: "mt-8 bg-white rounded-lg shadow p-5 space-y-4",
+        section { class: "mt-8 rounded-lg border border-line bg-surface p-5 space-y-4",
             div {
                 h2 { class: "text-lg font-semibold text-gray-900", {t!("system-mail-title")} }
                 p { class: "text-sm text-gray-600", {t!("system-mail-help")} }

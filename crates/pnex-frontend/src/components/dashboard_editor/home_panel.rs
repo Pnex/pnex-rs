@@ -120,7 +120,7 @@ pub fn HomePanel(cx: EditorCx, widget: Widget, can_write: bool, catalog: SourceC
                 }
                 select {
                     id: "home-panel-field-1",
-                    class: "w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-sm",
+                    class: "w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm",
                     disabled: !can_write,
                     value: home.variant.clone().unwrap_or_default(),
                     onchange: move |e| {
@@ -138,7 +138,7 @@ pub fn HomePanel(cx: EditorCx, widget: Widget, can_write: bool, catalog: SourceC
                 }
                 input {
                     id: "home-panel-field-2",
-                    class: "w-full rounded border border-gray-300 px-2 py-1 text-sm",
+                    class: "w-full rounded-md border border-gray-300 px-2 py-1 text-sm",
                     inputmode: "decimal",
                     placeholder: "0.5",
                     disabled: !can_write,
@@ -228,7 +228,7 @@ fn RoleSource(
             }
             select {
                 id: "home-panel-role-{role}",
-                class: "w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-sm",
+                class: "w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm",
                 disabled: !can_write,
                 value: "{selected}",
                 onchange: move |e| {
@@ -274,7 +274,7 @@ fn RoleSource(
             }
             if telemetry {
                 select {
-                    class: "w-full rounded border border-gray-300 bg-white px-2 py-1 text-xs",
+                    class: "w-full rounded-md border border-gray-300 bg-white px-2 py-1 text-xs",
                     disabled: !can_write,
                     value: "{window}",
                     onchange: move |e| {
@@ -396,7 +396,7 @@ fn RoleControl(
     let reference = format!("#{widget_id}.{role}");
     let card = home.card;
     rsx! {
-        div { class: "space-y-1 rounded border border-gray-200 bg-white p-2",
+        div { class: "space-y-1 rounded-md border border-gray-200 bg-white p-2",
             label { class: "flex items-center gap-2 text-xs text-gray-700",
                 if !required {
                     input {
@@ -513,7 +513,7 @@ fn WeatherBind(cx: EditorCx, widget: Widget, catalog: SourceCatalog, can_write: 
             }
             select {
                 id: "home-panel-field-3",
-                class: "w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-sm",
+                class: "w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm",
                 disabled: !can_write,
                 value: "{current_key}",
                 onchange: move |e| {
@@ -533,7 +533,7 @@ fn WeatherBind(cx: EditorCx, widget: Widget, catalog: SourceCatalog, can_write: 
             }
             select {
                 id: "home-panel-field-4",
-                class: "w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-sm",
+                class: "w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm",
                 disabled: !can_write,
                 value: "{daily_key}",
                 onchange: move |e| {

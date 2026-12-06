@@ -59,13 +59,13 @@ pub fn BrowserEndpoints(can_manage: bool) -> Element {
                     p { class: "text-sm text-slate", {t!("browser-endpoints-empty")} }
                 },
                 Some(Ok(rows)) => rsx! {
-                    ul { class: "divide-y divide-line rounded border border-line",
+                    ul { class: "divide-y divide-line rounded-md border border-line",
                         for e in rows.clone() {
                             li { key: "{e.id}", class: "p-2 space-y-1",
                                 div { class: "flex flex-wrap items-center gap-2 text-sm",
                                     span { class: "font-medium text-ink", "{e.name}" }
                                     if e.is_default {
-                                        span { class: "rounded border border-line px-1.5 text-xs text-slate",
+                                        span { class: "rounded-md border border-line px-1.5 text-xs text-slate",
                                             {t!("browser-endpoints-default")}
                                         }
                                     }
@@ -126,7 +126,7 @@ fn TestReport(result: Result<BrowserTestResult, String>) -> Element {
             p { class: "text-sm text-slate", "{m}" }
         },
         Ok(r) => rsx! {
-            div { class: "rounded bg-gray-50 p-2 text-sm space-y-1",
+            div { class: "rounded-md bg-gray-50 p-2 text-sm space-y-1",
                 p { class: if r.ok { "font-medium text-green-800" } else { "font-medium text-alarm" },
                     if r.ok {
                         {t!("browser-endpoints-test-ok", ms : r.latency_ms)}
@@ -192,7 +192,7 @@ fn EndpointForm(form: Form, on_done: EventHandler<()>, on_cancel: EventHandler<(
         });
     };
     rsx! {
-        div { class: "rounded border border-line p-3 space-y-2",
+        div { class: "rounded-md border border-line p-3 space-y-2",
             label { class: "block text-xs text-gray-600", {t!("browser-endpoints-name")} }
             input {
                 class: INPUT,

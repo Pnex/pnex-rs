@@ -71,7 +71,7 @@ pub fn HierarchyPanel(id: String, initial: HierarchyView, types: Vec<ObjectTypeV
                                 }
                             }
                             if n.white_space {
-                                span { class: "rounded border border-dashed border-gray-300 px-1 text-xs text-gray-500",
+                                span { class: "rounded-md border border-dashed border-gray-300 px-1 text-xs text-gray-500",
                                     {t!("onto-hierarchy-white-space")}
                                 }
                             }
@@ -136,7 +136,7 @@ fn Coverage(view: HierarchyView, types: Vec<ObjectTypeView>, gaps_only: Signal<b
     }
     rsx! {
         div {
-            class: "flex flex-wrap items-center gap-3 rounded border border-gray-200 bg-gray-50 p-2 text-xs text-gray-700",
+            class: "flex flex-wrap items-center gap-3 rounded-md border border-gray-200 bg-gray-50 p-2 text-xs text-gray-700",
             "data-testid": "onto-hierarchy-coverage",
             for c in view.counts.iter() {
                 span {

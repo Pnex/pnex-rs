@@ -262,7 +262,7 @@ fn PageRow(page: SitePage, open: Signal<Option<String>>) -> Element {
     rsx! {
         li { class: "py-2 space-y-1",
             div { class: "flex flex-wrap items-center gap-2",
-                span { class: "rounded bg-gray-100 px-2 py-0.5 text-xs", {state_label(&page.state)} }
+                span { class: "rounded-md bg-gray-100 px-2 py-0.5 text-xs", {state_label(&page.state)} }
                 a {
                     class: "text-signal-700 hover:underline break-all",
                     href: "{page.url}",
@@ -308,7 +308,7 @@ fn ProofList(page_id: String) -> Element {
                         p { class: "font-mono break-all text-gray-500", "{sha}" }
                     }
                     if let Some(m) = &p.manifest {
-                        pre { class: "max-h-48 overflow-auto rounded bg-gray-50 p-2 font-mono",
+                        pre { class: "max-h-48 overflow-auto rounded-md bg-gray-50 p-2 font-mono",
                             {serde_json::to_string_pretty(m).unwrap_or_default()}
                         }
                     }

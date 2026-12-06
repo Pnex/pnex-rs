@@ -264,9 +264,9 @@ pub(super) fn AddMenu() -> Element {
     let undated = (ws.data)().map_or(0, |w| w.undated.len());
     let tab = |on: bool| {
         if on {
-            "rounded-md px-2.5 py-1 text-sm bg-signal-soft text-signal font-medium"
+            crate::components::ui::TAB_ACTIVE
         } else {
-            "rounded-md px-2.5 py-1 text-sm text-slate hover:bg-gray-50"
+            crate::components::ui::TAB
         }
     };
     rsx! {
@@ -290,7 +290,7 @@ pub(super) fn AddMenu() -> Element {
                 role: "dialog",
                 "aria-label": t!("cw-add"),
                 "data-testid": "case-add-panel",
-                div { class: "flex gap-1", role: "tablist",
+                div { class: crate::components::ui::TAB_BAR, role: "tablist",
                     button {
                         r#type: "button",
                         role: "tab",

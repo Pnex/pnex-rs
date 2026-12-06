@@ -170,7 +170,7 @@ fn widget_panel(
             }
             input {
                 id: "insp-title",
-                class: "w-full px-2 py-1.5 border border-gray-300 rounded text-sm",
+                class: "w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm",
                 disabled: !can_write,
                 value: "{w.title}",
                 oninput: move |e| {
@@ -233,7 +233,7 @@ fn widget_panel(
                 field_label { label_key: "source", label: t!("insp-source").to_string() }
                 select {
                     id: "insp-source",
-                    class: "w-full px-2 py-1.5 border border-gray-300 rounded text-sm bg-white",
+                    class: "w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm bg-white",
                     disabled: !can_write,
                     onchange: move |e| {
                         let v = e.value();
@@ -357,7 +357,7 @@ fn widget_panel(
                     }
                     select {
                         id: "insp-field",
-                        class: "w-full px-2 py-1.5 border border-gray-300 rounded text-sm bg-white",
+                        class: "w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm bg-white",
                         disabled: !can_write,
                         onchange: move |e| {
                             let v = e.value();
@@ -394,7 +394,7 @@ fn widget_panel(
                     }
                     select {
                         id: "insp-metric",
-                        class: "w-full px-2 py-1.5 border border-gray-300 rounded text-sm bg-white",
+                        class: "w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm bg-white",
                         disabled: metric_locked,
                         onchange: move |e| {
                             let v = e.value();
@@ -435,7 +435,7 @@ fn widget_panel(
                         }
                         select {
                             id: "insp-window",
-                            class: "w-full px-2 py-1.5 border border-gray-300 rounded text-sm bg-white",
+                            class: "w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm bg-white",
                             disabled: !can_write,
                             value: "{primary.window}",
                             onchange: move |e| {
@@ -470,7 +470,7 @@ fn widget_panel(
                 field_label { label_key: "text", label: t!("insp-text").to_string() }
                 textarea {
                     id: "insp-text",
-                    class: "w-full px-2 py-1.5 border border-gray-300 rounded text-sm",
+                    class: "w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm",
                     rows: "3",
                     disabled: !can_write,
                     oninput: move |e| {
@@ -500,7 +500,7 @@ fn widget_panel(
                         }
                         input {
                             id: "insp-unit",
-                            class: "w-full px-2 py-1.5 border border-gray-300 rounded text-sm",
+                            class: "w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm",
                             disabled: !can_write,
                             value: "{w.options.unit.clone().unwrap_or_default()}",
                             oninput: move |e| {
@@ -522,7 +522,7 @@ fn widget_panel(
                         }
                         input {
                             id: "insp-decimals",
-                            class: "w-full px-2 py-1.5 border border-gray-300 rounded text-sm",
+                            class: "w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm",
                             disabled: !can_write,
                             "type": "number",
                             min: "0",
@@ -547,7 +547,7 @@ fn widget_panel(
                         }
                         input {
                             id: "insp-min",
-                            class: "w-full px-2 py-1.5 border border-gray-300 rounded text-sm",
+                            class: "w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm",
                             disabled: !can_write,
                             "type": "number",
                             step: "any",
@@ -571,7 +571,7 @@ fn widget_panel(
                         }
                         input {
                             id: "insp-max",
-                            class: "w-full px-2 py-1.5 border border-gray-300 rounded text-sm",
+                            class: "w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm",
                             disabled: !can_write,
                             "type": "number",
                             step: "any",
@@ -634,13 +634,13 @@ fn widget_panel(
 fn SpanPicker(mut cx: EditorCx, widget: pnex_core::Widget, can_write: bool) -> Element {
     let half = widget.options.span == Some(1);
     let (id_half, id_full) = (widget.id.clone(), widget.id.clone());
-    let on = "flex-1 rounded px-2 py-1 text-xs font-medium bg-signal-600 text-white";
-    let off = "flex-1 rounded px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100";
+    let on = "flex-1 rounded-md px-2 py-1 text-xs font-medium bg-signal-600 text-white";
+    let off = "flex-1 rounded-md px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100";
     rsx! {
         field_label { label_key: "span", label: t!("insp-span").to_string() }
         div {
             id: "insp-span",
-            class: "flex gap-1 rounded border border-gray-200 p-0.5",
+            class: "flex gap-1 rounded-md border border-gray-200 p-0.5",
             button {
                 r#type: "button",
                 class: if half { on } else { off },

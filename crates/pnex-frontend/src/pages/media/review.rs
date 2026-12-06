@@ -26,7 +26,14 @@ const CANVAS: &str = "media-review-frise";
 
 /// Colours of the speakers, in order of first appearance.
 const SPEAKER_COLORS: [&str; 8] = [
-    "#6366f1", "#f59e0b", "#10b981", "#ef4444", "#0ea5e9", "#a855f7", "#84cc16", "#ec4899",
+    "var(--color-cat-1, #0e7c9c)",
+    "var(--color-cat-2, #c77700)",
+    "var(--color-cat-3, #7b5a94)",
+    "var(--color-cat-4, #3d7266)",
+    "var(--color-cat-5, #a4573a)",
+    "var(--color-cat-6, #4a6390)",
+    "var(--color-cat-7, #b8487a)",
+    "var(--color-cat-8, #6b7f1e)",
 ];
 
 /// A run of consecutive words of one speaker (or one cue without words).
@@ -223,7 +230,12 @@ fn turns_of(t: &MediaTranscript, label: &str) -> Vec<(i64, i64)> {
 
 /// Colours of the persons (their lanes), apart from the speaker colours.
 const PERSON_COLORS: [&str; 6] = [
-    "#0f766e", "#b45309", "#7c3aed", "#be123c", "#1d4ed8", "#4d7c0f",
+    "var(--color-cat-8, #6b7f1e)",
+    "var(--color-cat-7, #b8487a)",
+    "var(--color-cat-6, #4a6390)",
+    "var(--color-cat-5, #a4573a)",
+    "var(--color-cat-4, #3d7266)",
+    "var(--color-cat-3, #7b5a94)",
 ];
 
 #[component]
@@ -370,7 +382,7 @@ pub fn MediaReview(id: String) -> Element {
                 marks: Vec::new(),
             },
         );
-        lane.color = Some("#f97316".into());
+        lane.color = Some("var(--color-mark, #e5482d)".into());
         lane.tinted = true;
         lanes_now.push(lane);
     }
@@ -402,7 +414,7 @@ pub fn MediaReview(id: String) -> Element {
         .as_ref()
         .and_then(|b| b.speaker.as_deref())
         .map(|l| speaker_color(&all, l))
-        .unwrap_or("#64748b")
+        .unwrap_or("var(--color-slate, #4c5966)")
         .to_string();
     let stage_who = current.as_ref().and_then(|b| {
         block_person(b, &attributions)
@@ -619,7 +631,7 @@ fn Stage(
                         key: "{j}",
                         class:
                         if pos >= s && pos < e {
-                            "cursor-pointer rounded bg-signal-soft text-signal-700"
+                            "cursor-pointer rounded-md bg-signal-soft text-signal-700"
                         } else if e <= pos {
                             "cursor-pointer text-ink"
                         } else {
@@ -845,13 +857,13 @@ fn BoxOverlay(frame: FrameAnnotation) -> Element {
                         width: "{d.bbox[2]}",
                         height: "{d.bbox[3]}",
                         fill: "none",
-                        stroke: "#f97316",
+                        stroke: "var(--color-mark, #e5482d)",
                         stroke_width: "3",
                     }
                     text {
                         x: "{d.bbox[0]}",
                         y: "{(d.bbox[1] - 4.0).max(12.0)}",
-                        fill: "#f97316",
+                        fill: "var(--color-mark, #e5482d)",
                         font_size: "16",
                         "{d.label} {(d.score * 100.0).round()} %"
                     }
@@ -1069,7 +1081,7 @@ fn BlockView(
         .speaker
         .as_deref()
         .map(|l| speaker_color(&speakers, l))
-        .unwrap_or("#64748b");
+        .unwrap_or("var(--color-slate, #4c5966)");
     let start = block.start_ms;
     let stop = block.words.last().map_or(start, |w| w.2);
     let clock = TimeBase::Media.clock(start);
@@ -1096,7 +1108,7 @@ fn BlockView(
                     }
                 }
                 button {
-                    class: "shrink-0 rounded font-mono text-slate tabular-nums hover:text-signal focus-visible:outline-2 focus-visible:outline-signal",
+                    class: "shrink-0 rounded-md font-mono text-slate tabular-nums hover:text-signal focus-visible:outline-2 focus-visible:outline-signal",
                     r#type: "button",
                     onclick: move |_| on_seek.call(start),
                     "{clock}"
@@ -1124,9 +1136,9 @@ fn BlockView(
                         key: "{j}",
                         class:
                         if pos >= from && pos < to {
-                            "cursor-pointer rounded bg-signal-100 text-signal-900"
+                            "cursor-pointer rounded-md bg-signal-100 text-signal-900"
                         } else {
-                            "cursor-pointer rounded hover:bg-gray-100"
+                            "cursor-pointer rounded-md hover:bg-gray-100"
                         },
                         onclick: move |_| on_seek.call(from),
                         "{word} "

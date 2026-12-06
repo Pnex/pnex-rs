@@ -98,7 +98,7 @@ pub fn LiveStack(layout: DashboardLayout, values: Values) -> Element {
         })
         .collect();
     let opened = detail().and_then(|id| layout.widgets.iter().find(|w| w.id == id).cloned());
-    let tab_on = "flex shrink-0 items-center gap-1.5 rounded-full bg-gray-900 px-3 py-1.5 text-sm font-medium text-white";
+    let tab_on = "flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-sm font-medium text-white";
     let tab_off = "flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-gray-600 shadow-sm";
     rsx! {
         div { class: "mx-auto w-full max-w-md space-y-5 md:max-w-3xl xl:max-w-6xl",

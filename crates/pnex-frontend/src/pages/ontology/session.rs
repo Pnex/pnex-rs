@@ -77,7 +77,7 @@ fn SessionBody(session: MarketSession) -> Element {
                                         "{m.series_code}"
                                     }
                                     if m.backfilled {
-                                        span { class: "ml-2 text-xs text-gray-400",
+                                        span { class: "ml-2 text-xs text-gray-500",
                                             {t!("onto-session-backfilled")}
                                         }
                                     }

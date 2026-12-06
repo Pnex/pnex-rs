@@ -39,9 +39,9 @@ pub fn status_label(status: &str) -> String {
 
 pub fn status_class(status: &str) -> &'static str {
     match status {
-        "open" => "rounded px-2 py-0.5 text-xs bg-green-50 text-green-700",
-        "concluded" => "rounded px-2 py-0.5 text-xs bg-signal-50 text-signal-700",
-        _ => "rounded px-2 py-0.5 text-xs bg-gray-100 text-gray-600",
+        "open" => "rounded-md px-2 py-0.5 text-xs bg-green-50 text-green-700",
+        "concluded" => "rounded-md px-2 py-0.5 text-xs bg-signal-50 text-signal-700",
+        _ => "rounded-md px-2 py-0.5 text-xs bg-gray-100 text-gray-600",
     }
 }
 

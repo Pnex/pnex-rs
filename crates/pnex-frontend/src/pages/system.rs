@@ -15,7 +15,8 @@ use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::gerbe::Gerbe;
 use crate::components::icons;
-use crate::components::ui::BTN_DANGER_SOLID;
+use crate::components::modal::{Modal, MODAL_FOOTER};
+use crate::components::ui::{BTN_DANGER_SOLID, BTN_SECONDARY};
 use crate::components::ui::{FIELD_LABEL, INPUT};
 use crate::state::{org, session, toasts};
 
@@ -153,7 +154,7 @@ pub fn System() -> Element {
 #[component]
 fn LoadingCard() -> Element {
     rsx! {
-        div { class: "bg-white rounded-lg shadow p-6 text-center",
+        div { class: "rounded-lg border border-line bg-surface p-6 text-center",
             Gerbe { size: 28 }
         }
     }
@@ -209,7 +210,7 @@ fn RetentionCard(info: RetentionInfo) -> Element {
     let (badge_class, badge_label) = source_badge(info.source.as_str());
     let saas = info.deployment_mode == pnex_core::DeploymentMode::Saas;
     rsx! {
-        section { class: "bg-white rounded-lg shadow p-6 space-y-4",
+        section { class: "rounded-lg border border-line bg-surface p-6 space-y-4",
             div { class: "flex items-start justify-between gap-4 flex-wrap",
                 div {
                     h2 { class: "text-lg font-semibold text-gray-900",
@@ -226,7 +227,7 @@ fn RetentionCard(info: RetentionInfo) -> Element {
                 span { class: "text-gray-600", {t!("system-days", count : info.days)} }
             }
             if info.clamped {
-                p { class: "text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded p-2",
+                p { class: "text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-2",
                     {t!("system-retention-clamped")}
                 }
             }
@@ -431,7 +432,7 @@ fn DataCard(
     }
 
     rsx! {
-        section { class: "bg-white rounded-lg shadow p-6 space-y-4",
+        section { class: "rounded-lg border border-line bg-surface p-6 space-y-4",
             div { class: "flex items-start justify-between gap-4 flex-wrap",
                 div {
                     h2 { class: "text-lg font-semibold text-gray-900", {t!("system-data-title")} }
@@ -533,9 +534,9 @@ fn QuotaGauge(used: f64, quota: f64, over: bool) -> Element {
                     {format!("{} / {}", format_bytes(used), format_bytes(quota))}
                 }
             }
-            div { class: "h-2 w-full bg-gray-100 rounded",
+            div { class: "h-2 w-full bg-gray-100 rounded-md",
                 div {
-                    class: "h-2 rounded {bar_class}",
+                    class: "h-2 rounded-md {bar_class}",
                     style: "width: {ratio * 100.0:.1}%",
                 }
             }
@@ -637,18 +638,11 @@ fn DeleteRangeDialog(name: String, on_done: Callback<()>, on_cancel: Callback<()
         });
     };
     rsx! {
-        div {
-            class: "fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4",
-            onclick: move |_| on_cancel.call(()),
-            div {
-                class: "bg-white rounded-lg shadow-xl max-w-md w-full max-h-full overflow-y-auto p-4 space-y-4 sm:p-6",
-                role: "dialog",
-                aria_modal: "true",
-                aria_label: t!("system-delete-range-title", name : name.clone()),
-                onclick: move |e| e.stop_propagation(),
-                h3 { class: "text-lg font-semibold text-gray-900",
-                    {t!("system-delete-range-title", name : name.clone())}
-                }
+        Modal {
+            title: t!("system-delete-range-title", name : name.clone()),
+            max_width: "max-w-md",
+            on_close: move |_| on_cancel.call(()),
+            div { class: "space-y-4",
                 p { class: "text-sm text-gray-600", {t!("system-delete-range-help")} }
                 label { r#for: "system-field-1", class: FIELD_LABEL, {t!("system-range-start")} }
                 input {
@@ -666,18 +660,18 @@ fn DeleteRangeDialog(name: String, on_done: Callback<()>, on_cancel: Callback<()
                     value: "{end}",
                     oninput: move |e| end.set(e.value()),
                 }
-                div { class: "flex justify-end gap-3 pt-2",
-                    button {
-                        class: "px-4 py-2 text-sm text-gray-600 hover:text-gray-900",
-                        onclick: move |_| on_cancel.call(()),
-                        {t!("common-cancel")}
-                    }
-                    button {
-                        class: BTN_DANGER_SOLID,
-                        disabled: busy(),
-                        onclick: submit,
-                        {t!("common-delete")}
-                    }
+            }
+            div { class: MODAL_FOOTER,
+                button {
+                    class: BTN_SECONDARY,
+                    onclick: move |_| on_cancel.call(()),
+                    {t!("common-cancel")}
+                }
+                button {
+                    class: BTN_DANGER_SOLID,
+                    disabled: busy(),
+                    onclick: submit,
+                    {t!("common-delete")}
                 }
             }
         }
@@ -705,16 +699,11 @@ fn PurgeDialog(on_done: Callback<()>, on_cancel: Callback<()>) -> Element {
         });
     };
     rsx! {
-        div {
-            class: "fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4",
-            onclick: move |_| on_cancel.call(()),
-            div {
-                class: "bg-white rounded-lg shadow-xl max-w-md w-full max-h-full overflow-y-auto p-4 space-y-4 sm:p-6",
-                role: "alertdialog",
-                aria_modal: "true",
-                aria_label: t!("system-purge-title"),
-                onclick: move |e| e.stop_propagation(),
-                h3 { class: "text-lg font-semibold text-red-700", {t!("system-purge-title")} }
+        Modal {
+            title: t!("system-purge-title"),
+            max_width: "max-w-md",
+            on_close: move |_| on_cancel.call(()),
+            div { class: "space-y-4",
                 p { class: "text-sm text-gray-600",
                     {t!("system-purge-message", name : org_name.clone())}
                 }
@@ -725,18 +714,18 @@ fn PurgeDialog(on_done: Callback<()>, on_cancel: Callback<()>) -> Element {
                     value: "{typed}",
                     oninput: move |e| typed.set(e.value()),
                 }
-                div { class: "flex justify-end gap-3 pt-2",
-                    button {
-                        class: "px-4 py-2 text-sm text-gray-600 hover:text-gray-900",
-                        onclick: move |_| on_cancel.call(()),
-                        {t!("common-cancel")}
-                    }
-                    button {
-                        class: BTN_DANGER_SOLID,
-                        disabled: !matches || busy(),
-                        onclick: submit,
-                        {t!("system-purge")}
-                    }
+            }
+            div { class: MODAL_FOOTER,
+                button {
+                    class: BTN_SECONDARY,
+                    onclick: move |_| on_cancel.call(()),
+                    {t!("common-cancel")}
+                }
+                button {
+                    class: BTN_DANGER_SOLID,
+                    disabled: !matches || busy(),
+                    onclick: submit,
+                    {t!("system-purge")}
                 }
             }
         }

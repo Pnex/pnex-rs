@@ -128,7 +128,7 @@ pub fn ThermoPanel(
             // Diagram
             span { class: "block text-xs font-medium text-gray-500", {t!("insp-thermo-diagram")} }
             select {
-                class: "w-full px-2 py-1.5 border border-gray-300 rounded text-sm bg-white",
+                class: "w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm bg-white",
                 disabled: !can_write,
                 value: "{thermo.diagram}",
                 onchange: move |e| {
@@ -148,7 +148,7 @@ pub fn ThermoPanel(
                 span { class: "block text-xs italic text-gray-500", {t!("insp-thermo-fluid-air")} }
             } else {
                 select {
-                    class: "w-full px-2 py-1.5 border border-gray-300 rounded text-sm bg-white",
+                    class: "w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm bg-white",
                     disabled: !can_write,
                     value: "{thermo.fluid}",
                     onchange: move |e| {
@@ -196,7 +196,7 @@ pub fn ThermoPanel(
             // magnitude).
             span { class: "block text-xs font-medium text-gray-500", {t!("insp-thermo-rounding")} }
             select {
-                class: "w-full px-2 py-1.5 border border-gray-300 rounded text-sm bg-white",
+                class: "w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm bg-white",
                 disabled: !can_write,
                 value: "{round_value}",
                 onchange: move |e| {
@@ -236,7 +236,7 @@ pub fn ThermoPanel(
                     {t!("insp-thermo-pressure-unit")}
                 }
                 select {
-                    class: "w-full px-2 py-1.5 border border-gray-300 rounded text-sm bg-white",
+                    class: "w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm bg-white",
                     disabled: !can_write,
                     value: "{unit_value}",
                     onchange: move |e| {
@@ -285,10 +285,10 @@ pub fn ThermoPanel(
                     let wid_label = widget_id.clone();
                     let wid_del = widget_id.clone();
                     rsx! {
-                        div { key: "{pi}", class: "rounded border border-gray-200 p-2 space-y-1",
+                        div { key: "{pi}", class: "rounded-md border border-gray-200 p-2 space-y-1",
                             div { class: "flex gap-1 items-center",
                                 input {
-                                    class: "flex-1 px-2 py-1 border border-gray-300 rounded text-xs",
+                                    class: "flex-1 px-2 py-1 border border-gray-300 rounded-md text-xs",
                                     placeholder: t!("insp-thermo-label-placeholder"),
                                     value: "{pt.label}",
                                     disabled: !can_write,
@@ -307,7 +307,7 @@ pub fn ThermoPanel(
                                     },
                                 }
                                 button {
-                                    class: "px-1 text-xs text-red-600 hover:bg-red-50 rounded",
+                                    class: "px-1 text-xs text-red-600 hover:bg-red-50 rounded-md",
                                     onclick: move |_| {
                                         let wid = wid_del.clone();
                                         patch_thermo(
@@ -350,7 +350,7 @@ pub fn ThermoPanel(
                 }
             }
             button {
-                class: "px-2 py-1 text-xs text-signal-600 hover:bg-signal-50 rounded",
+                class: "px-2 py-1 text-xs text-signal-600 hover:bg-signal-50 rounded-md",
                 disabled: !can_write,
                 onclick: move |_| {
                     let add_names = add_names.clone();
@@ -447,7 +447,7 @@ fn ThermoSlotPicker(
     };
     rsx! {
         select {
-            class: "px-1 py-1 border border-gray-300 rounded text-xs bg-white",
+            class: "px-1 py-1 border border-gray-300 rounded-md text-xs bg-white",
             disabled: !can_write,
             onchange: move |e| {
                 let v = e.value();
@@ -502,12 +502,12 @@ fn ThermoSlotPicker(
             }
         }
         if src.memory.is_some() {
-            span { class: "px-1 py-1 text-xs text-green-700 bg-green-50 rounded border border-green-200 truncate",
+            span { class: "px-1 py-1 text-xs text-green-700 bg-green-50 rounded-md border border-green-200 truncate",
                 {t!("insp-memory-badge")}
             }
         } else {
             select {
-                class: "px-1 py-1 border border-gray-300 rounded text-xs bg-white",
+                class: "px-1 py-1 border border-gray-300 rounded-md text-xs bg-white",
                 disabled: !can_write,
                 onchange: move |e| {
                     let v = e.value();

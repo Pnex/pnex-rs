@@ -265,7 +265,7 @@ fn ProfileCard(profile: VoiceProfileView, can_admin: bool, on_change: Callback<(
             div { class: SECTION,
                 div { class: "flex flex-wrap items-center justify-between gap-2",
                     h3 { class: "text-base font-semibold text-ink", {t!("voice-title")} }
-                    span { class: "rounded bg-gray-100 px-2 py-0.5 text-sm text-ink",
+                    span { class: "rounded-md bg-gray-100 px-2 py-0.5 text-sm text-ink",
                         {status_label(profile.status.wire())}
                     }
                 }
@@ -582,7 +582,7 @@ fn SampleRow(
                 {t!("voice-sample-stats", duration : duration, speech : speech)}
             }
             span { class: "text-slate", {t!("voice-sample-score", score : score)} }
-            span { class: "rounded bg-gray-100 px-2 py-0.5 text-ink", "{label}" }
+            span { class: "rounded-md bg-gray-100 px-2 py-0.5 text-ink", "{label}" }
             if can_admin {
                 button { class: BTN_SECONDARY_SM, onclick: remove, {t!("voice-sample-remove")} }
             }

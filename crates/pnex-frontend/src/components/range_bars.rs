@@ -161,13 +161,13 @@ fn RangeBarRow(row: AggregateRow, span: String, pct: f64, value: Option<String>)
                 p { class: "truncate font-medium text-gray-700", "{row.label}" }
                 p { class: "truncate text-xs text-gray-500", "{span}" }
             }
-            div { class: "h-3 rounded bg-gray-100",
+            div { class: "h-3 rounded-md bg-gray-100",
                 div {
                     class:
                     if row.basis == BucketBasis::Planned {
-                        "h-3 rounded bg-teal-300"
+                        "h-3 rounded-md bg-teal-300"
                     } else {
-                        "h-3 rounded bg-teal-600"
+                        "h-3 rounded-md bg-teal-600"
                     },
                     style: "width: {pct}%;",
                 }

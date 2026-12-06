@@ -55,7 +55,7 @@ pub fn AiRetentionCard(platform: bool) -> Element {
     };
 
     rsx! {
-        section { class: "bg-white rounded-lg shadow p-6 space-y-3",
+        section { class: "rounded-lg border border-line bg-surface p-6 space-y-3",
             h2 { class: "text-lg font-semibold text-gray-900", {t!("ai-retention-title")} }
             p { class: "text-sm text-gray-600", {t!("ai-retention-help")} }
             div { class: "flex items-baseline gap-2",

@@ -476,7 +476,7 @@ fn ModelView(
                 }
             },
             None => rsx! {
-                div { class: "flex h-[420px] items-center justify-center rounded-lg bg-gray-900",
+                div { class: "flex h-[420px] items-center justify-center rounded-lg scene bg-black",
                     Gerbe { size: 36, inherit: true }
                 }
             },

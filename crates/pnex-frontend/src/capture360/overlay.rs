@@ -437,7 +437,7 @@ pub fn Take360Overlay(on_close: Callback<()>, on_uploaded: Callback<()>) -> Elem
     .to_string();
 
     rsx! {
-        div { class: "fixed inset-0 z-[100] bg-black select-none",
+        div { class: "fixed inset-0 z-[100] scene bg-black select-none",
             // Camera preview + guidance SVG (hidden once stitching starts).
             if in_guidance {
                 video {
@@ -624,7 +624,7 @@ pub fn Take360Overlay(on_close: Callback<()>, on_uploaded: Callback<()>) -> Elem
             if cfg!(feature = "diag") {
                 div {
                     id: "p360-debug",
-                    class: "absolute bottom-4 left-4 text-green-400 text-xs font-mono bg-black/70 px-2 py-1 rounded",
+                    class: "absolute bottom-4 left-4 text-green-400 text-xs font-mono bg-black/70 px-2 py-1 rounded-md",
                     "…"
                 }
             }

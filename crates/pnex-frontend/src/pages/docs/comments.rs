@@ -143,12 +143,12 @@ fn NewThread(
         });
     };
     rsx! {
-        div { class: "mb-3 rounded border border-signal-200 bg-signal-50 p-2",
+        div { class: "mb-3 rounded-md border border-signal-200 bg-signal-50 p-2",
             p { class: "mb-1 border-l-2 border-yellow-400 pl-2 text-xs italic text-gray-600",
                 {quote}
             }
             textarea {
-                class: "w-full rounded border border-gray-300 p-1 text-sm",
+                class: "w-full rounded-md border border-gray-300 p-1 text-sm",
                 rows: "3",
                 aria_label: t!("docs-comment-new"),
                 placeholder: t!("docs-comment-new"),
@@ -227,7 +227,7 @@ fn Thread(
     };
     let ring = if active { "ring-2 ring-yellow-400" } else { "" };
     rsx! {
-        li { class: "rounded border border-gray-100 p-2 {ring}",
+        li { class: "rounded-md border border-gray-100 p-2 {ring}",
             if let Some(q) = root.quote.clone() {
                 button {
                     class: "mb-1 block w-full border-l-2 border-yellow-400 pl-2 text-left text-xs italic text-gray-600 hover:bg-yellow-50",
@@ -261,7 +261,7 @@ fn Thread(
             if can_write && !resolved {
                 div { class: "mt-1 flex gap-1",
                     input {
-                        class: "min-w-0 flex-1 rounded border border-gray-300 px-1 py-0.5 text-xs",
+                        class: "min-w-0 flex-1 rounded-md border border-gray-300 px-1 py-0.5 text-xs",
                         placeholder: t!("docs-comment-reply"),
                         aria_label: t!("docs-comment-reply"),
                         value: "{reply}",

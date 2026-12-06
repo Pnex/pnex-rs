@@ -72,7 +72,7 @@ pub fn VersionsPanel(id: Uuid, host: String, can_write: bool) -> Element {
             if can_write {
                 div { class: "mb-3 flex gap-1",
                     input {
-                        class: "min-w-0 flex-1 rounded border border-gray-300 px-2 py-1",
+                        class: "min-w-0 flex-1 rounded-md border border-gray-300 px-2 py-1",
                         placeholder: t!("docs-version-label"),
                         aria_label: t!("docs-version-label"),
                         value: "{label}",
@@ -190,7 +190,7 @@ fn VersionRow(
     };
     let needs_review = version.provenance.needs_review();
     rsx! {
-        li { class: "rounded border border-gray-100 p-2",
+        li { class: "rounded-md border border-gray-100 p-2",
             div { class: "font-medium text-gray-900", "v{n} · {version.label}" }
             div { class: "text-xs text-gray-500",
                 {super::short_date(&version.created_at)}
@@ -198,7 +198,7 @@ fn VersionRow(
                 crate::components::provenance::ProvenanceLine { p: version.provenance.clone() }
             }
             if needs_review {
-                div { class: "mt-1 inline-block rounded bg-amber-50 px-1.5 py-0.5 text-xs text-amber-800",
+                div { class: "mt-1 inline-block rounded-md bg-amber-50 px-1.5 py-0.5 text-xs text-amber-800",
                     {t!("docs-version-ai-review")}
                 }
             }
@@ -299,7 +299,7 @@ fn DiffLine(block: DiffBlock) -> Element {
         _ => ("text-gray-600", " "),
     };
     rsx! {
-        div { class: "flex gap-2 rounded px-2 py-1 {class}",
+        div { class: "flex gap-2 rounded-md px-2 py-1 {class}",
             span { class: "w-3 shrink-0 font-mono", {sign} }
             span { class: "whitespace-pre-wrap", {block.text} }
         }

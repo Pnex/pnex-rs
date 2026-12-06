@@ -78,7 +78,7 @@ pub fn TranscriptsTab(streams: Vec<MediaStream>, reload: Signal<u32>) -> Element
                 state,
                 is_empty,
                 empty_message: t!("transcripts-empty").to_string(),
-                ul { class: "divide-y divide-gray-100 bg-white rounded-lg shadow border border-gray-200",
+                ul { class: "divide-y divide-gray-100 rounded-lg border border-line bg-surface",
                     for r in rows {
                         li {
                             key: "{r.segment_id}",

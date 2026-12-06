@@ -29,10 +29,10 @@ struct Rule {
     allowed_keys: &'static [&'static str],
 }
 
+/// Platform admin pages, where the infrastructure products keep their names.
+const INFRA_PAGES: &[&str] = &["system-", "admin-", "err-o2-", "toast-system-"];
+
 const RULES: &[Rule] = &[
-    // pipelines.md D1078: a pipeline whose source still has something to give.
-    Rule {
-        scope: Scope::Fr,
     // flow-engine.md D1113: a named frame round nodes of a flow, visual only.
     Rule {
         scope: Scope::Fr,
@@ -46,6 +46,73 @@ const RULES: &[Rule] = &[
         use_instead: "node group",
         allowed_keys: &[],
     },
+    // design-system.md §7: the menu says « Appareils ». Routes and code
+    // identifiers stay `device`: `pins-not-provisioned` quotes `/ws/device`.
+    Rule {
+        scope: Scope::Fr,
+        term: "device",
+        use_instead: "appareil",
+        allowed_keys: &["pins-not-provisioned"],
+    },
+    Rule {
+        scope: Scope::Fr,
+        term: "devices",
+        use_instead: "appareils",
+        allowed_keys: &[],
+    },
+    // design-system.md §7: a user does not know the infrastructure products.
+    // The platform admin pages (Système, Statut plateforme) name them.
+    Rule {
+        scope: Scope::Fr,
+        term: "openobserve",
+        use_instead: "service de mesures",
+        allowed_keys: INFRA_PAGES,
+    },
+    Rule {
+        scope: Scope::En,
+        term: "openobserve",
+        use_instead: "metrics service",
+        allowed_keys: INFRA_PAGES,
+    },
+    Rule {
+        scope: Scope::Fr,
+        term: "o2",
+        use_instead: "service de mesures",
+        allowed_keys: INFRA_PAGES,
+    },
+    Rule {
+        scope: Scope::En,
+        term: "o2",
+        use_instead: "metrics service",
+        allowed_keys: INFRA_PAGES,
+    },
+    Rule {
+        scope: Scope::Fr,
+        term: "rauthy",
+        use_instead: "serveur de connexion",
+        allowed_keys: INFRA_PAGES,
+    },
+    Rule {
+        scope: Scope::En,
+        term: "rauthy",
+        use_instead: "sign-in server",
+        allowed_keys: INFRA_PAGES,
+    },
+    Rule {
+        scope: Scope::Fr,
+        term: "valkey",
+        use_instead: "cache live",
+        allowed_keys: INFRA_PAGES,
+    },
+    Rule {
+        scope: Scope::En,
+        term: "valkey",
+        use_instead: "live cache",
+        allowed_keys: INFRA_PAGES,
+    },
+    // pipelines.md D1078: a pipeline whose source still has something to give.
+    Rule {
+        scope: Scope::Fr,
         term: "backfill",
         use_instead: "rattrapage",
         allowed_keys: &[],

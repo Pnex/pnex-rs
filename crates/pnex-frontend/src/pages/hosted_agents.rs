@@ -872,7 +872,7 @@ fn RunDetail(run: AgentRun, open: Signal<Option<AgentRun>>, reload: Signal<u32>)
                 if lines.is_empty() {
                     p { class: "text-sm text-slate", {t!("agents-no-log")} }
                 } else {
-                    pre { class: "max-h-96 overflow-auto rounded bg-gray-50 p-3 text-xs leading-5 text-ink",
+                    pre { class: "max-h-96 overflow-auto rounded-md bg-gray-50 p-3 text-xs leading-5 text-ink",
                         for (i, l) in lines.into_iter().enumerate() {
                             div { key: "{i}",
                                 span { class: "text-slate", "{l.container} │ " }
@@ -895,7 +895,7 @@ fn DownloadButton(artifact: AgentArtifact) -> Element {
     };
     rsx! {
         button {
-            class: "px-2 py-0.5 text-xs border border-gray-300 rounded hover:bg-gray-50",
+            class: "px-2 py-0.5 text-xs border border-gray-300 rounded-md hover:bg-gray-50",
             onclick: move |_| {
                 let id = artifact.id.clone();
                 let file_name = file_name.clone();

@@ -79,7 +79,7 @@ pub fn ModelsTab(can_write: bool, reload: Signal<u32>, importing: Signal<bool>) 
                 if model_count == 0 {
                     p { class: "text-sm text-gray-500", {t!("asr-models-empty")} }
                 } else {
-                    div { class: "overflow-x-auto bg-white rounded-lg shadow border border-gray-200",
+                    div { class: "overflow-x-auto rounded-lg border border-line bg-surface",
                         table { class: "min-w-full divide-y divide-gray-200 text-sm",
                             thead { class: "bg-gray-50",
                                 tr {
@@ -124,7 +124,7 @@ pub fn ModelsTab(can_write: bool, reload: Signal<u32>, importing: Signal<bool>) 
                 if profile_count == 0 {
                     p { class: "text-sm text-gray-500", {t!("asr-profiles-empty")} }
                 } else {
-                    ul { class: "divide-y divide-gray-100 bg-white rounded-lg shadow border border-gray-200",
+                    ul { class: "divide-y divide-gray-100 rounded-lg border border-line bg-surface",
                         for p in profile_rows {
                             li {
                                 key: "{p.id}",
@@ -133,7 +133,7 @@ pub fn ModelsTab(can_write: bool, reload: Signal<u32>, importing: Signal<bool>) 
                                     p { class: "font-medium text-gray-900",
                                         "{p.name}"
                                         if p.is_default {
-                                            span { class: "ml-2 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600",
+                                            span { class: "ml-2 rounded-md bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600",
                                                 {t!("asr-profiles-default")}
                                             }
                                         }
@@ -308,7 +308,7 @@ fn ModelRow(
                 p { class: "text-xs text-gray-500", "{model.family}" }
             }
             td { class: "td",
-                span { class: "inline-flex px-2 py-0.5 rounded text-xs font-medium {badge_class}",
+                span { class: "inline-flex px-2 py-0.5 rounded-md text-xs font-medium {badge_class}",
                     {badge}
                 }
                 if let Some(m) = measure {

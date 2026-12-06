@@ -26,7 +26,7 @@ pub fn AuthCallback(code: String, error: String, error_description: String) -> E
     });
 
     rsx! {
-        div { class: "min-h-screen flex items-center justify-center bg-gray-900 px-4",
+        div { class: "min-h-screen flex items-center justify-center scene bg-black px-4",
             match outcome.value().cloned() {
                 Some(Err(message)) => rsx! {
                     div { class: "max-w-md w-full bg-white/95 rounded-2xl shadow-2xl p-8 text-center space-y-4",
