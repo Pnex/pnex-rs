@@ -977,10 +977,40 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
         Some(n) if show_port_labels && n > 0 => (n as f64 * 5.0 + 18.0).clamp(36.0, 92.0),
         _ => 0.0,
     };
-    let left_reserve = match in_anchor_rows.iter().map(|r| r.2.chars().count()).max() {
-        Some(n) if n > 0 => (n as f64 * 5.0 + 14.0).clamp(0.0, 60.0),
+    // Declared value of each pin row (O70): a pill right of its label.
+    let pills: Vec<Option<String>> = in_anchor_rows
+        .iter()
+        .map(|r| match &node.kind {
+            pnex_core::FlowNodeKind::DeviceWrite { config } => config
+                .values
+                .get(&r.1)
+                .and_then(geometry::declared_pill)
+                .map(|p| match p {
+                    geometry::DeclaredPill::On => t!("flows-declared-on"),
+                    geometry::DeclaredPill::Off => t!("flows-declared-off"),
+                    geometry::DeclaredPill::Duty(d) => t!("flows-declared-duty", duty: d),
+                }),
+            _ => None,
+        })
+        .collect();
+    let pill_w = |text: &str| text.chars().count() as f64 * 5.5 + 8.0;
+    let left_reserve = match in_anchor_rows
+        .iter()
+        .zip(&pills)
+        .map(|(r, p)| r.2.chars().count() as f64 * 5.0 + p.as_deref().map_or(0.0, |t| pill_w(t) + 4.0))
+        .fold(0.0, f64::max)
+    {
+        w if w > 0.0 => (w + 14.0).clamp(0.0, 84.0),
         _ => 0.0,
     };
+    let pill_rows: Vec<(f64, f64, f64, String)> = in_anchor_rows
+        .iter()
+        .zip(&pills)
+        .filter_map(|(r, p)| {
+            let text = p.clone()?;
+            Some((r.0, 8.0 + r.2.chars().count() as f64 * 5.0 + 4.0, pill_w(&text), text))
+        })
+        .collect();
     // Icon tile at the left of the text zone, the text left-aligned after it.
     let tile_x = left_reserve + 8.0;
     let tile_y = (node_h - geometry::TILE).max(0.0) / 2.0;
@@ -1152,6 +1182,27 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
                         fill: "var(--color-gray-500, #6b7280)",
                         "pointer-events": "none",
                         {pin_label}
+                    }
+                }
+            }
+            for (pill_y, pill_x, pill_width, pill_text) in pill_rows.clone() {
+                g { "pointer-events": "none",
+                    rect {
+                        x: "{pill_x}",
+                        y: "{pill_y - 6.0}",
+                        width: "{pill_width}",
+                        height: "12",
+                        rx: "6",
+                        fill: Family::Action.soft(),
+                    }
+                    text {
+                        x: "{pill_x + pill_width / 2.0}",
+                        y: "{pill_y + 3.0}",
+                        "text-anchor": "middle",
+                        "font-size": "9",
+                        "font-weight": "600",
+                        fill: Family::Action.color(),
+                        {pill_text}
                     }
                 }
             }

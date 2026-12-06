@@ -546,7 +546,7 @@ pub usage_7d: Option<FlowUsageTotals>,
     - Grouper plusieurs nœuds d'un geste : l'éditeur n'a pas de sélection multiple. Aujourd'hui, un groupe se crée autour d'un nœud, puis les autres y glissent.
     - Glissement des nœuds en 200 ms après « Réorganiser ».
     - Trait `signal` sur le fil du dernier message.
-    - Pastille de valeur sur le canevas : Shan doit préciser quelle valeur elle montre (valeur déclarée d'un `device_write`, dernière valeur reçue, autre).
+    - Pastille de valeur : une broche de `device_write` à valeur déclarée montre « ON », « OFF » ou un nombre suivi de `%` (rapport cyclique). Le `%` est provisoire. La pastille doit montrer l'unité de la broche quand le canevas la connaît.
 11. **Consommation d'un flow** (§3.9, D1100) : la mesure, le stockage et les routes sont livrés. Il reste :
     1. La fiche flows de `assistant-kb`, avec l'affichage.
     2. Les nœuds VRL et Luau, quand ils existent : même appel à `report_call` (exigence 12).

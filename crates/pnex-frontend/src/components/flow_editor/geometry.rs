@@ -27,6 +27,27 @@ pub const VIOLATION_STROKE: &str = "var(--color-alarm)";
 pub const TILE: f64 = 28.0;
 /// Radius of a drawn port.
 pub const PORT_R: f64 = 4.0;
+/// Value a `device_write` pin always writes, as its canvas pill shows it.
+#[derive(Debug, Clone, PartialEq)]
+pub enum DeclaredPill {
+    On,
+    Off,
+    Duty(f64),
+}
+
+/// The pill of a declared pin value (O70): true/false on a digital output,
+/// a duty 0..=100 on a PWM output. None for anything else.
+// shortcut: a number is read as a PWM duty, so a digital 0/1 written by hand in
+// YAML shows as "0 %"/"1 %"; upgrade when the canvas knows the pin kind.
+pub fn declared_pill(value: &serde_json::Value) -> Option<DeclaredPill> {
+    match value {
+        serde_json::Value::Bool(true) => Some(DeclaredPill::On),
+        serde_json::Value::Bool(false) => Some(DeclaredPill::Off),
+        serde_json::Value::Number(n) => n.as_f64().map(DeclaredPill::Duty),
+        _ => None,
+    }
+}
+
 /// Rounds to the grid (snapped positions → stable rendering).
 pub fn snap(value: f64) -> f64 {
     (value / GRID).round() * GRID
@@ -595,6 +616,15 @@ mod tests {
                 },
             },
         }
+    }
+
+    #[test]
+    fn a_declared_value_gets_its_pill() {
+        use serde_json::json;
+        assert_eq!(declared_pill(&json!(true)), Some(DeclaredPill::On));
+        assert_eq!(declared_pill(&json!(false)), Some(DeclaredPill::Off));
+        assert_eq!(declared_pill(&json!(40)), Some(DeclaredPill::Duty(40.0)));
+        assert_eq!(declared_pill(&json!("x")), None);
     }
 
     #[test]
