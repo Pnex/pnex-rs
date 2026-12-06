@@ -562,6 +562,15 @@ Dioxus lit une `key:` seulement sur le premier nœud racine d'un corps de modèl
 - Pour remonter un nœud enfant d'un élément, enveloppez ce nœud dans son propre bloc : `div { { rsx! { Child { key: "{id}", … } } } }`.
 - `rsx_key_guard.py` signale toute clé ignorée. `task fmt:check` et le job CI `fmt` l'exécutent (bloquant).
 
+### Panic de placement (Dioxus 0.8.0-alpha.4)
+
+Dioxus 0.8.0-alpha.4 panique quand un `if` disparaît dans le même rendu où des enfants imbriqués d'un composant changent de modèle. Le message est `index out of bounds` dans `dioxus-vdom` `mount.rs:233` ou `mount.rs:242`. En build release, la console montre seulement `RuntimeError: unreachable`, et la page ne répond plus.
+
+- Le contexte de diff garde seulement le cadre courant et son parent. Le placement d'un nœud plus profond lit l'ancien VNode d'un ancêtre, avec des montages déjà neufs.
+- En contournement, `ListLayout` (`components/crud/layout.rs`) enveloppe ses enfants dans un `div` de classe `contents`. Aucun `if` du gabarit n'est alors voisin direct du contenu qui change (liste vers éditeur, changement d'onglet).
+- Le ticket DioxusLabs/dioxus#6200 décrit le bug. La PR DioxusLabs/dioxus#6201 le corrige : le contexte garde tous les cadres en cours de diff.
+- Pour trouver le composant d'un nouveau panic, utilisez un build debug et une copie locale de `dioxus-vdom` en `[patch.crates-io]`. Dans `find_element_in_roots`, faites paniquer avec `template().strings()` du VNode et du montage. Puis lancez le spec e2e de la page.
+
 ## 10. Interfaces
 
 | Élément | Valeur |
@@ -587,4 +596,5 @@ Dioxus lit une `key:` seulement sur le premier nœud racine d'un corps de modèl
 - Revue sombre : visionneuses 360/splat et carte avec un fond configuré, au cas par cas.
 - Captures de la documentation et du site à refaire.
 - Choix de Shan : une caméra-appareil apparaîtrait aussi comme source dans « Flux », et « Caméras » garderait seulement la configuration du matériel (lié à D223).
+- Panic de placement Dioxus (§9) : quand une version de Dioxus contient la PR #6201, retirez le `div` `contents` de `ListLayout`, puis relancez la suite e2e. Le panic vu à l'ouverture d'un flow sur dev.pnex.io n'est pas tracé : vérifiez-le après cette montée de version.
 - Choix de Shan : une liste empilée sur téléphone (un bloc par ligne) au lieu d'une table, si la règle 8 ne suffit pas sur un écran.
