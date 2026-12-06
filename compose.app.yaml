@@ -26,6 +26,12 @@ x-pnex-env: &pnex-env
   PNEX_FLOW_RUNTIME_TOKEN: ${PNEX_FLOW_RUNTIME_TOKEN:-pnex-dev-write}
   # Secrets vault keyring (D112): fixed DEV key, override in production.
   PNEX_SECRETS_KEYS: ${PNEX_SECRETS_KEYS:-dev:rJlgG51k+ePf2XrLPnEAXacoz7wUPHiYSxkGT2upQPQ=}
+  # Master key provider (§9.8): OpenBao Transit of compose.yaml. The keyring
+  # above only unwraps data keys made before the switch, until the rekey.
+  PNEX_SECRETS_KEK: ${PNEX_SECRETS_KEK:-openbao}
+  PNEX_OPENBAO_ADDR: ${PNEX_OPENBAO_ADDR:-http://openbao:8200}
+  PNEX_OPENBAO_AUTH: token
+  PNEX_OPENBAO_TOKEN: ${PNEX_OPENBAO_TOKEN:-pnex-dev-openbao}
   # Flow editor debug feed (Debug drawer); off in production by default.
   PNEX_FLOW_DEBUG_TOOLS: ${PNEX_FLOW_DEBUG_TOOLS:-false}
   # Flow runtime log level (error|warn|info|debug|trace), relayed into the
@@ -82,6 +88,8 @@ services:
       postgres:
         condition: service_healthy
       valkey:
+        condition: service_healthy
+      openbao:
         condition: service_healthy
       rauthy:
         condition: service_started

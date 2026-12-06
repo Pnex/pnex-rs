@@ -328,4 +328,41 @@ mod tests {
             "a wrap moved to another owner fails"
         );
     }
+
+    /// Against a real OpenBao with transit and key `pnex` (aes256-gcm96):
+    /// `PNEX_TEST_OPENBAO_ADDR=… PNEX_TEST_OPENBAO_TOKEN=… cargo test -p
+    /// pnex-backend --lib openbao -- --ignored`. The token must also rotate.
+    #[tokio::test]
+    #[ignore = "needs a running OpenBao"]
+    async fn real_openbao_wraps_and_follows_rotation() {
+        let addr = std::env::var("PNEX_TEST_OPENBAO_ADDR").unwrap();
+        let token = std::env::var("PNEX_TEST_OPENBAO_TOKEN").unwrap();
+        let b = OpenBao::from_settings(&json!({ "addr": addr, "auth": "token", "token": token }))
+            .unwrap();
+        let before = b.wrap_id().await.unwrap();
+        let (wrapped, kek_id) = b.encrypt(b"data key", b"aad-1").await.unwrap();
+        assert_eq!(kek_id, before);
+        assert_eq!(b.decrypt(&wrapped, b"aad-1").await.unwrap(), b"data key");
+        assert_eq!(
+            b.decrypt(&wrapped, b"aad-2").await,
+            Err(SecretCryptoError::Auth)
+        );
+        let res = b
+            .client()
+            .unwrap()
+            .post(format!("{addr}/v1/transit/keys/pnex/rotate"))
+            .header("X-Vault-Token", &token)
+            .send()
+            .await
+            .unwrap();
+        assert!(res.status().is_success());
+        let after = b.wrap_id().await.unwrap();
+        assert_ne!(after, before, "a rotation is a new kek_id");
+        assert!(b.owns(&before) && b.owns(&after));
+        assert_eq!(
+            b.decrypt(&wrapped, b"aad-1").await.unwrap(),
+            b"data key",
+            "old versions still unwrap until the rekey"
+        );
+    }
 }

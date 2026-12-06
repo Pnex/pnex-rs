@@ -101,6 +101,12 @@ settings:
   # write key first. Fixed DEV key — never reuse it in production.
   secrets:
     keys: "<%= get_env(name="PNEX_SECRETS_KEYS", default="dev:rJlgG51k+ePf2XrLPnEAXacoz7wUPHiYSxkGT2upQPQ=") %>"
+    # Master key provider (§9.8): OpenBao of compose.yaml (dev token).
+    kek: "<%= get_env(name="PNEX_SECRETS_KEK", default="openbao") %>"
+    openbao:
+      addr: "<%= get_env(name="PNEX_OPENBAO_ADDR", default="http://127.0.0.1:8200") %>"
+      auth: "<%= get_env(name="PNEX_OPENBAO_AUTH", default="token") %>"
+      token: "<%= get_env(name="PNEX_OPENBAO_TOKEN", default="pnex-dev-openbao") %>"
   # OpenObserve (D1/D2) — absent = telemetry disabled (noop sink)
   openobserve:
     base_url: <%= get_env(name="OPENOBSERVE_URL", default="http://localhost:5080") %>

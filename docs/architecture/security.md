@@ -911,6 +911,8 @@ Configuration (`settings.secrets`) :
 
 Politique requise : `update` sur `transit/encrypt/pnex` et `transit/decrypt/pnex`, `read` sur `transit/keys/pnex`.
 
+En local, `compose.yaml` lance OpenBao (`deploy/openbao/config.hcl`). Au premier démarrage, OpenBao monte Transit, crée la clé, la politique et le jeton `pnex-dev-openbao`, puis révoque le jeton root. La clé de déverrouillage et ce jeton sont publics : ils servent au dev seulement. Le serveur de dev et `compose.app.yaml` utilisent ce fournisseur par défaut. Les tests restent sur `local`, et `PNEX_SECRETS_KEK=openbao` les lance contre l'OpenBao local.
+
 Exigences :
 
 1. Le serveur doit charger le fournisseur de clé maître une fois, au boot, et refuser de démarrer s'il échoue.

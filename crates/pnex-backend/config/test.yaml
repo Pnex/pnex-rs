@@ -44,6 +44,12 @@ settings:
   # write key first. Fixed DEV key — never reuse it in production.
   secrets:
     keys: "<%= get_env(name="PNEX_SECRETS_KEYS", default="dev:rJlgG51k+ePf2XrLPnEAXacoz7wUPHiYSxkGT2upQPQ=") %>"
+    # `PNEX_SECRETS_KEK=openbao` runs the suites against the compose OpenBao.
+    kek: "<%= get_env(name="PNEX_SECRETS_KEK", default="local") %>"
+    openbao:
+      addr: "<%= get_env(name="PNEX_OPENBAO_ADDR", default="http://127.0.0.1:8200") %>"
+      auth: "<%= get_env(name="PNEX_OPENBAO_AUTH", default="token") %>"
+      token: "<%= get_env(name="PNEX_OPENBAO_TOKEN", default="pnex-dev-openbao") %>"
   # Per-pod users cache off in tests: suites mutate `users` rows directly
   # and recreate the same IdP `sub` after each truncation.
   auth:

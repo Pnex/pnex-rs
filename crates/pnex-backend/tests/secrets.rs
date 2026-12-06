@@ -1447,6 +1447,9 @@ fn test_key(byte: u8) -> String {
 async fn rekey_moves_every_readable_row_to_the_write_key() {
     use pnex_backend::services::secrets::rekey;
     with_app(|server, ctx, alice, bob| async move {
+        if ring(&ctx).primary_id().starts_with("openbao:") {
+            return; // local key rotation; see rekey_moves_local_data_keys_to_openbao
+        }
         let (alice_id, org) = provision(&server, &alice).await;
         provision(&server, &bob).await;
         let server_ring = ring(&ctx);
@@ -1556,6 +1559,65 @@ async fn rekey_moves_every_readable_row_to_the_write_key() {
         assert_eq!(s, 200, "{body}");
         assert_eq!(body["remaining"], expected.unknown_key);
         assert_eq!(body["unreadable"], expected.unknown_key);
+    })
+    .await;
+}
+
+/// Runs with `PNEX_SECRETS_KEK=openbao` and the compose OpenBao (security.md
+/// §9.8): data keys of a local keyring move to Transit, values untouched.
+#[tokio::test]
+#[serial]
+async fn rekey_moves_local_data_keys_to_openbao() {
+    use pnex_backend::services::secrets::rekey;
+    with_app(|server, ctx, alice, _bob| async move {
+        let server_ring = ring(&ctx);
+        if !server_ring.primary_id().starts_with("openbao:") {
+            return;
+        }
+        let (alice_id, org) = provision(&server, &alice).await;
+        // The org's data key as a local-only deployment made it.
+        let local = Keyring::parse(&keyring_spec(&ctx)).unwrap();
+        sea_orm::ConnectionTrait::execute_unprepared(
+            &ctx.db,
+            &format!("DELETE FROM secret_data_keys WHERE org_id = {org}"),
+        )
+        .await
+        .unwrap();
+        let row = store::create(
+            &ctx.db,
+            &local,
+            Writer {
+                org_id: Some(org),
+                user_id: Some(alice_id),
+            },
+            "migrated",
+            None,
+            "value-1",
+        )
+        .await
+        .unwrap();
+        assert!(rekey::stats(&ctx.db, &server_ring).await.unwrap().stale >= 1);
+        // Before the rekey, the server reads it through its local keys.
+        assert_eq!(
+            store::reveal(&ctx.db, &server_ring, Some(org), row.id)
+                .await
+                .unwrap(),
+            "value-1"
+        );
+        rekey::rekey(&ctx.db, &server_ring).await.unwrap();
+        assert_eq!(rekey::stats(&ctx.db, &server_ring).await.unwrap().stale, 0);
+        assert!(
+            store::reveal(&ctx.db, &local, Some(org), row.id)
+                .await
+                .is_err(),
+            "the local key alone no longer opens it"
+        );
+        assert_eq!(
+            store::reveal(&ctx.db, &server_ring, Some(org), row.id)
+                .await
+                .unwrap(),
+            "value-1"
+        );
     })
     .await;
 }

@@ -159,6 +159,25 @@ services:
       timeout: 3s
       retries: 10
 
+  # Master key provider of the secrets vault (security.md §9.8): OpenBao
+  # Transit. Self-initialised on first start from deploy/openbao/config.hcl
+  # (dev unseal key and token, public). Host-run backend:
+  # http://127.0.0.1:8200, token pnex-dev-openbao.
+  openbao:
+    image: ghcr.io/openbao/openbao:2.7.3@sha256:ba4b133eb9586630024e71a617e66f37f29cc3534cdd46a6233e098ceded8dc9
+    container_name: pnex-openbao
+    command: ["bao", "server", "-config=/etc/openbao/config.hcl"]
+    ports:
+      - "127.0.0.1:8200:8200"
+    volumes:
+      - ./deploy/openbao:/etc/openbao:ro
+      - pnex-openbaodata:/openbao/file
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8200/v1/sys/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   # Server browser of the navigation rules (agents.md D325): Chrome
   # headless-shell over CDP. No token: reachable from the compose network
   # and 127.0.0.1 only (host-run backend: http://127.0.0.1:9222).
@@ -175,3 +194,4 @@ volumes:
   pnex-rauthydata:
   pnex-o2data:
   pnex-rustfsdata:
+  pnex-openbaodata:
