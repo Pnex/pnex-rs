@@ -16,8 +16,16 @@ use crate::app::Route;
 use crate::components::editor_shell::{Chip, EditorShell, StatusTone};
 use crate::components::labels_editor::LabelsButton;
 use crate::components::ui::{
-    BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT, PANEL,
+    BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT, PANEL, TAB,
+    TAB_ACTIVE, TAB_BAR,
 };
+
+/// Side panel of the Read mode.
+#[derive(Clone, Copy, PartialEq)]
+enum ReadTab {
+    Step,
+    Code,
+}
 use crate::state::access::can;
 
 /// `pipeline`: its key in the pack.
@@ -32,6 +40,7 @@ pub fn PackPipeline(pack: String, pipeline: String) -> Element {
         use_resource(move || async move { api::pipelines::board_row(&pipeline_ref()).await });
     let journal = use_resource(move || async move { last_journal(&pipeline_ref()).await });
     let mut step = use_signal(|| None::<usize>);
+    let mut tab = use_signal(|| ReadTab::Code);
     let p = match &*shipped.read() {
         None => return rsx! {},
         Some(Err(e)) => {
@@ -103,32 +112,57 @@ pub fn PackPipeline(pack: String, pipeline: String) -> Element {
                         }
                     }
                     if mode() == Mode::Read {
-                        div { class: "mx-auto max-w-5xl space-y-3 p-5",
-                            p { class: FIELD_HELP, {t!("pipe-pack-read-only")} }
-                            div { class: "{PANEL} overflow-auto",
+                        // The layout of an org pipeline's editor: the graph on the
+                        // left, the step and the document on the right, read-only.
+                        div { class: "flex h-full w-full flex-col md:flex-row",
+                            div { class: "min-h-0 min-w-0 flex-1 overflow-auto",
                                 TableGraph {
                                     nodes,
                                     edges,
                                     down: true,
                                     selected: picked.as_ref().map(|(i, s)| node_id(*i, &s.kind)),
-                                    on_select: move |node: String| step.set(step_index(&node)),
+                                    on_select: move |node: String| {
+                                        step.set(step_index(&node));
+                                        tab.set(ReadTab::Step);
+                                    },
                                 }
                             }
-                            if let Some((i, s)) = picked {
-                                div { class: "{PANEL} space-y-3 p-4",
-                                    p { class: "text-sm font-medium text-ink", "{node_id(i, &s.kind)}" }
-                                    StepForm {
-                                        kind: s.kind.clone(),
-                                        body: s.body.clone(),
-                                        read_only: true,
-                                        on_set: move |_| {},
+                            aside { class: "flex max-h-[55%] w-full shrink-0 flex-col border-t border-line bg-surface md:max-h-none md:w-[26rem] md:border-l md:border-t-0",
+                                div { class: "{TAB_BAR} px-3 pt-2",
+                                    button {
+                                        class: if tab() == ReadTab::Step { TAB_ACTIVE } else { TAB },
+                                        onclick: move |_| tab.set(ReadTab::Step),
+                                        {t!("pipe-tab-step")}
+                                    }
+                                    button {
+                                        class: if tab() == ReadTab::Code { TAB_ACTIVE } else { TAB },
+                                        onclick: move |_| tab.set(ReadTab::Code),
+                                        {t!("pipe-tab-code")}
                                     }
                                 }
-                            }
-                            pre {
-                                class: "{PANEL} overflow-auto p-4 font-mono text-xs leading-relaxed text-ink",
-                                "data-testid": "pipe-pack-document",
-                                "{p.document}"
+                                div { class: "min-h-0 flex-1 space-y-3 overflow-y-auto p-3",
+                                    p { class: FIELD_HELP, {t!("pipe-pack-read-only")} }
+                                    if tab() == ReadTab::Step {
+                                        if let Some((i, s)) = picked {
+                                            p { class: "text-sm font-medium text-ink", "{node_id(i, &s.kind)}" }
+                                            StepForm {
+                                                kind: s.kind.clone(),
+                                                body: s.body.clone(),
+                                                read_only: true,
+                                                on_set: move |_| {},
+                                            }
+                                        } else {
+                                            p { class: FIELD_HELP, {t!("pipe-step-pick-read")} }
+                                        }
+                                    }
+                                    if tab() == ReadTab::Code {
+                                        pre {
+                                            class: "overflow-auto font-mono text-xs leading-relaxed text-ink",
+                                            "data-testid": "pipe-pack-document",
+                                            "{p.document}"
+                                        }
+                                    }
+                                }
                             }
                         }
                     }

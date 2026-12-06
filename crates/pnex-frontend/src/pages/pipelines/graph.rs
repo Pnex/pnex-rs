@@ -10,15 +10,14 @@ use dioxus::prelude::*;
 
 use crate::components::editor_shell::palette::IconView;
 use crate::components::editor_shell::PaletteIcon;
+// The card of a flow node: same size, tile and ports (D1111).
+use crate::components::flow_editor::geometry::{NODE_H, NODE_W, PORT_R, TILE};
 use crate::components::graph_style::{self, Family};
 
-const NODE_W: f64 = 190.0;
-const NODE_H: f64 = 54.0;
 const GAP_X: f64 = 70.0;
 const GAP_Y: f64 = 20.0;
 /// Gap between two layers of the top-to-bottom graph.
 const GAP_DOWN: f64 = 40.0;
-const TILE: f64 = 28.0;
 const NAME_CHARS: usize = 19;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -139,90 +138,163 @@ pub fn TableGraph(
             Some((format!("{a}>{b}"), d))
         })
         .collect();
+    // Port anchors: in on the top (or left) side, out on the bottom (or right).
+    let port_in = |x: f64, y: f64| {
+        if down {
+            (x + NODE_W / 2.0, y)
+        } else {
+            (x, y + NODE_H / 2.0)
+        }
+    };
+    let port_out = |x: f64, y: f64| {
+        if down {
+            (x + NODE_W / 2.0, y + NODE_H)
+        } else {
+            (x + NODE_W, y + NODE_H / 2.0)
+        }
+    };
+    let ports: Vec<(String, f64, f64)> = nodes
+        .iter()
+        .flat_map(|n| {
+            let (x, y) = pos.get(&n.id).copied().unwrap_or_default();
+            let has_in = edges.iter().any(|(_, b)| b == &n.id);
+            let has_out = edges.iter().any(|(a, _)| a == &n.id);
+            let (ix, iy) = port_in(x, y);
+            let (ox, oy) = port_out(x, y);
+            [
+                has_in.then(|| (format!("{}<", n.id), ix, iy)),
+                has_out.then(|| (format!("{}>", n.id), ox, oy)),
+            ]
+        })
+        .flatten()
+        .collect();
     rsx! {
-        svg {
-            class: "max-w-none",
-            width: "{width}",
-            height: "{height}",
-            view_box: "0 0 {width} {height}",
-            "data-testid": "table-graph",
-            for (key, d) in lines {
-                path {
-                    key: "{key}",
-                    d,
-                    fill: "none",
-                    stroke: graph_style::LINK_STROKE,
-                    stroke_width: "1.5",
+        // The dotted ground of the flow canvas fills the pane; the graph sits
+        // in its middle.
+        div {
+            class: "flex min-h-full w-max min-w-full justify-center",
+            style: "background-image: radial-gradient(var(--color-line-strong, #c3cbd3) 1px, transparent 1px); background-size: 16px 16px",
+            svg {
+                class: "max-w-none shrink-0",
+                width: "{width}",
+                height: "{height}",
+                view_box: "0 0 {width} {height}",
+                "data-testid": "table-graph",
+                defs {
+                    // Its tip stops on the edge of the input port.
+                    marker {
+                        id: "graph-arrow",
+                        view_box: "0 0 8 8",
+                        "refX": "{8.0 + PORT_R}",
+                        "refY": "4",
+                        "markerWidth": "8",
+                        "markerHeight": "8",
+                        "markerUnits": "userSpaceOnUse",
+                        orient: "auto",
+                        path {
+                            d: "M0 0 L8 4 L0 8 z",
+                            fill: graph_style::LINK_STROKE,
+                        }
+                    }
                 }
-            }
-            for n in nodes {
-                {
-                    let (x, y) = pos.get(&n.id).copied().unwrap_or_default();
-                    let active = selected.as_deref() == Some(n.id.as_str());
-                    let stroke = if active {
-                        graph_style::LINK_ACTIVE
-                    } else {
-                        graph_style::NODE_STROKE
-                    };
-                    let detail_class = if n.warn { "fill-alarm" } else { "fill-slate" };
-                    let (icon, family) = n.icon;
-                    let tile_y = y + (NODE_H - TILE) / 2.0;
-                    let click = n.id.clone();
-                    let key = n.id.clone();
-                    rsx! {
-                        g {
-                            key: "{n.id}",
-                            class: "cursor-pointer",
-                            role: "button",
-                            tabindex: "0",
-                            "aria-label": "{n.id}",
-                            "data-testid": "table-node-{n.id}",
-                            onclick: move |_| on_select.call(click.clone()),
-                            onkeydown: move |e: KeyboardEvent| {
-                                if e.key() == Key::Named(NamedKey::Enter) {
-                                    on_select.call(key.clone());
-                                }
-                            },
-                            rect {
-                                x: "{x}",
-                                y: "{y}",
-                                width: "{NODE_W}",
-                                height: "{NODE_H}",
-                                rx: "{graph_style::NODE_RADIUS}",
-                                fill: graph_style::NODE_FILL,
-                                stroke,
-                                stroke_width: if active { "2" } else { "1" },
-                            }
-                            rect {
-                                x: "{x + 10.0}",
-                                y: "{tile_y}",
-                                width: "{TILE}",
-                                height: "{TILE}",
-                                rx: "5",
-                                fill: family.soft(),
-                            }
+                for (key, d) in lines {
+                    path {
+                        key: "{key}",
+                        d,
+                        fill: "none",
+                        stroke: graph_style::LINK_STROKE,
+                        stroke_width: "1.5",
+                        "marker-end": "url(#graph-arrow)",
+                    }
+                }
+                for n in nodes {
+                    {
+                        let (x, y) = pos.get(&n.id).copied().unwrap_or_default();
+                        let active = selected.as_deref() == Some(n.id.as_str());
+                        let stroke = if active {
+                            graph_style::LINK_ACTIVE
+                        } else {
+                            graph_style::NODE_STROKE
+                        };
+                        let detail_class = if n.warn { "fill-alarm" } else { "fill-slate" };
+                        let (icon, family) = n.icon;
+                        let tile_y = y + (NODE_H - TILE) / 2.0;
+                        let text_x = x + 8.0 + TILE + 8.0;
+                        let click = n.id.clone();
+                        let key = n.id.clone();
+                        rsx! {
                             g {
-                                transform: "translate({x + 16.0} {tile_y + 6.0})",
-                                style: "color: {family.color()}",
-                                IconView { icon, class: "h-4 w-4".to_string() }
-                            }
-                            text {
-                                x: "{x + 48.0}",
-                                y: "{y + 23.0}",
-                                font_size: "12",
-                                font_weight: "600",
-                                class: "fill-ink",
-                                "{short(&n.id)}"
-                                title { "{n.id}" }
-                            }
-                            text {
-                                x: "{x + 48.0}",
-                                y: "{y + 39.0}",
-                                font_size: "11",
-                                class: "{detail_class}",
-                                "{n.detail}"
+                                key: "{n.id}",
+                                class: "cursor-pointer",
+                                role: "button",
+                                tabindex: "0",
+                                "aria-label": "{n.id}",
+                                "data-testid": "table-node-{n.id}",
+                                onclick: move |_| on_select.call(click.clone()),
+                                onkeydown: move |e: KeyboardEvent| {
+                                    if e.key() == Key::Named(NamedKey::Enter) {
+                                        on_select.call(key.clone());
+                                    }
+                                },
+                                rect {
+                                    x: "{x}",
+                                    y: "{y}",
+                                    width: "{NODE_W}",
+                                    height: "{NODE_H}",
+                                    rx: "{graph_style::NODE_RADIUS}",
+                                    fill: graph_style::NODE_FILL,
+                                    stroke,
+                                    stroke_width: if active { "2" } else { "1" },
+                                }
+                                rect {
+                                    x: "{x + 8.0}",
+                                    y: "{tile_y}",
+                                    width: "{TILE}",
+                                    height: "{TILE}",
+                                    rx: "5",
+                                    fill: family.soft(),
+                                }
+                                // Chrome ignores CSS width/height on a nested <svg>:
+                                // the 16 px viewport has to come from SVG attributes.
+                                svg {
+                                    x: "{x + 14.0}",
+                                    y: "{tile_y + 6.0}",
+                                    width: "16",
+                                    height: "16",
+                                    style: "color: {family.color()}",
+                                    IconView { icon, class: "h-4 w-4".to_string() }
+                                }
+                                text {
+                                    x: "{text_x}",
+                                    y: "{y + NODE_H / 2.0 - 3.0}",
+                                    font_size: "12",
+                                    font_weight: "600",
+                                    class: "fill-ink",
+                                    "{short(&n.id)}"
+                                    title { "{n.id}" }
+                                }
+                                text {
+                                    x: "{text_x}",
+                                    y: "{y + NODE_H / 2.0 + 11.0}",
+                                    font_size: "10",
+                                    font_family: "var(--font-mono)",
+                                    class: "{detail_class}",
+                                    "{n.detail}"
+                                }
                             }
                         }
+                    }
+                }
+                for (key, cx, cy) in ports {
+                    circle {
+                        key: "{key}",
+                        cx: "{cx}",
+                        cy: "{cy}",
+                        r: "{PORT_R}",
+                        fill: graph_style::NODE_FILL,
+                        stroke: graph_style::LINK_STROKE,
+                        stroke_width: "1.5",
+                        "pointer-events": "none",
                     }
                 }
             }

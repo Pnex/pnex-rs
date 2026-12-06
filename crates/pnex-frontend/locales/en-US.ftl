@@ -7486,6 +7486,7 @@ pipe-lineage-hidden = { $count ->
    *[other] { $count } hidden neighbors: you may not read them.
 }
 pipe-lineage-reads = reads { $tables }
+pipe-lineage-open = Open { $name }
 pipe-lineage-writes = writes { $tables }
 pipe-lineage-last-run = Last run { $at }, { $rows ->
     [one] { $rows } row
@@ -8007,6 +8008,7 @@ pipe-step-write-time-ranges = Time ranges
 pipe-step-write-time-ranges-help = Writes time ranges of the org, updated by `external_id`. Columns: `external_id`, `label`, `planned_start`, `planned_end`, `category`, `source_url`, `description`.
 pipe-tab-step = Step
 pipe-step-pick = Pick a step in the graph to edit its fields.
+pipe-step-pick-read = Pick a step in the graph to read its fields.
 pipe-step-add-kind = New step
 pipe-step-add = Add after the picked step
 pipe-step-edit-failed = This value cannot be written here. Edit it in the code.

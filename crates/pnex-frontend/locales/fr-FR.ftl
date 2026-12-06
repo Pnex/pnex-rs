@@ -7482,6 +7482,7 @@ pipe-lineage-hidden = { $count ->
    *[other] { $count } voisins cachés : vous n'avez pas le droit de les lire.
 }
 pipe-lineage-reads = lit { $tables }
+pipe-lineage-open = Ouvrir { $name }
 pipe-lineage-writes = écrit { $tables }
 pipe-lineage-last-run = Dernière exécution { $at }, { $rows ->
     [one] { $rows } ligne
@@ -8003,6 +8004,7 @@ pipe-step-write-time-ranges = Plages horaires
 pipe-step-write-time-ranges-help = Écrit des plages horaires de l'org, mises à jour par `external_id`. Colonnes : `external_id`, le libellé, `planned_start`, `planned_end`, `category`, `source_url`, `description`.
 pipe-tab-step = Étape
 pipe-step-pick = Choisissez une étape dans le graphe pour modifier ses champs.
+pipe-step-pick-read = Choisissez une étape dans le graphe pour lire ses champs.
 pipe-step-add-kind = Nouvelle étape
 pipe-step-add = Ajouter après l'étape choisie
 pipe-step-edit-failed = Cette valeur ne s'écrit pas ici. Modifiez-la dans le code.
