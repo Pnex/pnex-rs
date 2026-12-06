@@ -438,3 +438,12 @@ Forme d'une source de calcul (D583) :
 16. Rôle « opérateur » et droits par contrôle : hors périmètre, choix de Shan.
 17. Lexique, choix de Shan : « Contrôle » nomme un contrôle d'org et la vérification d'un pipeline (D576, `design-system.md` §7).
 18. Studio : le plan d'un étage sans dimensions déclarées s'étire à 2000 × 1000 par défaut (`tour_editor/canvas.rs`). Lire les dimensions de l'image reste à faire.
+19. **État réel d'une sortie après une coupure** (suite de l'audit 2026-12-05 #14, correctif `2d6c061f`). Le correctif reste à tester sur banc, avec un firmware flashé après lui. Trois trous restent :
+    - Pendant la coupure, un contrôle affiche encore la dernière valeur, sans état « Hors ligne » (voir le point 6).
+    - La correction couvre seulement un contrôle câblé directement sur la broche d'un `device_write` sans valeur déclarée (`control_pin_refs_of`).
+    - Après la coupure, la sortie reste à son `safe_state` : l'état voulu est perdu.
+
+    Shan choisit parmi trois options :
+    - **A** : un contrôle d'un device hors ligne affiche « Hors ligne ». Il montre le niveau rapporté par la broche, quel que soit le câblage.
+    - **B** : une option par broche, « À la perte du lien » : « Revenir à l'état sûr » (défaut) ou « Garder l'état ». Le firmware garde le niveau en flash (NVS, LittleFS) et le reprend au reboot. Le serveur n'écrit rien, donc D123 reste intact.
+    - **C**, déconseillé : le flow reçoit « device revenu » et réécrit la valeur.
