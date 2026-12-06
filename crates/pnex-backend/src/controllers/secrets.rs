@@ -322,7 +322,7 @@ async fn remove(
 }
 
 /// `POST /api/v1/system/secrets/rekey` — platform admin (security.md S8):
-/// rewrites every vault row under the write key of `PNEX_SECRETS_KEYS`.
+/// rewraps every org data key under the write key of `PNEX_SECRETS_KEYS`.
 /// Run only once every pod has restarted with the new keyring.
 #[utoipa::path(
     post,
@@ -330,7 +330,7 @@ async fn remove(
     tag = "system",
     operation_id = "system_secrets_rekey",
     summary = "Re-encrypt the secrets vault under the current write key",
-    description = "Platform admin only. Rewrites every vault row under the write key of the server keyring (`PNEX_SECRETS_KEYS`) after a master key rotation; rows under a key missing from the keyring are left untouched. Run only once every server instance has restarted with the new keyring.",
+    description = "Platform admin only. Rewraps every org data key of the vault under the write key of the server keyring (`PNEX_SECRETS_KEYS`) after a master key rotation; no value is re-encrypted, and data keys under a key missing from the keyring are left untouched. Run only once every server instance has restarted with the new keyring.",
     responses(
         (status = 200, body = pnex_core::SecretsRekeyReport),
         (status = 403, description = "Not a platform admin", body = crate::openapi::ErrorDetail)

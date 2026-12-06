@@ -25,7 +25,7 @@ pub(super) fn sealed(p: &voice_profiles::Model) -> Option<Sealed> {
     Some(Sealed {
         ciphertext: p.centroid_ciphertext.clone()?,
         nonce: p.centroid_nonce.clone()?,
-        key_id: p.centroid_key_id.clone()?,
+        dek_id: p.centroid_dek_id?,
     })
 }
 
@@ -72,7 +72,7 @@ pub async fn run(
         let (Some(s), Some(threshold)) = (sealed(p), p.threshold) else {
             continue;
         };
-        let centroid = super::open(ctx, org_id, p.id, &s)?;
+        let centroid = super::open(ctx, org_id, p.id, &s).await?;
         let score = core::cosine(&probe, &centroid);
         scored.push(VoiceCandidate {
             profile_id: p.id.to_string(),

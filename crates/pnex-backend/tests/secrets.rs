@@ -1429,6 +1429,14 @@ async fn members_never_wire_secrets_nor_administer() {
     .await;
 }
 
+/// `settings.secrets.keys` of the test config.
+fn keyring_spec(ctx: &loco_rs::app::AppContext) -> String {
+    ctx.config.settings.as_ref().unwrap()["secrets"]["keys"]
+        .as_str()
+        .unwrap()
+        .to_string()
+}
+
 fn test_key(byte: u8) -> String {
     use base64::Engine;
     base64::engine::general_purpose::STANDARD.encode([byte; 32])
@@ -1441,19 +1449,21 @@ async fn rekey_moves_every_readable_row_to_the_write_key() {
     with_app(|server, ctx, alice, bob| async move {
         let (alice_id, org) = provision(&server, &alice).await;
         provision(&server, &bob).await;
-        let old = Keyring::parse(&format!("old:{}", test_key(1))).unwrap();
-        let lost = Keyring::parse(&format!("lost:{}", test_key(2))).unwrap();
-        let rotated = Keyring::parse(&format!("new:{},old:{}", test_key(3), test_key(1))).unwrap();
+        let server_ring = ring(&ctx);
+        let server_spec = keyring_spec(&ctx);
+        let rotated = Keyring::parse(&format!("new:{},{server_spec}", test_key(3))).unwrap();
         let only_new = Keyring::parse(&format!("new:{}", test_key(3))).unwrap();
         let base = rekey::stats(&ctx.db, &rotated).await.unwrap();
+        let writer = |org_id| Writer {
+            org_id,
+            user_id: Some(alice_id),
+        };
 
+        // Current format (D1103): sealed under the owner's data key.
         let org_row = store::create(
             &ctx.db,
-            &old,
-            Writer {
-                org_id: Some(org),
-                user_id: Some(alice_id),
-            },
+            &server_ring,
+            writer(Some(org)),
             "org-key",
             None,
             "org-value",
@@ -1462,42 +1472,24 @@ async fn rekey_moves_every_readable_row_to_the_write_key() {
         .unwrap();
         let platform_row = store::create(
             &ctx.db,
-            &old,
-            Writer {
-                org_id: None,
-                user_id: None,
-            },
+            &server_ring,
+            writer(None),
             "platform-key",
             None,
             "platform-value",
         )
         .await
         .unwrap();
-        let lost_row = store::create(
-            &ctx.db,
-            &lost,
-            Writer {
-                org_id: Some(org),
-                user_id: None,
-            },
-            "lost-key",
-            None,
-            "gone",
-        )
-        .await
-        .unwrap();
-
         let before = rekey::stats(&ctx.db, &rotated).await.unwrap();
-        assert_eq!(before.total, base.total + 3);
-        assert_eq!(before.stale, base.stale + 3);
-        assert_eq!(before.unknown_key, base.unknown_key + 1);
+        assert_eq!(before.total, base.total + 2);
+        assert!(before.stale >= 2, "{before:?}");
 
         let report = rekey::rekey(&ctx.db, &rotated).await.unwrap();
-        assert_eq!(report.rewritten, base.stale - base.unknown_key + 2);
-        assert_eq!(report.unreadable, base.unknown_key + 1);
+        assert_eq!(report.rewritten, before.stale - before.unknown_key);
+        assert_eq!(report.unreadable, before.unknown_key);
 
-        // Rewritten rows read with the new key alone, value and audit
-        // fields unchanged; the unreadable row is untouched.
+        // Every row opens with the new key alone; only the data keys were
+        // rewrapped, so each row kept its ciphertext.
         for (row, value) in [(&org_row, "org-value"), (&platform_row, "platform-value")] {
             assert_eq!(
                 store::reveal(&ctx.db, &only_new, row.org_id, row.id)
@@ -1510,29 +1502,24 @@ async fn rekey_moves_every_readable_row_to_the_write_key() {
                 .await
                 .unwrap()
                 .unwrap();
-            assert_eq!(stored.key_id, "new");
+            assert_eq!(stored.ciphertext, row.ciphertext);
             assert_eq!(stored.updated_at, row.updated_at);
         }
-        let stored = org_secrets::Entity::find_by_id(lost_row.id)
-            .one(&ctx.db)
-            .await
-            .unwrap()
-            .unwrap();
-        assert_eq!(
-            (stored.key_id.as_str(), &stored.nonce),
-            ("lost", &lost_row.nonce)
-        );
-        assert_eq!(
-            store::reveal(&ctx.db, &lost, Some(org), lost_row.id)
+        // The old key alone no longer opens them.
+        assert!(
+            store::reveal(&ctx.db, &server_ring, org_row.org_id, org_row.id)
                 .await
-                .unwrap(),
-            "gone"
+                .is_err()
         );
 
         let after = rekey::stats(&ctx.db, &rotated).await.unwrap();
         assert_eq!(after.stale, after.unknown_key);
         // Idempotent.
         assert_eq!(rekey::rekey(&ctx.db, &rotated).await.unwrap().rewritten, 0);
+
+        // Back under the server key: the next tests read with it.
+        let back = Keyring::parse(&format!("{server_spec},new:{}", test_key(3))).unwrap();
+        rekey::rekey(&ctx.db, &back).await.unwrap();
 
         // HTTP: platform admin only; reports what the server keyring
         // cannot read.

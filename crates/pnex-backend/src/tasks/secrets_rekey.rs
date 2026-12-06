@@ -16,7 +16,7 @@ impl Task for SecretsRekey {
     fn task(&self) -> TaskInfo {
         TaskInfo {
             name: "secrets_rekey".to_string(),
-            detail: "Re-encrypts every vault secret with the write key (first entry of PNEX_SECRETS_KEYS).\nRun after every pod restarted with the new keyring.\nUsage:\ncargo loco task secrets_rekey".to_string(),
+            detail: "Rewraps every vault data key with the write key (first entry of PNEX_SECRETS_KEYS).\nRun after every pod restarted with the new keyring.\nUsage:\ncargo loco task secrets_rekey".to_string(),
         }
     }
 

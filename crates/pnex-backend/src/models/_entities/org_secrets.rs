@@ -21,8 +21,8 @@ pub struct Model {
     pub ciphertext: Vec<u8>,
     #[sea_orm(column_type = "VarBinary(StringLen::None)")]
     pub nonce: Vec<u8>,
-    /// Keyring entry that encrypted the row (rotation, D112).
-    pub key_id: String,
+    /// Data key of the owner that encrypted the row (D1103).
+    pub dek_id: Uuid,
     pub created_by: Option<i64>,
     pub updated_by: Option<i64>,
     pub created_at: DateTimeWithTimeZone,

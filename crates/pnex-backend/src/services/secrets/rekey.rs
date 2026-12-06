@@ -1,68 +1,50 @@
-//! Master key rotation (security.md lot S8, §9.7).
+//! Master key rotation (security.md lot S8, §9.7, §9.8).
 //!
 //! Procedure: put the new key first in `PNEX_SECRETS_KEYS`, restart every
 //! pod, then run [`rekey`] (platform admin button in /admin/status, or the
-//! `secrets_rekey` task). It rewrites every row whose `key_id` is not the
-//! write key; once [`KeyStats::stale`] is zero the old key can leave the
-//! keyring. Rekeying before every pod knows the new key would make the
-//! rewritten rows unreadable on the lagging pods: hence a manual step,
-//! never a boot hook.
+//! `secrets_rekey` task). It rewraps every data key not under the wrap key;
+//! once [`KeyStats::stale`] is zero the old key can leave the keyring.
+//! Rewrapping before every pod knows the new key would make the data keys
+//! unreadable on the lagging pods: hence a manual step, never a boot hook.
 //!
-//! A rekey changes neither the value nor `updated_at`/`updated_by`: the
-//! row is rewritten with a conditional `UPDATE` on its previous nonce, so a
-//! concurrent value change (which also draws a new nonce) is never
-//! overwritten with the old value.
+//! A rekey re-encrypts no value: rows keep their ciphertext, `updated_at`
+//! and `updated_by`.
 
-use sea_orm::sea_query::Expr;
-use sea_orm::{
-    ColumnTrait, ConnectionTrait, DatabaseConnection, EntityTrait, PaginatorTrait, QueryFilter,
-    QueryOrder, QuerySelect,
-};
-use uuid::Uuid;
+use sea_orm::{ConnectionTrait, DatabaseConnection, EntityTrait, PaginatorTrait};
 
-use super::crypto::{Keyring, Sealed};
+use super::crypto::Keyring;
 use super::store::StoreError;
 use crate::models::_entities::org_secrets;
 use crate::services::db_lock::{ns, TenantLock};
 
-/// Rows read per round trip.
-const BATCH: u64 = 200;
-
-/// Vault rows by key, as seen by the current keyring.
+/// Vault rows, and data keys by master key, as seen by the current keyring.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct KeyStats {
+    /// Vault rows.
     pub total: u64,
-    /// Rows under another key than the write key (rekey candidates).
+    /// Data keys under another key than the wrap key (rekey candidates).
     pub stale: u64,
-    /// Rows under a key absent from the keyring: unreadable until that key
-    /// comes back.
+    /// Data keys under a key absent from the keyring: their secrets are
+    /// unreadable until that key comes back.
     pub unknown_key: u64,
 }
 
-/// Outcome of one [`rekey`] run.
+/// Outcome of one [`rekey`] run, in data keys.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct RekeyReport {
     pub rewritten: u64,
-    /// Rows under a key absent from the keyring, or failing to decrypt:
-    /// left untouched (ids are logged, never values).
+    /// Under a key absent from the keyring, or failing to unwrap: left
+    /// untouched (ids are logged, never keys).
     pub unreadable: u64,
-    /// Rows changed by someone else while being rekeyed: already under the
-    /// write key, nothing to do.
+    /// Rewrapped by someone else meanwhile: nothing to do.
     pub skipped: u64,
 }
 
-/// Counts the vault rows per key class.
+/// Counts the vault rows, and the data keys per class: not under the wrap
+/// key (rekey candidates), or under a key absent from the keyring.
 pub async fn stats<C: ConnectionTrait>(db: &C, ring: &Keyring) -> Result<KeyStats, StoreError> {
     let total = org_secrets::Entity::find().count(db).await?;
-    let stale = org_secrets::Entity::find()
-        .filter(org_secrets::Column::KeyId.ne(ring.primary_id()))
-        .count(db)
-        .await?;
-    let known: Vec<String> = ring.key_ids().map(str::to_string).collect();
-    let unknown_key = org_secrets::Entity::find()
-        .filter(org_secrets::Column::KeyId.is_not_in(known))
-        .count(db)
-        .await?;
+    let (stale, unknown_key) = super::dek::stats(db, ring).await?;
     Ok(KeyStats {
         total,
         stale,
@@ -70,60 +52,15 @@ pub async fn stats<C: ConnectionTrait>(db: &C, ring: &Keyring) -> Result<KeyStat
     })
 }
 
-/// Rewrites every row not under the write key with the write key.
-/// Idempotent; walks the rows by id so an unreadable row cannot loop.
+/// Rewraps every data key under the wrap key (KEK rotation, §9.8): no
+/// value is re-encrypted. Idempotent.
 pub async fn rekey<C: ConnectionTrait>(db: &C, ring: &Keyring) -> Result<RekeyReport, StoreError> {
-    let mut report = RekeyReport::default();
-    let mut after: Option<Uuid> = None;
-    loop {
-        let mut query = org_secrets::Entity::find()
-            .filter(org_secrets::Column::KeyId.ne(ring.primary_id()))
-            .order_by_asc(org_secrets::Column::Id)
-            .limit(BATCH);
-        if let Some(last) = after {
-            query = query.filter(org_secrets::Column::Id.gt(last));
-        }
-        let rows = query.all(db).await?;
-        let Some(last) = rows.last() else {
-            break;
-        };
-        after = Some(last.id);
-        for row in rows {
-            let previous = Sealed {
-                ciphertext: row.ciphertext,
-                nonce: row.nonce,
-                key_id: row.key_id,
-            };
-            let value = match ring.open(row.org_id, row.id, &previous) {
-                Ok(value) => value,
-                Err(e) => {
-                    tracing::warn!(secret_id = %row.id, key_id = %previous.key_id, error = %e,
-                        "secrets rekey: row left as is");
-                    report.unreadable += 1;
-                    continue;
-                }
-            };
-            let sealed = ring.seal(row.org_id, row.id, &value);
-            let done = org_secrets::Entity::update_many()
-                .col_expr(
-                    org_secrets::Column::Ciphertext,
-                    Expr::value(sealed.ciphertext),
-                )
-                .col_expr(org_secrets::Column::Nonce, Expr::value(sealed.nonce))
-                .col_expr(org_secrets::Column::KeyId, Expr::value(sealed.key_id))
-                .filter(org_secrets::Column::Id.eq(row.id))
-                .filter(org_secrets::Column::KeyId.eq(previous.key_id))
-                .filter(org_secrets::Column::Nonce.eq(previous.nonce))
-                .exec(db)
-                .await?;
-            if done.rows_affected == 1 {
-                report.rewritten += 1;
-            } else {
-                report.skipped += 1;
-            }
-        }
-    }
-    Ok(report)
+    let (rewritten, unreadable, skipped) = super::dek::rewrap(db, ring).await?;
+    Ok(RekeyReport {
+        rewritten,
+        unreadable,
+        skipped,
+    })
 }
 
 /// [`rekey`] as a cluster-wide singleton: a second run waits for the first

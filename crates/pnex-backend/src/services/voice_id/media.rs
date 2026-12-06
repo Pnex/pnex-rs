@@ -55,7 +55,7 @@ pub async fn identify(
         let (Some(s), Some(threshold)) = (sealed(p), p.threshold) else {
             continue;
         };
-        candidates.push((p, open(ctx, org_id, p.id, &s)?, threshold));
+        candidates.push((p, open(ctx, org_id, p.id, &s).await?, threshold));
     }
     if candidates.is_empty() {
         return Err(VoiceIdError::NotReady);

@@ -97,11 +97,11 @@ pub async fn generate(ctx: &AppContext, org_id: i64, id: Uuid) -> Result<voice_p
     profiles::reset(&mut a);
     let out = match trained {
         Ok(t) => {
-            let sealed = super::seal(ctx, org_id, profile.id, &t.centroid)?;
+            let sealed = super::seal(ctx, org_id, profile.id, &t.centroid).await?;
             a.status = Set(STATUS_READY.into());
             a.centroid_ciphertext = Set(Some(sealed.ciphertext));
             a.centroid_nonce = Set(Some(sealed.nonce));
-            a.centroid_key_id = Set(Some(sealed.key_id));
+            a.centroid_dek_id = Set(Some(sealed.dek_id));
             a.dim = Set(Some(t.centroid.len() as i32));
             a.threshold = Set(Some(t.threshold));
             a.windows_used = Set(t.used.iter().filter(|u| **u).count() as i32);

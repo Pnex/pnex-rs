@@ -143,7 +143,7 @@ pub async fn create(
         consent_recorded_by: Set(recorded_by.to_string()),
         centroid_ciphertext: Set(None),
         centroid_nonce: Set(None),
-        centroid_key_id: Set(None),
+        centroid_dek_id: Set(None),
         dim: Set(None),
         threshold: Set(None),
         windows_used: Set(0),
@@ -163,7 +163,7 @@ pub fn reset(a: &mut voice_profiles::ActiveModel) {
     a.status = Set(STATUS_DRAFT.into());
     a.centroid_ciphertext = Set(None);
     a.centroid_nonce = Set(None);
-    a.centroid_key_id = Set(None);
+    a.centroid_dek_id = Set(None);
     a.dim = Set(None);
     a.threshold = Set(None);
     a.windows_used = Set(0);

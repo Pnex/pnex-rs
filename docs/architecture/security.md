@@ -359,6 +359,7 @@ Détail et correctifs dans `docs/journal/audit-2026-11-06.md` (référence entre
 | SEC-103 | MEDIUM | **Boucle JS sans fin qui gèle le worker** (audit 2026-12-05 n° 4) : le nœud `function` exécutait QuickJS sur les threads de tokio partagés. N boucles `while(true){}` (N = nombre de threads) gelaient tous les flows de toutes les orgs du worker pendant 10 s par message | SEC-67 | corrigé 2026-12-05 : un thread système par nœud JS (patch du fork `vendor/edgelinkd`) ; test `function_budget.rs::endless_loops_do_not_stall_other_nodes` |
 | SEC-104 | MEDIUM | **`context.set` hors de la limite QuickJS** (audit 2026-12-05 n° 3) : `context.set`, `flow.set` et `global.set` copiaient la valeur dans le store de contexte Rust, hors des 128 Mio du tas QuickJS. Un script qui stocke 10 Mo sous une nouvelle clé par message remplissait la RAM du worker, toutes orgs comprises | SEC-67 | corrigé 2026-12-05 : chaque store de contexte du moteur garde au plus 16 Mio et refuse l'écriture au-delà (patch du fork `vendor/edgelinkd`) ; test `function_budget.rs::context_set_is_refused_past_the_store_budget` |
 | SEC-105 | HIGH | **Une fonction Starlark fait tomber le runtime partagé** (audit 2026-12-05 n° 2) : le tas Starlark n'est contrôlé qu'entre deux étapes. `"".join([s]*8000000)` demande des To d'un coup. Avec l'overcommit des nœuds Kubernetes, la mémoire monte jusqu'à la limite du conteneur, qui tombe en entier avec toutes les orgs du worker, puis redémarre en boucle. Le pas `call` des pipelines avait le même défaut | R5, SEC-68 | corrigé 2026-12-05 : processus enfant sous `RLIMIT_DATA` (un quart de la limite du pod), `oom_score_adj = 1000` (D1101) ; tests `starlark_isolation.rs`, `starlark_child.rs` |
+| SEC-106 | LOW | **Mots de passe des services de test en clair dans la spec du pod** (revue des flux de secrets, 2026-12-06) : le runner k8s écrit le `env` des services d'un run en valeurs, alors que le commentaire de `sandbox_manifests` dit qu'aucun secret n'est dans la spec. Les mots de passe sont générés par run (D717) et jetables, mais un lecteur des pods du namespace les voit | R10 | ouvert : passer le `env` des services par le Secret du pod (`secretKeyRef`), comme les jetons |
 
 ## 8. Profils de sécurité
 
@@ -654,7 +655,7 @@ flowchart LR
 | TLS des devices (D158) | TLS mutuel, ECDSA P-256 | nginx (OpenSSL) | oui avec le fournisseur FIPS d'OpenSSL | conforme |
 | TLS de sqlx, lettre, reqwest, vérification X.509 | TLS, ECDSA, RSA | ring | non : à basculer sur aws-lc-rs | conforme |
 | Trames devices (D156) | Noise NNpsk0, X25519, ChaCha20-Poly1305 | snow, firmware | non : ChaCha20 et X25519 seul hors liste | à revoir |
-| Coffre de secrets (D112) | XChaCha20-Poly1305 | chacha20poly1305 | non : AES-256-GCM exigé | à revoir |
+| Coffre de secrets (D112, D1103) | AES-256-GCM, clé de données par org | aws-lc-rs | oui avec la feature `fips` et une clé maître validée | conforme |
 | Signature OTA | Ed25519 | ed25519-dalek | algorithme admis, bibliothèque hors module | à revoir |
 | JWT, HMAC des webhooks, empreintes | HMAC, SHA-2 | jsonwebtoken (`rust_crypto`), hmac, sha2 | non : hors module | conforme |
 | Signature de l'extension | ECDSA P-256 | ring | non : à basculer sur aws-lc-rs | conforme |
@@ -670,7 +671,7 @@ Les charges sont des estimations faites sur une lecture des dépendances, sans e
 | F1 | Feature `fips` d'aws-lc-rs, Go et CMake dans le Dockerfile, contrôle `fips()` de rustls au boot | 1 j |
 | F2 | sqlx, lettre, reqwest et webpki sur aws-lc-rs | 1 j |
 | F3 | jsonwebtoken sur `aws_lc_rs`, HMAC, SHA-2 et ECDSA de l'extension sur aws-lc-rs | 2 à 3 j |
-| F4 | Coffre en AES-256-GCM, re-chiffrement des secrets existants | 2 j |
+| F4 | Coffre en AES-256-GCM : fait (D1103). Reste une clé maître validée FIPS (HSM ou KMS cloud) | 1 j |
 | F5 | nginx avec le fournisseur FIPS d'OpenSSL | 1 j |
 | F6 | Garde CI : aucun ring ni primitive RustCrypto dans les binaires du périmètre | 1 j |
 | F7 | Trames devices en AES-GCM et P-256, firmware, reflash de toutes les cartes | 5 à 10 j |
@@ -679,7 +680,7 @@ Les charges sont des estimations faites sur une lecture des dépendances, sans e
 | C3 | CSPN : évaluation par le CESTI (25 à 35 j-h, 2 mois par défaut ; coût fixé au contrat) | suivi 5 j |
 | E1 | Critères Communs EAL2 à EAL4 : conception, gestion de configuration, livraison, tests | 40 à 80 j, sur 6 à 18 mois |
 
-- **FIPS, serveur seul (F1 à F6)** : 8 à 10 jours. Les devices et l'edge agent restent hors du périmètre.
+- **FIPS, serveur seul (F1 à F6)** : 7 à 9 jours. Les devices et l'edge agent restent hors du périmètre.
 - **FIPS avec les devices (F1 à F7)** : 13 à 20 jours. Le firmware ESP n'utilise pas de module certifié, donc les devices ne peuvent pas être FIPS. F7 rend seulement le serveur cohérent.
 - **CSPN** : 20 à 30 jours internes plus l'évaluation. Le périmètre doit rester étroit : serveur et point d'entrée devices, par exemple.
 - **Critères Communs** : un projet de plusieurs mois. Il suppose une CSPN réussie ou un processus de développement déjà formalisé.
@@ -701,8 +702,15 @@ classDiagram
     id
     org_id : NULL = plateforme
     name (unique par org)
-    ciphertext, nonce, key_id
+    ciphertext, nonce
+    dek_id
   }
+  class secret_data_keys {
+    id
+    org_id : NULL = plateforme
+    wrapped, kek_id
+  }
+  org_secrets --> secret_data_keys : chiffré par
   class secret_usages {
     secret_id
     consumer_kind, consumer_id
@@ -722,8 +730,8 @@ classDiagram
 
 - Une ligne de `org_secrets` = une chaîne secrète. Les parties non secrètes (SSID, nom d'en-tête, utilisateur basic, URL de base) restent dans la config du consommateur (D110).
 - Un secret n'a ni portée ni catégorie. La frontière est l'usage : le runtime résout un secret seulement s'il est référencé par un flow déployé de l'org (D111).
-- Chiffrement XChaCha20-Poly1305, nonce aléatoire de 24 octets par écriture. L'AAD lie le texte chiffré au domaine (`pnex-secret-v1`), au propriétaire et à la ligne. Une ligne recopiée sur une autre org ou un autre secret ne se déchiffre pas (D112).
-- Le trousseau est obligatoire au boot. Sans lui, le serveur refuse de démarrer (D112).
+- Chiffrement AES-256-GCM (aws-lc-rs), nonce aléatoire de 12 octets par écriture, avec la clé de données du propriétaire (§9.8, D1103). L'AAD lie le texte chiffré au domaine (`pnex-secret-v2`), au propriétaire et à la ligne. Une ligne recopiée sur une autre org ou un autre secret ne se déchiffre pas (D112).
+- Le fournisseur de clé maître est obligatoire au boot. Sans lui, le serveur refuse de démarrer (D112, D1104).
 - `secret_usages` est réécrit à chaque sauvegarde d'un consommateur. Il sert la colonne « utilisé par » et le refus de suppression (409 `secret-in-use`, D114).
 - Un **secret dédié** est créé par une saisie au lieu fonctionnel. Il porte un nom dérivé de son lieu et disparaît avec son consommateur s'il n'a plus d'usage.
 
@@ -814,7 +822,7 @@ Codes d'erreur : `secret-not-found`, `secret-in-use`, `secret-not-referenced`, `
 
 - Page `/secrets` (réglages de l'org) : nom, utilisé par (liens vers le consommateur), modifié le, par. Actions : créer, renommer, remplacer la valeur, supprimer.
 - Fournisseurs LLM : composant `LlmProviders`, dans le détail de l'org (`/orgs/current`).
-- `/admin/status` : composant « Coffre de secrets » (clé d'écriture, nombre de clés, secrets stockés, secrets sous une ancienne clé) et bouton « Rechiffrer les secrets ». Le coffre est dégradé si une ligne est sous une clé absente.
+- `/admin/status` : composant « Coffre de secrets » (clé d'écriture, nombre de clés, secrets stockés, coffres sous une ancienne clé) et bouton « Rechiffrer les coffres ». Le coffre est dégradé si une clé de données est sous une clé absente.
 
 ### 9.7 Rotation et exploitation (S8)
 
@@ -830,20 +838,75 @@ flowchart LR
   A[Poser k2 en tête<br/>k2:new,k1:old] --> B[Redémarrer tous les pods]
   B --> C{Clé d'écriture = k2<br/>dans /admin/status ?}
   C -- oui --> D[Rechiffrer<br/>bouton ou task secrets_rekey]
-  D --> E{Secrets sous une<br/>ancienne clé = 0 ?}
+  D --> E{Coffres sous une<br/>ancienne clé = 0 ?}
   E -- oui --> F[Retirer k1, redémarrer]
   E -- non --> D
 ```
 
-- Le rechiffrement (`services::secrets::rekey`) parcourt les lignes par lots de 200, sous le verrou consultatif `SECRETS_REKEY`. Un second lancement attend le premier.
-- Un `UPDATE` conditionné sur l'ancien nonce et l'ancien `key_id` évite d'écraser un remplacement concurrent. Valeur, `updated_at` et `updated_by` ne changent pas.
-- Une ligne illisible reste telle quelle. Son id est journalisé, jamais sa valeur.
+- Le rechiffrement (`services::secrets::rekey`) réemballe les clés de données, sous le verrou consultatif `SECRETS_REKEY`. Un second lancement attend le premier.
+- Un `UPDATE` conditionné sur l'ancien `kek_id` évite d'écraser un réemballage concurrent. Aucune valeur ne change.
+- Une clé de données illisible reste telle quelle. Son id est journalisé, jamais la clé.
 - Le rechiffrement ne tourne jamais au boot. En rolling upgrade, un pod qui rechiffre trop tôt rendrait le coffre illisible pour les autres.
+- Une rotation de clé maître réemballe seulement les clés de données (§9.8). Elle ne rechiffre aucune valeur.
 - Une rotation de clé ne change aucune valeur. Si une valeur a fuité, remplacez-la dans `/secrets`.
 
 **Danger :** rangez le trousseau à part de la base, jamais dans le même dump. Une sauvegarde de la base sans le trousseau ne restitue aucun secret.
 
 **Attention :** une clé perdue rend ses lignes illisibles pour toujours. Les consommateurs échouent proprement. Le remède est de ressaisir chaque valeur depuis l'UI.
+
+### 9.8 Clés de données et fournisseur de clé maître
+
+Les valeurs restent dans Postgres. Seule la clé maître peut sortir dans un KMS ou un HSM. Un seul format de chiffrement sert tous les profils : le plus strict (D1103). L'ancien format XChaCha20-Poly1305 n'est pas converti : la migration `m20261206_000207` efface ses secrets, qui se ressaisissent dans /secrets (D1105).
+
+- **Clé de données (DEK)** : une clé AES-256 aléatoire par propriétaire (une org, ou la plateforme). Elle chiffre les valeurs du coffre et le centroïde des profils vocaux.
+- **Clé maître (KEK)** : la clé qui emballe les clés de données. Elle reste chez son fournisseur.
+- **Fournisseur de clé maître** : le service qui emballe et déballe une clé de données. Le serveur ne voit jamais une clé maître externe.
+- **Emballage** : le chiffrement d'une clé de données par la clé maître, stocké dans `secret_data_keys`.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  boot[Boot du serveur] --> prov[Fournisseur de clé maître]
+  write[Écriture d'un secret] --> read[Lire la DEK<br/>secret_data_keys]
+  read --> unwrap[Déballer la DEK<br/>par le fournisseur]
+  unwrap --> seal[AES-256-GCM<br/>de la valeur]
+  seal --> pg[(org_secrets)]
+```
+
+Une org reçoit sa clé de données à son premier secret. Le serveur lit la clé de données dans la transaction de l'appelant, à chaque usage. Il ne la met dans aucun cache : une clé créée dans une transaction annulée disparaît avec elle.
+
+| Fournisseur | `kek_id` | Lot | Licence |
+|---|---|---|---|
+| `local` : `PNEX_SECRETS_KEYS` | id de la clé du trousseau | P0 (codé) | sans objet |
+| `openbao` : moteur Transit, API de Vault | `openbao:<nom de clé>` | P1 | MPL-2.0, service séparé jamais lié |
+| `pkcs11` : HSM, SoftHSM2 en test | `pkcs11:<label>` | P1 | SoftHSM2 BSD-2 |
+| KMS cloud (AWS, Azure, Scaleway) | `<cloud>:<id>` | P4, sur demande d'un client | sans objet |
+
+HashiCorp Vault (BUSL depuis la 1.15) et Cosmian KMS (BUSL) sont exclus par la politique de licences. OpenBao garde l'API de Vault : le fournisseur `openbao` parle aussi à un Vault qu'un client opère lui-même.
+
+Exigences :
+
+1. Le serveur doit charger le fournisseur de clé maître une fois, au boot, et refuser de démarrer s'il échoue.
+2. Une écriture doit chiffrer avec la clé de données du propriétaire, en AES-256-GCM.
+3. Une rotation de clé maître doit réemballer les clés de données sans rechiffrer une valeur.
+4. La suppression des clés de données d'une org doit rendre ses secrets illisibles pour toujours (effacement par org).
+5. Un déploiement de plancher `critical` ou `sovereign` doit refuser la clé maître `local` (D1104). Le plancher `sovereign` exige aussi le build `fips` (§8.7).
+
+Les consommateurs reçoivent une valeur par `store::reveal`, dans le serveur. Le format du coffre leur est donc transparent. Les chemins vers les autres processus sont :
+
+| Processus | Transport | Contrôle |
+|---|---|---|
+| Runtime de flows | `GET /internal/flow/secret/{id}` | jeton du runtime, fence du worker (SEC-76), référence par un flow déployé (D111) |
+| Runner (k8s, firecracker) | réponse de `POST /api/v1/runner/jobs/claim`, puis Secret k8s ou env de la VM | jeton du runner, org du jeton (R1) ; SEC-106 |
+| Builder firmware | même processus, puis env et `-D` du build | les valeurs finissent dans l'image du firmware (SEC-8, SEC-20) |
+| Edge agent | `/ws/media`, message `Streams` scellé par Noise | jeton device, TLS mutuel, Noise NNpsk0 |
+
+Le chiffrement du coffre ne couvre pas les copies en clair hors du coffre : images de firmware, Secret k8s d'un run, disque de la VM d'un run.
+
+Une demande de compatibilité externe des valeurs (valeurs gardées hors de Postgres, dans un coffre du client) reste hors du périmètre. Elle se traite seulement sur la demande écrite d'un client.
 
 ## 10. Décisions
 
@@ -871,6 +934,10 @@ flowchart LR
 | D156 | Couche interne = Noise NNpsk0, une seule pile crypto avec le M2M |
 | D157 | Aucune compatibilité avant release : D8 supprimé, reflash obligatoire ; repli jeton en `open` pour une carte en échec HIL |
 | D158 | Point d'entrée devices dédié, jamais derrière un proxy TLS ; CA de l'instance ; 8883 réservé à MQTT |
+| D1103 | Coffre : un seul format pour tous les profils, AES-256-GCM avec une clé de données par org, emballée par une clé maître (§9.8) |
+| D1104 | Fournisseur de clé maître : `local` par défaut ; plancher `critical` et au-dessus = clé maître externe (OpenBao, PKCS#11, KMS) |
+| D1105 | Pas de conversion de l'ancien format XChaCha20-Poly1305 : la migration efface les secrets et remet les profils vocaux entraînés en brouillon ; ressaisie depuis l'UI |
+| D1106 | Garde des primitives crypto par les `bans` de `deny.toml`, sans inventaire à part |
 | D1102 | Provider TLS rustls = aws-lc-rs (échange post-quantique) ; FIPS, CSPN et Critères Communs seulement sur demande écrite d'un client, en lot dédié (§8.7) |
 
 ## 11. Reste à faire
@@ -886,4 +953,6 @@ flowchart LR
   4. `sovereign` : quel matériel (élément sécurisé, filaire, automates derrière passerelle) ? À trancher avec un client réel.
   5. Format d'export et de séquestre des clés (EX-E4, D150).
   6. Certification (§8.7) : laquelle, sur quel périmètre, et pour quel client ?
+- **Coffre, lots suivants (§9.8)** : P1 fournisseurs `openbao` et `pkcs11` ; garde du plancher au boot quand `security_floor` existe (V2) ; rotation des clés de données d'une org.
+- **Licence OpenBao (MPL-2.0)** : exception à confirmer par Shan, sur le modèle de PostGIS (service séparé, jamais lié).
 - **Coffre, hors périmètre** : chiffrement au repos des clés device et des tokens agent ; jeton d'ingestion O2 par org à la place du mot de passe root dans le runtime ; « révéler une valeur », coffre externe (Vault, KMS), clé par org (crypto-shredding).

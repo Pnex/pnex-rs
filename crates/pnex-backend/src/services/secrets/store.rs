@@ -149,7 +149,7 @@ pub async fn create<C: ConnectionTrait>(
     let name = validate_name(name)?;
     validate_value(value)?;
     let id = Uuid::new_v4();
-    let sealed = ring.seal(writer.org_id, id, value);
+    let sealed = ring.seal(db, writer.org_id, id, value).await?;
     let now: sea_orm::prelude::DateTimeWithTimeZone = chrono::Utc::now().into();
     org_secrets::ActiveModel {
         id: Set(id),
@@ -158,7 +158,7 @@ pub async fn create<C: ConnectionTrait>(
         description: Set(clean_description(description)),
         ciphertext: Set(sealed.ciphertext),
         nonce: Set(sealed.nonce),
-        key_id: Set(sealed.key_id),
+        dek_id: Set(sealed.dek_id),
         created_by: Set(writer.user_id),
         updated_by: Set(writer.user_id),
         created_at: Set(now),
@@ -188,10 +188,10 @@ pub async fn update<C: ConnectionTrait>(
     am.name = Set(name);
     am.description = Set(clean_description(description));
     if let Some(v) = value {
-        let sealed = ring.seal(writer.org_id, id, v);
+        let sealed = ring.seal(db, writer.org_id, id, v).await?;
         am.ciphertext = Set(sealed.ciphertext);
         am.nonce = Set(sealed.nonce);
-        am.key_id = Set(sealed.key_id);
+        am.dek_id = Set(sealed.dek_id);
     }
     am.updated_by = Set(writer.user_id);
     am.update(db).await.map_err(map_unique)
@@ -225,15 +225,18 @@ pub async fn reveal<C: ConnectionTrait>(
     id: Uuid,
 ) -> Result<String, StoreError> {
     let row = find(db, org_id, id).await?;
-    Ok(ring.open(
-        row.org_id,
-        row.id,
-        &Sealed {
-            ciphertext: row.ciphertext,
-            nonce: row.nonce,
-            key_id: row.key_id,
-        },
-    )?)
+    Ok(ring
+        .open(
+            db,
+            row.org_id,
+            row.id,
+            &Sealed {
+                ciphertext: row.ciphertext,
+                nonce: row.nonce,
+                dek_id: row.dek_id,
+            },
+        )
+        .await?)
 }
 
 /// Resolves a secret field of a functional form (D113) to a vault id.

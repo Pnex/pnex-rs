@@ -245,13 +245,13 @@ pub struct OrgSecretInput {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct SecretsRekeyReport {
-    /// Rows rewritten under the write key.
+    /// Org data keys rewrapped under the write key (no value re-encrypted).
     pub rewritten: u64,
-    /// Rows under a key missing from the keyring (left untouched).
+    /// Data keys under a key missing from the keyring (left untouched).
     pub unreadable: u64,
-    /// Rows changed concurrently (already under the write key).
+    /// Data keys rewrapped concurrently (already under the write key).
     pub skipped: u64,
-    /// Rows still not under the write key after the run.
+    /// Data keys still not under the write key after the run.
     pub remaining: u64,
 }
 

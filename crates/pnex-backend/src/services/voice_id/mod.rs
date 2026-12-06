@@ -65,14 +65,23 @@ fn keyring(ctx: &AppContext) -> Result<Keyring> {
 
 /// Seals a centroid for its profile row (AAD = org + profile id: a row
 /// copied onto another profile or org fails to open).
-pub fn seal(ctx: &AppContext, org_id: i64, profile_id: Uuid, v: &[f32]) -> Result<Sealed> {
+pub async fn seal(ctx: &AppContext, org_id: i64, profile_id: Uuid, v: &[f32]) -> Result<Sealed> {
     let json = serde_json::to_string(v).map_err(|e| VoiceIdError::Failed(e.to_string()))?;
-    Ok(keyring(ctx)?.seal(Some(org_id), profile_id, &json))
+    keyring(ctx)?
+        .seal(&ctx.db, Some(org_id), profile_id, &json)
+        .await
+        .map_err(|e| VoiceIdError::Failed(e.to_string()))
 }
 
-pub fn open(ctx: &AppContext, org_id: i64, profile_id: Uuid, sealed: &Sealed) -> Result<Vec<f32>> {
+pub async fn open(
+    ctx: &AppContext,
+    org_id: i64,
+    profile_id: Uuid,
+    sealed: &Sealed,
+) -> Result<Vec<f32>> {
     let json = keyring(ctx)?
-        .open(Some(org_id), profile_id, sealed)
+        .open(&ctx.db, Some(org_id), profile_id, sealed)
+        .await
         .map_err(|e| VoiceIdError::Failed(e.to_string()))?;
     serde_json::from_str(&json).map_err(|e| VoiceIdError::Failed(e.to_string()))
 }

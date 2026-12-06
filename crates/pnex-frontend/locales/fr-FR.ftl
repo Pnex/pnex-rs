@@ -2561,18 +2561,18 @@ system-metric-ai-org-providers = Fournisseurs d'organisation
 system-metric-secrets-write-key = Clé d'écriture
 system-metric-secrets-keys = Clés du trousseau
 system-metric-secrets-total = Secrets stockés
-system-metric-secrets-stale = Secrets sous une ancienne clé
+system-metric-secrets-stale = Coffres sous une ancienne clé
 system-quota-label = Stockage utilisé (quota de l'abonnement)
 system-quota-over = Quota dépassé : la collecte continue, mais pensez à nettoyer des données ou à changer d'abonnement.
 admin-rekey-title = Rotation de la clé maîtresse
-admin-rekey-help = Placez la nouvelle clé en tête de PNEX_SECRETS_KEYS et redémarrez tous les serveurs, puis rechiffrez. Retirez l'ancienne clé quand plus aucun secret n'en dépend.
+admin-rekey-help = Placez la nouvelle clé en tête de PNEX_SECRETS_KEYS et redémarrez tous les serveurs, puis rechiffrez. Le coffre de chaque organisation passe sous la nouvelle clé sans toucher une valeur. Retirez l'ancienne clé quand plus aucun coffre n'en dépend.
 admin-rekey-stale = { $count ->
-    [one] { $count } secret encore sous une ancienne clé
-   *[other] { $count } secrets encore sous une ancienne clé
+    [one] { $count } coffre encore sous une ancienne clé
+   *[other] { $count } coffres encore sous une ancienne clé
 }
-admin-rekey-run = Rechiffrer les secrets
+admin-rekey-run = Rechiffrer les coffres
 admin-rekey-confirm = Rechiffrer maintenant
-admin-rekey-done = { $rewritten } rechiffré(s), { $unreadable } illisible(s), { $remaining } encore sous une ancienne clé
+admin-rekey-done = { $rewritten } coffre(s) rechiffré(s), { $unreadable } illisible(s), { $remaining } encore sous une ancienne clé
 system-agents-title = Limites des agents hébergés
 system-agents-help = Elles s'appliquent à toutes les organisations, dès le prochain build, la prochaine exécution ou le prochain nettoyage. La configuration du serveur donne les valeurs par défaut.
 system-mail-title = E-mail système

@@ -4,6 +4,7 @@ pub mod binding;
 pub mod browser;
 pub mod connector;
 pub mod crypto;
+pub mod dek;
 pub mod flow;
 pub mod geo;
 pub mod image_registry;

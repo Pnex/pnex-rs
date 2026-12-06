@@ -198,6 +198,7 @@ mod m20261205_000203_pipeline_run_job;
 mod m20261205_000204_pipeline_lot4;
 mod m20261205_000205_pipeline_lineage;
 mod m20261205_000206_pipeline_jobs_by_org;
+mod m20261206_000207_secret_data_keys;
 
 pub struct Migrator;
 
@@ -392,6 +393,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261205_000204_pipeline_lot4::Migration),
             Box::new(m20261205_000205_pipeline_lineage::Migration),
             Box::new(m20261205_000206_pipeline_jobs_by_org::Migration),
+            Box::new(m20261206_000207_secret_data_keys::Migration),
         ]
     }
 }

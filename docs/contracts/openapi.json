@@ -32342,25 +32342,25 @@
         "description": "`POST /api/v1/system/secrets/rekey` (platform admin, security.md S8):\noutcome of the master key rotation run.",
         "properties": {
           "remaining": {
-            "description": "Rows still not under the write key after the run.",
+            "description": "Data keys still not under the write key after the run.",
             "format": "int64",
             "minimum": 0,
             "type": "integer"
           },
           "rewritten": {
-            "description": "Rows rewritten under the write key.",
+            "description": "Org data keys rewrapped under the write key (no value re-encrypted).",
             "format": "int64",
             "minimum": 0,
             "type": "integer"
           },
           "skipped": {
-            "description": "Rows changed concurrently (already under the write key).",
+            "description": "Data keys rewrapped concurrently (already under the write key).",
             "format": "int64",
             "minimum": 0,
             "type": "integer"
           },
           "unreadable": {
-            "description": "Rows under a key missing from the keyring (left untouched).",
+            "description": "Data keys under a key missing from the keyring (left untouched).",
             "format": "int64",
             "minimum": 0,
             "type": "integer"
@@ -104624,7 +104624,7 @@
     },
     "/api/v1/system/secrets/rekey": {
       "post": {
-        "description": "Platform admin only. Rewrites every vault row under the write key of the server keyring (`PNEX_SECRETS_KEYS`) after a master key rotation; rows under a key missing from the keyring are left untouched. Run only once every server instance has restarted with the new keyring.",
+        "description": "Platform admin only. Rewraps every org data key of the vault under the write key of the server keyring (`PNEX_SECRETS_KEYS`) after a master key rotation; no value is re-encrypted, and data keys under a key missing from the keyring are left untouched. Run only once every server instance has restarted with the new keyring.",
         "operationId": "system_secrets_rekey",
         "responses": {
           "200": {

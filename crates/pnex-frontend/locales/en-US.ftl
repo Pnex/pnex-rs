@@ -2562,18 +2562,18 @@ system-metric-ai-org-providers = Organization providers
 system-metric-secrets-write-key = Write key
 system-metric-secrets-keys = Keys in the keyring
 system-metric-secrets-total = Stored secrets
-system-metric-secrets-stale = Secrets under an older key
+system-metric-secrets-stale = Vaults under an older key
 system-quota-label = Storage used (subscription quota)
 system-quota-over = Quota exceeded: collection continues, but consider cleaning data or upgrading the subscription.
 admin-rekey-title = Master key rotation
-admin-rekey-help = Put the new key first in PNEX_SECRETS_KEYS and restart every server, then re-encrypt. Remove the old key once no secret is left under it.
+admin-rekey-help = Put the new key first in PNEX_SECRETS_KEYS and restart every server, then re-encrypt. Each organization's vault moves to the new key without touching a value. Remove the old key once no vault is left under it.
 admin-rekey-stale = { $count ->
-    [one] { $count } secret still under an older key
-   *[other] { $count } secrets still under an older key
+    [one] { $count } vault still under an older key
+   *[other] { $count } vaults still under an older key
 }
-admin-rekey-run = Re-encrypt the secrets
+admin-rekey-run = Re-encrypt the vaults
 admin-rekey-confirm = Re-encrypt now
-admin-rekey-done = { $rewritten } re-encrypted, { $unreadable } unreadable, { $remaining } left under an older key
+admin-rekey-done = { $rewritten } vault(s) re-encrypted, { $unreadable } unreadable, { $remaining } left under an older key
 system-agents-title = Hosted agent limits
 system-agents-help = They apply to every organization, from the next build, run or cleanup. The server configuration gives the defaults.
 system-mail-title = System mail

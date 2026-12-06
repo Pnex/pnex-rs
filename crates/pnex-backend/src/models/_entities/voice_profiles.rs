@@ -21,7 +21,7 @@ pub struct Model {
     pub consent_recorded_by: String,
     pub centroid_ciphertext: Option<Vec<u8>>,
     pub centroid_nonce: Option<Vec<u8>>,
-    pub centroid_key_id: Option<String>,
+    pub centroid_dek_id: Option<Uuid>,
     pub dim: Option<i32>,
     #[sea_orm(column_type = "Float", nullable)]
     pub threshold: Option<f32>,
