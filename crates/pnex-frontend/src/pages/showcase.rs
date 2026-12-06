@@ -32,6 +32,7 @@ fn fixture(id: i64, name: &str, status: &str, deployed: Option<i64>, updated: &s
         latest_version_number: 3,
         created_at: updated.to_string(),
         updated_at: updated.to_string(),
+        usage_7d: None,
     }
 }
 

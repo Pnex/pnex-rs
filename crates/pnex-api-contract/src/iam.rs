@@ -888,6 +888,7 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("flows_start", Access::Org("flows:deploy")),
     ("flows_stop", Access::Org("flows:deploy")),
     ("flows_update", Access::Org("flows:write")),
+    ("flows_usage", Access::Org("flows:read")),
     ("flows_versions_get", Access::Org("flows:read")),
     ("flows_versions_list", Access::Org("flows:read")),
     ("fluid_mixtures_create", Access::Org("fluid-mixtures:write")),

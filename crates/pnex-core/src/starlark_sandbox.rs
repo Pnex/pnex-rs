@@ -118,6 +118,8 @@ pub struct ExecOutcome {
     pub outputs: Vec<crate::FunctionOutput>,
     pub logs: Vec<String>,
     pub duration_ms: u64,
+    /// Bytes on the call's heap at its end: its peak, as the heap is new per call.
+    pub heap_bytes: u64,
 }
 
 /// Structured compile-only validation (editor error bar): syntax
@@ -233,6 +235,7 @@ pub fn execute_with(
             outputs: sig.outputs.clone(),
             logs: Vec::new(),
             duration_ms: started.elapsed().as_millis() as u64,
+            heap_bytes: module.heap().allocated_bytes() as u64,
         })
     })
 }

@@ -86,6 +86,10 @@ enum SupervisorCmd {
 pub(crate) type PendingAcks =
     Arc<std::sync::Mutex<std::collections::HashMap<i64, oneshot::Sender<Result<(), String>>>>>;
 
+/// Flows of the artifact this supervisor last wrote → their org (D1100): a
+/// runtime `flow_usage` for any other flow is refused.
+pub(crate) type Owners = Arc<std::sync::Mutex<std::collections::HashMap<i64, i64>>>;
+
 /// Handle of one supervised runtime (cheap to clone).
 #[derive(Clone)]
 pub struct Supervisor {
@@ -318,6 +322,22 @@ fn state_dir_of(settings: &FlowSettings) -> PathBuf {
     PathBuf::from(&settings.state_dir)
 }
 
+/// Flow → org of the tabs of an artifact (`pnex_flow_id`, `pnex_org_id`).
+fn artifact_owners(artifact: &Value) -> std::collections::HashMap<i64, i64> {
+    artifact
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|n| n.get("type").and_then(|t| t.as_str()) == Some("tab"))
+        .filter_map(|n| {
+            Some((
+                n.get("pnex_flow_id")?.as_i64()?,
+                n.get("pnex_org_id")?.as_i64()?,
+            ))
+        })
+        .collect()
+}
+
 /// Flow ids of the tabs of an artifact (`pnex_flow_id` of `tab` entries).
 fn artifact_flow_ids(artifact: &Value) -> std::collections::HashSet<i64> {
     artifact
@@ -360,6 +380,7 @@ async fn run_supervisor(
     let _ = std::fs::remove_file(dir.join("runtime.json"));
 
     let pending: PendingAcks = Arc::default();
+    let owners: Owners = Arc::default();
     let mut child: Option<ChildProc> = None;
     let mut runtime_wanted = false;
     let mut started_at: Option<tokio::time::Instant> = None;
@@ -384,7 +405,7 @@ async fn run_supervisor(
 
         // 2) Scheduled restart (crash, or first spawn of a deploy).
         if runtime_wanted && child.is_none() && tokio::time::Instant::now() >= respawn_at {
-            match spawn_child(&settings, &flows_path, pending.clone()) {
+            match spawn_child(&settings, &flows_path, pending.clone(), owners.clone()) {
                 Some(c) => {
                     started_at = Some(tokio::time::Instant::now());
                     backoff = settings.restart_backoff_secs;
@@ -402,7 +423,7 @@ async fn run_supervisor(
             Ok(SupervisorCmd::Deploy { req, reply }) => {
                 let empty = artifact_is_empty(&req.artifact);
                 let outcome =
-                    handle_deploy(&settings, &flows_path, &mut child, &pending, req).await;
+                    handle_deploy(&settings, &flows_path, &mut child, &pending, &owners, req).await;
                 if outcome.is_ok() {
                     // An empty artifact keeps no child alive (a worker
                     // without placement costs no process).
@@ -460,6 +481,7 @@ async fn handle_deploy(
     flows_path: &std::path::Path,
     child: &mut Option<ChildProc>,
     pending: &PendingAcks,
+    owners: &Owners,
     req: DeployRequest,
 ) -> Result<bool, DeployError> {
     let DeployRequest {
@@ -528,6 +550,7 @@ async fn handle_deploy(
         drop_pending(&ack_rx);
         return Err(e);
     }
+    *owners.lock().expect("lock owners") = artifact_owners(&artifact);
 
     // Debug feed purged BEFORE the signal: the entries of the previous
     // version die with the artifact they reflect.
@@ -545,7 +568,7 @@ async fn handle_deploy(
             drop_pending(&ack_rx);
             return Ok(false);
         }
-        match spawn_child(settings, flows_path, pending.clone()) {
+        match spawn_child(settings, flows_path, pending.clone(), owners.clone()) {
             Some(c) => *child = Some(c),
             None => {
                 drop_pending(&ack_rx);
@@ -754,6 +777,17 @@ mod tests {
     }
 
     #[test]
+    fn artifact_owners_maps_each_tab_to_its_org() {
+        let artifact = serde_json::json!([
+            { "type": "tab", "id": "pnexflow7", "pnex_flow_id": 7, "pnex_org_id": 4 },
+            { "type": "tab", "id": "orphan", "pnex_flow_id": 8 },
+            { "type": "inject", "z": "pnexflow7", "pnex_flow_id": 9, "pnex_org_id": 5 },
+        ]);
+        let owners = artifact_owners(&artifact);
+        assert_eq!(owners, std::collections::HashMap::from([(7, 4)]));
+    }
+
+    #[test]
     fn per_flow_health_and_deploy_ack() {
         // Sanity: the health map is a test global — dedicated ids.
         reset_flow_health_for_tests();
@@ -768,6 +802,7 @@ mod tests {
                 r#"{{"event":"flow_started","flow":{fid},"tab":"pnexflow{fid}","rev":"abc"}}"#
             ),
             &pending,
+            &Owners::default(),
         );
         assert_eq!(
             rx.try_recv().expect("ack resolved"),
@@ -787,6 +822,7 @@ mod tests {
                 r#"{{"event":"flow_error","flow":{fid},"tab":"pnexflow{fid}","error":"ghost wire"}}"#
             ),
             &pending,
+            &Owners::default(),
         );
         assert_eq!(
             rx.try_recv().expect("ack resolved"),
@@ -804,6 +840,7 @@ mod tests {
         handle_runtime_line(
             &format!(r#"{{"event":"flow_stopped","flow":{fid},"tab":"pnexflow{fid}"}}"#),
             &pending,
+            &Owners::default(),
         );
         assert_eq!(
             rx.try_recv().expect("ack resolved"),

@@ -11331,6 +11331,10 @@
           "updated_at": {
             "format": "date-time",
             "type": "string"
+          },
+          "usage_7d": {
+            "$ref": "#/components/schemas/FlowUsageTotals",
+            "description": "Consumption of the flow's functions over 7 days (D1100); `None` =\nno data, or no telemetry store for the org."
           }
         },
         "required": [
@@ -11341,6 +11345,99 @@
           "latest_version_number",
           "created_at",
           "updated_at"
+        ],
+        "type": "object"
+      },
+      "FlowUsage": {
+        "description": "Consumption of a flow's functions: totals and hourly points (D1100).",
+        "properties": {
+          "points": {
+            "description": "Hours with data, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/FlowUsagePoint"
+            },
+            "type": "array"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/FlowUsageTotals",
+            "description": "`None` = no data, or no telemetry store for the org."
+          },
+          "window_days": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "window_days",
+          "points"
+        ],
+        "type": "object"
+      },
+      "FlowUsagePoint": {
+        "description": "One hour of a flow's consumption.",
+        "properties": {
+          "calls": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "cpu_seconds": {
+            "format": "double",
+            "type": "number"
+          },
+          "hour": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "mem_peak_bytes": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "hour",
+          "cpu_seconds",
+          "calls"
+        ],
+        "type": "object"
+      },
+      "FlowUsageTotals": {
+        "description": "CPU time, calls and memory peak of a flow's functions (D1100).",
+        "properties": {
+          "calls": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "core_percent": {
+            "description": "`cpu_seconds` over the window, as a percent of one core.",
+            "format": "double",
+            "type": "number"
+          },
+          "cpu_seconds": {
+            "format": "double",
+            "type": "number"
+          },
+          "mem_peak_bytes": {
+            "description": "`None` = never measured in the window.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "since": {
+            "description": "Start of the window.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cpu_seconds",
+          "core_percent",
+          "calls",
+          "since"
         ],
         "type": "object"
       },
@@ -67448,6 +67545,86 @@
         "tags": [
           "flows"
         ]
+      }
+    },
+    "/api/v1/flows/{id}/usage": {
+      "get": {
+        "description": "CPU time, calls and memory peak of the flow's functions over the last 7 days, with hourly points. `totals` is null without data or without a telemetry store. Any member who reads flows.",
+        "operationId": "flows_usage",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Flow id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowUsage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `flows:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Flow not found in this organisation"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Consumption of a flow",
+        "tags": [
+          "flows"
+        ],
+        "x-pnex-as-of": "current_only"
       }
     },
     "/api/v1/flows/{id}/versions": {

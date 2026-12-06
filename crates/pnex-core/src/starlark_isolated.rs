@@ -56,6 +56,35 @@ enum Request {
 /// `Ok` carries the JSON result of the request, `Err` the script error.
 type Reply = Result<Value, String>;
 
+/// One line a child writes: the reply and the CPU time it spent on it.
+#[derive(Serialize, Deserialize)]
+struct Line {
+    reply: Reply,
+    cpu_ns: u64,
+}
+
+/// CPU time of the calling thread, in nanoseconds (I/O waits excluded).
+#[cfg(unix)]
+fn thread_cpu_ns() -> u64 {
+    let mut ts = libc::timespec {
+        tv_sec: 0,
+        tv_nsec: 0,
+    };
+    // SAFETY: plain syscall on a valid struct.
+    if unsafe { libc::clock_gettime(libc::CLOCK_THREAD_CPUTIME_ID, &mut ts) } != 0 {
+        return 0;
+    }
+    (ts.tv_sec as u64)
+        .saturating_mul(1_000_000_000)
+        .saturating_add(ts.tv_nsec as u64)
+}
+
+// shortcut: no thread CPU clock outside unix, calls count 0 ns; add one if the runtime ships on Windows.
+#[cfg(not(unix))]
+fn thread_cpu_ns() -> u64 {
+    0
+}
+
 /// Same contract as [`sandbox::compile_check`], in a child process.
 pub fn compile_check(code: &str) -> Result<(), String> {
     call(&Request::Check {
@@ -72,6 +101,18 @@ pub fn execute_with(
     timeout_ms: u64,
     settings: &Map<String, Value>,
 ) -> anyhow::Result<ExecOutcome> {
+    execute_measured(code, sig, msg, timeout_ms, settings).0
+}
+
+/// [`execute_with`], plus the CPU nanoseconds the child spent on the call,
+/// failed calls included (0 when the child died).
+pub fn execute_measured(
+    code: &str,
+    sig: &crate::FunctionSignature,
+    msg: &Value,
+    timeout_ms: u64,
+    settings: &Map<String, Value>,
+) -> (anyhow::Result<ExecOutcome>, u64) {
     let req = Request::Execute {
         code: code.to_owned(),
         sig: sig.clone(),
@@ -79,13 +120,17 @@ pub fn execute_with(
         timeout_ms,
         settings: settings.clone(),
     };
-    let out = call(&req).map_err(|e| anyhow::anyhow!(e))?;
-    Ok(ExecOutcome {
-        return_json: out.get("return_json").cloned().filter(|v| !v.is_null()),
-        outputs: sig.outputs.clone(),
-        logs: Vec::new(),
-        duration_ms: out.get("duration_ms").and_then(Value::as_u64).unwrap_or(0),
-    })
+    let (reply, cpu_ns) = call_measured(&req);
+    let out = reply
+        .map_err(|e| anyhow::anyhow!(e))
+        .map(|out| ExecOutcome {
+            return_json: out.get("return_json").cloned().filter(|v| !v.is_null()),
+            outputs: sig.outputs.clone(),
+            logs: Vec::new(),
+            duration_ms: out.get("duration_ms").and_then(Value::as_u64).unwrap_or(0),
+            heap_bytes: out.get("heap_bytes").and_then(Value::as_u64).unwrap_or(0),
+        });
+    (out, cpu_ns)
 }
 
 /// Same contract as [`sandbox::call_rows`], in a child process.
@@ -117,9 +162,19 @@ pub fn serve_if_child() {
     let mut out = stdout.lock();
     for line in std::io::stdin().lock().lines() {
         let Ok(line) = line else { break };
-        let reply: Reply = match serde_json::from_str::<Request>(&line) {
-            Ok(req) => handle(req),
-            Err(e) => Err(format!("invalid request: {e}")),
+        let reply = match serde_json::from_str::<Request>(&line) {
+            Ok(req) => {
+                let start = thread_cpu_ns();
+                let reply = handle(req);
+                Line {
+                    reply,
+                    cpu_ns: thread_cpu_ns().saturating_sub(start),
+                }
+            }
+            Err(e) => Line {
+                reply: Err(format!("invalid request: {e}")),
+                cpu_ns: 0,
+            },
         };
         let text = serde_json::to_string(&reply).unwrap_or_default();
         if writeln!(out, "{text}").and_then(|_| out.flush()).is_err() {
@@ -144,6 +199,7 @@ fn handle(req: Request) -> Reply {
             Ok(serde_json::json!({
                 "return_json": out.return_json,
                 "duration_ms": out.duration_ms,
+                "heap_bytes": out.heap_bytes,
             }))
         }
         Request::CallRows {
@@ -220,7 +276,7 @@ impl Proc {
     }
 
     /// `Err(None)` = the process died: it must not go back to the pool.
-    fn send(&mut self, line: &str) -> Result<Reply, Option<String>> {
+    fn send(&mut self, line: &str) -> Result<Line, Option<String>> {
         let mut reply = String::new();
         let io = writeln!(self.stdin, "{line}")
             .and_then(|_| self.stdin.flush())
@@ -270,10 +326,21 @@ fn max_children() -> usize {
 }
 
 fn call(req: &Request) -> Reply {
+    call_measured(req).0
+}
+
+/// [`call`], plus the CPU nanoseconds the child spent (0 when it died).
+fn call_measured(req: &Request) -> (Reply, u64) {
     if !SERVES.load(std::sync::atomic::Ordering::Relaxed) {
-        return Err("starlark sandbox: this binary does not call serve_if_child".into());
+        return (
+            Err("starlark sandbox: this binary does not call serve_if_child".into()),
+            0,
+        );
     }
-    let line = serde_json::to_string(req).map_err(|e| e.to_string())?;
+    let line = match serde_json::to_string(req) {
+        Ok(line) => line,
+        Err(e) => return (Err(e.to_string()), 0),
+    };
     let pool = pool();
     let mut proc = {
         let mut st = pool.state.lock().unwrap_or_else(|e| e.into_inner());
@@ -289,7 +356,7 @@ fn call(req: &Request) -> Reply {
                     Err(e) => {
                         pool.state.lock().unwrap_or_else(|e| e.into_inner()).1 -= 1;
                         pool.freed.notify_one();
-                        return Err(e);
+                        return (Err(e), 0);
                     }
                 }
             }
@@ -301,18 +368,18 @@ fn call(req: &Request) -> Reply {
     let res = proc.send(&line);
     let mut st = pool.state.lock().unwrap_or_else(|e| e.into_inner());
     match res {
-        Ok(reply) => {
+        Ok(line) => {
             st.0.push(proc);
             drop(st);
             pool.freed.notify_one();
-            reply
+            (line.reply, line.cpu_ns)
         }
         Err(bad) => {
             st.1 -= 1;
             drop(st);
             pool.freed.notify_one();
             let death = proc.death();
-            Err(bad.unwrap_or(death))
+            (Err(bad.unwrap_or(death)), 0)
         }
     }
 }

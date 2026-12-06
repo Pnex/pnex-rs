@@ -194,6 +194,7 @@ pub const EXPOSED: &[&str] = &[
     "flows_node_status",
     "flows_runtime",
     "flows_update",
+    "flows_usage",
     "flows_versions_get",
     "flows_versions_list",
     "fluid_mixtures_create",

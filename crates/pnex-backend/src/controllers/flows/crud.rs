@@ -169,6 +169,8 @@ pub(super) async fn list(
             .map(|v| (v.id, v.version_number))
             .collect()
     };
+    // One grouped read for the whole org (D1100), never one per flow.
+    let mut usage = crate::services::flow_usage::totals_by_flow(&ctx, org.org.id).await;
     let results: Vec<pnex_core::FlowSummary> = page_rows
         .into_iter()
         .map(|f| {
@@ -176,7 +178,11 @@ pub(super) async fn list(
             let deployed_n = f
                 .deployed_version_id
                 .and_then(|id| deployed_numbers.get(&id).copied());
-            summary_dto(f, latest_n, deployed_n)
+            let id = f.id;
+            pnex_core::FlowSummary {
+                usage_7d: usage.remove(&id),
+                ..summary_dto(f, latest_n, deployed_n)
+            }
         })
         .collect();
 
@@ -201,6 +207,32 @@ pub(super) async fn list(
 }
 
 // ─────────────────────────── GET /flows/{id} ───────────────────────────
+
+/// `GET /api/v1/flows/{id}/usage` — consumption of the flow's functions (D1100).
+#[utoipa::path(
+    get,
+    path = "/api/v1/flows/{id}/usage",
+    tag = "flows",
+    operation_id = "flows_usage",
+    summary = "Consumption of a flow",
+    description = "CPU time, calls and memory peak of the flow's functions over the last 7 days, with hourly points. `totals` is null without data or without a telemetry store. Any member who reads flows.",
+    params(("id" = i64, Path, description = "Flow id")),
+    responses(
+        (status = 200, body = pnex_core::FlowUsage),
+        (status = 404, description = "Flow not found in this organisation", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+pub(super) async fn usage(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<i64>,
+) -> Result<Response> {
+    if find_flow(&ctx.db, &org, id).await?.is_none() {
+        return Err(Error::NotFound);
+    }
+    format::json(crate::services::flow_usage::flow_usage(&ctx, org.org.id, id).await)
+}
 
 /// `GET /api/v1/flows/{id}/llm-usage` — LLM consumption of the flow's nodes.
 #[utoipa::path(

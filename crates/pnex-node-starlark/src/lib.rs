@@ -111,7 +111,7 @@ impl StarlarkNode {
             outputs: self.config.outputs.clone(),
         };
         let exec = tokio::task::spawn_blocking(move || {
-            pnex_core::starlark_isolated::execute_with(
+            pnex_core::starlark_isolated::execute_measured(
                 &code,
                 &sig,
                 &incoming_exec,
@@ -128,6 +128,14 @@ impl StarlarkNode {
             })?,
             _ = cancel.cancelled() => return Err(EdgelinkError::TaskCancelled.into()),
         };
+        let (outcome, cpu_ns) = outcome;
+        // Flow usage (D1100): failed calls count too.
+        if let Some(flow) = self.flow() {
+            edgelink_core::runtime::usage::report_call(flow.id(), cpu_ns);
+            if let Ok(out) = &outcome {
+                edgelink_core::runtime::usage::report_mem(flow.id(), out.heap_bytes);
+            }
+        }
         let outcome = outcome.map_err(|e| {
             EdgelinkError::InvalidOperation(format!("pnex-starlark [{}] : {e}", self.name()))
         })?;

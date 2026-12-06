@@ -41,6 +41,7 @@ pub(super) fn summary_dto(
         latest_version_number: latest,
         created_at: f.created_at.to_rfc3339(),
         updated_at: f.updated_at.to_rfc3339(),
+        usage_7d: None,
     }
 }
 

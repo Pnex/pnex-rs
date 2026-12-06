@@ -299,7 +299,7 @@ pub fn clear_debug_feed(flow_id: i64) {
 }
 
 /// line was consumed by the feed/health/acks (still replayed in tracing).
-pub(crate) fn handle_runtime_line(line: &str, pending: &PendingAcks) -> bool {
+pub(crate) fn handle_runtime_line(line: &str, pending: &PendingAcks, owners: &Owners) -> bool {
     let Ok(v) = serde_json::from_str::<serde_json::Value>(line) else {
         return false;
     };
@@ -313,6 +313,23 @@ pub(crate) fn handle_runtime_line(line: &str, pending: &PendingAcks) -> bool {
             resolve_deploy_ack(&v, pending);
             true
         }
+        Some("flow_usage") => {
+            let owners = owners.lock().expect("lock owners");
+            match crate::services::flow_usage::accept(&v, &owners, cpu_count(), mem_limit()) {
+                Some((org_id, event)) => crate::services::flow_usage::push(org_id, event),
+                None => tracing::warn!(runtime=%line, "flow usage refused"),
+            }
+            true
+        }
         _ => false,
     }
+}
+
+fn cpu_count() -> u64 {
+    std::thread::available_parallelism().map_or(1, |n| n.get() as u64)
+}
+
+/// Memory bound of a `flow_usage` point: the runtime child limit, if any.
+fn mem_limit() -> Option<u64> {
+    runtime_memory_limit_bytes().map(|b| b as u64)
 }

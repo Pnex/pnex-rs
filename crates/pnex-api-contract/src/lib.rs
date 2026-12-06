@@ -86,7 +86,9 @@ pub mod as_of;
 /// 18 (2026-12-05, pipelines.md D1077): `GET /pipelines/{id}/runs` lists
 /// the run journal (`PipelineRunLine`) in place of the org's jobs; a queued
 /// run is not listed. `GET …/runs/{run_id}` takes a journal line's id too.
-pub const CONTRACT: u32 = 18;
+/// 19 (2026-12-06, flow-engine.md D1100): `FlowSummary` carries `usage_7d`,
+/// the consumption of the flow's functions; `GET /flows/{id}/usage` reads it.
+pub const CONTRACT: u32 = 19;
 
 /// Routes under this prefix act on the org of their `{id}`, which must also be
 /// the `X-Org-Id` (SEC-75): generated clients send the path org there instead

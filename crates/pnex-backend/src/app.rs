@@ -276,6 +276,8 @@ impl Hooks for App {
         // Telemetry batcher → OpenObserve (no-op if not configured: the noop
         // sink stays in place — tests, deployments without telemetry).
         crate::services::openobserve::spawn_batcher(ctx).await;
+        // Flow usage points from the runtime stdout → O2 (D1100).
+        crate::services::flow_usage::spawn_flusher(ctx);
         // Liveness reaper: here and not in connect_workers — `loco start`
         // without a flag is ServerOnly (connect_workers never called).
         crate::services::device_liveness::spawn_reaper(ctx);

@@ -17,8 +17,8 @@ Un flow est un graphe de nœuds qu'une personne dessine dans l'éditeur `/flows`
 - **Contrôleur** : rôle élu qui place chaque org sur un worker. Il n'exécute aucun flow.
 - **Fonction** : code utilisateur versionné (JS ou Starlark) de la page `/functions`, appelé par un nœud `function`.
 - **Enfant Starlark** (§3.10) : processus enfant du runtime ou du worker de pipelines. Il évalue le code Starlark d'un utilisateur sous une limite mémoire.
-- **Consommation** (proposée, §3.9) : temps CPU et pic mémoire des fonctions d'un flow, sur une fenêtre de 7 jours.
-- **Point de consommation** (proposé, §3.9) : valeurs d'un flow pour 60 s, écrites dans le stream de métriques O2 de l'org.
+- **Consommation** (§3.9) : temps CPU de tous les nœuds d'un flow, appels de ses fonctions et pic mémoire de ses fonctions, sur une fenêtre de 7 jours.
+- **Point de consommation** (§3.9) : valeurs d'un flow pour 60 s, écrites dans le stream O2 `flow_usage` de l'org.
 
 ```mermaid
 ---
@@ -233,41 +233,41 @@ Le code définit `handle(inputs, msg)`. L'interface est une donnée de la versio
 - **Artefact autonome** : la projection inline le code de la version épinglée. Modifier une fonction ne change pas un flow déployé avant son redeploy. Une référence non résolue au deploy donne 400 `function_unresolved`.
 - **Parité** : le test en live lance le même binaire que le superviseur. Starlark utilise le même exécuteur. JS évalue le même texte de wrapper dans un miroir rquickjs.
 
-### 3.9 Consommation d'un flow (proposition non construite, D1100)
+### 3.9 Consommation d'un flow (D1100)
 
-Une personne qui conçoit un flow veut savoir ce que ce flow consomme. PneX affiche, pour chaque flow, le temps CPU et le pic mémoire de ses fonctions sur 7 jours. L'indicateur porte sur les fonctions seulement, pas sur tout le flow.
+Une personne qui conçoit un flow veut savoir ce que ce flow consomme. PneX mesure, pour chaque flow, le temps CPU de tous ses nœuds, les appels de ses fonctions et le pic mémoire de ses fonctions, sur 7 jours.
 
-- **Temps CPU** : temps de calcul d'un appel de fonction, lu sur l'horloge CPU du thread (`CLOCK_THREAD_CPUTIME_ID`). L'attente I/O n'en fait pas partie.
-- **Pic mémoire Starlark** : taille du tas de l'appel (`allocated_bytes`), lue à la fin de l'appel. Le tas est neuf à chaque appel (`Module::with_temp_heap`), donc cette valeur est le pic de l'appel.
-- **Pic mémoire JS** : taille du runtime QuickJS du nœud (`memory_usage()`). Cette lecture parcourt le tas, donc le nœud la fait au plus une fois par 60 s.
-- **Accumulateur** : compteur du runtime par flow (`edgelink_core::runtime::usage`), vidé toutes les 60 s.
+- **Temps CPU** : temps de calcul lu sur l'horloge CPU du thread (`CLOCK_THREAD_CPUTIME_ID`). L'attente I/O n'en fait pas partie.
+- **Tâche d'un nœud** : le fork entoure la tâche de chaque nœud (`usage::measured`). Chaque poll ajoute son temps CPU au flow. La mesure reste juste quand des tâches de plusieurs flows alternent sur un même thread.
+- **Calcul hors de la tâche** : un nœud JS calcule sur son propre thread système, et un nœud Starlark dans un processus enfant (§3.10). Chacun mesure son appel et l'envoie avec `report_call`. Un appel en erreur est aussi compté.
+- **Pic mémoire** : seul le tas d'une fonction est isolé, donc mesurable. Le tas Starlark (`allocated_bytes`) est neuf à chaque appel, sa valeur est donc le pic de l'appel. Le nœud JS lit la taille de son runtime QuickJS au plus une fois par 60 s, car la lecture parcourt le tas. La mémoire des autres nœuds n'est pas mesurée.
+- **Accumulateur** : compteur du fork par flow (`edgelink_core::runtime::usage`), vidé toutes les 60 s par le runtime.
 
 ```mermaid
 sequenceDiagram
-  participant N as Nœud fonction
+  participant N as Nœud
   participant A as Accumulateur
   participant RT as Runtime
   participant S as Superviseur
   participant O2 as OpenObserve de l'org
-  N->>N: horloge CPU avant et après l'appel
-  N->>A: report(tab, cpu_ns, mem_bytes)
+  N->>A: CPU de chaque poll, report_call, report_mem
   loop toutes les 60 s
     RT->>A: drain()
-    RT->>S: événement flow_usage sur stdout
+    RT->>S: un flow_usage par flow sur stdout
     S->>S: contrôle l'org, borne les valeurs
-    S->>O2: un lot de points (Prometheus remote write)
+  end
+  loop toutes les 60 s
+    S->>O2: un lot par org (stream flow_usage)
   end
 ```
 
-- **Starlark** : l'appel tourne dans un processus enfant (§3.10). L'enfant mesure le CPU de son thread autour de l'appel et le renvoie avec le résultat. Un appel en erreur est aussi compté.
-- **JS** : la mesure CPU entoure `filter_msg`. Elle est juste, car chaque nœud JS tourne sur son propre thread système.
-- **Autres langages** : PneX va aussi exécuter des fonctions en VRL et en Luau, le dialecte Lua de Roblox. L'accumulateur ne dépend pas du langage. Le nœud d'un nouveau langage doit appeler `report_call` autour de chaque appel, et `report_mem` avec la mesure mémoire de son moteur.
-- **Attribution** : un nœud connaît l'`ElementId` de son tab. Le runtime traduit cet id en `flow_id` avec la table de la ferme d'engines. Un id inconnu est jeté.
-- **Stockage** : le superviseur écrit chaque point dans O2 avec le client du backend (`services/openobserve`), étiqueté par `flow_id`. Un flow qui change de worker reste juste, car chaque worker écrit ses propres points.
-- **Lecture** : le backend somme le CPU et les appels sur 7 jours, et prend le maximum de la mémoire, en PromQL. La liste des flows lit tous les flows de l'org en une seule requête, groupée par `flow_id`.
+- **Attribution** : la tâche d'un nœud connaît l'`ElementId` de son tab. Le runtime traduit cet id en `flow_id` avec la table de la ferme d'engines. Un id inconnu est jeté.
+- **Contrôle** : le superviseur garde la table flow → org de l'artefact qu'il a écrit. Il refuse un point pour un flow hors de cette table.
+- **Stockage** : un événement JSON par flow et par fenêtre, dans le stream de logs O2 `flow_usage` de l'org. C'est le même mécanisme que la consommation LLM (`ai-assistant.md` §3.2). Un flow qui change de worker reste juste, car chaque worker écrit ses propres points.
+- **Lecture** : le backend somme le CPU et les appels sur 7 jours, et prend le maximum de la mémoire, en SQL. La liste des flows lit tous les flows de l'org en une seule requête, groupée par `flow_id`.
 - **Rétention** : le stream suit la rétention effective de l'org (30 jours par défaut, D72). L'indicateur affiche 7 jours.
 - **Org sans O2** : il n'y a pas de consommation. Les routes répondent `null`.
-- **Limite** : la mémoire des buffers de nœuds et du contexte (`context.set`, `flow.set`) n'est pas comptée. Le constat 3 de l'audit (contexte JS sans limite) reste donc invisible dans cet indicateur.
+- **Limite** : un nœud d'un sous-flow compte sous l'id de l'instance du sous-flow, et le runtime jette ce point. Aujourd'hui, la projection ne produit aucun sous-flow.
 
 ### 3.10 Processus Starlark isolé (D1101)
 
@@ -373,18 +373,18 @@ Le groupe vit dans le graphe PneX (`FlowGraph.groups`), jamais dans `flows.json`
 10. Un nouveau kind doit avoir une catégorie de palette et une entrée `NodeDoc`.
 11. Une fonction référencée par un flow `deployed` ne doit pas être supprimée (409 `function-in-use`).
 
-Exigences proposées de la consommation (§3.9, D1100) :
+Exigences de la consommation (§3.9, D1100) :
 
-12. Le runtime doit mesurer le temps CPU de chaque appel de fonction, dans tous les langages de fonction.
-13. Le runtime doit envoyer au plus un `flow_usage` par flow toutes les 60 s, et aucun pour un flow sans appel.
+12. Le runtime doit mesurer le temps CPU de la tâche de chaque nœud, et de chaque appel de fonction calculé hors de la tâche, dans tous les langages de fonction.
+13. Le runtime doit envoyer au plus un `flow_usage` par flow toutes les 60 s, et aucun pour un flow sans CPU ni appel.
 14. Un nœud JS ne doit pas appeler `memory_usage()` plus d'une fois par 60 s.
 15. Le superviseur doit refuser un `flow_usage` dont le flow n'appartient pas à une org placée sur son worker.
 16. Le superviseur doit borner chaque valeur : non négative, `cpu_ms` ≤ 60 000 × nombre de CPU, `mem_peak_bytes` ≤ limite mémoire du runtime.
 17. Le superviseur doit écrire les points dans O2 par lots, jamais un appel par ligne stdout.
 18. `GET /api/v1/flows` et `GET /api/v1/flows/{id}/usage` doivent servir seulement les flows de l'org du principal (R1).
 19. Un flow sans point sur 7 jours, ou une org sans O2, doit répondre `usage_7d: null`, jamais des zéros.
-20. `GET /api/v1/flows` doit lire la consommation de tous les flows en une requête PromQL, jamais une requête par flow.
-21. Le surcoût de la mesure doit rester sous 1 µs par appel.
+20. `GET /api/v1/flows` doit lire la consommation de tous les flows en une requête SQL, jamais une requête par flow.
+21. Le surcoût de la mesure doit rester sous 1 µs par poll et par appel.
 
 Exigences de l'isolation Starlark (§3.10, D1101) :
 
@@ -421,7 +421,7 @@ Tests de référence : `tests/flows.rs::deploy_edit_rollback_cycle_with_runtime`
 - **D1112** (2026-12-06, choix de Shan) : « Réorganiser » range une colonne par étape, de gauche à droite, sans bandes. « Ajuster » cadre la vue (§3.11).
 - **D1113** (2026-12-06, choix de Shan) : un groupe de nœuds est visuel, créé à la main ou par l'ajout rapide « Entrées / Traitement / Sorties ». Il vit dans `FlowGraph.groups` et n'est jamais projeté dans `flows.json` (§3.11).
 - **D1101** (2026-12-05, choix de Shan) : le code Starlark d'un utilisateur tourne dans un processus enfant, sous une limite mémoire déduite de celle du pod. Pas de réglage par flow ni par org : la limite du pod est le seul réglage (§3.10).
-- **D1100** (proposée, stockage choisi par Shan le 2026-12-05) : la consommation d'un flow est le CPU et le pic mémoire de ses fonctions. La fenêtre dure 7 jours. Le runtime l'envoie par le canal stdout du superviseur. Le superviseur la contrôle, puis l'écrit dans le stream de métriques O2 de l'org. La rétention est celle de l'org (D72). Une org sans O2 n'a pas de consommation.
+- **D1100** (acceptée le 2026-12-06, choix de Shan) : la consommation d'un flow est le CPU de tous ses nœuds, les appels de ses fonctions et le pic mémoire de ses fonctions. La fenêtre dure 7 jours. Le runtime l'envoie par le canal stdout du superviseur. Le superviseur la contrôle, puis l'écrit dans le stream de logs O2 `flow_usage` de l'org, comme la consommation LLM (D1109). Ce stream remplace le stream de métriques choisi le 2026-12-05. La rétention est celle de l'org (D72). Une org sans O2 n'a pas de consommation.
 
 ## 6. Interfaces
 
@@ -477,29 +477,25 @@ Coût mesuré d'un flow résident (runtime release, 2026-10-01) :
 
 Un worker de 16 Go tient donc environ 20 000 flows résidents.
 
-### Consommation (proposée, D1100)
+### Consommation (D1100)
 
-Événement runtime (stdout, JSON-lines). `mem_peak_bytes` est absent si aucune lecture mémoire n'a eu lieu dans la fenêtre :
+Événement runtime (stdout, JSON-lines). `cpu_ms` est un nombre décimal. `mem_peak_bytes` est absent si aucune lecture mémoire n'a eu lieu dans la fenêtre :
 
 ```json
-{"event":"flow_usage","flow":12,"cpu_ms":420,"calls":1300,"mem_peak_bytes":12582912,"window_s":60}
+{"event":"flow_usage","flow":12,"cpu_ms":420.5,"calls":1300,"mem_peak_bytes":12582912,"window_s":60}
 ```
 
-Métriques O2 (une série par flow, étiquette `flow_id`) et lecture de la liste :
+Le superviseur écrit l'événement contrôlé dans le stream de logs `flow_usage`, avec `_timestamp` et `flow_id` à la place de `event` et `flow`. Lectures :
 
-| Métrique | Valeur d'un point |
-|---|---|
-| `pnex_flow_cpu_ms` | CPU des 60 s |
-| `pnex_flow_calls` | appels des 60 s |
-| `pnex_flow_mem_peak_bytes` | pic mémoire des 60 s, absent sans lecture |
-
-```promql
-sum by (flow_id) (sum_over_time(pnex_flow_cpu_ms[7d]))
-sum by (flow_id) (sum_over_time(pnex_flow_calls[7d]))
-max by (flow_id) (max_over_time(pnex_flow_mem_peak_bytes[7d]))
+```sql
+SELECT flow_id, sum(cpu_ms) AS cpu_ms, sum(calls) AS calls,
+       max(mem_peak_bytes) AS mem_peak_bytes FROM "flow_usage" GROUP BY flow_id
+SELECT _timestamp / 3600000000 AS hour, sum(cpu_ms) AS cpu_ms, sum(calls) AS calls,
+       max(mem_peak_bytes) AS mem_peak_bytes FROM "flow_usage"
+       WHERE flow_id = 12 GROUP BY hour ORDER BY hour
 ```
 
-Routes. L'ajout de `usage_7d` à `FlowSummary` est une rupture (choix de Shan) : `feat(api)!` et bump de `pnex_api_contract::CONTRACT`.
+Routes. L'ajout de `usage_7d` à `FlowSummary` est une rupture (choix de Shan) : `feat(api)!` et `pnex_api_contract::CONTRACT` = 19.
 
 | Route | `operation_id` | IAM | MCP | Effet |
 |---|---|---|---|---|
@@ -551,17 +547,11 @@ pub usage_7d: Option<FlowUsageTotals>,
     - Glissement des nœuds en 200 ms après « Réorganiser ».
     - Trait `signal` sur le fil du dernier message.
     - Pastille de valeur sur le canevas : Shan doit préciser quelle valeur elle montre (valeur déclarée d'un `device_write`, dernière valeur reçue, autre).
-11. **Consommation d'un flow** (§3.9, D1100) : à construire dans cet ordre.
-    1. Accumulateur dans le fork (`edgelink_core::runtime::usage`), patch noté dans `vendor/README.md`.
-    2. Mesure dans l'enfant Starlark (§3.10).
-    3. Tâche de 60 s dans le runtime, événement `flow_usage`.
-    4. Contrôle et bornes dans le superviseur, écriture par lots dans O2.
-    5. DTO, champ `usage_7d`, route `flows_usage` (IAM, MCP, OpenAPI, bump `CONTRACT`).
-    6. Mesure dans le nœud JS.
-    7. Fiche flows de `assistant-kb`.
-    8. Nœuds VRL et Luau, quand ils existent : même appel à l'accumulateur (exigence 12).
+11. **Consommation d'un flow** (§3.9, D1100) : la mesure, le stockage et les routes sont livrés. Il reste :
+    1. La fiche flows de `assistant-kb`, avec l'affichage.
+    2. Les nœuds VRL et Luau, quand ils existent : même appel à `report_call` (exigence 12).
 12. **Langages de fonction VRL et Luau** : à ajouter à `/functions` (Luau = dialecte Lua de Roblox, choix de Shan du 2026-12-05). Chaque langage doit avoir un sandbox borné, comme Starlark (ticks, tas, durée).
 13. **Consommation, affichage** : maquettes avant toute ligne de Dioxus.
-    - Emplacements : colonne de la liste `/flows` (triable par CPU), chip dans l'en-tête de l'éditeur à côté du chip runtime, avec deux courbes horaires. Option : repère « flow gourmand ».
-    - États : flow avec données, flow `draft` ou jamais déployé (« — »), déployé depuis moins d'une heure, JS seul avant l'étape 6 (mémoire « non mesurée »), flow sans fonction, mode sombre.
+    - Emplacements : colonne de la liste `/flows` (triable par CPU), et une seule pastille « Consommation » dans l'en-tête de l'éditeur, avec deux courbes horaires (choix de Shan du 2026-12-06). Cette pastille réunit le CPU, la mémoire des fonctions, les jetons et le coût LLM, et remplace `FlowLlmUsageChip`. Option : repère « flow gourmand ».
+    - États : flow avec données, flow `draft` ou jamais déployé (« — »), déployé depuis moins d'une heure, flow sans fonction (mémoire « non mesurée »), mode sombre.
     - Contraintes : textes par `t!`, « Consommation » au lexique (`design-system.md` §7) et dans `lexicon_guard.rs`, secondes CPU et Mio en format localisé, le chip relit `/usage` au plus toutes les 60 s.

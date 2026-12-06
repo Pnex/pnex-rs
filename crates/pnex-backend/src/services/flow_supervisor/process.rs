@@ -190,6 +190,7 @@ pub(super) fn spawn_child(
     settings: &FlowSettings,
     flows_path: &std::path::Path,
     pending: PendingAcks,
+    owners: Owners,
 ) -> Option<ChildProc> {
     let program = resolve_program(&settings.runtime_cmd);
     tracing::info!(cmd=%program, flows=%flows_path.display(), "starting the flow runtime");
@@ -243,7 +244,11 @@ pub(super) fn spawn_child(
 
     let stdout = child.stdout.take().expect("stdout piped");
     let stderr = child.stderr.take().expect("stderr piped");
-    tokio::spawn(pump_lines(stdout, tracing::Level::INFO, Some(pending)));
+    tokio::spawn(pump_lines(
+        stdout,
+        tracing::Level::INFO,
+        Some((pending, owners)),
+    ));
     tokio::spawn(pump_lines(stderr, tracing::Level::WARN, None));
 
     // End-of-life watcher: `child.wait()` in a dedicated task to keep the
@@ -259,7 +264,7 @@ pub(super) fn spawn_child(
 async fn pump_lines(
     stream: impl tokio::io::AsyncRead + Unpin,
     level: tracing::Level,
-    pending: Option<PendingAcks>,
+    pending: Option<(PendingAcks, Owners)>,
 ) {
     use tokio::io::{AsyncBufReadExt, BufReader};
     let reader = BufReader::new(stream);
@@ -267,8 +272,9 @@ async fn pump_lines(
     while let Ok(Some(line)) = lines.next_line().await {
         // Only stdout (INFO) is parsed: events consumed by the
         // feed/acks drop to `debug` to avoid INFO noise.
-        if let Some(pending) = pending.as_ref().filter(|_| level == tracing::Level::INFO) {
-            if handle_runtime_line(&line, pending) {
+        if let Some((pending, owners)) = pending.as_ref().filter(|_| level == tracing::Level::INFO)
+        {
+            if handle_runtime_line(&line, pending, owners) {
                 tracing::debug!(runtime=%line, "flow runtime");
                 continue;
             }

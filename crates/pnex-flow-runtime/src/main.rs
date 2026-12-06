@@ -291,9 +291,14 @@ async fn run_serve(
     #[cfg(not(unix))]
     let mut sigusr1 = ();
 
+    let mut usage_tick = tokio::time::interval(std::time::Duration::from_secs(usage_window_s()));
+    usage_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    usage_tick.tick().await;
+
     loop {
-        match next_action(&mut sigusr1).await {
+        match next_action(&mut sigusr1, &mut usage_tick).await {
             Action::Stop => break,
+            Action::Usage => emit_usage(&farm),
             Action::Reload => match engines::read_tabs(&flows_path).await {
                 Err(e) => {
                     // Unreadable file/invalid JSON: keep the current
@@ -370,20 +375,68 @@ fn reconcile_pumps(
 enum Action {
     Stop,
     Reload,
+    Usage,
 }
 
 #[cfg(unix)]
-async fn next_action(sigusr1: &mut tokio::signal::unix::Signal) -> Action {
+async fn next_action(
+    sigusr1: &mut tokio::signal::unix::Signal,
+    usage_tick: &mut tokio::time::Interval,
+) -> Action {
     tokio::select! {
         _ = tokio::signal::ctrl_c() => Action::Stop,
         _ = sigusr1.recv() => Action::Reload,
+        _ = usage_tick.tick() => Action::Usage,
     }
 }
 
 #[cfg(not(unix))]
-async fn next_action((): ()) -> Action {
-    let _ = tokio::signal::ctrl_c().await;
-    Action::Stop
+async fn next_action((): &mut (), usage_tick: &mut tokio::time::Interval) -> Action {
+    tokio::select! {
+        _ = tokio::signal::ctrl_c() => Action::Stop,
+        _ = usage_tick.tick() => Action::Usage,
+    }
+}
+
+/// Window of a `flow_usage` event, in seconds: 60 (D1100). The tests shorten
+/// it with `PNEX_FLOW_USAGE_WINDOW_S`.
+fn usage_window_s() -> u64 {
+    std::env::var("PNEX_FLOW_USAGE_WINDOW_S")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .filter(|&s| s > 0)
+        .unwrap_or(60)
+}
+
+/// One `flow_usage` per flow whose functions ran in the window (D1100).
+/// Counters of an engine gone since are dropped.
+fn emit_usage(farm: &engines::EngineFarm) {
+    let usage = edgelink_core::runtime::usage::drain();
+    if usage.is_empty() {
+        return;
+    }
+    for fe in farm.engines() {
+        let Some(tab) = edgelink_core::runtime::model::json::deser::parse_red_id_str(&fe.tab_id)
+        else {
+            continue;
+        };
+        if let Some(u) = usage.get(&tab) {
+            emit("flow_usage", usage_fields(fe.flow_id, u));
+        }
+    }
+}
+
+fn usage_fields(flow_id: i64, u: &edgelink_core::runtime::usage::Usage) -> serde_json::Value {
+    let mut fields = serde_json::json!({
+        "flow": flow_id,
+        "cpu_ms": u.cpu_ns as f64 / 1e6,
+        "calls": u.calls,
+        "window_s": usage_window_s(),
+    });
+    if let Some(bytes) = u.mem_peak_bytes {
+        fields["mem_peak_bytes"] = serde_json::json!(bytes);
+    }
+    fields
 }
 
 fn emit(event: &str, mut fields: serde_json::Value) {

@@ -66,6 +66,47 @@ pub struct FlowSummary {
     pub created_at: String,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
     pub updated_at: String,
+    /// Consumption of the flow's functions over 7 days (D1100); `None` =
+    /// no data, or no telemetry store for the org.
+    #[serde(default)]
+    pub usage_7d: Option<FlowUsageTotals>,
+}
+
+/// CPU time, calls and memory peak of a flow's functions (D1100).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct FlowUsageTotals {
+    pub cpu_seconds: f64,
+    /// `cpu_seconds` over the window, as a percent of one core.
+    pub core_percent: f64,
+    pub calls: i64,
+    /// `None` = never measured in the window.
+    pub mem_peak_bytes: Option<i64>,
+    /// Start of the window.
+    #[cfg_attr(feature = "openapi", schema(format = DateTime))]
+    pub since: String,
+}
+
+/// One hour of a flow's consumption.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct FlowUsagePoint {
+    #[cfg_attr(feature = "openapi", schema(format = DateTime))]
+    pub hour: String,
+    pub cpu_seconds: f64,
+    pub calls: i64,
+    pub mem_peak_bytes: Option<i64>,
+}
+
+/// Consumption of a flow's functions: totals and hourly points (D1100).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct FlowUsage {
+    pub window_days: i32,
+    /// `None` = no data, or no telemetry store for the org.
+    pub totals: Option<FlowUsageTotals>,
+    /// Hours with data, oldest first.
+    pub points: Vec<FlowUsagePoint>,
 }
 
 /// A flow with the graph of its latest saved version.
