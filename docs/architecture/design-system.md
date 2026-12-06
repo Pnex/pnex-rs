@@ -438,7 +438,7 @@ Choix de Shan (2026-12-06). Le graphe d'un flow, le graphe d'étapes d'un pipeli
 - **Nœud** : carte `surface`, filet de 1 px `line`, rayon de 6 px, sans ombre. À gauche, l'icône du kind (`kind_icon`) dans une tuile teintée de 28 px. À droite, le nom en 12 px et le sous-titre en `font-mono` de 10 px. Un nom trop long est coupé, et l'infobulle le donne en entier.
 - **Familles** : six teintes sourdes, une par famille. La teinte colore seulement la tuile de l'icône. Une catégorie de palette (D109) donne sa famille par un `match` exhaustif.
 - **Couleur** : la teinte dit la famille, jamais l'état. L'état passe par la couleur d'alarme d'un nœud en erreur, par le badge en direct et par `StateMark`.
-- **Lien** : segments horizontaux et verticaux, coude arrondi de 8 px, trait de 1,5 px `gray-400`. Pas de courbe et pas de flèche : le sens de lecture du graphe donne le sens du lien. Un port est un cercle creux de 8 px.
+- **Lien** : segments horizontaux et verticaux, coude arrondi de 8 px, trait de 1,5 px `gray-400`. Pas de courbe. Un port est un cercle creux de 8 px. Dans le graphe d'étapes d'un pipeline, le lien finit par une flèche, dont la pointe touche le port d'entrée (choix de Shan, 2026-12-06). Le graphe d'un flow n'a pas de flèche.
 - **Type de donnée** : un lien reste neutre, quel que soit son type. Le type s'affiche au survol du lien et du port de sortie. Un lien devient rouge quand un de ses bouts est en erreur.
 - **Sens de lecture** : chaque graphe a un seul sens. Un flow se lit de gauche à droite (flow-engine.md D1112). Le graphe d'étapes d'un pipeline se lit de haut en bas, le lignage de gauche à droite (pipelines.md D1114).
 
@@ -599,6 +599,13 @@ Dioxus lit une `key:` seulement sur le premier nœud racine d'un corps de modèl
 
 - Pour remonter un nœud enfant d'un élément, enveloppez ce nœud dans son propre bloc : `div { { rsx! { Child { key: "{id}", … } } } }`.
 - `rsx_key_guard.py` signale toute clé ignorée. `task fmt:check` et le job CI `fmt` l'exécutent (bloquant).
+
+### Icône dans un SVG
+
+Une icône de `components/icons.rs` (et `IconView`) est un `<svg>`, avec une taille donnée par des classes Tailwind (`h-4 w-4`). Dans un autre `<svg>` (canevas d'un flow, graphe d'un pipeline), Chrome ignore la largeur et la hauteur CSS de ce `<svg>` imbriqué. L'icône remplit alors tout le canevas.
+
+- Dans un SVG, enveloppez l'icône dans `svg { x, y, width: "16", height: "16", … }`. N'utilisez pas `g { transform }` : un groupe ne donne pas de taille.
+- Dans le HTML, la classe suffit.
 
 ### Panic de placement (Dioxus 0.8.0-alpha.4)
 

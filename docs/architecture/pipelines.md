@@ -604,6 +604,8 @@ Chaque voisin porte son état : l'état d'un pipeline (§3.15), une Table en ret
 
 Une arête de données a un trait plein. Une arête de déclencheur a un trait pointillé.
 
+Chaque voisin est une carte avec la tuile d'icône de sa sorte (D1111). Un voisin qui a une page s'ouvre au clic : flow, Table, type d'objet, pipeline. Une source n'a pas de page. Un clic sur un pipeline de l'aval montre son aval, et son lien d'angle ouvre sa page.
+
 Un pipeline en échec ou en pause dit dans la liste ce qu'il touche à un niveau : « bloque 3 Tables, 1 flow ». Le compte vient du même calcul.
 
 ## 4. Exigences
