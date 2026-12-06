@@ -777,7 +777,11 @@ fn Detail(
                         }
                     }
                 }
-                NoticeLog { key: "{p.id}", id: p.id.clone() }
+                {
+                    rsx! {
+                        NoticeLog { key: "{p.id}", id: p.id.clone() }
+                    }
+                }
                 section { class: "space-y-1",
                     h3 { class: "text-sm font-semibold text-ink", {t!("proposals-col-origin")} }
                     p { class: "break-all font-mono text-xs text-slate", "{p.origin}" }

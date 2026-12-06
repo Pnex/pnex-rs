@@ -207,36 +207,40 @@ pub(super) fn PoiDetail(
                 div {
                     "data-testid": "poi-preview",
                     class: "absolute inset-y-0 left-0 right-0 z-10 bg-white flex flex-col md:right-96",
-                    PoiPreviewPanel {
-                        key: "preview-{target.kind}-{target.id}",
-                        target,
-                        on_close: move |_| preview.set(None),
-                        on_edit: move |_| {
-                            // Editing = the dedicated app tab (studio for
-                            // tours via the OPEN_TOUR deep-link).
-                            let Some(t) = preview.cloned() else { return };
-                            let nav = navigator;
-                            spawn(async move {
-                                match t.kind.as_str() {
-                                    "dashboard" => {
-                                        nav.push(Route::Dashboards {
-                                            id: t.id,
-                                            mode: "edit".to_string(),
-                                        });
-                                    }
-                                    "tour" => {
-                                        let id = t.id.clone();
-                                        OPEN_TOUR.with_mut(|t| *t = Some(id));
-                                        nav.push(Route::Studio {});
-                                    }
-                                    _ => {
-                                        nav.push(Route::Media {
-                                            label: String::new(),
-                                        });
-                                    }
-                                }
-                            });
-                        },
+                    {
+                        rsx! {
+                            PoiPreviewPanel {
+                                key: "preview-{target.kind}-{target.id}",
+                                target,
+                                on_close: move |_| preview.set(None),
+                                on_edit: move |_| {
+                                    // Editing = the dedicated app tab (studio for
+                                    // tours via the OPEN_TOUR deep-link).
+                                    let Some(t) = preview.cloned() else { return };
+                                    let nav = navigator;
+                                    spawn(async move {
+                                        match t.kind.as_str() {
+                                            "dashboard" => {
+                                                nav.push(Route::Dashboards {
+                                                    id: t.id,
+                                                    mode: "edit".to_string(),
+                                                });
+                                            }
+                                            "tour" => {
+                                                let id = t.id.clone();
+                                                OPEN_TOUR.with_mut(|t| *t = Some(id));
+                                                nav.push(Route::Studio {});
+                                            }
+                                            _ => {
+                                                nav.push(Route::Media {
+                                                    label: String::new(),
+                                                });
+                                            }
+                                        }
+                                    });
+                                },
+                            }
+                        }
                     }
                 }
             }
@@ -271,11 +275,15 @@ pub(super) fn PoiDetail(
                             // D42 labels of the POI itself (its folders carry
                             // their own, inherited by the objects inside).
                             div {
-                                crate::components::labels_editor::LabelsEditor {
-                                    key: "{p.id}",
-                                    kind: pnex_core::resources::KIND_MAP_PIN.to_string(),
-                                    id: p.id.clone(),
-                                    can_write: crate::state::access::can("pois:write"),
+                                {
+                                    rsx! {
+                                        crate::components::labels_editor::LabelsEditor {
+                                            key: "{p.id}",
+                                            kind: pnex_core::resources::KIND_MAP_PIN.to_string(),
+                                            id: p.id.clone(),
+                                            can_write: crate::state::access::can("pois:write"),
+                                        }
+                                    }
                                 }
                                 crate::components::ontology::object_link::ObjectPageLink {
                                     kind: pnex_core::resources::KIND_MAP_PIN.to_string(),
@@ -285,25 +293,29 @@ pub(super) fn PoiDetail(
                             // ── Attached objects: folder tree ──
                             div { class: "space-y-1.5",
                                 h3 { class: "text-xs font-semibold text-gray-500", {t!("poi-attachments-title")} }
-                                PoiTreeSection {
-                                    key: "{p.id}",
-                                    poi_id: p.id.clone(),
-                                    links: attached_links.clone(),
-                                    placements: attached_devices.clone(),
-                                    devices: device_index.clone(),
-                                    version: detail_version,
-                                    preview,
-                                    pinned,
-                                    on_preview: move |t: PreviewTarget| preview.set(Some(t)),
-                                    on_pin: pin_now,
-                                    on_attach: move |_| {
-                                        picker_tab.set(PickerTab::Media);
-                                        picker_open.toggle();
-                                    },
-                                    on_mutated: move |_| {
-                                        detail_version += 1;
-                                        on_changed.call(());
-                                    },
+                                {
+                                    rsx! {
+                                        PoiTreeSection {
+                                            key: "{p.id}",
+                                            poi_id: p.id.clone(),
+                                            links: attached_links.clone(),
+                                            placements: attached_devices.clone(),
+                                            devices: device_index.clone(),
+                                            version: detail_version,
+                                            preview,
+                                            pinned,
+                                            on_preview: move |t: PreviewTarget| preview.set(Some(t)),
+                                            on_pin: pin_now,
+                                            on_attach: move |_| {
+                                                picker_tab.set(PickerTab::Media);
+                                                picker_open.toggle();
+                                            },
+                                            on_mutated: move |_| {
+                                                detail_version += 1;
+                                                on_changed.call(());
+                                            },
+                                        }
+                                    }
                                 }
                             }
                         },

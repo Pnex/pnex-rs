@@ -555,6 +555,13 @@ Quand `task fmt` refuse un fichier, la cause est presque toujours une constructi
 
 Un commentaire dans l'une de ces constructions rend le défaut visible (commentaire déplacé ou dupliqué). La construction est la cause, pas le commentaire. Ces constructions rendent aussi le balisage dur à lire : la garde pousse vers des composants plus plats.
 
+### Clés de remontage
+
+Dioxus lit une `key:` seulement sur le premier nœud racine d'un corps de modèle. Un corps de modèle est la racine d'un `rsx!`, le corps d'un `for`, d'un `if` ou d'un `else`, ou les enfants d'un composant. Ailleurs, la clé compile mais ne remonte rien.
+
+- Pour remonter un nœud enfant d'un élément, enveloppez ce nœud dans son propre bloc : `div { { rsx! { Child { key: "{id}", … } } } }`.
+- `rsx_key_guard.py` signale toute clé ignorée. `task fmt:check` et le job CI `fmt` l'exécutent (bloquant).
+
 ## 10. Interfaces
 
 | Élément | Valeur |
@@ -566,7 +573,7 @@ Un commentaire dans l'une de ces constructions rend le défaut visible (commenta
 | Catalogue d'étiquettes | `GET /api/v1/resources/labels/catalog` |
 | Recherche par étiquette | `GET /api/v1/resources/search` |
 | Stockage local | `pnex.theme`, `pnex.sidebar_rail` |
-| Formatage | `task fmt`, `task fmt:check`, `crates/pnex-frontend/scripts/rsx_fmt.py` |
+| Formatage | `task fmt`, `task fmt:check`, `crates/pnex-frontend/scripts/rsx_fmt.py`, `crates/pnex-frontend/scripts/rsx_key_guard.py` |
 
 ## 11. Reste à faire
 

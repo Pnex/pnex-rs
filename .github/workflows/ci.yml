@@ -204,6 +204,11 @@ jobs:
         run: cargo binstall -y --locked dioxus-cli@0.8.0-alpha.4
       - name: rsx fmt
         run: python3 crates/pnex-frontend/scripts/rsx_fmt.py check
+      # A `key:` off the first root of its block compiles but never remounts.
+      - name: rsx keys
+        run: |
+          python3 crates/pnex-frontend/scripts/rsx_key_guard.py selftest
+          python3 crates/pnex-frontend/scripts/rsx_key_guard.py check
 
   english:
     name: english (no French in code comments and messages)

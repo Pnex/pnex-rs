@@ -28,8 +28,6 @@ base64 = "0.23"
 # QR code of the root CA download link (Profile → About, D70) — SVG only.
 qrcode = { version = "0.15", default-features = false, features = ["svg"] }
 futures = "0.3"
-# wasm+native timer (toast auto-dismiss; future WS pings).
-futures-timer = "3"
 # Fluent i18n (fr-FR + en-US), reactive through Dioxus's I18n signal.
 dioxus-i18n = "=0.7.0-alpha.1"
 # Markdown rendering of the AI assistant's answers (assistant.rs component):
@@ -83,6 +81,8 @@ gloo-timers = { version = "0.4", features = ["futures"] }
 getrandom = { version = "0.2", features = ["js"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# Native timer for `util::sleep`: it panics on wasm32 (gloo-timers there).
+futures-timer = "3"
 getrandom = "0.2"
 # Native TLS for the desktop/Android target (self-hosted https server URL).
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }

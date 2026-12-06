@@ -146,11 +146,15 @@ pub fn SkillsTab(reload: Signal<u32>) -> Element {
         }
         if let Some(id) = open() {
             div { class: "fixed inset-0 z-30 bg-white",
-                SkillEditor {
-                    key: "{id}",
-                    id,
-                    open,
-                    reload,
+                {
+                    rsx! {
+                        SkillEditor {
+                            key: "{id}",
+                            id,
+                            open,
+                            reload,
+                        }
+                    }
                 }
             }
         }

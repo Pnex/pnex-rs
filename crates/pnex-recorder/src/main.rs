@@ -609,8 +609,16 @@ fn Signed(session: Signal<Session>) -> Element {
             details { class: "checks",
                 summary { {t!("checks-title")} }
                 div {
-                    TranscriptionTest { key: "{org}", session, org }
-                    voice::VoiceCard { key: "{org}", session, org }
+                    {
+                        rsx! {
+                            TranscriptionTest { key: "{org}", session, org }
+                        }
+                    }
+                    {
+                        rsx! {
+                            voice::VoiceCard { key: "{org}", session, org }
+                        }
+                    }
                 }
             }
         }

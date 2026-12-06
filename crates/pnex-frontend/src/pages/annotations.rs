@@ -506,17 +506,21 @@ pub fn Annotations() -> Element {
                                                 set_name: set.name.clone(),
                                             }
                                         }
-                                        AnnotationLayerPanel {
-                                            key: "panel-{set.id}",
-                                            layer_id: set.id.clone(),
-                                            media_override: cur_media,
-                                            host_id: host_id.clone(),
-                                            // Editor page: annotation markers go
-                                            // through the panel writer (editable host),
-                                            // nav arrows stay fixed anyway.
-                                            can_write,
-                                            cx,
-                                            media_kind: kind.clone(),
+                                        {
+                                            rsx! {
+                                                AnnotationLayerPanel {
+                                                    key: "panel-{set.id}",
+                                                    layer_id: set.id.clone(),
+                                                    media_override: cur_media,
+                                                    host_id: host_id.clone(),
+                                                    // Editor page: annotation markers go
+                                                    // through the panel writer (editable host),
+                                                    // nav arrows stay fixed anyway.
+                                                    can_write,
+                                                    cx,
+                                                    media_kind: kind.clone(),
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -575,14 +579,18 @@ pub fn Annotations() -> Element {
                                                 annotations_enabled: false,
                                                 editable: false,
                                             }
-                                            AnnotationLayerPanel {
-                                                key: "panel-{set.id}",
-                                                layer_id: set.id.clone(),
-                                                media_override: cur_media,
-                                                host_id: host_id.clone(),
-                                                can_write,
-                                                cx,
-                                                media_kind: "panorama".to_string(),
+                                            {
+                                                rsx! {
+                                                    AnnotationLayerPanel {
+                                                        key: "panel-{set.id}",
+                                                        layer_id: set.id.clone(),
+                                                        media_override: cur_media,
+                                                        host_id: host_id.clone(),
+                                                        can_write,
+                                                        cx,
+                                                        media_kind: "panorama".to_string(),
+                                                    }
+                                                }
                                             }
                                         }
                                     },

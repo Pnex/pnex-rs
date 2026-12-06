@@ -616,43 +616,47 @@ pub fn TourEditor(
                 if let Some(preview) = preview_doc.cloned() {
                     div { class: "space-y-3",
                         div { class: "flex gap-3",
-                            crate::components::tour_viewer::TourViewer {
-                                key: "preview-{tour_id}",
-                                doc: preview,
-                                assets: Default::default(),
-                                source: crate::components::tour_viewer::ViewerSource::Auth,
-                                // Arrow drag: patch the editor doc (the
-                                // change survives closing the
-                                // preview) AND the displayed doc (the hotspots of
-                                // the next switches read the updated angles).
-                                on_hotspot_move: move |(link_id, yaw, pitch): (String, f64, f64)| {
-                                    let id = link_id.clone();
-                                    cx.update_doc(move |doc| {
-                                        state::set_link_angles(doc, &id, yaw, pitch);
-                                    });
-                                    if let Some(mut preview) = preview_doc.cloned() {
-                                        if let Some(link) =
-                                            preview.links.iter_mut().find(|l| l.id == link_id)
-                                        {
-                                            link.yaw = yaw.clamp(-180.0, 180.0);
-                                            link.pitch = pitch.clamp(-90.0, 90.0);
-                                        }
-                                        preview_doc.set(Some(preview));
+                            {
+                                rsx! {
+                                    crate::components::tour_viewer::TourViewer {
+                                        key: "preview-{tour_id}",
+                                        doc: preview,
+                                        assets: Default::default(),
+                                        source: crate::components::tour_viewer::ViewerSource::Auth,
+                                        // Arrow drag: patch the editor doc (the
+                                        // change survives closing the
+                                        // preview) AND the displayed doc (the hotspots of
+                                        // the next switches read the updated angles).
+                                        on_hotspot_move: move |(link_id, yaw, pitch): (String, f64, f64)| {
+                                            let id = link_id.clone();
+                                            cx.update_doc(move |doc| {
+                                                state::set_link_angles(doc, &id, yaw, pitch);
+                                            });
+                                            if let Some(mut preview) = preview_doc.cloned() {
+                                                if let Some(link) =
+                                                    preview.links.iter_mut().find(|l| l.id == link_id)
+                                                {
+                                                    link.yaw = yaw.clamp(-180.0, 180.0);
+                                                    link.pitch = pitch.clamp(-90.0, 90.0);
+                                                }
+                                                preview_doc.set(Some(preview));
+                                            }
+                                        },
+                                        host_id: tour_viewer::HOST_ID.to_string(),
+                                        compact: false,
+                                        show_side_panel: true,
+                                        // Read-only overlay of the published
+                                        // annotations: they are edited in Data >
+                                        // Annotations only (D147).
+                                        annotations_enabled: true,
+                                        annotation_tour: Some(tour_id.clone()),
+                                        on_scene_change: move |_: String| {},
+                                        // Tour editor preview: arrow drag is
+                                        // allowed here and nowhere else (read-only
+                                        // viewers keep markers fixed).
+                                        editable: true,
                                     }
-                                },
-                                host_id: tour_viewer::HOST_ID.to_string(),
-                                compact: false,
-                                show_side_panel: true,
-                                // Read-only overlay of the published
-                                // annotations: they are edited in Data >
-                                // Annotations only (D147).
-                                annotations_enabled: true,
-                                annotation_tour: Some(tour_id.clone()),
-                                on_scene_change: move |_: String| {},
-                                // Tour editor preview: arrow drag is
-                                // allowed here and nowhere else (read-only
-                                // viewers keep markers fixed).
-                                editable: true,
+                                }
                             }
                         }
                     }

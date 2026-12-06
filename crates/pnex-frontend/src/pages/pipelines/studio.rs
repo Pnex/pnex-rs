@@ -505,10 +505,14 @@ pub fn PipelineStudio(id: String) -> Element {
                                     BuildSteps { steps: b.steps.clone() }
                                 }
                             }
-                            super::progress::Observer {
-                                key: "{generation}",
-                                pipeline_id: id(),
-                                schedule: schedule_label(&current_schedule),
+                            {
+                                rsx! {
+                                    super::progress::Observer {
+                                        key: "{generation}",
+                                        pipeline_id: id(),
+                                        schedule: schedule_label(&current_schedule),
+                                    }
+                                }
                             }
                         }
                     }
@@ -552,11 +556,15 @@ pub fn PipelineStudio(id: String) -> Element {
                                     }
                                 }
                                 div { class: "max-h-72 overflow-auto rounded-lg border border-line bg-surface",
-                                    SamplePanel {
-                                        key: "{table.id}",
-                                        dataset_id: table.id.clone(),
-                                        columns: table.columns.clone(),
-                                        generation: generation(),
+                                    {
+                                        rsx! {
+                                            SamplePanel {
+                                                key: "{table.id}",
+                                                dataset_id: table.id.clone(),
+                                                columns: table.columns.clone(),
+                                                generation: generation(),
+                                            }
+                                        }
                                     }
                                 }
                             }

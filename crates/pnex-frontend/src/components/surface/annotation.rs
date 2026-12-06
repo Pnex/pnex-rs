@@ -254,16 +254,20 @@ pub fn AnnotationCardsOverlay(
             for (item, w) in widgets {
                 if flat {
                     if let pnex_core::AnnotationGeometry::Flat { x, y } = item.geometry {
-                        div {
-                            key: "{item.id}",
-                            "data-annot-card": "{item.id}",
-                            "data-pos": "1",
-                            class: "pnex-annot-card absolute w-52 pointer-events-auto",
-                            style: "left: calc({x} * 100%); top: calc({y} * 100%); transform: translate(-50%, calc(-100% - 14px));",
-                            SurfaceCard {
-                                via: format!("annotation:{}", item.layer_id),
-                                w,
-                                values: values.clone(),
+                        {
+                            rsx! {
+                                div {
+                                    key: "{item.id}",
+                                    "data-annot-card": "{item.id}",
+                                    "data-pos": "1",
+                                    class: "pnex-annot-card absolute w-52 pointer-events-auto",
+                                    style: "left: calc({x} * 100%); top: calc({y} * 100%); transform: translate(-50%, calc(-100% - 14px));",
+                                    SurfaceCard {
+                                        via: format!("annotation:{}", item.layer_id),
+                                        w,
+                                        values: values.clone(),
+                                    }
+                                }
                             }
                         }
                     }

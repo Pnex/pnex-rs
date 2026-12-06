@@ -62,16 +62,24 @@ pub fn Mt5TerminalDetail(id: String) -> Element {
                             terminal: t.clone(),
                             on_done: move |_| reload.with_mut(|r| *r += 1),
                         }
-                        Selection {
-                            key: "{t.version}",
-                            terminal: t.clone(),
-                            on_saved: move |_| reload.with_mut(|r| *r += 1),
+                        {
+                            rsx! {
+                                Selection {
+                                    key: "{t.version}",
+                                    terminal: t.clone(),
+                                    on_saved: move |_| reload.with_mut(|r| *r += 1),
+                                }
+                            }
                         }
                         Backfill {
                             terminal: t.clone(),
                             on_done: move |_| reload.with_mut(|r| *r += 1),
                         }
-                        Catalogue { key: "{t.version}", id: t.id.clone() }
+                        {
+                            rsx! {
+                                Catalogue { key: "{t.version}", id: t.id.clone() }
+                            }
+                        }
                         if can_delete {
                             div { class: "flex justify-end",
                                 button {

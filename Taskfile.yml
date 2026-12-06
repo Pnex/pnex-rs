@@ -740,6 +740,8 @@ tasks:
     cmds:
       - cargo fmt --all -- --check
       - python3 crates/pnex-frontend/scripts/rsx_fmt.py check
+      - python3 crates/pnex-frontend/scripts/rsx_key_guard.py selftest
+      - python3 crates/pnex-frontend/scripts/rsx_key_guard.py check
 
   lint:english:
     desc: No French in code comments and messages, on the lines added since main (same gate as CI job `english`)

@@ -109,10 +109,10 @@ pub(super) fn VisionZoneForm(
                 style: "aspect-ratio: {w} / {h};",
                 if let Some(device) = preview {
                     div { class: "absolute inset-0",
-                        LiveView {
-                            key: "zone-live-{device}",
-                            device,
-                            fill: true,
+                        {
+                            rsx! {
+                                LiveView { key: "zone-live-{device}", device, fill: true }
+                            }
                         }
                     }
                 }

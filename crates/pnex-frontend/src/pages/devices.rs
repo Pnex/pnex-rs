@@ -1542,12 +1542,16 @@ fn DeviceDetail(
                     // Labels card — the single D42 label mechanism.
                     div { class: "bg-white rounded-lg border border-line",
                         div { class: "p-5 sm:p-6",
-                            crate::components::labels_editor::LabelsEditor {
-                                key: "{device_pk}",
-                                kind: pnex_core::resources::KIND_DEVICE.to_string(),
-                                id: device_pk.to_string(),
-                                can_write,
-                                on_changed: refresh,
+                            {
+                                rsx! {
+                                    crate::components::labels_editor::LabelsEditor {
+                                        key: "{device_pk}",
+                                        kind: pnex_core::resources::KIND_DEVICE.to_string(),
+                                        id: device_pk.to_string(),
+                                        can_write,
+                                        on_changed: refresh,
+                                    }
+                                }
                             }
                             div { class: "mt-3",
                                 crate::components::ontology::object_link::ObjectPageLink {

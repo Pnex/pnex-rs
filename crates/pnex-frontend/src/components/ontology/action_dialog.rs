@@ -145,27 +145,35 @@ pub fn ActionDialog(
                 }
                 for p in action.params.iter().filter(|p| !p.kind.is_temporal()).cloned() {
                     if let PropertyKind::Ref { to_type } = &p.kind {
-                        RefSearch {
-                            key: "{p.key}",
-                            field: p.key.clone(),
-                            label: format!(
-                                "{}{}",
-                                super::property_input::prop_label(&p),
-                                if p.required { " *" } else { "" },
-                            ),
-                            to_type: to_type.clone(),
-                            doc,
-                            chosen: prefilled(&linked.read(), &doc.read(), &p.key),
-                            hint: prefilled(&linked.read(), &doc.read(), &p.key)
-                                .map(|_| t!("onto-ref-linked").to_string()),
-                            error: field_error(&errors.read(), &p.key),
+                        {
+                            rsx! {
+                                RefSearch {
+                                    key: "{p.key}",
+                                    field: p.key.clone(),
+                                    label: format!(
+                                        "{}{}",
+                                        super::property_input::prop_label(&p),
+                                        if p.required { " *" } else { "" },
+                                    ),
+                                    to_type: to_type.clone(),
+                                    doc,
+                                    chosen: prefilled(&linked.read(), &doc.read(), &p.key),
+                                    hint: prefilled(&linked.read(), &doc.read(), &p.key)
+                                        .map(|_| t!("onto-ref-linked").to_string()),
+                                    error: field_error(&errors.read(), &p.key),
+                                }
+                            }
                         }
                     } else {
-                        PropertyInput {
-                            key: "{p.key}",
-                            error: field_error(&errors.read(), &p.key),
-                            def: p.clone(),
-                            doc,
+                        {
+                            rsx! {
+                                PropertyInput {
+                                    key: "{p.key}",
+                                    error: field_error(&errors.read(), &p.key),
+                                    def: p.clone(),
+                                    doc,
+                                }
+                            }
                         }
                     }
                 }

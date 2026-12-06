@@ -209,11 +209,15 @@ pub fn ThermoPanel(
                         },
                     );
                 },
-                option {
-                    key: "auto {round_value}",
-                    value: "auto",
-                    selected: thermo.axis_decimals.is_none(),
-                    {t!("insp-thermo-rounding-auto")}
+                {
+                    rsx! {
+                        option {
+                            key: "auto {round_value}",
+                            value: "auto",
+                            selected: thermo.axis_decimals.is_none(),
+                            {t!("insp-thermo-rounding-auto")}
+                        }
+                    }
                 }
                 for n in 0u8..4 {
                     option {
@@ -249,17 +253,25 @@ pub fn ThermoPanel(
                             },
                         );
                     },
-                    option {
-                        key: "pa {unit_value}",
-                        value: "pa",
-                        selected: thermo.pressure_unit == ThermoPressureUnit::Pa,
-                        {t!("insp-thermo-unit-pa")}
+                    {
+                        rsx! {
+                            option {
+                                key: "pa {unit_value}",
+                                value: "pa",
+                                selected: thermo.pressure_unit == ThermoPressureUnit::Pa,
+                                {t!("insp-thermo-unit-pa")}
+                            }
+                        }
                     }
-                    option {
-                        key: "bar {unit_value}",
-                        value: "bar",
-                        selected: thermo.pressure_unit == ThermoPressureUnit::Bar,
-                        {t!("insp-thermo-unit-bar")}
+                    {
+                        rsx! {
+                            option {
+                                key: "bar {unit_value}",
+                                value: "bar",
+                                selected: thermo.pressure_unit == ThermoPressureUnit::Bar,
+                                {t!("insp-thermo-unit-bar")}
+                            }
+                        }
                     }
                 }
             }

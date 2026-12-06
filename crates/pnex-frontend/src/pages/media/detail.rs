@@ -197,12 +197,16 @@ pub(super) fn MediaDetail(
                             // version switch remounts the preview — the blob
                             // and the 360 viewer start from zero (the blob
                             // use_effect is not reactive by itself).
-                            MediaPreview {
-                                key: "pv-v{asset.current_version_number.clone().unwrap_or(0)}-{viewing_version().unwrap_or(0)}-{preview_is_text}",
-                                asset: asset.clone(),
-                                version_override: viewing_version(),
-                                show_hd_overlay: hd_running() && viewing_version().is_none(),
-                                filename: preview_filename.clone(),
+                            {
+                                rsx! {
+                                    MediaPreview {
+                                        key: "pv-v{asset.current_version_number.clone().unwrap_or(0)}-{viewing_version().unwrap_or(0)}-{preview_is_text}",
+                                        asset: asset.clone(),
+                                        version_override: viewing_version(),
+                                        show_hd_overlay: hd_running() && viewing_version().is_none(),
+                                        filename: preview_filename.clone(),
+                                    }
+                                }
                             }
                             // Previewing a non-current version — explicit
                             // banner + way back (the kind/current pills live
