@@ -112,6 +112,7 @@ fn lineage_graph(table: &Dataset, l: &DatasetLineage) -> (Vec<GraphNode>, Vec<(S
         id: id.to_string(),
         detail,
         warn: false,
+        icon: super::graph::TABLE_ICON,
     };
     let mut nodes = vec![GraphNode {
         warn: l.stale,

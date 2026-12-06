@@ -108,13 +108,10 @@ fn top(i: usize, n: usize, height: f64) -> f64 {
     (height - n as f64 * ROW) / 2.0 + i as f64 * ROW + 6.0
 }
 
-/// A curve from the right side of one box to the left side of another.
+/// A right-angle link from the right side of one box to the left side of
+/// another (design-system.md D1111).
 fn curve(ax: f64, ay: f64, bx: f64, by: f64) -> String {
-    format!(
-        "M{ax} {ay} C{} {ay} {} {by} {bx} {by}",
-        ax + 40.0,
-        bx - 40.0
-    )
+    crate::components::graph_style::link_h((ax, ay), (bx, by))
 }
 
 /// `node`: the lineage id of the pipeline (`pipeline:<ref>`); `steps`: its

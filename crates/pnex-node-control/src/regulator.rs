@@ -152,7 +152,10 @@ impl RegNodeConfig {
             inputs: vec![],
             kind: config_kind,
         };
-        let violations = pnex_core::validate_graph(&FlowGraph { nodes: vec![node] });
+        let violations = pnex_core::validate_graph(&FlowGraph {
+            nodes: vec![node],
+            groups: Vec::new(),
+        });
         if violations.is_empty() {
             Ok(())
         } else {

@@ -33,6 +33,19 @@ const RULES: &[Rule] = &[
     // pipelines.md D1078: a pipeline whose source still has something to give.
     Rule {
         scope: Scope::Fr,
+    // flow-engine.md D1113: a named frame round nodes of a flow, visual only.
+    Rule {
+        scope: Scope::Fr,
+        term: "sous-flow",
+        use_instead: "groupe de nœuds",
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "subflow",
+        use_instead: "node group",
+        allowed_keys: &[],
+    },
         term: "backfill",
         use_instead: "rattrapage",
         allowed_keys: &[],

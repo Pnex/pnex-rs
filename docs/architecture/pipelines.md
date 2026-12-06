@@ -552,7 +552,7 @@ Deux graphes montrent les pipelines. Le graphe d'étapes édite un pipeline. Le 
 config:
   layout: elk
 ---
-flowchart LR
+flowchart TB
   e[enumerate] -->|years| f[fetch]
   f -->|gz| u[unpack]
   u -->|csv| r[read]
@@ -1185,10 +1185,6 @@ La page d'une Table, d'un type d'objet ou d'un flow a aussi un mode Lignage, ave
 `/pipelines/tables/:id` montre une table. Pas de lecteur commun D220, pas de « Reprendre au traitement N ».
 
 ## 7. Reste à faire
-
-**Graphes (D1111, D1114) :**
-
-- `pages/pipelines/graph.rs` trace encore des courbes et des cartes sans icône. Il doit passer au composant de graphe commun (`flow-engine.md` §7, point 10.1), de haut en bas pour le graphe d'étapes (D1114).
 
 **Lots du moteur non finis :**
 

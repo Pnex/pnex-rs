@@ -11145,6 +11145,13 @@
       "FlowGraph": {
         "description": "Graph of a flow, as stored (JSONB) in `flow_versions`.",
         "properties": {
+          "groups": {
+            "description": "Node groups (D1113): `{id, name, tone?, nodes, collapsed, position?}`.\nEditor metadata only, never projected into `flows.json`.",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
           "nodes": {
             "description": "Nodes: `{id, name?, position?, outputs?, inputs?, kind, config?}`,\n`kind` + `config` per node type (see the flow node docs).",
             "items": {

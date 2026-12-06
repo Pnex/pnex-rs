@@ -363,6 +363,7 @@ pub(crate) fn status_badge(status: &str) -> (&'static str, String) {
 /// repetition** (the API refuses an empty graph — `empty_graph` violation).
 pub(crate) fn starter_graph() -> FlowGraph {
     FlowGraph {
+        groups: Vec::new(),
         nodes: vec![FlowNode {
             id: "n1".into(),
             name: None,

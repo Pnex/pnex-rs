@@ -9,6 +9,51 @@ use crate::naming::{device_payload_key, valid_device_label};
 
 // ─────────────────────────────── Validation ───────────────────────────────
 
+/// Node groups (D1113): unique ids, known members, one group per node at
+/// most, a known tone.
+fn validate_groups(g: &FlowGraph, v: &mut Vec<FlowViolation>) {
+    let ids: std::collections::HashSet<&str> = g.nodes.iter().map(|n| n.id.as_str()).collect();
+    let mut groups = std::collections::HashSet::new();
+    let mut owner: std::collections::HashMap<&str, &str> = std::collections::HashMap::new();
+    for group in &g.groups {
+        if !groups.insert(group.id.as_str()) {
+            v.push(FlowViolation::with_args(
+                None,
+                "group_duplicate_id",
+                "duplicated group id",
+                serde_json::json!({ "group": group.id }),
+            ));
+        }
+        if let Some(tone) = &group.tone {
+            if !GROUP_TONES.contains(&tone.as_str()) {
+                v.push(FlowViolation::with_args(
+                    None,
+                    "group_bad_tone",
+                    "unknown group tone",
+                    serde_json::json!({ "group": group.name, "tone": tone }),
+                ));
+            }
+        }
+        for node in &group.nodes {
+            if !ids.contains(node.as_str()) {
+                v.push(FlowViolation::with_args(
+                    None,
+                    "group_unknown_node",
+                    "the group names a node the graph does not have",
+                    serde_json::json!({ "group": group.name, "node": node }),
+                ));
+            } else if owner.insert(node.as_str(), group.name.as_str()).is_some() {
+                v.push(FlowViolation::with_args(
+                    Some(node),
+                    "group_node_twice",
+                    "a node belongs to two groups",
+                    serde_json::json!({ "node": node }),
+                ));
+            }
+        }
+    }
+}
+
 /// Validates the graph structure + the per-node contracts. Returns **all**
 /// violations (the API returns them as 400, `violations` field).
 pub fn validate_graph(g: &FlowGraph) -> Vec<FlowViolation> {
@@ -550,6 +595,7 @@ pub fn validate_graph(g: &FlowGraph) -> Vec<FlowViolation> {
             }
         }
     }
+    validate_groups(g, &mut v);
     // One recorder per camera: a second one would write the same frames
     // twice into the camera's timeline.
     let mut recorded = std::collections::HashSet::new();

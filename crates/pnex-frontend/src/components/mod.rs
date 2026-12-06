@@ -48,6 +48,7 @@ pub mod functions_reference;
 /// Secret input shared by every functional form (security.md D113).
 pub mod geo_providers;
 pub mod gerbe;
+pub mod graph_style;
 /// Home icon catalog of the dashboard cards (D136).
 pub mod home_icons;
 pub mod icons;

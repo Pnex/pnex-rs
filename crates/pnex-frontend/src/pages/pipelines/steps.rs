@@ -130,6 +130,7 @@ pub fn step_graph(
             id,
             detail,
             warn: line.is_some_and(|l| l.port == 1),
+            icon: super::graph::step_icon(&s.kind),
         });
     }
     (nodes, edges)

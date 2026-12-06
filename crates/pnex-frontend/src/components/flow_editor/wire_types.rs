@@ -29,20 +29,6 @@ impl DataType {
         }
     }
 
-    /// Port and wire colour (numbered scales are mirrored by dark.css).
-    pub(crate) fn color(self) -> &'static str {
-        match self {
-            Self::Number => "var(--color-indigo-500, #6366f1)",
-            Self::Bool => "var(--color-amber-500, #f59e0b)",
-            Self::Text => "var(--color-emerald-500, #10b981)",
-            Self::Object => "var(--color-violet-500, #8b5cf6)",
-            Self::Video => "var(--color-rose-500, #f43f5e)",
-            Self::Audio => "var(--color-cyan-500, #06b6d4)",
-            Self::Detections => "var(--color-orange-500, #f97316)",
-            Self::Any => "var(--color-slate-400, #94a3b8)",
-        }
-    }
-
     /// Short wire label; empty for `Any` (nothing useful to say).
     pub(crate) fn label(self) -> String {
         match self {

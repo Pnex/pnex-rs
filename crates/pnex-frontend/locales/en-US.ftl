@@ -514,7 +514,42 @@ flows-versions = History
 flows-fit-view = Fit
 flows-fit-view-help = Frame every node of the flow
 flows-auto-layout = Arrange
-flows-auto-layout-help = Automatically arrange nodes by stage, on several rows when the flow is long (save to keep it)
+flows-auto-layout-help = Arrange the nodes one column per stage, from left to right (save to keep it)
+flows-group = Node group
+flows-group-add = Group
+flows-group-add-help = Create a node group around the selected node, or an empty group. Drag a node into a group to put it there.
+flows-group-quick-add = Quick add
+flows-group-quick-add-help = Add three empty groups: Inputs, Processing, Outputs. You can rename or delete them.
+flows-group-default-name = Node group
+flows-group-inputs = Inputs
+flows-group-processing = Processing
+flows-group-outputs = Outputs
+flows-group-count = { $count ->
+    [0] empty
+    [one] 1 node
+   *[other] { $count } nodes
+}
+flows-group-name = Group name
+flows-group-tone = Tone
+flows-group-tone-neutral = Neutral
+flows-group-tone-source = Triggers
+flows-group-tone-transform = Processing
+flows-group-tone-ai = AI
+flows-group-tone-data = Data
+flows-group-tone-action = Actions
+flows-group-tone-display = Display
+flows-group-help = { $count ->
+    [0] Empty group. Drag nodes into its frame to put them there.
+    [one] 1 node. Drag a node out of the frame to take it out of the group. The group has no effect on the run.
+   *[other] { $count } nodes. Drag a node out of the frame to take it out of the group. The group has no effect on the run.
+}
+flows-group-collapse = Fold
+flows-group-expand = Unfold
+flows-group-ungroup = Ungroup
+err-group-duplicate-id = Two node groups have the id { $group }.
+err-group-bad-tone = Group { $group } has an unknown tone ({ $tone }).
+err-group-unknown-node = Group { $group } names a missing node ({ $node }).
+err-group-node-twice = Node { $node } is in two node groups.
 flows-wire-missed = Wire not connected: release it over the input of another node.
 flows-debug-panel = Debug
 flows-debug-title = Debug feed

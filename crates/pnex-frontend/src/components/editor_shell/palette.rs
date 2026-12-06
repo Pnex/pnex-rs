@@ -45,6 +45,13 @@ pub enum PaletteIcon {
     ToggleRight,
     SlidersHorizontal,
     Pointer,
+    Zap,
+    Mail,
+    Sparkles,
+    FileText,
+    Search,
+    Building,
+    Workflow,
     /// Home icon catalog entry (D136), by id.
     Home(&'static str),
 }
@@ -136,6 +143,27 @@ pub fn IconView(icon: PaletteIcon, class: Option<String>) -> Element {
                 },
                 PaletteIcon::Pointer => rsx! {
                     icons::Pointer { class }
+                },
+                PaletteIcon::Zap => rsx! {
+                    icons::Zap { class }
+                },
+                PaletteIcon::Mail => rsx! {
+                    icons::Mail { class }
+                },
+                PaletteIcon::Sparkles => rsx! {
+                    icons::Sparkles { class }
+                },
+                PaletteIcon::FileText => rsx! {
+                    icons::FileText { class }
+                },
+                PaletteIcon::Search => rsx! {
+                    icons::Search { class }
+                },
+                PaletteIcon::Building => rsx! {
+                    icons::Building { class }
+                },
+                PaletteIcon::Workflow => rsx! {
+                    icons::Workflow { class }
                 },
                 PaletteIcon::Home(id) => rsx! {
                     crate::components::home_icons::HomeIconView { id, class }

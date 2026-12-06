@@ -11,9 +11,12 @@ use pnex_core::{FlowNode, FlowNodeKind, Position};
 
 use super::debug;
 use super::geometry;
+use super::groups;
 use super::state::{self, PaletteKind};
 use super::{EditorCx, Interaction};
+use crate::components::editor_shell::palette::IconView;
 use crate::components::editor_shell::{PaletteIcon, PaletteItem};
+use crate::components::graph_style::{self, Family};
 
 mod gestures;
 mod palette;
@@ -147,7 +150,54 @@ pub(crate) fn Canvas(
         }
     }
 
-    // Data type of every wire (colour + midpoint label, O70).
+    // Node groups (D1113): a folded group hides its members, and their wires
+    // enter and leave by its block.
+    let mut hidden: std::collections::HashMap<String, (f64, f64, String)> =
+        std::collections::HashMap::new();
+    let mut group_views: Vec<GroupView> = Vec::new();
+    for group in &graph.groups {
+        let Some(frame) = groups::frame(&graph, group) else {
+            continue;
+        };
+        if group.collapsed {
+            for id in &group.nodes {
+                hidden.insert(id.clone(), (frame.0, frame.1, group.id.clone()));
+            }
+        }
+        group_views.push(GroupView {
+            id: group.id.clone(),
+            name: group.name.clone(),
+            count: group.nodes.len(),
+            collapsed: group.collapsed,
+            family: group
+                .tone
+                .as_deref()
+                .and_then(Family::from_key)
+                .unwrap_or(Family::Display),
+            frame,
+        });
+    }
+    let block_mid = geometry::NODE_H / 2.0;
+    let wires: Vec<WireSeg> = wires
+        .into_iter()
+        .filter_map(|mut w| {
+            let (from, to) = (hidden.get(&w.0), hidden.get(&w.2));
+            if let (Some(a), Some(b)) = (from, to) {
+                if a.2 == b.2 {
+                    return None;
+                }
+            }
+            if let Some((x, y, _)) = from {
+                w.3 = (x + geometry::NODE_W, y + block_mid);
+            }
+            if let Some((x, y, _)) = to {
+                w.4 = (*x, y + block_mid);
+            }
+            Some(w)
+        })
+        .collect();
+
+    // Data type of every wire, shown on hover (D1111: the wire stays neutral).
     let wire_kinds: Vec<super::wire_types::DataType> = wires
         .iter()
         .map(|(source_id, port, ..)| super::wire_types::output_type(&graph, source_id, *port))
@@ -176,7 +226,7 @@ pub(crate) fn Canvas(
     };
 
     rsx! {
-        div { class: "relative h-full w-full bg-white overflow-hidden select-none",
+        div { class: "relative h-full w-full bg-ground overflow-hidden select-none",
             svg {
                 id: "flow-canvas",
                 // `touch-none`: the browser must not claim touches for its
@@ -201,6 +251,7 @@ pub(crate) fn Canvas(
                     // Escape: deselect (the inspector collapses with it).
                     if event.key() == Key::Named(NamedKey::Escape) {
                         cx.selected_node.set(None);
+                        cx.selected_group.set(None);
                         return;
                     }
                     let is_delete = matches!(
@@ -213,19 +264,23 @@ pub(crate) fn Canvas(
                     if let Some(id) = cx.selected_node.cloned() {
                         cx.update_graph(|graph| state::remove_node(graph, &id));
                         cx.selected_node.set(None);
+                    } else if let Some(id) = cx.selected_group.cloned() {
+                        // Ungroups: the nodes stay.
+                        cx.update_graph(|graph| groups::remove_group(graph, &id));
+                        cx.selected_group.set(None);
                     }
                 },
                 defs {
                     pattern {
                         id: "flow-grid",
-                        width: "20",
-                        height: "20",
+                        width: "16",
+                        height: "16",
                         "patternUnits": "userSpaceOnUse",
-                        path {
-                            d: "M 20 0 L 0 0 0 20",
-                            fill: "none",
-                            stroke: "var(--color-gray-100, #f3f4f6)",
-                            "stroke-width": "1",
+                        circle {
+                            cx: "1",
+                            cy: "1",
+                            r: "1",
+                            fill: "var(--color-line-strong)",
                         }
                     }
                 }
@@ -239,14 +294,17 @@ pub(crate) fn Canvas(
                     fill: "url(#flow-grid)",
                 }
                 g { transform: "translate({pan.0} {pan.1}) scale({zoom})",
-                    for (wire_index, (source_id, port, target_id, a, b, pin)) in wires.clone().into_iter().enumerate() {
+                    for view in group_views {
+                        GroupFrame { key: "group-{view.id}", view, cx }
+                    }
+                    for (wire_index, ((source_id, port, target_id, a, b, pin), kind)) in wires.clone().into_iter().zip(wire_kinds).enumerate() {
                         path {
                             // Index in the key: duplicated annotations
                             // (rename into a duplicate, graph transiently
                             // invalid — validation flags it) must
                             // never panic the render ("keyed siblings").
                             key: "hit-{wire_index}-{source_id}-{port}-{target_id}-{pin}",
-                            d: geometry::wire_path(a, b),
+                            d: graph_style::link_h(a, b),
                             fill: "none",
                             stroke: "transparent",
                             "stroke-width": "12",
@@ -255,12 +313,15 @@ pub(crate) fn Canvas(
                                 event.stop_propagation();
                                 on_cut_wire.call((source_id.clone(), port, target_id.clone(), pin.clone()));
                             },
+                            if kind != super::wire_types::DataType::Any {
+                                title { {kind.label()} }
+                            }
                         }
                     }
-                    for (wire_index, ((source_id, port, target_id, a, b, pin), kind)) in wires.into_iter().zip(wire_kinds).enumerate() {
+                    for (wire_index, (source_id, port, target_id, a, b, pin)) in wires.into_iter().enumerate() {
                         path {
                             key: "wire-{wire_index}-{source_id}-{port}-{target_id}-{pin}",
-                            d: geometry::wire_path(a, b),
+                            d: graph_style::link_h(a, b),
                             fill: "none",
                             // Red wire when one end carries a
                             // violation (invalid graph or pin/device
@@ -269,30 +330,11 @@ pub(crate) fn Canvas(
                             if violation_nodes.contains(&source_id) || violation_nodes.contains(&target_id) {
                                 geometry::VIOLATION_STROKE
                             } else {
-                                kind.color()
+                                graph_style::LINK_STROKE
                             },
-                            "stroke-width": "2",
+                            "stroke-width": "1.5",
+                            "stroke-linecap": "round",
                             "pointer-events": "none",
-                        }
-                        // Type label at the wire midpoint (the curve is
-                        // symmetric: t = 0.5 is the chord midpoint).
-                        if kind != super::wire_types::DataType::Any {
-                            text {
-                                key: "wire-type-{wire_index}-{source_id}-{port}-{target_id}-{pin}",
-                                x: "{(a.0 + b.0) / 2.0}",
-                                // Centred on the wire, the halo masks it under
-                                // the text (half above, it crossed the glyphs).
-                                y: "{(a.1 + b.1) / 2.0 + 3.0}",
-                                "text-anchor": "middle",
-                                "font-size": "9",
-                                fill: kind.color(),
-                                stroke: "var(--color-surface, #ffffff)",
-                                "stroke-width": "6",
-                                "stroke-linejoin": "round",
-                                "paint-order": "stroke",
-                                "pointer-events": "none",
-                                {kind.label()}
-                            }
                         }
                     }
                     // Temporary wire during wiring — born on the output
@@ -300,15 +342,15 @@ pub(crate) fn Canvas(
                     // Precomputed outside rsx (no `let` in rsx).
                     if let Some((origin, cursor)) = temp_wire {
                         path {
-                            d: geometry::wire_path(origin, cursor),
+                            d: graph_style::link_h(origin, cursor),
                             fill: "none",
-                            stroke: geometry::SELECTED_STROKE,
+                            stroke: graph_style::LINK_ACTIVE,
                             "stroke-width": "2",
                             "stroke-dasharray": "6 4",
                             "pointer-events": "none",
                         }
                     }
-                    for node in &graph.nodes {
+                    for node in graph.nodes.iter().filter(|n| !hidden.contains_key(&n.id)) {
                         CanvasNode { key: "{node.id}", node: node.clone(), cx }
                     }
                 }
@@ -329,11 +371,224 @@ pub(crate) fn Canvas(
                     r#type: "button",
                     title: t!("flows-auto-layout-help"),
                     onclick: move |_| {
-                        cx.update_graph(state::auto_layout);
+                        cx.update_graph(super::layout::auto_layout);
                         fit_to_nodes(cx);
                     },
                     crate::components::icons::Workflow { class: "h-4 w-4" }
                     {t!("flows-auto-layout")}
+                }
+                button {
+                    class: crate::components::ui::BTN_SECONDARY_SM,
+                    r#type: "button",
+                    title: t!("flows-group-add-help"),
+                    onclick: move |_| add_group_here(cx),
+                    crate::components::icons::SquareDashed { class: "h-4 w-4" }
+                    {t!("flows-group-add")}
+                }
+                button {
+                    class: crate::components::ui::BTN_SECONDARY_SM,
+                    r#type: "button",
+                    title: t!("flows-group-quick-add-help"),
+                    onclick: move |_| {
+                        let at = view_spot(cx);
+                        let names = [
+                            t!("flows-group-inputs"),
+                            t!("flows-group-processing"),
+                            t!("flows-group-outputs"),
+                        ];
+                        cx.update_graph(move |graph| groups::quick_add(graph, names, at));
+                    },
+                    crate::components::icons::Columns3 { class: "h-4 w-4" }
+                    {t!("flows-group-quick-add")}
+                }
+            }
+        }
+    }
+}
+
+/// A node group as the canvas draws it.
+#[derive(Clone, PartialEq)]
+struct GroupView {
+    id: String,
+    name: String,
+    count: usize,
+    collapsed: bool,
+    family: Family,
+    frame: (f64, f64, f64, f64),
+}
+
+/// Top-left of the visible area, in graph coords, where new groups go.
+fn view_spot(cx: EditorCx) -> Position {
+    let (pan, zoom) = (cx.pan.cloned(), cx.zoom.cloned());
+    Position {
+        x: (48.0 - pan.0) / zoom,
+        y: (48.0 - pan.1) / zoom,
+    }
+}
+
+/// « Group »: a frame around the selected node, else an empty one.
+fn add_group_here(mut cx: EditorCx) {
+    let selected = cx.selected_node.cloned();
+    let at = view_spot(cx);
+    let name = t!("flows-group-default-name");
+    let mut id = String::new();
+    cx.update_graph(|graph| {
+        id = groups::add_group(graph, name, selected.into_iter().collect(), at);
+    });
+    cx.selected_node.set(None);
+    cx.selected_group.set(Some(id));
+}
+
+/// Frame of a node group (D1113): a tinted area with a header, or one block
+/// when folded. Grab it to move the group; the chevron folds it.
+#[component]
+fn GroupFrame(mut cx: EditorCx, view: GroupView) -> Element {
+    let (x, y, w, h) = view.frame;
+    let selected = cx.selected_group.read().as_deref() == Some(view.id.as_str());
+    let stroke = if selected {
+        graph_style::LINK_ACTIVE
+    } else {
+        view.family.color()
+    };
+    let stroke_w = if selected { "1.5" } else { "1" };
+    let width = if view.collapsed { geometry::NODE_W } else { w };
+    // Room for the chevron (and the tile when folded).
+    let text_x = if view.collapsed {
+        8.0 + geometry::TILE + 8.0
+    } else {
+        12.0
+    };
+    let max_chars = ((width - text_x - 32.0) / 6.6).max(1.0) as usize;
+    let name = if view.name.chars().count() > max_chars {
+        format!(
+            "{}…",
+            view.name
+                .chars()
+                .take(max_chars.saturating_sub(1))
+                .collect::<String>()
+        )
+    } else {
+        view.name.clone()
+    };
+    let count = t!("flows-group-count", count: view.count);
+    let name_w = name.chars().count() as f64 * 6.6;
+    let chevron_y = if view.collapsed {
+        (geometry::NODE_H - 16.0) / 2.0
+    } else {
+        4.0
+    };
+    let (id_move, id_fold) = (view.id.clone(), view.id.clone());
+    let collapsed = view.collapsed;
+    rsx! {
+        g {
+            transform: "translate({x} {y})",
+            onpointerdown: move |event| {
+                event.stop_propagation();
+                let Some(rect) = geometry::canvas_rect() else {
+                    return;
+                };
+                let last = geometry::to_graph(
+                    client_of(&event),
+                    rect,
+                    cx.pan.cloned(),
+                    cx.zoom.cloned(),
+                );
+                cx.selected_node.set(None);
+                cx.selected_group.set(Some(id_move.clone()));
+                cx.interaction
+                    .set(Interaction::MovingGroup {
+                        id: id_move.clone(),
+                        last,
+                    });
+            },
+            title { "{view.name}" }
+            if collapsed {
+                rect {
+                    width: "{geometry::NODE_W}",
+                    height: "{geometry::NODE_H}",
+                    rx: "{graph_style::NODE_RADIUS}",
+                    fill: graph_style::NODE_FILL,
+                    stroke,
+                    "stroke-width": stroke_w,
+                    style: "cursor: grab",
+                }
+                rect {
+                    x: "8",
+                    y: "{(geometry::NODE_H - geometry::TILE) / 2.0}",
+                    width: "{geometry::TILE}",
+                    height: "{geometry::TILE}",
+                    rx: "5",
+                    fill: view.family.soft(),
+                    "pointer-events": "none",
+                }
+                g {
+                    transform: "translate(14 {(geometry::NODE_H - geometry::TILE) / 2.0 + 6.0})",
+                    style: "color: {view.family.color()}",
+                    "pointer-events": "none",
+                    crate::components::icons::SquareDashed { class: "h-4 w-4" }
+                }
+                text {
+                    x: "{text_x}",
+                    y: "{geometry::NODE_H / 2.0 - 3.0}",
+                    "font-size": "12",
+                    "font-weight": "600",
+                    fill: "var(--color-gray-800)",
+                    "pointer-events": "none",
+                    {name}
+                }
+                text {
+                    x: "{text_x}",
+                    y: "{geometry::NODE_H / 2.0 + 11.0}",
+                    "font-size": "10",
+                    fill: "var(--color-gray-500)",
+                    "pointer-events": "none",
+                    {count}
+                }
+            } else {
+                rect {
+                    width: "{w}",
+                    height: "{h}",
+                    rx: "8",
+                    fill: view.family.soft(),
+                    "fill-opacity": "0.5",
+                    stroke,
+                    "stroke-opacity": if selected { "1" } else { "0.5" },
+                    "stroke-width": stroke_w,
+                    style: "cursor: grab",
+                }
+                text {
+                    x: "{text_x}",
+                    y: "17",
+                    "font-size": "12",
+                    "font-weight": "600",
+                    fill: view.family.color(),
+                    "pointer-events": "none",
+                    {name}
+                }
+                text {
+                    x: "{text_x + name_w + 8.0}",
+                    y: "17",
+                    "font-size": "11",
+                    fill: "var(--color-gray-500)",
+                    "pointer-events": "none",
+                    {count}
+                }
+            }
+            g {
+                transform: "translate({width - 24.0} {chevron_y})",
+                style: "color: var(--color-gray-500); cursor: pointer",
+                onpointerdown: move |event| {
+                    event.stop_propagation();
+                    cx.update_graph(|graph| {
+                        groups::update_group(graph, &id_fold, |g| g.collapsed = !g.collapsed)
+                    });
+                },
+                title { {if collapsed { t!("flows-group-expand") } else { t!("flows-group-collapse") }} }
+                rect { width: "16", height: "16", fill: "transparent" }
+                if collapsed {
+                    crate::components::icons::ChevronRight { class: "h-4 w-4" }
+                } else {
+                    crate::components::icons::ChevronDown { class: "h-4 w-4" }
                 }
             }
         }
@@ -440,119 +695,17 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
         pnex_core::FlowNodeKind::Debug { .. } => kind_labels(PaletteKind::Debug),
     };
 
-    let (fill, stroke) = match &node.kind {
-        pnex_core::FlowNodeKind::Inject { .. } => (geometry::INJECT_FILL, geometry::INJECT_STROKE),
-        pnex_core::FlowNodeKind::Value { .. } => (geometry::VALUE_FILL, geometry::VALUE_STROKE),
-        pnex_core::FlowNodeKind::DeviceRead { .. } => {
-            (geometry::DEVICE_FILL, geometry::DEVICE_STROKE)
-        }
-        pnex_core::FlowNodeKind::DeviceWrite { .. } => {
-            (geometry::REG_TT_FILL, geometry::REG_TT_STROKE)
-        }
-        pnex_core::FlowNodeKind::Calc { .. } => (geometry::CALC_FILL, geometry::CALC_STROKE),
-        pnex_core::FlowNodeKind::Metric { .. } => (geometry::METRIC_FILL, geometry::METRIC_STROKE),
-        pnex_core::FlowNodeKind::CoolProp { .. } => {
-            (geometry::COOLPROP_FILL, geometry::COOLPROP_STROKE)
-        }
-        pnex_core::FlowNodeKind::Display { .. } => {
-            (geometry::DISPLAY_FILL, geometry::DISPLAY_STROKE)
-        }
-        pnex_core::FlowNodeKind::RegTtHeat { .. } => {
-            (geometry::REG_TT_FILL, geometry::REG_TT_STROKE)
-        }
-        pnex_core::FlowNodeKind::RegTtCool { .. } => {
-            (geometry::REG_TT_FILL, geometry::REG_TT_STROKE)
-        }
-        pnex_core::FlowNodeKind::RegPid { .. } => {
-            (geometry::REG_PID_FILL, geometry::REG_PID_STROKE)
-        }
-        pnex_core::FlowNodeKind::PnexNotify { .. } => {
-            (geometry::NOTIFY_FILL, geometry::NOTIFY_STROKE)
-        }
-        pnex_core::FlowNodeKind::HttpFetch { .. } => {
-            (geometry::HTTP_FETCH_FILL, geometry::HTTP_FETCH_STROKE)
-        }
-        // Registry functions: calc palette (same "compute" family).
-        pnex_core::FlowNodeKind::PnexFunction { .. } => {
-            (geometry::CALC_FILL, geometry::CALC_STROKE)
-        }
-        // JSON split/merge: cyan/teal (data transformation family).
-        pnex_core::FlowNodeKind::JsonSplit { .. } => {
-            (geometry::JSON_SPLIT_FILL, geometry::JSON_SPLIT_STROKE)
-        }
-        pnex_core::FlowNodeKind::JsonMerge { .. }
-        | pnex_core::FlowNodeKind::TopicClassify { .. } => {
-            (geometry::JSON_MERGE_FILL, geometry::JSON_MERGE_STROKE)
-        }
-        pnex_core::FlowNodeKind::CameraSource { .. } => {
-            (geometry::CAMERA_FILL, geometry::CAMERA_STROKE)
-        }
-        pnex_core::FlowNodeKind::VideoRecord { .. } => {
-            (geometry::VIDEO_RECORD_FILL, geometry::VIDEO_RECORD_STROKE)
-        }
-        pnex_core::FlowNodeKind::VisionDetect { .. }
-        | pnex_core::FlowNodeKind::VisionTrack { .. }
-        | pnex_core::FlowNodeKind::VisionZone { .. }
-        | pnex_core::FlowNodeKind::VisionCaption { .. }
-        | pnex_core::FlowNodeKind::MediaFuse { .. }
-        | pnex_core::FlowNodeKind::LlmText { .. }
-        | pnex_core::FlowNodeKind::TextDecide { .. } => {
-            (geometry::VISION_FILL, geometry::VISION_STROKE)
-        }
-        pnex_core::FlowNodeKind::EventLog { .. }
-        | pnex_core::FlowNodeKind::RangeUpsert { .. }
-        | pnex_core::FlowNodeKind::PageWrite { .. }
-        | pnex_core::FlowNodeKind::PagePdf { .. } => {
-            (geometry::EVENT_LOG_FILL, geometry::EVENT_LOG_STROKE)
-        }
-        pnex_core::FlowNodeKind::Anomaly { .. } => {
-            (geometry::ANOMALY_FILL, geometry::ANOMALY_STROKE)
-        }
-        pnex_core::FlowNodeKind::Forecast { .. } => {
-            (geometry::FORECAST_FILL, geometry::FORECAST_STROKE)
-        }
-        pnex_core::FlowNodeKind::MemoryWrite { .. } => {
-            (geometry::MEMORY_WRITE_FILL, geometry::MEMORY_WRITE_STROKE)
-        }
-        pnex_core::FlowNodeKind::MemoryRead { .. }
-        | pnex_core::FlowNodeKind::OntologyQuery { .. }
-        | pnex_core::FlowNodeKind::OntologyAggregate { .. }
-        | pnex_core::FlowNodeKind::OntologyOutboxRead { .. }
-        | pnex_core::FlowNodeKind::OntologyOutboxAck { .. }
-        | pnex_core::FlowNodeKind::ObjectUpsert { .. }
-        | pnex_core::FlowNodeKind::LinkUpsert { .. }
-        | pnex_core::FlowNodeKind::CheckRecord { .. }
-        | pnex_core::FlowNodeKind::DocumentText { .. }
-        | pnex_core::FlowNodeKind::SheetWrite { .. }
-        | pnex_core::FlowNodeKind::WebSearch { .. }
-        | pnex_core::FlowNodeKind::MailSend { .. }
-        | pnex_core::FlowNodeKind::OrgResolve { .. }
-        | pnex_core::FlowNodeKind::WebVisit { .. }
-        | pnex_core::FlowNodeKind::AgentRun { .. }
-        | pnex_core::FlowNodeKind::PipelineAsk { .. }
-        | pnex_core::FlowNodeKind::SiteCrawl { .. } => {
-            (geometry::MEMORY_READ_FILL, geometry::MEMORY_READ_STROKE)
-        }
-        pnex_core::FlowNodeKind::ControlSource { .. }
-        | pnex_core::FlowNodeKind::ActionTrigger { .. }
-        | pnex_core::FlowNodeKind::DatasetTrigger { .. }
-        | pnex_core::FlowNodeKind::PipelineTrigger { .. }
-        | pnex_core::FlowNodeKind::OntologyTrigger { .. }
-        | pnex_core::FlowNodeKind::AgentRunFinished { .. }
-        | pnex_core::FlowNodeKind::MailReceived { .. }
-        | pnex_core::FlowNodeKind::Weather { .. }
-        | pnex_core::FlowNodeKind::MediaSource { .. } => (
-            geometry::CONTROL_SOURCE_FILL,
-            geometry::CONTROL_SOURCE_STROKE,
-        ),
-        pnex_core::FlowNodeKind::Debug { .. } => (geometry::DEBUG_FILL, geometry::DEBUG_STROKE),
-    };
-    let stroke = if has_violation {
-        geometry::VIOLATION_STROKE
+    // One identity for every graph (D1111): neutral card, the family tone
+    // only on the icon tile, the state on the border.
+    let palette_kind = kind_of(&node.kind);
+    let (kind_glyph, _) = kind_icon(palette_kind);
+    let family = kind_family(palette_kind);
+    let (stroke, stroke_w) = if has_violation {
+        (geometry::VIOLATION_STROKE, "2")
     } else if selected {
-        geometry::SELECTED_STROKE
+        (graph_style::LINK_ACTIVE, "2")
     } else {
-        stroke
+        (graph_style::NODE_STROKE, "1")
     };
 
     // Displayed label: node name, else the kind label.
@@ -828,17 +981,24 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
         Some(n) if n > 0 => (n as f64 * 5.0 + 14.0).clamp(0.0, 60.0),
         _ => 0.0,
     };
-    let text_cx = (left_reserve + geometry::NODE_W - right_reserve) / 2.0;
-    // Subtitle truncated to the zone (~6 px/char at font 10, 5 px made it
-    // touch the port labels) so it never runs under them.
-    let max_chars =
-        ((geometry::NODE_W - left_reserve - right_reserve - 8.0) / 6.0).max(6.0) as usize;
-    let subtitle = if subtitle.chars().count() > max_chars {
-        let short: String = subtitle.chars().take(max_chars.saturating_sub(1)).collect();
-        format!("{short}…")
-    } else {
-        subtitle
+    // Icon tile at the left of the text zone, the text left-aligned after it.
+    let tile_x = left_reserve + 8.0;
+    let tile_y = (node_h - geometry::TILE).max(0.0) / 2.0;
+    let text_x = tile_x + geometry::TILE + 8.0;
+    // Title and subtitle cut to the zone (~6.6 px/char at font 12 semibold,
+    // ~5.6 at font 10) so they never run under the port labels.
+    let room = (geometry::NODE_W - text_x - right_reserve - 6.0).max(24.0);
+    let fit = |text: String, px: f64| {
+        let max = (room / px).max(4.0) as usize;
+        if text.chars().count() > max {
+            format!("{}…", text.chars().take(max - 1).collect::<String>())
+        } else {
+            text
+        }
     };
+    let title_full = title.clone();
+    let title = fit(title, 6.6);
+    let subtitle = fit(subtitle, 5.6);
     // Captured by every closure (the component captures `node` only once).
     let node_id = node.id.clone();
     // One clone per closure that takes it (E0382 — no Copy on String).
@@ -880,6 +1040,7 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
                 let point = geometry::to_graph(client, rect, cx.pan.cloned(), cx.zoom.cloned());
                 let grab = (point.0 - pos.x, point.1 - pos.y);
                 cx.selected_node.set(Some(node_id.clone()));
+                cx.selected_group.set(None);
                 cx.interaction
                     .set(Interaction::Dragging {
                         id: node_id.clone(),
@@ -887,33 +1048,47 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
                         rect,
                     });
             },
+            title { "{title_full}" }
             rect {
                 width: "{geometry::NODE_W}",
                 height: "{node_h}",
-                rx: "8",
-                fill: "{fill}",
-                stroke: "{stroke}",
-                "stroke-width": "2",
+                rx: "{graph_style::NODE_RADIUS}",
+                fill: graph_style::NODE_FILL,
+                stroke,
+                "stroke-width": stroke_w,
                 style: "cursor: grab",
             }
-            // Title + subtitle vertically centred (20/36 px at the historical
-            // 48 px — unchanged for a single-port node).
+            g {
+                transform: "translate({tile_x} {tile_y})",
+                "pointer-events": "none",
+                rect {
+                    width: "{geometry::TILE}",
+                    height: "{geometry::TILE}",
+                    rx: "5",
+                    fill: family.soft(),
+                }
+                g {
+                    transform: "translate(6 6)",
+                    style: "color: {family.color()}",
+                    IconView { icon: kind_glyph, class: "h-4 w-4".to_string() }
+                }
+            }
+            // Title + subtitle vertically centred.
             text {
-                x: "{text_cx}",
-                y: "{node_h / 2.0 - 4.0}",
-                "text-anchor": "middle",
+                x: "{text_x}",
+                y: "{node_h / 2.0 - 3.0}",
                 "font-size": "12",
                 "font-weight": "600",
-                fill: "var(--color-gray-800, #1f2937)",
+                fill: "var(--color-gray-800)",
                 "pointer-events": "none",
                 {title}
             }
             text {
-                x: "{text_cx}",
-                y: "{node_h / 2.0 + 12.0}",
-                "text-anchor": "middle",
+                x: "{text_x}",
+                y: "{node_h / 2.0 + 11.0}",
                 "font-size": "10",
-                fill: "var(--color-gray-500, #6b7280)",
+                "font-family": "var(--font-mono)",
+                fill: "var(--color-gray-500)",
                 "pointer-events": "none",
                 {subtitle}
             }
@@ -935,8 +1110,10 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
                 circle {
                     cx: "0",
                     cy: "{node_h / 2.0}",
-                    r: "4",
-                    fill: "{stroke}",
+                    r: "{geometry::PORT_R}",
+                    fill: graph_style::NODE_FILL,
+                    stroke: graph_style::LINK_STROKE,
+                    "stroke-width": "1.5",
                     "pointer-events": "none",
                 }
             }
@@ -962,8 +1139,10 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
                     circle {
                         cx: "0",
                         cy: "{anchor_y}",
-                        r: "4",
-                        fill: "{stroke}",
+                        r: "{geometry::PORT_R}",
+                        fill: graph_style::NODE_FILL,
+                        stroke: graph_style::LINK_STROKE,
+                        "stroke-width": "1.5",
                         "pointer-events": "none",
                     }
                     text {
@@ -979,17 +1158,28 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
             // Output ports (start wiring with their index).
             for (port_index, port_y, port_label, port_node_id) in port_rows.clone() {
                 g {
+                    // The data type of the port, on hover (D1111).
+                    title {
+                        {
+                            super::wire_types::output_type(&cx.graph.read(), &port_node_id, port_index)
+                                .label()
+                        }
+                    }
                     circle {
                         cx: "{geometry::NODE_W}",
                         cy: "{port_y}",
-                        r: "7",
-                        // Port colour = data type (O70). The ring takes the node
-                        // background: a ring in the border colour merged with a
-                        // same-colour type (video on a camera node) and made
-                        // that port look bigger.
-                        fill: super::wire_types::output_type(&cx.graph.read(), &port_node_id, port_index).color(),
-                        stroke: "{fill}",
-                        "stroke-width": "2",
+                        r: "{geometry::PORT_R}",
+                        fill: graph_style::NODE_FILL,
+                        stroke: graph_style::LINK_STROKE,
+                        "stroke-width": "1.5",
+                        "pointer-events": "none",
+                    }
+                    // Grab halo (≥ 20 graph px, like the input anchors).
+                    circle {
+                        cx: "{geometry::NODE_W}",
+                        cy: "{port_y}",
+                        r: "10",
+                        fill: "transparent",
                         style: "cursor: crosshair",
                         onpointerdown: move |event| {
                             event.stop_propagation();

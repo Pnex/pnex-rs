@@ -309,6 +309,7 @@ pub fn flow_draft(
         DeviceWriteConfig, FlowGraph, FlowInputWiring, FlowNode, FlowNodeKind, FlowWiring, Position,
     };
     FlowGraph {
+        groups: Vec::new(),
         nodes: vec![
             FlowNode {
                 id: "n1".into(),

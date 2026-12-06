@@ -109,6 +109,7 @@ pub fn PackPipeline(pack: String, pipeline: String) -> Element {
                                 TableGraph {
                                     nodes,
                                     edges,
+                                    down: true,
                                     selected: picked.as_ref().map(|(i, s)| node_id(*i, &s.kind)),
                                     on_select: move |node: String| step.set(step_index(&node)),
                                 }

@@ -12,7 +12,9 @@ pub(crate) mod canvas;
 pub(crate) mod debug;
 pub(crate) mod function_picker;
 pub(crate) mod geometry;
+pub(crate) mod groups;
 pub(crate) mod inspector;
+pub(crate) mod layout;
 mod load;
 mod runtime;
 mod save;
@@ -58,6 +60,7 @@ pub fn FlowEditor(
     let mut saved_graph = use_signal(FlowGraph::default);
     let saved_version = use_signal(|| 0i64);
     let mut selected_node = use_signal(|| None::<String>);
+    let mut selected_group = use_signal(|| None::<String>);
     let interaction = use_signal(|| Interaction::Idle);
     let pan = use_signal(|| (0.0_f64, 0.0_f64));
     let zoom = use_signal(|| 1.0_f64);
@@ -76,6 +79,7 @@ pub fn FlowEditor(
         saved_graph,
         saved_version,
         selected_node,
+        selected_group,
         interaction,
         pan,
         zoom,
@@ -165,6 +169,27 @@ pub fn FlowEditor(
     // (principle 4 — the panel does not exist in the empty state). Title = node
     // name else kind label; remount by `key` so the fields
     // start again from the node config.
+    let group_slot: Option<Element> = cx.selected_group.cloned().map(|group_id| {
+        let name = cx
+            .graph
+            .read()
+            .groups
+            .iter()
+            .find(|g| g.id == group_id)
+            .map(|g| g.name.clone())
+            .unwrap_or_default();
+        rsx! {
+            InspectorPanel {
+                key: "group-{group_id}",
+                title: name,
+                subtitle: Some(t!("flows-group")),
+                on_close: move |_| cx.selected_group.set(None),
+                body: rsx! {
+                    inspector::GroupInspector { cx, can_write }
+                },
+            }
+        }
+    });
     let inspector_slot: Option<Element> = cx.selected_node.cloned().map(|node_id| {
         let graph_read = cx.graph.read();
         let node = graph_read.nodes.iter().find(|n| n.id == node_id);
@@ -461,7 +486,7 @@ pub fn FlowEditor(
                     },
                 }
             },
-            inspector: inspector_slot,
+            inspector: inspector_slot.or(group_slot),
             empty_hint:
             if cx.graph.cloned().nodes.is_empty() {
                 Some(t!("eshell-empty-hint").to_string())
@@ -496,6 +521,7 @@ pub fn FlowEditor(
                         loaded_from.set(Some(version.version_number));
                     }
                     selected_node.set(None);
+                    selected_group.set(None);
                     violations.set(Vec::new());
                     versions_open.set(false);
                 },

@@ -26,6 +26,10 @@ pub struct NodeDoc {
 /// Graph-level authoring rules, served before the per-kind docs.
 pub const FLOW_AUTHORING_RULES: &[(&str, &str)] = &[
     (
+        "groups",
+        "A graph may also carry \"groups\": [{\"id\", \"name\", \"tone\" (source, transform, ai, data, action, display, or absent), \"nodes\": [node ids], \"collapsed\"}]. A node group is a named frame in the editor, with no effect on the run. When you change a flow, keep its groups as you read them; drop only the ids of nodes you remove. A node is in one group at most.",
+    ),
+    (
         "graph",
         "A flow graph is {\"nodes\": [...]}. Each node: {\"id\": unique free string, \"kind\": node kind, \"config\": {...}, \"outputs\": [{\"port\": n, \"targets\": [ids of the next nodes]}], \"inputs\": [{\"pin\": row name, \"from\": source node id, \"from_port\": n}] (only for nodes with named input rows)}.",
     ),

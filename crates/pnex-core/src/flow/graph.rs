@@ -608,8 +608,19 @@ pub fn read_graph(raw: &serde_json::Value) -> (FlowGraph, Vec<FlowViolation>) {
         node.outputs.retain(|w| !w.targets.is_empty());
         node.inputs.retain(|i| !dropped.contains(&i.from));
     }
+    // Groups are editor metadata: one that no longer reads is left out, and
+    // a dropped node leaves its group.
+    let mut groups: Vec<FlowGroup> = raw["groups"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|g| serde_json::from_value(g.clone()).ok())
+        .collect();
+    for group in &mut groups {
+        group.nodes.retain(|n| !dropped.contains(n));
+    }
     violations.splice(0..0, retired);
-    (FlowGraph { nodes }, violations)
+    (FlowGraph { nodes, groups }, violations)
 }
 
 /// Deserialize an optional config struct; absent maps to `Default`
@@ -737,6 +748,37 @@ pub struct FlowGraph {
     /// `kind` + `config` per node type (see the flow node docs).
     #[cfg_attr(feature = "openapi", schema(value_type = Vec<Object>))]
     pub nodes: Vec<FlowNode>,
+    /// Node groups (D1113): `{id, name, tone?, nodes, collapsed, position?}`.
+    /// Editor metadata only, never projected into `flows.json`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "openapi", schema(value_type = Vec<Object>))]
+    pub groups: Vec<FlowGroup>,
+}
+
+/// Tones a node group may take: the six node families of the graphs
+/// (design-system.md D1111). No tone = neutral.
+pub const GROUP_TONES: [&str; 6] = ["source", "transform", "ai", "data", "action", "display"];
+
+/// Node group (D1113): a named frame around nodes, with no effect on the
+/// run. Kept out of `flows.json` on purpose: edgelinkd gives a Node-RED
+/// `group` runtime meaning (env, disabled state, `group` scope).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FlowGroup {
+    pub id: String,
+    pub name: String,
+    /// One of [`GROUP_TONES`]; none = neutral.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tone: Option<String>,
+    /// Member node ids; a node belongs to one group at most.
+    #[serde(default)]
+    pub nodes: Vec<String>,
+    /// Drawn as one block, its wires entering and leaving through it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub collapsed: bool,
+    /// Top-left corner of the frame while the group is empty (a group with
+    /// members frames them).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub position: Option<Position>,
 }
 
 /// Metadata embedded in the projected `flows.json` artifact (traceability

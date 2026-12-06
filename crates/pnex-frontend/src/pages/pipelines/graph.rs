@@ -1,16 +1,25 @@
-//! Graph of tables, left to right: what a pipeline reads and writes, or what a table
+//! Graph of tables or steps: what a pipeline reads and writes, or what a table
 //! reads and what reads it. Plain SVG with a layered layout: these graphs are small and
-//! read in one direction, which the force view of the case graph does not show.
+//! read in one direction, which the force view of the case graph does not show. The
+//! look is the one of every graph (design-system.md D1111); the steps of a pipeline
+//! read from top to bottom, the lineage from left to right (D1114).
 
 use std::collections::BTreeMap;
 
 use dioxus::prelude::*;
 
+use crate::components::editor_shell::palette::IconView;
+use crate::components::editor_shell::PaletteIcon;
+use crate::components::graph_style::{self, Family};
+
 const NODE_W: f64 = 190.0;
 const NODE_H: f64 = 54.0;
 const GAP_X: f64 = 70.0;
 const GAP_Y: f64 = 20.0;
-const NAME_CHARS: usize = 22;
+/// Gap between two layers of the top-to-bottom graph.
+const GAP_DOWN: f64 = 40.0;
+const TILE: f64 = 28.0;
+const NAME_CHARS: usize = 19;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct GraphNode {
@@ -20,7 +29,28 @@ pub struct GraphNode {
     pub detail: String,
     /// Marked in the alarm colour.
     pub warn: bool,
+    /// Icon and family of the node's tile.
+    pub icon: (PaletteIcon, Family),
 }
+
+/// Icon and family of a pipeline step kind (D936).
+pub fn step_icon(kind: &str) -> (PaletteIcon, Family) {
+    match kind {
+        "enumerate" => (PaletteIcon::Hash, Family::Source),
+        "fetch" => (PaletteIcon::Globe, Family::Source),
+        "connector" => (PaletteIcon::Database, Family::Source),
+        "browse" => (PaletteIcon::Pointer, Family::Source),
+        "extract" | "read" => (PaletteIcon::FileText, Family::Transform),
+        "unpack" => (PaletteIcon::Layers, Family::Transform),
+        "sql" => (PaletteIcon::Braces, Family::Transform),
+        "call" => (PaletteIcon::Zap, Family::Action),
+        "model" => (PaletteIcon::Sparkles, Family::Ai),
+        _ => (PaletteIcon::Database, Family::Data),
+    }
+}
+
+/// Icon of a Table in the lineage.
+pub const TABLE_ICON: (PaletteIcon, Family) = (PaletteIcon::Database, Family::Data);
 
 /// Column of each node: the longest path from a node nothing feeds. A cycle cannot come
 /// from a valid document; its nodes stop growing at the node count.
@@ -37,10 +67,12 @@ pub fn columns(nodes: &[GraphNode], edges: &[(String, String)]) -> BTreeMap<Stri
     col
 }
 
-/// Top-left corner of each node, and the size of the whole.
+/// Top-left corner of each node, and the size of the whole. `down`: one layer per
+/// row, from top to bottom; else one layer per column, from left to right.
 pub fn layout(
     nodes: &[GraphNode],
     edges: &[(String, String)],
+    down: bool,
 ) -> (BTreeMap<String, (f64, f64)>, (f64, f64)) {
     let col = columns(nodes, edges);
     let mut used: BTreeMap<usize, usize> = BTreeMap::new();
@@ -48,13 +80,19 @@ pub fn layout(
     for n in nodes {
         let c = col.get(&n.id).copied().unwrap_or(0);
         let row = used.entry(c).or_default();
-        pos.insert(
-            n.id.clone(),
+        let (layer, place) = (c as f64, *row as f64);
+        let p = if down {
             (
-                c as f64 * (NODE_W + GAP_X) + GAP_Y,
-                *row as f64 * (NODE_H + GAP_Y) + GAP_Y,
-            ),
-        );
+                place * (NODE_W + GAP_Y) + GAP_Y,
+                layer * (NODE_H + GAP_DOWN) + GAP_Y,
+            )
+        } else {
+            (
+                layer * (NODE_W + GAP_X) + GAP_Y,
+                place * (NODE_H + GAP_Y) + GAP_Y,
+            )
+        };
+        pos.insert(n.id.clone(), p);
         *row += 1;
     }
     let width = pos.values().map(|p| p.0).fold(0.0, f64::max) + NODE_W + GAP_Y;
@@ -76,21 +114,29 @@ pub fn TableGraph(
     nodes: Vec<GraphNode>,
     edges: Vec<(String, String)>,
     #[props(default)] selected: Option<String>,
+    /// Top to bottom (the steps of a pipeline, D1114).
+    #[props(default)]
+    down: bool,
     on_select: EventHandler<String>,
 ) -> Element {
-    let (pos, (width, height)) = layout(&nodes, &edges);
-    let lines: Vec<(String, f64, f64, f64, f64)> = edges
+    let (pos, (width, height)) = layout(&nodes, &edges, down);
+    let lines: Vec<(String, String)> = edges
         .iter()
         .filter_map(|(a, b)| {
             let from = pos.get(a)?;
             let to = pos.get(b)?;
-            Some((
-                format!("{a}>{b}"),
-                from.0 + NODE_W,
-                from.1 + NODE_H / 2.0,
-                to.0,
-                to.1 + NODE_H / 2.0,
-            ))
+            let d = if down {
+                graph_style::link_v(
+                    (from.0 + NODE_W / 2.0, from.1 + NODE_H),
+                    (to.0 + NODE_W / 2.0, to.1),
+                )
+            } else {
+                graph_style::link_h(
+                    (from.0 + NODE_W, from.1 + NODE_H / 2.0),
+                    (to.0, to.1 + NODE_H / 2.0),
+                )
+            };
+            Some((format!("{a}>{b}"), d))
         })
         .collect();
     rsx! {
@@ -100,29 +146,13 @@ pub fn TableGraph(
             height: "{height}",
             view_box: "0 0 {width} {height}",
             "data-testid": "table-graph",
-            defs {
-                marker {
-                    id: "table-arrow",
-                    view_box: "0 0 10 10",
-                    ref_x: "9",
-                    ref_y: "5",
-                    marker_width: "6",
-                    marker_height: "6",
-                    orient: "auto",
-                    path {
-                        d: "M 0 0 L 10 5 L 0 10 z",
-                        fill: "var(--color-gray-400, #9ca3af)",
-                    }
-                }
-            }
-            for (key, x1, y1, x2, y2) in lines {
+            for (key, d) in lines {
                 path {
                     key: "{key}",
-                    d: "M {x1} {y1} C {x1 + GAP_X / 2.0} {y1}, {x2 - GAP_X / 2.0} {y2}, {x2} {y2}",
+                    d,
                     fill: "none",
-                    stroke: "var(--color-gray-400, #9ca3af)",
+                    stroke: graph_style::LINK_STROKE,
                     stroke_width: "1.5",
-                    marker_end: "url(#table-arrow)",
                 }
             }
             for n in nodes {
@@ -130,11 +160,13 @@ pub fn TableGraph(
                     let (x, y) = pos.get(&n.id).copied().unwrap_or_default();
                     let active = selected.as_deref() == Some(n.id.as_str());
                     let stroke = if active {
-                        "var(--color-signal-500, #06b6d4)"
+                        graph_style::LINK_ACTIVE
                     } else {
-                        "var(--color-gray-300, #d1d5db)"
+                        graph_style::NODE_STROKE
                     };
                     let detail_class = if n.warn { "fill-alarm" } else { "fill-slate" };
+                    let (icon, family) = n.icon;
+                    let tile_y = y + (NODE_H - TILE) / 2.0;
                     let click = n.id.clone();
                     let key = n.id.clone();
                     rsx! {
@@ -156,23 +188,36 @@ pub fn TableGraph(
                                 y: "{y}",
                                 width: "{NODE_W}",
                                 height: "{NODE_H}",
-                                rx: "8",
-                                class: "fill-surface",
+                                rx: "{graph_style::NODE_RADIUS}",
+                                fill: graph_style::NODE_FILL,
                                 stroke,
                                 stroke_width: if active { "2" } else { "1" },
                             }
+                            rect {
+                                x: "{x + 10.0}",
+                                y: "{tile_y}",
+                                width: "{TILE}",
+                                height: "{TILE}",
+                                rx: "5",
+                                fill: family.soft(),
+                            }
+                            g {
+                                transform: "translate({x + 16.0} {tile_y + 6.0})",
+                                style: "color: {family.color()}",
+                                IconView { icon, class: "h-4 w-4".to_string() }
+                            }
                             text {
-                                x: "{x + 12.0}",
-                                y: "{y + 22.0}",
-                                font_size: "13",
+                                x: "{x + 48.0}",
+                                y: "{y + 23.0}",
+                                font_size: "12",
                                 font_weight: "600",
                                 class: "fill-ink",
                                 "{short(&n.id)}"
                                 title { "{n.id}" }
                             }
                             text {
-                                x: "{x + 12.0}",
-                                y: "{y + 41.0}",
+                                x: "{x + 48.0}",
+                                y: "{y + 39.0}",
                                 font_size: "11",
                                 class: "{detail_class}",
                                 "{n.detail}"
@@ -194,6 +239,7 @@ mod tests {
             id: id.into(),
             detail: String::new(),
             warn: false,
+            icon: TABLE_ICON,
         }
     }
 
@@ -221,11 +267,43 @@ mod tests {
     fn nodes_of_a_column_do_not_overlap_and_the_frame_holds_them() {
         let nodes = [node("a"), node("b"), node("c")];
         let edges = [edge("a", "c"), edge("b", "c")];
-        let (pos, (w, h)) = layout(&nodes, &edges);
+        let (pos, (w, h)) = layout(&nodes, &edges, false);
         assert_eq!(pos["a"].0, pos["b"].0);
         assert!(pos["b"].1 >= pos["a"].1 + NODE_H);
         assert!(pos["c"].0 + NODE_W <= w);
         assert!(pos["b"].1 + NODE_H <= h);
+    }
+
+    #[test]
+    fn the_steps_read_from_top_to_bottom() {
+        let nodes = [node("a"), node("b"), node("c")];
+        let edges = [edge("a", "b"), edge("a", "c")];
+        let (pos, (w, h)) = layout(&nodes, &edges, true);
+        assert!(pos["b"].1 >= pos["a"].1 + NODE_H);
+        assert_eq!(pos["b"].1, pos["c"].1);
+        assert!(pos["c"].0 >= pos["b"].0 + NODE_W);
+        assert!(pos["c"].0 + NODE_W <= w && pos["c"].1 + NODE_H <= h);
+    }
+
+    #[test]
+    fn every_step_kind_has_its_own_tile() {
+        // Unknown kinds fall back to the Table tile; known ones never do,
+        // except `write`, which makes a Table.
+        for kind in [
+            "enumerate",
+            "fetch",
+            "connector",
+            "browse",
+            "extract",
+            "read",
+            "unpack",
+            "sql",
+            "call",
+            "model",
+        ] {
+            assert_ne!(step_icon(kind), TABLE_ICON, "{kind}");
+        }
+        assert_eq!(step_icon("write"), TABLE_ICON);
     }
 
     #[test]

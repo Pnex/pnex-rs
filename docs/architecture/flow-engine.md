@@ -179,7 +179,7 @@ L'éditeur (`crates/pnex-frontend/src/components/flow_editor/`) parle seulement 
 - **Deploy** : le bouton exige `can_write` et un graphe enregistré. Le chip runtime interroge `GET /flows/{id}/runtime` toutes les 5 s. Il distingue `stopped` (ardoise) et `error` (rouge).
 - **Staleness** : un pin en sortie, un pin disparu, un device supprimé, inactif ou hors ligne colorent le nœud et le fil en rouge.
 - **Palette (D109)** : chaque kind a une seule catégorie (`kind_category`, `match` exhaustif). Les sections suivent `PALETTE_CATEGORIES`. La recherche reste transverse.
-- **Types sur le canevas** : chaque port de sortie prend la couleur du type émis. Chaque fil porte ce type en libellé. Un nœud de passage prend le type de son entrée.
+- **Types sur le canevas** : le fil reste neutre (D1111). Le type émis s'affiche au survol du fil et du port de sortie. Un nœud de passage prend le type de son entrée.
 - **Rejets visibles** : `calc` et `Device (écriture)` publient un statut. Un rejet affiche un badge ambre « Nothing written · N ok / M rejected » avec la raison.
 
 ### 3.7 Nœuds PneX
@@ -312,17 +312,17 @@ Exploitation :
 - L'image doit permettre au processus de lancer des processus enfants (seccomp, limite de PID).
 - Un binaire qui appelle `pnex_core::starlark_isolated` doit appeler `serve_if_child()` au début de `main`. Sinon, chaque appel échoue avec `this binary does not call serve_if_child`.
 
-### 3.11 Refonte visuelle de l'éditeur (D1111–D1113, non construite)
+### 3.11 Lisibilité de l'éditeur (D1111–D1113)
 
-L'éditeur actuel trace des courbes de Bézier (`geometry::wire_path`), colore chaque kind avec une teinte vive propre et colore chaque fil selon son type. « Auto-aligner » (`state::auto_layout`) coupe une longue chaîne en bandes empilées pour viser un cadre 16:9. Des fils repartent alors vers la gauche, à travers le graphe. La refonte remplace ces trois points. Un fil devient neutre, et son type s'affiche au survol. Elle suit l'identité commune des graphes (`design-system.md` D1111).
+L'éditeur suit l'identité commune des graphes (`design-system.md` D1111, `components/graph_style.rs`). Un fil est un lien à angle droit, neutre. Son type s'affiche au survol du fil et du port de sortie. Chaque nœud montre l'icône de son kind dans une tuile teintée par sa famille.
 
-Le bouton « Auto-aligner » (D1112) range le graphe ainsi :
+Le bouton « Réorganiser » (D1112, `flow_editor/layout.rs`) range le graphe ainsi :
 
 - Une colonne par étape, de gauche à droite, sans bandes.
 - Une chaîne simple reste sur une ligne droite.
 - Les sorties d'un nœud gardent leur ordre de haut en bas : `oui`, puis `non`.
 - Un groupe de nœuds se range comme un seul bloc.
-- Les positions tombent sur une grille de 8 px. Les nœuds glissent en 200 ms.
+- Les positions tombent sur une grille de 8 px.
 - Un flow long reste long. Le bouton « Ajuster » cadre la vue et ne plie jamais le graphe.
 
 **Groupes de nœuds (D1113).** Un groupe de nœuds est un cadre nommé autour de nœuds. Il n'a aucun effet sur l'exécution.
@@ -336,11 +336,26 @@ stateDiagram-v2
   Deplie --> [*]: dégrouper
 ```
 
-- L'utilisateur sélectionne des nœuds, puis les groupe. Il choisit un nom et une des six teintes, ou le neutre.
+- Le bouton « Grouper » crée un groupe autour du nœud sélectionné, ou un groupe vide.
+- L'utilisateur glisse un nœud dans un cadre pour le mettre dans le groupe. Il le glisse hors du cadre pour l'en sortir. Le dernier nœud d'un groupe y reste : le cadre le suit.
+- L'utilisateur glisse le cadre pour déplacer tout le groupe.
+- L'inspecteur du groupe change son nom et sa teinte : une des six familles, ou le neutre. Il replie le groupe ou le dégroupe. La touche Suppr dégroupe aussi. Les nœuds restent.
 - L'ajout rapide pose trois groupes vides déjà nommés : « Entrées », « Traitement », « Sorties ». Ce sont des groupes ordinaires : l'utilisateur les renomme, les supprime ou en ajoute.
 - Aucun nœud n'entre seul dans un groupe : l'éditeur ne range jamais un nœud d'après sa famille. Un « Calcul » peut être une sortie.
-- Un groupe replié devient un seul bloc. Les fils entrent et sortent par ce bloc.
+- Un groupe replié devient un seul bloc, de la taille d'un nœud. Les fils entrent et sortent par ce bloc.
 - Un nœud appartient à un seul groupe au plus. Un groupe ne contient pas d'autre groupe.
+
+Un flow s'écrit en YAML dans un pack (`flows[].graph`). Ses groupes s'y écrivent aussi, sous `graph.groups`, et nomment leurs nœuds par id. La position d'un groupe sert seulement à un groupe vide. Exemple réel : le flow « Web presence · find websites » de `packs/web_presence.yaml`.
+
+```yaml
+graph:
+  nodes:
+    - { id: tick, kind: inject, config: { cron: "0 4 * * *" }, outputs: [{ port: 0, targets: [orgs] }] }
+    # ...
+  groups:
+    - { id: find, name: "Find candidates", tone: source, nodes: [tick, orgs, prep] }
+    - { id: link, name: "Link", nodes: [site, linked], collapsed: true }
+```
 
 Le groupe vit dans le graphe PneX (`FlowGraph.groups`), jamais dans `flows.json`. La projection (`red_flows.rs`) l'ignore. Raison : edgelinkd lit déjà le type Node-RED `group` (`runtime/group.rs`, `model/json/deser.rs`) et lui donne un sens à l'exécution. Un groupe Node-RED porte des variables d'environnement, un état désactivé et la portée `group` des nœuds `status`, `catch` et `complete`. Un groupe projeté changerait donc l'exécution d'un flow. Le champ est `#[serde(default)]` : une version enregistrée avant D1113 se lit sans migration.
 
@@ -382,8 +397,8 @@ Exigences de la refonte visuelle (§3.11, D1112, D1113) :
 25. La projection `flows.json` ne doit contenir aucun élément de type `group`.
 26. Un graphe sans champ `groups` doit se lire comme un graphe sans groupe.
 27. Le serveur doit refuser un groupe qui cite un nœud absent, ou un nœud cité par deux groupes (400, violation codée).
-28. Après « Auto-aligner », chaque fil doit aller de gauche à droite, sauf un fil de cycle.
-29. Après « Auto-aligner », deux nœuds ne doivent pas se chevaucher, et un groupe ne doit chevaucher aucun nœud hors de lui.
+28. Après « Réorganiser », chaque fil doit aller de gauche à droite, sauf un fil de cycle.
+29. Après « Réorganiser », deux nœuds ne doivent pas se chevaucher, et un groupe ne doit chevaucher aucun nœud hors de lui.
 30. L'assistant doit garder les groupes d'un flow qu'il modifie (`FLOW_AUTHORING_RULES`).
 
 Tests de référence : `tests/flows.rs::deploy_edit_rollback_cycle_with_runtime`, `pnex-flow-runtime/tests/inject_debug.rs`, `pnex-flow-runtime/tests/starlark_isolation.rs`, `pnex-pipeline-worker/tests/starlark_child.rs`, `tests/flow_cluster.rs`, `tests/flow_cluster_e2e.rs` (`--ignored`, deux vrais `pnex-server`).
@@ -403,7 +418,7 @@ Tests de référence : `tests/flows.rs::deploy_edit_rollback_cycle_with_runtime`
 - **D497** : la signature d'une fonction est une donnée de sa version (§3.8).
 - **D998** : les flows organisent, les pipelines ingèrent (`operational-platform.md`).
 - **D1111** (2026-12-06, choix de Shan) : le graphe d'un flow suit l'identité commune des graphes (`design-system.md` D1111). Liens à angle droit, une icône par kind, six teintes par famille.
-- **D1112** (2026-12-06, choix de Shan) : « Auto-aligner » range une colonne par étape, de gauche à droite, sans bandes. « Ajuster » cadre la vue (§3.11).
+- **D1112** (2026-12-06, choix de Shan) : « Réorganiser » range une colonne par étape, de gauche à droite, sans bandes. « Ajuster » cadre la vue (§3.11).
 - **D1113** (2026-12-06, choix de Shan) : un groupe de nœuds est visuel, créé à la main ou par l'ajout rapide « Entrées / Traitement / Sorties ». Il vit dans `FlowGraph.groups` et n'est jamais projeté dans `flows.json` (§3.11).
 - **D1101** (2026-12-05, choix de Shan) : le code Starlark d'un utilisateur tourne dans un processus enfant, sous une limite mémoire déduite de celle du pod. Pas de réglage par flow ni par org : la limite du pod est le seul réglage (§3.10).
 - **D1100** (proposée, stockage choisi par Shan le 2026-12-05) : la consommation d'un flow est le CPU et le pic mémoire de ses fonctions. La fenêtre dure 7 jours. Le runtime l'envoie par le canal stdout du superviseur. Le superviseur la contrôle, puis l'écrit dans le stream de métriques O2 de l'org. La rétention est celle de l'org (D72). Une org sans O2 n'a pas de consommation.
@@ -531,13 +546,11 @@ pub usage_7d: Option<FlowUsageTotals>,
 7. **Mesure mémoire sur Pi** : manuelle. Le job CI `arm-check` couvre seulement la compilation croisée.
 8. **Nœuds `join`, `csv`, `file`** : cassés en partie en amont, non projetés. À réévaluer.
 9. **Starlark** : pas de capture de `print` dans `logs`.
-10. **Éditeur lisible** (roadmap P2.21, §3.11, D1111–D1113) : à construire dans cet ordre.
-    1. Composant de graphe commun et jetons des six teintes (`design-system.md` D1111), mode sombre compris.
-    2. Liens à angle droit et nœuds à icône dans l'éditeur de flows. Le fil devient neutre : son type passe au survol et reste en libellé sur le port (D1111). Cette étape remplace « Types sur le canevas » de §3.6.
-    3. Nouvel « Auto-aligner » (D1112), avec ses tests (exigences 28, 29).
-    4. `FlowGraph.groups`, validation serveur, projection sans groupe (exigences 25–27). Puis le rendu, le repli et l'ajout rapide.
-    5. « Groupe de nœuds » dans `lexicon_guard.rs`, clés `t!` dans les deux `.ftl`, `FLOW_AUTHORING_RULES` et la fiche flows de `assistant-kb` (exigence 30).
-    6. Valeur déclarée affichée sur le canevas (pastille de valeur).
+10. **Éditeur lisible, suite** (§3.11, D1111–D1113) :
+    - Grouper plusieurs nœuds d'un geste : l'éditeur n'a pas de sélection multiple. Aujourd'hui, un groupe se crée autour d'un nœud, puis les autres y glissent.
+    - Glissement des nœuds en 200 ms après « Réorganiser ».
+    - Trait `signal` sur le fil du dernier message.
+    - Pastille de valeur sur le canevas : Shan doit préciser quelle valeur elle montre (valeur déclarée d'un `device_write`, dernière valeur reçue, autre).
 11. **Consommation d'un flow** (§3.9, D1100) : à construire dans cet ordre.
     1. Accumulateur dans le fork (`edgelink_core::runtime::usage`), patch noté dans `vendor/README.md`.
     2. Mesure dans l'enfant Starlark (§3.10).

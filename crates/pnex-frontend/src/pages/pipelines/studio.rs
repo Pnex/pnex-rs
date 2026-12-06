@@ -532,6 +532,7 @@ pub fn PipelineStudio(id: String) -> Element {
                                 TableGraph {
                                     nodes,
                                     edges,
+                                    down: true,
                                     selected: picked_step.as_ref().map(|(i, s)| node_id(*i, &s.kind)),
                                     on_select: move |node: String| pick_step(node),
                                 }

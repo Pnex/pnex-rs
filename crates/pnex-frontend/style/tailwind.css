@@ -67,6 +67,21 @@
   --color-signal-800: #0a556b;
   --color-signal-900: #0b4557;
   --color-signal-950: #062b37;
+
+  /* Node families of the graphs (design-system.md D1111): the strong tone
+   * colours the kind icon, the soft one fills its tile. Never a state. */
+  --color-family-source: var(--color-signal-600);
+  --color-family-source-soft: var(--color-signal-100);
+  --color-family-transform: #4a6390;
+  --color-family-transform-soft: #e8edf5;
+  --color-family-ai: #7b5a94;
+  --color-family-ai-soft: #efe9f4;
+  --color-family-data: #3d7266;
+  --color-family-data-soft: #e5f0ed;
+  --color-family-action: #a4573a;
+  --color-family-action-soft: #f6ebe6;
+  --color-family-display: var(--color-gray-500);
+  --color-family-display-soft: var(--color-gray-100);
 }
 
 @layer base {

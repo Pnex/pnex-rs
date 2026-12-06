@@ -84,6 +84,7 @@ pub(super) fn client_of(event: &PointerEvent) -> (f64, f64) {
 /// Background pointerdown: deselect + start of the pan.
 pub(super) fn canvas_pointer_down(event: PointerEvent, mut cx: EditorCx) {
     cx.selected_node.set(None);
+    cx.selected_group.set(None);
     cx.interaction.set(Interaction::Panning {
         start_client: client_of(&event),
         start_pan: cx.pan.cloned(),
@@ -112,6 +113,25 @@ pub(super) fn canvas_pointer_move(event: PointerEvent, mut cx: EditorCx) {
                 y: geometry::snap(point.1 - grab.1),
             };
             cx.update_graph(move |graph| state::move_node(graph, &id, pos));
+        }
+        Interaction::MovingGroup { id, last } => {
+            let Some(rect) = geometry::canvas_rect() else {
+                return;
+            };
+            let point = geometry::to_graph(client, rect, cx.pan.cloned(), cx.zoom.cloned());
+            // Moves by whole grid steps, so members stay on the grid.
+            let (dx, dy) = (
+                geometry::snap(point.0 - last.0),
+                geometry::snap(point.1 - last.1),
+            );
+            if dx == 0.0 && dy == 0.0 {
+                return;
+            }
+            cx.update_graph(|graph| groups::move_group(graph, &id, dx, dy));
+            cx.interaction.set(Interaction::MovingGroup {
+                id,
+                last: (last.0 + dx, last.1 + dy),
+            });
         }
         Interaction::Wiring {
             from_id,
@@ -191,6 +211,10 @@ pub(super) fn canvas_pointer_up(mut cx: EditorCx) {
                     state::set_input_target(graph, &target, port, &from_id, pin);
                 }
             });
+            cx.interaction.set(Interaction::Idle);
+        }
+        Interaction::Dragging { id, .. } => {
+            cx.update_graph(move |graph| groups::settle_node(graph, &id));
             cx.interaction.set(Interaction::Idle);
         }
         _ => end_gesture(cx),

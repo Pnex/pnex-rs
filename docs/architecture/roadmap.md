@@ -103,7 +103,7 @@ PE8 est le dernier lot du moteur de pipelines (`pipelines.md` §7). OP10 dépend
 | Sécurité | Coffre (D110–D119), profil V1 (D153–D158), audit du 2026-11-06 corrigé. | `security.md` §11 | Clé APK release (SEC-10), V2 profil `industrial` | P0.2, P2.37 |
 | API, SDK, MCP, CLI | Contrat OpenAPI, MCP, CLI `pnex`, SDK d'applications livrés. | `api.md`, `external-apps.md` | Flux SSE des changements, D440 | — |
 | Runtime, cluster | Cluster D106–D108 validé sur dev.pnex.io, PostgreSQL seul (#19), S3 seul (#25). | `runtime.md` | Digests d'images, purge O2 durable, histoire du graphe, PG 19 (M0–M5) | P0.3 |
-| Moteur de flows | Codé, palette par catégories (D109). | `flow-engine.md` §7 | Mise en sommeil des flows, `LAST_VALUES` en Valkey, groupes de nœuds, consommation par flow (D1100, proposée), fonctions VRL et Luau | P1.7, P2.11, P2.21 |
+| Moteur de flows | Codé, palette par catégories (D109). | `flow-engine.md` §7 | Mise en sommeil des flows, `LAST_VALUES` en Valkey, suite de l'éditeur lisible, consommation par flow (D1100, proposée), fonctions VRL et Luau | P1.7, P2.11, P2.21 |
 | Edge, agent, M2M | Agent edge livré (D95–D99), TLS et OTA signée. | `edge.md` §7 | F3 `regulator`, agent Windows et macOS, POC M2M zenoh-pico | P1.3, P3 |
 | Firmware | Générique et IDE custom livrés (D87–D94), banc du 2026-10-14 vert. | `firmware.md` §7 | Sandbox D91 réelle, E2E BME280, banc HIL | P0.1, P2.10 |
 | Notifications | Codé, sept canaux, journal O2 (D86). | `notifications.md` | Webhooks entrants, push natif (reportés) | P2.9 |
@@ -172,7 +172,7 @@ PE8 est le dernier lot du moteur de pipelines (`pipelines.md` §7). OP10 dépend
 | P2.18 | Recherche documentaire | P1 livrée, P2–P5 proposées. | `doc-search.md` §7 |
 | P2.19 | Dossiers | C0–C7 livrés. | `cases.md` §7 |
 | P2.20 | Calendrier GMAO | Premier lot livré. | `ontology.md` annexe B |
-| P2.21 | Éditeur de flows lisible | Cadré (D1111–D1113), maquettes validées le 2026-12-06. Lots : `flow-engine.md` §7, point 10. | `flow-engine.md` §3.11 |
+| P2.21 | Éditeur de flows lisible | Codé le 2026-12-06 (D1111–D1114) : liens à angle droit, icônes, « Réorganiser », groupes de nœuds, graphes de pipelines. Suite : `flow-engine.md` §7, point 10. | `flow-engine.md` §3.11 |
 | P2.22 | Création assistée (D225–D237) | C1 livré. | `assisted-creation.md` §7 |
 | P2.23 | Observabilité IT (OTLP, Prometheus, syslog) | Rien de codé. Repris par P2.40, jointure aux déploiements par SD8. | `it-operations.md`, `software-delivery.md` |
 | P2.24 | Sécurité logicielle et qualité | Repris par P2.38. | `software-delivery.md` |

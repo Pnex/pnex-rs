@@ -67,6 +67,7 @@ fn simple_graph() -> FlowGraph {
                 },
             },
         ],
+        groups: Vec::new(),
     }
 }
 
@@ -131,6 +132,7 @@ fn http_fetch_full() -> HttpFetchNodeConfig {
 fn validate_http_fetch_default_guides_input() {
     let g = FlowGraph {
         nodes: vec![node_http_fetch("h1", HttpFetchNodeConfig::default())],
+        groups: Vec::new(),
     };
     let codes: Vec<String> = validate_graph(&g).iter().map(|v| v.code.clone()).collect();
     assert!(
@@ -147,6 +149,7 @@ fn validate_http_fetch_default_guides_input() {
 fn validate_http_fetch_complete_without_violation() {
     let g = FlowGraph {
         nodes: vec![node_http_fetch("h1", http_fetch_full())],
+        groups: Vec::new(),
     };
     let v = validate_graph(&g);
     assert!(v.is_empty(), "{v:?}");
@@ -158,6 +161,7 @@ fn validate_http_fetch_codes_per_violation() {
     cfg.url = "ftp://hors-sujet.example".into();
     let codes: Vec<String> = validate_graph(&FlowGraph {
         nodes: vec![node_http_fetch("h1", cfg)],
+        groups: Vec::new(),
     })
     .iter()
     .map(|v| v.code.clone())
@@ -174,6 +178,7 @@ fn validate_http_fetch_codes_per_violation() {
     }];
     let codes: Vec<String> = validate_graph(&FlowGraph {
         nodes: vec![node_http_fetch("h1", cfg)],
+        groups: Vec::new(),
     })
     .iter()
     .map(|v| v.code.clone())
@@ -187,6 +192,7 @@ fn validate_http_fetch_codes_per_violation() {
     cfg.auth = HttpFetchAuth::Bearer { token: " ".into() };
     let codes: Vec<String> = validate_graph(&FlowGraph {
         nodes: vec![node_http_fetch("h1", cfg)],
+        groups: Vec::new(),
     })
     .iter()
     .map(|v| v.code.clone())
@@ -204,6 +210,7 @@ fn validate_http_fetch_codes_per_violation() {
     };
     let codes: Vec<String> = validate_graph(&FlowGraph {
         nodes: vec![node_http_fetch("h1", cfg)],
+        groups: Vec::new(),
     })
     .iter()
     .map(|v| v.code.clone())
@@ -217,6 +224,7 @@ fn validate_http_fetch_codes_per_violation() {
     cfg.timeout_secs = 301;
     let codes: Vec<String> = validate_graph(&FlowGraph {
         nodes: vec![node_http_fetch("h1", cfg)],
+        groups: Vec::new(),
     })
     .iter()
     .map(|v| v.code.clone())
@@ -243,6 +251,7 @@ fn value_node_validation_and_projection() {
     let codes_of = |n: &FlowNode| -> Vec<String> {
         validate_graph(&FlowGraph {
             nodes: vec![n.clone()],
+            groups: Vec::new(),
         })
         .iter()
         .map(|v| v.code.clone())
@@ -272,7 +281,13 @@ fn value_node_validation_and_projection() {
         org_id: 1,
         o2_org: String::new(),
     };
-    let red = to_red_flows_json(&FlowGraph { nodes: vec![n] }, &meta);
+    let red = to_red_flows_json(
+        &FlowGraph {
+            nodes: vec![n],
+            groups: Vec::new(),
+        },
+        &meta,
+    );
     let arr = red.as_array().expect("entries");
     let entry = &arr[1];
     assert_eq!(entry["type"], serde_json::json!("pnex-value"));
@@ -299,6 +314,7 @@ fn validate_json_merge_default_key_required() {
     // Empty key: guided violation (value_static_missing school).
     let codes: Vec<String> = validate_graph(&FlowGraph {
         nodes: vec![node("  ")],
+        groups: Vec::new(),
     })
     .iter()
     .map(|v| v.code.clone())
@@ -309,7 +325,8 @@ fn validate_json_merge_default_key_required() {
     );
     // Key filled in: no violation.
     assert!(validate_graph(&FlowGraph {
-        nodes: vec![node("valeur")]
+        nodes: vec![node("valeur")],
+        groups: Vec::new()
     })
     .is_empty());
     // The split has nothing to validate: always clean.
@@ -323,7 +340,11 @@ fn validate_json_merge_default_key_required() {
             config: JsonSplitConfig::default(),
         },
     };
-    assert!(validate_graph(&FlowGraph { nodes: vec![split] }).is_empty());
+    assert!(validate_graph(&FlowGraph {
+        nodes: vec![split],
+        groups: Vec::new()
+    })
+    .is_empty());
 }
 
 #[test]
@@ -388,6 +409,7 @@ fn validate_json_split_port_out_of_range() {
     ]);
     assert!(validate_graph(&FlowGraph {
         nodes: vec![clean, sink.clone()],
+        groups: Vec::new(),
     })
     .is_empty());
     // Port 2 wired: out of range (dead wire at runtime).
@@ -397,6 +419,7 @@ fn validate_json_split_port_out_of_range() {
     }]);
     let codes: Vec<String> = validate_graph(&FlowGraph {
         nodes: vec![over, sink],
+        groups: Vec::new(),
     })
     .iter()
     .map(|v| v.code.clone())
@@ -425,6 +448,7 @@ fn validate_json_merge_named_inputs() {
     // Empty name: dedicated violation.
     let codes: Vec<String> = validate_graph(&FlowGraph {
         nodes: vec![node(vec!["temp".into(), "  ".into()], vec![])],
+        groups: Vec::new(),
     })
     .iter()
     .map(|v| v.code.clone())
@@ -436,6 +460,7 @@ fn validate_json_merge_named_inputs() {
     // Duplicate: dedicated violation.
     let codes: Vec<String> = validate_graph(&FlowGraph {
         nodes: vec![node(vec!["temp".into(), "temp".into()], vec![])],
+        groups: Vec::new(),
     })
     .iter()
     .map(|v| v.code.clone())
@@ -454,6 +479,7 @@ fn validate_json_merge_named_inputs() {
                 from_port: 0,
             }],
         )],
+        groups: Vec::new(),
     })
     .iter()
     .map(|v| v.code.clone())
@@ -479,6 +505,7 @@ fn validate_json_merge_named_inputs() {
                 },
             ],
         )],
+        groups: Vec::new(),
     })
     .is_empty());
 }
@@ -509,6 +536,7 @@ fn validate_json_merge_bare_wire_rejected() {
     // Bare wire (i1 wired, no annotation): dedicated violation.
     let codes: Vec<String> = validate_graph(&FlowGraph {
         nodes: vec![wired(vec!["m1".into()]), merge(vec![])],
+        groups: Vec::new(),
     })
     .iter()
     .map(|v| v.code.clone())
@@ -527,6 +555,7 @@ fn validate_json_merge_bare_wire_rejected() {
                 from_port: 0,
             }]),
         ],
+        groups: Vec::new(),
     })
     .is_empty());
     // Merge without declared rows: the bare wire is the legacy contract
@@ -546,6 +575,7 @@ fn validate_json_merge_bare_wire_rejected() {
     };
     assert!(validate_graph(&FlowGraph {
         nodes: vec![wired(vec!["m2".into()]), legacy],
+        groups: Vec::new(),
     })
     .is_empty());
 }
@@ -601,6 +631,7 @@ fn http_fetch_minimal_form_deserialise() {
 fn projection_http_fetch_flattened_fields() {
     let g = FlowGraph {
         nodes: vec![node_http_fetch("h1", http_fetch_full())],
+        groups: Vec::new(),
     };
     let meta = FlowArtifactMeta {
         flow_id: 12,
@@ -672,6 +703,7 @@ fn validate_rejects_inject_without_trigger() {
                 config: InjectConfig::default(),
             },
         }],
+        groups: Vec::new(),
     };
     let v = validate_graph(&g);
     assert_eq!(v.len(), 1);
@@ -702,6 +734,7 @@ fn validate_notify_rejects_incomplete_config() {
     // trigger.
     let g = FlowGraph {
         nodes: vec![node_notify("n1", &[], NotifyNodeConfig::default())],
+        groups: Vec::new(),
     };
     let violations = validate_graph(&g);
     let codes: Vec<&str> = violations.iter().map(|x| x.code.as_str()).collect();
@@ -713,6 +746,7 @@ fn validate_notify_rejects_incomplete_config() {
     // existence of the objects is the deploy's business, not
     // validate_graph's).
     let ok = FlowGraph {
+        groups: Vec::new(),
         nodes: vec![FlowNode {
             id: "n1".into(),
             name: None,
@@ -757,6 +791,7 @@ fn projection_notify_refs_without_snapshot() {
         o2_org: "o2_7".into(),
     };
     let g = FlowGraph {
+        groups: Vec::new(),
         nodes: vec![node_notify(
             "n2",
             &["n3".into()],
@@ -793,6 +828,7 @@ fn projection_notify_stamps_vars_and_anti_spam() {
         o2_org: String::new(),
     };
     let g = FlowGraph {
+        groups: Vec::new(),
         nodes: vec![node_notify(
             "n1",
             &[],
@@ -819,6 +855,7 @@ fn projection_notify_stamps_vars_and_anti_spam() {
     let bare = to_red_flows_json(
         &FlowGraph {
             nodes: vec![node_notify("n1", &[], NotifyNodeConfig::default())],
+            groups: Vec::new(),
         },
         &meta,
     );
@@ -839,6 +876,7 @@ fn projection_notify_tagger_on_template_var() {
         o2_org: String::new(),
     };
     let g = FlowGraph {
+        groups: Vec::new(),
         nodes: vec![
             FlowNode {
                 id: "i1".into(),
@@ -947,6 +985,7 @@ fn projection_notify_trigger_tagger_and_flag() {
             notify("n1", true),
             notify("n2", false),
         ],
+        groups: Vec::new(),
     };
     let entries = to_red_flows_json_with(&g, &meta, &FunctionResolver::new());
     let out = entries.as_array().unwrap();
@@ -976,6 +1015,7 @@ fn validate_notify_trigger_var_name_conflict() {
     // A template var literally named `trigger` collides with the gate
     // row ONLY when the trigger input is actually wired.
     let wired = FlowGraph {
+        groups: Vec::new(),
         nodes: vec![FlowNode {
             id: "n1".into(),
             name: None,
@@ -1012,6 +1052,7 @@ fn validate_notify_trigger_var_name_conflict() {
                 n
             })
             .collect(),
+        groups: Vec::new(),
     };
     let violations = validate_graph(&unwired);
     let codes: Vec<&str> = violations.iter().map(|c| c.code.as_str()).collect();
@@ -1023,6 +1064,7 @@ fn validate_notify_trigger_var_name_conflict() {
 fn validate_notify_anti_spam_rejects_zero() {
     let codes_of = |anti: crate::AntiSpamConfig| {
         validate_graph(&FlowGraph {
+            groups: Vec::new(),
             nodes: vec![node_notify(
                 "n1",
                 &["d".to_string()],
@@ -1192,7 +1234,10 @@ fn device_write_declared_values_validate() {
         if let FlowNodeKind::DeviceWrite { config } = &mut n.kind {
             config.values = serde_json::from_value(values).unwrap();
         }
-        FlowGraph { nodes: vec![n] }
+        FlowGraph {
+            nodes: vec![n],
+            groups: Vec::new(),
+        }
     };
     let g = with_values(serde_json::json!({"Flash LED": false, "D5": 40}));
     assert!(validate_graph(&g).is_empty(), "{:?}", validate_graph(&g));
@@ -1220,6 +1265,7 @@ fn device_write_commands_validate() {
             &[],
             &["color", "power"],
         )],
+        groups: Vec::new(),
     };
     assert!(validate_graph(&g).is_empty(), "{:?}", validate_graph(&g));
 
@@ -1231,6 +1277,7 @@ fn device_write_commands_validate() {
             &["led"],
             &["bad name", "LED"],
         )],
+        groups: Vec::new(),
     };
     let codes: Vec<String> = validate_graph(&g).iter().map(|x| x.code.clone()).collect();
     assert!(
@@ -1248,6 +1295,7 @@ fn device_write_commands_validate() {
             node_device_write_commands("w1", "climate-1", &[], &["color"]),
             node_device_write_commands("w2", "climate-1", &[], &["color"]),
         ],
+        groups: Vec::new(),
     };
     assert!(validate_graph(&g).is_empty(), "{:?}", validate_graph(&g));
     assert!(device_write_pin_refs_of(&g).is_empty());
@@ -1284,6 +1332,7 @@ fn projection_device_write_commands_are_routed_anchors() {
             },
             w1,
         ],
+        groups: Vec::new(),
     };
     let entries = to_red_flows_json_with(&g, &meta, &FunctionResolver::new());
     let out = entries.as_array().unwrap();
@@ -1328,6 +1377,7 @@ fn validate_calc_device_variable_case() {
                 },
             },
         ],
+        groups: Vec::new(),
     };
     let violations = validate_graph(&g);
     assert!(
@@ -1353,6 +1403,7 @@ fn validate_calc_device_variable_case() {
                 },
             },
         ],
+        groups: Vec::new(),
     };
     assert!(validate_graph(&g).is_empty(), "{:?}", validate_graph(&g));
 }
@@ -1371,6 +1422,7 @@ fn validate_coolprop_node() {
                 config: CoolPropConfig::default(),
             },
         }],
+        groups: Vec::new(),
     };
     let codes: Vec<String> = validate_graph(&g).iter().map(|x| x.code.clone()).collect();
     for expected in [
@@ -1451,6 +1503,7 @@ fn coolprop_units_are_checked_against_the_quantity() {
                 kind: FlowNodeKind::CoolProp { config },
             },
         ],
+        groups: Vec::new(),
     };
     assert!(validate_graph(&node(config.clone())).is_empty());
 
@@ -1491,6 +1544,7 @@ fn coolprop_units_are_checked_against_the_quantity() {
 #[test]
 fn coolprop_projection_pads_ports_and_routes_named_inputs() {
     let g = FlowGraph {
+        groups: Vec::new(),
         nodes: vec![
             FlowNode {
                 id: "n1".into(),
@@ -1547,6 +1601,7 @@ fn validate_device_read_write() {
     // Read: empty pins → device_no_pins.
     let g = FlowGraph {
         nodes: vec![node_device_read("d1", "fuzzy-zebra", &[])],
+        groups: Vec::new(),
     };
     let codes: Vec<String> = validate_graph(&g).iter().map(|x| x.code.clone()).collect();
     assert!(codes.contains(&"device_no_pins".to_string()), "{codes:?}");
@@ -1557,6 +1612,7 @@ fn validate_device_read_write() {
             node_inject("n1"),
             node_device_read("d1", "fuzzy-zebra", &["D1", "A0"]),
         ],
+        groups: Vec::new(),
     };
     assert!(validate_graph(&g).is_empty(), "{:?}", validate_graph(&g));
 
@@ -1576,6 +1632,7 @@ fn validate_device_read_write() {
                 },
             },
         }],
+        groups: Vec::new(),
     };
     let codes: Vec<String> = validate_graph(&g).iter().map(|x| x.code.clone()).collect();
     for code in [
@@ -1590,12 +1647,14 @@ fn validate_device_read_write() {
     // Write: empty pins → device_no_pins; complete → green.
     let g = FlowGraph {
         nodes: vec![node_device_write("w1", "fuzzy-zebra", &[])],
+        groups: Vec::new(),
     };
     let codes: Vec<String> = validate_graph(&g).iter().map(|x| x.code.clone()).collect();
     assert!(codes.contains(&"device_no_pins".to_string()), "{codes:?}");
 
     let g = FlowGraph {
         nodes: vec![node_device_write("w1", "fuzzy-zebra", &["relais_1"])],
+        groups: Vec::new(),
     };
     assert!(validate_graph(&g).is_empty(), "{:?}", validate_graph(&g));
 }
@@ -1605,6 +1664,7 @@ fn write_pin_conflicts_with_regulation_card() {
     // A device-write and a control card on the same (device, pin)
     // would fight over the output — same uniqueness as between cards.
     let g = FlowGraph {
+        groups: Vec::new(),
         nodes: vec![
             node_device_write("w1", "fuzzy-zebra", &["relais_1"]),
             FlowNode {
@@ -1634,6 +1694,7 @@ fn write_pin_conflicts_with_regulation_card() {
 #[test]
 fn device_pin_refs_of_walks_both_kinds() {
     let g = FlowGraph {
+        groups: Vec::new(),
         nodes: vec![
             node_device_read("d1", "fuzzy-zebra", &["D1", "A0"]),
             node_device_write("w1", "fuzzy-zebra", &["Relais_1"]),
@@ -1684,6 +1745,7 @@ fn device_pin_refs_of_walks_both_kinds() {
 #[test]
 fn device_write_pin_refs_of_collects_write_sources() {
     let g = FlowGraph {
+        groups: Vec::new(),
         nodes: vec![
             node_device_write("w1", "fuzzy-zebra", &["Relais_1"]),
             node_device_read("d1", "fuzzy-zebra", &["D1", "A0"]),
@@ -1740,6 +1802,7 @@ fn calc_and_metric_valid() {
                 },
             },
         }],
+        groups: Vec::new(),
     };
     let codes: Vec<String> = validate_graph(&g).iter().map(|x| x.code.clone()).collect();
     assert!(
@@ -1760,11 +1823,13 @@ fn calc_and_metric_valid() {
                 },
             },
         }],
+        groups: Vec::new(),
     };
     assert!(validate_graph(&g).is_empty());
 
     // Metric: name required.
     let g = FlowGraph {
+        groups: Vec::new(),
         nodes: vec![FlowNode {
             id: "m1".into(),
             name: None,
@@ -1789,6 +1854,7 @@ fn calc_and_metric_valid() {
 #[test]
 fn projection_phase6_nodes_stamped() {
     let g = FlowGraph {
+        groups: Vec::new(),
         nodes: vec![
             node_device_read("d1", "fuzzy-zebra", &["D1"]),
             FlowNode {
@@ -1849,6 +1915,7 @@ fn display_without_config_is_valid() {
     // The probe has no user config: default → green graph.
     let g = FlowGraph {
         nodes: vec![node_inject("n1"), node_display("n2", &[])],
+        groups: Vec::new(),
     };
     assert!(validate_graph(&g).is_empty(), "{:?}", validate_graph(&g));
     // Minimal form (config absent) accepted by the deserializer.
@@ -1873,6 +1940,7 @@ fn projection_display_node_stamped() {
                 },
             },
         ],
+        groups: Vec::new(),
     };
     let out = to_red_flows_json(
         &g,
@@ -1911,6 +1979,7 @@ fn projection_debug_tosidebar_always_true() {
                 config: DebugConfig::default(),
             },
         }],
+        groups: Vec::new(),
     };
     let out = to_red_flows_json(
         &g,
@@ -2058,6 +2127,7 @@ fn reg_configs_serde_roundtrip_and_defaults() {
             node_reg_tt("r2", false, |_| {}),
             node_reg_pid("r3", |_| {}),
         ],
+        groups: Vec::new(),
     };
     let extracted = regulator_configs_of(&g);
     assert_eq!(extracted.len(), 3);
@@ -2081,6 +2151,7 @@ fn validate_reg_rejects_invalid_configs() {
             c.sensor_pin = "D1".into();
             c.actuator_pin = "d1".into();
         })],
+        groups: Vec::new(),
     };
     let codes: Vec<String> = validate_graph(&g).iter().map(|x| x.code.clone()).collect();
     for code in ["reg_bad_device", "reg_pins_equal"] {
@@ -2090,6 +2161,7 @@ fn validate_reg_rejects_invalid_configs() {
     // Sensor pin missing.
     let g = FlowGraph {
         nodes: vec![node_reg_tt("r1", false, |c| c.sensor_pin = "  ".into())],
+        groups: Vec::new(),
     };
     let codes: Vec<String> = validate_graph(&g).iter().map(|x| x.code.clone()).collect();
     assert!(codes.contains(&"reg_pin_missing".to_string()), "{codes:?}");
@@ -2101,6 +2173,7 @@ fn validate_reg_rejects_invalid_configs() {
             c.sample_ms = 100;
             c.data_timeout_secs = 3_600_000;
         })],
+        groups: Vec::new(),
     };
     let codes: Vec<String> = validate_graph(&g).iter().map(|x| x.code.clone()).collect();
     for code in [
@@ -2118,6 +2191,7 @@ fn validate_reg_rejects_invalid_configs() {
             c.kd = f64::NAN;
             c.cycle_time_secs = 61;
         })],
+        groups: Vec::new(),
     };
     let codes: Vec<String> = validate_graph(&g).iter().map(|x| x.code.clone()).collect();
     for code in ["reg_pid_gain_range", "reg_cycle_time_range"] {
@@ -2132,6 +2206,7 @@ fn validate_reg_rejects_invalid_configs() {
             node_reg_pid("r3", |c| c.actuator_pin = "D3".into()),
             node_inject("n1"),
         ],
+        groups: Vec::new(),
     };
     assert!(validate_graph(&g).is_empty(), "{:?}", validate_graph(&g));
 }
@@ -2145,6 +2220,7 @@ fn validate_reg_actuator_unique_across_graph() {
             node_reg_tt("r1", true, |_| {}),
             node_reg_tt("r2", false, |_| {}),
         ],
+        groups: Vec::new(),
     };
     let codes: Vec<String> = validate_graph(&g).iter().map(|x| x.code.clone()).collect();
     assert!(
@@ -2158,6 +2234,7 @@ fn validate_reg_actuator_unique_across_graph() {
             node_reg_tt("r1", true, |_| {}),
             node_reg_tt("r2", false, |c| c.actuator_pin = "D2".into()),
         ],
+        groups: Vec::new(),
     };
     assert!(validate_graph(&g).is_empty(), "{:?}", validate_graph(&g));
 
@@ -2167,6 +2244,7 @@ fn validate_reg_actuator_unique_across_graph() {
             node_reg_tt("r1", true, |_| {}),
             node_reg_pid("r2", |c| c.actuator_pin = "d1".into()),
         ],
+        groups: Vec::new(),
     };
     let codes: Vec<String> = validate_graph(&g).iter().map(|x| x.code.clone()).collect();
     assert!(
@@ -2183,6 +2261,7 @@ fn projection_reg_stamped() {
             node_reg_tt("r2", false, |c| c.actuator_pin = "D2".into()),
             node_reg_pid("r3", |c| c.actuator_pin = "D3".into()),
         ],
+        groups: Vec::new(),
     };
     let out = to_red_flows_json(
         &g,
@@ -2296,6 +2375,7 @@ fn fn_graph() -> FlowGraph {
                 config: fn_config_test(),
             },
         }],
+        groups: Vec::new(),
     }
 }
 
@@ -2422,6 +2502,7 @@ fn projection_function_tagger_on_input_anchor() {
                 },
             },
         ],
+        groups: Vec::new(),
     };
     let entries = to_red_flows_json_with(&g, &meta, &FunctionResolver::new());
     let out = entries.as_array().unwrap();
@@ -2529,6 +2610,7 @@ fn projection_device_write_tagger_on_wired_input_anchor() {
             },
             w1,
         ],
+        groups: Vec::new(),
     };
     let entries = to_red_flows_json_with(&g, &meta, &FunctionResolver::new());
     let out = entries.as_array().unwrap();
@@ -2619,6 +2701,7 @@ fn projection_json_split_function_node() {
                 config: JsonSplitConfig::default(),
             },
         }],
+        groups: Vec::new(),
     };
     let entries = to_red_flows_json_with(&g, &meta, &FunctionResolver::new());
     let out = entries.as_array().unwrap();
@@ -2677,6 +2760,7 @@ fn projection_json_split_named_ports() {
             node_display("x1", &[]),
             node_display("x2", &[]),
         ],
+        groups: Vec::new(),
     };
     let entries = to_red_flows_json_with(&g, &meta, &FunctionResolver::new());
     let out = entries.as_array().unwrap();
@@ -2731,6 +2815,7 @@ fn projection_json_merge_named_inputs_taggers() {
     }];
     let g = FlowGraph {
         nodes: vec![inject, merge, node_display("d1", &[])],
+        groups: Vec::new(),
     };
     let entries = to_red_flows_json_with(&g, &meta, &FunctionResolver::new());
     let out = entries.as_array().unwrap();
@@ -2791,6 +2876,7 @@ fn projection_json_merge_function_node() {
                 },
             },
         }],
+        groups: Vec::new(),
     };
     let entries = to_red_flows_json_with(&g, &meta, &FunctionResolver::new());
     let out = entries.as_array().unwrap();
@@ -3046,6 +3132,7 @@ fn memory_nodes_validate_and_project() {
             node("w1", FlowNodeKind::MemoryWrite { config: write }),
             node("r1", FlowNodeKind::MemoryRead { config: read }),
         ],
+        groups: Vec::new(),
     };
     assert!(validate_graph(&g).is_empty(), "{:?}", validate_graph(&g));
 
@@ -3094,6 +3181,7 @@ fn memory_nodes_validate_and_project() {
                 },
             ),
         ],
+        groups: Vec::new(),
     };
     let codes: Vec<String> = validate_graph(&bad)
         .iter()
@@ -3397,6 +3485,7 @@ fn metric_labels_are_checked_and_resolved() {
                 config: cfg(&[("stream", "msg.topic")]),
             },
         }],
+        groups: Vec::new(),
     };
     let meta = FlowArtifactMeta {
         flow_id: 1,
@@ -3536,6 +3625,7 @@ fn an_inject_gets_a_run_now_companion_wired_like_it() {
     };
     let g = FlowGraph {
         nodes: vec![inject, node_display("out", &[])],
+        groups: Vec::new(),
     };
     let red = to_red_flows_json(&g, &meta);
     let arr = red.as_array().expect("entries");
@@ -3573,7 +3663,13 @@ fn agent_run_entry_keeps_texts() {
         org_id: 1,
         o2_org: String::new(),
     };
-    let red = to_red_flows_json(&FlowGraph { nodes: vec![n] }, &meta);
+    let red = to_red_flows_json(
+        &FlowGraph {
+            nodes: vec![n],
+            groups: Vec::new(),
+        },
+        &meta,
+    );
     let entry = red
         .as_array()
         .expect("entries")
@@ -3627,4 +3723,103 @@ fn control_pin_refs_follow_direct_wires_to_written_pins() {
             (b, "esp".to_string(), "led".to_string())
         ]
     );
+}
+
+fn grouped_graph() -> FlowGraph {
+    let mut g = simple_graph();
+    g.groups = vec![FlowGroup {
+        id: "g1".into(),
+        name: "Inputs".into(),
+        tone: Some("source".into()),
+        nodes: vec![g.nodes[0].id.clone()],
+        collapsed: true,
+        position: None,
+    }];
+    g
+}
+
+#[test]
+fn node_groups_are_never_projected() {
+    let meta = FlowArtifactMeta {
+        flow_id: 12,
+        version_number: 3,
+        org_id: 7,
+        o2_org: "o2_7".into(),
+    };
+    let out = to_red_flows_json(&grouped_graph(), &meta);
+    assert!(out
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|e| e["type"] != "group" && e.get("g").is_none()));
+    assert_eq!(out, to_red_flows_json(&simple_graph(), &meta));
+}
+
+#[test]
+fn a_graph_without_groups_reads_and_writes_as_before() {
+    let raw = json!({ "nodes": [] });
+    let g: FlowGraph = serde_json::from_value(raw.clone()).unwrap();
+    assert!(g.groups.is_empty());
+    assert_eq!(serde_json::to_value(&g).unwrap(), raw);
+    // A group keeps every field across a round trip.
+    let grouped = grouped_graph();
+    let back: FlowGraph = serde_json::from_value(serde_json::to_value(&grouped).unwrap()).unwrap();
+    assert_eq!(back, grouped);
+}
+
+#[test]
+fn bad_groups_are_refused() {
+    let mut g = grouped_graph();
+    let first = g.nodes[0].id.clone();
+    g.groups.push(FlowGroup {
+        id: "g1".into(),
+        name: "Again".into(),
+        tone: Some("rainbow".into()),
+        nodes: vec![first.clone(), "ghost".into()],
+        collapsed: false,
+        position: None,
+    });
+    let codes: Vec<String> = validate_graph(&g).into_iter().map(|v| v.code).collect();
+    for code in [
+        "group_duplicate_id",
+        "group_bad_tone",
+        "group_unknown_node",
+        "group_node_twice",
+    ] {
+        assert!(codes.iter().any(|c| c == code), "{code} missing: {codes:?}");
+    }
+    assert!(validate_graph(&grouped_graph())
+        .iter()
+        .all(|v| !v.code.starts_with("group_")));
+}
+
+#[test]
+fn read_graph_keeps_groups_and_drops_unreadable_members() {
+    let mut raw = serde_json::to_value(grouped_graph()).unwrap();
+    let first = raw["nodes"][0]["id"].as_str().unwrap().to_owned();
+    raw["nodes"][0]["kind"] = json!("retired-kind-xyz");
+    let (g, _) = read_graph(&raw);
+    assert_eq!(g.groups.len(), 1);
+    assert!(!g.groups[0].nodes.contains(&first));
+    let (g, _) = read_graph(&serde_json::to_value(grouped_graph()).unwrap());
+    assert_eq!(g.groups, grouped_graph().groups);
+}
+
+#[test]
+fn groups_are_written_in_the_yaml_of_a_flow() {
+    // The shape of a pack flow (`packs/*.yaml`, `flows[].graph`): groups name
+    // their nodes by id, no position needed.
+    let yaml = r#"
+nodes:
+  - { id: tick, kind: inject, config: { repeat_secs: 60 }, outputs: [{ port: 0, targets: [show] }] }
+  - { id: show, kind: debug }
+groups:
+  - { id: inputs, name: Inputs, tone: source, nodes: [tick] }
+  - { id: outputs, name: Outputs, nodes: [show], collapsed: true }
+"#;
+    let g: FlowGraph = serde_saphyr::from_str(yaml).unwrap();
+    assert_eq!(g.groups.len(), 2);
+    assert_eq!(g.groups[0].tone.as_deref(), Some("source"));
+    assert!(g.groups[1].collapsed && g.groups[1].tone.is_none());
+    assert!(validate_graph(&g).is_empty(), "{:?}", validate_graph(&g));
 }

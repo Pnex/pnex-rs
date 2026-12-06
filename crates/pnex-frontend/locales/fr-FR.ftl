@@ -514,7 +514,42 @@ flows-versions = Historique
 flows-fit-view = Tout afficher
 flows-fit-view-help = Cadrer sur tous les nœuds du flow
 flows-auto-layout = Réorganiser
-flows-auto-layout-help = Ranger automatiquement les nœuds par étape, en plusieurs rangées si le flow est long (enregistrer pour garder)
+flows-auto-layout-help = Ranger les nœuds une colonne par étape, de gauche à droite (enregistrer pour garder)
+flows-group = Groupe de nœuds
+flows-group-add = Grouper
+flows-group-add-help = Créer un groupe de nœuds autour du nœud sélectionné, ou un groupe vide. Glisser un nœud dans un groupe l'y range.
+flows-group-quick-add = Ajout rapide
+flows-group-quick-add-help = Poser trois groupes vides : Entrées, Traitement, Sorties. Vous pouvez les renommer ou les supprimer.
+flows-group-default-name = Groupe de nœuds
+flows-group-inputs = Entrées
+flows-group-processing = Traitement
+flows-group-outputs = Sorties
+flows-group-count = { $count ->
+    [0] vide
+    [one] 1 nœud
+   *[other] { $count } nœuds
+}
+flows-group-name = Nom du groupe
+flows-group-tone = Teinte
+flows-group-tone-neutral = Neutre
+flows-group-tone-source = Déclencheurs
+flows-group-tone-transform = Traitement
+flows-group-tone-ai = IA
+flows-group-tone-data = Données
+flows-group-tone-action = Actions
+flows-group-tone-display = Affichage
+flows-group-help = { $count ->
+    [0] Groupe vide. Glissez des nœuds dans son cadre pour les y ranger.
+    [one] 1 nœud. Glissez un nœud hors du cadre pour le sortir du groupe. Le groupe n'a aucun effet sur l'exécution.
+   *[other] { $count } nœuds. Glissez un nœud hors du cadre pour le sortir du groupe. Le groupe n'a aucun effet sur l'exécution.
+}
+flows-group-collapse = Replier
+flows-group-expand = Déplier
+flows-group-ungroup = Dégrouper
+err-group-duplicate-id = Deux groupes de nœuds portent l'identifiant { $group }.
+err-group-bad-tone = Le groupe { $group } a une teinte inconnue ({ $tone }).
+err-group-unknown-node = Le groupe { $group } cite un nœud absent ({ $node }).
+err-group-node-twice = Le nœud { $node } est dans deux groupes de nœuds.
 flows-wire-missed = Câble non relié : relâchez-le sur l'entrée d'un autre nœud.
 flows-debug-panel = Debug
 flows-debug-title = Flux de débogage

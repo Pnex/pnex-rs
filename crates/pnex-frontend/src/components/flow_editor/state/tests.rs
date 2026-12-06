@@ -6,6 +6,7 @@ fn graph_with_two() -> FlowGraph {
             make_node("n1", PaletteKind::Inject, Position { x: 0.0, y: 0.0 }),
             make_node("n2", PaletteKind::Debug, Position { x: 200.0, y: 0.0 }),
         ],
+        groups: Vec::new(),
     }
 }
 
@@ -28,6 +29,7 @@ fn notify_wired(vars: &[&str]) -> FlowGraph {
             make_node("i1", PaletteKind::Inject, Position { x: 0.0, y: 0.0 }),
             make_node("nt", PaletteKind::PnexNotify, Position { x: 300.0, y: 0.0 }),
         ],
+        groups: Vec::new(),
     };
     if let FlowNodeKind::PnexNotify { config } = &mut graph.nodes[1].kind {
         config.template_vars = vars.iter().map(|s| (*s).to_string()).collect();
@@ -116,6 +118,7 @@ fn device_read_wired() -> FlowGraph {
             make_node("dvp", PaletteKind::Debug, Position { x: 300.0, y: 120.0 }),
             make_node("dt", PaletteKind::Debug, Position { x: 300.0, y: 180.0 }),
         ],
+        groups: Vec::new(),
     };
     if let FlowNodeKind::DeviceRead { config } = &mut graph.nodes[0].kind {
         config.device_id = "d".into();
@@ -212,6 +215,7 @@ fn function_graph_two_by_two() -> FlowGraph {
             make_node("src2", PaletteKind::Value, Position { x: 0.0, y: 100.0 }),
             make_node("f", PaletteKind::Function, Position { x: 300.0, y: 50.0 }),
         ],
+        groups: Vec::new(),
     };
     if let FlowNodeKind::PnexFunction { config } = &mut graph.nodes[2].kind {
         config.function_id = 7;
@@ -329,6 +333,7 @@ fn write_input_annotations_one_wire_per_pin() {
                 Position { x: 300.0, y: 50.0 },
             ),
         ],
+        groups: Vec::new(),
     };
     // Configure two output pins on the write node.
     if let FlowNodeKind::DeviceWrite { config } = &mut graph.nodes[2].kind {
@@ -384,7 +389,13 @@ fn make_node_inject_has_a_trigger() {
             // Default = continuous traffic (repeat 30 s), never again a single
             // "once" shot that made the flow silent after 5 min.
             assert!(config.repeat_secs.is_some());
-            assert_eq!(next_node_id(&FlowGraph { nodes: vec![node] }), "n10");
+            assert_eq!(
+                next_node_id(&FlowGraph {
+                    nodes: vec![node],
+                    groups: Vec::new()
+                }),
+                "n10"
+            );
         }
         other => panic!("expected inject, got {other:?}"),
     }
@@ -395,10 +406,13 @@ fn make_node_notify_typed_but_incomplete() {
     // Typed but deliberately incomplete config: the banner's
     // `notify_no_*` violations guide the input (device/red pattern).
     let node = make_node("n1", PaletteKind::PnexNotify, Position { x: 0.0, y: 0.0 });
-    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph { nodes: vec![node] })
-        .iter()
-        .map(|v| v.code.clone())
-        .collect();
+    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph {
+        nodes: vec![node],
+        groups: Vec::new(),
+    })
+    .iter()
+    .map(|v| v.code.clone())
+    .collect();
     assert!(
         codes.contains(&"notify_no_channels".to_string()),
         "{codes:?}"
@@ -414,10 +428,13 @@ fn make_node_notify_typed_but_incomplete() {
         config.channel_ids = vec![uuid::Uuid::from_u128(42)];
         config.template_id = uuid::Uuid::from_u128(7);
     }
-    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph { nodes: vec![node] })
-        .iter()
-        .map(|v| v.code.clone())
-        .collect();
+    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph {
+        nodes: vec![node],
+        groups: Vec::new(),
+    })
+    .iter()
+    .map(|v| v.code.clone())
+    .collect();
     assert!(
         !codes.contains(&"notify_no_channels".to_string()),
         "{codes:?}"
@@ -433,10 +450,13 @@ fn make_node_http_fetch_typed_but_incomplete() {
     // Typed but deliberately incomplete config: the banner's
     // `http_fetch_url_missing` violation guides the input (notify pattern).
     let node = make_node("n1", PaletteKind::HttpFetch, Position { x: 0.0, y: 0.0 });
-    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph { nodes: vec![node] })
-        .iter()
-        .map(|v| v.code.clone())
-        .collect();
+    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph {
+        nodes: vec![node],
+        groups: Vec::new(),
+    })
+    .iter()
+    .map(|v| v.code.clone())
+    .collect();
     assert!(
         codes.contains(&"http_fetch_url_missing".to_string()),
         "{codes:?}"
@@ -459,10 +479,13 @@ fn make_node_http_fetch_typed_but_incomplete() {
             password: pnex_core::SecretSlot::Unset,
         };
     }
-    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph { nodes: vec![node] })
-        .iter()
-        .map(|v| v.code.clone())
-        .collect();
+    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph {
+        nodes: vec![node],
+        groups: Vec::new(),
+    })
+    .iter()
+    .map(|v| v.code.clone())
+    .collect();
     assert!(codes.is_empty(), "{codes:?}");
 }
 
@@ -472,34 +495,46 @@ fn make_node_phase6_typed_but_incomplete() {
     // the input (device_no_reads / calc_bad_expression /
     // metric_name_missing), same rule as red.
     let node = make_node("n1", PaletteKind::DeviceRead, Position { x: 0.0, y: 0.0 });
-    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph { nodes: vec![node] })
-        .iter()
-        .map(|v| v.code.clone())
-        .collect();
+    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph {
+        nodes: vec![node],
+        groups: Vec::new(),
+    })
+    .iter()
+    .map(|v| v.code.clone())
+    .collect();
     assert!(codes.contains(&"device_no_pins".to_string()), "{codes:?}");
 
     let node = make_node("n1", PaletteKind::DeviceWrite, Position { x: 0.0, y: 0.0 });
-    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph { nodes: vec![node] })
-        .iter()
-        .map(|v| v.code.clone())
-        .collect();
+    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph {
+        nodes: vec![node],
+        groups: Vec::new(),
+    })
+    .iter()
+    .map(|v| v.code.clone())
+    .collect();
     assert!(codes.contains(&"device_no_pins".to_string()), "{codes:?}");
 
     let node = make_node("n1", PaletteKind::Calc, Position { x: 0.0, y: 0.0 });
-    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph { nodes: vec![node] })
-        .iter()
-        .map(|v| v.code.clone())
-        .collect();
+    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph {
+        nodes: vec![node],
+        groups: Vec::new(),
+    })
+    .iter()
+    .map(|v| v.code.clone())
+    .collect();
     assert!(
         codes.contains(&"calc_bad_expression".to_string()),
         "{codes:?}"
     );
 
     let node = make_node("n1", PaletteKind::Metric, Position { x: 0.0, y: 0.0 });
-    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph { nodes: vec![node] })
-        .iter()
-        .map(|v| v.code.clone())
-        .collect();
+    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph {
+        nodes: vec![node],
+        groups: Vec::new(),
+    })
+    .iter()
+    .map(|v| v.code.clone())
+    .collect();
     assert!(
         codes.contains(&"metric_name_missing".to_string()),
         "{codes:?}"
@@ -511,10 +546,13 @@ fn make_node_value_ships_json_template() {
     // Json Values ships a usable object template (user decision
     // 2026-09-24): a fresh node is valid, no `value_static_missing`.
     let node = make_node("n1", PaletteKind::Value, Position { x: 0.0, y: 0.0 });
-    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph { nodes: vec![node] })
-        .iter()
-        .map(|v| v.code.clone())
-        .collect();
+    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph {
+        nodes: vec![node],
+        groups: Vec::new(),
+    })
+    .iter()
+    .map(|v| v.code.clone())
+    .collect();
     assert!(codes.is_empty(), "{codes:?}");
 
     // An emptied document (null) still flags `value_static_missing`.
@@ -522,10 +560,13 @@ fn make_node_value_ships_json_template() {
     if let pnex_core::FlowNodeKind::Value { config } = &mut node.kind {
         config.value = serde_json::Value::Null;
     }
-    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph { nodes: vec![node] })
-        .iter()
-        .map(|v| v.code.clone())
-        .collect();
+    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph {
+        nodes: vec![node],
+        groups: Vec::new(),
+    })
+    .iter()
+    .map(|v| v.code.clone())
+    .collect();
     assert!(
         codes.contains(&"value_static_missing".to_string()),
         "{codes:?}"
@@ -537,7 +578,11 @@ fn make_node_display_is_valid() {
     // The probe has no config to fill in: the default is green right away.
     let node = make_node("n1", PaletteKind::Display, Position { x: 0.0, y: 0.0 });
     assert!(matches!(&node.kind, FlowNodeKind::Display { .. }));
-    assert!(pnex_core::validate_graph(&FlowGraph { nodes: vec![node] }).is_empty());
+    assert!(pnex_core::validate_graph(&FlowGraph {
+        nodes: vec![node],
+        groups: Vec::new()
+    })
+    .is_empty());
 }
 
 #[test]
@@ -550,10 +595,13 @@ fn make_node_reg_typed_but_incomplete() {
         (PaletteKind::RegPid, "reg_bad_device"),
     ] {
         let node = make_node("n1", kind, Position { x: 0.0, y: 0.0 });
-        let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph { nodes: vec![node] })
-            .iter()
-            .map(|v| v.code.clone())
-            .collect();
+        let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph {
+            nodes: vec![node],
+            groups: Vec::new(),
+        })
+        .iter()
+        .map(|v| v.code.clone())
+        .collect();
         assert!(
             codes.contains(&expected.to_string()),
             "{kind:?} → {codes:?}"
@@ -574,7 +622,11 @@ fn make_node_reg_typed_but_incomplete() {
         config.setpoint = 19.0;
         config.deadband = 0.5;
     }
-    assert!(pnex_core::validate_graph(&FlowGraph { nodes: vec![node] }).is_empty());
+    assert!(pnex_core::validate_graph(&FlowGraph {
+        nodes: vec![node],
+        groups: Vec::new()
+    })
+    .is_empty());
 }
 
 #[test]
@@ -608,6 +660,7 @@ fn split_wired(keys: &[&str]) -> FlowGraph {
             make_node("dbg", PaletteKind::Debug, Position { x: 400.0, y: 0.0 }),
             make_node("dbg2", PaletteKind::Debug, Position { x: 400.0, y: 100.0 }),
         ],
+        groups: Vec::new(),
     };
     if let FlowNodeKind::JsonSplit { config } = &mut graph.nodes[1].kind {
         config.keys = keys.iter().map(|s| (*s).to_string()).collect();
@@ -650,6 +703,7 @@ fn merge_wired(inputs: &[&str]) -> FlowGraph {
             make_node("mg", PaletteKind::JsonMerge, Position { x: 200.0, y: 0.0 }),
             make_node("dbg", PaletteKind::Debug, Position { x: 400.0, y: 0.0 }),
         ],
+        groups: Vec::new(),
     };
     if let FlowNodeKind::JsonMerge { config } = &mut graph.nodes[1].kind {
         config.inputs = inputs.iter().map(|s| (*s).to_string()).collect();
@@ -692,6 +746,7 @@ fn sync_split_keys_auto_follows_upstream() {
             make_node("sp", PaletteKind::JsonSplit, Position { x: 200.0, y: 0.0 }),
             make_node("dbg", PaletteKind::Debug, Position { x: 400.0, y: 0.0 }),
         ],
+        groups: Vec::new(),
     };
     if let FlowNodeKind::JsonMerge { config } = &mut graph.nodes[0].kind {
         config.inputs = vec!["value1".into(), "value2".into()];
@@ -808,10 +863,13 @@ fn make_node_camera_source_guides_camera_pick() {
         }
         other => panic!("camera_source expected, got {other:?}"),
     }
-    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph { nodes: vec![node] })
-        .into_iter()
-        .map(|v| v.code)
-        .collect();
+    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph {
+        nodes: vec![node],
+        groups: Vec::new(),
+    })
+    .into_iter()
+    .map(|v| v.code)
+    .collect();
     assert!(
         codes.contains(&"camera_device_missing".to_string()),
         "{codes:?}"
@@ -843,10 +901,13 @@ fn make_node_vision_detect_guides_model_pick() {
         }
         other => panic!("vision_detect expected, got {other:?}"),
     }
-    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph { nodes: vec![node] })
-        .into_iter()
-        .map(|v| v.code)
-        .collect();
+    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph {
+        nodes: vec![node],
+        groups: Vec::new(),
+    })
+    .into_iter()
+    .map(|v| v.code)
+    .collect();
     assert!(
         codes.contains(&"vision_model_missing".to_string()),
         "{codes:?}"
@@ -872,7 +933,10 @@ fn saved_graph_secret_references_replace_typed_values() {
         if let FlowNodeKind::HttpFetch { config } = &mut node.kind {
             config.auth = auth;
         }
-        FlowGraph { nodes: vec![node] }
+        FlowGraph {
+            nodes: vec![node],
+            groups: Vec::new(),
+        }
     };
     let mut current = with_auth(HttpFetchAuth::Bearer {
         token: "typed".into(),
@@ -905,10 +969,13 @@ fn make_node_media_source_guides_stream_pick() {
         config.emit,
         pnex_core::media_ingest::MediaSourceEmit::Segment
     );
-    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph { nodes: vec![node] })
-        .into_iter()
-        .map(|v| v.code)
-        .collect();
+    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph {
+        nodes: vec![node],
+        groups: Vec::new(),
+    })
+    .into_iter()
+    .map(|v| v.code)
+    .collect();
     assert!(
         codes.contains(&"media_source_no_stream".to_string()),
         "{codes:?}"
@@ -927,10 +994,13 @@ fn make_node_topic_classify_guides_taxonomy_pick() {
         panic!("topic_classify expected, got {:?}", node.kind);
     };
     assert_eq!(config.text_field, "text");
-    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph { nodes: vec![node] })
-        .into_iter()
-        .map(|v| v.code)
-        .collect();
+    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph {
+        nodes: vec![node],
+        groups: Vec::new(),
+    })
+    .into_iter()
+    .map(|v| v.code)
+    .collect();
     assert!(
         codes.contains(&"topic_classify_no_taxonomy".to_string()),
         "{codes:?}"
@@ -946,66 +1016,15 @@ fn make_node_range_upsert_guides_stream_pick() {
     };
     assert_eq!(config.scope_kind, "stream");
     assert_eq!(config.origin, "grid");
-    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph { nodes: vec![node] })
-        .into_iter()
-        .map(|v| v.code)
-        .collect();
+    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph {
+        nodes: vec![node],
+        groups: Vec::new(),
+    })
+    .into_iter()
+    .map(|v| v.code)
+    .collect();
     assert!(
         codes.contains(&"range_upsert_scope_invalid".to_string()),
         "{codes:?}"
     );
-}
-
-#[test]
-fn auto_layout_wraps_long_chains_and_never_overlaps() {
-    // A 20-node chain plus a branch off n1: one line would be ~5000 px wide.
-    let mut graph = FlowGraph {
-        nodes: (1..=21)
-            .map(|i| {
-                make_node(
-                    &format!("n{i}"),
-                    PaletteKind::Debug,
-                    Position { x: 0.0, y: 0.0 },
-                )
-            })
-            .collect(),
-    };
-    for i in 1..20 {
-        add_target(&mut graph, &format!("n{i}"), 0, &format!("n{}", i + 1));
-    }
-    add_target(&mut graph, "n1", 0, "n21");
-    auto_layout(&mut graph);
-
-    let pos = |id: &str| {
-        graph
-            .nodes
-            .iter()
-            .find(|n| n.id == id)
-            .unwrap()
-            .position
-            .unwrap()
-    };
-    // Stages flow left to right inside a band, and the chain wraps to a new band.
-    assert!(pos("n2").x > pos("n1").x);
-    assert!(
-        pos("n20").y > pos("n1").y,
-        "long chain must wrap onto several bands"
-    );
-    // The branch shares n2's column, on its own row.
-    assert_eq!(pos("n21").x, pos("n2").x);
-    assert_ne!(pos("n21").y, pos("n2").y);
-    for a in &graph.nodes {
-        for b in &graph.nodes {
-            let (pa, pb) = (a.position.unwrap(), b.position.unwrap());
-            if a.id != b.id {
-                assert!(
-                    (pa.x - pb.x).abs() >= crate::components::flow_editor::geometry::NODE_W
-                        || (pa.y - pb.y).abs() >= crate::components::flow_editor::geometry::NODE_H,
-                    "{} overlaps {}",
-                    a.id,
-                    b.id
-                );
-            }
-        }
-    }
 }

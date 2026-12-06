@@ -11,80 +11,22 @@ use dioxus_i18n::t;
 use pnex_core::{FlowGraph, FlowNode, FlowNodeKind, Position};
 
 /// Width and height of a rendered node (graph px).
-pub const NODE_W: f64 = 170.0;
+pub const NODE_W: f64 = 184.0;
 /// **Minimum** height of a node — multi-port nodes grow
 /// (see `node_height`).
 pub const NODE_H: f64 = 48.0;
-/// Grid step and position snap.
-pub const GRID: f64 = 20.0;
+/// Position snap (D1112: every position on an 8 px grid).
+pub const GRID: f64 = 8.0;
 /// Zoom bounds.
 pub const ZOOM_MIN: f64 = 0.4;
 pub const ZOOM_MAX: f64 = 2.0;
 
-/// Colours per kind (raw SVG attributes — parity with `visualisation.rs`).
-pub const INJECT_FILL: &str = "var(--color-emerald-50, #ecfdf5)";
-pub const INJECT_STROKE: &str = "var(--color-emerald-500, #10b981)";
-pub const VALUE_FILL: &str = "var(--color-yellow-50, #fefce8)";
-pub const VALUE_STROKE: &str = "var(--color-yellow-500, #eab308)";
-/// Device (amber), calc (green) and metric (pink) nodes — Phase 6.
-pub const DEVICE_FILL: &str = "var(--color-amber-50, #fffbeb)";
-pub const DEVICE_STROKE: &str = "var(--color-amber-500, #f59e0b)";
-pub const CALC_FILL: &str = "var(--color-green-50, #f0fdf4)";
-pub const CALC_STROKE: &str = "var(--color-green-500, #22c55e)";
-pub const METRIC_FILL: &str = "var(--color-pink-50, #fdf2f8)";
-pub const METRIC_STROKE: &str = "var(--color-pink-500, #ec4899)";
-// CoolProp: amber (thermodynamics / heat).
-pub const COOLPROP_FILL: &str = "var(--color-amber-50, #fffbeb)";
-pub const COOLPROP_STROKE: &str = "var(--color-amber-500, #f59e0b)";
-/// Display node (cyan) — probe of the debug panel.
-pub const DISPLAY_FILL: &str = "var(--color-cyan-50, #ecfeff)";
-pub const DISPLAY_STROKE: &str = "var(--color-cyan-500, #06b6d4)";
-/// Mixed control cards: TT heat/cool (warm/cold orange) and PID
-/// (indigo) — same families as device (amber) but visually distinct.
-pub const REG_TT_FILL: &str = "var(--color-orange-50, #fff7ed)";
-pub const REG_TT_STROKE: &str = "var(--color-orange-500, #f97316)";
-pub const REG_PID_FILL: &str = "var(--color-indigo-50, #eef2ff)";
-pub const REG_PID_STROKE: &str = "var(--color-indigo-500, #6366f1)";
-pub const DEBUG_FILL: &str = "var(--color-violet-50, #f5f3ff)";
-pub const DEBUG_STROKE: &str = "var(--color-violet-500, #8b5cf6)";
-/// Notify node (soft violet) — notification bus (D49).
-pub const NOTIFY_FILL: &str = "var(--color-purple-50, #faf5ff)";
-pub const NOTIFY_STROKE: &str = "var(--color-purple-500, #a855f7)";
-/// http-fetch node (sky) — C1a web collection (D48 edge.md §2.3 amendment
-/// 2026-09-15); cyan already taken by display.
-pub const HTTP_FETCH_FILL: &str = "var(--color-sky-50, #f0f9ff)";
-pub const HTTP_FETCH_STROKE: &str = "var(--color-sky-500, #0ea5e9)";
-/// JSON split/merge nodes (cyan/teal) — data transformation family.
-pub const JSON_SPLIT_FILL: &str = "var(--color-cyan-50, #ecfeff)";
-pub const JSON_SPLIT_STROKE: &str = "var(--color-cyan-600, #0891b2)";
-pub const JSON_MERGE_FILL: &str = "var(--color-teal-50, #f0fdfa)";
-pub const JSON_MERGE_STROKE: &str = "var(--color-teal-600, #0d9488)";
-// Camera nodes (D78): rose source, red recorder.
-pub const CAMERA_FILL: &str = "var(--color-rose-50, #fff1f2)";
-pub const CAMERA_STROKE: &str = "var(--color-rose-500, #f43f5e)";
-pub const VIDEO_RECORD_FILL: &str = "var(--color-red-50, #fef2f2)";
-pub const VIDEO_RECORD_STROKE: &str = "var(--color-red-500, #ef4444)";
-// Vision (fuchsia) and event log (slate) nodes (D83/D84).
-pub const VISION_FILL: &str = "var(--color-fuchsia-50, #fdf4ff)";
-pub const VISION_STROKE: &str = "var(--color-fuchsia-500, #d946ef)";
-pub const EVENT_LOG_FILL: &str = "var(--color-slate-50, #f8fafc)";
-pub const EVENT_LOG_STROKE: &str = "var(--color-slate-500, #64748b)";
-// Shared memory nodes (Valkey): lime writer, green reader.
-pub const MEMORY_WRITE_FILL: &str = "var(--color-lime-50, #f7fee7)";
-pub const MEMORY_WRITE_STROKE: &str = "var(--color-lime-600, #65a30d)";
-pub const CONTROL_SOURCE_FILL: &str = "var(--color-signal-50, #eff6ff)";
-pub const CONTROL_SOURCE_STROKE: &str = "var(--color-signal-600, #2563eb)";
-pub const MEMORY_READ_FILL: &str = "var(--color-green-50, #f0fdf4)";
-pub const MEMORY_READ_STROKE: &str = "var(--color-green-600, #16a34a)";
-// Predictive nodes: red anomaly, violet forecast.
-pub const ANOMALY_FILL: &str = "var(--color-red-50, #fef2f2)";
-pub const ANOMALY_STROKE: &str = "var(--color-red-600, #dc2626)";
-pub const FORECAST_FILL: &str = "var(--color-violet-50, #f5f3ff)";
-pub const FORECAST_STROKE: &str = "var(--color-violet-600, #7c3aed)";
 /// Node in violation (error highlight).
-pub const VIOLATION_STROKE: &str = "var(--color-red-600, #dc2626)";
-/// Selected node.
-pub const SELECTED_STROKE: &str = "var(--color-signal-600, #2563eb)";
+pub const VIOLATION_STROKE: &str = "var(--color-alarm)";
+/// Side of the icon tile of a node (D1111).
+pub const TILE: f64 = 28.0;
+/// Radius of a drawn port.
+pub const PORT_R: f64 = 4.0;
 /// Rounds to the grid (snapped positions → stable rendering).
 pub fn snap(value: f64) -> f64 {
     (value / GRID).round() * GRID
@@ -439,23 +381,6 @@ pub fn port_out_near(pos: Position, count: usize, h: f64, y: f64) -> usize {
         .unwrap_or(0)
 }
 
-/// Bézier curve of a wire (a = source output anchor, b = target input
-/// anchor) — horizontal handles, Node-RED style.
-pub fn wire_path(a: (f64, f64), b: (f64, f64)) -> String {
-    let dx = ((b.0 - a.0) / 2.0).max(40.0);
-    format!(
-        "M {} {} C {} {} {} {} {} {}",
-        a.0,
-        a.1,
-        a.0 + dx,
-        a.1,
-        b.0 - dx,
-        b.1,
-        b.0,
-        b.1
-    )
-}
-
 /// Node under a graph point (bbox hit-test, from the last drawn to the
 /// first — the Vec order is the z order).
 pub fn node_at(graph: &FlowGraph, p: (f64, f64)) -> Option<&FlowNode> {
@@ -674,9 +599,9 @@ mod tests {
 
     #[test]
     fn snap_to_the_grid() {
-        assert_eq!(snap(7.0), 0.0);
-        assert_eq!(snap(13.0), 20.0);
-        assert_eq!(snap(-7.0), 0.0);
+        assert_eq!(snap(3.0), 0.0);
+        assert_eq!(snap(13.0), 16.0);
+        assert_eq!(snap(-3.0), 0.0);
         assert_eq!(snap(160.0), 160.0);
     }
 
@@ -685,7 +610,7 @@ mod tests {
         let pos = Position { x: 100.0, y: 60.0 };
         assert_eq!(port_in(pos, NODE_H), (100.0, 84.0));
         // The output anchor is computed via `port_out_at` (multi-port aware).
-        assert_eq!(port_out_at(pos, 0, 1, NODE_H), (270.0, 84.0));
+        assert_eq!(port_out_at(pos, 0, 1, NODE_H), (100.0 + NODE_W, 84.0));
     }
 
     #[test]
@@ -727,10 +652,10 @@ mod tests {
         // port 1 = "device name" of the device-read.
         let h = node_height(2, 0);
         assert_eq!(h, 60.0);
-        assert_eq!(port_out_at(pos, 0, 2, h), (270.0, 80.0));
-        assert_eq!(port_out_at(pos, 1, 2, h), (270.0, 100.0));
+        assert_eq!(port_out_at(pos, 0, 2, h), (100.0 + NODE_W, 80.0));
+        assert_eq!(port_out_at(pos, 1, 2, h), (100.0 + NODE_W, 100.0));
         // 1 port = historical single-port behaviour.
-        assert_eq!(port_out_at(pos, 0, 1, NODE_H), (270.0, 84.0));
+        assert_eq!(port_out_at(pos, 0, 1, NODE_H), (100.0 + NODE_W, 84.0));
     }
 
     #[test]
@@ -988,16 +913,10 @@ mod tests {
     }
 
     #[test]
-    fn path_bezier() {
-        let path = wire_path((0.0, 0.0), (200.0, 100.0));
-        assert!(path.starts_with("M 0 0 C "), "{path}");
-        assert!(path.ends_with("200 100"), "{path}");
-    }
-
-    #[test]
     fn hit_test_topmost() {
         let mut graph = FlowGraph {
             nodes: vec![inject("a", 0.0, 0.0), inject("b", 20.0, 20.0)],
+            groups: Vec::new(),
         };
         assert_eq!(
             node_at(&graph, (30.0, 30.0)).map(|n| n.id.as_str()),
@@ -1048,6 +967,7 @@ mod tests {
     fn missing_positions_filled() {
         let mut graph = FlowGraph {
             nodes: vec![inject("a", 0.0, 0.0)],
+            groups: Vec::new(),
         };
         graph.nodes.push(FlowNode {
             id: "b".into(),
@@ -1090,6 +1010,7 @@ mod tests {
                 node("c", &[]),
                 node("d", &[]),
             ],
+            groups: Vec::new(),
         };
         ensure_positions(&mut graph);
         let x = |i: usize| graph.nodes[i].position.unwrap().x;
@@ -1107,6 +1028,7 @@ mod tests {
         // A cycle (b ↔ c) terminates and still positions every node.
         let mut cyclic = FlowGraph {
             nodes: vec![node("a", &["b"]), node("b", &["c"]), node("c", &["b"])],
+            groups: Vec::new(),
         };
         ensure_positions(&mut cyclic);
         assert!(cyclic.nodes.iter().all(|n| n.position.is_some()));

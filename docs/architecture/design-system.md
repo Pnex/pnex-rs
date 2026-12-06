@@ -418,23 +418,23 @@ Une modale ne sert jamais à consulter. Les enregistrements et segments d'un flu
 
 ### D1111 — Une seule identité pour les graphes
 
-Choix de Shan (2026-12-06), non construit. Le graphe d'un flow, le graphe d'étapes d'un pipeline et le lignage partagent un seul composant de rendu et une seule identité. Les deux références lues sont des outils de diagrammes publics : leurs règles communes sont des liens à angle droit, un fond neutre et une seule couleur d'accent.
+Choix de Shan (2026-12-06). Le graphe d'un flow, le graphe d'étapes d'un pipeline et le lignage partagent un seul composant de rendu et une seule identité. Les deux références lues sont des outils de diagrammes publics : leurs règles communes sont des liens à angle droit, un fond neutre et une seule couleur d'accent.
 
 - **Fond** : `ground` avec une trame de points de 16 px. Pas de quadrillage.
-- **Nœud** : carte `surface`, filet de 1 px `line`, rayon de 6 px, sans ombre. À gauche, l'icône du kind (`kind_icon`) dans une tuile teintée de 32 px. À droite, le nom en 13 px et le kind en `font-mono` de 11 px.
+- **Nœud** : carte `surface`, filet de 1 px `line`, rayon de 6 px, sans ombre. À gauche, l'icône du kind (`kind_icon`) dans une tuile teintée de 28 px. À droite, le nom en 12 px et le sous-titre en `font-mono` de 10 px. Un nom trop long est coupé, et l'infobulle le donne en entier.
 - **Familles** : six teintes sourdes, une par famille. La teinte colore seulement la tuile de l'icône. Une catégorie de palette (D109) donne sa famille par un `match` exhaustif.
-- **Couleur** : la teinte dit la famille, jamais l'état. L'état passe par le trait `signal` du dernier message, la pastille de valeur et `StateMark`.
-- **Lien** : segments horizontaux et verticaux, coude arrondi de 8 px, trait de 1,5 px `gray-400`. Pas de courbe et pas de flèche : le sens de lecture du graphe donne le sens du lien. Un port est un cercle de 7 px.
-- **Type de donnée** : un lien reste neutre, quel que soit son type. Le type s'affiche au survol du lien et en libellé sur le port.
+- **Couleur** : la teinte dit la famille, jamais l'état. L'état passe par la couleur d'alarme d'un nœud en erreur, par le badge en direct et par `StateMark`.
+- **Lien** : segments horizontaux et verticaux, coude arrondi de 8 px, trait de 1,5 px `gray-400`. Pas de courbe et pas de flèche : le sens de lecture du graphe donne le sens du lien. Un port est un cercle creux de 8 px.
+- **Type de donnée** : un lien reste neutre, quel que soit son type. Le type s'affiche au survol du lien et du port de sortie. Un lien devient rouge quand un de ses bouts est en erreur.
 - **Sens de lecture** : chaque graphe a un seul sens. Un flow se lit de gauche à droite (flow-engine.md D1112). Le graphe d'étapes d'un pipeline se lit de haut en bas, le lignage de gauche à droite (pipelines.md D1114).
 
 | Famille | Teinte | Catégories de palette (D109) | Étapes de pipeline |
 |---|---|---|---|
-| Sources | `#0e7c9c` (`signal-600`) | `Triggers` | lecture d'une source |
-| Transformer | `#4a6390` | `Data`, `Code`, `Control` | transformation |
-| IA | `#7b5a94` | `Ai` | — |
-| Données | `#3d7266` | `Storage`, `Ontology`, `Ingestion` | écriture |
-| Actions | `#a4573a` | `Devices`, `Integrations` | — |
+| Sources | `#0e7c9c` (`signal-600`) | `Triggers` | `enumerate`, `fetch`, `connector`, `browse` |
+| Transformer | `#4a6390` | `Data`, `Code`, `Control` | `extract`, `read`, `unpack`, `sql` |
+| IA | `#7b5a94` | `Ai` | `model` |
+| Données | `#3d7266` | `Storage`, `Ontology`, `Ingestion` | `write`, Table du lignage |
+| Actions | `#a4573a` | `Devices`, `Integrations` | `call` |
 | Afficher | `#5e6a77` (`gray-500`) | `Debug` | — |
 
 Les six familles sont des jetons `family-*` du bloc `@theme`, avec leur fond de tuile (`-soft`) et leur valeur en mode sombre (`dark.css`). `components/graph_style.rs` les expose au rendu.

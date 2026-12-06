@@ -166,6 +166,27 @@ icon!(ChevronDown, "m6 9 6 6 6-6");
 icon!(ChevronRight, "m9 18 6-6-6-6");
 icon!(ChevronLeft, "m15 18-6-6 6-6");
 icon!(ChevronUp, "m18 15-6-6-6 6");
+icon!(
+    SquareDashed,
+    "M5 3a2 2 0 0 0-2 2",
+    "M19 3a2 2 0 0 1 2 2",
+    "M21 19a2 2 0 0 1-2 2",
+    "M5 21a2 2 0 0 1-2-2",
+    "M9 3h1",
+    "M9 21h1",
+    "M14 3h1",
+    "M14 21h1",
+    "M3 9v1",
+    "M21 9v1",
+    "M3 14v1",
+    "M21 14v1"
+);
+icon!(
+    Columns3,
+    "M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+    "M9 3v18",
+    "M15 3v18"
+);
 // Playback
 icon!(Play, "M6 3l14 9-14 9z");
 icon!(Pause, "M6 4h4v16H6z", "M14 4h4v16h-4z");

@@ -219,6 +219,14 @@
   --color-ground: #0f161d;
   --color-rail: #131c24;
   --color-surface: #17212b;
+  --color-family-transform: #a3b4d8;
+  --color-family-transform-soft: #1e2839;
+  --color-family-ai: #c6add9;
+  --color-family-ai-soft: #2a2135;
+  --color-family-data: #8fc4b6;
+  --color-family-data-soft: #16302a;
+  --color-family-action: #e2a68b;
+  --color-family-action-soft: #3a241b;
   --color-line: #2a3642;
   --color-line-strong: #3a4754;
   --color-slate: #9aa7b4;

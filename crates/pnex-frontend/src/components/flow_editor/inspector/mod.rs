@@ -347,6 +347,8 @@ mod dataset_trigger;
 mod device;
 mod event_log;
 mod function;
+mod group;
+pub(crate) use group::GroupInspector;
 mod helpers;
 mod http_fetch;
 mod inject;

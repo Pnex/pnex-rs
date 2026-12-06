@@ -17,6 +17,8 @@ pub(crate) enum Interaction {
         grab: (f64, f64),
         rect: (f64, f64, f64, f64),
     },
+    /// Moving a node group: last cursor point in graph coords.
+    MovingGroup { id: String, last: (f64, f64) },
     /// Wiring from an output port (or **reverse**, from an input
     /// anchor): cursor in graph coords + hovered target (bbox hit-test on
     /// every move). In reverse, the hovered target becomes the **source** —
@@ -52,6 +54,8 @@ pub(crate) struct EditorCx {
     pub(crate) saved_version: Signal<i64>,
     /// Selected node (inspector + Delete key).
     pub(crate) selected_node: Signal<Option<String>>,
+    /// Selected node group (its inspector; Delete ungroups).
+    pub(crate) selected_group: Signal<Option<String>>,
     /// Current gesture.
     pub(crate) interaction: Signal<Interaction>,
     pub(crate) pan: Signal<(f64, f64)>,
