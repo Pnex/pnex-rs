@@ -15150,6 +15150,51 @@
         ],
         "type": "object"
       },
+      "LlmCapabilities": {
+        "description": "Capabilities of a provider's model, declared by a person (D1107): PneX\nkeeps no model list. Every field is optional; `None` = not declared.",
+        "properties": {
+          "context_tokens": {
+            "description": "Context size of the model, in tokens.",
+            "format": "int32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "currency": {
+            "description": "ISO 4217 code of the prices; required when a price is set.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "images": {
+            "description": "The model reads images.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "price_in": {
+            "description": "Price of one million input tokens, in `currency`.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "price_out": {
+            "description": "Price of one million output tokens, in `currency`.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "LlmProvider": {
         "description": "LLM provider of an org (security.md D116, D119):\n`GET /api/v1/ai/providers`. The API key is a vault reference, never a\nvalue.",
         "properties": {
@@ -15166,6 +15211,10 @@
               "string",
               "null"
             ]
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/LlmCapabilities",
+            "description": "What the model can do and costs, as declared (D1107)."
           },
           "id": {
             "format": "uuid",
@@ -15222,6 +15271,10 @@
               "string",
               "null"
             ]
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/LlmCapabilities",
+            "description": "Declared capabilities; replaced as a whole on update (D1107)."
           },
           "is_default": {
             "type": "boolean"
@@ -15325,6 +15378,83 @@
           "agent"
         ],
         "type": "string"
+      },
+      "LlmUsageRow": {
+        "properties": {
+          "calls": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "cost": {
+            "description": "Estimated cost in `currency`; `None` when the provider had no price.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "input_tokens": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "node_id": {
+            "description": "Flow node of the calls (flow reads only).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "output_tokens": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "provider": {
+            "description": "Provider name at the time of the last call.",
+            "type": "string"
+          },
+          "provider_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider_id",
+          "provider",
+          "calls",
+          "input_tokens",
+          "output_tokens"
+        ],
+        "type": "object"
+      },
+      "LlmUsageSummary": {
+        "description": "LLM consumption over the last `days` (D1110), one row per provider\nand currency, or per node, provider and currency for a flow.",
+        "properties": {
+          "days": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/LlmUsageRow"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "days",
+          "rows"
+        ],
+        "type": "object"
       },
       "LocationNode": {
         "description": "One step of a location breadcrumb: a site (`map_pin`) or a folder.",
@@ -42821,6 +42951,97 @@
         "x-pnex-as-of": "current_only"
       }
     },
+    "/api/v1/ai/usage": {
+      "get": {
+        "description": "Calls, tokens and estimated cost of every LLM call of the org (assistant, flows, agents, analyses, pipelines) per provider and currency, over the last `days` (default 30). The cost uses the provider's declared prices at call time. Any member.",
+        "operationId": "ai_usage",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Days back from now, 1 to 90 (default 30).",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlmUsageSummary"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid` on `days`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ai.providers:read`): the caller's role does not grant it"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`llm-usage-unavailable`: no telemetry store"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "LLM consumption of the organisation",
+        "tags": [
+          "ai"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
     "/api/v1/analysis/chains": {
       "get": {
         "description": "For each 1-hour move of the series beyond its threshold in [`from`, `as_of`], the 3 best candidate chains from a world event, a supply disruption or a macro release, through the links a member declared as propagating (`exposed_to`), scored by the pairs of the installed packs, each with its placebo and lift (never filtered: an input of an external model). Computed at reading time, never stored, never a cause (D742). Everything as known at `as_of`. Requires `datasets:read` and `ontology:read`.",
@@ -66396,6 +66617,117 @@
         "tags": [
           "flows"
         ]
+      }
+    },
+    "/api/v1/flows/{id}/llm-usage": {
+      "get": {
+        "description": "Calls, tokens and estimated cost of the flow's LLM nodes per node, provider and currency, over the last `days` (default 7). Any member who reads flows.",
+        "operationId": "flows_llm_usage",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Flow id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Days back from now, 1 to 90 (default 30).",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlmUsageSummary"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid` on `days`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `flows:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Flow not found in this organisation"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`llm-usage-unavailable`: no telemetry store"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "LLM consumption of a flow",
+        "tags": [
+          "flows"
+        ],
+        "x-pnex-as-of": "current_only"
       }
     },
     "/api/v1/flows/{id}/node-status": {

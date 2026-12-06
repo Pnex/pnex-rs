@@ -31,6 +31,7 @@ pub fn routes() -> Routes {
         .add("/providers", get(org_list).post(org_create))
         .add("/providers/{id}", put(org_update).delete(org_delete))
         .add("/providers/{id}/test", post(org_test))
+        .add("/usage", get(usage))
         .add(
             "/conversations",
             get(conversation_list)
@@ -59,6 +60,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         org_update,
         org_delete,
         org_test,
+        usage,
         conversation_list,
         conversation_create,
         conversation_delete_all,
@@ -341,6 +343,75 @@ async fn org_test(
     Path(id): Path<Uuid>,
 ) -> Result<Response> {
     test_response(&ctx, org.org.id, id).await
+}
+
+// ─────────────────────── LLM consumption (D1109, D1110) ───────────────────────
+
+/// Window of a consumption read.
+#[derive(Debug, serde::Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
+pub(crate) struct LlmUsageQuery {
+    /// Days back from now, 1 to 90 (default 30).
+    days: Option<u32>,
+}
+
+/// Consumption of the org, or of one of its flows, as a response.
+pub(crate) async fn usage_response(
+    ctx: &AppContext,
+    org_id: i64,
+    q: &LlmUsageQuery,
+    default_days: u32,
+    flow_id: Option<i64>,
+) -> Result<Response> {
+    let days = q.days.unwrap_or(default_days);
+    if !(1..=crate::services::ai::usage::DAYS_MAX).contains(&days) {
+        return Ok(crate::controllers::field_error(
+            "days",
+            err_codes::FIELD_INVALID,
+        ));
+    }
+    match crate::services::ai::usage::summary(ctx, org_id, days, flow_id).await {
+        Ok(Some(s)) => format::json(s),
+        Ok(None) => Err(crate::controllers::coded_error(
+            axum::http::StatusCode::SERVICE_UNAVAILABLE,
+            err_codes::LLM_USAGE_UNAVAILABLE,
+            "LLM consumption is unavailable: no telemetry store for this organization",
+            None,
+        )),
+        Err(e) => {
+            tracing::warn!(org_id, error = %e, "LLM usage read failed");
+            Err(crate::controllers::coded_error(
+                axum::http::StatusCode::SERVICE_UNAVAILABLE,
+                err_codes::LLM_USAGE_UNAVAILABLE,
+                "LLM consumption is unavailable: the telemetry store did not answer",
+                None,
+            ))
+        }
+    }
+}
+
+/// `GET /api/v1/ai/usage` — any member who reads the providers.
+#[utoipa::path(
+    get,
+    path = "/api/v1/ai/usage",
+    tag = "ai",
+    operation_id = "ai_usage",
+    summary = "LLM consumption of the organisation",
+    description = "Calls, tokens and estimated cost of every LLM call of the org (assistant, flows, agents, analyses, pipelines) per provider and currency, over the last `days` (default 30). The cost uses the provider's declared prices at call time. Any member.",
+    params(LlmUsageQuery),
+    responses(
+        (status = 200, body = pnex_core::LlmUsageSummary),
+        (status = 400, description = "`field-invalid` on `days`", body = crate::openapi::ErrorDetail),
+        (status = 503, description = "`llm-usage-unavailable`: no telemetry store", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn usage(
+    org: OrgContext,
+    State(ctx): State<AppContext>,
+    Query(q): Query<LlmUsageQuery>,
+) -> Result<Response> {
+    usage_response(&ctx, org.org.id, &q, 30, None).await
 }
 
 // ─────────────────────── Conversations (D145) ───────────────────────

@@ -268,6 +268,16 @@ pub async fn debug(id: i64) -> Result<FlowDebugFeed, ApiError> {
 
 /// `GET /api/v1/flows/{id}/node-status` — latest camera/vision node
 /// statuses (D103), available in run mode too.
+/// `GET /api/v1/flows/{id}/llm-usage` — LLM consumption of its nodes (D1110).
+pub async fn llm_usage(id: i64, days: u32) -> Result<pnex_core::LlmUsageSummary, ApiError> {
+    client::request(
+        reqwest::Method::GET,
+        &format!("/api/v1/flows/{id}/llm-usage?days={days}"),
+        None,
+    )
+    .await
+}
+
 pub async fn node_status(id: i64) -> Result<FlowDebugFeed, ApiError> {
     client::request(
         reqwest::Method::GET,

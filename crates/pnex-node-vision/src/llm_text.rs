@@ -52,6 +52,8 @@ struct NodeConfig {
     pnex_org_id: i64,
     #[serde(default)]
     pnex_node_id: String,
+    #[serde(default)]
+    pnex_flow_id: i64,
 }
 
 /// Data of a message: the whole payload, or the value at `field`.
@@ -75,6 +77,7 @@ struct LlmTextNode {
     base: BaseFlowNodeState,
     cfg: LlmTextConfig,
     org_id: i64,
+    flow_id: i64,
     node_id: String,
     http: reqwest::Client,
     url: String,
@@ -128,6 +131,7 @@ impl LlmTextNode {
             base: base_node,
             cfg,
             org_id: raw.pnex_org_id,
+            flow_id: raw.pnex_flow_id,
             node_id: raw.pnex_node_id,
             http,
             url,
@@ -175,6 +179,8 @@ impl LlmTextNode {
             language: self.cfg.language.clone(),
             max_chars: self.cfg.max_chars,
             provider_id: self.cfg.provider_id,
+            flow_id: self.flow_id,
+            node_id: self.node_id.clone(),
         };
         let res: std::result::Result<LlmTextResponse, String> =
             post_ai(&self.http, &self.url, &self.token, &req).await;

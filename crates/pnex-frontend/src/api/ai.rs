@@ -4,7 +4,8 @@
 
 use pnex_core::{
     AiConversation, AiConversationDetail, AiConversationWrite, AiRetention, AiSendMessage,
-    AiStatus, AiTurnResponse, LlmProvider, LlmProviderInput, LlmProviderTest, Paginated,
+    AiStatus, AiTurnResponse, LlmProvider, LlmProviderInput, LlmProviderTest, LlmUsageSummary,
+    Paginated,
 };
 use uuid::Uuid;
 
@@ -14,6 +15,16 @@ use crate::api::error::ApiError;
 /// `GET /api/v1/ai/status`.
 pub async fn status() -> Result<AiStatus, ApiError> {
     client::request(reqwest::Method::GET, "/api/v1/ai/status", None).await
+}
+
+/// `GET /api/v1/ai/usage` — LLM consumption of the org (D1110).
+pub async fn usage(days: u32) -> Result<LlmUsageSummary, ApiError> {
+    client::request(
+        reqwest::Method::GET,
+        &format!("/api/v1/ai/usage?days={days}"),
+        None,
+    )
+    .await
 }
 
 /// Providers of the current org.

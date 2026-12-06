@@ -220,6 +220,12 @@ pub struct LlmTextRequest {
     /// Provider named by the node (D1070); `None` = usage, then default.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub provider_id: Option<uuid::Uuid>,
+    /// Flow and node that make the call: labels of the usage event
+    /// (D1109), sent by the runtime, never a right.
+    #[serde(default)]
+    pub flow_id: i64,
+    #[serde(default)]
+    pub node_id: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -245,6 +251,12 @@ pub struct CaptionRequest {
     /// Provider named by the node (D1070); `None` = usage, then default.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub provider_id: Option<uuid::Uuid>,
+    /// Flow and node that make the call: labels of the usage event
+    /// (D1109), sent by the runtime, never a right.
+    #[serde(default)]
+    pub flow_id: i64,
+    #[serde(default)]
+    pub node_id: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -291,6 +303,12 @@ pub struct FuseRequest {
     /// Provider named by the node (D1070); `None` = usage, then default.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub provider_id: Option<uuid::Uuid>,
+    /// Flow and node that make the call: labels of the usage event
+    /// (D1109), sent by the runtime, never a right.
+    #[serde(default)]
+    pub flow_id: i64,
+    #[serde(default)]
+    pub node_id: String,
 }
 
 /// One generated sentence and the item ids it rests on (D184 provenance).

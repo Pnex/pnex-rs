@@ -77,8 +77,8 @@ struct Record {
     ctx: AppContext,
     run: RunPrincipal,
     protocol: Protocol,
-    provider: String,
-    model: String,
+    /// Provider of the call, its key cleared: names and prices only.
+    cfg: ResolvedAiConfig,
     status: u16,
     started: Instant,
     request_sha256: String,
@@ -90,6 +90,16 @@ impl Record {
             if let Err(e) = agent_runs::add_tokens(&self.ctx.db, self.run, usage).await {
                 tracing::warn!(error = %e, run = %self.run.id, "run tokens not counted");
             }
+            crate::services::ai::usage::record(
+                &self.ctx,
+                self.run.org_id,
+                &self.cfg,
+                crate::services::ai::usage::Source::Agent {
+                    run_id: self.run.id,
+                },
+                u64::try_from(usage.input).unwrap_or(0),
+                u64::try_from(usage.output).unwrap_or(0),
+            );
             let Some(settings) = OpenobserveSettings::from_config(&self.ctx.config) else {
                 return;
             };
@@ -98,8 +108,8 @@ impl Record {
                 "_timestamp": Utc::now().timestamp_micros(),
                 "run_id": self.run.id.to_string(),
                 "protocol": self.protocol.as_str(),
-                "provider": self.provider,
-                "model": self.model,
+                "provider": self.cfg.name,
+                "model": self.cfg.model,
                 "status": self.status,
                 "input_tokens": usage.input,
                 "output_tokens": usage.output,
@@ -274,8 +284,10 @@ pub async fn forward(
         ctx: ctx.clone(),
         run,
         protocol,
-        provider: cfg.name.clone(),
-        model: cfg.model.clone(),
+        cfg: ResolvedAiConfig {
+            api_key: String::new(),
+            ..cfg.clone()
+        },
         status: status.as_u16(),
         started,
         request_sha256: sha256(request.to_string().as_bytes()),

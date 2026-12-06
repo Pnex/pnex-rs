@@ -195,6 +195,7 @@ pub fn to_red_flows_json_with(
                 "max_chars": config.max_chars,
                 "provider_id": config.provider_id,
                 "pnex_node_id": n.id,
+                "pnex_flow_id": meta.flow_id,
                 "pnex_org_id": meta.org_id,
             }),
             FlowNodeKind::MediaFuse { config } => serde_json::json!({

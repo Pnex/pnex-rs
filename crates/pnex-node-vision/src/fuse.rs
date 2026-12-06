@@ -48,6 +48,8 @@ struct FuseNodeConfig {
     pnex_org_id: i64,
     #[serde(default)]
     pnex_node_id: String,
+    #[serde(default)]
+    pnex_flow_id: i64,
 }
 
 fn str_of<'a>(p: &'a Value, k: &str) -> Option<&'a str> {
@@ -248,6 +250,8 @@ impl MediaFuseNode {
             language: self.config.cfg.language.clone(),
             items: window.items,
             provider_id: self.config.cfg.provider_id,
+            flow_id: self.config.pnex_flow_id,
+            node_id: self.config.pnex_node_id.clone(),
         };
         let res: std::result::Result<FuseResponse, String> =
             post_ai(&self.http, &self.url, &self.token, &req).await;

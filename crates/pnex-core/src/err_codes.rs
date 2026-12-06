@@ -259,6 +259,10 @@ pub const COOLPROP_ERROR: &str = "coolprop-error";
 pub const THERMO_TOO_MANY_POINTS: &str = "thermo-too-many-points";
 pub const LLM_PROVIDER_NOT_FOUND: &str = "llm-provider-not-found";
 pub const LLM_PROVIDER_NAME_TAKEN: &str = "llm-provider-name-taken";
+/// An image call on a provider declared without image input (D1108).
+pub const LLM_PROVIDER_NO_IMAGES: &str = "llm-provider-no-images";
+/// LLM consumption needs the org's O2, absent or unreachable (D1109).
+pub const LLM_USAGE_UNAVAILABLE: &str = "llm-usage-unavailable";
 /// Provider test: the provider has no API key set.
 pub const LLM_PROVIDER_NO_KEY: &str = "llm-provider-no-key";
 /// Provider test: its API key could not be read from the vault.
@@ -1813,6 +1817,8 @@ pub const ALL: &[&str] = &[
     COOLPROP_ERROR,
     THERMO_TOO_MANY_POINTS,
     LLM_PROVIDER_NOT_FOUND,
+    LLM_PROVIDER_NO_IMAGES,
+    LLM_USAGE_UNAVAILABLE,
     LLM_PROVIDER_NAME_TAKEN,
     LLM_PROVIDER_NO_KEY,
     LLM_PROVIDER_KEY_UNREADABLE,

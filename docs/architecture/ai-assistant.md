@@ -96,6 +96,10 @@ Table `llm_providers` :
 | `secret_id` | clé API au coffre (secret dédié `llm/<nom>/api_key`, ou secret de l'org) |
 | `is_default` | un seul défaut par org |
 | `timeout_secs` | délai d'un appel |
+| `images` | le modèle lit les images : `true`, `false`, ou vide si non renseigné (D1107) |
+| `context_tokens` | taille de contexte du modèle, en jetons, optionnelle (D1107) |
+| `price_in_micros`, `price_out_micros` | prix d'un million de jetons en entrée et en sortie, en millionièmes de la devise, optionnels (D1107). L'API les donne en unités : `capabilities.price_in`, `capabilities.price_out` |
+| `currency` | devise ISO 4217 des prix, requise si un prix est renseigné (D1107) |
 
 Un appel LLM choisit son fournisseur dans cet ordre :
 
@@ -106,6 +110,37 @@ Un appel LLM choisit son fournisseur dans cet ordre :
 Un fournisseur nommé qui n'existe plus donne `llm-provider-not-found`, sans repli. Sans fournisseur, l'appel est non configuré (`ai-not-configured`). Le serveur déchiffre la clé en mémoire à chaque appel. Le client HTTP passe par la garde de sortie `pnex_core::egress` (R8, SEC-14) et ne suit aucune redirection.
 
 L'UI gère les fournisseurs à un seul endroit : le détail de l'org (D119). Aucune variable d'environnement ne configure un LLM. Seul le kill-switch `PNEX_AI_ENABLED=false` reste.
+
+### 3.1 Capacités et choix du modèle (D1107, D1108)
+
+L'humain déclare les capacités d'un fournisseur dans son formulaire. PneX n'a pas de liste de modèles. Une liste vieillit à chaque nouveau modèle. Un modèle local n'y est pas. Chaque capacité est optionnelle. Une capacité vide veut dire « non renseigné ».
+
+Le sélecteur « Fournisseur LLM » d'un nœud de flow affiche, pour chaque fournisseur, son modèle, son contexte et ses prix. Un nœud qui envoie une image (`vision_caption`) masque un fournisseur déclaré `images: false`. Un fournisseur non renseigné reste visible, avec la mention « images : non renseigné ». Le serveur refuse aussi l'appel d'image sur un fournisseur déclaré `images: false` : `llm-provider-no-images`. Ce refus vaut aussi pour le fournisseur de l'usage `vision` et pour le défaut de l'org.
+
+### 3.2 Consommation LLM (D1109, D1110)
+
+Chaque appel LLM laisse un événement dans le stream O2 `llm_usage` de l'org. Un seul stream reçoit toutes les sources :
+
+| Source | Contexte de l'événement |
+|---|---|
+| `assistant` | — |
+| `flow` | `flow_id`, `node_id` |
+| `agent` | `run_id` |
+| `media_analysis` | — |
+| `pipeline` | `pipeline_id` |
+| `market_summary` | — |
+
+Un événement contient `provider_id`, `provider`, `model`, `source`, `input_tokens`, `output_tokens`, `cost_micros` et `currency`, plus le contexte de la source. Il ne contient aucun contenu de requête ni de réponse. Le serveur calcule `cost_micros` à l'appel, avec les prix du fournisseur à cet instant. Sans prix, `cost_micros` est vide. Un changement de prix ne recalcule pas le passé. Le test d'un fournisseur n'est pas compté. Le runtime de flows envoie `flow_id` et `node_id`. Le serveur les écrit comme des étiquettes, jamais comme un droit : l'org vient de l'appelant fencé.
+
+Les streams `agent_llm_calls` et `ai_audit` restent des journaux d'audit. Le stream `llm_usage` sert seulement la consommation. Une org sans O2 n'a pas de consommation : les routes de lecture répondent 503 `llm-usage-unavailable`, et l'UI affiche « indisponible ».
+
+L'UI affiche la consommation à trois endroits :
+
+- l'inspecteur d'un nœud LLM : jetons et coût du nœud sur 7 jours ;
+- la page d'un flow : total LLM du flow sur 7 jours ;
+- la liste des fournisseurs : jetons et coût de chaque fournisseur sur 30 jours, toutes sources.
+
+Un coût s'additionne par devise, jamais d'une devise à l'autre. Un total avec deux devises s'affiche en deux montants.
 
 ## 4. Outils (registre fermé)
 
@@ -160,6 +195,7 @@ Le protocole OpenAI envoie le prompt système comme premier message `system`. Le
 |---|---|
 | `components/assistant.rs` | bouton flottant et drawer : conversations, bulles, trace repliable, bouton Confirmer, carte « Ouvrir dans l'éditeur » (`state::flows::OPEN_FLOW`), mention du fournisseur tiers |
 | `components/llm_providers.rs` | liste et formulaire, monté seulement dans `OrgDetail` (D119). Clé = `SecretField` |
+| `components/llm_usage.rs` | consommation LLM : ligne du nœud, chip du flow, colonne des fournisseurs (D1110) |
 | `components/ai_retention.rs` | carte de rétention : /system pour l'org, /admin/status pour la plateforme |
 
 Le bouton est visible si `enabled && configured`. Les clés `ai-*`, `ai-trace-*`, `err-ai-*` et `err-llm-*` existent dans les deux `.ftl`.
@@ -172,6 +208,8 @@ Le bouton est visible si `enabled && configured`. Les clés `ai-*`, `ai-trace-*`
 | `GET /api/v1/ai/providers` | membre | fournisseurs de l'org, sans référence de clé |
 | `POST /api/v1/ai/providers`, `PUT`/`DELETE …/{id}` | owner/admin | clé `{"value"}` ou `{"secret_id"}` ; `PUT` sans `api_key` garde la clé ; 409 `llm-provider-name-taken` |
 | `POST /api/v1/ai/providers/{id}/test` | owner/admin | ping, `{ok, latency_ms, error, code, args}` |
+| `GET /api/v1/ai/usage?days=` | membre (`ai.providers:read`) | consommation LLM de l'org par fournisseur et devise, 30 jours par défaut, 90 au plus (§3.2) |
+| `GET /api/v1/flows/{id}/llm-usage?days=` | membre (`flows:read`) | consommation des nœuds LLM du flow par nœud, fournisseur et devise, 7 jours par défaut (§3.2) |
 | `/api/v1/ai/conversations*` | membre | §9.4 |
 | `GET`/`PUT /api/v1/ai/retention` | membre / owner-admin | rétention de l'org (§9.4) |
 | `PUT /api/v1/ai/retention/default` | admin plateforme | rétention plateforme, 1 à 3650 jours |
@@ -185,6 +223,8 @@ Erreurs du fournisseur (`services/ai/error.rs`), toujours code + description ang
 | `ai-auth-rejected`, `ai-timeout`, `ai-bad-response` | 502 |
 | `ai-upstream` (`args.status`), `ai-network` (`args.detail`, verbatim) | 502 |
 | `ai-rate-limited` | 429 |
+| `llm-provider-no-images` (nœud de flow) | 409 |
+| `llm-usage-unavailable` | 503 |
 
 Le test d'un fournisseur rend les mêmes codes, plus `llm-provider-no-key` et `llm-provider-key-unreadable` avant l'appel.
 
@@ -220,6 +260,10 @@ Le test d'un fournisseur rend les mêmes codes, plus `llm-provider-no-key` et `l
 | D1072 | Suivi d'un tour par lecture de `pending`, sans SSE (Shan, 2026-12-04) |
 | D1073 | Règle de comptage dans le prompt, avec test (Shan, 2026-12-04) |
 | D1074 | `page.object_id` : objet ouvert chez le client (Shan, 2026-12-04) |
+| D1107 | Capacités d'un fournisseur (images, contexte, prix, devise) saisies par l'humain, sans catalogue de modèles (Shan, 2026-12-06) |
+| D1108 | Un nœud d'image masque un fournisseur déclaré sans images. Le serveur refuse l'appel : `llm-provider-no-images` (Shan, 2026-12-06) |
+| D1109 | Consommation LLM : un événement par appel dans le stream O2 `llm_usage`, toutes sources, coût calculé à l'appel (Shan, 2026-12-06) |
+| D1110 | Consommation affichée dans l'inspecteur du nœud (7 j), la page du flow (7 j) et la liste des fournisseurs (30 j) (Shan, 2026-12-06) |
 
 ### 9.1 D142 : base de connaissance
 

@@ -269,6 +269,7 @@ pub fn FlowEditor(
             status: editor_status,
             version: if saved_version() > 0 { Some(saved_version()) } else { None },
             extra_chips: rsx! {
+                crate::components::llm_usage::FlowLlmUsageChip { flow_id }
                 if dirty {
                     Chip { tone: StatusTone::Amber, label: t!("flows-dirty-unsaved").to_string() }
                 }

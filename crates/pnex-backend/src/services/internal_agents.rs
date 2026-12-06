@@ -654,6 +654,10 @@ impl LoopPolicy for AgentPolicy<'_> {
         self.journal.flush(self.ctx, self.c).await;
     }
 
+    fn usage_source(&self) -> crate::services::ai::usage::Source {
+        crate::services::ai::usage::Source::Agent { run_id: self.run }
+    }
+
     fn before_tool(&mut self, name: &str, arguments: &Value) -> Result<(), Stop> {
         if self.guard.repeated(name, arguments) {
             return Err(Stop::Looping);

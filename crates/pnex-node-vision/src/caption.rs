@@ -50,6 +50,8 @@ struct CaptionNodeConfig {
     pnex_org_id: i64,
     #[serde(default)]
     pnex_node_id: String,
+    #[serde(default)]
+    pnex_flow_id: i64,
 }
 
 /// Highest-score `{bbox, label}` among `detections` / `tracks`.
@@ -232,6 +234,8 @@ impl VisionCaptionNode {
             prompt: self.config.cfg.effective_prompt().to_string(),
             crop: crop.as_ref().map(|(b, _)| *b),
             provider_id: self.config.cfg.provider_id,
+            flow_id: self.config.pnex_flow_id,
+            node_id: self.config.pnex_node_id.clone(),
         };
         let res: std::result::Result<CaptionResponse, String> =
             post_ai(&self.http, &self.url, &self.token, &req).await;

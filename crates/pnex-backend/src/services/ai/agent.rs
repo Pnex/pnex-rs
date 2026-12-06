@@ -77,6 +77,8 @@ pub(crate) trait LoopPolicy {
     async fn before_call(&mut self) -> Result<(), Self::Stop>;
     /// After each model call, with its usage and text.
     async fn after_call(&mut self, usage: &Usage, text: Option<&str>);
+    /// Who the `llm_usage` events of the loop belong to (D1109).
+    fn usage_source(&self) -> super::usage::Source;
     /// Before each tool call (`loop_guard`).
     fn before_tool(&mut self, name: &str, arguments: &serde_json::Value) -> Result<(), Self::Stop>;
     /// Every write becomes a proposal (agents); else a write is held only once the loop
@@ -134,6 +136,9 @@ impl LoopPolicy for Chat<'_> {
         Ok(())
     }
     async fn after_call(&mut self, _usage: &Usage, _text: Option<&str>) {}
+    fn usage_source(&self) -> super::usage::Source {
+        super::usage::Source::Assistant
+    }
     fn before_tool(&mut self, _: &str, _: &serde_json::Value) -> Result<(), Self::Stop> {
         Ok(())
     }
@@ -183,6 +188,21 @@ pub async fn run_turn(
     })
 }
 
+/// One `llm_usage` event per model call of the loop (D1109); none in unit
+/// tests (no app context).
+fn record_usage<P: LoopPolicy>(deps: &ToolDeps<'_>, cfg: &ResolvedAiConfig, policy: &P, u: &Usage) {
+    if let Some(app) = deps.app {
+        super::usage::record(
+            app,
+            deps.org_id,
+            cfg,
+            policy.usage_source(),
+            u.input_tokens,
+            u.output_tokens,
+        );
+    }
+}
+
 fn add(total: Usage, turn: &Usage) -> Usage {
     Usage {
         input_tokens: total.input_tokens + turn.input_tokens,
@@ -219,6 +239,7 @@ pub(crate) async fn run_loop<P: LoopPolicy>(
         };
         let turn = provider.chat(http, cfg, &req).await?;
         usage_total = add(usage_total, &turn.usage);
+        record_usage(deps, cfg, policy, &turn.usage);
         policy.after_call(&turn.usage, turn.text.as_deref()).await;
 
         // Final text answer → turn done.
@@ -317,6 +338,7 @@ pub(crate) async fn run_loop<P: LoopPolicy>(
     };
     let turn = provider.chat(http, cfg, &req).await?;
     usage_total = add(usage_total, &turn.usage);
+    record_usage(deps, cfg, policy, &turn.usage);
     policy.after_call(&turn.usage, turn.text.as_deref()).await;
     Ok(AgentReply {
         answer: turn

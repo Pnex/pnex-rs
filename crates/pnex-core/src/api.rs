@@ -431,9 +431,68 @@ pub struct LlmProvider {
     /// Timeout of one LLM call, in seconds.
     #[serde(default = "llm_timeout_default")]
     pub timeout_secs: u32,
+    /// What the model can do and costs, as declared (D1107).
+    #[serde(default)]
+    pub capabilities: LlmCapabilities,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
     pub updated_at: String,
 }
+
+/// Capabilities of a provider's model, declared by a person (D1107): PneX
+/// keeps no model list. Every field is optional; `None` = not declared.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct LlmCapabilities {
+    /// The model reads images.
+    #[serde(default)]
+    pub images: Option<bool>,
+    /// Context size of the model, in tokens.
+    #[serde(default)]
+    pub context_tokens: Option<u32>,
+    /// Price of one million input tokens, in `currency`.
+    #[serde(default)]
+    pub price_in: Option<f64>,
+    /// Price of one million output tokens, in `currency`.
+    #[serde(default)]
+    pub price_out: Option<f64>,
+    /// ISO 4217 code of the prices; required when a price is set.
+    #[serde(default)]
+    pub currency: Option<String>,
+}
+
+/// LLM consumption over the last `days` (D1110), one row per provider
+/// and currency, or per node, provider and currency for a flow.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct LlmUsageSummary {
+    pub days: u32,
+    pub rows: Vec<LlmUsageRow>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct LlmUsageRow {
+    #[cfg_attr(feature = "openapi", schema(value_type = String, format = "uuid"))]
+    pub provider_id: uuid::Uuid,
+    /// Provider name at the time of the last call.
+    pub provider: String,
+    /// Flow node of the calls (flow reads only).
+    #[serde(default)]
+    pub node_id: Option<String>,
+    pub calls: u64,
+    pub input_tokens: u64,
+    pub output_tokens: u64,
+    /// Estimated cost in `currency`; `None` when the provider had no price.
+    #[serde(default)]
+    pub cost: Option<f64>,
+    #[serde(default)]
+    pub currency: Option<String>,
+}
+
+/// Largest accepted price of one million tokens.
+pub const LLM_PRICE_MAX: f64 = 100_000.0;
+/// Largest accepted context size, in tokens.
+pub const LLM_CONTEXT_MAX: u32 = 100_000_000;
 
 /// Default timeout of one LLM call (hosted APIs answer well within it).
 pub const LLM_TIMEOUT_DEFAULT_SECS: u32 = 90;
@@ -526,6 +585,9 @@ pub struct LlmProviderInput {
     /// unchanged on update.
     #[serde(default)]
     pub timeout_secs: Option<u32>,
+    /// Declared capabilities; replaced as a whole on update (D1107).
+    #[serde(default)]
+    pub capabilities: LlmCapabilities,
 }
 
 /// `POST …/providers/{id}/test` — one-shot ping of a provider.

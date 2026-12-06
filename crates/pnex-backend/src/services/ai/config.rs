@@ -53,6 +53,14 @@ pub struct ResolvedAiConfig {
     pub model: String,
     /// Timeout of one call to this provider.
     pub timeout: std::time::Duration,
+    /// Row of `llm_providers`, for the usage events (D1109).
+    pub provider_id: uuid::Uuid,
+    /// Declared image input (D1107); `None` = not declared.
+    pub images: Option<bool>,
+    /// Declared prices per million tokens, in millionths of `currency`.
+    pub price_in_micros: Option<i64>,
+    pub price_out_micros: Option<i64>,
+    pub currency: Option<String>,
 }
 
 impl std::fmt::Debug for ResolvedAiConfig {

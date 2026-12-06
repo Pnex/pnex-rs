@@ -53,6 +53,7 @@ pub(crate) fn InspectorBody(mut cx: EditorCx, can_write: bool, flow_id: i64) -> 
                 }
             }
             {kind_form(&node, cx, can_write, flow_id)}
+            {llm_usage_of(&node, flow_id)}
 
             if !node_violations.is_empty() {
                 div { class: "rounded-lg bg-red-50 border border-red-200 p-2 space-y-1",
@@ -86,6 +87,18 @@ pub(crate) fn InspectorBody(mut cx: EditorCx, can_write: bool, flow_id: i64) -> 
                 }
             }
         }
+    }
+}
+
+/// LLM consumption under the form of an LLM node (D1110); nothing else.
+fn llm_usage_of(node: &FlowNode, flow_id: i64) -> Element {
+    match node.kind {
+        FlowNodeKind::LlmText { .. }
+        | FlowNodeKind::VisionCaption { .. }
+        | FlowNodeKind::MediaFuse { .. } => rsx! {
+            crate::components::llm_usage::NodeLlmUsage { flow_id, node_id: node.id.clone() }
+        },
+        _ => rsx! {},
     }
 }
 

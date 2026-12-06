@@ -1276,6 +1276,16 @@ impl Sink for DatasetSink<'_> {
                         fail("unreachable", json!({ "what": "ai_provider" }))
                     })?;
                 tokens += turn.usage.input_tokens + turn.usage.output_tokens;
+                crate::services::ai::usage::record(
+                    ctx,
+                    self.org,
+                    &cfg,
+                    crate::services::ai::usage::Source::Pipeline {
+                        pipeline_id: self.pipeline.to_string(),
+                    },
+                    turn.usage.input_tokens,
+                    turn.usage.output_tokens,
+                );
                 let answer = turn
                     .text
                     .as_deref()

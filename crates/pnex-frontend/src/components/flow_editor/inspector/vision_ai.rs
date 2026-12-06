@@ -32,12 +32,41 @@ fn patch_fuse(cx: &mut EditorCx, f: impl FnOnce(&mut MediaFuseConfig) + 'static)
 /// first provider while the node keeps the default.
 const DEFAULT_PROVIDER: &str = "default";
 
+/// Option text of a provider: name, model, then the declared context and
+/// prices (D1107); for an image node, the "not specified" mention.
+fn provider_label(p: &pnex_core::LlmProvider, images: bool) -> String {
+    let c = &p.capabilities;
+    let mut out = format!("{} · {}", p.name, p.model);
+    if let Some(n) = c.context_tokens {
+        out.push_str(&format!(" · {}", t!("flows-ai-provider-context", n : n)));
+    }
+    if let (Some(cur), true) = (&c.currency, c.price_in.is_some() || c.price_out.is_some()) {
+        let price = |v: Option<f64>| v.map_or("?".to_string(), |v| v.to_string());
+        out.push_str(&format!(
+            " · {}",
+            t!(
+                "flows-ai-provider-price",
+                price_in : price(c.price_in),
+                price_out : price(c.price_out),
+                currency : cur.clone()
+            )
+        ));
+    }
+    if images && c.images.is_none() {
+        out.push_str(&format!(" · {}", t!("flows-ai-provider-images-unset")));
+    }
+    out
+}
+
 /// "LLM provider" select of the AI nodes (D1070): the org default first,
-/// then every provider of the org with its model.
+/// then every provider of the org with its model and capabilities. An
+/// image node (`images`) hides the providers declared without images
+/// (D1108), unless the node already names one.
 #[component]
 fn ProviderField(
     current: Option<uuid::Uuid>,
     can_write: bool,
+    #[props(default)] images: bool,
     on_pick: EventHandler<Option<uuid::Uuid>>,
 ) -> Element {
     let providers = use_resource(|| async {
@@ -62,12 +91,17 @@ fn ProviderField(
                 option { value: DEFAULT_PROVIDER, selected: current.is_none(),
                     {t!("flows-ai-provider-default")}
                 }
-                for p in list.unwrap_or_default() {
+                for p in list.unwrap_or_default()
+                    .into_iter()
+                    .filter(|p| {
+                        !images || p.capabilities.images != Some(false) || current == Some(p.id)
+                    })
+                {
                     option {
                         key: "{p.id}",
                         value: "{p.id}",
                         selected: current == Some(p.id),
-                        "{p.name} · {p.model}"
+                        {provider_label(&p, images)}
                     }
                 }
                 if let Some(id) = missing {
@@ -109,6 +143,7 @@ pub(super) fn VisionCaptionForm(
             ProviderField {
                 current: initial.provider_id,
                 can_write,
+                images: true,
                 on_pick: move |id| patch_caption(&mut cx, move |c| c.provider_id = id),
             }
             label { class: "block",

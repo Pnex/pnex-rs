@@ -2,7 +2,9 @@
 //! (`/api/v1/ai/providers`) and resolution of the provider an org runs on
 //! — its own default. The platform provides no LLM: each org brings its own.
 
-use pnex_core::{err_codes, LlmProvider, LlmProviderInput, LlmProviderTest, LlmUsage};
+use pnex_core::{
+    err_codes, LlmCapabilities, LlmProvider, LlmProviderInput, LlmProviderTest, LlmUsage,
+};
 use sea_orm::sea_query::Expr;
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, Condition, ConnectionTrait, DatabaseConnection, DbErr,
@@ -60,6 +62,67 @@ struct Clean {
     base_url: Option<String>,
     model: String,
     timeout_secs: Option<i32>,
+    caps: Caps,
+}
+
+/// Stored form of [`LlmCapabilities`]: prices in millionths of the currency.
+#[derive(Debug, Default, PartialEq)]
+struct Caps {
+    images: Option<bool>,
+    context_tokens: Option<i32>,
+    price_in_micros: Option<i64>,
+    price_out_micros: Option<i64>,
+    currency: Option<String>,
+}
+
+fn price_micros(field: &'static str, p: Option<f64>) -> Result<Option<i64>, ProviderError> {
+    match p {
+        None => Ok(None),
+        Some(p) if p.is_finite() && (0.0..=pnex_core::LLM_PRICE_MAX).contains(&p) => {
+            Ok(Some((p * 1e6).round() as i64))
+        }
+        Some(_) => Err(invalid(field, err_codes::FIELD_INVALID)),
+    }
+}
+
+fn validate_caps(c: &LlmCapabilities) -> Result<Caps, ProviderError> {
+    let context_tokens = match c.context_tokens {
+        None => None,
+        Some(n) if (1..=pnex_core::LLM_CONTEXT_MAX).contains(&n) => Some(n as i32),
+        Some(_) => return Err(invalid("context_tokens", err_codes::FIELD_INVALID)),
+    };
+    let price_in_micros = price_micros("price_in", c.price_in)?;
+    let price_out_micros = price_micros("price_out", c.price_out)?;
+    let currency = c
+        .currency
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_ascii_uppercase);
+    if let Some(cur) = &currency {
+        if cur.len() != 3 || !cur.bytes().all(|b| b.is_ascii_uppercase()) {
+            return Err(invalid("currency", err_codes::FIELD_INVALID));
+        }
+    } else if price_in_micros.is_some() || price_out_micros.is_some() {
+        return Err(invalid("currency", err_codes::FIELD_REQUIRED));
+    }
+    Ok(Caps {
+        images: c.images,
+        context_tokens,
+        price_in_micros,
+        price_out_micros,
+        currency,
+    })
+}
+
+fn caps_view(r: &llm_providers::Model) -> LlmCapabilities {
+    LlmCapabilities {
+        images: r.images,
+        context_tokens: r.context_tokens.and_then(|n| u32::try_from(n).ok()),
+        price_in: r.price_in_micros.map(|m| m as f64 / 1e6),
+        price_out: r.price_out_micros.map(|m| m as f64 / 1e6),
+        currency: r.currency.clone(),
+    }
 }
 
 fn invalid(field: &'static str, token: impl Into<String>) -> ProviderError {
@@ -120,12 +183,14 @@ fn validate(input: &LlmProviderInput) -> Result<Clean, ProviderError> {
         }
         Some(_) => return Err(invalid("timeout_secs", err_codes::FIELD_INVALID)),
     };
+    let caps = validate_caps(&input.capabilities)?;
     Ok(Clean {
         name: name.to_string(),
         kind,
         base_url,
         model: model.to_string(),
         timeout_secs,
+        caps,
     })
 }
 
@@ -296,6 +361,11 @@ pub async fn create(
         timeout_secs: Set(clean
             .timeout_secs
             .unwrap_or(pnex_core::LLM_TIMEOUT_DEFAULT_SECS as i32)),
+        images: Set(clean.caps.images),
+        context_tokens: Set(clean.caps.context_tokens),
+        price_in_micros: Set(clean.caps.price_in_micros),
+        price_out_micros: Set(clean.caps.price_out_micros),
+        currency: Set(clean.caps.currency),
         created_by: Set(by.user_id),
         updated_by: Set(by.user_id),
         created_at: Set(now),
@@ -348,6 +418,11 @@ pub async fn update(
     if let Some(t) = clean.timeout_secs {
         am.timeout_secs = Set(t);
     }
+    am.images = Set(clean.caps.images);
+    am.context_tokens = Set(clean.caps.context_tokens);
+    am.price_in_micros = Set(clean.caps.price_in_micros);
+    am.price_out_micros = Set(clean.caps.price_out_micros);
+    am.currency = Set(clean.caps.currency);
     am.updated_by = Set(by.user_id);
     let row = am.update(&txn).await?;
     set_usages(&txn, org_id, id, &input.usages).await?;
@@ -409,6 +484,7 @@ fn view(
         is_default: r.is_default,
         usages,
         timeout_secs: u32::try_from(r.timeout_secs).unwrap_or(pnex_core::LLM_TIMEOUT_DEFAULT_SECS),
+        capabilities: caps_view(r),
         updated_at: r.updated_at.to_rfc3339(),
     }
 }
@@ -462,6 +538,11 @@ pub async fn resolved<C: ConnectionTrait>(
         timeout: std::time::Duration::from_secs(
             u64::try_from(row.timeout_secs).unwrap_or(pnex_core::LLM_TIMEOUT_DEFAULT_SECS.into()),
         ),
+        provider_id: row.id,
+        images: row.images,
+        price_in_micros: row.price_in_micros,
+        price_out_micros: row.price_out_micros,
+        currency: row.currency.clone(),
     }))
 }
 
@@ -536,7 +617,53 @@ mod tests {
             is_default: false,
             usages: Vec::new(),
             timeout_secs: None,
+            capabilities: LlmCapabilities::default(),
         }
+    }
+
+    #[test]
+    fn capabilities_are_checked_and_stored_in_micros() {
+        let mut i = input("anthropic", None, "m");
+        i.capabilities = LlmCapabilities {
+            images: Some(true),
+            context_tokens: Some(200_000),
+            price_in: Some(3.0),
+            price_out: Some(0.000_001),
+            currency: Some(" usd ".into()),
+        };
+        let caps = validate(&i).expect("valid").caps;
+        assert_eq!(caps.price_in_micros, Some(3_000_000));
+        assert_eq!(caps.price_out_micros, Some(1));
+        assert_eq!(caps.currency.as_deref(), Some("USD"));
+        for bad in [
+            LlmCapabilities {
+                price_in: Some(1.0),
+                ..Default::default()
+            },
+            LlmCapabilities {
+                price_in: Some(-1.0),
+                currency: Some("EUR".into()),
+                ..Default::default()
+            },
+            LlmCapabilities {
+                price_out: Some(f64::NAN),
+                currency: Some("EUR".into()),
+                ..Default::default()
+            },
+            LlmCapabilities {
+                currency: Some("EURO".into()),
+                ..Default::default()
+            },
+            LlmCapabilities {
+                context_tokens: Some(0),
+                ..Default::default()
+            },
+        ] {
+            i.capabilities = bad.clone();
+            assert!(validate(&i).is_err(), "{bad:?}");
+        }
+        i.capabilities = LlmCapabilities::default();
+        assert_eq!(validate(&i).expect("empty").caps, Caps::default());
     }
 
     #[test]

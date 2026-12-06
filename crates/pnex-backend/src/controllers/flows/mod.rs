@@ -80,6 +80,7 @@ pub fn routes() -> Routes {
         .add("/{id}/runtime", get(runtime))
         .add("/{id}/debug", get(debug))
         .add("/{id}/node-status", get(node_status))
+        .add("/{id}/llm-usage", get(llm_usage))
         .add("/{id}/stop", post(stop))
         .add("/{id}/start", post(start))
         .add("/{id}/restart", post(restart))
@@ -102,6 +103,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         runtime,
         debug,
         node_status,
+        llm_usage,
         stop,
         start,
         restart,

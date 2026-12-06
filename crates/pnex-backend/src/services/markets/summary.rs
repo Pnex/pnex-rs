@@ -246,10 +246,19 @@ async fn write(
         max_tokens: 600,
     };
     match cfg.provider.chat(shared_http(), cfg, &req).await {
-        Ok(turn) => turn
-            .text
-            .map(|t| t.trim().to_string())
-            .filter(|t| !t.is_empty()),
+        Ok(turn) => {
+            crate::services::ai::usage::record(
+                ctx,
+                org,
+                cfg,
+                crate::services::ai::usage::Source::MarketSummary,
+                turn.usage.input_tokens,
+                turn.usage.output_tokens,
+            );
+            turn.text
+                .map(|t| t.trim().to_string())
+                .filter(|t| !t.is_empty())
+        }
         Err(e) => {
             tracing::warn!(org, error = %e, "market summary LLM call failed");
             None

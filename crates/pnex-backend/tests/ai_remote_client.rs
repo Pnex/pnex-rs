@@ -122,6 +122,7 @@ async fn a_remote_client_follows_a_turn_with_a_skill_and_an_object() {
                     is_default: true,
                     usages: Vec::new(),
                     timeout_secs: None,
+                    capabilities: Default::default(),
                 },
             )
             .await

@@ -24,6 +24,15 @@ pub struct Model {
     pub is_default: bool,
     /// Timeout of one LLM call, in seconds.
     pub timeout_secs: i32,
+    /// The model reads images; `None` = not declared (D1107).
+    pub images: Option<bool>,
+    pub context_tokens: Option<i32>,
+    /// Price of one million input tokens, in millionths of `currency`.
+    pub price_in_micros: Option<i64>,
+    /// Price of one million output tokens, in millionths of `currency`.
+    pub price_out_micros: Option<i64>,
+    /// ISO 4217 code, set when a price is.
+    pub currency: Option<String>,
     pub created_by: Option<i64>,
     pub updated_by: Option<i64>,
     pub created_at: DateTimeWithTimeZone,

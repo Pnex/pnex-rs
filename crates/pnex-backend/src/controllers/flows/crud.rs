@@ -202,6 +202,35 @@ pub(super) async fn list(
 
 // ─────────────────────────── GET /flows/{id} ───────────────────────────
 
+/// `GET /api/v1/flows/{id}/llm-usage` — LLM consumption of the flow's nodes.
+#[utoipa::path(
+    get,
+    path = "/api/v1/flows/{id}/llm-usage",
+    tag = "flows",
+    operation_id = "flows_llm_usage",
+    summary = "LLM consumption of a flow",
+    description = "Calls, tokens and estimated cost of the flow's LLM nodes per node, provider and currency, over the last `days` (default 7). Any member who reads flows.",
+    params(("id" = i64, Path, description = "Flow id"), crate::controllers::ai::LlmUsageQuery),
+    responses(
+        (status = 200, body = pnex_core::LlmUsageSummary),
+        (status = 400, description = "`field-invalid` on `days`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "Flow not found in this organisation", body = crate::openapi::ErrorDetail),
+        (status = 503, description = "`llm-usage-unavailable`: no telemetry store", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+pub(super) async fn llm_usage(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<i64>,
+    Query(q): Query<crate::controllers::ai::LlmUsageQuery>,
+) -> Result<Response> {
+    if find_flow(&ctx.db, &org, id).await?.is_none() {
+        return Err(Error::NotFound);
+    }
+    crate::controllers::ai::usage_response(&ctx, org.org.id, &q, 7, Some(id)).await
+}
+
 /// `GET /api/v1/flows/{id}` — detail + graph of the latest version.
 #[utoipa::path(
     get,

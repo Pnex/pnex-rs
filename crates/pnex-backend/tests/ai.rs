@@ -210,6 +210,7 @@ async fn org_provider(ctx: &loco_rs::app::AppContext, org: i64, url: &str) {
             is_default: true,
             usages: Vec::new(),
             timeout_secs: None,
+            capabilities: Default::default(),
         },
     )
     .await
@@ -2390,6 +2391,7 @@ async fn named_provider(
             is_default: false,
             usages: Vec::new(),
             timeout_secs: None,
+            capabilities: Default::default(),
         },
     )
     .await

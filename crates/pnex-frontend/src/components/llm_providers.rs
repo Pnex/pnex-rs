@@ -5,7 +5,7 @@
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
-use pnex_core::{LlmProvider, LlmProviderInput, LlmUsage};
+use pnex_core::{LlmCapabilities, LlmProvider, LlmProviderInput, LlmUsage};
 use uuid::Uuid;
 
 use crate::api;
@@ -33,6 +33,12 @@ pub fn LlmProviders(can_manage: bool) -> Element {
         let _ = reload();
         api::ai::providers().await
     });
+    // Consumption of each provider (D1110); unavailable without O2.
+    let usage = use_resource(|| async {
+        api::ai::usage(crate::components::llm_usage::PROVIDER_DAYS)
+            .await
+            .ok()
+    });
 
     let mut refresh = move || {
         reload += 1;
@@ -45,6 +51,17 @@ pub fn LlmProviders(can_manage: bool) -> Element {
         _ => Vec::new(),
     };
     let failed = matches!(&*list.value().read(), Some(Err(_)));
+    let usage_rows = usage.value().read().clone().flatten().map(|s| s.rows);
+    let usage_of = move |id: Uuid| -> String {
+        let text = usage_rows.as_ref().map(|rows| {
+            crate::components::llm_usage::usage_text(rows.iter().filter(|r| r.provider_id == id))
+        });
+        match text {
+            Some(Some(text)) => text,
+            Some(None) => t!("llm-usage-none").to_string(),
+            None => t!("llm-usage-unavailable").to_string(),
+        }
+    };
 
     rsx! {
         div { class: "space-y-3",
@@ -79,6 +96,9 @@ pub fn LlmProviders(can_manage: bool) -> Element {
                                 th { class: "py-2 pr-4", {t!("llm-col-kind")} }
                                 th { class: "py-2 pr-4 hidden md:table-cell", {t!("llm-col-model")} }
                                 th { class: "py-2 pr-4 hidden md:table-cell", {t!("llm-col-key")} }
+                                th { class: "py-2 pr-4 hidden lg:table-cell",
+                                    {t!("llm-col-usage", days : crate ::components::llm_usage::PROVIDER_DAYS)}
+                                }
                                 th { class: "py-2 sticky right-0 bg-white md:static" }
                             }
                         }
@@ -87,6 +107,7 @@ pub fn LlmProviders(can_manage: bool) -> Element {
                                 ProviderRow {
                                     key: "{p.id}",
                                     provider: p.clone(),
+                                    usage: usage_of(p.id),
                                     can_manage,
                                     confirming: confirm_delete() == Some(p.id),
                                     on_edit: move |p: LlmProvider| editing.set(Some(Editing::Edit(p))),
@@ -132,6 +153,7 @@ pub fn LlmProviders(can_manage: bool) -> Element {
 #[component]
 fn ProviderRow(
     provider: LlmProvider,
+    usage: String,
     can_manage: bool,
     confirming: bool,
     on_edit: EventHandler<LlmProvider>,
@@ -170,6 +192,7 @@ fn ProviderRow(
             td { class: "py-2 pr-4 hidden text-gray-600 text-xs font-mono md:table-cell",
                 {key_label}
             }
+            td { class: "py-2 pr-4 hidden text-gray-600 text-xs lg:table-cell", {usage} }
             td { class: "py-2 pl-2 text-right space-x-1 sticky right-0 bg-white whitespace-nowrap shadow-[-6px_0_6px_-6px_rgba(0,0,0,0.25)] md:static md:shadow-none",
                 if editable {
                     button {
@@ -269,6 +292,23 @@ fn ProviderForm(
             .to_string()
     });
     let mut usages = use_signal(|| init.as_ref().map(|p| p.usages.clone()).unwrap_or_default());
+    let caps = init
+        .as_ref()
+        .map(|p| p.capabilities.clone())
+        .unwrap_or_default();
+    let mut images = use_signal(|| match caps.images {
+        Some(true) => "yes".to_string(),
+        Some(false) => "no".to_string(),
+        None => String::new(),
+    });
+    let mut context = use_signal(|| {
+        caps.context_tokens
+            .map(|n| n.to_string())
+            .unwrap_or_default()
+    });
+    let mut price_in = use_signal(|| caps.price_in.map(|p| p.to_string()).unwrap_or_default());
+    let mut price_out = use_signal(|| caps.price_out.map(|p| p.to_string()).unwrap_or_default());
+    let mut currency = use_signal(|| caps.currency.clone().unwrap_or_default());
     let key = use_signal(|| SecretDraft::from_view(init.as_ref().and_then(|p| p.api_key.clone())));
     let mut busy = use_signal(|| false);
     let id = existing.as_ref().map(|p| p.id);
@@ -284,6 +324,17 @@ fn ProviderForm(
             usages: usages(),
             // Empty or unparsable keeps the stored value; the server checks the range.
             timeout_secs: timeout().trim().parse().ok(),
+            capabilities: LlmCapabilities {
+                images: match images().as_str() {
+                    "yes" => Some(true),
+                    "no" => Some(false),
+                    _ => None,
+                },
+                context_tokens: context().trim().parse().ok(),
+                price_in: price_in().trim().replace(',', ".").parse().ok(),
+                price_out: price_out().trim().replace(',', ".").parse().ok(),
+                currency: Some(currency().trim().to_string()).filter(|c| !c.is_empty()),
+            },
         };
         busy.set(true);
         spawn(async move {
@@ -401,6 +452,91 @@ fn ProviderForm(
                     onchange: move |e| is_default.set(e.checked()),
                 }
                 {t!("llm-is-default")}
+            }
+            fieldset { class: "space-y-2",
+                legend { class: "block text-xs text-gray-600", {t!("llm-caps")} }
+                p { class: "text-xs text-gray-500", {t!("llm-caps-help")} }
+                div { class: "grid grid-cols-1 md:grid-cols-3 gap-3",
+                    div {
+                        label {
+                            r#for: "llm-providers-images",
+                            class: "block text-xs text-gray-600 mb-1",
+                            {t!("llm-caps-images")}
+                        }
+                        select {
+                            id: "llm-providers-images",
+                            class: INPUT,
+                            value: "{images}",
+                            onchange: move |e| images.set(e.value()),
+                            option { value: "", selected: images().is_empty(), {t!("llm-caps-unset")} }
+                            option { value: "yes", selected: images() == "yes", {t!("llm-caps-yes")} }
+                            option { value: "no", selected: images() == "no", {t!("llm-caps-no")} }
+                        }
+                    }
+                    div {
+                        label {
+                            r#for: "llm-providers-context",
+                            class: "block text-xs text-gray-600 mb-1",
+                            {t!("llm-caps-context")}
+                        }
+                        input {
+                            id: "llm-providers-context",
+                            class: INPUT,
+                            r#type: "number",
+                            min: "1",
+                            value: "{context}",
+                            oninput: move |e| context.set(e.value()),
+                        }
+                    }
+                    div {
+                        label {
+                            r#for: "llm-providers-currency",
+                            class: "block text-xs text-gray-600 mb-1",
+                            {t!("llm-caps-currency")}
+                        }
+                        input {
+                            id: "llm-providers-currency",
+                            class: INPUT,
+                            r#type: "text",
+                            maxlength: "3",
+                            placeholder: "EUR",
+                            value: "{currency}",
+                            oninput: move |e| currency.set(e.value()),
+                        }
+                    }
+                    div {
+                        label {
+                            r#for: "llm-providers-price-in",
+                            class: "block text-xs text-gray-600 mb-1",
+                            {t!("llm-caps-price-in")}
+                        }
+                        input {
+                            id: "llm-providers-price-in",
+                            class: INPUT,
+                            r#type: "number",
+                            min: "0",
+                            step: "any",
+                            value: "{price_in}",
+                            oninput: move |e| price_in.set(e.value()),
+                        }
+                    }
+                    div {
+                        label {
+                            r#for: "llm-providers-price-out",
+                            class: "block text-xs text-gray-600 mb-1",
+                            {t!("llm-caps-price-out")}
+                        }
+                        input {
+                            id: "llm-providers-price-out",
+                            class: INPUT,
+                            r#type: "number",
+                            min: "0",
+                            step: "any",
+                            value: "{price_out}",
+                            oninput: move |e| price_out.set(e.value()),
+                        }
+                    }
+                }
             }
             fieldset { class: "space-y-1",
                 legend { class: "block text-xs text-gray-600", {t!("llm-used-for")} }

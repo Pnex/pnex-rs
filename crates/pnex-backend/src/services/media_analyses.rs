@@ -855,6 +855,14 @@ async fn llm_call(
             tracing::warn!(error = %e, "media analysis LLM call failed");
             err_codes::MEDIA_ANALYSIS_LLM_FAILED
         })?;
+    crate::services::ai::usage::record(
+        ctx,
+        org_id,
+        cfg,
+        crate::services::ai::usage::Source::MediaAnalysis,
+        turn.usage.input_tokens,
+        turn.usage.output_tokens,
+    );
     let text = turn.text.unwrap_or_default();
     if text.trim().is_empty() {
         return Err(err_codes::MEDIA_ANALYSIS_LLM_FAILED);

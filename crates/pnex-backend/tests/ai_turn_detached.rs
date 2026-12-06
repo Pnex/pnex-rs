@@ -85,6 +85,7 @@ async fn a_dropped_request_still_ends_and_stores_the_turn() {
                     is_default: true,
                     usages: Vec::new(),
                     timeout_secs: None,
+                    capabilities: Default::default(),
                 },
             )
             .await

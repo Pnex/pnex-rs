@@ -30,6 +30,7 @@ pub mod provider;
 pub mod providers;
 pub mod site_tools;
 pub mod tools;
+pub mod usage;
 
 pub use config::{AiSettings, ResolvedAiConfig};
 pub use error::AiError;
