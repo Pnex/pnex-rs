@@ -870,6 +870,13 @@ void PnexDevice::applyProvisionAck(JsonDocument& doc) {
         Serial.printf("[PINS] %s=GPIO%u mode=%s safe=%s\n",
                       cap["label"] | "?", p.gpio, mode, p.safe_high ? "high" : "low");
     }
+    // Outputs restart at their safe level: report it, so the server never
+    // keeps a level from before the reconnect (audit 2026-12-05 #14).
+    for (const auto& p : pins_) {
+        if (p.mode == PNEX_DIGITAL_OUT || p.mode == PNEX_PWM_OUT) {
+            sendStateReport(p);
+        }
+    }
     publish_pins_to_status(pins_);
 }
 

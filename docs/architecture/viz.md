@@ -137,6 +137,8 @@ sequenceDiagram
 
 Écrire un contrôle stocke et publie une valeur (D126). Le serveur ne touche jamais un device. La valeur n'a pas de TTL : la dernière commande persiste. Chaque écriture va au stream O2 `ev_controls` : qui, quand, quelle valeur, depuis quelle surface (`via`). Deux écritures sur un contrôle à moins de 250 ms donnent 429 `control-rate-limited`. Un curseur écrit au relâchement.
 
+Un contrôle affiche le niveau réel de sa sortie. Un device rapporte le niveau de chaque sortie après chaque écriture et après chaque `ProvisionAck` (niveau sûr après une reconnexion). Si un flow déployé câble directement le contrôle sur la broche d'un `device_write` sans valeur déclarée, le serveur remplace la valeur stockée par ce niveau (`via` = `device:{slug}`). Le serveur ne publie pas ce changement : aucun flow ne s'exécute et rien ne retourne au device (D123).
+
 Le nœud `pnex-control-source` (D127, D133) s'abonne au canal de l'org. Il a un port de sortie par contrôle et aucune entrée. Avec `emit_on_start`, il relit les valeurs courantes au démarrage. Un nœud sans contrôle s'enregistre en brouillon, mais son deploy est refusé (`control_source_empty`). Le deploy refuse aussi un contrôle inconnu (`control-unknown`).
 
 Huit types de contrôle existent : `switch`, `slider`, `button`, `number`, `select`, `stepper`, `command`, `color` (D125, D137). `ControlSpec::accepts` est la seule validation, partagée entre le navigateur et le serveur. La valeur reste un nombre. Une option de `select` ou `command` ajoute sa clé dans `msg.control.option`.

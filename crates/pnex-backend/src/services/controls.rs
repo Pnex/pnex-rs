@@ -154,6 +154,109 @@ pub async fn listeners_by_control(
     Ok(out)
 }
 
+/// Value of a control read from its output pin level: a digital level is
+/// the switch's on/off value, a PWM duty is the value itself.
+pub fn value_of_level(
+    spec: &pnex_core::ui_control::ControlSpec,
+    level: &serde_json::Value,
+) -> Option<f64> {
+    match level {
+        serde_json::Value::Bool(on) => Some(if *on {
+            spec.on_value()
+        } else {
+            spec.off_value()
+        }),
+        serde_json::Value::Number(n) => n.as_f64(),
+        _ => None,
+    }
+}
+
+/// A device reported the level of an output pin: every control wired
+/// straight to that pin by a deployed flow takes this level as its value
+/// (audit 2026-12-05 #14). Only the stored value changes: nothing is
+/// published, so no flow runs and nothing goes back to the device (D123).
+pub async fn reconcile_pin_level(
+    ctx: &AppContext,
+    org_id: i64,
+    device_id: &str,
+    pin_label: &str,
+    level: &serde_json::Value,
+) -> Result<()> {
+    use crate::models::_entities::controls;
+    let pin = pin_label.trim().to_ascii_lowercase();
+    let deployed = crate::controllers::flows::deployed_flows_with_versions(&ctx.db, org_id).await?;
+    let mut ids: Vec<Uuid> = Vec::new();
+    for (_, version) in deployed {
+        let Ok(graph) = serde_json::from_value::<pnex_core::FlowGraph>(version.graph) else {
+            continue;
+        };
+        ids.extend(
+            pnex_core::control_pin_refs_of(&graph)
+                .into_iter()
+                .filter(|r| r.device_id == device_id && r.pin == pin)
+                .map(|r| r.control_id),
+        );
+    }
+    if ids.is_empty() {
+        return Ok(());
+    }
+    let rows = controls::Entity::find()
+        .filter(controls::Column::OrgId.eq(org_id))
+        .filter(controls::Column::Id.is_in(ids))
+        .all(&ctx.db)
+        .await?;
+    let Some(mut conn) = crate::services::shared_valkey::conn(&ctx.config).await else {
+        return Ok(());
+    };
+    let current = read_values(
+        Some(conn.clone()),
+        org_id,
+        &rows.iter().map(|r| r.id).collect::<Vec<_>>(),
+    )
+    .await;
+    let via =
+        Some(format!("device:{device_id}")).filter(|v| pnex_core::ui_control::valid_control_via(v));
+    for row in rows {
+        let Ok(spec) = serde_json::from_value::<pnex_core::ui_control::ControlSpec>(row.spec)
+        else {
+            continue;
+        };
+        let Some(v) = value_of_level(&spec, level) else {
+            continue;
+        };
+        if current
+            .get(&row.id)
+            .and_then(|c| c.as_ref())
+            .is_some_and(|c| c.v == v)
+        {
+            continue;
+        }
+        let event = ControlEvent {
+            control_id: row.id,
+            key: row.key,
+            value: ControlValue {
+                v,
+                ts_ms: chrono::Utc::now().timestamp_millis(),
+                by: None,
+                via: via.clone(),
+                option: spec.symbol_of(v),
+            },
+        };
+        let Ok(stored) = serde_json::to_string(&event) else {
+            continue;
+        };
+        let op = redis::AsyncCommands::set::<_, _, ()>(
+            &mut conn,
+            control_value_key(org_id, row.id),
+            stored,
+        );
+        if !matches!(tokio::time::timeout(VALKEY_TIMEOUT, op).await, Ok(Ok(()))) {
+            tracing::warn!(control = %row.id, "control reconcile: valkey write failed");
+        }
+    }
+    Ok(())
+}
+
 /// Audit trail of one write in the O2 events stream (D86 school), fired
 /// in the background: the write never waits for OpenObserve.
 pub fn record_write_event(ctx: &AppContext, org_id: i64, event: &ControlEvent) {
@@ -179,4 +282,22 @@ pub fn record_write_event(ctx: &AppContext, org_id: i64, event: &ControlEvent) {
             tracing::debug!(error = %e, "control write: audit event not recorded");
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use pnex_core::ui_control::{ControlKind, ControlSpec};
+
+    #[test]
+    fn a_pin_level_maps_to_the_control_value() {
+        let switch = ControlSpec::new(ControlKind::Switch);
+        let low = value_of_level(&switch, &serde_json::json!(false));
+        assert_eq!(low, Some(switch.off_value()));
+        let high = value_of_level(&switch, &serde_json::json!(true));
+        assert_eq!(high, Some(switch.on_value()));
+        let slider = ControlSpec::new(ControlKind::Slider);
+        assert_eq!(value_of_level(&slider, &serde_json::json!(40)), Some(40.0));
+        assert_eq!(value_of_level(&slider, &serde_json::json!("x")), None);
+    }
 }

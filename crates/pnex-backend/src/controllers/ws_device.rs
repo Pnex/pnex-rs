@@ -960,11 +960,34 @@ async fn handle_state_report(
     if name.is_empty() {
         return;
     }
-    {
+    let previous = {
         let mut lv = LAST_VALUES.lock().expect("last_values");
         lv.entry(snap.device_registry_id)
             .or_default()
-            .insert(gpio as i32, value.clone());
+            .insert(gpio as i32, value.clone())
+    };
+    // An output level that changed (a write, or the safe level after a
+    // reconnect) becomes the value of the controls driving it (audit #14).
+    if matches!(
+        pin.mode,
+        pnex_core::Mode::DigitalOut | pnex_core::Mode::PwmOut
+    ) && previous.as_ref() != Some(&value)
+    {
+        let (ctx, org, device, label, level) = (
+            ctx.clone(),
+            snap.org_id,
+            snap.device_id.clone(),
+            label.clone(),
+            value.clone(),
+        );
+        tokio::spawn(async move {
+            if let Err(e) =
+                crate::services::controls::reconcile_pin_level(&ctx, org, &device, &label, &level)
+                    .await
+            {
+                tracing::warn!(device = %device, "control reconcile failed: {e}");
+            }
+        });
     }
     // Cross-pod copy for GET /pins served by any pod (queued, never blocks).
     crate::services::last_cache::gpio_send(
@@ -1002,7 +1025,6 @@ async fn handle_state_report(
         },
         record: true,
     });
-    let _ = pin;
 }
 
 /// Gpio-less StateReport (D87) → O2 series `{org}/{device}/{metric}`,

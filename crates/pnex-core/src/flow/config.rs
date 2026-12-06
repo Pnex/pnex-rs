@@ -771,6 +771,62 @@ pub fn device_write_pin_refs_of(g: &FlowGraph) -> Vec<DeviceWritePinRef> {
     refs
 }
 
+/// Output pin a control drives: a `control-source` port wired straight to a
+/// `device-write` pin that writes the message value (no declared value).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ControlPinRef {
+    pub control_id: Uuid,
+    /// Device slug, trimmed.
+    pub device_id: String,
+    /// Pin label, normalized like [`DeviceWritePinRef::pin`].
+    pub pin: String,
+}
+
+/// Controls whose value is the level of an output pin, so a device report
+/// of that pin is the real value of the control (audit 2026-12-05 #14).
+/// shortcut: direct wires only; a control reaching the pin through other
+/// nodes keeps its last commanded value, upgrade if flows need it.
+pub fn control_pin_refs_of(g: &FlowGraph) -> Vec<ControlPinRef> {
+    let mut refs = Vec::new();
+    for source in &g.nodes {
+        let FlowNodeKind::ControlSource { config: cs } = &source.kind else {
+            continue;
+        };
+        for wiring in &source.outputs {
+            let Some(&control_id) = cs.controls.get(wiring.port) else {
+                continue;
+            };
+            for target in &wiring.targets {
+                let Some(node) = g.nodes.iter().find(|n| &n.id == target) else {
+                    continue;
+                };
+                let FlowNodeKind::DeviceWrite { config: dw } = &node.kind else {
+                    continue;
+                };
+                let row = node
+                    .inputs
+                    .iter()
+                    .find(|w| w.from == source.id && w.from_port == wiring.port)
+                    .map(|w| w.pin.as_str());
+                let pin = match (row, dw.pins.as_slice(), dw.commands.is_empty()) {
+                    (Some(row), _, _) if dw.pins.iter().any(|p| p == row) => row,
+                    (None, [only], true) => only.as_str(),
+                    _ => continue,
+                };
+                if dw.values.contains_key(pin) {
+                    continue;
+                }
+                refs.push(ControlPinRef {
+                    control_id,
+                    device_id: dw.device_id.trim().to_string(),
+                    pin: pin_key(pin).into_owned(),
+                });
+            }
+        }
+    }
+    refs
+}
+
 /// Org controls listened to by a graph (`control-source` nodes), deduplicated
 /// and sorted: "no effect" badge, deploy existence check, delete guard.
 pub fn control_refs_of(g: &FlowGraph) -> Vec<Uuid> {

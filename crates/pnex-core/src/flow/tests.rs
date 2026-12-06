@@ -3586,3 +3586,45 @@ fn agent_run_entry_keeps_texts() {
     );
     assert_eq!(entry["ticket_from"], "payload.work_ticket");
 }
+
+#[test]
+fn control_pin_refs_follow_direct_wires_to_written_pins() {
+    let (a, b, c) = (
+        uuid::Uuid::from_u128(21),
+        uuid::Uuid::from_u128(22),
+        uuid::Uuid::from_u128(23),
+    );
+    let g: FlowGraph = serde_json::from_value(serde_json::json!({
+        "nodes": [
+            {"id": "cs", "kind": "control_source",
+             "config": {"controls": [a.to_string(), b.to_string(), c.to_string()]},
+             "outputs": [
+                 {"port": 0, "targets": ["one"]},
+                 {"port": 1, "targets": ["two"]},
+                 {"port": 2, "targets": ["two", "fn"]}
+             ]},
+            {"id": "one", "kind": "device_write",
+             "config": {"device_id": " esp ", "pins": ["Relay"]}},
+            {"id": "two", "kind": "device_write",
+             "config": {"device_id": "esp", "pins": ["led", "fan"], "values": {"fan": true}},
+             "inputs": [
+                 {"pin": "led", "from": "cs", "from_port": 1},
+                 {"pin": "fan", "from": "cs", "from_port": 2}
+             ]},
+            {"id": "fn", "kind": "debug"}
+        ]
+    }))
+    .unwrap();
+    let refs: Vec<(uuid::Uuid, String, String)> = control_pin_refs_of(&g)
+        .into_iter()
+        .map(|r| (r.control_id, r.device_id, r.pin))
+        .collect();
+    // c writes a declared value: its value is not the pin level.
+    assert_eq!(
+        refs,
+        [
+            (a, "esp".to_string(), "relay".to_string()),
+            (b, "esp".to_string(), "led".to_string())
+        ]
+    );
+}
