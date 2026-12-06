@@ -135,7 +135,7 @@ pub(super) fn ControlSourceForm(
                 for id in missing {
                     li {
                         key: "{id}",
-                        class: "flex items-center justify-between gap-2 px-2 py-1 rounded bg-red-50 border border-red-200",
+                        class: "flex items-center justify-between gap-2 px-2 py-1 rounded-md bg-red-50 border border-red-200",
                         span { class: "text-xs text-red-700", {t!("flows-control-source-missing")} }
                         if can_write {
                             button {
@@ -187,7 +187,7 @@ fn ControlRow(
     let id = control.id;
     let kind = kind_text(control.spec.kind);
     rsx! {
-        li { class: "flex items-center gap-2 px-2 py-1 rounded bg-gray-50 border border-gray-200",
+        li { class: "flex items-center gap-2 px-2 py-1 rounded-md bg-gray-50 border border-gray-200",
             input {
                 r#type: "checkbox",
                 checked,
@@ -202,7 +202,7 @@ fn ControlRow(
                 }
             }
             if let Some(p) = port {
-                span { class: "text-xs text-signal-700 bg-signal-50 rounded px-1.5",
+                span { class: "text-xs text-signal-700 bg-signal-50 rounded-md px-1.5",
                     {t!("flows-control-source-port", port : p + 1)}
                 }
             }

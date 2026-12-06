@@ -14,19 +14,19 @@ Commit lu : `c94837ae`, plus l'arbre de travail non commité du même jour. La p
 
 | # | Statut | Commit | Note |
 |---|---|---|---|
-| 1 | corrigé | | Classe `scene` (`dark.css`) : `white` et les gris gardent leurs valeurs de jour sur un média. 17 scènes en `scene bg-black`. Les fonds inversés (boutons, pastilles, consoles) passent en `bg-ink`. `design_guard` refuse `bg-gray-900` et un `bg-black` sans `scene`. `gate.rs` et `server_url.rs` : fond retiré, caché par le dégradé. |
-| 2 | corrigé | | `system.rs` (2), `notifications.rs`, `trust_ca.rs` composent `Modal` et `MODAL_FOOTER`. |
-| 3 | corrigé | | Classes de `PANEL` dans 10 fichiers : Système, Statut plateforme, Flux, Événements, Modèles, envois de notifications, rétention de l'assistant. |
-| 4 | corrigé | | Jetons `cat-1` … `cat-8` dans `tailwind.css` et `dark.css`. Les 6 palettes y passent. Les états de Vision Lab et des cartes Maison passent par `ok` / `warn` / `idle` / `alarm` / `signal`. Les palettes des cadres de détection (Vision Lab, modèles, caméras) restent en hex : elles se dessinent sur une photo. |
-| 5 | corrigé | | `pipelines/modes.rs` et `cases/workspace/palette.rs` composent `TAB_BAR` / `TAB` / `TAB_ACTIVE`. |
-| 6 | corrigé | | `lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100`. |
-| 7 | corrigé | | 6 textes en `gray-500`. Rejeté pour `media/preview.rs:284` et `poi_preview.rs:221` : ils sont sur une scène noire, où `gray-400` contraste mieux. |
-| 8 | corrigé | | `transition-[width]`. |
+| 1 | corrigé | `38310b2c` | Classe `scene` (`dark.css`) : `white` et les gris gardent leurs valeurs de jour sur un média. 17 scènes en `scene bg-black`. Les fonds inversés (boutons, pastilles, consoles) passent en `bg-ink`. `design_guard` refuse `bg-gray-900` et un `bg-black` sans `scene`. `gate.rs` et `server_url.rs` : fond retiré, caché par le dégradé. |
+| 2 | corrigé | `38310b2c` | `system.rs` (2), `notifications.rs`, `trust_ca.rs` composent `Modal` et `MODAL_FOOTER`. |
+| 3 | corrigé | `38310b2c` | Classes de `PANEL` dans 10 fichiers : Système, Statut plateforme, Flux, Événements, Modèles, envois de notifications, rétention de l'assistant. |
+| 4 | corrigé | `38310b2c` | Jetons `cat-1` … `cat-8` dans `tailwind.css` et `dark.css`. Les 6 palettes y passent. Les états de Vision Lab et des cartes Maison passent par `ok` / `warn` / `idle` / `alarm` / `signal`. Les palettes des cadres de détection (Vision Lab, modèles, caméras) restent en hex : elles se dessinent sur une photo. |
+| 5 | corrigé | `38310b2c` | `pipelines/modes.rs` et `cases/workspace/palette.rs` composent `TAB_BAR` / `TAB` / `TAB_ACTIVE`. |
+| 6 | corrigé | `38310b2c` | `lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100`. |
+| 7 | corrigé | `38310b2c` | 6 textes en `gray-500`. Rejeté pour `media/preview.rs:284` et `poi_preview.rs:221` : ils sont sur une scène noire, où `gray-400` contraste mieux. |
+| 8 | corrigé | `38310b2c` | `transition-[width]`. |
 | 9 | à vérifier | | à confirmer au rendu |
-| 10 | en cours | | 263 `rounded` nus → `rounded-md` dans 84 fichiers. Reste `components/flow_editor/` et 6 fichiers de `pages/pipelines/`, édités par une autre session. La règle `design_guard` vient après eux. Les marques de moins de 12 px gardent `rounded-sm`. |
-| 11 | corrigé | | 12 libellés en « service de mesures », « serveur de connexion », « cache live ». Règles `lexicon_guard` (FR et EN), avec exception pour `system-`, `admin-`, `err-o2-` et `toast-system-`. |
-| 12 | corrigé | | 67 libellés en « appareil », avec élision. Les routes, clés et variables `{ $device }` gardent `device`. Règle `lexicon_guard`, avec exception pour `pins-not-provisioned`, qui cite `/ws/device`. |
-| 13 | corrigé | | Ligne au lexique. Définition dans l'aide du panneau Debug (`flows-debug-hint`) : l'éditeur n'a pas de panneau d'aide générale. |
+| 10 | corrigé | `38310b2c` + suivant | 291 `rounded` nus → `rounded-md`. `design_guard` refuse `rounded` nu. Les marques de moins de 12 px gardent `rounded-sm`. Les 228 `rounded-full` sont hors de ce choix : la règle §2 les admet pour les états, avatars, interrupteurs et bouton flottant. |
+| 11 | corrigé | `38310b2c` | 12 libellés en « service de mesures », « serveur de connexion », « cache live ». Règles `lexicon_guard` (FR et EN), avec exception pour `system-`, `admin-`, `err-o2-` et `toast-system-`. |
+| 12 | corrigé | `38310b2c` | 67 libellés en « appareil », avec élision. Les routes, clés et variables `{ $device }` gardent `device`. Règle `lexicon_guard`, avec exception pour `pins-not-provisioned`, qui cite `/ws/device`. |
+| 13 | corrigé | `38310b2c` | Ligne au lexique. Définition dans l'aide du panneau Debug (`flows-debug-hint`) : l'éditeur n'a pas de panneau d'aide générale. |
 
 ## 1. Lecture du code
 

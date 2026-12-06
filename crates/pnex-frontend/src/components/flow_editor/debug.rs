@@ -69,12 +69,12 @@ pub(crate) fn DebugDrawer(flow_id: i64, on_close: Callback<()>) -> Element {
                                             {entry.name.clone().unwrap_or_else(|| entry.node_id.clone())}
                                         }
                                         if entry.source == "pnex-display" {
-                                            span { class: "inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-cyan-100 text-cyan-800",
+                                            span { class: "inline-flex items-center px-1.5 py-0.5 rounded-md text-xs font-medium bg-cyan-100 text-cyan-800",
                                                 {t!("flows-debug-display-tag")}
                                             }
                                         }
                                         if entry.source == "pnex-status" {
-                                            span { class: "inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800",
+                                            span { class: "inline-flex items-center px-1.5 py-0.5 rounded-md text-xs font-medium bg-amber-100 text-amber-800",
                                                 {t!("flows-debug-status-tag")}
                                             }
                                         }

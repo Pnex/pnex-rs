@@ -171,7 +171,7 @@ pub(super) fn VisionZoneForm(
                     if let Some([x, y]) = z.points.first() {
                         span {
                             key: "label-{z.name}",
-                            class: "absolute px-1 rounded bg-fuchsia-600 text-white text-xs pointer-events-none",
+                            class: "absolute px-1 rounded-md bg-fuchsia-600 text-white text-xs pointer-events-none",
                             style: "left: calc({x} * 100%); top: calc({y} * 100%);",
                             "{z.name}"
                         }

@@ -270,7 +270,7 @@ pub(super) fn LineageView(node: String, steps: Vec<String>) -> Element {
                                 for (i, s) in steps.iter().enumerate() {
                                     li {
                                         key: "{i}",
-                                        class: "rounded border border-line bg-surface px-2 py-0.5 font-mono text-xs text-slate",
+                                        class: "rounded-md border border-line bg-surface px-2 py-0.5 font-mono text-xs text-slate",
                                         "{s}"
                                     }
                                 }
@@ -382,7 +382,7 @@ fn NodeBox(
         (false, false) => t!("pipe-lineage-writes", tables : n.via.join(", ")).to_string(),
     };
     let shape = match n.kind {
-        LineageKind::Table => "rounded border-l-4 border-l-ink",
+        LineageKind::Table => "rounded-md border-l-4 border-l-ink",
         LineageKind::Type => "rounded-full bg-signal-soft px-5",
         LineageKind::Flow => "rounded-lg border-dashed",
         _ => "rounded-lg",

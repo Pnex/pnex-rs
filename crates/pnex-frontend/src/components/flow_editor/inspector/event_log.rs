@@ -55,7 +55,7 @@ pub(super) fn EventLogForm(mut cx: EditorCx, initial: EventLogConfig, can_write:
                     Some(name) => rsx! {
                         span { class: "text-xs text-gray-500 mt-1 block",
                             {t!("flows-event-log-stream-preview")}
-                            code { class: "ml-1 px-1 rounded bg-gray-100", "{name}" }
+                            code { class: "ml-1 px-1 rounded-md bg-gray-100", "{name}" }
                         }
                     },
                     None => rsx! {

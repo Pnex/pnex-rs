@@ -644,7 +644,7 @@ fn DeclaredValuePicker(
             }
             select {
                 id: "{field_id}",
-                class: "px-2 py-0.5 border border-gray-300 rounded text-xs",
+                class: "px-2 py-0.5 border border-gray-300 rounded-md text-xs",
                 disabled: !can_write,
                 onchange: move |event| {
                     let declared = match event.value().as_str() {
@@ -676,7 +676,7 @@ fn DeclaredValuePicker(
                 span { class: "inline-flex items-center gap-1",
                     input {
                         r#type: "number",
-                        class: "w-16 px-2 py-0.5 border border-gray-300 rounded text-xs",
+                        class: "w-16 px-2 py-0.5 border border-gray-300 rounded-md text-xs",
                         aria_label: t!("flows-device-write-value-duty"),
                         min: "0",
                         max: "100",

@@ -50,7 +50,7 @@ pub(super) fn SiteCrawlForm(
                 {t!("flows-site-crawl-max-pages")}
                 input {
                     r#type: "number",
-                    class: "mt-1 w-full rounded border border-gray-300 px-2 py-1 text-sm",
+                    class: "mt-1 w-full rounded-md border border-gray-300 px-2 py-1 text-sm",
                     min: "1",
                     max: "2000",
                     disabled: !can_write,

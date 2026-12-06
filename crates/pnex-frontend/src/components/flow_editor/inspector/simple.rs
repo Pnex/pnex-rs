@@ -65,7 +65,7 @@ pub(super) fn MetricForm(
             if !preview.cloned().is_empty() {
                 p { class: "text-xs text-gray-500",
                     span { class: "font-medium", {t!("flows-metric-preview")} }
-                    code { class: "ml-1 px-1 rounded bg-gray-100", {preview.cloned()} }
+                    code { class: "ml-1 px-1 rounded-md bg-gray-100", {preview.cloned()} }
                 }
             }
             p { class: "text-xs text-gray-500", {t!("flows-metric-labels-help", id : flow_id)} }
@@ -126,7 +126,7 @@ fn MetricLabelRow(
     rsx! {
         div { class: "flex gap-1 items-center",
             input {
-                class: "w-28 px-2 py-1 border border-gray-300 rounded text-xs font-mono",
+                class: "w-28 px-2 py-1 border border-gray-300 rounded-md text-xs font-mono",
                 placeholder: t!("flows-metric-label-name"),
                 value: "{name}",
                 disabled: !can_write,
@@ -136,7 +136,7 @@ fn MetricLabelRow(
                 },
             }
             input {
-                class: "flex-1 px-2 py-1 border border-gray-300 rounded text-xs font-mono",
+                class: "flex-1 px-2 py-1 border border-gray-300 rounded-md text-xs font-mono",
                 placeholder: t!("flows-metric-label-source"),
                 value: "{source}",
                 disabled: !can_write,

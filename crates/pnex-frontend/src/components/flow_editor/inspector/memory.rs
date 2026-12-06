@@ -238,7 +238,7 @@ pub(super) fn MemoryReadForm(
                     for (i, k) in current.keys.iter().cloned().enumerate() {
                         li {
                             key: "{k}",
-                            class: "flex items-center justify-between gap-2 px-2 py-1 rounded bg-gray-50 border border-gray-200",
+                            class: "flex items-center justify-between gap-2 px-2 py-1 rounded-md bg-gray-50 border border-gray-200",
                             code { class: "text-xs", "{k}" }
                             if can_write {
                                 button {

@@ -22,6 +22,9 @@ fn violation(token: &str) -> Option<&'static str> {
     if token.contains("blue-") {
         return Some("the signal cyan is `signal-*`, not the stock blue scale");
     }
+    if token == "rounded" {
+        return Some("radius from §2: `rounded-md` (control), `rounded-lg` (surface), `rounded-sm` (mark under 12 px)");
+    }
     if token == "bg-gray-900" {
         return Some("dark.css turns gray-900 light: a media scene is `scene bg-black`, an inverted fill is `bg-ink`");
     }
@@ -124,6 +127,8 @@ fn violation_rules() {
     assert!(violation("text-xs").is_none());
     assert!(violation("text-[var(--x)]").is_none());
     assert!(violation("bg-gray-900").is_some());
+    assert!(violation("rounded").is_some());
+    assert!(violation("rounded-md").is_none());
     assert!(scene_violation("relative bg-black").is_some());
     assert!(scene_violation("scene bg-black p-3").is_none());
     assert!(scene_violation("bg-black/60 text-white").is_none());

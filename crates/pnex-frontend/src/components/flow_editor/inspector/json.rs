@@ -338,7 +338,7 @@ fn JsonNameRow(
     rsx! {
         div { class: "flex gap-1 items-center",
             input {
-                class: "flex-1 px-2 py-1 border border-gray-300 rounded text-xs font-mono",
+                class: "flex-1 px-2 py-1 border border-gray-300 rounded-md text-xs font-mono",
                 placeholder: "{placeholder}",
                 value: "{value}",
                 disabled: !can_write,

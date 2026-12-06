@@ -226,7 +226,7 @@ pub(super) fn NotifyForm(mut cx: EditorCx, initial: NotifyNodeConfig, can_write:
                             for var_name in &template_vars_now {
                                 span {
                                     key: "{var_name}",
-                                    class: "px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 text-xs font-mono",
+                                    class: "px-1.5 py-0.5 rounded-md bg-purple-50 text-purple-700 text-xs font-mono",
                                     {format!("{{{{ {var_name} }}}}")}
                                 }
                             }
@@ -377,7 +377,7 @@ pub(super) fn NotifyForm(mut cx: EditorCx, initial: NotifyNodeConfig, can_write:
                         label { class: "text-xs text-gray-500 space-y-0.5 block",
                             {t!("flows-notify-antispam-max")}
                             input {
-                                class: "w-full px-2 py-1 border border-gray-300 rounded text-sm bg-white disabled:bg-gray-50",
+                                class: "w-full px-2 py-1 border border-gray-300 rounded-md text-sm bg-white disabled:bg-gray-50",
                                 r#type: "number",
                                 min: "1",
                                 value: "{anti_max.read()}",
@@ -391,7 +391,7 @@ pub(super) fn NotifyForm(mut cx: EditorCx, initial: NotifyNodeConfig, can_write:
                         label { class: "text-xs text-gray-500 space-y-0.5 block",
                             {t!("flows-notify-antispam-window")}
                             input {
-                                class: "w-full px-2 py-1 border border-gray-300 rounded text-sm bg-white disabled:bg-gray-50",
+                                class: "w-full px-2 py-1 border border-gray-300 rounded-md text-sm bg-white disabled:bg-gray-50",
                                 r#type: "number",
                                 min: "1",
                                 value: "{anti_window_min.read()}",
@@ -441,7 +441,7 @@ fn NotifyChannelRow(
     rsx! {
         div { class: "flex gap-1 items-center",
             select {
-                class: "flex-1 px-2 py-1 border border-gray-300 rounded text-xs bg-white disabled:bg-gray-50",
+                class: "flex-1 px-2 py-1 border border-gray-300 rounded-md text-xs bg-white disabled:bg-gray-50",
                 disabled: !can_write,
                 value: "{channel_id}",
                 onchange: move |event| on_pick.call((index, event.value())),
@@ -468,7 +468,7 @@ fn NotifyVarRow(
         div { class: "flex gap-1 items-center",
             span { class: "w-28 shrink-0 truncate text-xs font-mono text-gray-600", "{name}" }
             input {
-                class: "flex-1 px-2 py-1 border border-gray-300 rounded text-xs font-mono",
+                class: "flex-1 px-2 py-1 border border-gray-300 rounded-md text-xs font-mono",
                 placeholder: t!("flows-inspector-var-value-placeholder"),
                 value: "{value}",
                 disabled: !can_write,

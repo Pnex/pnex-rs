@@ -187,7 +187,7 @@ pub(super) fn HttpFetchForm(
                 HttpFetchAuth::Basic { .. } => rsx! {
                     div { class: "grid grid-cols-2 gap-2",
                         input {
-                            class: "px-2 py-1 border border-gray-300 rounded text-xs",
+                            class: "px-2 py-1 border border-gray-300 rounded-md text-xs",
                             placeholder: t!("flows-http-fetch-username"),
                             value: "{auth_username}",
                             disabled: !can_write,
@@ -242,7 +242,7 @@ pub(super) fn HttpFetchForm(
                 HttpFetchAuth::Header { .. } => rsx! {
                     div { class: "grid grid-cols-2 gap-2",
                         input {
-                            class: "px-2 py-1 border border-gray-300 rounded text-xs font-mono",
+                            class: "px-2 py-1 border border-gray-300 rounded-md text-xs font-mono",
                             placeholder: t!("flows-http-fetch-header-name"),
                             value: "{auth_name}",
                             disabled: !can_write,
@@ -391,7 +391,7 @@ pub(super) fn HttpFetchForm(
                 div { class: "space-y-1",
                     div { class: "grid grid-cols-2 gap-2",
                         input {
-                            class: "px-2 py-1 border border-gray-300 rounded text-xs font-mono",
+                            class: "px-2 py-1 border border-gray-300 rounded-md text-xs font-mono",
                             placeholder: t!("flows-http-fetch-proxy-url"),
                             value: "{proxy_url}",
                             disabled: !can_write,
@@ -408,7 +408,7 @@ pub(super) fn HttpFetchForm(
                             },
                         }
                         input {
-                            class: "px-2 py-1 border border-gray-300 rounded text-xs",
+                            class: "px-2 py-1 border border-gray-300 rounded-md text-xs",
                             placeholder: t!("flows-http-fetch-proxy-username"),
                             value: "{proxy_username}",
                             disabled: !can_write,
@@ -529,7 +529,7 @@ fn HttpFetchHeaderRow(
     rsx! {
         div { class: "flex gap-1 items-center",
             input {
-                class: "w-28 px-2 py-1 border border-gray-300 rounded text-xs font-mono",
+                class: "w-28 px-2 py-1 border border-gray-300 rounded-md text-xs font-mono",
                 placeholder: t!("flows-http-fetch-header-name"),
                 value: "{name}",
                 disabled: !can_write,
@@ -539,7 +539,7 @@ fn HttpFetchHeaderRow(
                 },
             }
             input {
-                class: "flex-1 px-2 py-1 border border-gray-300 rounded text-xs font-mono",
+                class: "flex-1 px-2 py-1 border border-gray-300 rounded-md text-xs font-mono",
                 placeholder: t!("flows-http-fetch-header-value"),
                 value: "{value}",
                 disabled: !can_write,
