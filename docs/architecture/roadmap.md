@@ -172,7 +172,7 @@ PE8 est le dernier lot du moteur de pipelines (`pipelines.md` §7). OP10 dépend
 | P2.18 | Recherche documentaire | P1 livrée, P2–P5 proposées. | `doc-search.md` §7 |
 | P2.19 | Dossiers | C0–C7 livrés. | `cases.md` §7 |
 | P2.20 | Calendrier GMAO | Premier lot livré. | `ontology.md` annexe B |
-| P2.21 | Éditeur de flows lisible | À cadrer. | `flow-engine.md` §7 |
+| P2.21 | Éditeur de flows lisible | Cadré (D1111–D1113), maquettes validées le 2026-12-06. Lots : `flow-engine.md` §7, point 10. | `flow-engine.md` §3.11 |
 | P2.22 | Création assistée (D225–D237) | C1 livré. | `assisted-creation.md` §7 |
 | P2.23 | Observabilité IT (OTLP, Prometheus, syslog) | Rien de codé. Repris par P2.40, jointure aux déploiements par SD8. | `it-operations.md`, `software-delivery.md` |
 | P2.24 | Sécurité logicielle et qualité | Repris par P2.38. | `software-delivery.md` |

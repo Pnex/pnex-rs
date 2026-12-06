@@ -333,6 +333,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Ensemble nommé de permissions, attribuable (iam.md D287) | Rôle | Role | le rôle d'un acteur dans un dossier |
 | Rôle donné à un membre ou à une équipe (D288) | Attribution | Assignment | pas « affectation », pas un partage |
 | Membres de l'org regroupés pour leurs accès (D286) | Équipe | Team | pas « groupe » (groupe froid, de sociétés, de nœuds) |
+| Cadre nommé qui réunit des nœuds d'un flow, sans effet sur l'exécution (flow-engine.md D1113) | Groupe de nœuds | Node group | pas « sous-flow », pas « zone », pas « groupe » seul (= groupe de menu) |
 | Unité d'autorisation `service:verbe` (D289) | Permission | Permission | une autorisation du navigateur ou du device |
 | Écran « qui peut faire quoi » (iam.md §9) | Accès | Access | pas « Partager » (lien public d'un tour) |
 | Service externe qui répond à une requête de recherche sur le web (web-presence.md D360) | Fournisseur de recherche web | Web search provider | pas « moteur de recherche » (le service tiers), pas « recherche » seule (= recherche globale D69) |
@@ -414,6 +415,29 @@ Une modale ne sert jamais à consulter. Les enregistrements et segments d'un flu
 - Le chargement passe par la gerbe (§4). Une liste vide passe par `ListStates`, jamais par un cadre pointillé écrit à la main.
 - Les onglets passent par `TAB_BAR` partout, assistant et sélecteur de ressources compris.
 - `design_guard` refuse les constantes locales, les classes de bouton écrites en ligne et les spinners faits main.
+
+### D1111 — Une seule identité pour les graphes
+
+Choix de Shan (2026-12-06), non construit. Le graphe d'un flow, le graphe d'étapes d'un pipeline et le lignage partagent un seul composant de rendu et une seule identité. Les deux références lues sont des outils de diagrammes publics : leurs règles communes sont des liens à angle droit, un fond neutre et une seule couleur d'accent.
+
+- **Fond** : `ground` avec une trame de points de 16 px. Pas de quadrillage.
+- **Nœud** : carte `surface`, filet de 1 px `line`, rayon de 6 px, sans ombre. À gauche, l'icône du kind (`kind_icon`) dans une tuile teintée de 32 px. À droite, le nom en 13 px et le kind en `font-mono` de 11 px.
+- **Familles** : six teintes sourdes, une par famille. La teinte colore seulement la tuile de l'icône. Une catégorie de palette (D109) donne sa famille par un `match` exhaustif.
+- **Couleur** : la teinte dit la famille, jamais l'état. L'état passe par le trait `signal` du dernier message, la pastille de valeur et `StateMark`.
+- **Lien** : segments horizontaux et verticaux, coude arrondi de 8 px, trait de 1,5 px `gray-400`. Pas de courbe et pas de flèche : le sens de lecture du graphe donne le sens du lien. Un port est un cercle de 7 px.
+- **Type de donnée** : un lien reste neutre, quel que soit son type. Le type s'affiche au survol du lien et en libellé sur le port.
+- **Sens de lecture** : chaque graphe a un seul sens. Un flow se lit de gauche à droite (flow-engine.md D1112). Le graphe d'étapes d'un pipeline se lit de haut en bas, le lignage de gauche à droite (pipelines.md D1114).
+
+| Famille | Teinte | Catégories de palette (D109) | Étapes de pipeline |
+|---|---|---|---|
+| Sources | `#0e7c9c` (`signal-600`) | `Triggers` | lecture d'une source |
+| Transformer | `#4a6390` | `Data`, `Code`, `Control` | transformation |
+| IA | `#7b5a94` | `Ai` | — |
+| Données | `#3d7266` | `Storage`, `Ontology`, `Ingestion` | écriture |
+| Actions | `#a4573a` | `Devices`, `Integrations` | — |
+| Afficher | `#5e6a77` (`gray-500`) | `Debug` | — |
+
+Les quatre teintes hors du thème deviennent des jetons du bloc `@theme`, avec leur fond de tuile et leur valeur en mode sombre.
 
 ## 8. Coquille d'éditeur (`EditorShell`)
 

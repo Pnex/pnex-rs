@@ -567,6 +567,8 @@ flowchart LR
 - La sonde (D944) part du nœud choisi.
 - Un pipeline de pack s'ouvre en lecture seule.
 
+Le graphe d'étapes et le lignage suivent l'identité commune des graphes (`design-system.md` D1111) : mêmes nœuds, mêmes icônes, mêmes liens à angle droit que le graphe d'un flow. Le graphe d'étapes se lit de haut en bas (D1114).
+
 L'éditeur utilise la coquille commune `EditorShell` (D222), comme l'éditeur de flows. Le partage du travail reste celui de D998 : le pipeline ingère le volume et les traitements lents, le flow réagit et organise les petites données. La palette d'un pipeline ne propose donc aucune décision d'organisation.
 
 **Lignage (D1089).**
@@ -1014,6 +1016,9 @@ Choix de Shan (2026-12-04). Le studio édite le même document YAML dans un grap
 ### D1089 — Lignage à partir d'un objet, flows compris
 Choix de Shan (2026-12-04). Le lignage se lit à partir d'un objet de données, un niveau à la fois, jamais pour toute l'org : un graphe de 10 000 pipelines ne se lit pas (§3.16). `GET /lineage/{node}` rend l'amont et l'aval de l'objet, groupés par sorte, avec leur état et un compte par groupe. `GET /lineage/{node}/neighbors` pagine un groupe. Les flows en font partie, pour montrer où passe le volume (pipelines) et où passe le réactif (flows), selon D998. L'UI montre le lignage dans un mode Lignage de la page de l'objet, à côté d'Observer et de Modifier : un graphe plein écran, aval paginé. L'appelant voit seulement les voisins qu'il peut lire. Les autres sont comptés, jamais nommés.
 
+### D1114 — Graphe d'étapes de haut en bas
+Choix de Shan (2026-12-06). Le graphe d'étapes d'un pipeline se lit de haut en bas, et le graphe d'un flow de gauche à droite. Le sens montre au premier regard le traitement par lots (pipeline) et le traitement en direct (flow), selon D998. Le graphe suit aussi l'ordre du document YAML, affiché à côté de lui. Le lignage garde le sens de gauche à droite : l'amont à gauche, l'aval à droite, une colonne par pipeline ouvert (D1089).
+
 ## 6. Interfaces
 
 ### 6.1 Document d'un pipeline du moteur
@@ -1180,6 +1185,10 @@ La page d'une Table, d'un type d'objet ou d'un flow a aussi un mode Lignage, ave
 `/pipelines/tables/:id` montre une table. Pas de lecteur commun D220, pas de « Reprendre au traitement N ».
 
 ## 7. Reste à faire
+
+**Graphes (D1111, D1114) :**
+
+- `pages/pipelines/graph.rs` trace encore des courbes et des cartes sans icône. Il doit passer au composant de graphe commun (`flow-engine.md` §7, point 10.1), de haut en bas pour le graphe d'étapes (D1114).
 
 **Lots du moteur non finis :**
 
