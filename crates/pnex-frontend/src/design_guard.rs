@@ -8,6 +8,9 @@
 
 use std::path::{Path, PathBuf};
 
+/// Written as an escape so the rsx scanners do not read it as a string opening.
+const QUOTE: char = '\u{22}';
+
 /// The guard itself names the forbidden tokens.
 const EXCLUDED_FILES: &[&str] = &["design_guard.rs"];
 
@@ -56,7 +59,7 @@ fn scene_violation(literal: &str) -> Option<&'static str> {
 
 /// Every whitespace-separated token of every string literal of a line.
 fn literal_tokens(line: &str) -> Vec<&str> {
-    line.split('"')
+    line.split(QUOTE)
         .skip(1)
         .step_by(2)
         .flat_map(str::split_whitespace)
@@ -98,7 +101,7 @@ fn class_literals_follow_the_design_system() {
             if line.trim_start().starts_with("//") {
                 continue;
             }
-            for literal in line.split('"').skip(1).step_by(2) {
+            for literal in line.split(QUOTE).skip(1).step_by(2) {
                 if let Some(rule) = scene_violation(literal) {
                     findings.push(format!("{}:{} `{literal}`: {rule}", path.display(), no + 1));
                 }
