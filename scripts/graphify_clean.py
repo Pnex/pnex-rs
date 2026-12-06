@@ -142,10 +142,42 @@ def carry_semantic(g, prev_path):
     print(f"carried {len(semantic)} semantic nodes from {prev_path}", file=sys.stderr)
 
 
+def fold_doc_twins(g):
+    """Fold the AST page node `<slug>` of a markdown file into its semantic
+    `<slug>_doc` twin, as graphify's build_from_json does on reload.
+
+    Done here because `cluster-only` reloads the graph, folds them, then its
+    shrink guard does not count the fold and refuses to write graph.json.
+    """
+    by_id = {n["id"]: n for n in g["nodes"]}
+    remap = {}
+    for nid, twin in by_id.items():
+        bare = by_id.get(nid[:-4]) if nid.endswith("_doc") else None
+        if (
+            bare
+            and twin.get("source_file")
+            and bare.get("source_file") == twin.get("source_file")
+            and twin.get("file_type") == bare.get("file_type") == "document"
+            and twin.get("node_kind") != "heading"
+            and twin.get("_origin") != "ast"
+            and bare.get("node_kind") == "page"
+        ):
+            remap[bare["id"]] = nid
+    g["nodes"] = [n for n in g["nodes"] if n["id"] not in remap]
+    for e in g["links"]:
+        e["source"] = remap.get(e["source"], e["source"])
+        e["target"] = remap.get(e["target"], e["target"])
+    g["links"] = [e for e in g["links"] if e["source"] != e["target"]]
+    for h in hyperedges(g):
+        h["nodes"] = list(dict.fromkeys(remap.get(x, x) for x in h.get("nodes", [])))
+    print(f"folded {len(remap)} doc twins", file=sys.stderr)
+
+
 def main():
     g = json.load(open(GRAPH, encoding="utf-8"))
     if len(sys.argv) > 1:
         carry_semantic(g, sys.argv[1])
+    fold_doc_twins(g)
     patterns = ignore_patterns()
     dirs, deps = local_crates()
 
