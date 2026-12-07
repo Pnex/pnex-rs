@@ -963,6 +963,61 @@ async fn http_fetch_secrets_never_stay_in_the_graph() {
     unsafe { std::env::remove_var("PNEX_FLOW_RUNTIME_TOKEN") };
 }
 
+#[tokio::test]
+#[serial]
+async fn deployed_flow_with_a_deleted_secret_takes_a_new_value() {
+    with_app(|server, ctx, alice, _bob| async move {
+        let (_, org) = provision(&server, &alice).await;
+        let (s, created) = call(
+            &server,
+            "POST",
+            "/api/v1/flows",
+            &alice,
+            org,
+            Some(json!({
+                "name": "collect",
+                "graph": http_fetch_graph(json!({"mode": "bearer", "token": { "value": "tok-OLD" }})),
+            })),
+        )
+        .await;
+        assert_eq!(s, 201, "{created}");
+        let flow_id = created["id"].as_i64().unwrap();
+        mark_deployed(&ctx, flow_id).await;
+
+        // The vault loses the value (D1105 wipe): the deployed version
+        // still references the deleted secret.
+        org_secrets::Entity::delete_many()
+            .filter(org_secrets::Column::OrgId.eq(org))
+            .exec(&ctx.db)
+            .await
+            .unwrap();
+
+        let (s, body) = call(
+            &server,
+            "PATCH",
+            &format!("/api/v1/flows/{flow_id}"),
+            &alice,
+            org,
+            Some(json!({
+                "expected_version_number": 1,
+                "graph": http_fetch_graph(json!({"mode": "bearer", "token": { "value": "tok-NEW" }})),
+            })),
+        )
+        .await;
+        assert_eq!(s, 200, "{body}");
+        let secret: Uuid = body["graph"]["nodes"][0]["config"]["auth"]["token"]["secret_id"]
+            .as_str()
+            .unwrap()
+            .parse()
+            .unwrap();
+        assert_eq!(
+            usages_of_consumer(&ctx, &flow_id.to_string()).await,
+            [("h1/auth.token".to_string(), secret)]
+        );
+    })
+    .await;
+}
+
 // ───────────────────── R9 / SEC-W2: secret bound to its destination ─────────────────────
 
 fn fetch_graph_to(url: &str, secret: &str) -> Value {

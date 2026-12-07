@@ -377,9 +377,19 @@ pub async fn set_usages<C: ConnectionTrait>(
     if refs.is_empty() {
         return Ok(());
     }
+    // A stored reference can outlive its secret (deployed version, D1105
+    // wipe): a usage of a deleted secret is skipped, never a failed save.
+    let alive: Vec<Uuid> = org_secrets::Entity::find()
+        .filter(org_secrets::Column::Id.is_in(refs.iter().map(|(_, id)| *id)))
+        .all(db)
+        .await?
+        .into_iter()
+        .map(|s| s.id)
+        .collect();
     let now: sea_orm::prelude::DateTimeWithTimeZone = chrono::Utc::now().into();
-    let rows = refs
+    let rows: Vec<_> = refs
         .iter()
+        .filter(|(_, id)| alive.contains(id))
         .map(|(field, secret_id)| secret_usages::ActiveModel {
             secret_id: Set(*secret_id),
             consumer_kind: Set(kind.as_str().to_string()),
@@ -388,8 +398,11 @@ pub async fn set_usages<C: ConnectionTrait>(
             created_at: Set(now),
             updated_at: Set(now),
             ..Default::default()
-        });
-    secret_usages::Entity::insert_many(rows).exec(db).await?;
+        })
+        .collect();
+    if !rows.is_empty() {
+        secret_usages::Entity::insert_many(rows).exec(db).await?;
+    }
     Ok(())
 }
 
