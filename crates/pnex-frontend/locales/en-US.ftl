@@ -6815,6 +6815,7 @@ web-sites-title = Websites
 web-sites-subtitle = Sites walked by navigation rules, and their last run.
 web-sites-add = Add a website
 web-sites-loading = Loading…
+web-sites-no-screenshot = No screenshot: a browser agent sends only the steps and the extracts.
 web-sites-empty = No website yet: add one to write its first rule.
 web-sites-col-site = Website
 web-sites-col-recipes = Rules

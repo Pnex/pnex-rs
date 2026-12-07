@@ -7,7 +7,7 @@
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::site_recipe::{
-    ExtractKind, RunExtract, RunStatus, RunStep, SiteRecipeRun, StepStatus,
+    ExtractKind, RunEngine, RunExtract, RunStatus, RunStep, SiteRecipeRun, StepStatus,
 };
 
 use super::{action_label, reason_label, sleep_ms, status_label};
@@ -55,6 +55,7 @@ pub(super) fn Stage(run: Option<SiteRecipeRun>, index: usize) -> Element {
         .as_ref()
         .and_then(|s| s.screenshot.as_ref())
         .map(|f| api::site_recipes::file_path(&run_id, f));
+    let has_shot = path.is_some();
     let image = use_resource(use_reactive!(|path| async move {
         match path {
             Some(p) => crate::util::media_blob_url(&p, Some("image/jpeg")).await,
@@ -64,6 +65,12 @@ pub(super) fn Stage(run: Option<SiteRecipeRun>, index: usize) -> Element {
     let url = image.read().clone().flatten();
     // While a studio run plays, the live view of the server browser.
     let running = run.as_ref().is_some_and(|r| r.status == RunStatus::Running);
+    // A browser agent sends neither screenshots nor a live view: nothing to wait for.
+    let awaits_image = has_shot
+        || (running
+            && run
+                .as_ref()
+                .is_some_and(|r| r.engine == RunEngine::ServerBrowser));
     let mut live = use_signal(|| None::<String>);
     let live_id = run_id.clone();
     use_resource(use_reactive!(|live_id, running| async move {
@@ -113,8 +120,11 @@ pub(super) fn Stage(run: Option<SiteRecipeRun>, index: usize) -> Element {
                         }
                     }
                 },
-                (Some(_), None) => rsx! {
+                (Some(_), None) if awaits_image => rsx! {
                     p { class: "text-sm text-slate", {t!("web-sites-loading")} }
+                },
+                (Some(_), None) => rsx! {
+                    p { class: "max-w-md px-6 text-center text-sm text-slate", {t!("web-sites-no-screenshot")} }
                 },
                 (None, _) => rsx! {
                     p { class: "max-w-md px-6 text-center text-sm text-slate", {t!("web-sites-run-empty")} }

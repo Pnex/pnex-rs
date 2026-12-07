@@ -6811,6 +6811,7 @@ web-sites-title = Sites web
 web-sites-subtitle = Les sites parcourus par des règles de navigation, et leur dernier passage.
 web-sites-add = Ajouter un site web
 web-sites-loading = Chargement…
+web-sites-no-screenshot = Pas de capture d'écran : un agent navigateur ne transmet que les étapes et les extraits.
 web-sites-empty = Aucun site web : ajoutez-en un pour écrire sa première règle.
 web-sites-col-site = Site web
 web-sites-col-recipes = Règles
