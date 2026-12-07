@@ -452,7 +452,9 @@ async fn intercept(
         ] }),
     )
     .await?;
-    let cdp = page.cdp.clone();
+    // Weak: a strong Arc here kept the connection alive after the run, so
+    // its close frame was never sent and Obscura ran out of connections.
+    let weak = Arc::downgrade(&page.cdp);
     let session = page.session.clone();
     let site = site.to_string();
     let main_frame = page.target.clone();
@@ -467,6 +469,7 @@ async fn intercept(
             {
                 continue;
             }
+            let Some(cdp) = weak.upgrade() else { break };
             let id = ev.params["requestId"].clone();
             // Only the tab's own page is a navigation: embedded frames
             // (videos, maps, widgets) pass the egress policy alone.
@@ -1209,6 +1212,54 @@ async fn pdf_text(bytes: Vec<u8>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The interception task must not keep the connection open once the
+    /// run drops its tab: Obscura counts every open one against
+    /// `--max-connections` (all 16 taken after 16 runs, 2026-12-06).
+    #[tokio::test]
+    async fn a_dropped_tab_closes_its_connection_despite_interception() {
+        use super::super::cdp::Cdp;
+        use futures_util::{SinkExt, StreamExt};
+        use serde_json::Value;
+        use tokio_tungstenite::tungstenite::Message;
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let browser = tokio::spawn(async move {
+            let (tcp, _) = listener.accept().await.unwrap();
+            let mut ws = tokio_tungstenite::accept_async(tcp).await.unwrap();
+            while let Some(Ok(msg)) = ws.next().await {
+                let Message::Text(text) = msg else {
+                    return Some(msg);
+                };
+                let id = serde_json::from_str::<Value>(&text).unwrap()["id"].clone();
+                let answer = json!({ "id": id, "result": {
+                    "browserContextId": "c", "targetId": "t", "sessionId": "s" } });
+                ws.send(Message::Text(answer.to_string().into()))
+                    .await
+                    .unwrap();
+            }
+            None
+        });
+        let cdp = Cdp::connect(&format!("ws://{addr}/devtools/browser/x"), None)
+            .await
+            .unwrap();
+        let tab = Tab::open(cdp).await.unwrap();
+        intercept(
+            &tab,
+            "example.com",
+            Arc::default(),
+            Arc::new(Robots::default()),
+        )
+        .await
+        .unwrap();
+        tab.close().await;
+        drop(tab);
+        let got = tokio::time::timeout(Duration::from_secs(5), browser)
+            .await
+            .expect("connection left open")
+            .unwrap();
+        assert!(matches!(got, Some(Message::Close(_))), "{got:?}");
+    }
 
     /// Live probe of a CDP endpoint: `PNEX_BROWSER_URL=http://127.0.0.1:9222
     /// cargo test -p pnex-backend browser_probe -- --ignored --nocapture`.
