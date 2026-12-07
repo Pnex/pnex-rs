@@ -119,7 +119,10 @@ const SPARK_H: f64 = 40.0;
 /// Consumption of a flow over [`FLOW_DAYS`]: header chip, panel on click.
 #[component]
 pub fn FlowUsageChip(flow_id: i64) -> Element {
-    let mut open = use_signal(|| false);
+    // Panel anchor `(left, top)` in viewport pixels; `None` = closed. The
+    // panel is `fixed`: the editor header scrolls (overflow) and clips it.
+    let mut open = use_signal(|| None::<(f64, f64)>);
+    let mut chip = use_signal(|| None::<std::rc::Rc<MountedData>>);
     // Read once per editor opening: the server writes a point a minute.
     let usage = use_resource(move || async move { crate::api::flows::usage(flow_id).await.ok() });
     let llm = use_resource(move || async move {
@@ -160,7 +163,7 @@ pub fn FlowUsageChip(flow_id: i64) -> Element {
         .collect();
     let cpu_path = spark_path(&cpu, SPARK_W, SPARK_H, true);
     let mem_path = spark_path(&mem, SPARK_W, SPARK_H, false);
-    let is_open = open();
+    let is_open = open().is_some();
     let chip_class = if is_open {
         "inline-flex items-center gap-1.5 rounded-full border border-signal bg-signal-soft px-2.5 py-0.5 text-xs font-medium text-gray-900 active:scale-[0.97] transition-transform"
     } else {
@@ -168,17 +171,30 @@ pub fn FlowUsageChip(flow_id: i64) -> Element {
     };
     let calls = totals.calls;
     rsx! {
-        div { class: "relative",
+        div {
             button {
                 class: "{chip_class}",
                 aria_expanded: if is_open { "true" } else { "false" },
                 aria_label: t!("flow-usage-open"),
-                onclick: move |_| open.toggle(),
+                onmounted: move |e| chip.set(Some(e.data())),
+                onclick: move |_| async move {
+                    if open().is_some() {
+                        open.set(None);
+                        return;
+                    }
+                    let Some(m) = chip.cloned() else {
+                        return;
+                    };
+                    if let Ok(r) = m.get_client_rect().await {
+                        open.set(Some((r.origin.x, r.origin.y + r.size.height + 6.0)));
+                    }
+                },
                 {label}
             }
-            if is_open {
+            if let Some((left, top)) = open() {
                 section {
-                    class: "absolute left-0 top-8 z-30 w-[24rem] max-w-[90vw] rounded-lg border border-line bg-white p-4 shadow-lg flex flex-col gap-4 text-gray-900",
+                    class: "fixed z-50 w-[24rem] max-w-[90vw] rounded-lg border border-line bg-white p-4 shadow-lg flex flex-col gap-4 text-gray-900",
+                    style: "left: min({left}px, calc(100vw - min(24rem, 90vw) - 8px)); top: {top}px;",
                     aria_label: t!("flow-usage-title", days : FLOW_DAYS),
                     h2 { class: "text-sm font-semibold", {t!("flow-usage-title", days : FLOW_DAYS)} }
                     div { class: "flex flex-col gap-1.5",
