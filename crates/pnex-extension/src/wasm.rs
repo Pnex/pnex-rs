@@ -234,6 +234,10 @@ pub async fn unpair() -> Result<(), JsValue> {
 
 thread_local! {
     static RUNNING: RefCell<bool> = const { RefCell::new(false) };
+    /// The live link: a task started before a reconnect sends on the new one.
+    static LINK: RefCell<Option<Rc<RefCell<Shared>>>> = const { RefCell::new(None) };
+    /// Messages waiting for a link (RunStep, RunDone… sent while offline).
+    static OUTBOX: RefCell<std::collections::VecDeque<String>> = const { RefCell::new(std::collections::VecDeque::new()) };
 }
 
 /// Delay before a mission blocked on a site permission asks again.
@@ -282,6 +286,9 @@ impl Status {
 
 async fn agent_loop() {
     let mut backoff = 2_000.0;
+    // Outlives a session: tasks of the previous link may still play in their
+    // tab, so a reconnect must not replay their runs nor open a second tab.
+    let plan = Rc::new(RefCell::new(Plan::default()));
     loop {
         let Some(creds) = load_creds().await else {
             Status::default().publish();
@@ -291,7 +298,7 @@ async fn agent_loop() {
         match Session::open(&creds).await {
             Ok(session) => {
                 backoff = 2_000.0;
-                session.run().await;
+                session.run(plan.clone()).await;
             }
             Err(e) => {
                 console_log(&format!("PNeX agent: connection failed ({e})"));
@@ -404,23 +411,22 @@ impl Session {
         })
     }
 
+    /// Sends on the live link, or keeps the message until the next one (a
+    /// ping is only worth sending now).
     fn send(&self, msg: &AgentMsg) {
         let Ok(plain) = serde_json::to_string(msg) else {
             return;
         };
-        let mut sh = self.shared.borrow_mut();
-        let socket = sh.socket;
-        if let Some(link) = sh.link.as_mut() {
-            let wire = link.seal_text(&plain);
-            host::ws_send(socket, &wire);
-        } else {
-            host::debug_log("PNeX agent: link closed, message dropped");
+        if matches!(msg, AgentMsg::Ping) && !link_up() {
+            return;
         }
+        OUTBOX.with(|o| o.borrow_mut().push_back(plain));
+        flush();
     }
 
-    async fn run(self) {
+    async fn run(self, plan: Rc<RefCell<Plan>>) {
         let this = Rc::new(self);
-        let plan = Rc::new(RefCell::new(Plan::default()));
+        LINK.with(|l| *l.borrow_mut() = Some(this.shared.clone()));
         let mut status = Status {
             paired: true,
             name: this.creds.name.clone(),
@@ -434,6 +440,7 @@ impl Session {
                 break;
             }
             status.connected = this.shared.borrow().link.is_some();
+            flush();
             let inbox = std::mem::take(&mut this.shared.borrow_mut().inbox);
             for msg in inbox {
                 match msg {
@@ -602,6 +609,36 @@ impl Session {
         let socket = this.shared.borrow().socket;
         host::ws_close(socket);
     }
+}
+
+fn link_up() -> bool {
+    LINK.with(|l| {
+        l.borrow()
+            .as_ref()
+            .is_some_and(|sh| !sh.borrow().closed && sh.borrow().link.is_some())
+    })
+}
+
+/// Sends the waiting messages, in order, once the live link is up.
+fn flush() {
+    if !link_up() {
+        return;
+    }
+    LINK.with(|l| {
+        let Some(shared) = l.borrow().clone() else {
+            return;
+        };
+        let mut sh = shared.borrow_mut();
+        let socket = sh.socket;
+        let Some(link) = sh.link.as_mut() else {
+            return;
+        };
+        OUTBOX.with(|o| {
+            for plain in o.borrow_mut().drain(..) {
+                host::ws_send(socket, &link.seal_text(&plain));
+            }
+        });
+    });
 }
 
 /// Missions held and their schedule.
