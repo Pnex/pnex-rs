@@ -489,6 +489,7 @@ graphe, chemin, historique, notifications et contexte de l'assistant.
 | D297 | Graphe, impact et chemin sur le sous-graphe visible |
 | D298 | Classification des propriétés : `public`, `internal`, `personal`, `sensitive` (liste fermée, livrée par `crm.md` D442) |
 | D299 | Historique : auteur = identité tamponnée par le serveur. Compte supprimé = pierre tombale pseudonyme |
+| D1115 | Invitation par lien à usage unique, envoyé par le serveur de mail choisi ou copié. Inscription par déploiement : sur invitation ou ouverte. Le compte Rauthy est créé à l'ouverture du lien. Proposé le 2026-12-07, à coder |
 
 Choix tranchés (2026-10-19) :
 - **MCP et assistant** : ni gestion des accès, ni clé d'accès.
@@ -504,6 +505,30 @@ Choix tranchés (2026-10-19) :
 - **Rauthy authentifie, PNEX autorise.** Une équipe appartient à une org, Rauthy est commun à la
   plateforme. Un groupe Rauthy ne change qu'au renouvellement du jeton, ce qui casse la révocation
   immédiate. Aucune liaison de groupes Rauthy n'est prévue.
+
+Invitations (D1115, actée le 2026-12-07, à coder) :
+- **Lien à usage unique.** Une invitation (SEC-72) porte un lien `/join/<jeton>`, valable 14 jours,
+  consommé à l'usage. L'admin le copie pour le transmettre lui-même, ou le fait envoyer par mail.
+  Il choisit le serveur : mail système ou canal `smtp` de l'org. Le modèle est un modèle de notice,
+  en français et en anglais. La CLI affiche le lien. Régénérer le lien annule l'ancien.
+- **L'adresse reste la preuve.** Le lien guide, il n'autorise pas : on rejoint l'org avec l'adresse
+  invitée, vérifiée par Rauthy, comme aujourd'hui.
+- **Inscription par déploiement.** `sur invitation` : l'inscription Rauthy est fermée, un compte
+  naît seulement d'un lien. `ouverte` (SaaS) : l'inscription Rauthy est ouverte, un compte sans
+  invitation crée sa propre org et en devient propriétaire. La fermeture se fait dans Rauthy. Le
+  réglage PNeX ne règle que l'affichage et le premier parcours.
+- **Compte créé à l'ouverture du lien.** Si l'adresse n'a pas de compte, PNeX le crée par l'API
+  admin de Rauthy, dans la langue de l'invité. Une clé Rauthy limitée à la création de comptes
+  suffit, rangée dans les secrets de la plateforme. Une invitation jamais ouverte ne crée aucun
+  compte. Sans cette clé, l'invité doit déjà avoir un compte.
+- **Les mails de sécurité restent à Rauthy.** Mot de passe, vérification et alerte de connexion.
+  Rauthy 0.38 envoie toujours le mail « nouveau mot de passe » à la création, et ne rend pas le
+  lien. Un invité sans compte reçoit donc deux mails : l'invitation de PNeX, puis celui de Rauthy.
+  On règle ce dernier par `[[templates]]` (sujet, titre, texte, en français), et
+  `post_reset_redirect_uri` ramène dans PNeX. La mise en page des mails Rauthy ne change qu'en
+  recompilant Rauthy. La voie propre est de proposer des modèles au projet Rauthy.
+- **À côté.** Les alertes de connexion de Rauthy montrent une IP interne (`100.64.x`) : l'ingress ne
+  transmet pas l'IP réelle. Elle est à corriger côté proxy.
 
 ## 15. Mise en œuvre
 
