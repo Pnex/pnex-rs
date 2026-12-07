@@ -24,7 +24,14 @@ function exec(details) {
   // The agent's tabs are loaded before any read: waiting for "document_idle"
   // (idle tasks, throttled in a hidden tab) only delays or hangs it.
   const run = api.scripting.executeScript({ injectImmediately: true, ...details });
-  return Promise.race([run, timeout]).finally(() => clearTimeout(timer));
+  return Promise.race([run, timeout])
+    .catch((e) => {
+      // A tab that stopped answering stays broken (frozen by the browser's
+      // energy saver): close it so the next run starts in a fresh one.
+      if (e?.message === "tab-timeout") close_tab(details.target.tabId);
+      throw e;
+    })
+    .finally(() => clearTimeout(timer));
 }
 
 // ── HTTP ────────────────────────────────────────────────────────────────
@@ -209,6 +216,11 @@ export async function agent_tab(id, url) {
   // The caller's id map dies with the agent session (reconnect, worker restart):
   // reuse the tab this agent already opened on the same site instead of leaking one.
   tab ??= await ownTabOn(url);
+  // A frozen or discarded tab runs no script: replace it.
+  if (tab && (tab.frozen || tab.discarded)) {
+    await close_tab(tab.id);
+    tab = null;
+  }
   const wait = (tabId) => loaded(tabId, 30000);
   if (tab) {
     const ready = wait(tab.id);
@@ -263,10 +275,9 @@ async function groupTab(tabId) {
     const { "pnex.group": known } = await api.storage.session.get("pnex.group");
     const exists = known != null && (await api.tabGroups.get(known).catch(() => null));
     const groupId = await api.tabs.group(exists ? { groupId: known, tabIds: [tabId] } : { tabIds: [tabId] });
-    if (!exists) {
-      await api.tabGroups.update(groupId, { title: "PNeX", color: "blue", collapsed: true });
-      await api.storage.session.set({ "pnex.group": groupId });
-    }
+    // Kept expanded: the tabs of a collapsed group often freeze, and a frozen tab runs no script.
+    await api.tabGroups.update(groupId, exists ? { collapsed: false } : { title: "PNeX", color: "blue", collapsed: false });
+    if (!exists) await api.storage.session.set({ "pnex.group": groupId });
   } catch {
     // Grouping is cosmetic.
   }
