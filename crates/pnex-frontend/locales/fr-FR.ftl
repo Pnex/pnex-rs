@@ -2624,6 +2624,7 @@ system-cluster-clustered = Cluster
 system-cluster-api = API
 system-cluster-flows = Flux
 system-cluster-api-flows = API + flux
+system-metric-host-nodes = Nœuds
 system-metric-machine-kind = Type de machine
 system-metric-arch = Architecture
 system-metric-cpu-count = Cœurs CPU

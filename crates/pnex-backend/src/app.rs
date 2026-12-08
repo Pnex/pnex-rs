@@ -303,6 +303,8 @@ impl Hooks for App {
         crate::services::camera::spawn_bus(ctx).await;
         // Cross-pod device command bus (D107; no-op without Valkey).
         crate::services::device_bus::spawn(ctx).await;
+        // Host facts of this machine, for the platform status page.
+        crate::services::system_status::spawn_host_publisher(ctx).await;
         crate::services::video::spawn_pruner(ctx);
         crate::services::media_ingest::capture::spawn_supervisor(ctx);
         crate::services::media_ingest::segments::spawn_pruner(ctx);

@@ -83,8 +83,9 @@ pub fn AdminStatus() -> Element {
                 },
                 Some(Ok(report)) => rsx! {
                     div { class: "grid gap-4 md:grid-cols-2 xl:grid-cols-3",
-                        for comp in report.components.clone() {
-                            ComponentCard { key: "{comp.key}", comp }
+                        // Several host cards (one per machine) share a key.
+                        for (i, comp) in report.components.clone().into_iter().enumerate() {
+                            ComponentCard { key: "{i}-{comp.key}", comp }
                         }
                     }
                 },
@@ -272,12 +273,135 @@ fn ComponentCard(comp: ComponentStatus) -> Element {
                     {detail}
                 }
             }
-            dl { class: "space-y-2",
-                for (i, m) in comp.metrics.iter().cloned().enumerate() {
-                    MetricRow { key: "{i}", metric: m }
+            if comp.key == "topology" {
+                TopologyNodes { metrics: comp.metrics.clone() }
+            } else {
+                dl { class: "space-y-2",
+                    for (i, m) in comp.metrics.iter().cloned().enumerate() {
+                        MetricRow { key: "{i}", metric: m }
+                    }
                 }
             }
         }
+    }
+}
+
+/// Server process of the topology card: its role and the tasks it holds.
+#[derive(Clone, PartialEq)]
+struct TopoNode {
+    name: String,
+    role: Option<String>,
+    tasks: Vec<StatusMetric>,
+}
+
+/// Groups `cluster_node` and `cluster_lease` metrics by node. A lease text
+/// is `pod · version · age` (`system_status/topology.rs::lease_text`).
+fn topology_nodes(metrics: &[StatusMetric]) -> Vec<TopoNode> {
+    let mut nodes: Vec<TopoNode> = Vec::new();
+    for m in metrics {
+        let text = m.text.clone().unwrap_or_default();
+        let (name, role) = match m.key.as_str() {
+            "cluster_node" => (m.label.clone().unwrap_or_default(), Some(text)),
+            "cluster_lease" => (text.split(" · ").next().unwrap_or("").to_string(), None),
+            _ => continue,
+        };
+        let i = match nodes.iter().position(|n| n.name == name) {
+            Some(i) => i,
+            None => {
+                nodes.push(TopoNode {
+                    name,
+                    role: None,
+                    tasks: Vec::new(),
+                });
+                nodes.len() - 1
+            }
+        };
+        if role.is_some() {
+            nodes[i].role = role;
+        } else {
+            nodes[i].tasks.push(m.clone());
+        }
+    }
+    nodes.sort_by(|a, b| a.name.cmp(&b.name));
+    nodes
+}
+
+/// Topology card body: the cluster facts, then one block per node.
+#[component]
+fn TopologyNodes(metrics: Vec<StatusMetric>) -> Element {
+    let nodes = topology_nodes(&metrics);
+    let facts: Vec<StatusMetric> = metrics
+        .iter()
+        .filter(|m| m.key != "cluster_node" && m.key != "cluster_lease")
+        .cloned()
+        .collect();
+    rsx! {
+        dl { class: "space-y-2",
+            for (i, m) in facts.into_iter().enumerate() {
+                MetricRow { key: "{i}", metric: m }
+            }
+        }
+        ul { class: "space-y-2",
+            for node in nodes {
+                li {
+                    key: "{node.name}",
+                    class: "rounded-md border border-line p-3 space-y-2",
+                    div { class: "flex flex-wrap items-center justify-between gap-2",
+                        span { class: "font-mono text-xs text-gray-900 break-all", "{node.name}" }
+                        if let Some(role) = node.role.clone() {
+                            span { class: "px-2 py-0.5 rounded-full bg-gray-100 text-xs text-gray-700",
+                                {resolve(&format!("system-cluster-{}", role.replace('_', "-")), None)}
+                            }
+                        }
+                    }
+                    if !node.tasks.is_empty() {
+                        div { class: "flex flex-wrap gap-1",
+                            for task in node.tasks.clone() {
+                                span {
+                                    key: "{task.label.clone().unwrap_or_default()}",
+                                    class: "px-1.5 py-0.5 rounded-md bg-gray-50 border border-line font-mono text-xs text-gray-600",
+                                    title: task.text.clone().unwrap_or_default(),
+                                    {task.label.clone().unwrap_or_default().trim_start_matches("task:").to_string()}
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod topology_tests {
+    use super::*;
+
+    fn text(key: &str, label: &str, text: &str) -> StatusMetric {
+        StatusMetric {
+            key: key.into(),
+            unit: MetricUnit::Text,
+            value: None,
+            text: Some(text.into()),
+            total: None,
+            label: Some(label.into()),
+        }
+    }
+
+    #[test]
+    fn leases_group_under_their_node() {
+        let nodes = topology_nodes(&[
+            text("cluster_runtime", "", "kubernetes"),
+            text("cluster_lease", "flow-placement", "api-1 · 0.3.0 · 5h"),
+            text("cluster_lease", "task:a", "worker-1 · 0.3.0 · 4h"),
+            text("cluster_lease", "task:b", "worker-1 · 0.3.0 · 5h"),
+            text("cluster_node", "worker-1", "flows"),
+        ]);
+        assert_eq!(nodes.len(), 2);
+        assert_eq!(nodes[0].name, "api-1");
+        assert_eq!(nodes[0].tasks.len(), 1);
+        assert_eq!(nodes[1].name, "worker-1");
+        assert_eq!(nodes[1].tasks.len(), 2);
+        assert!(nodes[1].role.is_some());
     }
 }
 

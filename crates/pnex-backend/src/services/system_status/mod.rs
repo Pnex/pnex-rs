@@ -75,26 +75,19 @@ pub async fn collect(ctx: &AppContext) -> SystemStatus {
         probe_openobserve(ctx),
         probe_valkey(ctx),
         probe_object_storage(ctx),
-        probe_host(ctx),
+        probe_hosts(ctx),
         topology::probe(ctx),
         probe_ai(ctx),
         probe_secrets(ctx),
     );
+    let mut components = vec![database, rauthy, openobserve, valkey, objects];
+    components.extend(host_status);
+    components.extend([topology, ai, secrets]);
     SystemStatus {
         server_version: crate::app::app_version(),
         deployment_mode: DeploymentMode::from_env().into(),
         generated_at: chrono::Utc::now().to_rfc3339(),
-        components: vec![
-            database,
-            rauthy,
-            openobserve,
-            valkey,
-            objects,
-            host_status,
-            topology,
-            ai,
-            secrets,
-        ],
+        components,
     }
 }
 
@@ -398,6 +391,125 @@ async fn probe_object_storage(ctx: &AppContext) -> ComponentStatus {
     out
 }
 
+/// Valkey key of a process's host facts: `<prefix><boot id>:<node>`.
+const HOST_KEY_PREFIX: &str = "pnex:host:v1:";
+const HOST_PUBLISH_EVERY: Duration = Duration::from_secs(30);
+const HOST_TTL_SECS: u64 = 90;
+
+/// Publishes this process's host facts every 30 s (no-op without Valkey),
+/// so that the status page shows every machine of the cluster.
+pub async fn spawn_host_publisher(ctx: &AppContext) {
+    use redis::AsyncCommands;
+    let Some(mut conn) = crate::services::last_cache::connect_opt(&ctx.config).await else {
+        return;
+    };
+    let node = topology::node_name(crate::services::device_bus::pod_id()).to_string();
+    let boot = host::boot_id().unwrap_or_else(|| node.clone());
+    let key = format!("{HOST_KEY_PREFIX}{boot}:{node}");
+    let ctx = ctx.clone();
+    tokio::spawn(async move {
+        loop {
+            if let Ok(json) = serde_json::to_string(&probe_host(&ctx).await) {
+                if let Err(e) = conn.set_ex::<_, _, ()>(&key, json, HOST_TTL_SECS).await {
+                    tracing::debug!(error = %e, "host facts: publish failed");
+                }
+            }
+            tokio::time::sleep(HOST_PUBLISH_EVERY).await;
+        }
+    });
+}
+
+/// One card per machine, from the facts each process publishes; this
+/// process's machine alone without Valkey or before the first publish.
+async fn probe_hosts(ctx: &AppContext) -> Vec<ComponentStatus> {
+    let published = tokio::time::timeout(PROBE_TIMEOUT, published_hosts(ctx))
+        .await
+        .ok()
+        .flatten()
+        .unwrap_or_default();
+    let machines = group_hosts(published);
+    if machines.is_empty() {
+        vec![probe_host(ctx).await]
+    } else {
+        machines
+    }
+}
+
+/// `(key, facts)` of every published host entry.
+async fn published_hosts(ctx: &AppContext) -> Option<Vec<(String, String)>> {
+    let url = ValkeySettings::from_config(&ctx.config).and_then(|s| s.url)?;
+    let client = redis::Client::open(url.as_str()).ok()?;
+    let mut conn = client.get_multiplexed_async_connection().await.ok()?;
+    let mut keys: Vec<String> = Vec::new();
+    let mut cursor = 0u64;
+    loop {
+        let (next, batch): (u64, Vec<String>) = redis::cmd("SCAN")
+            .arg(cursor)
+            .arg("MATCH")
+            .arg(format!("{HOST_KEY_PREFIX}*"))
+            .arg("COUNT")
+            .arg(500)
+            .query_async(&mut conn)
+            .await
+            .ok()?;
+        keys.extend(batch);
+        cursor = next;
+        if cursor == 0 {
+            break;
+        }
+    }
+    if keys.is_empty() {
+        return Some(Vec::new());
+    }
+    let values: Vec<Option<String>> = redis::cmd("MGET")
+        .arg(&keys)
+        .query_async(&mut conn)
+        .await
+        .ok()?;
+    Some(
+        keys.into_iter()
+            .zip(values)
+            .filter_map(|(k, v)| Some((k, v?)))
+            .collect(),
+    )
+}
+
+/// Groups published entries by boot id: the facts of the first node, with
+/// the `host_nodes` metric listing every node of that machine.
+fn group_hosts(entries: Vec<(String, String)>) -> Vec<ComponentStatus> {
+    let mut machines: std::collections::BTreeMap<String, (ComponentStatus, Vec<String>)> =
+        Default::default();
+    for (key, json) in entries {
+        let Some((boot, node)) = key
+            .strip_prefix(HOST_KEY_PREFIX)
+            .and_then(|rest| rest.split_once(':'))
+        else {
+            continue;
+        };
+        let Ok(facts) = serde_json::from_str::<ComponentStatus>(&json) else {
+            continue;
+        };
+        machines
+            .entry(boot.to_string())
+            .or_insert_with(|| (facts, Vec::new()))
+            .1
+            .push(node.to_string());
+    }
+    let mut out: Vec<ComponentStatus> = machines
+        .into_values()
+        .map(|(mut facts, mut nodes)| {
+            nodes.sort();
+            facts
+                .metrics
+                .insert(0, text_metric("host_nodes", nodes.join(", ")));
+            facts
+        })
+        .collect();
+    out.sort_by(|a, b| a.metrics[0].text.cmp(&b.metrics[0].text));
+    out
+}
+
+/// Host facts of this process's machine.
 async fn probe_host(ctx: &AppContext) -> ComponentStatus {
     let mut out = component("host", OK);
     if !cfg!(target_os = "linux") {
@@ -480,6 +592,34 @@ async fn probe_host(ctx: &AppContext) -> ComponentStatus {
         out.detail = Some("less than 10% disk space available".into());
     }
     out
+}
+
+#[cfg(test)]
+mod host_tests {
+    use super::*;
+
+    fn entry(boot: &str, node: &str, kind: &str) -> (String, String) {
+        let mut facts = component("host", OK);
+        facts.metrics.push(text_metric("machine_kind", kind));
+        (
+            format!("{HOST_KEY_PREFIX}{boot}:{node}"),
+            serde_json::to_string(&facts).unwrap(),
+        )
+    }
+
+    #[test]
+    fn nodes_of_one_machine_share_a_card() {
+        let cards = group_hosts(vec![
+            entry("b2", "worker-1", "vm"),
+            entry("b1", "api-1", "vm"),
+            entry("b2", "api-2", "vm"),
+            ("pnex:host:v1:bad".into(), "{}".into()),
+        ]);
+        assert_eq!(cards.len(), 2);
+        assert_eq!(cards[0].metrics[0].text.as_deref(), Some("api-1"));
+        assert_eq!(cards[1].metrics[0].text.as_deref(), Some("api-2, worker-1"));
+        assert_eq!(cards[1].metrics[1].key, "machine_kind");
+    }
 }
 
 /// Vault keyring (security.md D112, S8): write key, rows still under an

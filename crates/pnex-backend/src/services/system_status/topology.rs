@@ -32,7 +32,7 @@ fn runtime() -> &'static str {
 }
 
 /// Node name of a bus or lease identity (`<host>:<pid>:<ms>`, `api:<host>:…`).
-fn node_name(identity: &str) -> &str {
+pub(super) fn node_name(identity: &str) -> &str {
     let identity = identity.strip_prefix("api:").unwrap_or(identity);
     identity.split(':').next().unwrap_or(identity)
 }

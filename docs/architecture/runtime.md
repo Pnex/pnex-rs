@@ -364,11 +364,11 @@ O2 exige un début de plage aligné sur l'heure. Le serveur arrondit donc le dé
 | Valkey | `PING`, `INFO` | mémoire, version |
 | Stockage objets | `Operator::check()` par bucket | tailles par le catalogue en base, jamais de listing de bucket |
 | Topologie | environnement, abonnés `pnex:devcmd:v1:*`, `flow_workers` vivants, bail `flow-placement` | un nœud par ligne avec son rôle. Dégradé sans flow-worker vivant ou sans contrôleur. |
-| Machine hôte | `statvfs`, `/proc`, device-tree, DMI | disque, RAM, charge, type (VM, conteneur, machine nue) |
+| Machine hôte | `statvfs`, `/proc`, device-tree, DMI, publiés par chaque serveur dans `pnex:host:v1:<boot_id>:<nœud>` (30 s, TTL 90 s) | une carte par machine (même `boot_id`) avec ses nœuds : disque, RAM, charge, type (VM, conteneur, machine nue) |
 | Service IA | fournisseurs d'org (D119) | nombre de fournisseurs |
 | Coffre de secrets | trousseau `PNEX_SECRETS_KEYS`, `org_secrets` | clés, secrets sous une ancienne clé (`security.md`) |
 
-Les workers de file ne publient pas de présence : la topologie ne les liste pas.
+Les workers de file ne publient pas de présence : la topologie et les cartes de machine ne les listent pas.
 
 `GET /api/v1/system/orgs` liste chaque org avec son abonnement, sa rétention effective et sa source, son stockage O2 et son quota. La page `/admin/status` l'affiche, avec l'override éditable en ligne.
 

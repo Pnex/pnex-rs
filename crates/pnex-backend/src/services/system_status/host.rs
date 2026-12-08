@@ -90,6 +90,11 @@ pub fn uptime_secs() -> Option<f64> {
         .ok()
 }
 
+/// Kernel boot id: shared by every container of one machine, new at each boot.
+pub fn boot_id() -> Option<String> {
+    read_trimmed("/proc/sys/kernel/random/boot_id")
+}
+
 fn read_trimmed(path: &str) -> Option<String> {
     let raw = std::fs::read_to_string(path).ok()?;
     // device-tree strings are NUL-terminated.
