@@ -113,18 +113,21 @@ export class FlowEditor {
       const out: NodeBox[] = [];
       for (const g of document.querySelectorAll('#flow-canvas g[transform^="translate"]')) {
         const rect = g.querySelector(':scope > rect');
-        const title = g.querySelector(':scope > text');
+        // The <title> carries the full name; the drawn text is cut to fit.
+        const title = g.querySelector(':scope > title') ?? g.querySelector(':scope > text');
         if (!rect || !title) continue;
         const b = rect.getBoundingClientRect();
         const center = (c: Element) => {
           const r = c.getBoundingClientRect();
           return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
         };
-        const outs = [...g.querySelectorAll('circle[r="7"]')].map((c) => ({
+        // Every port has a 10 px grab halo: inputs sit on the left edge (cx 0), outputs on the right.
+        const halos = [...g.querySelectorAll('circle[r="10"]')];
+        const outs = halos.filter((c) => c.getAttribute('cx') !== '0').map((c) => ({
           ...center(c),
           label: c.parentElement?.querySelector('text')?.textContent ?? '',
         }));
-        const ins = [...g.querySelectorAll('circle[r="10"]')].map((c) => ({
+        const ins = halos.filter((c) => c.getAttribute('cx') === '0').map((c) => ({
           ...center(c),
           label:
             c.parentElement && c.parentElement.tagName === 'g' && c.parentElement !== g

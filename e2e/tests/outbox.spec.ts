@@ -49,7 +49,11 @@ test.describe('outbox', { tag: ['@ontology', '@i18n'] }, () => {
     // The type key ends the name; \b keeps `bom_line` of other packs out.
     await edit.getByRole('checkbox', { name: /\bline$/ }).check();
     await edit.getByRole('button', { name: app.t('common-save') }).click();
-    await expect(row).toContainText(/line/i);
+    // The row shows type labels, in the page's language: the API says what is followed.
+    await expect(edit).toBeHidden();
+    await expect
+      .poll(async () => (await api.list<any>('/ontology/outbox-consumers')).find((c) => c.key === key)?.object_types)
+      .toContain('line');
 
     await row.getByRole('button', { name: app.t('common-delete') }).click();
     await confirmDialog(page, app.t('onto-outbox-delete'))

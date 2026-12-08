@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import type { Page } from '@playwright/test';
 import { expect, test } from '../src/fixtures.ts';
 import { BASE_URL } from '../src/env.ts';
 import { FlowsPage } from '../src/pages/flows.ts';
@@ -17,6 +18,12 @@ const WORKER = process.env.PNEX_E2E_PIPELINE_WORKER === '1';
 const copy = (from: string, to: string) =>
   `key: copy\nsteps:\n  - sql: {as: rows, tables: {s: ${JSON.stringify(from)}}, sql: SELECT * FROM s}\n` +
   `  - write: {from: rows, table: {name: ${JSON.stringify(to)}, replace: true}}\n`;
+/** Edit mode of a pipeline: its step graph and the code column (it opens on Observe). */
+const editMode = (page: Page, app: { t: (key: string) => string }) =>
+  page.getByRole('tab', { name: app.t('pipe-mode-edit') }).click();
+/** Node `i` (1-based) of the step graph, named by its step kind. */
+const stepNode = (page: Page, app: { t: (key: string) => string }, i: number, kind: string) =>
+  page.getByTestId(`table-node-${i}. ${app.t(`pipe-step-kind-${kind}`)}`);
 /** The admin CLI to try for real, built from this checkout. */
 const CLI = process.env.PNEX_E2E_CLI;
 
@@ -93,9 +100,11 @@ test.describe('pipelines', { tag: '@pipelines' }, () => {
     await create.getByRole('button', { name: app.t('pipe-create'), exact: true }).click();
     await expect(page).toHaveURL(/\/pipelines\/[0-9a-f-]{36}$/);
 
-    // The graph reads left to right, one node per table.
-    await expect(page.getByTestId(`table-node-${raw}`)).toBeVisible();
-    await page.getByTestId(`table-node-${clean}`).click();
+    // The graph shows the steps: the query reads the table, the write fills the other.
+    await editMode(page, app);
+    await expect(stepNode(page, app, 1, 'sql')).toBeVisible();
+    await stepNode(page, app, 2, 'write').click();
+    await page.getByTestId('pipe-tab-code').click();
 
     // A query edited in the YAML is checked as typed, then saved as a new version.
     const sql = 'SELECT city, count(*) AS n FROM source GROUP BY city';
@@ -121,7 +130,8 @@ test.describe('pipelines', { tag: '@pipelines' }, () => {
       await page.reload();
       await page.getByTestId('pipe-run').click();
       await expect(page.getByTestId('build-steps')).toContainText(app.t('pipe-step-done'), { timeout: 60_000 });
-      await page.getByTestId(`table-node-${clean}`).click();
+      await editMode(page, app);
+      await stepNode(page, app, 2, 'write').click();
       await expect(page.getByTestId('table-sample')).toContainText('Nantes');
 
       // What depends on another pipeline shows what runs first, then runs both in order.
@@ -152,6 +162,7 @@ test.describe('pipelines', { tag: '@pipelines' }, () => {
       await api.delete(`/pipelines/${next.id}`);
       await api.delete(`/datasets/${(await api.list<any>('/datasets')).find((t) => t.name === finalTable).id}`);
       await app.goto(`/pipelines/${saved.id}`);
+      await editMode(page, app);
     }
 
     // A schedule set on the screen is the schedule of the pipeline, and can be removed.
@@ -166,8 +177,8 @@ test.describe('pipelines', { tag: '@pipelines' }, () => {
     await page.getByTestId('pipe-tab-code').click();
 
     if (WORKER) {
-      // Chained runs are listed, each with its steps.
-      await page.getByRole('button', { name: app.t('pipe-tab-runs') }).click();
+      // Chained runs are listed, each with its steps (Observe mode).
+      await page.getByRole('tab', { name: app.t('pipe-mode-observe') }).click();
       await expect(page.getByTestId('pipe-runs')).toContainText(app.t('pipe-run-done'));
       await app.goto('/pipelines');
       await main.getByRole('button', { name: app.t('pipe-tab-builds') }).click();
@@ -185,6 +196,7 @@ test.describe('pipelines', { tag: '@pipelines' }, () => {
 
     // Deleted from the screen; a computed table stays.
     await page.reload();
+    await editMode(page, app);
     await page.getByRole('button', { name: app.t('pipe-tab-schedule') }).click();
     await page.getByRole('button', { name: app.t('pipe-delete-pipeline') }).click();
     await confirmDialog(page, app.t('pipe-delete-pipeline')).getByRole('button', { name: app.t('pipe-delete') }).click();
@@ -232,7 +244,9 @@ test.describe('pipelines', { tag: '@pipelines' }, () => {
       document: copy(`${slug}_phone`, `${slug}_out`),
     });
     await app.goto(`/pipelines/${made.id}`);
-    await page.getByTestId(`table-node-${slug}_out`).click();
+    await editMode(page, app);
+    await stepNode(page, app, 2, 'write').click();
+    await page.getByTestId('pipe-tab-code').click();
     await expect(page.getByTestId('pipe-yaml')).toBeVisible();
     await expect(page.getByTestId('pipe-save')).toBeInViewport();
     await api.delete(`/pipelines/${made.id}`);
@@ -382,7 +396,8 @@ test.describe('pipelines', { tag: '@pipelines' }, () => {
 
     // The table it reads does not exist yet: made from here, then loaded.
     await app.goto(`/pipelines/${made.id}`);
-    await page.getByTestId(`table-node-${list}`).click();
+    await editMode(page, app);
+    await stepNode(page, app, 1, 'sql').click();
     await expect(page.getByText(app.t('pipe-table-missing'))).toBeVisible();
     await page.getByTestId('pipe-table-create').click();
     await expect(page).toHaveURL(/\/pipelines\/tables\//);
@@ -396,12 +411,13 @@ test.describe('pipelines', { tag: '@pipelines' }, () => {
     if (WORKER) {
       // The probe writes nothing and says what the run would write.
       await app.goto(`/pipelines/${made.id}`);
+      await editMode(page, app);
       await page.getByTestId('pipe-probe').click();
       await expect(page.getByTestId('pipe-objects-preview')).toBeVisible({ timeout: 60_000 });
       await expect(page.getByTestId('pipe-objects-counts')).toContainText(/\b2\b/);
       await page.getByTestId('pipe-run').click();
       await expect(page.getByTestId('build-steps')).toContainText(app.t('pipe-step-done'), { timeout: 60_000 });
-      await page.getByRole('button', { name: app.t('pipe-tab-runs') }).click();
+      await page.getByRole('tab', { name: app.t('pipe-mode-observe') }).click();
       await page.getByTestId('pipe-run-steps-toggle').first().click();
       await expect(page.getByTestId('pipe-run-steps')).toContainText('write');
       await expect(page.getByTestId('pipe-run-steps').getByTestId('pipe-objects-counts')).toContainText(/\b2\b/);
@@ -426,11 +442,13 @@ test.describe('pipelines in French', { tag: ['@pipelines', '@i18n'] }, () => {
     await expect(page.getByRole('main')).toContainText(t('pipe-table-versions'));
     await expect(page.getByTestId('table-sample')).toBeVisible();
     await app.goto(`/pipelines/${made.id}`);
-    await page.getByTestId(`table-node-${slug}_i18n_out`).click();
+    await expect(page.getByRole('main')).toContainText(t('pipe-tab-runs'));
+    await editMode(page, app);
+    await stepNode(page, app, 2, 'write').click();
+    await page.getByTestId('pipe-tab-step').click();
+    await page.getByRole('button', { name: t('pipe-tab-schedule'), exact: true }).click();
+    await page.getByTestId('pipe-tab-code').click();
     await expect(page.getByTestId('pipe-yaml')).toBeVisible();
-    for (const tab of ['pipe-tab-code', 'pipe-tab-runs', 'pipe-tab-schedule']) {
-      await page.getByRole('button', { name: t(tab) }).click();
-    }
     await api.delete(`/pipelines/${made.id}`);
     await api.delete(`/datasets/${table.id}`);
   });

@@ -139,7 +139,7 @@ test.describe('ontology', { tag: ['@ontology', '@i18n'] }, () => {
     await expect(ids).toContainText(`S-${site.id}`);
     // Removed by hand after a confirmation: the panel goes with its last identity.
     await ids.getByTestId('onto-external-id-remove').click();
-    await page.getByRole('alertdialog').getByRole('button', { name: /remove/i }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: app.t('onto-external-id-remove') }).click();
     await expect(ids).toHaveCount(0);
     const back = await api.get(`/ontology/objects/${site.id}/external-ids`);
     expect(back.results).toHaveLength(0);

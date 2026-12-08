@@ -48,6 +48,13 @@ async function run(crm: Api, name: string, patch: (node: any) => void = () => {}
 const object = (crm: Api, type_key: string, title: string, properties: object = {}) =>
   crm.post('/ontology/objects', { type_key, title, properties });
 
+/** An establishment: map pins are system objects, made as a POI, then given their pack properties. */
+const mapPin = async (crm: Api, label: string, properties: object) => {
+  const poi = await crm.post<{ id: string }>('/pois', { label, latitude: 47.2, longitude: -1.55 });
+  const pin = (await query(crm, 'map_pin')).find((o: any) => o.native_id === poi.id);
+  return crm.put(`/ontology/objects/${pin.id}`, { properties, expected_version: pin.version });
+};
+
 const link = (crm: Api, link_type: string, source: { id: string }, target: { id: string }, attributes?: object) =>
   crm.post('/ontology/links', { link_type, source_id: source.id, target_id: target.id, attributes });
 
@@ -677,7 +684,7 @@ test.describe('crm flows on the runtime', { tag: '@crm' }, () => {
       const account = await object(crm, 'organization', 'ACME INDUSTRIE', { siren: '100000009', account_status: 'customer' });
       // The sites the import Establishments writes (its pipeline: partner_watch.rs).
       for (const [siret, created_on] of [['10000000900011', today], ['10000000900029', '2001-01-01']]) {
-        const pin = await object(crm, 'map_pin', 'ACME INDUSTRIE', { siret, created_on, administrative_state: 'active' });
+        const pin = await mapPin(crm, 'ACME INDUSTRIE', { siret, created_on, administrative_state: 'active' });
         await link(crm, 'establishment_of', pin, account);
       }
 

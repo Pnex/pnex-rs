@@ -131,7 +131,7 @@ export class FunctionEditor {
       return { ok: false, outputs: {}, error: error ?? '' };
     }
     const outputs: Record<string, unknown> = {};
-    for (const row of await dlg.locator('div.bg-gray-900:has(> span.font-mono)').all()) {
+    for (const row of await dlg.locator('div:has(> span.font-mono)').all()) {
       const label = ((await row.locator('span').first().textContent()) ?? '').split(' · ')[0].trim();
       const pre = row.locator('pre');
       if (!(await pre.count())) continue;
