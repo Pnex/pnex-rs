@@ -334,8 +334,9 @@ test.describe('pipelines', { tag: '@pipelines' }, () => {
       .toBeGreaterThan(0);
 
     await editor.stop();
-    await flows.open();
-    await flows.delete(name);
+    // Cleanup by the API: with the flows of parallel tests, its row may sit on another page.
+    const [flow] = await api.named<{ id: number; name: string }>('/flows', name);
+    await api.delete(`/flows/${flow.id}`);
     await api.delete(`/datasets/${table.id}`);
   });
 
