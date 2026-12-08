@@ -432,7 +432,7 @@ fn PipelineList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
                         page.set(0);
                     },
                     {t!("pipe-board-all")}
-                    span { class: "tabular-nums opacity-70", " {all}" }
+                    span { class: "tabular-nums", " {all}" }
                 }
                 for c in counts {
                     button {
@@ -444,7 +444,7 @@ fn PipelineList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
                             page.set(0);
                         },
                         "{progress::state_label(c.state)}"
-                        span { class: "tabular-nums opacity-70", " {c.count}" }
+                        span { class: "tabular-nums", " {c.count}" }
                     }
                 }
             }
