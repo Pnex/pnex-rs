@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Statut | Périmètre validé le 2026-11-03. OP1 en grande partie livré. OP2, OP3, OP5 (hors AN4) et OP9 livrés. État des lots au **§11** |
+| Statut | Périmètre validé le 2026-11-03. OP1 en grande partie livré. OP2, OP3, OP5 et OP9 livrés. État des lots au **§11** |
 | Numérotation | **D551…D568**, lots **OP1…OP15** |
 | Repose sur | `ontology.md`, `pipelines.md`, `iam.md`, `proposals.md`, `agents.md` (§3.3), `viz.md`, `security.md` §8, `app-builder.md`, `external-apps.md` |
 | Sécurité | Chaque lot passe `security.md` §6. Un finding = une ligne SEC-n au §7 |
@@ -69,7 +69,7 @@ Relevé du 2026-11-03. L'état détaillé de chaque capacité est dans les docs 
 | Lot | Capacités | Point de départ | Dépend de |
 |---|---|---|---|
 | **OP1** | Tables versionnées (transactions, historique, retour dans le temps), lignage amont et aval, santé des données, ordonnanceur à dépendances, type d'objet adossé à une Table | Rien (provenance par objet D184 seulement) | — |
-| **OP2** | Framework de connecteurs, bases (D352), SaaS et ERP, stockage cloud, écoute de webhooks, CDC, tables virtuelles, écriture retour déclarative | Fichier, URL, API, IMAP, RTSP | OP1 |
+| **OP2** | Framework de connecteurs, bases (D352), SaaS et ERP, écoute de webhooks. Hors OP2 : stockage cloud externe (D796), CDC, tables virtuelles, écriture retour (D797, forme D1069) | Fichier, URL, API, IMAP, RTSP | OP1 |
 | **OP3** | Droits par ligne (I4, I5), marquages obligatoires, habilitations utilisateur, accès par finalité, justification d'accès, détection de données sensibles, pseudonymisation, SAML, export d'audit, droits des personnes | Colonnes sensibles D442, audit D294 | — |
 | **OP4** | Branches transverses : données, ontologie, applications, flows ; revue et fusion ; polymorphisme (interfaces) d'ontologie | Versions par document | OP1 |
 | **OP5** | Agrégats d'objets, analyse tabulaire sans code, canevas d'analyse objets et séries, SQL en lecture, règles sans code avec rejeu historique, blocs vivants dans les pages | Dashboards de type, flows | OP1 |
@@ -101,7 +101,7 @@ lignage, personne ne le déclare à la main.
 
 Lecture, écriture retour et CDC passent par un cadre commun, en liste blanche d'egress (R8), avec
 les secrets au coffre. L'écriture retour vers un système externe est une action de l'ontologie,
-soumise à D563. Les connecteurs CRM et ERP (D369) démarrent à OP2. Forme de l'écriture retour :
+soumise à D563. Les connecteurs CRM et ERP démarrent à OP2. Ils s'appuient sur l'identité externe (D369). Forme de l'écriture retour :
 `ontology.md` D1069.
 
 ### D556 — Branches : un seul mécanisme transverse
@@ -422,7 +422,7 @@ gère rappel, retour arrière, fenêtres de maintenance et approbations. Il donn
 déploiement, et des bundles signés pour l'air-gap.
 
 Chaque déploiement tire en sortant (modèle D386) : **aucun kubeconfig central**. `agents.md`
-§13 reste vrai pour la fabric. OP12 dégèle le hub de kits, kits payants admis.
+§3.18 reste vrai pour la fabric. OP12 dégèle le hub de kits, kits payants admis.
 
 ### D565 — IA
 
@@ -457,7 +457,7 @@ noyau.
 | Tout-Rust (`pipelines.md`, décisions #5, #18) | Ni Python ni JVM | Cœur en Rust ; Python en déploiement séparé (D553) |
 | D353 | Moteur SQL « sur besoin mesuré » | Retenu (D557) |
 | D355 | Studio sans canevas de graphe | Canevas admis pour les pipelines à plusieurs étapes (OP1) |
-| D369 | Connecteurs CRM/ERP non planifiés | Planifiés à OP2, écriture retour par action et D563 (D555) |
+| D369 | Identité externe codée au premier connecteur CRM ou ERP, non planifié | Connecteurs planifiés à OP2, écriture retour par action et D563 (D555). D369 est livrée (`ontology.md`) |
 | D374 | Seul un humain décide | Agent désigné, hors liste réservée (D563) |
 | D119 | Pas de LLM plateforme | Option d'un déploiement géré (D565) |
 | D123, D144, D391 | Aucune action physique par agent | Action gouvernée, à la livraison d'OP10 (D564) |

@@ -1,6 +1,6 @@
 # Couches géographiques et fournisseurs géo
 
-Liens : `viz.md` (D27 carte, D37 regroupement des sites, D38 positions GPS), `media.md` (D21 octets hors base, MediaStore), `agents.md` (jobs par capacité), `ontology.md` (D181 temps des objets, D184 provenance), `security.md` §9 (D110 coffre, D116, D119 fournisseurs d'org), `runtime.md` §3.6 (D108 Valkey), `labor-market.md` (M5, M6), `roadmap.md` (P2.16, décision #20).
+Liens : `viz.md` (D27 carte, D37 regroupement des sites, D38 positions GPS), `media.md` (D21 octets hors base, MediaStore), `agents.md` (jobs par capacité), `ontology.md` (D181 temps des objets, D184 provenance), `security.md` §9 (D110 coffre, D116, D119 fournisseurs d'org), `runtime.md` §3.7 (D108 Valkey), `labor-market.md` (M5, M6), `roadmap.md` (P2.16, décision #20).
 
 ## 1. Résumé
 

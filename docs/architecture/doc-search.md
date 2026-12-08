@@ -1,6 +1,6 @@
 # Documents et recherche IA
 
-Entrée roadmap P2.18, décision #22. Liens : `media.md` (bibliothèque D21, versions, MediaStore), `ai-assistant.md` (D142–D145, §9.3 règle d'extension), `security.md` (R1–R20, R8 egress, fournisseurs d'org D110, D116, D119), `ontology.md` (liens D179, provenance D184), `pages.md` (index partagé), `geo-layers.md` (image Postgres étendue), `vision.md` (inférence `tract`).
+Entrée roadmap P2.18, décision #22. Liens : `media.md` (bibliothèque D21, versions, MediaStore), `ai-assistant.md` (D142–D145, §9.3 règle d'extension), `security.md` (R1–R23, R8 egress, fournisseurs d'org D110, D116, D119), `ontology.md` (liens D179, provenance D184), `pages.md` (index partagé), `geo-layers.md` (image Postgres étendue), `vision.md` (inférence `tract`).
 
 ## 1. Résumé
 

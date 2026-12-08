@@ -181,8 +181,8 @@ prouver l'équivalence D287 avant la bascule. Il reste disponible :
 - Le spec documente sur chaque 403 d'org la permission exigée (`openapi.rs`).
 - Restent dans les handlers : la propriété d'un objet (auteur d'un commentaire), le `write_role` des
   types d'ontologie (`ontology-write-forbidden`) et les règles propriétaire de `orgs/{id}/…`.
-- Les routes `orgs/{id}/…` utilisent l'extracteur `AuthUser` avec l'org du chemin. Elles sont hors
-  moteur.
+- Les routes `orgs/{id}/…` passent par `OrgContext`, sauf `leave` (opération `User`). L'org du
+  chemin doit être celle de `X-Org-Id`, sinon 403 `org-path-mismatch` (SEC-75).
 
 ### 5.2 Assistant IA
 
@@ -437,8 +437,9 @@ recharge à chaque changement d'org, à partir de `me/permissions`.
 - Registre `security.md` §7 : SEC-47 (`share_token` en clair), SEC-48 (auteur fourni par le client),
   SEC-53 (page générée), SEC-74 (sockets, corrigé).
 
-**Danger :** Une opération absente du registre n'est pas contrôlée par l'extracteur. Seule la garde
-`tests/iam.rs` empêche de la livrer. Ne désactivez jamais cette garde.
+**Danger :** ne mettez jamais une route d'org sous `/_*`, `/ws/*` ou `/internal/*` sans contrôle
+propre. Ces routes passent l'extracteur sans entrée au registre (`services::iam::off_spec`). Toute
+autre route absente du registre reçoit 403 `access-denied` (SEC-80).
 
 ## 12. Exigences
 
@@ -554,7 +555,7 @@ config:
 ---
 flowchart LR
   i0[I0 registre ✔] --> i1[I1 moteur ✔]
-  i1 --> i2[I2 droits exposés ✔]
+  i1 --> i2[I2 droits exposés, partiel]
   i1 --> i3[I3 rôles, équipes ✔]
   i3 --> i4[I4 lectures filtrées]
   i4 --> i5[I5 ontologie fine]
@@ -579,9 +580,8 @@ Reste à faire :
   aujourd'hui), équipes et attributions sur la page Organisations.
 - **D292** : cache compilé avec invalidation Valkey, si la latence l'exige.
 - **D294** : écran de consultation de `iam_decisions`.
-- **D299** : `author_user_id` tamponné et pierre tombale (SEC-48).
+- **D299** : pierre tombale de l'auteur. L'auteur tiré du principal est livré par D1066 (SEC-48).
 - `case-role` (« Rôle dans le dossier ») doit être renommé, par exemple « Fonction » (§3).
-- Les routes `orgs/{id}/…` restent hors moteur.
 
 Questions ouvertes (choix de Shan) :
 - **Compte de service qui écrit pour un SaaS tiers** (`partners.md` D300) : objets, liens et

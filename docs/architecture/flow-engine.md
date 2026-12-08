@@ -542,21 +542,20 @@ pub usage_7d: Option<FlowUsageTotals>,
 2. **Coût par engine** (environ 250 Ko par nœud) : à profiler dans le fork.
 3. **Journal d'événements partitionné** par org : aujourd'hui, un message en vol pendant une bascule est perdu.
 4. **`LAST_VALUES` des pins** reste local à un pod : à servir depuis le cache live Valkey.
-5. **E2E avec devices physiques** sur deux pods (device sur A, flow sur B) : non joué sur matériel.
-6. **Manifests k8s** dans `pnex-deploy` (`POD_IP`, secret du jeton cluster, `terminationGracePeriodSeconds` ≥ `drain_timeout`). Exigences opérationnelles : `runtime.md` §3.6.
-7. **Mesure mémoire sur Pi** : manuelle. Le job CI `arm-check` couvre seulement la compilation croisée.
-8. **Nœuds `join`, `csv`, `file`** : cassés en partie en amont, non projetés. À réévaluer.
-9. **Starlark** : pas de capture de `print` dans `logs`.
-10. **Éditeur lisible, suite** (§3.11, D1111–D1113) :
+5. **Manifests k8s** dans `pnex-deploy` (`POD_IP`, secret du jeton cluster, `terminationGracePeriodSeconds` ≥ `drain_timeout`). Exigences opérationnelles : `runtime.md` §3.6.
+6. **Mesure mémoire sur Pi** : manuelle. Le job CI `arm-check` couvre seulement la compilation croisée.
+7. **Nœuds `join`, `csv`, `file`** : cassés en partie en amont, non projetés. À réévaluer.
+8. **Starlark** : pas de capture de `print` dans `logs`.
+9. **Éditeur lisible, suite** (§3.11, D1111–D1113) :
     - Grouper plusieurs nœuds d'un geste : l'éditeur n'a pas de sélection multiple. Aujourd'hui, un groupe se crée autour d'un nœud, puis les autres y glissent.
     - Glissement des nœuds en 200 ms après « Réorganiser ».
     - Trait `signal` sur le fil du dernier message.
     - Pastille de valeur : une broche de `device_write` à valeur déclarée montre « ON », « OFF » ou un nombre suivi de `%` (rapport cyclique). Le `%` est provisoire. La pastille doit montrer l'unité de la broche quand le canevas la connaît.
-11. **Consommation d'un flow** (§3.9, D1100) : la mesure, le stockage et les routes sont livrés. Il reste :
+10. **Consommation d'un flow** (§3.9, D1100) : la mesure, le stockage et les routes sont livrés. Il reste :
     1. La fiche flows de `assistant-kb`, avec l'affichage.
     2. Les nœuds VRL et Luau, quand ils existent : même appel à `report_call` (exigence 12).
-12. **Langages de fonction VRL et Luau** : à ajouter à `/functions` (Luau = dialecte Lua de Roblox, choix de Shan du 2026-12-05). Chaque langage doit avoir un sandbox borné, comme Starlark (ticks, tas, durée).
-13. **Consommation, affichage** : maquettes avant toute ligne de Dioxus.
+11. **Langages de fonction VRL et Luau** : à ajouter à `/functions` (Luau = dialecte Lua de Roblox, choix de Shan du 2026-12-05). Chaque langage doit avoir un sandbox borné, comme Starlark (ticks, tas, durée).
+12. **Consommation, affichage** : maquettes avant toute ligne de Dioxus.
     - Emplacements : colonne de la liste `/flows` (triable par CPU), et une seule pastille « Consommation » dans l'en-tête de l'éditeur, avec deux courbes horaires (choix de Shan du 2026-12-06). Cette pastille réunit le CPU, la mémoire des fonctions, les jetons et le coût LLM, et remplace `FlowLlmUsageChip`. Option : repère « flow gourmand ».
     - États : flow avec données, flow `draft` ou jamais déployé (« — »), déployé depuis moins d'une heure, flow sans fonction (mémoire « non mesurée »), mode sombre.
     - Contraintes : textes par `t!`, « Consommation » au lexique (`design-system.md` §7) et dans `lexicon_guard.rs`, secondes CPU et Mio en format localisé, le chip relit `/usage` au plus toutes les 60 s.

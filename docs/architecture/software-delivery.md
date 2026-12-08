@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | **Proposé, rien n'est codé.** D850–D866 sont proposées et attendent Shan (§10). Existe déjà : les packs `software_supply` (D728) et `agent_ops`, les connecteurs OP2 (D791–D797), le runner (D764). |
+| **Statut** | **Proposé, rien n'est codé.** D850–D866 sont proposées et attendent Shan (§7). Existe déjà : les packs `software_supply` (D728) et `agent_ops`, les connecteurs OP2 (D791–D797), le runner (D764). |
 | **Numérotation** | D850–D879 réservées (D850–D866 utilisées), lots SD0–SD9, questions Q-SD1–Q-SD8. |
 | **Renvois** | `ontology.md` (D179 liens datés, D184 provenance, D190 packs), `pipelines.md` (OP1, OP2), `agents.md` (D708, D728, D764), `operational-platform.md` (OP3, OP5, OP9), `proposals.md` (D367), `cases.md`, `security.md`, `roadmap.md` P2.23, P2.24, P2.38 |
 
@@ -270,11 +270,13 @@ Lots proposés, dans l'ordre SD0 → SD1 → SD3 → SD4, puis selon Q-SD1 :
 | SD8 | Jointure O2 (P2.23), incidents, `caused_by`, DORA | Un incident relié à son déploiement |
 | SD9 | Dix vues, baseline, dossier CRA, assistant | Les dix questions répondues sur un vrai périmètre |
 
+Les types `environment`, `cluster`, `namespace`, `workload` et `service` viennent du pack commun avec `it_topology` (D1003, Q-IT4 tranchée).
+
 Questions pour Shan, à trancher avant tout lot :
 
 - **Q-SD1** : premier public ? Ingénierie (DORA), sécurité (CVE, CRA) ou secteur régulé (traçabilité exigences → tests).
 - **Q-SD2** : première forge et premier gestionnaire de tickets ? Les plus répandus, ou une forge qui porte aussi les tickets.
-- **Q-SD3** : pack `software_delivery` à part (proposé) ou extension de `software_supply` ?
+- **Q-SD3** : pack `software_delivery` à part (proposé) ou extension de `software_supply` ? Les types partagés avec `it_topology` vont de toute façon dans le pack commun (Q-IT4).
 - **Q-SD4** : collecteur = rôle du runner (`pnex-runner collect`), de l'agent edge, ou binaire à part ?
 - **Q-SD5** : stores dès le début ou après les déploiements serveur ?
 - **Q-SD6** : exigences et risques saisis dans PneX, importés (ReqIF) ou lus dans les tickets ?

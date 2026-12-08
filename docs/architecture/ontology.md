@@ -343,6 +343,8 @@ noyau ne connaît aucun métier. Une fonction utile à un seul pack va dans le p
 (D441, `external-apps.md` D432). Un concept partagé passe par un rôle que le pack déclare sur son type
 (`role: person`) : le moteur cherche le rôle, jamais la clé (D441).
 
+Un pack est aussi le kit officiel du hub : un seul manifeste, une seule installation (décision #23, `hub.md`).
+
 ```mermaid
 ---
 config:
@@ -1404,7 +1406,7 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 
 | Lot | Contenu |
 |---|---|
-| C-QR1 | QR sur la fiche objet : URL courte vers un jeton `qr_tags` (D962, `parts-docs.md` §5.4), planche d'étiquettes, planches vierges (D963). Lot commun avec PD1 |
+| C-QR1 | Codé avec PD1a : QR sur la fiche objet, URL courte vers un jeton `qr_tags` (D962, `parts-docs.md` §5), planche d'étiquettes, planches vierges (D963) |
 | C-QR2 | Scan dans l'app mobile : caméra, puis objet ouvert |
 | C-PV | OT préventif créé depuis une occurrence de plan qui devient due |
 | C-AL | Une alerte d'un device lié à un équipement propose un OT correctif |
@@ -1441,7 +1443,7 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
   flux `.ics`, proposer `start_maintenance` à l'ouverture d'une occurrence, jours en UTC.
 - **Étude GMAO** : jouer les 6 scénarios sur Atlas, Odoo et EventCalendar. Relire `modele-cible.md`.
   Vérifier qu'aucun extrait de code tiers n'est dans `research/`.
-- **Annexe C** : lots C-QR1 à C-UI (§C3).
+- **Annexe C** : lots C-QR2 à C-UI (§C3). C-QR1 est codé.
 - **Questions de Shan** : §9 et B11.
 - **D1066** : `source_ref`, marque IA, revue, ligne de provenance du tiroir, approbation par type,
   blocage, journal des versions hors ontologie, marque IA des objets et des liens, et versions de

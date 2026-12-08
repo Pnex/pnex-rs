@@ -84,7 +84,7 @@ Le socle `companies` vaut pour tout pays (D343) : pays ISO 3166-1, LEI, classe N
 
 `prospecting_b2b_fr` joint `companies_fr` et `prospecting_b2b` : aucun des deux ne connaît l'autre. Un pack amène ses dépendances à leur version livrée avant de s'installer (`install_locked`).
 
-Versions livrées : `companies` 2.3.0, `companies_fr` 4.4.0, `prospecting_b2b` 4.5.1, `prospecting_b2b_fr` 4.1.0, `crm` 4.0.0.
+La version livrée d'un pack est le champ `version` de son fichier `crates/pnex-backend/packs/<pack>.yaml`.
 
 ### 3.2 Groupe, couverture et couleurs
 

@@ -116,7 +116,7 @@ Le pack ne déclare plus d'état `to_validate`. Il déclare qui propose.
 - **`link_upsert`** : l'option `propose` garde `msg.payload.confidence` et `evidence`. La réponse est `{proposed, proposal_id}`. Premier cas : le flow de présence web écrit à partir de 80 et propose de 40 à 79.
 - **`object_upsert`** : l'option `propose` crée `object_create` pour un objet absent. Pour un objet présent, elle crée `object_update` avec les seules propriétés et le titre qui diffèrent, sur `base_version`. Si rien ne diffère, rien n'est proposé. La réponse est l'objet tel qu'il est (`null` s'il n'existe pas) et `msg.proposed = true`.
 - **Dossiers** : une détection est une proposition `case_event`. `target_id` est le dossier. L'empreinte est `case_event|<dossier>|<key>`, donc un recalcul ne repropose rien. Accepter crée l'événement. Les routes du dossier passent par la décision commune.
-- **Voix** : la boîte lit `speech_attributions` d'origine `voice` (`kind = voice_span`) en lecture seule. La décision reste dans la relecture du média, et la décision commune répond 404 (Q-P3).
+- **Voix** : la boîte lit `speech_attributions` d'origine `voice` (`kind = voice_span`) en lecture seule. La décision reste dans la relecture du média, et la décision commune répond 404. La voix est lue sur place, elle n'est pas copiée dans la table des propositions.
 - **Autres kinds** : `tool_call` (écriture d'un agent interne, `agents.md` D785, porte D563), `object_erase` (effacement de données personnelles, `crm.md` D445), `dataset_mark` (marquage d'une Table, `governance.md` D804). Une règle d'org ne les accepte jamais.
 
 ### 3.4 Acceptation automatique (D377)
@@ -193,7 +193,7 @@ Au-dessus d'un seuil du pack, surchargeable par l'org (D368), une proposition es
 
 ### Décisions : décision sur un processus (2026-12-03)
 
-Statut : acceptées par Shan le 2026-12-03, non codées. Une proposition couvre
+Statut : acceptées par Shan le 2026-12-03, codées. Le reste est au §7. Une proposition couvre
 une écriture incertaine. Ces décisions couvrent la décision sur une donnée vraie : un bon de travail,
 un incident, une opportunité. Elles gardent une seule boîte « À valider » et une seule table.
 

@@ -4,7 +4,7 @@
 |---|---|
 | **Statut** | L1 et le cœur de L2 sont codés : édition à plusieurs en temps réel, versions nommées, commentaires, import et export Markdown, modèles de packs, blocs vivants, PDF. Les lots L3 à L7 (mentions, tableaux, mesures, procédures, carte, médias) sont seulement proposés. |
 | **Code** | `pnex_core::pages`, `services/pages/` (`room.rs`, `schema.rs`, `seed.rs`, `flow_write.rs`, `pdf.rs`), `controllers/docs.rs`, `controllers/doc_comments.rs`, `controllers/ws_doc.rs`, `js/doc.js`, `pages/docs/`, test e2e `e2e/tests/pages.spec.ts` |
-| **Renvois** | Roadmap P2.17, décision #21. `ontology.md` (D176 types, D178 propriétés, D179 liens, D182 plages, D183 actions, D184 provenance, D185 requête, D186 explorateur, D187 tableau de bord de type, D188 permissions, D190 packs, D191), `media.md` (D21 médiathèque), `viz.md` (`pnexMap`, D34, D129 `SourceRef`), `analysis.md` (D825, D831, D832), `vision.md` (D209, D210), `crm.md` (D340), `cases.md` (K8), `doc-search.md`, `geo-layers.md`, `runtime.md` (D108 Valkey), `ai-assistant.md` §9 (D142–D145), `security.md` (R1–R20) |
+| **Renvois** | Roadmap P2.17, décision #21. `ontology.md` (D176 types, D178 propriétés, D179 liens, D182 plages, D183 actions, D184 provenance, D185 requête, D186 explorateur, D187 tableau de bord de type, D188 permissions, D190 packs, D191), `media.md` (D21 médiathèque), `viz.md` (`pnexMap`, D34, D129 `SourceRef`), `analysis.md` (D825, D831, D832), `vision.md` (D209, D210), `crm.md` (D340), `cases.md` (K8), `doc-search.md`, `geo-layers.md`, `runtime.md` (D108 Valkey), `ai-assistant.md` §9 (D142–D145), `security.md` (R1–R23) |
 
 ## 1. Résumé
 

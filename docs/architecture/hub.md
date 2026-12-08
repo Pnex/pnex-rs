@@ -4,13 +4,13 @@
 |---|---|
 | **Statut** | Proposé, gelé. Aucune ligne de code. Le lot OP12 dégèle le hub (D562, `operational-platform.md`). |
 | **Licence** | MIT (projet), DCO sur les contributions |
-| **Renvois** | `ontology.md` (D176, D184, D190), `security.md` (R1–R20, coffre D110), `firmware.md` (D87–D94), `flow-engine.md` (fonctions JS / Starlark), `pages.md` P13 (modèles de page), `api.md` (CLI `pnex`) |
+| **Renvois** | `ontology.md` (D176, D184, D190), `security.md` (R1–R23, coffre D110), `firmware.md` (D87–D94), `flow-engine.md` (fonctions JS / Starlark), `pages.md` P13 (modèles de page), `api.md` (CLI `pnex`) |
 
 ## 1. Résumé
 
 Le hub permet de partager un kit : un lot d'objets PneX prêts à l'emploi (flow, tableau de bord, fonction…). Un développeur exporte un kit depuis son instance et le publie par une demande de fusion Git. Un utilisateur installe le kit depuis l'UI et le relie à son matériel. Le hub n'a pas de backend : un dépôt Git, une CI et un index statique suffisent. Un tutoriel peut ainsi finir par « installe le kit en un clic ».
 
-**État du code** : rien n'est codé. Aucune commande `pnex kit`, aucun format `kit.toml`, aucune classe de sensibilité dans `pnex-core`. Les packs d'ontologie existent (`services/ontology/packs.rs`, D190), mais ils ne sont pas des kits.
+**État du code** : rien n'est codé. Aucune commande `pnex kit`, aucun format `kit.toml`, aucune classe de sensibilité dans `pnex-core`. Les packs d'ontologie existent (`services/ontology/packs.rs`, D190). Un pack est le kit officiel (D190), mais l'outillage du hub n'existe pas.
 
 Hors périmètre de la v1 : notation et commentaires, lien vivant avec la source (un kit installé est une copie), télémétrie et médias lourds, fichiers KiCad (le kit donne un lien vers le dépôt matériel). Les kits payants sont admis au lot OP12 (D562).
 
@@ -261,7 +261,6 @@ Prérequis non vérifiés dans le code :
 - Toutes les références entre objets passent-elles par UUID ? La conversion en slots en dépend.
 - Le type d'un slot doit-il venir du vocabulaire de l'ontologie (capability, unité, type d'objet) ?
 - Un kit simple doit rester possible sans modèle ontologique (slots par capability seulement).
-- D190 (`ontology.md`) ne dit pas encore « kit = pack ». La décision du 2026-10-10 reste à y reporter.
 
 Questions ouvertes à Shan :
 

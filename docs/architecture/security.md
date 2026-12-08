@@ -103,7 +103,7 @@ flowchart LR
 
 ### Crypto, secrets, stockage
 
-- **R14 — Le chiffrement au repos passe par `Keyring::seal/open`** (XChaCha20-Poly1305, nonce aléatoire, AAD lié au domaine, au propriétaire et à la ligne). Pas de crypto maison.
+- **R14 — Le chiffrement au repos passe par `Keyring::seal/open`** (AES-256-GCM avec la clé de données du propriétaire, nonce aléatoire, AAD lié au domaine, au propriétaire et à la ligne, D1103). Pas de crypto maison.
 - **R15 — L'aléa de sécurité vient d'un CSPRNG** (`rand::rng()`, `getrandom`), 128 bits au moins pour un jeton. Un code court est haché au repos, consommé une seule fois de façon atomique, avec un TTL.
 - **R16 — Jamais de secret en clair** dans une réponse d'API, un journal, la file de jobs, `flows.json` ou le fil inter-pods. Seules des références UUID circulent, résolues au point d'usage.
 - **R17 — Une seule `Validation` JWT** (`auth/jwks.rs` : RS256, `iss`, `aud`, `exp`, `kid`). Aucune autre construction.
@@ -218,7 +218,7 @@ Sévérité : HIGH = compromission inter-org, plateforme ou prise de compte. MED
 | SEC-45 | LOW | **Agents navigateur : trames `seen` sans débit** (`controllers/ws_extension.rs`) | — (déni de service) | corrigé 2026-10-18 : 60 lots par minute et par lien ; plafonds d'org 20 agents, 200 missions (`extension-limit-reached`) ; registre plafonné à 500 000 posts par org (`ext-registry-full`) |
 | SEC-46 | LOW | **Agents navigateur : `collect_page` sur x.com et youtube.com sans consentement par site** | R2 | accepté 2026-10-18 (décision utilisateur) : même org, l'agent est le compte de l'org |
 | SEC-47 | LOW | **Tours publics : `share_token` stocké en clair** (`controllers/public_tours.rs`) : une fuite de la base donne tous les tours publiés | R16 | ouvert (2026-10-18, `iam.md`) |
-| SEC-48 | LOW | **Historiques : auteur de version fourni par le client** (`flow_versions`, `dashboard_versions`, `tour_versions`, `annotation_layer_versions`) | R3 | ouvert (2026-10-19, correctif `iam.md` D299) |
+| SEC-48 | LOW | **Historiques : auteur de version fourni par le client** (`flow_versions`, `dashboard_versions`, `tour_versions`, `annotation_layer_versions`) | R3 | corrigé 2026-12-03 (D1066, c5247080) : l'auteur d'une version vient du principal (`Provenance::manual`), jamais du corps |
 | SEC-49 | LOW | **Imports d'ontologie : l'URL source est lue par tout membre** (`object_imports.source_url`) : une clé d'API dans l'URL serait visible de l'org | R4, R16 | accepté 2026-10-19 : sources livrées publiques ; aide « jamais de secret dans l'adresse » ; une source authentifiée prendra une référence du coffre |
 | SEC-50 | LOW | **`/ws/extension` sans vérification de l'edge device (4013)** : l'agent navigateur passe par l'ingress public | R7 | accepté 2026-10-19 (décision utilisateur) : ticket à usage unique obtenu en HTTPS, puis poignée de main Noise NNpsk0 (D262) |
 | SEC-51 | MEDIUM | **Requête d'ontologie = oracle des données masquées** (`services/ontology/query.rs`) : filtre, recherche ou tri sur une valeur masquée | R2 | corrigé 2026-10-26 : `query::run` reçoit la `Redaction` de l'appelant ; test `personal_data.rs` ; les flows lisent sans masque |
@@ -360,6 +360,7 @@ Détail et correctifs dans `docs/journal/audit-2026-11-06.md` (référence entre
 | SEC-104 | MEDIUM | **`context.set` hors de la limite QuickJS** (audit 2026-12-05 n° 3) : `context.set`, `flow.set` et `global.set` copiaient la valeur dans le store de contexte Rust, hors des 128 Mio du tas QuickJS. Un script qui stocke 10 Mo sous une nouvelle clé par message remplissait la RAM du worker, toutes orgs comprises | SEC-67 | corrigé 2026-12-05 : chaque store de contexte du moteur garde au plus 16 Mio et refuse l'écriture au-delà (patch du fork `vendor/edgelinkd`) ; test `function_budget.rs::context_set_is_refused_past_the_store_budget` |
 | SEC-105 | HIGH | **Une fonction Starlark fait tomber le runtime partagé** (audit 2026-12-05 n° 2) : le tas Starlark n'est contrôlé qu'entre deux étapes. `"".join([s]*8000000)` demande des To d'un coup. Avec l'overcommit des nœuds Kubernetes, la mémoire monte jusqu'à la limite du conteneur, qui tombe en entier avec toutes les orgs du worker, puis redémarre en boucle. Le pas `call` des pipelines avait le même défaut | R5, SEC-68 | corrigé 2026-12-05 : processus enfant sous `RLIMIT_DATA` (un quart de la limite du pod), `oom_score_adj = 1000` (D1101) ; tests `starlark_isolation.rs`, `starlark_child.rs` |
 | SEC-106 | LOW | **Mots de passe des services de test en clair dans la spec du pod** (revue des flux de secrets, 2026-12-06) : le runner k8s écrit le `env` des services d'un run en valeurs, alors que le commentaire de `sandbox_manifests` dit qu'aucun secret n'est dans la spec. Les mots de passe sont générés par run (D717) et jetables, mais un lecteur des pods du namespace les voit | R10 | corrigé : le `env` des services passe par le Secret du pod (`secretKeyRef`), comme les jetons |
+| SEC-107 | MEDIUM | **Jeton du runtime de flows commun à toutes les orgs** (suite de SEC-101, audit des docs du 2026-12-08, E1) : le fence `x-pnex-flow-worker` n'est pas secret. Un code utilisateur évadé du sandbox qui lit le jeton du runtime peut se présenter comme un autre worker | R7, SEC-101 | ouvert : un jeton par worker, lié à son inscription |
 
 ## 8. Profils de sécurité
 
@@ -940,7 +941,7 @@ Une demande de compatibilité externe des valeurs (valeurs gardées hors de Post
 |---|---|
 | D110 | Coffre unique `org_secrets` : une ligne = une valeur secrète, parties non secrètes dans la config du consommateur |
 | D111 | Pas de portée ni de catégorie : la frontière est l'usage par un flow déployé de l'org |
-| D112 | XChaCha20-Poly1305, AAD lié au propriétaire et à la ligne, trousseau en env obligatoire au boot |
+| D112 | AAD lié au propriétaire et à la ligne, trousseau en env obligatoire au boot. Le chiffrement XChaCha20-Poly1305 est remplacé par AES-256-GCM (D1103) |
 | D113 | Références typées `{"secret_id"}`, jamais de templating ; composant unique `SecretField` |
 | D114 | `secret_usages` : « utilisé par » et refus de suppression d'un secret utilisé |
 | D115 | Le runtime reçoit des `secret_id` et les résout par `/internal/flow/secret/{id}` ; jamais la clé maîtresse |
@@ -980,4 +981,4 @@ Une demande de compatibilité externe des valeurs (valeurs gardées hors de Post
   5. Format d'export et de séquestre des clés (EX-E4, D150).
   6. Certification (§8.7) : laquelle, sur quel périmètre, et pour quel client ?
 - **Coffre, lots suivants (§9.8)** : P1 fournisseur `pkcs11` ; essai du fournisseur `openbao` contre un vrai OpenBao (testé contre un faux Transit seulement) ; garde du plancher au boot quand `security_floor` existe (V2) ; rotation des clés de données d'une org.
-- **Coffre, hors périmètre** : chiffrement au repos des clés device et des tokens agent ; jeton d'ingestion O2 par org à la place du mot de passe root dans le runtime ; « révéler une valeur », coffre externe (Vault, KMS), clé par org (crypto-shredding).
+- **Coffre, hors périmètre** : chiffrement au repos des clés device et des tokens agent ; jeton d'ingestion O2 par org à la place du mot de passe root dans le runtime ; « révéler une valeur ». Le coffre externe et la clé par org sont décidés par D1103 et D1104.

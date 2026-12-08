@@ -8,7 +8,7 @@ PneX est une plateforme de données générique. Le moteur ne connaît aucun mé
 
 ## 2. Concepts
 
-- **Application** : déclaration d'un programme externe dans l'org. Elle porte une clé, un compte de service et un périmètre.
+- **Application** : déclaration d'un programme externe dans l'org. Elle porte une clé, un périmètre et, en option, un compte de service.
 - **Compte de service** : identité machine de `iam.md`, avec une clé `pnex_sk_…`. Il lit (`*:read`) et écrit seulement les permissions de `SERVICE_WRITES` (`iam.md`).
 - **Périmètre** : types d'objets, types de liens, genres de médias et taille maximale de pièce que l'application peut lire.
 - **Ensemble d'objets** : requête D185 enregistrée sous un nom dans l'application.
@@ -197,7 +197,7 @@ Le métier vit dans les packs (D190) et dans les applications. Une fonctionnalit
 
 ### D433 — Une application est un objet de l'org qui habille un compte de service
 
-Livrée. Le serveur applique son périmètre au flux et aux ensembles d'objets. Les autres lectures restent gouvernées par le rôle IAM.
+Livrée. Le compte de service est optionnel : une application à écrans seulement n'en a pas (`app-builder.md`). Le serveur applique son périmètre au flux et aux ensembles d'objets. Les autres lectures restent gouvernées par le rôle IAM.
 
 ### D434 — Un ensemble d'objets est une requête D185 nommée
 

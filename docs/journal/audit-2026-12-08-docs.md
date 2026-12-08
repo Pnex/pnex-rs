@@ -24,18 +24,26 @@ Statuts : « ouvert » (correction de doc à faire), « choix de Shan » (décis
 | A1–A5 | choix de Shan | | Priorités produit, §1 |
 | A6 | choix de Shan | | CLA avant la première contribution externe |
 | A7 | choix de Shan | | Graphie canonique à fixer, voir N36 |
-| B1–B4, B7–B10 | ouvert | | |
-| B5 | ouvert | | Passer SEC-48 en « corrigé » (D1066) |
-| B6 | ouvert | | Reporter « kit = pack » dans D190 |
+| B1 | corrigé | ce commit | D369 garde un seul sens. `operational-platform.md` D555 et §9 disent l'ancien état de D369 (code au premier connecteur CRM ou ERP) |
+| B2 | corrigé | ce commit | P2.28 dit que D367–D370 sont nées du chantier et vivent dans `ontology.md` §11 |
+| B3, B4 | corrigé | ce commit | Roadmap §1 : D369 livrée, D1100 livrée (reste l'affichage) |
+| B5 | corrigé | ce commit | Vérifié : les quatre historiques prennent l'auteur dans le principal (`Provenance::manual`, c5247080). SEC-48 corrigé, `iam.md` D299 mis à jour |
+| B6 | corrigé | ce commit | D190 dit « kit = pack ». `hub.md` §1 et son « Reste à faire » alignés |
+| B7 | corrigé | ce commit | Question retirée de la roadmap §5 |
+| B8 | corrigé | ce commit | `observations.md` O71 : ESP32-CAM sur un pod d'API, flow sur un pod de flows. Point retiré de `flow-engine.md` §7, points renumérotés, renvois de la roadmap mis à jour |
+| B9 | choix de Shan | | Le gabarit STE n'exige pas d'en-tête de statut, et la roadmap §1 porte déjà l'état de chaque domaine. 19 en-têtes de plus = 19 copies de cet état à tenir (B3, B4, N1, N3, N14 viennent de cette dérive). Conseil : rejeter |
+| B10 | corrigé | ce commit | Roadmap revue le 2026-12-08 |
 | C1–C6 | choix de Shan | | Fusions de mécanismes, §3 |
-| D1 | ouvert | | Plus de 41 questions |
+| D1 | choix de Shan | | Plus de 41 questions. Une liste centrale demande à Shan la date et le lot bloqué de chaque question (proposition 8) |
 | D2 | rejeté | | Q-W1 à Q-W4 sont déjà « tranchées » |
 | D3 | choix de Shan | | Confirmer les défauts de Q-P et Q-CRM |
 | D4 | choix de Shan | | Q-O3 |
 | D5 | choix de Shan | | Critères des choix de la roadmap §5 |
-| E1 | ouvert | | Ligne SEC ouverte pour le jeton par worker |
+| E1 | corrigé | ce commit | SEC-107 ouvert : un jeton par worker |
 | E2, E3 | choix de Shan | | |
-| N1–N21, N24–N36 | ouvert | | §6. N16 en partie seulement |
+| N1–N15, N17–N21, N24–N35 | corrigé | ce commit | §6. N17 vérifié dans `orgs.rs` (`leave` reste en `AuthUser`, opération `User`). N18 vérifié (`off_spec`). N19 vérifié (`crypto.rs`). N26 : la liste des versions renvoie aux YAML, pour ne plus dériver. N27 vérifié : `service_account_id` est optionnel dans `services/apps.rs` |
+| N16 | corrigé | ce commit | P2.21 cite D1111–D1113 et nomme D1114 à part |
+| N36 | choix de Shan | | « Jeux de données » corrigé dans `discourse-analysis.md`. La graphie du nom attend A7 |
 | N22, N23 | rejeté | | Journaux datés, voir §6.2 |
 
 ## 1. Constats stratégiques (audit externe)

@@ -135,7 +135,7 @@ Un flow réagit à la création d'un incident (`ontology_trigger`). Il lance un 
 
 ## Décisions
 
-Toutes proposées le 2026-11-24, aucune tranchée.
+Toutes proposées le 2026-11-24, aucune n'est acceptée. Les questions tranchées (Q-IT1 à Q-IT5, Q-IT7) fixent déjà des points de ces décisions : lecteurs, pack commun, alertes, contenu des logs.
 
 ### D1001 — Lire sur place, jamais copier les logs (proposée)
 
@@ -232,7 +232,7 @@ Lots proposés. IT0 → IT2 forment le socle commun, puis deux pistes en parall�
 | Lot | Contenu | Preuve |
 |---|---|---|
 | IT0 | Pack `it_topology`, liens d'impact, vue en couches (D1011) | Une topologie de démo rejouée à une date passée |
-| IT1 | Lecteurs `elasticsearch`, `loki`, `openobserve`, `splunk` (D1002) | Une requête de l'org lue avec reprise sur curseur |
+| IT1 | Lecteur `elasticsearch`, qui couvre OpenSearch (D1002, Q-IT1). `splunk` et `loki` viennent après. La place d'`openobserve` n'est pas fixée | Une requête de l'org lue avec reprise sur curseur |
 | IT2 | Lecteur `kubernetes` et inventaire réseau, orientation des liens réseau, découverte contre déclaré (D1004, D1015) | Une dérive détectée et datée |
 | IT3 | Table des signaux, rattachement, dédoublonnage, fenêtres de maintenance, webhooks d'alertes (D1005, D1013) | Taux de signaux rattachés affiché |
 | IT4 (exploitation) | Incidents, cause probable, impact (D1006, D1008) | Panne d'un lien réseau → services métier touchés |

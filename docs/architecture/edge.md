@@ -292,7 +292,7 @@ Capture média : un agent Linux avec `media_capture = true` et ffmpeg annonce la
 
 ### 3.6 TLS edge (D70)
 
-Un reverse proxy nginx termine tout le TLS (navigateurs, APK, devices) sur une seule origine `https://<domaine>`. Cela supprime CORS, le port 8443 et les cookies non sûrs.
+Un reverse proxy nginx termine tout le TLS. Les navigateurs et l'APK passent par une seule origine `https://<domaine>`. Cela supprime CORS, le port 8443 et les cookies non sûrs. Les devices ont un point d'entrée dédié en TLS mutuel : 4443 en LAN, `devices.` + hôte en cloud (D158, `security.md`).
 
 ```mermaid
 ---
@@ -301,7 +301,8 @@ config:
 ---
 flowchart LR
   nav[Navigateur / APK] --> ngx["nginx :443"]
-  dev[Device wss] --> ngx
+  dev[Device wss] --> ngxd["nginx :4443, TLS mutuel"]
+  ngxd -->|"/ws/*"| srv
   ngx -->|"/auth/v1/*"| rauthy["Rauthy :8080 (HTTP)"]
   ngx -->|"/ws/* (timeout 1 h)"| srv["pnex-server :5150"]
   ngx -->|"/*"| srv

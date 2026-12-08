@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | **Codé** : lots W0 à W4. Fournisseurs de recherche web, nœuds `web_search` et `web_visit`, options `skip_closed` et `keep_best` de `link_upsert`, pack `web_presence` 3.0.1 et son flow d'identification. Questions Q-W1 à Q-W4 tranchées par Shan le 2026-10-22. |
+| **Statut** | **Codé** : lots W0 à W4. Fournisseurs de recherche web, nœuds `web_search` et `web_visit`, options `skip_closed` et `keep_best` de `link_upsert`, pack `web_presence` et son flow d'identification. Questions Q-W1 à Q-W4 tranchées par Shan le 2026-10-22. |
 | **Renvois** | `partners.md` (D301–D316, D307 parcours), `pipelines.md` (D344 imports à étapes), `proposals.md` (D375–D377), `browser-agents.md` (D254), `agents.md` (D323–D328), `geo-layers.md` (modèle des fournisseurs), `security.md` (R1, R2, R4, R8, R11–R13, R16) |
 
 ## 1. Résumé

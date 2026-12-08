@@ -7,7 +7,7 @@
 
 ## Résumé
 
-L'analyse de discours public travaille sur des émissions captées, des documents et des jeux de données
+L'analyse de discours public travaille sur des émissions captées, des documents et des Tables
 importés. Elle retrouve les formules qui reviennent mot pour mot chez plusieurs locuteurs ou plusieurs
 médias, avec leur première occurrence. Elle met ces propos en regard de faits sourcés : actionnariat,
 temps d'antenne, affiliations. Elle documente des indices de coordination mais ne conclut jamais à la
@@ -139,7 +139,7 @@ PneX documente la synchronisation, l'antériorité, les liens et l'écart avec l
 
 ### DA6 — Périmètre des données
 
-PneX couvre les flux audio et vidéo déclarés, les documents et les jeux de données importés avec leur
+PneX couvre les flux audio et vidéo déclarés, les documents et les Tables importés avec leur
 provenance. La collecte automatisée sur les réseaux sociaux et le moissonnage de profils sont exclus
 (`cases.md` §4). Les sources publiques déclarées une par une passent par `browser-agents.md` D254.
 

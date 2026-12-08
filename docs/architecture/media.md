@@ -493,7 +493,7 @@ Les empreintes vocales forment un domaine séparé de la diarisation des flux (`
 | V3 | Consentement obligatoire : date, portée, preuve, confirmation. Retrait = `DELETE` du profil, extraits et blobs compris. |
 | V4 | Les extraits d'enrôlement restent dans la bibliothèque (`audio`), 180 s au plus par passage choisi. L'audio testé n'est jamais gardé. |
 | V5 | Passages de 8 s, ≥ 3 s de parole, score leave-one-out ≥ 0,25, au moins 3 passages. Seuil calibré = moyenne − 2σ, borné à [0,45 ; 0,80]. |
-| V6 | Centroïde scellé XChaCha20-Poly1305, AAD = org + profil. Jamais dans un DTO ni un journal. |
+| V6 | Centroïde scellé par le coffre (AES-256-GCM, D1103), AAD = org + profil. Jamais dans un DTO ni un journal. |
 | V7 | Test 1:1 ou 1:N sur un même modèle. `match` si le meilleur passe son seuil et devance le second de 0,05. Résultat = proposition. |
 | V8 | Création, extraits, génération, retrait : owner ou admin. Test : droit d'écriture. Lecture : membres. |
 | V9 | Chaque génération et chaque test vont dans O2 `voice_id_usage`, sans vecteur ni audio. |

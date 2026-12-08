@@ -427,7 +427,7 @@ M1 vérifie : pas d'index `btree_gist` sur `inet`/`cidr`, pas d'auth MD5, pas de
 - **D108** : bail de présence device en Valkey. Valkey devient obligatoire. Révise D9.
 - **D120** : une migration de base remplace les migrations de développement. Une base antérieure doit être recréée (`task db:reset`).
 - **Décision #19** (`roadmap.md`) : PostgreSQL seul, SQLite retiré.
-- Renvois : D2 (org), D106 et D107 (`flow-engine.md`), D119 (pas de LLM plateforme), D179 (historique des liens), D220 (lecteur temporel).
+- Renvois : D2 (org), D106 et D107 (`flow-engine.md`), D119 (pas de LLM plateforme, amendée par D565), D179 (historique des liens), D220 (lecteur temporel).
 
 ## 6. Interfaces
 

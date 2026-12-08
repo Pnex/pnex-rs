@@ -350,7 +350,7 @@ Tests : `crates/pnex-backend/tests/extension.rs`, tests unitaires des adaptateur
 
 - **Publication** (question 4) : Chrome Web Store et signature AMO pour Firefox, ou chargement non empaqueté seulement ? Aujourd'hui : chargement non empaqueté en mode développeur. Choix de Shan.
 - **D976 gardé le 2026-11-20** (`crm.md` §3.6) : le retrait du 2026-11-18 est annulé. La règle `connections_capture` devient un pipeline du pack `prospecting_b2b` (PE5.4, en cours, `pipelines.md`).
-- **U4b** (`agents.md`) : `collect_value`, `collect_page`, `follow_account`, `watch_live`, `crawl_site` et `capture_proof` doivent devenir des étapes ou des sorties de règle.
+- **Missions en règles** (D780, `agents.md` §3.1) : `collect_value`, `collect_page`, `follow_account`, `watch_live`, `crawl_site` et `capture_proof` doivent devenir des étapes ou des sorties de règle.
 - **D268** : coder la rétention par mission avec la phase « rétention et limites d'usage » (O91).
 - **Mission `search`** (proposée) : une recherche sur une plateforme dont chaque résultat passe par le registre des vidéos.
 - **D265 et sessions de site** : `agents.md` §3.20 (D1091–D1099) propose de jouer une règle connectée sur le navigateur du serveur, avec une session gardée au coffre. Cela lève en partie l'exigence 3. Choix de Shan.

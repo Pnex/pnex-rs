@@ -2,7 +2,7 @@
 
 ## Résumé
 
-L'assistant est un chat présent sur toutes les pages de l'UI. Il aide l'utilisateur à lire l'état de son org et à écrire des brouillons (flows, dashboards, objets, fonctions). Il appelle le LLM que l'org a configuré : la plateforme n'a pas de LLM propre (D119). Le LLM agit seulement par un registre fermé d'outils. L'assistant n'agit jamais sur le monde physique et ne déploie, n'arrête ni ne supprime rien (D143).
+L'assistant est un chat présent sur toutes les pages de l'UI. Il aide l'utilisateur à lire l'état de son org et à écrire des brouillons (flows, dashboards, objets, fonctions). Il appelle le LLM que l'org a configuré : par défaut, la plateforme n'a pas de LLM propre (D119). Un déploiement géré peut fournir des modèles, désactivés par défaut (D565). Le LLM agit seulement par un registre fermé d'outils. L'assistant n'agit jamais sur le monde physique et ne déploie, n'arrête ni ne supprime rien (D143).
 
 ## 1. Concepts
 
@@ -251,7 +251,7 @@ Le test d'un fournisseur rend les mêmes codes, plus `llm-provider-no-key` et `l
 | A4 | Devices en lecture seule : l'assistant n'envoie aucune commande (frontière D17, étendue par D143) |
 | A5 | Levée. La table `ai_connectors` a disparu avec la migration de base (D120) |
 | D116 | Fournisseurs LLM en CRUD, `PNEX_AI_*` retirées (`security.md`) |
-| D119 | Pas de LLM plateforme : fournisseur de l'org seulement |
+| D119 | Pas de LLM plateforme : fournisseur de l'org seulement. Amendée par D565 : un déploiement géré peut fournir des modèles, désactivés par défaut |
 | D142 | Base de connaissance embarquée et autoportante, sans RAG vectoriel, avec gardes anti-dérive |
 | D143 | Édition de flow seulement à l'arrêt. Jamais de deploy, d'arrêt, de suppression ni d'action physique |
 | D144 | Outils dashboards par le service de l'UI, concurrence optimiste. Règle d'extension du registre (§9.3) |
@@ -407,7 +407,7 @@ Lire, effacer et exporter restent permis kill-switch coupé.
 8. Une sortie d'outil ne doit contenir ni secret ni identifiant (R4, R16).
 9. Une conversation doit être visible de son auteur seulement, dans son org (D145).
 10. L'audit O2 ne doit contenir aucun contenu de message ni d'outil.
-11. Le LLM doit être le fournisseur de l'org. La plateforme n'en fournit aucun (D119).
+11. Le LLM doit être un fournisseur de l'org (D119). Seul un déploiement géré peut fournir des modèles, désactivés par défaut (D565).
 12. Un tour contaminé doit retenir ses écritures jusqu'à la confirmation humaine (SEC-71).
 13. Chaque outil, nœud et route de premier niveau doit avoir sa doc ou sa fiche (§9.1).
 
@@ -418,7 +418,7 @@ Lire, effacer et exporter restent permis kill-switch coupé.
 
 ## 11. Assistant vocal (proposé)
 
-L'assistant vocal permet de parler à l'assistant et d'entendre sa réponse. Il s'adresse à tout membre qui a l'assistant. Il réutilise la chaîne audio locale de `media.md` : VAD, transcription et registre des modèles. Il ajoute deux pièces : la synthèse vocale et une boucle de conversation en temps réel. Tout tourne dans le déploiement PneX, sur CPU d'abord, sans serveur ni service cloud extérieur. Le seul appel sortant reste le fournisseur LLM de l'org (D119).
+L'assistant vocal permet de parler à l'assistant et d'entendre sa réponse. Il s'adresse à tout membre qui a l'assistant. Il réutilise la chaîne audio locale de `media.md` : VAD, transcription et registre des modèles. Il ajoute deux pièces : la synthèse vocale et une boucle de conversation en temps réel. Tout tourne dans le déploiement PneX, sur CPU d'abord, sans serveur ni service cloud extérieur. Le seul appel sortant reste le LLM de l'org (D119, D565).
 
 ### 11.1 Concepts
 
@@ -544,7 +544,7 @@ Ces projets servent de modèle pour la logique des tours de parole. PneX ne les 
 
 ### 11.5 Exigences
 
-1. L'assistant vocal doit tourner sans service cloud. Le seul appel sortant est le fournisseur LLM de l'org (D119).
+1. L'assistant vocal doit tourner sans service cloud. Le seul appel sortant est le LLM de l'org (D119, D565).
 2. La synthèse et la transcription doivent tourner sur CPU. Le GPU est une option.
 3. Le runtime TTS doit être en Rust ou dans une bibliothèque native liée à Rust. Aucun processus Python (D553).
 4. Le modèle TTS doit venir du registre `ml_models`, avec une licence SPDX.
