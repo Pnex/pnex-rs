@@ -378,14 +378,15 @@ fn OrgDetail(org_id: i64, on_back: Callback<()>, on_changed: Callback<()>) -> El
                 div { class: "bg-white rounded-lg border border-line",
                     // Header
                     div { class: "p-4 border-b border-gray-200 flex items-center justify-between gap-4 md:p-6",
-                        div { class: "min-w-0",
+                        div { class: "flex min-w-0 items-center gap-3",
                             button {
-                                class: "text-sm text-signal-600 hover:text-signal-700 mb-1",
+                                class: "shrink-0 rounded-lg border border-gray-300 p-2.5 text-gray-600 hover:bg-gray-50 transition-colors",
+                                title: t!("orgs-back"),
+                                aria_label: t!("orgs-back"),
                                 onclick: move |_| on_back.call(()),
-                                {"← "}
-                                {t!("orgs-back")}
+                                icons::ArrowLeft { class: "h-4 w-4" }
                             }
-                            h2 { class: "truncate text-xl font-semibold text-gray-900",
+                            h2 { class: "min-w-0 truncate text-xl font-semibold text-gray-900",
                                 {name}
                             }
                         }
