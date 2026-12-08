@@ -306,7 +306,7 @@ pub(super) fn EnvironmentEditor(env_id: String, on_back: Callback<()>) -> Elemen
                 latest,
                 dirty,
             }
-            div { class: "grid grid-cols-1 lg:grid-cols-[13rem_minmax(0,1fr)] 2xl:grid-cols-[13rem_minmax(0,1fr)_24rem] gap-4 items-start",
+            div { class: "grid grid-cols-1 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_22rem] gap-4 items-start",
                 section {
                     class: "rounded-lg border border-line bg-surface",
                     aria_label: t!("agents-env-files").to_string(),
@@ -384,7 +384,7 @@ pub(super) fn EnvironmentEditor(env_id: String, on_back: Callback<()>) -> Elemen
                     }
                     BuildArgs { build_args, can_write }
                 }
-                div { class: "space-y-3 min-w-0 lg:col-span-2 2xl:col-span-1",
+                div { class: "space-y-3 min-w-0 lg:col-span-2 xl:col-span-1",
                     div { class: TAB_BAR, role: "tablist",
                         for (which, key) in [(Inspector::Builds, "agents-builds"), (Inspector::Settings, "agents-env-settings")] {
                             button {
@@ -817,8 +817,8 @@ fn Settings(env: Environment, on_saved: EventHandler<()>) -> Element {
                     {t!("common-save")}
                 }
             }
-            fieldset { class: "border-t border-line pt-3 space-y-2",
-                legend { class: "{FIELD_LABEL} pt-3", {t!("agents-col-isolation")} }
+            fieldset { class: "space-y-2",
+                legend { class: FIELD_LABEL, {t!("agents-col-isolation")} }
                 for (value, label, hint) in [
                     (Isolation::Pod, "agents-isolation-pod", "agents-isolation-pod-hint"),
                     (Isolation::Vm, "agents-isolation-vm", "agents-isolation-vm-hint"),

@@ -98,21 +98,24 @@ pub(super) fn ReadinessList(
                         },
                         aria_hidden: "true",
                     }
-                    p { class:
-                        if item.ok {
-                            "flex-1 min-w-0 text-sm text-ink"
-                        } else {
-                            "flex-1 min-w-0 text-sm text-warn-text font-medium"
-                        },
-                        {sentence(&item)}
-                    }
-                    if !item.ok {
-                        Fix {
-                            item: item.clone(),
-                            agent: agent.clone(),
-                            reload,
-                            on_runners,
-                            on_environments,
+                    // The fix goes under its sentence: a long name never squeezes either.
+                    div { class: "flex-1 min-w-0 space-y-2",
+                        p { class:
+                            if item.ok {
+                                "text-sm text-ink break-words"
+                            } else {
+                                "text-sm text-warn-text font-medium break-words"
+                            },
+                            {sentence(&item)}
+                        }
+                        if !item.ok {
+                            Fix {
+                                item: item.clone(),
+                                agent: agent.clone(),
+                                reload,
+                                on_runners,
+                                on_environments,
+                            }
                         }
                     }
                 }
@@ -178,7 +181,7 @@ fn Fix(
             }
         },
         _ => rsx! {
-            span { class: "shrink-0 text-xs text-slate", {t!("agents-ready-admin")} }
+            span { class: "text-xs text-slate", {t!("agents-ready-admin")} }
         },
     }
 }
@@ -221,9 +224,9 @@ fn AssignEnvironment(agent: Agent, reload: Callback<()>) -> Element {
         });
     };
     rsx! {
-        div { class: "flex shrink-0 items-center gap-2",
+        div { class: "flex flex-wrap items-center gap-2",
             select {
-                class: INPUT,
+                class: INPUT.replacen("w-full", "w-auto max-w-full", 1),
                 aria_label: t!("agents-field-environment").to_string(),
                 onchange: move |e| picked.set(e.value()),
                 option { value: "", {t!("agents-field-environment-pick")} }
