@@ -1253,3 +1253,151 @@ async fn the_view_holds_many_appends() {
     })
     .await;
 }
+
+/// D1116–D1118: many small appends become one sorted file with the same rows,
+/// later than nothing downstream sees; a past read keeps the old files; a
+/// file changed under it aborts it; « compact now » is an org admin's.
+#[tokio::test]
+#[serial]
+async fn a_compaction_keeps_the_rows_in_fewer_sorted_files() {
+    use std::sync::Arc;
+    with_app(|server, env, ctx| async move {
+        use arrow_array::{Int64Array, RecordBatch, StringArray};
+        use arrow_schema::{DataType, Field, Schema};
+        use datasets::compaction;
+        let org = personal_org(&server, &env.alice).await;
+        let id: uuid::Uuid = datasets::create(&ctx.db, org, "telemetry")
+            .await
+            .unwrap()
+            .id
+            .parse()
+            .unwrap();
+        let store = datasets::store_of(&ctx.config).unwrap();
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("device", DataType::Utf8, false),
+            Field::new("n", DataType::Int64, false),
+        ]));
+        let append = |i: i64| {
+            let batch = RecordBatch::try_new(
+                schema.clone(),
+                vec![
+                    Arc::new(StringArray::from(vec![if i % 2 == 0 { "b" } else { "a" }])),
+                    Arc::new(Int64Array::from(vec![i])),
+                ],
+            )
+            .unwrap();
+            let (db, store) = (ctx.db.clone(), store.clone());
+            async move { datasets::append_batch(&db, &store, org, id, &batch).await.unwrap() }
+        };
+        for i in 0..20 {
+            append(i).await;
+        }
+        let path = format!("/api/v1/datasets/{id}");
+        let (_, before) = get(&server, &path, &env.alice, org).await;
+        assert_eq!((before["files"].as_i64(), before["small_files"].as_i64()), (Some(20), Some(20)));
+        let past = chrono::Utc::now();
+
+        let put_sort = |columns: Value| {
+            server
+                .put(&format!("{path}/compact-sort"))
+                .add_header("Authorization", format!("Bearer {}", env.alice))
+                .add_header("X-Org-Id", org.to_string())
+                .json(&json!({ "columns": columns }))
+        };
+        let res = put_sort(json!(["device", "nope"])).await;
+        assert_eq!(res.status_code().as_u16(), 400);
+        let e = res.json::<Value>();
+        assert_eq!(e["errors"]["fields"]["columns.1"].as_str(), Some("invalid"), "{e}");
+        let res = put_sort(json!(["device", "n"])).await;
+        assert_eq!(res.status_code().as_u16(), 200, "{}", res.text());
+
+        // Only the server writes a compaction.
+        let (s, _) = load(&server, &env.alice, org, &id.to_string(), "?kind=compact", "device,n\na,1\n").await;
+        assert_eq!(s, 400);
+
+        // A member may not compact (R2): it is an org admin's.
+        common::join_org(&server, &env.alice, &env.bob, org, "bob@example.com", "member").await;
+        let compact = |token: &str| {
+            server
+                .post(&format!("{path}/compactions"))
+                .add_header("Authorization", format!("Bearer {token}"))
+                .add_header("X-Org-Id", org.to_string())
+        };
+        let res = compact(&env.bob).await;
+        assert_eq!(res.status_code().as_u16(), 403, "{}", res.text());
+        let res = compact(&env.alice).await;
+        assert_eq!(res.status_code().as_u16(), 202, "{}", res.text());
+        let t = res.json::<Value>();
+        assert_eq!((t["kind"].as_str(), t["state"].as_str()), (Some("compact"), Some("open")));
+        let res = compact(&env.alice).await;
+        assert_eq!(res.json::<Value>()["error"], "dataset-compaction-open");
+
+        let worker = common::spawn_pipeline_worker();
+        let wait = |want: &'static str| {
+            let db = ctx.db.clone();
+            let tx = t["id"].as_str().unwrap().to_string();
+            async move {
+                for _ in 0..240 {
+                    compaction::tick(&db).await.unwrap();
+                    let rows = sql(&db, &format!("SELECT state FROM dataset_transactions WHERE id = '{tx}'")).await;
+                    let state: String = rows[0].try_get("", "state").unwrap();
+                    if state != "open" {
+                        assert_eq!(state, want);
+                        return;
+                    }
+                    tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+                }
+                panic!("compaction still open");
+            }
+        };
+        wait("committed").await;
+
+        let (_, after) = get(&server, &path, &env.alice, org).await;
+        assert_eq!(after["rows"], 20, "{after}");
+        assert_eq!(after["files"], 1, "{after}");
+        assert_eq!(after["committed_at"], before["committed_at"], "no new version (D1118)");
+        assert!(after["compacted_at"].is_string(), "{after}");
+        let (_, sample) = get(&server, &format!("{path}/sample?limit=200"), &env.alice, org).await;
+        let rows = sample["rows"].as_array().unwrap();
+        assert_eq!(rows.len(), 20);
+        assert_eq!((rows[0][0].as_str(), rows[0][1].as_str()), (Some("a"), Some("1")), "{sample}");
+        assert_eq!(rows[19][0], "b");
+        let at = past.to_rfc3339().replace('+', "%2B");
+        let files = datasets::view_files(&ctx.db, org, id, Some(past)).await.unwrap();
+        assert_eq!(files.len(), 20, "a read before it sees the old files");
+        let (s, old) = get(&server, &format!("{path}/sample?limit=200&as_of={at}"), &env.alice, org).await;
+        assert_eq!((s, old["rows"].as_array().map(Vec::len)), (200, Some(20)));
+        let published = sql(&ctx.db, &format!(
+            "SELECT published_at IS NOT NULL AS p FROM dataset_transactions WHERE id = '{}'", t["id"].as_str().unwrap()
+        )).await;
+        assert!(published[0].try_get::<bool>("", "p").unwrap(), "no dataset.committed event");
+
+        // A covered file changed before the commit (an erasure): nothing is replaced.
+        for i in 20..23 {
+            append(i).await;
+        }
+        let res = compact(&env.alice).await;
+        assert_eq!(res.status_code().as_u16(), 202, "{}", res.text());
+        let t = res.json::<Value>();
+        sql(&ctx.db, &format!(
+            "UPDATE dataset_files SET key = key || '.moved' WHERE id = (SELECT f.id FROM dataset_files f \
+             JOIN dataset_transactions x ON x.id = f.transaction_id WHERE x.dataset_id = '{id}' \
+             AND x.kind = 'append' ORDER BY x.seq DESC LIMIT 1)"
+        )).await;
+        let tx = t["id"].as_str().unwrap().to_string();
+        for _ in 0..240 {
+            compaction::tick(&ctx.db).await.unwrap();
+            let r = sql(&ctx.db, &format!("SELECT state, code FROM dataset_transactions WHERE id = '{tx}'")).await;
+            if r[0].try_get::<String>("", "state").unwrap() != "open" {
+                assert_eq!(r[0].try_get::<String>("", "state").unwrap(), "aborted");
+                assert_eq!(r[0].try_get::<String>("", "code").unwrap(), "dataset-compaction-conflict");
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+        }
+        let (_, d) = get(&server, &path, &env.alice, org).await;
+        assert_eq!((d["rows"].as_i64(), d["files"].as_i64()), (Some(23), Some(4)), "{d}");
+        worker.abort();
+    })
+    .await;
+}

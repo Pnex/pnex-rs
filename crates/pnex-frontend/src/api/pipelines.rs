@@ -338,6 +338,17 @@ pub async fn set_freshness(id: &str, max_age_hours: Option<i32>) -> Result<Datas
     client::request(Method::PUT, &path, Some(body)).await
 }
 
+pub async fn set_compact_sort(id: &str, columns: Vec<String>) -> Result<Dataset, ApiError> {
+    let path = format!("{}/compact-sort", table_path(id));
+    client::request(Method::PUT, &path, Some(json!({ "columns": columns }))).await
+}
+
+/// Opens a compaction of the table now (D1117).
+pub async fn compact_table(id: &str) -> Result<DatasetTransaction, ApiError> {
+    let path = format!("{}/compactions", table_path(id));
+    client::request(Method::POST, &path, None).await
+}
+
 /// A part stays well under the limit of a proxy on one request. A retry holds it twice.
 pub(crate) const UPLOAD_PART_BYTES: usize = 32 * 1024 * 1024;
 const PART_ATTEMPTS: u32 = 4;

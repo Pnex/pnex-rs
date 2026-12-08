@@ -2,6 +2,7 @@
 //! by transactions, with the catalogue in PostgreSQL. The current view is the
 //! latest committed snapshot, then the appends committed after it.
 
+pub mod compaction;
 pub mod csv;
 pub mod erasure;
 pub mod parquet;
@@ -47,6 +48,9 @@ const PURGE_EVERY: Duration = Duration::from_secs(600);
 const PURGE_BATCH: i64 = 500;
 /// No upload lasts this long, media or table: one this old lost its process.
 const UPLOAD_ABANDONED_AFTER: Duration = Duration::from_secs(24 * 3600);
+/// An unreferenced file younger than this may belong to a write in progress.
+const ORPHAN_GRACE_DAYS: i64 = 7;
+const ORPHANS_EVERY: Duration = Duration::from_secs(24 * 3600);
 
 #[derive(Debug)]
 pub enum DatasetError {
@@ -86,6 +90,10 @@ pub enum DatasetError {
     UploadLost,
     /// Deleting it would lose the erasure: its rows could come back.
     ErasurePending,
+    /// A compaction of this dataset is running (D1116).
+    CompactionOpen,
+    /// No run of small files to gather.
+    CompactionNotNeeded,
     Storage(String),
     Db(DbErr),
 }
@@ -164,14 +172,6 @@ fn transaction_prefix(org_id: i64, dataset_id: Uuid, transaction_id: Uuid) -> St
     format!("{}{transaction_id}/", dataset_prefix(org_id, dataset_id))
 }
 
-/// Transactions in the view of `d`. `AS_OF` and `AS_OF_S` are replaced by a
-/// condition on `committed_at`, empty for the current view.
-const VIEW_TRANSACTIONS: &str = "\
-    t.dataset_id = d.id AND t.state = 'committed' AS_OF AND t.seq >= coalesce(( \
-       SELECT max(s.seq) FROM dataset_transactions s \
-       WHERE s.dataset_id = d.id AND s.state = 'committed' AND s.kind = 'snapshot' AS_OF_S \
-    ), 0)";
-
 const DATASET_COLUMNS: &str = "\
     d.id, d.name, d.schema, d.max_age_hours, \
     (d.max_age_hours IS NOT NULL AND coalesce(v.committed_at, d.created_at) \
@@ -179,6 +179,9 @@ const DATASET_COLUMNS: &str = "\
     to_char(d.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS created_at, \
     coalesce(v.rows, 0)::bigint AS rows, coalesce(v.bytes, 0)::bigint AS bytes, \
     to_char(v.committed_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS committed_at, \
+    coalesce(v.files, 0)::bigint AS files, coalesce(v.small_files, 0)::bigint AS small_files, \
+    to_char(v.compacted_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS compacted_at, \
+    coalesce(d.compact_sort, '[]'::jsonb) AS compact_sort, \
     coalesce((SELECT jsonb_agg(jsonb_build_object('column', i.column_name, 'type_key', i.type_key, \
       'property', i.property) ORDER BY i.column_name, i.type_key) \
       FROM dataset_identity_columns i WHERE i.dataset_id = d.id), '[]'::jsonb) AS identity, \
@@ -186,13 +189,21 @@ const DATASET_COLUMNS: &str = "\
       JOIN markings m ON m.id = dm.marking_id WHERE dm.dataset_id = d.id), '[]'::jsonb) AS markings";
 
 fn dataset_select() -> String {
-    let view = VIEW_TRANSACTIONS
-        .replace(" AS_OF_S", "")
-        .replace(" AS_OF", "");
+    use pnex_core::datasets::COMPACT_SMALL_BYTES;
+    // A compaction is not a new version (D1118): the date stays the last write's.
     format!(
         "SELECT {DATASET_COLUMNS} FROM datasets d LEFT JOIN LATERAL ( \
-           SELECT sum(t.rows) AS rows, sum(t.bytes) AS bytes, max(t.committed_at) AS committed_at \
-           FROM dataset_transactions t WHERE {view} \
+           SELECT sum(t.rows) AS rows, sum(t.bytes) AS bytes, \
+             (SELECT max(w.committed_at) FROM dataset_transactions w WHERE w.dataset_id = d.id \
+               AND w.state = 'committed' AND w.kind <> 'compact') AS committed_at, \
+             (SELECT max(c.committed_at) FROM dataset_transactions c WHERE c.dataset_id = d.id \
+               AND c.state = 'committed' AND c.kind = 'compact') AS compacted_at, \
+             (SELECT count(*) FROM dataset_view(d.id, NULL) x \
+               JOIN dataset_files f ON f.transaction_id = x.id) AS files, \
+             (SELECT count(*) FROM dataset_view(d.id, NULL) x \
+               JOIN dataset_files f ON f.transaction_id = x.id \
+               WHERE f.bytes < {COMPACT_SMALL_BYTES}) AS small_files \
+           FROM dataset_view(d.id, NULL) t \
          ) v ON true"
     )
 }
@@ -210,6 +221,10 @@ fn dataset_of(row: &QueryResult) -> Result<Dataset, DbErr> {
         committed_at: row.try_get("", "committed_at")?,
         max_age_hours: row.try_get("", "max_age_hours")?,
         stale: row.try_get("", "stale")?,
+        files: row.try_get("", "files")?,
+        small_files: row.try_get("", "small_files")?,
+        compacted_at: row.try_get("", "compacted_at")?,
+        compact_sort: serde_json::from_value(row.try_get("", "compact_sort")?).unwrap_or_default(),
         markings: serde_json::from_value(row.try_get("", "markings")?).unwrap_or_default(),
         created_at: row.try_get("", "created_at")?,
     })
@@ -230,6 +245,7 @@ fn transaction_of(row: &QueryResult) -> Result<DatasetTransaction, DbErr> {
         id: row.try_get::<Uuid>("", "id")?.to_string(),
         kind: match kind.as_str() {
             "append" => DatasetTransactionKind::Append,
+            "compact" => DatasetTransactionKind::Compact,
             _ => DatasetTransactionKind::Snapshot,
         },
         state: match state.as_str() {
@@ -318,6 +334,40 @@ pub async fn set_freshness(
     if done.rows_affected() == 0 {
         return Err(DatasetError::NotFound);
     }
+    get(db, org_id, id).await
+}
+
+/// The columns a Table sorts its compacted files by (D1125): each must be a
+/// column of the Table, once.
+pub async fn set_compact_sort(
+    db: &DatabaseConnection,
+    org_id: i64,
+    id: Uuid,
+    columns: &[String],
+) -> Result<Dataset, DatasetError> {
+    use pnex_core::datasets::COMPACT_SORT_MAX;
+    let dataset = get(db, org_id, id).await?;
+    if columns.len() > COMPACT_SORT_MAX {
+        return Err(DatasetError::Invalid {
+            field: "columns".into(),
+            token: format!("max_items:{COMPACT_SORT_MAX}"),
+        });
+    }
+    for (i, c) in columns.iter().enumerate() {
+        let known = dataset.columns.iter().any(|d| d.name == *c);
+        if !known || columns[..i].contains(c) {
+            return Err(DatasetError::Invalid {
+                field: format!("columns.{i}"),
+                token: "invalid".into(),
+            });
+        }
+    }
+    let value = (!columns.is_empty()).then(|| serde_json::json!(columns));
+    db.execute_raw(stmt(
+        "UPDATE datasets SET compact_sort = $3 WHERE org_id = $1 AND id = $2",
+        vec![org_id.into(), id.into(), value.into()],
+    ))
+    .await?;
     get(db, org_id, id).await
 }
 
@@ -439,28 +489,13 @@ pub async fn sample(
     as_of: Option<chrono::DateTime<chrono::Utc>>,
 ) -> Result<DatasetSample, DatasetError> {
     let dataset = get(db, org_id, id).await?;
-    let mut values: Vec<sea_orm::Value> = vec![id.into()];
-    let view = match as_of {
-        Some(t) => {
-            values.push(t.into());
-            VIEW_TRANSACTIONS
-                .replace(" AS_OF_S", " AND s.committed_at <= $2")
-                .replace(" AS_OF", " AND t.committed_at <= $2")
-        }
-        None => VIEW_TRANSACTIONS
-            .replace(" AS_OF_S", "")
-            .replace(" AS_OF", ""),
-    };
     let files = db
         .query_all_raw(stmt(
-            &format!(
-                "SELECT f.key, f.bytes, t.purged_at IS NOT NULL AS purged \
-                 FROM datasets d \
-                 JOIN dataset_transactions t ON {view} \
-                 JOIN dataset_files f ON f.transaction_id = t.id \
-                 WHERE d.id = $1 ORDER BY t.seq, f.key"
-            ),
-            values,
+            "SELECT f.key, f.bytes, t.purged_at IS NOT NULL AS purged \
+             FROM dataset_view($1, $2) t \
+             JOIN dataset_files f ON f.transaction_id = t.id \
+             ORDER BY t.seq, f.key",
+            vec![id.into(), as_of.into()],
         ))
         .await?;
     let mut names = Vec::new();
@@ -554,28 +589,13 @@ pub async fn view_files(
     as_of: Option<chrono::DateTime<chrono::Utc>>,
 ) -> Result<Vec<ViewFile>, DatasetError> {
     get(db, org_id, id).await?;
-    let mut values: Vec<sea_orm::Value> = vec![id.into()];
-    let view = match as_of {
-        Some(t) => {
-            values.push(t.into());
-            VIEW_TRANSACTIONS
-                .replace(" AS_OF_S", " AND s.committed_at <= $2")
-                .replace(" AS_OF", " AND t.committed_at <= $2")
-        }
-        None => VIEW_TRANSACTIONS
-            .replace(" AS_OF_S", "")
-            .replace(" AS_OF", ""),
-    };
     let rows = db
         .query_all_raw(stmt(
-            &format!(
-                "SELECT t.id, t.committed_at, f.key, f.bytes, f.rows, t.purged_at IS NOT NULL AS purged \
-                 FROM datasets d \
-                 JOIN dataset_transactions t ON {view} \
-                 JOIN dataset_files f ON f.transaction_id = t.id \
-                 WHERE d.id = $1 ORDER BY t.seq, f.key"
-            ),
-            values,
+            "SELECT t.id, t.committed_at, f.key, f.bytes, f.rows, t.purged_at IS NOT NULL AS purged \
+             FROM dataset_view($1, $2) t \
+             JOIN dataset_files f ON f.transaction_id = t.id \
+             ORDER BY t.seq, f.key",
+            vec![id.into(), as_of.into()],
         ))
         .await?;
     rows.iter().map(view_file).collect()
@@ -715,7 +735,8 @@ async fn begin(
         .query_one_raw(stmt(
             "INSERT INTO dataset_transactions (org_id, dataset_id, kind, created_by) \
              VALUES ($1, $2, $3, $4) \
-             ON CONFLICT (dataset_id) WHERE state = 'open' DO NOTHING RETURNING id",
+             ON CONFLICT (dataset_id) WHERE state = 'open' AND kind <> 'compact' \
+             DO NOTHING RETURNING id",
             vec![org_id.into(), id.into(), kind.as_str().into(), by.into()],
         ))
         .await?
@@ -947,12 +968,8 @@ async fn commit(
              (transaction_id, input_transaction_id, pipeline_id, pipeline_version, pipeline_key) \
              SELECT $1, t.id, $4, coalesce($5, 0), $6 FROM datasets o \
              JOIN datasets d ON d.org_id = o.org_id AND d.name = ANY($3) AND d.id <> o.id \
-             JOIN dataset_transactions t ON t.dataset_id = d.id \
-             WHERE o.id = $2 AND t.state = 'committed' AND t.purged_at IS NULL \
-             AND t.seq >= coalesce(( \
-               SELECT max(s.seq) FROM dataset_transactions s \
-               WHERE s.dataset_id = d.id AND s.state = 'committed' AND s.kind = 'snapshot' \
-             ), 0) \
+             CROSS JOIN LATERAL dataset_view(d.id, NULL) t \
+             WHERE o.id = $2 AND t.purged_at IS NULL \
              ON CONFLICT DO NOTHING",
             vec![
                 transaction_id.into(),
@@ -1309,6 +1326,12 @@ pub async fn purge(db: &DatabaseConnection, store: &S3Store) -> Result<usize, Da
                        AND t.seq < (SELECT max(s.seq) FROM dataset_transactions s \
                                     WHERE s.dataset_id = t.dataset_id AND s.state = 'committed' \
                                     AND s.kind = 'snapshot')) \
+                   OR (t.state = 'committed' AND EXISTS ( \
+                       SELECT 1 FROM dataset_transactions c \
+                       WHERE c.dataset_id = t.dataset_id AND c.kind = 'compact' \
+                       AND c.state = 'committed' AND t.seq BETWEEN c.from_seq AND c.to_seq \
+                       AND c.committed_at < now() \
+                         - interval '1 day' * coalesce(d.retain_days, {RETAIN_DAYS}))) \
                  ) LIMIT $1"
             ),
             vec![PURGE_BATCH.into()],
@@ -1328,6 +1351,114 @@ pub async fn purge(db: &DatabaseConnection, store: &S3Store) -> Result<usize, Da
             vec![id.into()],
         ))
         .await?;
+    }
+    Ok(removed)
+}
+
+/// What the catalogue of an org says about the files under its datasets.
+#[derive(Default)]
+struct Catalogue {
+    datasets: std::collections::HashSet<Uuid>,
+    /// Transaction → still has files to keep (not purged).
+    transactions: std::collections::HashMap<Uuid, TxFiles>,
+    keys: std::collections::HashSet<String>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum TxFiles {
+    /// Open, or aborted and not yet purged: the purge or the writer owns them.
+    Pending,
+    /// Committed: only its recorded files are read.
+    Recorded,
+    Purged,
+}
+
+/// `org_<n>/datasets/<dataset>/<transaction>/<file>`: no row will ever read
+/// it. Upload parts and unknown shapes are left to their own sweep.
+fn orphan(key: &str, known: &Catalogue) -> bool {
+    let mut parts = key.split('/').skip(2);
+    let Some(Ok(dataset)) = parts.next().map(Uuid::parse_str) else {
+        return false;
+    };
+    if !known.datasets.contains(&dataset) {
+        return true;
+    }
+    let Some(Ok(transaction)) = parts.next().map(Uuid::parse_str) else {
+        return false;
+    };
+    match known.transactions.get(&transaction) {
+        None | Some(TxFiles::Purged) => true,
+        Some(TxFiles::Recorded) => !known.keys.contains(key),
+        Some(TxFiles::Pending) => false,
+    }
+}
+
+/// Removes the dataset files of every org that no row reads, once older than
+/// [`ORPHAN_GRACE_DAYS`]: a writer that died after its upload, a step that
+/// wrote after its compaction was given up. Returns the objects removed.
+pub async fn sweep_orphans(
+    db: &DatabaseConnection,
+    store: &S3Store,
+) -> Result<usize, DatasetError> {
+    let grace = chrono::Utc::now() - chrono::Duration::days(ORPHAN_GRACE_DAYS);
+    let orgs = db
+        .query_all_raw(stmt("SELECT id FROM organizations", vec![]))
+        .await?;
+    let mut removed = 0;
+    for org in &orgs {
+        let org_id: i64 = org.try_get("", "id")?;
+        let old: Vec<String> = store
+            .list_prefix(&format!("org_{org_id}/datasets/"))
+            .await
+            .map_err(storage)?
+            .into_iter()
+            .filter(|(_, _, at)| at.is_some_and(|t| t < grace))
+            .map(|(key, _, _)| key)
+            .collect();
+        if old.is_empty() {
+            continue;
+        }
+        // Read after the listing: a file written in between is young, never taken.
+        let mut known = Catalogue::default();
+        for r in db
+            .query_all_raw(stmt(
+                "SELECT id FROM datasets WHERE org_id = $1",
+                vec![org_id.into()],
+            ))
+            .await?
+        {
+            known.datasets.insert(r.try_get("", "id")?);
+        }
+        for r in db
+            .query_all_raw(stmt(
+                "SELECT id, state, purged_at IS NOT NULL AS purged FROM dataset_transactions \
+                 WHERE org_id = $1",
+                vec![org_id.into()],
+            ))
+            .await?
+        {
+            let state: String = r.try_get("", "state")?;
+            let files = match (r.try_get::<bool>("", "purged")?, state.as_str()) {
+                (true, _) => TxFiles::Purged,
+                (false, "committed") => TxFiles::Recorded,
+                _ => TxFiles::Pending,
+            };
+            known.transactions.insert(r.try_get("", "id")?, files);
+        }
+        for r in db
+            .query_all_raw(stmt(
+                "SELECT f.key FROM dataset_files f \
+                 JOIN dataset_transactions t ON t.id = f.transaction_id WHERE t.org_id = $1",
+                vec![org_id.into()],
+            ))
+            .await?
+        {
+            known.keys.insert(r.try_get("", "key")?);
+        }
+        for key in old.iter().filter(|k| orphan(k, &known)) {
+            store.delete_key(key).await.map_err(storage)?;
+            removed += 1;
+        }
     }
     Ok(removed)
 }
@@ -1356,7 +1487,62 @@ pub fn spawn_purge(ctx: &loco_rs::app::AppContext) {
                     Err(e) => tracing::warn!("uploads not swept: {e}"),
                 }
             }
+            if crate::services::singleton::my_turn(&db, "dataset-orphans", ORPHANS_EVERY).await {
+                if let Ok(store) = store_of(&config) {
+                    match sweep_orphans(&db, &store).await {
+                        Ok(0) => {}
+                        Ok(n) => tracing::info!(deleted = n, "dataset orphans"),
+                        Err(e) => tracing::warn!("dataset orphans not swept: {e:?}"),
+                    }
+                }
+            }
             tokio::time::sleep(PURGE_EVERY).await;
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_files_no_row_reads_are_orphans() {
+        let (d, gone, tx, open, purged) = (
+            Uuid::new_v4(),
+            Uuid::new_v4(),
+            Uuid::new_v4(),
+            Uuid::new_v4(),
+            Uuid::new_v4(),
+        );
+        let mut known = Catalogue::default();
+        known.datasets.insert(d);
+        known.transactions.insert(tx, TxFiles::Recorded);
+        known.transactions.insert(open, TxFiles::Pending);
+        known.transactions.insert(purged, TxFiles::Purged);
+        let kept = format!("org_1/datasets/{d}/{tx}/part-0.parquet");
+        known.keys.insert(kept.clone());
+        assert!(!orphan(&kept, &known));
+        assert!(orphan(
+            &format!("org_1/datasets/{d}/{tx}/old.parquet"),
+            &known
+        ));
+        assert!(!orphan(
+            &format!("org_1/datasets/{d}/{open}/0.parquet"),
+            &known
+        ));
+        assert!(orphan(
+            &format!("org_1/datasets/{d}/{purged}/0.parquet"),
+            &known
+        ));
+        assert!(orphan(
+            &format!("org_1/datasets/{d}/{}/0.parquet", Uuid::new_v4()),
+            &known
+        ));
+        assert!(orphan(&format!("org_1/datasets/{gone}/{tx}/x"), &known));
+        assert!(!orphan(
+            &format!("org_1/datasets/{d}/uploads/{tx}/00001"),
+            &known
+        ));
+        assert!(!orphan("org_1/datasets/readme", &known));
+    }
 }

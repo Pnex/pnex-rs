@@ -976,6 +976,10 @@ pub struct TableTarget {
     /// 3650, as a transform's `retain_days`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub retain_days: Option<u16>,
+    /// Columns its compacted files are sorted by (D1125), set on the Table
+    /// when it has none and holds every one of them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub compact_sort: Vec<String>,
 }
 
 /// The ontology sync (D577) of the D301 mapping.
@@ -1984,6 +1988,15 @@ fn step_violations(
                     .is_some_and(|d| d == 0 || d > crate::pipelines::RETAIN_DAYS_MAX)
                 {
                     bad(format!("{at}.table.retain_days"), "invalid");
+                }
+                let sort = &t.compact_sort;
+                if sort.len() > crate::datasets::COMPACT_SORT_MAX
+                    || sort
+                        .iter()
+                        .enumerate()
+                        .any(|(i, c)| c.is_empty() || sort[..i].contains(c))
+                {
+                    bad(format!("{at}.table.compact_sort"), "invalid");
                 }
             }
             // Dated values only (D541): they go to objects already there.

@@ -25,8 +25,17 @@ use super::{cut, engine, Failure, Sink, Worker};
 
 /// How long one step may run.
 const STEP_TIMEOUT: Duration = Duration::from_secs(10 * 60);
+/// Any value: identifies the claim of steps among advisory locks.
+const COMPACT_LOCK: i64 = 0x7063_6d70;
 /// Largest result of one step.
 const RESULT_MAX_BYTES: u64 = 4 * 1024 * 1024 * 1024;
+
+/// What a step wrote: a compaction also gives its file's size and hash.
+pub(crate) struct Written {
+    rows: u64,
+    bytes: u64,
+    sha256: Option<String>,
+}
 
 /// A step the server queued.
 pub(crate) struct Queued {
@@ -215,15 +224,27 @@ impl Worker {
         .bind(err_codes::PIPELINE_TIMEOUT)
         .execute(&self.pool)
         .await?;
+        // A compaction comes after every other step, and only a few run at once
+        // over the fleet (pipelines.md requirements 4.4.5, 4.4.6): the count and
+        // the claim happen under one lock.
+        let mut tx = self.pool.begin().await?;
+        sqlx::query("SELECT pg_advisory_xact_lock($1)")
+            .bind(COMPACT_LOCK)
+            .execute(&mut *tx)
+            .await?;
         let row = sqlx::query(
             "UPDATE pipeline_step_jobs SET state = 'running', attempts = attempts + 1, \
                started_at = now() \
              WHERE id = (SELECT id FROM pipeline_step_jobs WHERE state = 'queued' \
-               ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED) \
+               AND (kind <> 'compact' OR (SELECT count(*) FROM pipeline_step_jobs r \
+                 WHERE r.kind = 'compact' AND r.state = 'running') < $1) \
+               ORDER BY (kind = 'compact'), created_at LIMIT 1 FOR UPDATE SKIP LOCKED) \
              RETURNING id, org_id, sql, staged, tables, output_key, attempts, kind, settings",
         )
-        .fetch_optional(&self.pool)
+        .bind(pnex_core::datasets::COMPACT_MAX_RUNNING)
+        .fetch_optional(&mut *tx)
         .await?;
+        tx.commit().await?;
         let Some(r) = row else { return Ok(None) };
         let obj = |v: Value| v.as_object().cloned().unwrap_or_default();
         Ok(Some(Queued {
@@ -247,8 +268,8 @@ impl Worker {
         let outcome = tokio::time::timeout(limit, self.step_rows(&q))
             .await
             .unwrap_or_else(|_| Err(Failure::new(err_codes::PIPELINE_TIMEOUT, Value::Null)));
-        let (state, rows, code, args) = match outcome {
-            Ok(rows) => ("done", Some(rows as i64), None, None),
+        let (state, out, code, args) = match outcome {
+            Ok(out) => ("done", Some(out), None, None),
             Err(f) => {
                 tracing::info!(step = %q.id, code = f.code, "pipeline step failed");
                 ("failed", None, Some(f.code), Some(f.args))
@@ -256,14 +277,17 @@ impl Worker {
         };
         sqlx::query(
             "UPDATE pipeline_step_jobs SET state = $2, rows = $3, code = $4, args = $5, \
-               finished_at = now() WHERE id = $1 AND state = 'running' AND attempts = $6",
+               bytes = $7, sha256 = $8, finished_at = now() \
+             WHERE id = $1 AND state = 'running' AND attempts = $6",
         )
         .bind(q.id)
         .bind(state)
-        .bind(rows)
+        .bind(out.as_ref().map(|o| o.rows as i64))
         .bind(code)
         .bind(args)
         .bind(q.attempts)
+        .bind(out.as_ref().map(|o| o.bytes as i64))
+        .bind(out.and_then(|o| o.sha256))
         .execute(&self.pool)
         .await?;
         Ok(())
@@ -319,10 +343,90 @@ impl Worker {
         Ok(rows)
     }
 
-    async fn step_rows(&self, q: &Queued) -> Result<u64, Failure> {
-        if q.kind == "call" {
-            return self.call_rows(q).await;
+    async fn step_rows(&self, q: &Queued) -> Result<Written, Failure> {
+        let rows = match q.kind.as_str() {
+            "compact" => return self.compact(q).await,
+            "call" => self.call_rows(q).await?,
+            _ => self.sql_rows(q).await?,
+        };
+        Ok(Written {
+            rows,
+            bytes: 0,
+            sha256: None,
+        })
+    }
+
+    /// A batch of a compaction (D1116): its files read as one table, sorted by
+    /// the Table's key, written as one file. The server checks the rows and
+    /// the file before it replaces anything.
+    async fn compact(&self, q: &Queued) -> Result<Written, Failure> {
+        use datafusion::prelude::ident;
+        let names = |k: &str| -> Vec<String> {
+            q.settings
+                .get(k)
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(|v| v.as_str().map(str::to_string))
+                .collect()
+        };
+        let bucket = &self.config.s3_bucket;
+        let paths: Vec<String> = names("files")
+            .iter()
+            .map(|k| format!("s3://{bucket}/{k}"))
+            .collect();
+        let ctx = self
+            .session(q.org_id, &[], engine::Joins::Hash)
+            .await
+            .map_err(Failure::storage)?;
+        let mut frame = ctx
+            .read_parquet(paths, ParquetReadOptions::default())
+            .await
+            .map_err(Failure::storage)?;
+        let sort: Vec<_> = names("sort")
+            .iter()
+            .map(|c| ident(c).sort(true, true))
+            .collect();
+        if !sort.is_empty() {
+            frame = frame.sort(sort).map_err(|e| invalid(&e))?;
         }
+        let mut stream = frame.execute_stream().await.map_err(|e| invalid(&e))?;
+        let properties = WriterProperties::builder()
+            .set_compression(Compression::ZSTD(ZstdLevel::default()))
+            .build();
+        let sink = Sink {
+            writer: BufWriter::new(self.store.clone(), StorePath::from(q.output_key.as_str())),
+            hash: Sha256::new(),
+            bytes: 0,
+        };
+        let mut writer = AsyncArrowWriter::try_new(sink, stream.schema(), Some(properties))
+            .map_err(Failure::storage)?;
+        let mut rows = 0u64;
+        let out = async {
+            while let Some(batch) = stream.next().await {
+                let batch = batch.map_err(|e| invalid(&e))?;
+                rows += batch.num_rows() as u64;
+                writer.write(&batch).await.map_err(Failure::storage)?;
+            }
+            writer.finish().await.map_err(Failure::storage)?;
+            Ok(())
+        }
+        .await;
+        if let Err(f) = out {
+            if let Err(e) = writer.into_inner().writer.abort().await {
+                tracing::debug!("compaction upload not aborted: {e}");
+            }
+            return Err(f);
+        }
+        let sink = writer.into_inner();
+        Ok(Written {
+            rows,
+            bytes: sink.bytes,
+            sha256: Some(hex::encode(sink.hash.finalize())),
+        })
+    }
+
+    async fn sql_rows(&self, q: &Queued) -> Result<u64, Failure> {
         let mut inputs = Vec::new();
         for (alias, name) in &q.tables {
             let name = name.as_str().unwrap_or_default();

@@ -28,6 +28,8 @@ pub fn routes() -> Routes {
         .add("/datasets/{id}", get(one).delete(remove))
         .add("/datasets/{id}/identity", put(set_identity))
         .add("/datasets/{id}/freshness", put(set_freshness))
+        .add("/datasets/{id}/compact-sort", put(set_compact_sort))
+        .add("/datasets/{id}/compactions", post(compact))
         .add("/datasets/{id}/transactions", get(transactions))
         // A raw body stream: no body limit layer applies, `load_csv` holds the bound.
         .add("/datasets/{id}/transactions/csv", post(load_csv))
@@ -58,6 +60,8 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             remove,
             set_identity,
             set_freshness,
+            set_compact_sort,
+            compact,
             transactions,
             load_csv,
             upload_start,
@@ -221,6 +225,20 @@ pub(crate) fn dataset_error(e: DatasetError) -> Result<Response> {
             ErrorDetail::new(
                 err_codes::DATASET_ERASURE_PENDING,
                 "An erasure is being applied to this table.",
+            ),
+        ),
+        DatasetError::CompactionOpen => Error::CustomError(
+            StatusCode::CONFLICT,
+            ErrorDetail::new(
+                err_codes::DATASET_COMPACTION_OPEN,
+                "A compaction of this table is already running.",
+            ),
+        ),
+        DatasetError::CompactionNotNeeded => Error::CustomError(
+            StatusCode::CONFLICT,
+            ErrorDetail::new(
+                err_codes::DATASET_COMPACTION_NOT_NEEDED,
+                "The table has no run of two small files or more to compact.",
             ),
         ),
         DatasetError::Reserved => Error::CustomError(
@@ -426,6 +444,64 @@ async fn set_freshness(
     }
 }
 
+/// `PUT /api/v1/datasets/{id}/compact-sort`
+#[utoipa::path(
+    put,
+    path = "/api/v1/datasets/{id}/compact-sort",
+    tag = "datasets",
+    operation_id = "datasets_compact_sort_set",
+    summary = "Set the columns a table sorts its compacted files by",
+    description = "Replaces the sort key of compactions (D1125): each entry must be a column of the table, once, 8 at most; an empty list compacts without sorting. A pipeline that declares `compact_sort` no longer changes it. Requires `datasets:write`.",
+    params(("id" = String, Path, format = "uuid", description = "Dataset id (UUID)")),
+    request_body = pnex_core::datasets::DatasetCompactSortInput,
+    responses(
+        (status = 200, body = pnex_core::datasets::Dataset),
+        (status = 400, description = "`field-invalid`: `errors.fields.columns.<n>` token `invalid`, or `errors.fields.columns` token `max_items:8`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`dataset-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn set_compact_sort(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<Uuid>,
+    Json(input): Json<pnex_core::datasets::DatasetCompactSortInput>,
+) -> Result<Response> {
+    match datasets::set_compact_sort(&ctx.db, org.org.id, id, &input.columns).await {
+        Ok(d) => format::json(d),
+        Err(e) => dataset_error(e),
+    }
+}
+
+/// `POST /api/v1/datasets/{id}/compactions`
+#[utoipa::path(
+    post,
+    path = "/api/v1/datasets/{id}/compactions",
+    tag = "datasets",
+    operation_id = "datasets_compact",
+    summary = "Compact a table now",
+    description = "Opens a compaction of the longest run of small files of the current view, without waiting for the automatic threshold (D1117). The rows stay the same; the new files replace the old ones once the worker has written them, and the open transaction is answered at once. Requires `datasets:compact` (org admin).",
+    params(("id" = String, Path, format = "uuid", description = "Dataset id (UUID)")),
+    responses(
+        (status = 202, body = pnex_core::datasets::DatasetTransaction),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`dataset-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`dataset-compaction-open`, `dataset-compaction-not-needed`, `dataset-erasure-pending`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn compact(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<Uuid>,
+) -> Result<Response> {
+    match datasets::compaction::request(&ctx.db, org.org.id, id).await {
+        Ok(t) => Ok((StatusCode::ACCEPTED, Json(t)).into_response()),
+        Err(e) => dataset_error(e),
+    }
+}
+
 /// `PUT /api/v1/datasets/{id}/identity`
 #[utoipa::path(
     put,
@@ -498,7 +574,8 @@ async fn transactions(
 #[derive(serde::Deserialize, utoipa::IntoParams)]
 #[into_params(parameter_in = Query)]
 struct LoadQuery {
-    /// `snapshot` replaces the view, `append` adds to it. Default `snapshot`.
+    /// `snapshot` replaces the view, `append` adds to it. Default `snapshot`;
+    /// `compact` is refused.
     kind: Option<DatasetTransactionKind>,
     /// One ASCII character. Default: picked from the first line.
     delimiter: Option<String>,
@@ -519,7 +596,7 @@ struct LoadQuery {
     request_body(content = String, content_type = "text/csv"),
     responses(
         (status = 201, body = pnex_core::datasets::DatasetTransaction),
-        (status = 400, description = "`dataset-csv-invalid` (args `reason`, `line`, `column`, `expected`, `got`), `dataset-source-interrupted`, or `field-invalid` on `delimiter`", body = crate::openapi::ErrorDetail),
+        (status = 400, description = "`dataset-csv-invalid` (args `reason`, `line`, `column`, `expected`, `got`), `dataset-source-interrupted`, or `field-invalid` on `delimiter` or `kind` (`compact` is the server's)", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`dataset-not-found`", body = crate::openapi::ErrorDetail),
         (status = 409, description = "`dataset-reserved`, `dataset-transaction-open`, `dataset-transaction-aborted`, `dataset-schema-mismatch` (args `columns`), `dataset-quota` (args `max`)", body = crate::openapi::ErrorDetail),
@@ -541,6 +618,10 @@ async fn load_csv(
         Some(_) => return Ok(super::field_error("delimiter", "invalid")),
     };
     let kind = q.kind.unwrap_or(DatasetTransactionKind::Snapshot);
+    // Only the server writes a compaction (D1116).
+    if kind == DatasetTransactionKind::Compact {
+        return Ok(super::field_error("kind", "invalid"));
+    }
     if let Err(e) = datasets::check_loadable(&ctx.db, org.org.id, id).await {
         return dataset_error(e);
     }
@@ -604,6 +685,9 @@ async fn upload_start(
         return Ok(super::field_error("delimiter", "invalid"));
     }
     let kind = input.kind.unwrap_or(DatasetTransactionKind::Snapshot);
+    if kind == DatasetTransactionKind::Compact {
+        return Ok(super::field_error("kind", "invalid"));
+    }
     let result = match datasets::store_of(&ctx.config) {
         Ok(store) => {
             uploads::start(

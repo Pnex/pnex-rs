@@ -637,7 +637,7 @@ sequenceDiagram
   participant W as Worker
   participant S as S3
   T->>PG: chercher une Table éligible
-  T->>PG: ouvrir la transaction compact et noter les sha256
+  T->>PG: ouvrir la transaction compact et noter les clés des fichiers
   T->>PG: écrire un job compact par lot
   W->>PG: prendre le job (après requêtes et steps)
   W->>S: lire les fichiers du lot
@@ -649,7 +649,7 @@ sequenceDiagram
 
 Le tick de `data_builds` tourne toutes les 15 s sur un seul pod (`singleton::my_turn`). À chaque tour, il fait au plus une planification. Il finit aussi les compactions dont tous les jobs sont terminés.
 
-**Éligibilité.** Une Table est éligible si sa vue contient au moins `min_files` petits fichiers dans des transactions `append` qui suivent le dernier `snapshot`. Elle ne doit avoir aucune compaction ouverte. Le serveur prend la plus longue plage continue de transactions `append` dont tous les fichiers sont petits.
+**Éligibilité.** Une Table est éligible si sa vue contient au moins `min_files` petits fichiers dans des transactions `append` qui suivent le dernier `snapshot`. Elle ne doit avoir ni compaction ouverte, ni effacement en attente. Le serveur prend la plage de transactions `append` consécutives dans la vue, dont tous les fichiers sont petits, qui a le plus de fichiers. Une plage ne contient jamais une autre transaction de la vue, sinon la règle `BETWEEN` la cacherait.
 
 **Lots.** Le serveur range les fichiers de la plage dans l'ordre de `seq`. Il ferme un lot quand le fichier suivant dépasserait `target_bytes`. La taille Parquet sert d'estimation.
 
@@ -667,8 +667,8 @@ stateDiagram-v2
 **Conflits.** Avant de valider, le serveur relit la plage. Il annule la compaction si une de ces conditions est vraie :
 
 - une transaction couverte n'est plus `committed`, ou elle a un `purged_at` ;
-- le `sha256` d'un fichier couvert a changé (un effacement a réécrit le fichier) ;
-- le schéma de la Table a changé ;
+- la clé d'un fichier couvert a changé (un effacement a réécrit le fichier sous une nouvelle clé) ;
+- un `snapshot` a été validé après la plage (il change aussi le schéma) ;
 - le total de lignes en sortie diffère du total en entrée.
 
 Une compaction annulée ne laisse rien : la purge supprime le préfixe des transactions `aborted`.
@@ -750,11 +750,7 @@ Au passage à Iceberg (D1060), seule la validation change. Elle devient un snaps
 7. Le serveur doit annuler la compaction sur chacun des conflits du §3.17.
 8. Une compaction validée ne doit publier aucun événement de Table.
 9. Une compaction validée ne doit pas changer `stale` ni la date de dernière version affichée.
-10. Les quatre requêtes de vue doivent appliquer la même règle de couverture, y compris en lecture à une date passée :
-    - `pnex-pipeline-worker/src/lib.rs` ;
-    - `pipeline_engine/store.rs` ;
-    - `datasets/mod.rs` (`VIEW_TRANSACTIONS`) ;
-    - `datasets/mod.rs` (vue d'une version).
+10. Toute lecture de la vue d'une Table doit passer par la fonction SQL `dataset_view(dataset, as_of)`, y compris en lecture à une date passée.
 11. La purge doit supprimer les fichiers d'une transaction couverte seulement après sa rétention (`retain_days`).
 12. Un lot doit tenir dans le délai d'un step (15 min) : `target_bytes` ne doit pas dépasser 512 MiB.
 13. La page d'une Table doit montrer le nombre de fichiers, le nombre de petits fichiers et la date de la dernière compaction.
@@ -1128,13 +1124,22 @@ Choix de Shan (2026-12-04). Le lignage se lit à partir d'un objet de données, 
 Choix de Shan (2026-12-06). Le graphe d'étapes d'un pipeline se lit de haut en bas, et le graphe d'un flow de gauche à droite. Le sens montre au premier regard le traitement par lots (pipeline) et le traitement en direct (flow), selon D998. Le graphe suit aussi l'ordre du document YAML, affiché à côté de lui. Le lignage garde le sens de gauche à droite : l'amont à gauche, l'aval à droite, une colonne par pipeline ouvert (D1089).
 
 ### D1116 — Compaction : une transaction `compact` sur une plage d'`append`
-Proposée le 2026-12-07, à valider par Shan. Une compaction remplace une plage de transactions `append` par des fichiers qui portent les mêmes lignes (§3.17). Elle ne réécrit jamais toute la Table. Pour une réécriture complète, un `snapshot` reste la voie normale.
+Validée par Shan le 2026-12-08. Une compaction remplace une plage de transactions `append` par des fichiers qui portent les mêmes lignes (§3.17). Elle ne réécrit jamais toute la Table. Pour une réécriture complète, un `snapshot` reste la voie normale.
 
 ### D1117 — Compaction déclenchée par l'état de la Table, pas par un horaire
-Proposée le 2026-12-07, à valider par Shan. Le tick de `data_builds` décide, d'après le nombre de petits fichiers de la vue. Il n'y a ni CronJob ni Spark.
+Validée par Shan le 2026-12-08. Le tick de `data_builds` décide, d'après le nombre de petits fichiers de la vue. Il n'y a ni CronJob ni Spark. Un admin d'org peut aussi demander une compaction tout de suite (« Compacter maintenant », choix de Shan, 2026-12-08). Le seuil `min_files` ne s'applique pas à cette demande.
 
 ### D1118 — Une compaction est invisible pour l'aval
-Proposée le 2026-12-07, à valider par Shan. Une compaction ne publie aucun événement, n'écrit pas de lignage, ne lance pas de contrôles et ne change pas la fraîcheur.
+Validée par Shan le 2026-12-08. Une compaction ne publie aucun événement, n'écrit pas de lignage, ne lance pas de contrôles et ne change pas la fraîcheur.
+
+### D1125 — Clé de tri : défaut du pipeline, réglage de la page Table
+Choix de Shan (2026-12-08). L'étape `write` d'un pipeline peut déclarer `compact_sort`, comme `retain_days`. Un pack donne ainsi le défaut de ses Tables, par exemple device puis temps pour la télémétrie. L'écriture pose la clé seulement si la Table n'en a pas. L'auteur peut la changer dans la page de la Table, et le pipeline ne l'écrase pas ensuite.
+
+### D1126 — Télémétrie froide : un writer dans le serveur, rien à côté
+Choix de Shan (2026-12-08). La télémétrie des devices peut aller dans une Table dès l'arrivée, en plus d'OpenObserve (revoit D86). Cette écriture doit vivre dans le serveur pnex-rs. PneX ne déploie aucun composant à côté pour elle (ni Arroyo, ni autre service). La spécification reste à écrire.
+
+### D1127 — Catalogue Iceberg REST : dans un second lot
+Choix de Shan (2026-12-08). La migration vers Iceberg (D1060) garde le catalogue dans PostgreSQL, pour l'usage interne seulement. Un catalogue REST pour les moteurs externes vient ensuite, quand le mode d'accès externe respecte les droits, les marquages et l'effacement.
 
 ## 6. Interfaces
 
@@ -1331,14 +1336,14 @@ ALTER TABLE pipeline_step_jobs ADD CONSTRAINT pipeline_step_jobs_kind_check
 
 Les deux contraintes `CHECK` existantes ont le nom par défaut de PostgreSQL (`<table>_kind_check`), car elles sont déclarées sur la colonne.
 
-Règle de vue, ajoutée aux quatre requêtes (exigence 4.4.10) :
+La migration crée aussi la fonction de vue (exigence 4.4.10). Le serveur et le worker l'appellent : `dataset_view(id, NULL)` pour la vue courante, `dataset_view(id, as_of)` pour une date passée. Elle rend le dernier `snapshot`, les transactions qui le suivent, moins celles qu'une compaction validée couvre :
 
 ```sql
 AND NOT EXISTS (
   SELECT 1 FROM dataset_transactions c
-  WHERE c.dataset_id = t.dataset_id AND c.kind = 'compact' AND c.state = 'committed'
+  WHERE c.dataset_id = p_dataset AND c.kind = 'compact' AND c.state = 'committed'
     AND t.seq BETWEEN c.from_seq AND c.to_seq
-    AS_OF_C)  -- same condition on c.committed_at as AS_OF
+    AND (p_as_of IS NULL OR c.committed_at <= p_as_of))
 ```
 
 Une compaction antérieure au dernier `snapshot` sort déjà de la vue par la règle `t.seq >= snapshot`.
@@ -1350,19 +1355,30 @@ Job `compact` (`pipeline_step_jobs`, `kind = 'compact'`) :
 | `settings.files` | Clés S3 du lot, dans l'ordre de `seq` |
 | `settings.sort` | Clé de tri de la Table, ou absent |
 | `output_key` | `<préfixe de la Table>/<id de la transaction compact>/<n>.parquet` |
+| `compaction_id` | La transaction `compact` du lot |
+| `rows`, `bytes`, `sha256` | Écrits par le worker à la fin du job |
 
 Le worker ordonne sa file ainsi : `ORDER BY (kind = 'compact'), created_at` (exigence 4.4.5). Il compte les jobs `compact` en cours avant d'en prendre un (exigence 4.4.6).
 
-Configuration :
+Seuils (constantes de `pnex_core::datasets`, valeurs de départ de Q-C1) :
 
-```yaml
-datasets:
-  compaction:
-    small_bytes: 67108864     # 64 MiB
-    target_bytes: 536870912   # 512 MiB, at most (requirement 4.4.12)
-    min_files: 16
-    max_running: 2
-```
+| Constante | Valeur |
+|---|---|
+| `COMPACT_SMALL_BYTES` | 64 MiB |
+| `COMPACT_TARGET_BYTES` | 512 MiB, au plus (exigence 4.4.12) |
+| `COMPACT_MIN_FILES` | 16 |
+| `COMPACT_MAX_RUNNING` | 2 |
+
+Routes :
+
+| Route | Droit | Effet |
+|---|---|---|
+| `PUT /api/v1/datasets/{id}/compact-sort` | `datasets:write` | Remplace la clé de tri (D1125) |
+| `POST /api/v1/datasets/{id}/compactions` | `datasets:compact` (Admin) | Ouvre une compaction tout de suite, dès 2 petits fichiers à la suite (D1117). Réponse 202 |
+
+Le `write` d'un pipeline accepte `table.compact_sort` (D1125). Une compaction ouverte reçoit un battement à chaque tick. Si ses jobs ne sont pas tous finis au bout d'une heure, le serveur l'annule (`pipeline-timeout`) : un effacement de la Table attend tant qu'elle est ouverte.
+
+La purge des Tables supprime aussi, une fois par jour, les fichiers orphelins de plus de 7 jours. Un fichier est orphelin si sa Table ou sa transaction n'existe plus, si sa transaction est purgée, ou si sa transaction est validée sans lui. `storage_reconcile` reste en lecture seule pour les autres domaines.
 
 ## 7. Reste à faire
 
@@ -1422,16 +1438,12 @@ datasets:
 
 **Compaction et grand volume (§3.17, D1116–D1118, `docs/journal/big-data-2026-12-07.md`) :**
 
-- D1116–D1118 : à valider par Shan. Ensuite : migration, planification dans `data_builds`, job `compact` dans `step.rs`, règle de vue, purge, page Table.
-- Q-C1 : valeurs par défaut de `small_bytes`, `target_bytes` et `min_files`. Les mesurer sur le banc OP1 avec une Table de télémétrie.
-- Q-C2 : qui déclare `compact_sort`. Options : l'auteur de la Table dans sa page, le pack qui crée la Table, ou un défaut (device puis temps) pour la télémétrie.
-- Q-C3 : un bouton « Compacter maintenant » pour un admin d'org. Il n'est pas prévu.
-- Q-C4 : les quatre requêtes de vue répètent la même règle. Une fonction SQL `dataset_view(dataset_id, as_of)` peut les remplacer. Simplification à proposer, hors du lot de compaction.
+- D1116–D1118, D1125 et la fonction `dataset_view` (Q-C4) : codés le 2026-12-08. Reste un contrôle dans le navigateur et un banc avec une Table de télémétrie.
+- Q-C1 : valeurs de départ (`small_bytes` 64 MiB, `target_bytes` 512 MiB, `min_files` 16), choix de Shan du 2026-12-08. Les mesurer ensuite sur le banc OP1 avec une Table de télémétrie, puis les ajuster. Des seuils par Table restent possibles si le banc le demande.
 - Q-C5 : compacter aussi plusieurs petits `snapshot` successifs. Hors du lot : un `snapshot` remplace déjà toute la vue.
-- Orphelins : `storage_reconcile` passe de la lecture seule à la suppression, avec un délai de grâce.
-- Q-BD2 : suivre `iceberg-rust` officiel (PR #3046, epic #3702), ou vendorer `iceberg-compaction` et le fork RisingWave.
-- Q-BD3 : télémétrie écrite dans une Table dès l'arrivée, en parallèle d'OpenObserve (revoir D86). Par Arroyo (D1059) ou par un writer par lots du serveur.
-- Q-BD4 : un catalogue REST exposé aux moteurs externes dès la migration Iceberg.
+- Q-BD2 : la mesure d'`iceberg-rust` vient d'abord (choix de Shan, 2026-12-08). Son rapport va dans `docs/journal/`. Shan choisit ensuite entre `iceberg-rust` officiel et le fork vendoré.
+- D1126 : spécifier le writer de télémétrie froide dans le serveur.
+- D1126 exclut un composant déployé à côté. D1058 (Ballista) et D1059 (Arroyo) en demandent un. Shan doit dire si la règle les touche aussi.
 - Manques face aux grandes plateformes, par priorité proposée : `docs/journal/big-data-2026-12-07.md` §6.
 
 **Observation, parallélisme et graphes (§3.15, §3.16, D1076–D1089) :**

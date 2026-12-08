@@ -737,6 +737,17 @@ impl DatasetSink<'_> {
         if let Ok(Err(f)) = reader.await {
             tracing::warn!(code = f.code, "pipeline batches not read back");
         }
+        // The pipeline's sort key is a default (D1125): the Table page's choice stays.
+        if written.is_ok() && !target.compact_sort.is_empty() {
+            self.db
+                .execute_raw(stmt(
+                    "UPDATE datasets SET compact_sort = $2 WHERE id = $1 AND compact_sort IS NULL \
+                     AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text($2) c \
+                       WHERE NOT schema @> jsonb_build_array(jsonb_build_object('name', c)))",
+                    vec![id.into(), serde_json::json!(target.compact_sort).into()],
+                ))
+                .await?;
+        }
         written
     }
 
@@ -814,13 +825,8 @@ impl Sink for DatasetSink<'_> {
             .db
             .query_one_raw(stmt(
                 "SELECT coalesce(sum(t.rows), 0)::bigint AS rows, d.schema FROM datasets d \
-                 JOIN dataset_transactions t ON t.dataset_id = d.id \
-                 WHERE d.org_id = $1 AND d.name = $2 \
-                 AND t.state = 'committed' AND t.purged_at IS NULL \
-                 AND t.seq >= coalesce(( \
-                   SELECT max(s.seq) FROM dataset_transactions s \
-                   WHERE s.dataset_id = d.id AND s.state = 'committed' AND s.kind = 'snapshot' \
-                 ), 0) \
+                 CROSS JOIN LATERAL dataset_view(d.id, NULL) t \
+                 WHERE d.org_id = $1 AND d.name = $2 AND t.purged_at IS NULL \
                  GROUP BY d.id, d.schema",
                 vec![self.org.into(), table.into()],
             ))

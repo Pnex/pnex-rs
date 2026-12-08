@@ -4,7 +4,8 @@
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::datasets::{
-    Dataset, DatasetTransaction, DatasetTransactionState, FRESHNESS_HOURS_MAX,
+    Dataset, DatasetTransaction, DatasetTransactionKind, DatasetTransactionState,
+    FRESHNESS_HOURS_MAX,
 };
 use pnex_core::pipelines::DatasetLineage;
 
@@ -394,6 +395,10 @@ pub fn PipelineTable(id: String) -> Element {
                         }
                     }
                 }
+                CompactionPanel {
+                    table: current.clone(),
+                    on_change: move |_| reload.with_mut(|r| *r += 1),
+                }
                 if can_write {
                     section { class: "{PANEL} space-y-3 p-3",
                         h2 { class: "text-sm font-semibold text-ink", {t!("pipe-table-freshness")} }
@@ -482,6 +487,101 @@ fn LineagePanel(
     }
 }
 
+/// Files of the view, their sort key and « Compact now » (D1116–D1117, D1125).
+#[component]
+fn CompactionPanel(table: Dataset, on_change: EventHandler<()>) -> Element {
+    let id = table.id.clone();
+    let stored = table.compact_sort.join(", ");
+    let mut sort = use_signal(|| stored.clone());
+    let mut error = use_signal(|| None::<String>);
+    let mut busy = use_signal(|| false);
+    // The stored key fills the field again after a save or a reload.
+    use_effect(use_reactive!(|stored| sort.set(stored)));
+    let save_id = id.clone();
+    let save = move |_| {
+        let columns: Vec<String> = sort()
+            .split(',')
+            .map(|c| c.trim().to_string())
+            .filter(|c| !c.is_empty())
+            .collect();
+        let id = save_id.clone();
+        spawn(async move {
+            match api::pipelines::set_compact_sort(&id, columns).await {
+                Ok(_) => {
+                    error.set(None);
+                    toasts::success(t!("pipe-saved").to_string());
+                    on_change.call(());
+                }
+                Err(e) => error.set(Some(localize(&e))),
+            }
+        });
+    };
+    let compact = move |_| {
+        let id = id.clone();
+        busy.set(true);
+        spawn(async move {
+            match api::pipelines::compact_table(&id).await {
+                Ok(_) => {
+                    error.set(None);
+                    toasts::success(t!("pipe-table-compact-started").to_string());
+                    on_change.call(());
+                }
+                Err(e) => error.set(Some(localize(&e))),
+            }
+            busy.set(false);
+        });
+    };
+    let columns = table
+        .columns
+        .iter()
+        .map(|c| c.name.as_str())
+        .collect::<Vec<_>>()
+        .join(", ");
+    let last = match &table.compacted_at {
+        Some(at) => t!("pipe-table-compacted-at", at: short_time(at)).to_string(),
+        None => t!("pipe-table-never-compacted").to_string(),
+    };
+    rsx! {
+        section { class: "{PANEL} space-y-3 p-3", "data-testid": "table-compaction",
+            h2 { class: "text-sm font-semibold text-ink", {t!("pipe-table-compaction")} }
+            p { class: "text-sm text-ink",
+                {t!("pipe-table-files", files : table.files, small : table.small_files)}
+            }
+            p { class: FIELD_HELP, "{last}" }
+            if let Some(e) = error() {
+                p { class: FIELD_ERROR, "{e}" }
+            }
+            if can("datasets:write") {
+                div {
+                    label { class: FIELD_LABEL, r#for: "table-compact-sort",
+                        {t!("pipe-table-compact-sort")}
+                    }
+                    p { class: FIELD_HELP, {t!("pipe-table-compact-sort-help", columns : columns)} }
+                    div { class: "flex items-center gap-2",
+                        input {
+                            id: "table-compact-sort",
+                            class: INPUT,
+                            value: "{sort}",
+                            oninput: move |e| sort.set(e.value()),
+                        }
+                        button { class: BTN_SECONDARY_SM, onclick: save, {t!("pipe-save")} }
+                    }
+                }
+            }
+            if can("datasets:compact") && table.small_files >= 2 {
+                div {
+                    button {
+                        class: BTN_SECONDARY_SM,
+                        disabled: busy(),
+                        onclick: compact,
+                        {t!("pipe-table-compact-now")}
+                    }
+                }
+            }
+        }
+    }
+}
+
 #[component]
 fn VersionLine(version: DatasetTransaction, on_read: EventHandler<String>) -> Element {
     let v = version;
@@ -495,6 +595,9 @@ fn VersionLine(version: DatasetTransaction, on_read: EventHandler<String>) -> El
         li { class: "space-y-1 px-3 py-2 text-sm",
             div { class: "flex flex-wrap items-center gap-2",
                 span { class: "{BADGE} {tone(good, bad)}", "{label}" }
+                if v.kind == DatasetTransactionKind::Compact {
+                    span { class: "{BADGE} {tone(false, false)}", {t!("pipe-version-compaction")} }
+                }
                 span { class: "text-ink", {t!("pipe-rows", n : v.rows)} }
                 span { class: "text-xs text-slate",
                     "{short_time(at.as_deref().unwrap_or(&v.created_at))}"

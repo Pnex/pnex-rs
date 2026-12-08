@@ -264,13 +264,9 @@ impl Worker {
             .ok_or_else(missing)?;
         let dataset_id: Uuid = dataset.try_get("id").map_err(db_failure)?;
         let rows = sqlx::query(
-            "SELECT t.id, f.key FROM dataset_transactions t \
+            "SELECT t.id, f.key FROM dataset_view($1, NULL) t \
              JOIN dataset_files f ON f.transaction_id = t.id \
-             WHERE t.dataset_id = $1 AND t.state = 'committed' AND t.purged_at IS NULL \
-             AND t.seq >= coalesce(( \
-               SELECT max(s.seq) FROM dataset_transactions s \
-               WHERE s.dataset_id = $1 AND s.state = 'committed' AND s.kind = 'snapshot' \
-             ), 0) ORDER BY t.seq, f.key",
+             WHERE t.purged_at IS NULL ORDER BY t.seq, f.key",
         )
         .bind(dataset_id)
         .fetch_all(&self.pool)

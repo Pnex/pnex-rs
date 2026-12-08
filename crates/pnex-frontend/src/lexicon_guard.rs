@@ -33,6 +33,14 @@ struct Rule {
 const INFRA_PAGES: &[&str] = &["system-", "admin-", "err-o2-", "toast-system-"];
 
 const RULES: &[Rule] = &[
+    // pipelines.md D1116: the small files of a Table rewritten as big ones
+    // with the same rows are a « Compaction » in both languages.
+    Rule {
+        scope: Scope::Fr,
+        term: "compactage",
+        use_instead: "compaction",
+        allowed_keys: &[],
+    },
     // flow-engine.md D1113: a named frame round nodes of a flow, visual only.
     Rule {
         scope: Scope::Fr,

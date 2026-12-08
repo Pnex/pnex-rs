@@ -698,6 +698,12 @@ pub const IMPORT_PREVIEW_REQUIRED: &str = "import-preview-required";
 /// Another import of the org kept writing past the wait (10 minutes).
 pub const IMPORT_ORG_BUSY: &str = "import-org-busy";
 pub const DATASET_UNCHANGED: &str = "dataset-unchanged";
+/// A compaction of this Table is already running (D1116).
+pub const DATASET_COMPACTION_OPEN: &str = "dataset-compaction-open";
+/// The view has fewer than two small files in a row of appends: nothing to gather.
+pub const DATASET_COMPACTION_NOT_NEEDED: &str = "dataset-compaction-not-needed";
+/// The files a compaction covered changed before it could commit; nothing was replaced.
+pub const DATASET_COMPACTION_CONFLICT: &str = "dataset-compaction-conflict";
 pub const DATASET_RESERVED: &str = "dataset-reserved";
 pub const DATASET_ERASURE_PENDING: &str = "dataset-erasure-pending";
 /// A flow import run whose server stopped working on it (no heartbeat for
@@ -1426,6 +1432,9 @@ pub const ALL: &[&str] = &[
     IMPORT_PREVIEW_REQUIRED,
     IMPORT_ORG_BUSY,
     DATASET_UNCHANGED,
+    DATASET_COMPACTION_OPEN,
+    DATASET_COMPACTION_NOT_NEEDED,
+    DATASET_COMPACTION_CONFLICT,
     DATASET_RESERVED,
     DATASET_ERASURE_PENDING,
     IMPORT_RUN_INTERRUPTED,

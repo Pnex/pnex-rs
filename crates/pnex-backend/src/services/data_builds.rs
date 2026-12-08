@@ -710,7 +710,7 @@ async fn notify_stale(db: &DatabaseConnection) -> Result<(), DbErr> {
                SELECT d.id FROM datasets d \
                LEFT JOIN LATERAL ( \
                  SELECT max(t.committed_at) AS at FROM dataset_transactions t \
-                 WHERE t.dataset_id = d.id AND t.state = 'committed') v ON true \
+                 WHERE t.dataset_id = d.id AND t.state = 'committed' AND t.kind <> 'compact') v ON true \
                WHERE d.max_age_hours IS NOT NULL \
                AND coalesce(v.at, d.created_at) < now() - make_interval(hours => d.max_age_hours) \
                AND (d.stale_notified_at IS NULL \
@@ -916,6 +916,7 @@ pub async fn tick(db: &DatabaseConnection) -> Result<(), DbErr> {
     }
     notify_failed_jobs(db).await?;
     notify_stale(db).await?;
+    crate::services::datasets::compaction::tick(db).await?;
     db.execute_raw(stmt(
         &format!("DELETE FROM data_builds WHERE finished_at < now() - interval '{BUILDS_KEPT}'"),
         vec![],

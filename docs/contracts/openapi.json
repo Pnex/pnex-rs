@@ -8166,9 +8166,29 @@
               "null"
             ]
           },
+          "compact_sort": {
+            "description": "Columns its compacted files are sorted by, in order; empty = unsorted (D1125).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "compacted_at": {
+            "description": "Latest compaction committed, absent before the first one (D1116).",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "created_at": {
             "format": "date-time",
             "type": "string"
+          },
+          "files": {
+            "description": "Files of the current view.",
+            "format": "int64",
+            "type": "integer"
           },
           "id": {
             "format": "uuid",
@@ -8201,6 +8221,11 @@
           },
           "rows": {
             "description": "Rows of the current view.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "small_files": {
+            "description": "Files of the current view under [`COMPACT_SMALL_BYTES`].",
             "format": "int64",
             "type": "integer"
           },
@@ -8258,6 +8283,21 @@
         "required": [
           "name",
           "data_type"
+        ],
+        "type": "object"
+      },
+      "DatasetCompactSortInput": {
+        "description": "The columns a Table sorts its compacted files by, replacing the list;\nempty = no sort (D1125).",
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "columns"
         ],
         "type": "object"
       },
@@ -8534,10 +8574,11 @@
         "type": "object"
       },
       "DatasetTransactionKind": {
-        "description": "What a transaction does to the view: replace it, or add to it.",
+        "description": "What a transaction does to the view: replace it, add to it, or rewrite a\nrange of appends as fewer files holding the same rows (D1116). Only the\nserver writes a compaction: a load refuses that kind.",
         "enum": [
           "snapshot",
-          "append"
+          "append",
+          "compact"
         ],
         "type": "string"
       },
@@ -54544,6 +54585,194 @@
         "x-pnex-as-of": "timeless"
       }
     },
+    "/api/v1/datasets/{id}/compact-sort": {
+      "put": {
+        "description": "Replaces the sort key of compactions (D1125): each entry must be a column of the table, once, 8 at most; an empty list compacts without sorting. A pipeline that declares `compact_sort` no longer changes it. Requires `datasets:write`.",
+        "operationId": "datasets_compact_sort_set",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Dataset id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatasetCompactSortInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dataset"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid`: `errors.fields.columns.<n>` token `invalid`, or `errors.fields.columns` token `max_items:8`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `datasets:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`dataset-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set the columns a table sorts its compacted files by",
+        "tags": [
+          "datasets"
+        ]
+      }
+    },
+    "/api/v1/datasets/{id}/compactions": {
+      "post": {
+        "description": "Opens a compaction of the longest run of small files of the current view, without waiting for the automatic threshold (D1117). The rows stay the same; the new files replace the old ones once the worker has written them, and the open transaction is answered at once. Requires `datasets:compact` (org admin).",
+        "operationId": "datasets_compact",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Dataset id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetTransaction"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `datasets:compact`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`dataset-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`dataset-compaction-open`, `dataset-compaction-not-needed`, `dataset-erasure-pending`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Compact a table now",
+        "tags": [
+          "datasets"
+        ]
+      }
+    },
     "/api/v1/datasets/{id}/declassify": {
       "post": {
         "description": "Removes one marking from a dataset, with a justification kept in the journal. A later run whose input still carries the marking puts it back. Requires `governance:write`.",
@@ -55607,7 +55836,7 @@
             }
           },
           {
-            "description": "`snapshot` replaces the view, `append` adds to it. Default `snapshot`.",
+            "description": "`snapshot` replaces the view, `append` adds to it. Default `snapshot`;\n`compact` is refused.",
             "in": "query",
             "name": "kind",
             "required": false,
@@ -55654,7 +55883,7 @@
                 }
               }
             },
-            "description": "`dataset-csv-invalid` (args `reason`, `line`, `column`, `expected`, `got`), `dataset-source-interrupted`, or `field-invalid` on `delimiter`"
+            "description": "`dataset-csv-invalid` (args `reason`, `line`, `column`, `expected`, `got`), `dataset-source-interrupted`, or `field-invalid` on `delimiter` or `kind` (`compact` is the server's)"
           },
           "401": {
             "content": {

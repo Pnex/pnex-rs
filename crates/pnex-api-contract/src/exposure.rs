@@ -776,6 +776,8 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "pipelines_update",
             "datasets_create",
             "datasets_freshness_set",
+            "datasets_compact_sort_set",
+            "datasets_compact",
             "datasets_identity_set",
             "datasets_transactions_load_csv",
             "datasets_uploads_start",

@@ -21,13 +21,16 @@ pub fn fingerprint(value: &str) -> Option<String> {
     (!key.is_empty()).then(|| hex::encode(Sha256::digest(key.as_bytes())))
 }
 
-/// What a transaction does to the view: replace it, or add to it.
+/// What a transaction does to the view: replace it, add to it, or rewrite a
+/// range of appends as fewer files holding the same rows (D1116). Only the
+/// server writes a compaction: a load refuses that kind.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(rename_all = "lowercase")]
 pub enum DatasetTransactionKind {
     Snapshot,
     Append,
+    Compact,
 }
 
 impl DatasetTransactionKind {
@@ -35,9 +38,21 @@ impl DatasetTransactionKind {
         match self {
             Self::Snapshot => "snapshot",
             Self::Append => "append",
+            Self::Compact => "compact",
         }
     }
 }
+
+/// A view file under this size is small: compaction gathers it (D1117).
+pub const COMPACT_SMALL_BYTES: i64 = 64 * 1024 * 1024;
+/// Largest output file of a compaction: one batch fits in a step's deadline.
+pub const COMPACT_TARGET_BYTES: i64 = 512 * 1024 * 1024;
+/// Small files a Table needs before the server compacts it on its own.
+pub const COMPACT_MIN_FILES: i64 = 16;
+/// Compaction jobs running at once over every worker.
+pub const COMPACT_MAX_RUNNING: i64 = 2;
+/// Columns a Table sorts its compacted files by, at most.
+pub const COMPACT_SORT_MAX: usize = 8;
 
 /// Only `committed` transactions are visible to readers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -98,6 +113,19 @@ pub struct Dataset {
     pub max_age_hours: Option<i32>,
     /// `max_age_hours` has passed without a new version.
     pub stale: bool,
+    /// Files of the current view.
+    #[serde(default)]
+    pub files: i64,
+    /// Files of the current view under [`COMPACT_SMALL_BYTES`].
+    #[serde(default)]
+    pub small_files: i64,
+    /// Latest compaction committed, absent before the first one (D1116).
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    #[serde(default)]
+    pub compacted_at: Option<String>,
+    /// Columns its compacted files are sorted by, in order; empty = unsorted (D1125).
+    #[serde(default)]
+    pub compact_sort: Vec<String>,
     /// Keys of its markings (governance.md D800): reading its rows needs a clearance
     /// for each.
     #[serde(default)]
@@ -111,6 +139,14 @@ pub struct Dataset {
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct DatasetFreshnessInput {
     pub max_age_hours: Option<i32>,
+}
+
+/// The columns a Table sorts its compacted files by, replacing the list;
+/// empty = no sort (D1125).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct DatasetCompactSortInput {
+    pub columns: Vec<String>,
 }
 
 /// Longest wait a freshness check accepts: a year.
