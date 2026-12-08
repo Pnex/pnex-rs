@@ -71,10 +71,10 @@ pub fn LlmProviders(can_manage: bool) -> Element {
                     p { class: "text-xs text-gray-500 mt-1", {help} }
                 }
                 if can_manage && editing().is_none() {
-                    // Same primary "+" action as "Add member" (org page).
+                    // Secondary: "Add member" is the one filled action of the org page.
                     button {
                         r#type: "button",
-                        class: "{BTN_PRIMARY} self-start whitespace-nowrap",
+                        class: "{BTN_SECONDARY} self-start whitespace-nowrap",
                         onclick: move |_| editing.set(Some(Editing::New)),
                         crate::components::icons::Plus { class: "h-4 w-4 mr-1" }
                         {t!("llm-add")}

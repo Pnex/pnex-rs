@@ -27,7 +27,7 @@ Commit lu : `c94837ae`, plus l'arbre de travail non commité du même jour. La p
 | 11 | corrigé | `38310b2c` | 12 libellés en « service de mesures », « serveur de connexion », « cache live ». Règles `lexicon_guard` (FR et EN), avec exception pour `system-`, `admin-`, `err-o2-` et `toast-system-`. |
 | 12 | corrigé | `38310b2c` | 67 libellés en « appareil », avec élision. Les routes, clés et variables `{ $device }` gardent `device`. Règle `lexicon_guard`, avec exception pour `pins-not-provisioned`, qui cite `/ws/device`. |
 | 13 | corrigé | `38310b2c` | Ligne au lexique. Définition dans l'aide du panneau Debug (`flows-debug-hint`) : l'éditeur n'a pas de panneau d'aide générale. |
-| 14 | à corriger | | Nouveau (rendu) : Organisation courante montre 4 boutons pleins (Renommer, Inviter, Ajouter un fournisseur, Ajouter un fournisseur géo) |
+| 14 | corrigé | ce commit | Nouveau (rendu) : Organisation courante montre 4 boutons pleins (Renommer, Inviter, Ajouter un fournisseur, Ajouter un fournisseur géo). « Ajouter un membre » reste plein, les trois autres passent en `BTN_SECONDARY`. |
 | 15 | corrigé | ce commit | Nouveau (rendu) : « Pipelines ETL » en sous-titre de Flows, et « flux ETL » dans Mélanges |
 | 16 | à vérifier | | Nouveau (rendu) : 26 écrans vides disent seulement « Aucun … » sans geste proposé |
 

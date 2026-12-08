@@ -19,7 +19,7 @@ use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::gerbe::Gerbe;
 use crate::components::icons;
 use crate::components::ui::INPUT;
-use crate::components::ui::{BTN_DANGER, BTN_PRIMARY};
+use crate::components::ui::{BTN_DANGER, BTN_PRIMARY, BTN_SECONDARY};
 use crate::state::{org, toasts};
 
 /// Text value of a form field (`FormValue::Text`).
@@ -430,7 +430,7 @@ fn OrgDetail(org_id: i64, on_back: Callback<()>, on_changed: Callback<()>) -> El
                                 placeholder: t!("orgs-rename-placeholder"),
                                 value: "{rename}",
                             }
-                            button { class: BTN_PRIMARY, r#type: "submit", {t!("orgs-rename")} }
+                            button { class: BTN_SECONDARY, r#type: "submit", {t!("orgs-rename")} }
                         }
                     }
 
