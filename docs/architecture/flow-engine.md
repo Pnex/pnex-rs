@@ -414,7 +414,7 @@ Tests de référence : `tests/flows.rs::deploy_edit_rollback_cycle_with_runtime`
 - **D13, D17** : frontière d'écriture device. D17 est amendé : `device_write` écrit depuis un flow déployé.
 - **D102** : la demande caméra est tenue par worker source. La poussée `CameraConfig` passe par le bus D107.
 - **D106** : plan de contrôle et plan d'exécution séparés, sharding par org, contrôleur élu (§3.4).
-- **D107** : bus de commandes device inter-pods par Valkey, adressé par pod (§3.5).
+- **D107** : bus de commandes device inter-pods par Valkey, adressé par pod (§3.5). Révisée par D1128 (`runtime.md`) : les messages passent par Iggy, et la route du device reste en Valkey. Le code n'a pas encore basculé.
 - **D109** : chaque kind a une catégorie unique de palette (§3.6).
 - **D127** : nœud `control-source`, source d'événements des contrôles d'org.
 - **D128** : une seule source d'écriture par pin.

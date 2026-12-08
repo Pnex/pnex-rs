@@ -205,16 +205,16 @@ Tâches de mise en conformité (D998-T1…T12) :
 Le worker DataFusion seul (D572) traite la plupart des volumes, même au-delà d'un To, s'il lit en flux. Trois outils Rust complètent le worker, chacun pour un besoin précis :
 
 - **Ballista** (D1058) : forme répartie de DataFusion. Il sert quand un traitement échange des lignes entre machines : grosse jointure, `GROUP BY` à forte cardinalité, tri global.
-- **Arroyo** (D1059) : SQL en flux sur Arrow et DataFusion, état sur S3. Il sert pour des fenêtres glissantes sur un fort débit continu.
-- **Apache Iggy** (Q-O7) : transport de messages persistant. Il sert quand Valkey pub/sub ne tient plus le débit ou la rétention.
+- **Arroyo en `arroyo run`** (D1059) : SQL en flux sur Arrow et DataFusion, dans un processus lancé par le worker. Il sert pour un résultat en secondes sur un débit continu.
+- **Apache Iggy** (`runtime.md` D1128) : transport de messages persistant. Il porte tous les messages entre processus, et Valkey garde le rôle clé-valeur.
 
 Aucun de ces outils n'est dans la JVM (D553). Tous sont sous licence Apache-2.0.
 
 | Domaine | Volume relevé | Outil utile | Raison |
 |---|---|---|---|
 | Positions de navires et d'avions (`markets-research.md` §3.10) | ADS-B : 87,5 M positions et 2 Go par jour, soit environ 730 Go par an | Ballista | Jointure d'un an de positions avec des zones ou des ports |
-| Positions en temps réel (Q-F7) | Débit continu, non mesuré | Arroyo | Passages de détroit, arrêts, densité par fenêtre |
-| Ticks MT5 en continu (D824) | Débit par terminal, non mesuré | Arroyo, puis Iggy | Agrégats en fenêtre au fil des ticks. Iggy si plusieurs terminaux saturent l'ingestion |
+| Positions en temps réel (Q-F7) | Débit continu, non mesuré | Arroyo (`arroyo run`) | Passages de détroit, arrêts, densité par fenêtre |
+| Ticks MT5 en continu (D824) | Débit par terminal, non mesuré | Iggy, puis Arroyo (`arroyo run`) | Agrégats en fenêtre au fil des ticks |
 | Jointure de Tables (`pipelines.md` §7) | 44,5 M × 38 M lignes | Worker seul d'abord | Mesure à faire sur dev. Ballista seulement si le worker échoue |
 | Presse GDELT (T7) | Environ 1 Go par run et par org | Aucun | Le volume vient de la copie par org, pas du calcul |
 | Exploitation IT (`it-operations.md` D1001) | Po chez le client | Aucun | PneX lit sur place. Il ne reçoit que des signaux et des résultats de requêtes |
@@ -223,9 +223,9 @@ Aucun de ces outils n'est dans la JVM (D553). Tous sont sous licence Apache-2.0.
 
 Ballista et Arroyo lisent et écrivent sur S3. Leur usage dépend donc aussi de Q-O5 (tenue de RustFS).
 
-### D1059 — Flux : Arroyo seulement pour un résultat en secondes
+### D1059 — Flux : Arroyo en `arroyo run`, seulement pour un résultat en secondes
 
-Choix de Shan (2026-12-03). Rien n'est codé. Si un résultat à la minute suffit, un pipeline incrémental fréquent et des flows traitent le besoin (D578). Si un client exige un résultat en quelques secondes sur un flux continu, PneX utilise Arroyo. Arroyo emploie le même SQL que le worker, avec les règles de D572. Il écrit dans des Tables et envoie des événements aux flows (`dataset_trigger`). Le premier client avec ce besoin ouvre le lot.
+Choix de Shan (2026-12-03), amendé le 2026-12-08. Rien n'est codé. Si un résultat à la minute suffit, un pipeline incrémental fréquent et des flows traitent le besoin (D578). Un client peut exiger un résultat en quelques secondes sur un flux continu. PneX utilise alors Arroyo en mode `arroyo run` : un seul processus, lancé et surveillé par le worker. PneX ne déploie aucun service à côté pour le flux : ni cluster Arroyo, ni controller, ni base Postgres d'Arroyo (choix de Shan, 2026-12-08). L'état d'Arroyo va sur S3 (`--state-dir`). Le SQL d'Arroyo doit suivre les règles de D572. Étude : `docs/journal/stream-processing-2026-12-08.md`. Il écrit dans des Tables et envoie des événements aux flows (`dataset_trigger`). Le premier client avec ce besoin ouvre le lot.
 
 ## 4. Bureautique (D558)
 
@@ -481,8 +481,6 @@ en sortie d'outil.
 - **Q-O4** — Premier site pilote pour le mode fantôme d'OP10.
 - **Q-O5** — Stockage d'objets à grande échelle : RustFS tient-il les volumes d'OP1 ? Mesure avant
   engagement.
-- **Q-O7** — Transport de messages : à partir de quel débit ou de quelle rétention Apache Iggy remplace
-  Valkey pub/sub ?
 
 ## 11. État réel des lots
 

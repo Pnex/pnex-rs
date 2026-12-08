@@ -1443,7 +1443,7 @@ La purge des Tables supprime aussi, une fois par jour, les fichiers orphelins de
 - Q-C5 : compacter aussi plusieurs petits `snapshot` successifs. Hors du lot : un `snapshot` remplace déjà toute la vue.
 - Q-BD2 : la mesure d'`iceberg-rust` vient d'abord (choix de Shan, 2026-12-08). Son rapport va dans `docs/journal/`. Shan choisit ensuite entre `iceberg-rust` officiel et le fork vendoré.
 - D1126 : spécifier le writer de télémétrie froide dans le serveur.
-- D1126 exclut un composant déployé à côté. D1058 (Ballista) et D1059 (Arroyo) en demandent un. Shan doit dire si la règle les touche aussi.
+- D1126 exclut un composant déployé à côté. D1059 suit la même règle depuis le 2026-12-08 : Arroyo tourne en `arroyo run`, lancé par le worker. La règle ne touche ni D1058 (Ballista) ni Iggy (`runtime.md` D1128) : ils restent des composants à part (choix de Shan, 2026-12-08).
 - Manques face aux grandes plateformes, par priorité proposée : `docs/journal/big-data-2026-12-07.md` §6.
 
 **Observation, parallélisme et graphes (§3.15, §3.16, D1076–D1089) :**

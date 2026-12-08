@@ -210,7 +210,7 @@ Tests : tous les tests de base passent par `TEST_DATABASE_URL` (défaut `postgre
 
 ### 3.6 Montée en charge horizontale
 
-La cible est N pods `pnex-server` derrière un load balancer sans affinité de session, une base PostgreSQL, Valkey et un stockage S3. Le cluster de flows (D106) et le bus device (D107) sont dans `flow-engine.md` §3.4 et §3.5.
+La cible est N pods `pnex-server` derrière un load balancer sans affinité de session, une base PostgreSQL, Valkey, Iggy et un stockage S3. Le cluster de flows (D106) et le bus device (D107) sont dans `flow-engine.md` §3.4 et §3.5.
 
 ```mermaid
 ---
@@ -225,6 +225,8 @@ flowchart LR
   qw[workers de file : pnex-builder] --> pg
   api --> valkey[(Valkey)]
   fw --> valkey
+  api --> iggy[(Iggy)]
+  fw --> iggy
   api --> s3[(S3)]
   qw --> s3
 ```
@@ -240,6 +242,7 @@ Tous les pods partagent :
 - le même `PNEX_FLOW_CLUSTER_TOKEN` (routes `/internal/flow-cluster/*`, refus par défaut) ;
 - `PNEX_FLOW_ADVERTISE_URL=http://$(POD_IP):5150` sur chaque pod worker ;
 - `VALKEY_URL`, obligatoire même en mono-pod (D108), avec l'éviction `volatile-lru` ;
+- `IGGY_URL`, obligatoire même en mono-pod (D1128) : une seule instance Iggy, partagée par tous les pods ;
 - le stockage S3 (`PNEX_S3_*`, RustFS de référence). Le serveur n'a pas de stockage disque local.
 
 **Migration au boot.** `PNEX_AUTO_MIGRATE` (vrai en production) fait migrer chaque pod. `App::boot` appelle `db_lock::migrate_under_lock` avant `create_app` de Loco.
@@ -415,7 +418,7 @@ M1 vérifie : pas d'index `btree_gist` sur `inet`/`cidr`, pas d'auth MD5, pas de
 8. Une constante de verrou de `db_lock::ns` ne doit jamais être réattribuée, même retirée.
 9. Un seul pod doit appliquer les migrations à la fois (verrou `PNEXMIGR`).
 10. `terminationGracePeriodSeconds` doit valoir 40 s ou plus.
-11. Tout déploiement doit fournir `VALKEY_URL`, sinon le serveur refuse de démarrer.
+11. Tout déploiement doit fournir `VALKEY_URL` et `IGGY_URL`, sinon le serveur refuse de démarrer.
 12. `pods × (database.max_connections + queue.max_connections)` doit rester sous `max_connections` de PostgreSQL.
 13. Une sauvegarde versionnée concurrente doit répondre 409, jamais 500.
 14. La sonde de stockage ne doit jamais lister un bucket.
@@ -428,6 +431,7 @@ M1 vérifie : pas d'index `btree_gist` sur `inet`/`cidr`, pas d'auth MD5, pas de
 - **D72** : admin plateforme, rétention O2 par mode de déploiement, nettoyage O2, statut plateforme.
 - **D108** : bail de présence device en Valkey. Valkey devient obligatoire. Révise D9.
 - **D120** : une migration de base remplace les migrations de développement. Une base antérieure doit être recréée (`task db:reset`).
+- **D1128** : Apache Iggy porte tous les messages entre processus (choix de Shan, 2026-12-08). Valkey garde seulement le rôle clé-valeur : baux, valeurs, compteurs, verrous et expirations. Iggy est un composant obligatoire, comme PostgreSQL, Valkey, Rauthy et OpenObserve. Une seule instance Iggy sert tous les pods, en mode seul, sans cluster. Iggy n'est pas intégré au binaire de PneX : son serveur n'est pas publié comme bibliothèque, et il doit être partagé entre les pods. Tout le pub/sub de Valkey passe sur Iggy. D1128 révise le pub/sub de D107 et lève Q-O7 (`operational-platform.md`).
 - **D1123** : le serveur tourne seulement sur Linux 64 bits, arm64 ou amd64, à partir du serveur de référence. Le Raspberry Pi n'est plus pris en charge comme serveur. armv7 est retiré partout, agent compris. L'installeur garde un profil `small` à mémoire réduite.
 - **Décision #19** (`roadmap.md`) : PostgreSQL seul, SQLite retiré.
 - Renvois : D2 (org), D106 et D107 (`flow-engine.md`), D119 (pas de LLM plateforme, amendée par D565), D179 (historique des liens), D220 (lecteur temporel).
@@ -455,7 +459,7 @@ Tâches :
 | `task app:up [EDGE=1]`, `task app:down` | PneX en conteneurs, avec ou sans edge TLS |
 | `task db:reset`, `task db:entities` | recréer la base, régénérer les entités |
 
-Variables : `DATABASE_URL`, `TEST_DATABASE_URL`, `VALKEY_URL`, `PNEX_S3_*`, `PNEX_AUTO_MIGRATE`, `PNEX_AUTO_SEED`, `PNEX_FLOW_RUN_WORKER`, `PNEX_SERVES_API`, `PNEX_FLOW_CLUSTER_TOKEN`, `PNEX_FLOW_ADVERTISE_URL`, `DB_*`, `PNEX_QUEUE_MAX_CONNECTIONS`, `PNEX_STITCH_TIMEOUT_SECS`, `PNEX_PLATFORM_ADMIN_EMAILS`, `PNEX_DEPLOYMENT_MODE`, `PNEX_DEFAULT_RETENTION_DAYS`, `PNEX_SECRETS_KEYS`.
+Variables : `DATABASE_URL`, `TEST_DATABASE_URL`, `VALKEY_URL`, `IGGY_URL`, `PNEX_S3_*`, `PNEX_AUTO_MIGRATE`, `PNEX_AUTO_SEED`, `PNEX_FLOW_RUN_WORKER`, `PNEX_SERVES_API`, `PNEX_FLOW_CLUSTER_TOKEN`, `PNEX_FLOW_ADVERTISE_URL`, `DB_*`, `PNEX_QUEUE_MAX_CONNECTIONS`, `PNEX_STITCH_TIMEOUT_SECS`, `PNEX_PLATFORM_ADMIN_EMAILS`, `PNEX_DEPLOYMENT_MODE`, `PNEX_DEFAULT_RETENTION_DAYS`, `PNEX_SECRETS_KEYS`.
 
 ## 7. Reste à faire
 
@@ -470,3 +474,7 @@ Variables : `DATABASE_URL`, `TEST_DATABASE_URL`, `VALKEY_URL`, `PNEX_S3_*`, `PNE
 - Histoire du graphe, sur PG 18 : graphe à une date (`as_of` dans `services/ontology/graph.rs`), défilement des instants de changement, diff entre deux dates.
 - Liens clos qui se chevauchent : les interdire (`WITHOUT OVERLAPS`, `btree_gist`) ou les signaler à l'analyste. Choix de Shan.
 - Passage à PG 19 : étapes M0 à M5 (§3.9), M2 après la GA.
+- D1128, réglage d'Iggy : mesurer la mémoire et le CPU au repos d'un `iggy-server` seul (`cpu_allocation`, `memory_pool`), sur le serveur de référence et sur le profil `small`. La mesure fixe la configuration livrée.
+- D1128, migration : environ 25 fichiers publient ou souscrivent en Valkey. Ils sont dans `pnex-backend` (bus device, contrôles, notifications, salles de pages, changements d'ontologie, caméra, statut), dans `pnex-flow-runtime` et dans les nœuds `pnex-node-*`. Il faut choisir pour chaque sujet une rétention : courte pour l'UI en direct, plus longue pour un flux rejoué par Arroyo.
+- D1128, déploiement : service Iggy dans `compose.yaml`, StatefulSet avec volume dans le chart `pnex-deploy`, sonde dans le statut plateforme (§3.8), sauvegarde du volume.
+- D1128 : `VALKEY_URL` reste obligatoire (D108) pour le rôle clé-valeur.
