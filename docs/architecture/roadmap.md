@@ -97,7 +97,7 @@ PE8 est le dernier lot du moteur de pipelines (`pipelines.md` §7). OP10 dépend
 |---|---|---|---|---|
 | Plateforme opérationnelle | OP1 en grande partie livré. OP2, OP3, OP5 (AN1–AN4), OP9 livrés. | `operational-platform.md` §11 | OP4, OP6–OP8, OP10–OP15 selon la demande client | P2.36 |
 | Ontologie | Noyau 0.2.0 livré (D176–D191), actions D183, D367, D368. | `ontology.md` | Éditeur d'actions, mesures 100 k objets, D369, calendrier GMAO (compteurs, équipes, `.ics`), annexe C | P2.14, P2.20 |
-| Pipelines, Tables, connecteurs | Moteur codé (D934–D953), lots PE0–PE7 et PE9 livrés, connecteurs OP2 livrés. | `pipelines.md` §7 | PE8, écarts connus du moteur | — |
+| Pipelines, Tables, connecteurs | Moteur codé (D934–D953), lots PE0–PE7 et PE9 livrés, connecteurs OP2 livrés. | `pipelines.md` §7 | PE8, écarts connus du moteur, compaction (D1116–D1118, à valider) | — |
 | Gouvernance | G1–G7 livrés (D798–D806), D801 et marquages livrés. | `governance.md` §7 | SAML à la demande | — |
 | IAM | I0–I3 livrés, I6 en lecture seule, I7 partiel. | `iam.md` §16 | I4, I5, I2, simulateur d'accès (I7) | P2.25 |
 | Sécurité | Coffre (D110–D119), profil V1 (D153–D158), audit du 2026-11-06 corrigé. | `security.md` §11 | Clé APK release (SEC-10), V2 profil `industrial` | P0.2, P2.37 |
@@ -119,7 +119,7 @@ PE8 est le dernier lot du moteur de pipelines (`pipelines.md` §7). OP10 dépend
 | Assistant IA | Registre fermé d'outils (`ai-assistant.md` §4), D142–D145. | `ai-assistant.md` | Suit chaque fonctionnalité (D142) | — |
 | Agents, environnements | D700–D720, U1–U5, porte OP9 livrés. Traces, évaluations, reprise, boucle, budget proposés (D1031–D1037). | `agents.md` §7 | U4b, forge GitLab et Forgejo, AE1 → AE7 | P1.6, P2.7, P2.29, P2.41 |
 | Agents navigateur | v2 codée (L0–L5, D254–D284). | `browser-agents.md` §7 | Campagne de test réelle, publication, D268 | P2.1 |
-| Analyse | AN1–AN4 et la règle qui propose (D829) livrés. | `analysis.md` §7 | D827 (choix de Shan) | P2.36 |
+| Analyse | AN1–AN4 et la règle qui propose (D829) livrés. | `analysis.md` §7 | D827 (choix de Shan), poste d'analyse (Q-UI1–Q-UI4) | P2.36 |
 | Propositions | P0–P4 codés. | `proposals.md` | Acceptation automatique (D377) | — |
 | CRM, comptes | Packs `crm`, `prospecting_b2b`, CRM1–CRM7, D341. | `crm.md` §7 | Registres étrangers, prospection | P2.27, P2.28, P2.31 |
 | Présence web | W0–W4 codés (D359–D366). | `web-presence.md` | `address_proof`, captures en Vision Lab | — |

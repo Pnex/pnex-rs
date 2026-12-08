@@ -271,5 +271,12 @@ Deux lectures génériques (PE8, `pipelines.md`) mesurent une série autour d'é
 
 ## 7. Reste à faire
 
+- **Poste d'analyse** : proposition du 2026-12-07 (`docs/journal/data-ui-2026-12-07.md`) : explorateur,
+  éditeur SQL avec complétion, historique, export, profil de requête, profil de colonnes, suivi du
+  calcul, assistant dans l'éditeur. Questions pour Shan :
+  - Q-UI1 : nom des notebooks dans l'UI. « Lab » désigne déjà le Vision Lab.
+  - Q-UI2 : le poste remplace l'onglet Requête de `/pipelines`, ou prend sa propre route (`/analysis`).
+  - Q-UI3 : une feuille enregistrée est privée, partagée dans l'org, ou versionnée comme une page.
+  - Q-UI4 : le profil de colonnes est calculé à chaque version, ou seulement à la demande.
 - **D827, worker dédié aux requêtes** : l'ancien texte cite `PNEX_WORKER_QUEUES=analysis`, absent
   du code. Choix de Shan : le coder, ou retirer cette option.
