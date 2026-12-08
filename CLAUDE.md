@@ -156,6 +156,13 @@ Cause réelle, 5ᵉ fois : un build Rust lancé depuis un terminal vit dans le c
 - **Jamais `dx fmt` à la main** (bugs de recollage : commentaires déplacés/dupliqués, tokens perdus, non-convergence ; `--check` réécrit les fichiers). Détail : `docs/architecture/design-system.md` §9.
 - Fichier refusé par `task fmt` → réécrire la construction fautive (liste dans `design-system.md` §9 : `{match … => rsx!{}}` en bloc, expression multi-ligne en attribut, handler `let … else { return; };` sur une ligne, `with_mut` multi-ligne…). Ne jamais contourner la garde.
 
+## Guide utilisateur (règle permanente, 2026-12-08)
+
+- **Toute question d'usage de Shan** (un oubli, une erreur vue par un utilisateur) reçoit sa réponse **et** une section du guide utilisateur. Dossier : `../pnex-website/content/docs/{en,fr}/latest/user-guide/`. Une page par tâche, une section par question, les deux langues. Une page nouvelle va dans le `meta.json` du dossier. Même tour que la réponse.
+- **Toujours deux voies : l'interface et la CLI.** Interface : chemin du menu et libellés exacts des `.ftl`, plus un `<Screenshot name="en/guide-…">` (placeholder tant que la capture manque). CLI : la commande `pnex <tag> <action>` vérifiée dans `docs/contracts/openapi.json`. Une étape hors de PneX (Rauthy) le dit, et dit qu'aucune commande `pnex` ne la fait.
+- Aucun nom de client, d'email ni d'hôte réel dans le guide ni dans les captures (`example.com`).
+- Le guide dit l'état actuel du produit. Une fonction qui change met à jour sa page du guide dans le même lot.
+
 ## Organisation de `docs/` (passe STE terminée le 2026-11-20)
 
 - `docs/architecture/` : 42 docs de domaine, tous au gabarit STE ci-dessus. Un sujet = un doc. Un nouveau sujet va d'abord dans le doc de son domaine ; un nouveau doc seulement pour un domaine nouveau.
