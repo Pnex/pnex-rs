@@ -18,9 +18,7 @@ use crate::components::labels_editor::{use_row_labels, LabelChips, LabelsButton}
 use crate::components::ui::{FIELD_LABEL, INPUT, TAB, TAB_ACTIVE, TAB_BAR};
 use crate::state::access;
 use crate::state::toasts;
-use pnex_core::agent_runs::{
-    AgentArtifact, AgentRun, ArtifactInput, ArtifactOutput, ArtifactState,
-};
+use pnex_core::agent_runs::{AgentArtifact, AgentRun, ArtifactInput, ArtifactState};
 use pnex_core::agents::{Agent, AgentCreate, AgentLevel, AgentRole, AgentRunStart, AgentSpec};
 use pnex_core::runners::{RunnerJobKind, RunnerJobOutcome, RunnerJobState};
 
@@ -28,6 +26,7 @@ mod agent_editor;
 mod builds;
 mod env_editor;
 mod environments;
+mod readiness;
 mod registries;
 mod runners;
 
@@ -305,10 +304,15 @@ fn AgentsTab(reload: Signal<u32>, adding: Signal<bool>, tab: Signal<Tab>) -> Ele
     }
     rsx! {
         if adding() {
-            NewAgent { adding, reload }
+            NewAgent { adding, editing }
         }
         if let Some(agent) = starting() {
-            StartRun { agent, starting, reload }
+            StartRun {
+                agent,
+                starting,
+                reload,
+                tab,
+            }
         }
         if let Some(err) = error() {
             div { class: "bg-red-50 border border-red-200 rounded-lg p-4 text-sm text-red-700 mb-6",
@@ -348,17 +352,10 @@ fn AgentsTab(reload: Signal<u32>, adding: Signal<bool>, tab: Signal<Tab>) -> Ele
 }
 
 #[component]
-fn NewAgent(adding: Signal<bool>, reload: Signal<u32>) -> Element {
+fn NewAgent(adding: Signal<bool>, editing: Signal<Option<String>>) -> Element {
     let mut name = use_signal(String::new);
     let mut internal = use_signal(|| false);
     let mut environment = use_signal(String::new);
-    let mut command = use_signal(String::new);
-    let mut timeout = use_signal(|| "1800".to_string());
-    let mut calls = use_signal(|| "200".to_string());
-    let mut inputs = use_signal(String::new);
-    let mut required = use_signal(String::new);
-    let mut optional = use_signal(String::new);
-    let mut member = use_signal(|| false);
     let mut busy = use_signal(|| false);
     let mut form_error = use_signal(|| Option::<ApiError>::None);
     let environments =
@@ -371,38 +368,28 @@ fn NewAgent(adding: Signal<bool>, reload: Signal<u32>) -> Element {
             .collect(),
         _ => Vec::new(),
     };
-    let valid = !name().trim().is_empty() && (internal() || !environment().is_empty());
+    // D1119: the rest is set in the agent's record; the start dialog says what is missing.
+    let valid = !name().trim().is_empty();
+    let level_card = |on: bool| {
+        if on {
+            "flex flex-1 min-w-48 items-start gap-2 p-3 rounded-md border border-signal bg-signal-50 text-sm cursor-pointer"
+        } else {
+            "flex flex-1 min-w-48 items-start gap-2 p-3 rounded-md border border-line-strong text-sm cursor-pointer"
+        }
+    };
     rsx! {
         FormDialog {
             title: t!("agents-new").to_string(),
-            submit_label: t!("common-create").to_string(),
+            submit_label: t!("agents-new-submit").to_string(),
             on_close: move |_| adding.set(false),
             busy: busy(),
             valid,
             on_submit: move |_| {
-                let mut outputs: Vec<ArtifactOutput> = names(&required())
-                    .into_iter()
-                    .map(|name| ArtifactOutput {
-                        name,
-                        required: true,
-                    })
-                    .collect();
-                outputs
-                    .extend(
-                        names(&optional())
-                            .into_iter()
-                            .map(|name| ArtifactOutput {
-                                name,
-                                required: false,
-                            }),
-                    );
                 let base = AgentSpec {
-                    timeout_secs: timeout().trim().parse().unwrap_or(0),
-                    llm_calls_max: calls().trim().parse().ok(),
-                    inputs: names(&inputs()),
+                    timeout_secs: 1800,
+                    llm_calls_max: Some(200),
                     ..Default::default()
                 };
-                // An internal agent gets its tools in its editor (D785).
                 let spec = if internal() {
                     AgentSpec {
                         level: AgentLevel::Internal,
@@ -410,16 +397,14 @@ fn NewAgent(adding: Signal<bool>, reload: Signal<u32>) -> Element {
                     }
                 } else {
                     AgentSpec {
-                        environment_id: Some(environment()),
-                        command: command().split_whitespace().map(str::to_string).collect(),
-                        outputs,
+                        environment_id: Some(environment()).filter(|e| !e.is_empty()),
                         ..base
                     }
                 };
                 let input = AgentCreate {
                     name: name().trim().to_string(),
                     description: String::new(),
-                    role: if member() { AgentRole::Member } else { AgentRole::Viewer },
+                    role: AgentRole::Viewer,
                     spec,
                 };
                 busy.set(true);
@@ -427,9 +412,9 @@ fn NewAgent(adding: Signal<bool>, reload: Signal<u32>) -> Element {
                     let result = api::hosted_agents::create_agent(&input).await;
                     busy.set(false);
                     match result {
-                        Ok(_) => {
+                        Ok(agent) => {
                             adding.set(false);
-                            reload.with_mut(|r| *r += 1);
+                            editing.set(Some(agent.id));
                         }
                         Err(e) => form_error.set(Some(e)),
                     }
@@ -445,104 +430,61 @@ fn NewAgent(adding: Signal<bool>, reload: Signal<u32>) -> Element {
                         oninput: move |e| name.set(e.value()),
                     }
                 }
-                div {
-                    label { r#for: "agent-level", class: FIELD_LABEL, {t!("agents-field-level")} }
-                    select {
-                        id: "agent-level",
-                        class: "{INPUT} w-full",
-                        onchange: move |e| internal.set(e.value() == "internal"),
-                        option { value: "hosted", selected: !internal(), {t!("agents-level-hosted")} }
-                        option { value: "internal", selected: internal(),
-                            {t!("agents-level-internal")}
+                fieldset {
+                    legend { class: FIELD_LABEL, {t!("agents-field-level")} }
+                    div { class: "flex flex-wrap gap-2",
+                        label { class: level_card(!internal()),
+                            input {
+                                r#type: "radio",
+                                name: "agent-level",
+                                class: "mt-1",
+                                checked: !internal(),
+                                onchange: move |_| internal.set(false),
+                            }
+                            span {
+                                span { class: "block font-medium text-ink",
+                                    {t!("agents-level-hosted")}
+                                }
+                                span { class: "block text-xs text-slate",
+                                    {t!("agents-level-hosted-hint")}
+                                }
+                            }
+                        }
+                        label { class: level_card(internal()),
+                            input {
+                                r#type: "radio",
+                                name: "agent-level",
+                                class: "mt-1",
+                                checked: internal(),
+                                onchange: move |_| internal.set(true),
+                            }
+                            span {
+                                span { class: "block font-medium text-ink",
+                                    {t!("agents-level-internal")}
+                                }
+                                span { class: "block text-xs text-slate",
+                                    {t!("agents-level-internal-hint")}
+                                }
+                            }
                         }
                     }
-                    p { class: "text-xs text-slate mt-1", {t!("agents-field-level-hint")} }
                 }
                 div { hidden: internal(),
-                    label { r#for: "agent-env", class: FIELD_LABEL, {t!("agents-field-environment")} }
+                    label { r#for: "agent-env", class: FIELD_LABEL,
+                        {t!("agents-field-environment-optional")}
+                    }
                     select {
                         id: "agent-env",
                         class: "{INPUT} w-full",
                         onchange: move |e| environment.set(e.value()),
-                        option { value: "", {t!("agents-field-environment-pick")} }
+                        option { value: "", {t!("agents-field-environment-later")} }
                         for (id, label) in options {
                             option { key: "{id}", value: "{id}", {label} }
                         }
                     }
                 }
-                div { hidden: internal(),
-                    label { r#for: "agent-command", class: FIELD_LABEL, {t!("agents-field-command")} }
-                    input {
-                        id: "agent-command",
-                        class: "{INPUT} w-full font-mono",
-                        value: "{command}",
-                        oninput: move |e| command.set(e.value()),
-                    }
-                    p { class: "text-xs text-slate mt-1", {t!("agents-field-command-hint")} }
-                }
-                div { class: "grid grid-cols-2 gap-3",
-                    div {
-                        label { r#for: "agent-timeout", class: FIELD_LABEL,
-                            {t!("agents-field-timeout")}
-                        }
-                        input {
-                            id: "agent-timeout",
-                            class: "{INPUT} w-full",
-                            r#type: "number",
-                            value: "{timeout}",
-                            oninput: move |e| timeout.set(e.value()),
-                        }
-                    }
-                    div {
-                        label { r#for: "agent-calls", class: FIELD_LABEL, {t!("agents-field-calls")} }
-                        input {
-                            id: "agent-calls",
-                            class: "{INPUT} w-full",
-                            r#type: "number",
-                            value: "{calls}",
-                            oninput: move |e| calls.set(e.value()),
-                        }
-                    }
-                }
-                div {
-                    label { r#for: "agent-inputs", class: FIELD_LABEL, {t!("agents-field-inputs")} }
-                    input {
-                        id: "agent-inputs",
-                        class: "{INPUT} w-full font-mono",
-                        value: "{inputs}",
-                        oninput: move |e| inputs.set(e.value()),
-                    }
-                }
-                div { hidden: internal(),
-                    label { r#for: "agent-required", class: FIELD_LABEL,
-                        {t!("agents-field-required-outputs")}
-                    }
-                    input {
-                        id: "agent-required",
-                        class: "{INPUT} w-full font-mono",
-                        value: "{required}",
-                        oninput: move |e| required.set(e.value()),
-                    }
-                }
-                div { hidden: internal(),
-                    label { r#for: "agent-optional", class: FIELD_LABEL,
-                        {t!("agents-field-optional-outputs")}
-                    }
-                    input {
-                        id: "agent-optional",
-                        class: "{INPUT} w-full font-mono",
-                        value: "{optional}",
-                        oninput: move |e| optional.set(e.value()),
-                    }
-                    p { class: "text-xs text-slate mt-1", {t!("agents-field-names-hint")} }
-                }
-                label { class: "flex items-center gap-2 text-sm text-ink",
-                    input {
-                        r#type: "checkbox",
-                        checked: member(),
-                        onchange: move |e| member.set(e.checked()),
-                    }
-                    {t!("agents-field-member")}
+                p { class: "text-sm text-slate p-3 bg-gray-50 border border-line rounded-md",
+                    {t!("agents-new-hint")}
                 }
                 if let Some(err) = form_error() {
                     div { class: "bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700",
@@ -556,14 +498,28 @@ fn NewAgent(adding: Signal<bool>, reload: Signal<u32>) -> Element {
 
 /// Picks one file per declared input, uploads them, then starts the run.
 #[component]
-fn StartRun(agent: Agent, starting: Signal<Option<Agent>>, reload: Signal<u32>) -> Element {
+fn StartRun(
+    agent: Agent,
+    starting: Signal<Option<Agent>>,
+    reload: Signal<u32>,
+    tab: Signal<Tab>,
+) -> Element {
+    let mut tab = tab;
     let mut files = use_signal(Vec::<(String, Vec<u8>)>::new);
     let mut busy = use_signal(|| false);
     let mut form_error = use_signal(|| Option::<ApiError>::None);
+    // D1119: what the run still needs; the start waits for all of it.
+    let ready = use_signal(|| None::<bool>);
     let declared = agent.spec.inputs.clone();
-    let valid = declared
-        .iter()
-        .all(|name| files().iter().any(|(n, _)| n == name));
+    let valid = ready() == Some(true)
+        && declared
+            .iter()
+            .all(|name| files().iter().any(|(n, _)| n == name));
+    let mut go_to = move |to: Tab| {
+        starting.set(None);
+        tab.set(to);
+    };
+    let checked = agent.clone();
     let agent_id = agent.id.clone();
     rsx! {
         FormDialog {
@@ -572,6 +528,7 @@ fn StartRun(agent: Agent, starting: Signal<Option<Agent>>, reload: Signal<u32>) 
             on_close: move |_| starting.set(None),
             busy: busy(),
             valid,
+            max_width: "max-w-2xl".to_string(),
             on_submit: move |_| {
                 let agent_id = agent_id.clone();
                 let picked = files();
@@ -611,6 +568,15 @@ fn StartRun(agent: Agent, starting: Signal<Option<Agent>>, reload: Signal<u32>) 
                 });
             },
             div { class: "space-y-4",
+                div {
+                    h3 { class: FIELD_LABEL, {t!("agents-ready-title")} }
+                    readiness::ReadinessList {
+                        agent: checked,
+                        ready,
+                        on_runners: move |_| go_to(Tab::Runners),
+                        on_environments: move |_| go_to(Tab::Environments),
+                    }
+                }
                 if declared.is_empty() {
                     p { class: "text-sm text-slate", {t!("agents-start-no-input")} }
                 }

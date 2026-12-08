@@ -13,9 +13,11 @@ An environment describes the image an agent runs in. Its source lives in PneX: a
 They are listed in the Agents page, Environments tab, with their active image and their isolation. **New environment** asks for a name, a description and the image registry; the new environment opens on its editor. **Open** on a row opens the editor of an environment.
 
 ## The editor
-- The Dockerfile and each context file are tabs. Under the tabs, type a path and click **Add a file**; **Rename** and **Remove the file** act on the open file.
-- **Save** creates a new version. **History** lists the versions: **Open** loads one into the editor, **Compare** shows its differences with the latest one, **Restore** saves it again as a new version.
-- **Build** builds the version shown, once it is saved; it takes `environments:build`. The builds are listed beside the editor, newest first; **Refresh** reloads them.
+- A strip above the editor says where things stand: the source version (or the unsaved draft), the latest build and its state, and the active build that runs execute. "No active build" means runs of this environment cannot start.
+- The files are listed on the left: the Dockerfile, then the context files. Type a path under the list and press Enter or **+** to add one; **Rename** and **Remove the file** act on the open file. A changed file shows a diamond.
+- **Build arguments** under the editor are name and value pairs passed with `--build-arg`; they are saved with the version.
+- One button is filled at the top: **Save vN** while there are unsaved changes, else **Build vN** for the version shown (it takes `environments:build`). **History** lists the versions: **Open** loads one into the editor, **Compare** shows its differences with the latest one, **Restore** saves it again as a new version.
+- On the right, the **Builds** tab lists the builds, newest first; **Refresh** reloads them. The **Settings** tab changes the name, the description, the image registry and the isolation.
 
 ## Versions
 - Each save creates a new numbered version, which never changes afterwards. Its fingerprint is the SHA-256 of its source.
@@ -59,6 +61,6 @@ Each scan produces an SBOM, the list of what the image contains, in the CycloneD
 
 ## Isolation
 - Each environment says where its runs execute: in a pod (the default) or in a micro-VM of their own, a stronger wall between the agent and the cluster.
-- Only an admin changes it, in the Isolation column of the Environments tab. It applies to the runs started after the change.
+- Only an admin changes it, in the Settings tab of the environment's editor; the list shows it. It applies to the runs started after the change.
 - A run that declares services (a test database, a cache) still runs in a pod, even in a micro-VM environment.
 - A micro-VM run waits in the queue until a micro-VM runner is free: if it never starts, check in the Runners tab that one is online.

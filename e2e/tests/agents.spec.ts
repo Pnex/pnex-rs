@@ -71,29 +71,34 @@ test.describe('agents', { tag: '@agents' }, () => {
     const agentName = `${slug} bugfix`;
     await fieldAfterLabel(dlg, app.t('agents-field-name')).fill(agentName);
     await dlg.locator('#agent-env').selectOption({ label: `${slug}-env` });
-    await fieldAfterLabel(dlg, app.t('agents-field-inputs')).fill('ticket');
-    await fieldAfterLabel(dlg, app.t('agents-field-required-outputs')).fill('patch');
-    await dlg.getByRole('button', { name: app.t('common-create'), exact: true }).click();
+    await dlg.getByRole('button', { name: app.t('agents-new-submit'), exact: true }).click();
     await expect(dlg).toBeHidden();
-    const row = main.locator('tr').filter({ hasText: agentName });
-    await expect(row).toBeVisible();
-    await expect(row).toContainText(app.t('agents-role-viewer'));
-    await capture('agents-list', { caption: 'Agents: an agent and the files it takes and leaves' });
 
-    // Its record opens on the editor: a shorter timeout saved makes version 2.
-    await row.getByRole('button', { name: app.t('agents-edit-open') }).click();
+    // D1119: the record opens on the editor; inputs, outputs and a shorter timeout make v2.
     const timeout = main.locator('#agent-edit-timeout');
     await expect(timeout).toHaveValue('1800');
     await timeout.fill('1200');
+    await main.locator('#agent-edit-inputs').fill('ticket');
+    await main
+      .getByRole('heading', { name: app.t('agents-edit-outputs'), exact: true })
+      .locator('..')
+      .getByRole('button', { name: app.t('common-add') })
+      .click();
+    await main.getByRole('textbox', { name: app.t('agents-edit-output-name') }).fill('patch');
     await main.getByRole('button', { name: app.t('agents-edit-save') }).click();
     await expect(main.getByText('v2', { exact: true })).toBeVisible();
     await capture('agents-editor', { caption: 'Agents: the record of an agent, edited and versioned' });
     await main.getByRole('button', { name: app.t('agents-edit-back') }).click();
+    const row = main.locator('tr').filter({ hasText: agentName });
+    await expect(row).toContainText(app.t('agents-role-viewer'));
     await expect(row).toContainText('v2');
+    await capture('agents-list', { caption: 'Agents: an agent and the files it takes and leaves' });
 
     // Start a run, giving the ticket.
     await row.getByRole('button', { name: app.t('agents-start') }).click();
     dlg = page.getByRole('dialog');
+    // What the run needs is checked before it starts (D1119).
+    await expect(dlg.getByText(app.tr('agents-ready-env-ok'))).toBeVisible();
     await dlg.locator('input[type=file]').setInputFiles({
       name: 'ticket.txt',
       mimeType: 'text/plain',
@@ -163,11 +168,12 @@ test.describe('agents', { tag: '@agents' }, () => {
       .getByRole('button', { name: app.t('agents-env-open') })
       .click();
     await expect(main.getByText(app.t('agents-env-active'), { exact: true })).toBeVisible();
+    await expect(main.getByText(app.tr('agents-env-stage-active'))).toBeVisible();
     const dockerfile = main.getByRole('textbox', { name: 'Dockerfile' });
     await expect(dockerfile).toHaveValue('FROM scratch');
     await dockerfile.fill('FROM scratch\nLABEL step=2');
-    await main.getByRole('button', { name: app.t('agents-env-save') }).click();
-    await expect(main.getByText('v2', { exact: true })).toBeVisible();
+    await main.getByRole('button', { name: app.tr('agents-env-save-next') }).click();
+    await expect(main.getByText(app.tr('agents-env-stage-source'))).toBeVisible();
     await main.getByRole('button', { name: app.t('agents-env-back') }).click();
     await tab('agents-tab-runners').click();
     await expect(main.locator('tr').filter({ hasText: `${slug}-runner` })).toBeVisible();

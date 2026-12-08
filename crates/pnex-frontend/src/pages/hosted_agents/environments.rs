@@ -16,57 +16,8 @@ use crate::components::ui::{BTN_PRIMARY, BTN_SECONDARY_SM, FIELD_LABEL, INPUT};
 use crate::state::access;
 use crate::state::toasts;
 use pnex_core::environments::{
-    Environment, EnvironmentInput, Isolation, IsolationInput, ScanMode, ScanPolicy, ScanThreshold,
+    Environment, EnvironmentInput, Isolation, ScanMode, ScanPolicy, ScanThreshold,
 };
-
-/// Where the runs of an environment execute: an Admin picks, others read (D763).
-#[component]
-fn IsolationCell(env: Environment, reload: Signal<u32>) -> Element {
-    let label = |i: Isolation| match i {
-        Isolation::Pod => t!("agents-isolation-pod").to_string(),
-        Isolation::Vm => t!("agents-isolation-vm").to_string(),
-    };
-    if !access::can("environments:build") {
-        return rsx! {
-            span { class: "text-sm text-slate", {label(env.isolation)} }
-        };
-    }
-    let (id, version, current) = (env.id.clone(), env.version, env.isolation);
-    let save = move |value: String| {
-        let id = id.clone();
-        let mut reload = reload;
-        spawn(async move {
-            if let Some(isolation) = Isolation::parse(&value) {
-                let input = IsolationInput {
-                    isolation,
-                    expected_version: version,
-                };
-                match api::hosted_agents::set_isolation(&id, &input).await {
-                    Ok(_) => {
-                        toasts::info(t!("agents-isolation-saved").to_string());
-                        reload += 1;
-                    }
-                    Err(e) => toasts::error(e),
-                }
-            }
-        });
-    };
-    rsx! {
-        select {
-            class: "{INPUT}",
-            aria_label: t!("agents-col-isolation").to_string(),
-            onchange: move |e| save(e.value()),
-            for i in [Isolation::Pod, Isolation::Vm] {
-                option {
-                    key: "{i.as_str()}",
-                    value: i.as_str(),
-                    selected: i == current,
-                    {label(i)}
-                }
-            }
-        }
-    }
-}
 
 /// Environments of the org with their active image; one opens on its editor.
 #[component]
@@ -131,14 +82,16 @@ pub(super) fn EnvironmentsTab(reload: Signal<u32>) -> Element {
                 }
             }
         }),
-        Column::new(
-            t!("agents-col-isolation").to_string(),
-            move |e: &Environment| {
-                rsx! {
-                    IsolationCell { key: "{e.id}-{e.version}", env: e.clone(), reload }
-                }
-            },
-        ),
+        Column::new(t!("agents-col-isolation").to_string(), |e: &Environment| {
+            // Changed in the editor's settings (D763).
+            let label = match e.isolation {
+                Isolation::Pod => t!("agents-isolation-pod"),
+                Isolation::Vm => t!("agents-isolation-vm"),
+            };
+            rsx! {
+                span { class: "text-sm text-slate", {label} }
+            }
+        }),
         Column::new(t!("common-actions").to_string(), move |e: &Environment| {
             let id = e.id.clone();
             let label_id = id.clone();

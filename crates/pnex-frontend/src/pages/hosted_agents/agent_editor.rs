@@ -19,7 +19,7 @@ use pnex_core::agents::{
     Agent, AgentLevel, AgentRole, AgentSpec, AgentToolInfo, AgentUpdate, AgentVersion, GateMode,
 };
 
-mod sections;
+pub(super) mod sections;
 
 use sections::{
     CachesSection, KvList, OutputsSection, ReposSection, ServicesSection, SkillsSection,

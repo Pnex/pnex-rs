@@ -46,7 +46,7 @@ fn RemoveButton(on_remove: EventHandler<()>) -> Element {
 
 /// Name/value rows; with `generated`, a row may ask for a generated password (D717).
 #[component]
-pub(super) fn KvList(
+pub(in crate::pages::hosted_agents) fn KvList(
     rows: Vec<(String, String)>,
     generated: bool,
     on_change: EventHandler<Vec<(String, String)>>,

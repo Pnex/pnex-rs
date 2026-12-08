@@ -3,7 +3,9 @@
 //! ever downloaded, never shown.
 
 use pnex_core::agent_runs::{AgentArtifact, AgentRun};
-use pnex_core::agents::{Agent, AgentCreate, AgentRunStart, AgentToolInfo, AgentVersion};
+use pnex_core::agents::{
+    Agent, AgentCreate, AgentReadiness, AgentRunStart, AgentToolInfo, AgentVersion,
+};
 use pnex_core::environments::{
     Environment, EnvironmentActivate, EnvironmentBuild, EnvironmentInput, EnvironmentScan,
     EnvironmentVersion, EnvironmentVersionInput, EnvironmentVersionSummary, IsolationInput,
@@ -99,6 +101,29 @@ pub async fn start_run(agent: &str, input: &AgentRunStart) -> Result<AgentRun, A
     client::request(
         reqwest::Method::POST,
         &format!("/api/v1/agents/{agent}/runs"),
+        Some(body(input)?),
+    )
+    .await
+}
+
+/// What a run of the agent still needs (agents.md D1119).
+pub async fn readiness(agent: &str) -> Result<AgentReadiness, ApiError> {
+    client::request(
+        reqwest::Method::GET,
+        &format!("/api/v1/agents/{agent}/readiness"),
+        None,
+    )
+    .await
+}
+
+/// Name, description and registry of an environment, on the version that was read.
+pub async fn update_environment(
+    id: &str,
+    input: &EnvironmentInput,
+) -> Result<Environment, ApiError> {
+    client::request(
+        reqwest::Method::PUT,
+        &format!("/api/v1/environments/{id}"),
         Some(body(input)?),
     )
     .await
