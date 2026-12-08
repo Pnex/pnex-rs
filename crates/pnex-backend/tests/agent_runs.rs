@@ -2023,3 +2023,94 @@ async fn an_agent_run_node_starts_runs_within_its_deployer_rights() {
     })
     .await;
 }
+
+/// D1119: an agent is saved before its environment; readiness says, check by check, what
+/// a run still needs, with what the UI needs to fix it, and only to its own org.
+#[tokio::test]
+#[serial]
+async fn readiness_says_what_a_run_of_an_agent_still_needs() {
+    with_db(|server, env, db| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let (s, agent) = call(
+            &server,
+            &env.alice,
+            org,
+            "POST",
+            "/api/v1/agents",
+            Some(json!({ "name": "fixer", "spec": { "timeout_secs": 60 } })),
+        )
+        .await;
+        assert_eq!(s, 201, "a hosted agent needs no environment to be saved: {agent}");
+        let id = agent["id"].as_str().unwrap().to_string();
+        let path = format!("/api/v1/agents/{id}/readiness");
+        let failing = |r: &Value| -> Vec<String> {
+            r["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|i| i["ok"] == false)
+                .map(|i| i["check"].as_str().unwrap().to_string())
+                .collect()
+        };
+        let (s, r) = call(&server, &env.alice, org, "GET", &path, None).await;
+        assert_eq!(s, 200, "{r}");
+        assert_eq!(failing(&r), ["environment"], "{r}");
+        // Starting anyway is refused, as before.
+        let (s, _) =
+            call(&server, &env.alice, org, "POST", &format!("/api/v1/agents/{id}/runs"), Some(json!({}))).await;
+        assert_eq!(s, 404);
+
+        // An environment with a ready build that is not active yet: offered to activate.
+        let environment = runnable(&server, &db, &env.alice, org).await;
+        db.execute_unprepared(&format!(
+            "UPDATE environments SET active_build_id = NULL WHERE id = '{environment}'"
+        ))
+        .await
+        .unwrap();
+        let (s, a) = call(
+            &server,
+            &env.alice,
+            org,
+            "PUT",
+            &format!("/api/v1/agents/{id}"),
+            Some(json!({ "expected_version": 1, "spec": { "environment_id": environment, "timeout_secs": 60 } })),
+        )
+        .await;
+        assert_eq!(s, 200, "{a}");
+        let (_, r) = call(&server, &env.alice, org, "GET", &path, None).await;
+        assert_eq!(failing(&r), ["active_build", "runner"], "{r}");
+        let build = r["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|i| i["check"] == "active_build")
+            .unwrap()["args"]
+            .clone();
+        assert_eq!(build["environment"], "coder");
+        assert_eq!(build["ready_build_number"], "1");
+        let (s, e) = call(
+            &server,
+            &env.alice,
+            org,
+            "POST",
+            &format!(
+                "/api/v1/environments/{environment}/builds/{}/activate",
+                build["ready_build_id"].as_str().unwrap()
+            ),
+            Some(json!({ "expected_version": build["environment_version"].as_str().unwrap().parse::<i64>().unwrap() })),
+        )
+        .await;
+        assert_eq!(s, 200, "the args are enough to activate: {e}");
+
+        // A pod runner online: nothing left.
+        enrol(&server, &env.alice, org).await;
+        let (_, r) = call(&server, &env.alice, org, "GET", &path, None).await;
+        assert!(failing(&r).is_empty(), "{r}");
+
+        // Another org does not see it.
+        let bob_org = personal_org(&server, &env.bob).await;
+        let (s, _) = call(&server, &env.bob, bob_org, "GET", &path, None).await;
+        assert_eq!(s, 404);
+    })
+    .await;
+}

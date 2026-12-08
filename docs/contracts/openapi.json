@@ -833,6 +833,21 @@
         ],
         "type": "object"
       },
+      "AgentReadiness": {
+        "description": "`GET /agents/{id}/readiness`: what a run of the agent needs, in the order to fix it.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReadinessItem"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "AgentRole": {
         "description": "Role of the service account of an agent: never `admin` (D293), never above its author.",
         "enum": [
@@ -29882,6 +29897,44 @@
         ],
         "type": "string"
       },
+      "ReadinessCheck": {
+        "description": "One prerequisite of a run of an agent (agents.md D1119).",
+        "enum": [
+          "review",
+          "skills",
+          "environment",
+          "active_build",
+          "scan",
+          "runner",
+          "llm"
+        ],
+        "type": "string"
+      },
+      "ReadinessItem": {
+        "description": "A check and whether it holds; `args` carry what the UI needs to say it or fix it.",
+        "properties": {
+          "args": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "check": {
+            "$ref": "#/components/schemas/ReadinessCheck"
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "check",
+          "ok"
+        ],
+        "type": "object"
+      },
       "Recipe": {
         "additionalProperties": false,
         "description": "A recipe as written.",
@@ -41432,6 +41485,86 @@
         "tags": [
           "agents"
         ]
+      }
+    },
+    "/api/v1/agents/{id}/readiness": {
+      "get": {
+        "description": "Each prerequisite of a run of the agent, in the order to fix it, and whether it holds: record approved, pinned skills, environment, active build, scan policy and an online runner for a hosted agent, an LLM provider for an internal one (D1119). `args` name the environment and a ready build to activate. Changes nothing. Requires `agents:read`.",
+        "operationId": "agents_readiness",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Agent id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentReadiness"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `agents:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`agent-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Say what a run of an agent needs",
+        "tags": [
+          "agents"
+        ],
+        "x-pnex-as-of": "current_only"
       }
     },
     "/api/v1/agents/{id}/runs": {

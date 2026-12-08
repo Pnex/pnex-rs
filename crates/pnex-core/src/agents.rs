@@ -243,9 +243,7 @@ pub struct AgentRunStart {
 pub fn spec_error(spec: &AgentSpec) -> Option<(&'static str, &'static str)> {
     match spec.level {
         AgentLevel::Hosted => {
-            if spec.environment_id.is_none() {
-                return Some(("environment_id", "required"));
-            }
+            // No environment yet is allowed: the readiness of a run says it (D1119).
             if !spec.tools.is_empty() {
                 return Some(("tools", "internal_only"));
             }
@@ -454,6 +452,50 @@ pub fn run_of(
     })
 }
 
+/// One prerequisite of a run of an agent (agents.md D1119).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum ReadinessCheck {
+    /// The record in force is not an AI version waiting for a person.
+    Review,
+    /// Every skill the record pins still exists.
+    Skills,
+    /// A hosted agent names an environment of the org.
+    Environment,
+    /// That environment has an active build.
+    ActiveBuild,
+    /// The scan policy of the org does not refuse the active build.
+    Scan,
+    /// A runner of the org is online with the capability the run needs.
+    Runner,
+    /// An internal agent has an LLM provider.
+    Llm,
+}
+
+/// A check and whether it holds; `args` carry what the UI needs to say it or fix it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ReadinessItem {
+    pub check: ReadinessCheck,
+    pub ok: bool,
+    #[serde(default)]
+    pub args: BTreeMap<String, String>,
+}
+
+/// `GET /agents/{id}/readiness`: what a run of the agent needs, in the order to fix it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct AgentReadiness {
+    pub items: Vec<ReadinessItem>,
+}
+
+impl AgentReadiness {
+    pub fn ready(&self) -> bool {
+        self.items.iter().all(|i| i.ok)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -601,7 +643,7 @@ mod tests {
         assert_eq!(spec_error(&hosted), Some(("tools", "internal_only")));
         let mut hosted = spec();
         hosted.environment_id = None;
-        assert_eq!(spec_error(&hosted), Some(("environment_id", "required")));
+        assert_eq!(spec_error(&hosted), None);
         // A record saved before levels existed reads as hosted.
         let old: AgentSpec = serde_json::from_value(serde_json::json!({
             "environment_id": uuid::Uuid::nil().to_string(), "timeout_secs": 60

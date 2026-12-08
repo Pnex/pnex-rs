@@ -384,6 +384,7 @@ pub const EXPOSED: &[&str] = &[
     "agents_tools",
     "agents_get",
     "agents_versions",
+    "agents_readiness",
     // Drafts only: activating stays a person's act (D711).
     "agent_skills_list",
     "agent_skills_get",

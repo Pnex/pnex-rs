@@ -4,8 +4,9 @@
 //! starts from it and may only tighten it (D380).
 
 use pnex_core::agents::{
-    name_error, run_of, spec_error, Agent, AgentCreate, AgentLevel, AgentRole, AgentRunStart,
-    AgentSpec, AgentUpdate, AgentVersion, DESCRIPTION_MAX,
+    name_error, run_of, spec_error, Agent, AgentCreate, AgentLevel, AgentReadiness, AgentRole,
+    AgentRunStart, AgentSpec, AgentUpdate, AgentVersion, ReadinessCheck, ReadinessItem,
+    DESCRIPTION_MAX,
 };
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, QueryResult, Statement,
@@ -479,6 +480,130 @@ pub async fn start_run(
 ) -> Result<pnex_core::agent_runs::AgentRun, AgentError> {
     let agent = get(db, org_id, id).await?;
     start_agent(db, artifacts, org_id, caller_id, agent, start).await
+}
+
+fn item(check: ReadinessCheck, ok: bool, args: &[(&str, String)]) -> ReadinessItem {
+    ReadinessItem {
+        check,
+        ok,
+        args: args
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.clone()))
+            .collect(),
+    }
+}
+
+/// What a run of agent `id` needs (agents.md D1119), in the order to fix it. The checks
+/// are those `start_run` and the runner apply; a hosted agent without an environment
+/// stops there, since the other hosted checks read it.
+pub async fn readiness(
+    db: &DatabaseConnection,
+    config: &loco_rs::config::Config,
+    org_id: i64,
+    id: Uuid,
+) -> Result<AgentReadiness, AgentError> {
+    use crate::services::environments::{self, EnvironmentError};
+    let agent = get(db, org_id, id).await?;
+    let review =
+        crate::services::provenance::needs_review(db, "agent", &agent.id, i64::from(agent.version))
+            .await?;
+    let skills = crate::services::agent_skills::check_pins(db, org_id, &agent.spec.skills).await?;
+    let mut items = vec![
+        item(ReadinessCheck::Review, !review, &[]),
+        item(ReadinessCheck::Skills, skills.is_none(), &[]),
+    ];
+    if agent.spec.level == AgentLevel::Internal {
+        let llm = match &agent.spec.provider_id {
+            Some(p) => match Uuid::parse_str(p) {
+                Ok(p) => crate::services::ai::config::resolve_provider(db, config, org_id, p)
+                    .await
+                    .is_some(),
+                Err(_) => false,
+            },
+            None => {
+                crate::services::ai::config::resolve(db, config, org_id, pnex_core::LlmUsage::Agent)
+                    .await
+                    .is_some()
+            }
+        };
+        items.push(item(ReadinessCheck::Llm, llm, &[]));
+        return Ok(AgentReadiness { items });
+    }
+    let env = match agent.spec.environment_id.as_deref().map(Uuid::parse_str) {
+        Some(Ok(env)) => match environments::get(db, org_id, env).await {
+            Ok(e) => Some(e),
+            Err(EnvironmentError::Db(e)) => return Err(e.into()),
+            Err(_) => None,
+        },
+        _ => None,
+    };
+    let Some(env) = env else {
+        items.push(item(ReadinessCheck::Environment, false, &[]));
+        return Ok(AgentReadiness { items });
+    };
+    let named = [
+        ("environment_id", env.id.clone()),
+        ("environment", env.name.clone()),
+    ];
+    items.push(item(ReadinessCheck::Environment, true, &named));
+    let active = env.active_build_id.as_deref().map(Uuid::parse_str);
+    match active {
+        Some(Ok(build)) => {
+            items.push(item(ReadinessCheck::ActiveBuild, true, &named));
+            let refused = environments::refused_by_scan(db, org_id, build).await?;
+            let args: Vec<(&str, String)> = refused
+                .map(|n| vec![("breaches", n.to_string())])
+                .unwrap_or_default();
+            items.push(item(ReadinessCheck::Scan, refused.is_none(), &args));
+        }
+        _ => {
+            // The latest build that succeeded, offered for activation.
+            let ready = db
+                .query_one_raw(stmt(
+                    "SELECT b.id, b.number FROM environment_builds b \
+                     JOIN runner_jobs j ON j.id = b.job_id \
+                     WHERE b.environment_id = $1 AND j.state = 'succeeded' \
+                       AND b.digest IS NOT NULL \
+                     ORDER BY b.created_at DESC LIMIT 1",
+                    vec![Uuid::parse_str(&env.id)
+                        .map_err(|e| DbErr::Custom(e.to_string()))?
+                        .into()],
+                ))
+                .await?;
+            let mut args = named.to_vec();
+            args.push(("environment_version", env.version.to_string()));
+            if let Some(r) = ready {
+                args.push(("ready_build_id", r.try_get::<Uuid>("", "id")?.to_string()));
+                args.push((
+                    "ready_build_number",
+                    r.try_get::<i32>("", "number")?.to_string(),
+                ));
+            }
+            items.push(item(ReadinessCheck::ActiveBuild, false, &args));
+        }
+    }
+    let capability = env
+        .isolation
+        .capability(!agent.spec.services.is_empty())
+        .to_string();
+    let online = db
+        .query_one_raw(stmt(
+            "SELECT 1 AS x FROM runners WHERE org_id = $1 \
+               AND last_seen_at > now() - interval '2 minutes' \
+               AND capabilities @> $2::jsonb LIMIT 1",
+            vec![
+                org_id.into(),
+                serde_json::json!([capability.clone()]).into(),
+            ],
+        ))
+        .await?
+        .is_some();
+    items.push(item(
+        ReadinessCheck::Runner,
+        online,
+        &[("capability", capability)],
+    ));
+    Ok(AgentReadiness { items })
 }
 
 /// A validation run of agent `id` (agents.md D836): the request is its one input,

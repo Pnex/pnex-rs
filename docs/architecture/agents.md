@@ -98,6 +98,20 @@ Créer un agent crée une identité IAM de service dans l'org. L'agent naît `vi
 
 Un agent ne prend pas de siège humain. Le plafond `subscription_tiers.max_agents` limite leur nombre par palier.
 
+Un agent hébergé peut être enregistré sans environnement. Le contrôle des prérequis `GET /agents/{id}/readiness` dit ce qui manque à un run (D1119) :
+
+| Contrôle | Pour | Tient quand |
+|---|---|---|
+| `review` | tous | la fiche en vigueur n'attend pas l'approbation d'une personne (D1066) |
+| `skills` | tous | chaque compétence épinglée existe |
+| `environment` | hébergé | la fiche nomme un environnement de l'org |
+| `active_build` | hébergé | cet environnement a un build actif |
+| `scan` | hébergé | la politique de scan ne refuse pas ce build (D748) |
+| `runner` | hébergé | un runner de l'org est en ligne avec la capacité du run (D763) |
+| `llm` | interne | un fournisseur LLM résout l'usage `agent` ou celui de la fiche |
+
+Les contrôles viennent dans l'ordre où l'on règle les manques. Sans environnement, la liste s'arrête là : les autres contrôles hébergés le lisent. Les `args` donnent à l'UI ce qu'il faut pour agir sur place, par exemple le dernier build prêt à activer. La fenêtre « Lancer » montre la liste et active son bouton quand tout tient.
+
 Un run part de la fiche. La demande peut resserrer la fiche, jamais l'élargir (400 `above_agent`). Le run agit sous l'identité de l'agent, avec l'intersection des droits de l'agent et du lanceur.
 
 Les droits viennent de la fiche, jamais du contenu lu (D381). Un texte lu par l'agent ne peut ni élargir ses outils, ni lever une porte, ni prolonger un budget.
@@ -844,6 +858,7 @@ Une session est personnelle à son importateur. Pour une règle `session: requir
 26. PneX ne doit garder aucun moyen de paiement ni passer aucune commande (D1098).
 27. Pendant un relais humain, aucune touche ni capture ne doit être gardée, et aucun modèle ne doit voir la page (D1097).
 28. Aucune session de site ne doit sortir du coffre en lecture, ni servir un autre site que le sien (D1091, D1093).
+29. Le contrôle des prérequis doit appliquer les mêmes règles que le départ d'un run, sans rien changer (D1119).
 
 ## 5. Décisions
 
@@ -979,6 +994,7 @@ Une session est personnelle à son importateur. Pour une règle `session: requir
 | D1097 | Relais humain : au mur de connexion, le lanceur prend la main dans la vue en direct, sans touche ni capture gardée | ⬜ proposée |
 | D1098 | Passage connecté en lecture seule par défaut, écriture déclarée et validée, aucun paiement ni commande | ⬜ proposée |
 | D1099 | Requêtes du navigateur du serveur signées (Web Bot Auth), mode furtif coupé, connecteur OAuth avant navigateur | ⬜ proposée |
+| D1119 | Agent hébergé enregistrable sans environnement. Contrôle des prérequis d'un run, montré dans la fenêtre « Lancer » avec l'action sur place | ✅ |
 
 Décisions liées, définies ailleurs : D123, D144 (`ai-assistant.md`, `security.md`), D221, D222 (`design-system.md`), D254, D258, D333, D341, D550 (`browser-agents.md`, `crm.md`), D367 (`proposals.md`), D441 (`external-apps.md`), D563, D564, D998 (`operational-platform.md`).
 
@@ -988,7 +1004,7 @@ Décisions liées, définies ailleurs : D123, D144 (`ai-assistant.md`, `security
 
 | Groupe | Routes | Droit |
 |---|---|---|
-| Agents | `GET/POST /agents`, `GET/PUT/DELETE /agents/{id}`, `GET /agents/{id}/versions`, `GET /agents/tools`, `POST /agents/{id}/runs`, `POST /agents/{id}/validator/rearm` | `agents:read`, `agents:write`, `agents:delete`, `agents:run` |
+| Agents | `GET/POST /agents`, `GET/PUT/DELETE /agents/{id}`, `GET /agents/{id}/versions`, `GET /agents/tools`, `POST /agents/{id}/runs`, `GET /agents/{id}/readiness`, `POST /agents/{id}/validator/rearm` | `agents:read`, `agents:write`, `agents:delete`, `agents:run` |
 | Runs | `GET/POST /agent-runs`, `GET /agent-runs/{id}`, `…/logs`, `…/artifacts`, `POST …/stop` | `agents:read`, `agents:run`, `agents:stop` |
 | Chaînes | `GET /agent-chains/{id}`, `POST /agent-chains/{id}/close` | `agents:read`, `agents:stop` |
 | Artefacts | `POST /agent-artifacts?name=`, `GET /agent-artifacts/{id}`, `GET …/content` | `agents:run`, `agents:read`, `agent-artifacts:read` |

@@ -25,19 +25,25 @@ pub fn routes() -> Routes {
         .add("/agents/{id}", get(one).put(update).delete(remove))
         .add("/agents/{id}/versions", get(versions))
         .add("/agents/{id}/runs", post(start_run))
+        .add("/agents/{id}/readiness", get(readiness))
         .add("/agents/{id}/validator/rearm", post(rearm))
 }
 
 pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
     #[openapi(
-        paths(list, tools, create, one, update, remove, versions, start_run, rearm),
+        paths(
+            list, tools, create, one, update, remove, versions, start_run, readiness, rearm
+        ),
         components(schemas(
             Agent,
             AgentCreate,
             AgentUpdate,
             AgentVersion,
             AgentRunStart,
+            pnex_core::agents::AgentReadiness,
+            pnex_core::agents::ReadinessItem,
+            pnex_core::agents::ReadinessCheck,
             pnex_core::agents::AgentSpec,
             pnex_core::agents::AgentRole,
             pnex_core::agents::AgentLevel,
@@ -373,6 +379,33 @@ async fn versions(
                 rows,
             ))
         }
+        Err(e) => agent_error(e),
+    }
+}
+
+/// `GET /api/v1/agents/{id}/readiness`
+#[utoipa::path(
+    get,
+    path = "/api/v1/agents/{id}/readiness",
+    tag = "agents",
+    operation_id = "agents_readiness",
+    summary = "Say what a run of an agent needs",
+    description = "Each prerequisite of a run of the agent, in the order to fix it, and whether it holds: record approved, pinned skills, environment, active build, scan policy and an online runner for a hosted agent, an LLM provider for an internal one (D1119). `args` name the environment and a ready build to activate. Changes nothing. Requires `agents:read`.",
+    params(("id" = String, Path, format = "uuid", description = "Agent id (UUID)")),
+    responses(
+        (status = 200, body = pnex_core::agents::AgentReadiness),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`agent-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn readiness(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<Uuid>,
+) -> Result<Response> {
+    match agents::readiness(&ctx.db, &ctx.config, org.org.id, id).await {
+        Ok(r) => format::json(r),
         Err(e) => agent_error(e),
     }
 }
