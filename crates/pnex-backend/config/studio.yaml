@@ -165,7 +165,7 @@ settings:
     # ONNX pose models (SuperPoint + LightGlue) — absent → NCC fallback.
     models_dir: <%= get_env(name="PNEX_STITCH_MODELS_DIR", default="deploy/models") %>
     # Number of concurrent stitches (fixed knob, decision 2026-09-10):
-    # RPi 8 GB → 2 (env overrides; firmware builds share the queue).
+    # 8 GB host → 2 (env overrides; firmware builds share the queue).
     max_concurrent: <%= get_env(name="PNEX_STITCH_MAX_CONCURRENT", default="2") %>
   # ETL flow engine (D18) — supervisor of the headless runtime
   # `pnex-flow-runtime` (child process, mode B; see services/flow_supervisor.rs).

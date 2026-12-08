@@ -58,7 +58,7 @@ crates/pnex-backend/storage/
 deploy/edge/pki-data/
 deploy/edge/edge.env
 
-# Pi simulation VM (deploy/vm): downloaded cloud images and VM disks
+# arm64/amd64 test VM (deploy/vm): downloaded cloud images and VM disks
 deploy/vm/.cache/
 *.qcow2
 

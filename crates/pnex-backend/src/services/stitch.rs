@@ -15,11 +15,11 @@ use serde::Deserialize;
 pub const DEFAULT_OUT_WIDTH: u32 = 4096;
 
 /// Default directory of the ONNX pose models (SuperPoint + LightGlue)
-/// — relative to the repo root, committed (RPi deployment = pull+build).
+/// — relative to the repo root, committed.
 pub const DEFAULT_MODELS_DIR: &str = "deploy/models";
 
 /// Default number of concurrent stitches (fixed knob, decision 2026-09-10:
-/// RPi 8 GB — 2 jobs × ~300 MB peak + OS fit the margin, < 10 min/job).
+/// 8 GB host — 2 jobs × ~300 MB peak + OS fit the margin, < 10 min/job).
 pub const DEFAULT_MAX_CONCURRENT: u32 = 2;
 
 /// Upper bound of one stitch job (seconds). Must stay below the queue

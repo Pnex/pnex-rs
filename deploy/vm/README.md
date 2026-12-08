@@ -1,4 +1,4 @@
-# VM test harness — simulate the Raspberry Pi
+# VM test harness — arm64 and amd64 servers
 
 Plain QEMU + cloud-init (no Vagrant, no libvirt) to validate the production
 installer ([Pnex/pnex-deploy](https://github.com/Pnex/pnex-deploy)) on a
@@ -6,10 +6,10 @@ throw-away machine before anything is pushed or flashed on real hardware.
 
 | Arch | How | Speed | Use it for |
 |---|---|---|---|
-| `arm64` (default) | `qemu-system-aarch64 -M virt`, 4× Cortex-A72 (a Pi 4 core), UEFI, TCG emulation on x86 | slow: boot ~5-10 min, image pulls and first start much longer | faithful Pi check: arm64 images, memory profile |
+| `arm64` (default) | `qemu-system-aarch64 -M virt`, 4× Cortex-A72, UEFI, TCG emulation on x86 | slow: boot ~5-10 min, image pulls and first start much longer | arm64 check: arm64 images, memory profile |
 | `amd64` | `qemu-system-x86_64` with KVM | boots in ~15 s | iterating on `install.sh` |
 
-Guest: Debian 13 (trixie) generic cloud image, hostname `pnex-pi`, user
+Guest: Debian 13 (trixie) generic cloud image, hostname `pnex-vm`, user
 `pnex` (passwordless sudo), 4 vCPU / 4 GB RAM / 32 GB qcow2 overlay (the
 downloaded base image is never modified).
 
@@ -75,7 +75,7 @@ which uses 8080/8443 for Rauthy and the edge). The installer's
 health checks run **inside** the VM, so forwarding is only for you.
 
 Browsing from the host: the OIDC login redirects to the install's origin
-(`https://pnex-pi.local`), which the host cannot reach through a port
+(`https://pnex-vm.local`), which the host cannot reach through a port
 forward. Either install with a matching origin:
 
 ```bash
@@ -90,7 +90,7 @@ or use a bridge (below).
 ### Bridged mode (real ESP devices on the LAN)
 
 To let real devices reach the VM, attach it to a host bridge so it gets its
-own LAN address (DHCP) and announces `pnex-pi.local`:
+own LAN address (DHCP) and announces `pnex-vm.local`:
 
 ```bash
 # once: a bridge enslaving the wired interface (NetworkManager)
@@ -105,7 +105,7 @@ deploy/vm/up.sh --arch arm64 --net bridge:br0
 ```
 
 Wi-Fi interfaces generally cannot be bridged; use a wired link. SSH then goes
-to `pnex-pi.local:22` (mDNS).
+to `pnex-vm.local:22` (mDNS).
 
 ## USB passthrough (flash a board from inside the VM)
 

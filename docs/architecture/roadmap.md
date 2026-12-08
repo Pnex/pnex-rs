@@ -106,7 +106,7 @@ OP10 dépend aussi d'OP9, livré.
 | Viz, Studio, dashboards | Carte, dashboards, surfaces (D123–D141) livrés. | `viz.md` §7 | Maquette 3D, préchargement des panoramas, REP-2 | P2.4, P2.6, P2.12 |
 | Design system | Lexique D218–D224, mode sombre. | `design-system.md` §11 | `EditorShell` sur 7 éditeurs, tiroir de versions commun, `Badge` | P1.8 |
 | Médias, flux, appels | Lots 0–6 de l'ingestion (D159–D175), enregistreur R1. | `media.md` §7 | Essais réels (O81), sélecteur de profil, appels R2–R4 | P2.5, P2.13, P2.30 |
-| Vision | Caméra (D73–D86), Studio M1–M5 (D192–D210). | `vision.md` §7 | Essais caméra réelle, INT8 sur Pi 5, anomalie multi-séries | P2.3, P2.8, P2.15 |
+| Vision | Caméra (D73–D86), Studio M1–M5 (D192–D210). | `vision.md` §7 | Essais caméra réelle, INT8 sur le serveur de référence, anomalie multi-séries | P2.3, P2.8, P2.15 |
 | Géo | Phase F et phase A livrées. | `geo-layers.md` §7 | Phases B–E, nœuds `geo_geocode` et `geo_route` | P2.16 |
 | Pages | L1, cœur de L2, PDF. | `pages.md` §7 | L3 → L7 | P2.17 |
 | Recherche documentaire | P1 codée. | `doc-search.md` §7 | P2 (pgvector) → P5 | P2.18 |

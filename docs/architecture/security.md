@@ -686,7 +686,7 @@ Les charges sont des estimations faites sur une lecture des dépendances, sans e
 - **CSPN** : 20 à 30 jours internes plus l'évaluation. Le périmètre doit rester étroit : serveur et point d'entrée devices, par exemple.
 - **Critères Communs** : un projet de plusieurs mois. Il suppose une CSPN réussie ou un processus de développement déjà formalisé.
 
-**Attention :** l'edge agent n'est pas certifiable FIPS sur armv7 ni sur Windows mingw. Le module FIPS d'aws-lc-rs n'y est pas pris en charge. Un client FIPS doit donc recevoir un agent Linux x86_64 ou aarch64.
+**Attention :** l'edge agent n'est pas certifiable FIPS sur Windows mingw. Le module FIPS d'aws-lc-rs n'y est pas pris en charge. Un client FIPS doit donc recevoir un agent Linux x86_64 ou aarch64.
 
 ## 9. Coffre de secrets
 

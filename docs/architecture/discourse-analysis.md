@@ -167,7 +167,7 @@ L'outil se limite :
 
 Les seuils (k, w, n, m, T) et le taux de faux positifs se mesurent sur un corpus réel avant toute mise en
 avant. La captation de 24 h de `media.md` §3.4 sert de banc. Mesures : volume d'empreintes par jour et par
-flux, part des formules candidates jugées pertinentes, temps de l'option A sur Pi 5 pour 7 jours × 4 flux.
+flux, part des formules candidates jugées pertinentes, temps de l'option A sur le serveur de référence pour 7 jours × 4 flux.
 
 ## 5. Interfaces
 
@@ -198,7 +198,7 @@ O2 reste l'archive brute. La découverte et le croisement avec l'ontologie se fo
 | DL2 | `talking_point`, `repeats`, ligne « Formule » sur la frise | une formule retenue rejoue sa diffusion |
 | DL3 | temps d'antenne par chaîne et par groupe, propositions « affiliation non mentionnée » | tableau d'une semaine, deux affiliations proposées et sourcées |
 | DL4 | variantes, étiquette documentée des sources, antériorité | une variante proposée, marquée comme telle |
-| DL5 | option B si DA10 la justifie | « où d'autre cette phrase a-t-elle été dite ? » en moins de 200 ms sur Pi 5 |
+| DL5 | option B si DA10 la justifie | « où d'autre cette phrase a-t-elle été dite ? » en moins de 200 ms sur le serveur de référence |
 
 ## 7. Reste à faire
 

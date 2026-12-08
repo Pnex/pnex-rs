@@ -36,11 +36,7 @@ const REVOKED_BACKOFF: Duration = Duration::from_secs(300);
 
 /// Platform id announced as `board` (same ids as the download targets).
 pub fn target_id() -> String {
-    let arch = match std::env::consts::ARCH {
-        "arm" => "armv7",
-        other => other,
-    };
-    format!("{arch}-{}", std::env::consts::OS)
+    format!("{}-{}", std::env::consts::ARCH, std::env::consts::OS)
 }
 
 /// rustls client config: the pinned local CA only when given, public web

@@ -16,7 +16,7 @@ use tokio::sync::Mutex;
 
 use crate::services::media_ingest::capture::sandbox::{self, SandboxMode};
 
-/// Model load bound (large Whisper on a Pi).
+/// Model load bound (large Whisper on a small CPU).
 const LOAD_TIMEOUT: Duration = Duration::from_secs(120);
 /// One segment bound.
 const INFER_TIMEOUT: Duration = Duration::from_secs(300);

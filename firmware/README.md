@@ -44,7 +44,7 @@ PNEX_PIO_BOARD=nodemcuv2 uv run pio run -d generic_esp8266
 ```
 
 Le serveur embarque cette arborescence à la compilation
-(`FirmwareSource::Embedded`) : le binaire déployé (Raspi, self-hosted) build
+(`FirmwareSource::Embedded`) : le binaire déployé (auto-hébergé) build
 *sa* version du firmware sans clone git ni chemin local. Seule la toolchain
 `pio` doit être installée sur la machine.
 

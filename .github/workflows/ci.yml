@@ -166,8 +166,7 @@ jobs:
 
   arm-check:
     name: cargo check ARM (pnex-flow-runtime)
-    # Native arm64 runner (Raspberry Pi 64-bit class target): no cross
-    # toolchain needed.
+    # Native arm64 runner: no cross toolchain needed.
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v5
@@ -178,11 +177,6 @@ jobs:
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo check -p pnex-flow-runtime
-      # armv7 (RPi 32-bit) is currently UNBUILDABLE: the starlark stack pulls
-      # pagable 0.4.2, whose 64-bit-only size assertions fail on any 32-bit
-      # target (E0512, usize 4 vs 8 bytes). Upstream limitation — restore an
-      # armv7 cross check when starlark/pagable ship a 32-bit compatible
-      # release.
 
   fmt:
     name: fmt (cargo fmt + rsx)

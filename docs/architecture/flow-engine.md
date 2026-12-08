@@ -543,7 +543,7 @@ pub usage_7d: Option<FlowUsageTotals>,
 3. **Journal d'événements partitionné** par org : aujourd'hui, un message en vol pendant une bascule est perdu.
 4. **`LAST_VALUES` des pins** reste local à un pod : à servir depuis le cache live Valkey.
 5. **Manifests k8s** dans `pnex-deploy` (`POD_IP`, secret du jeton cluster, `terminationGracePeriodSeconds` ≥ `drain_timeout`). Exigences opérationnelles : `runtime.md` §3.6.
-6. **Mesure mémoire sur Pi** : manuelle. Le job CI `arm-check` couvre seulement la compilation croisée.
+6. **Mesure mémoire sur le serveur de référence** (`runtime.md`) : manuelle. Le job CI `arm-check` couvre seulement la compilation arm64.
 7. **Nœuds `join`, `csv`, `file`** : cassés en partie en amont, non projetés. À réévaluer.
 8. **Starlark** : pas de capture de `print` dans `logs`.
 9. **Éditeur lisible, suite** (§3.11, D1111–D1113) :

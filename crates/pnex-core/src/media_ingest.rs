@@ -143,7 +143,7 @@ pub const FRAME_MAX_WIDTH: u32 = 1280;
 /// Where the capture runs (D160).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum CaptureOn {
-    /// Supervisor inside the server binary (all-in-one, Pi).
+    /// Supervisor inside the server binary (all-in-one, single machine).
     #[default]
     Server,
     /// A queue worker of the mesh (`/internal/media/segment`).

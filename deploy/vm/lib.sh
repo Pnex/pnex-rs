@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Shared helpers for the PNeX VM test harness (sourced, not executed).
-# A VM simulates the target Raspberry Pi: Debian 13 (trixie) generic cloud
+# A VM simulates a minimum server: Debian 13 (trixie) generic cloud
 # image, cloud-init seeded, one VM per architecture under $VM_CACHE/<arch>/.
 
 # Variables below are used by the scripts sourcing this file.
@@ -10,7 +10,7 @@ REPO_ROOT="$(cd "$VM_DIR/../.." && pwd)"
 # Downloaded base images + per-VM state (gitignored). Override to keep the
 # large images outside the repository.
 VM_CACHE="${PNEX_VM_CACHE:-$VM_DIR/.cache}"
-VM_HOSTNAME="${PNEX_VM_HOSTNAME:-pnex-pi}"
+VM_HOSTNAME="${PNEX_VM_HOSTNAME:-pnex-vm}"
 VM_USER="${PNEX_VM_USER:-pnex}"
 DEBIAN_IMAGE_BASE="${PNEX_VM_IMAGE_BASE:-https://cloud.debian.org/images/cloud/trixie/latest}"
 
@@ -31,7 +31,7 @@ vm_pid() { # $1 = arch — prints the qemu pid when running
 }
 
 # The architecture to act on: explicit --arch, else the only running VM,
-# else arm64 (the faithful Pi simulation).
+# else arm64 (TCG emulation).
 resolve_arch() { # $1 = requested arch (may be empty)
     if [[ -n $1 ]]; then
         [[ $1 == arm64 || $1 == amd64 ]] || die "--arch must be arm64 or amd64"

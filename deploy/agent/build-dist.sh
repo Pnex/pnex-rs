@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the pnex-agent distribution served by pnex-server at
 # /api/v1/agent/download/{target} (D95):
-#   Linux x86_64 / aarch64 / armv7 — static musl (any distro, Raspberry Pi)
+#   Linux x86_64 / aarch64 — static musl (any distro)
 #   Windows x86_64                 — mingw
 # plus SHA256SUMS. Usage: deploy/agent/build-dist.sh [OUT_DIR]
 #
@@ -33,11 +33,10 @@ command -v cargo-zigbuild >/dev/null 2>&1 || { echo "cargo-zigbuild missing: car
 LINUX_TARGETS=(
   "x86_64-unknown-linux-musl:x86_64-linux"
   "aarch64-unknown-linux-musl:aarch64-linux"
-  "armv7-unknown-linux-musleabihf:armv7-linux"
 )
 if command -v rustup >/dev/null 2>&1; then
   rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl \
-    armv7-unknown-linux-musleabihf x86_64-pc-windows-gnu >/dev/null
+    x86_64-pc-windows-gnu >/dev/null
 fi
 
 mkdir -p "$OUT"

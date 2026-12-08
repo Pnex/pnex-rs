@@ -146,7 +146,7 @@ services:
   # for the pnex-device-read flow node: ~ms freshness instead of the latency
   # of the OpenObserve ingestion batcher. Persistence disabled: pure cache,
   # O2 stays the reference storage (lost cache = degraded to O2
-  # freshness, never data loss) — zero disk writes (SD wear on Pi).
+  # freshness, never data loss) — zero disk writes.
   valkey:
     image: valkey/valkey:9-alpine
     container_name: pnex-valkey

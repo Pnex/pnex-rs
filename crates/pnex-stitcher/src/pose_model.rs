@@ -21,7 +21,7 @@
 //! (28 extractions for 28 frames) and only pay for the transformer per
 //! pair. The merged v2/v3 "pipeline" exports would recompute
 //! the extraction for BOTH images of EACH pair (~80 extractions for
-//! 28 frames — prohibitive on RPi).
+//! 28 frames — prohibitive on a small CPU).
 
 #![cfg(feature = "pose-model")]
 

@@ -44,7 +44,7 @@ La taxonomie décrit le contenu d'un firmware. Dans l'UI, l'utilisateur choisit 
 |---|---|---|---|
 | `Generic` | Configure ses pins depuis l'UI (modes, write, subscribe, PWM) | Firmware générique compilé par device, ou projet de l'IDE custom (D87–D94) | `generic_esp8266`, `generic_esp32c3`, `generic_esp32`, `generic_esp32s3`, `generic_esp32c6` (`GENERIC_IO_PREDEFS`) |
 | `Predefined` | Branche une carte typée, aux fonctions fixes | Firmware maintenu par PneX, fixé par le modèle | `generic_esp32cam` (vidéo) |
-| `Agent` | Installe un binaire sur un PC ou un Raspberry Pi | Pas de firmware (§3.5) | `edge_agent` |
+| `Agent` | Installe un binaire sur un ordinateur Linux ou Windows | Pas de firmware (§3.5) | `edge_agent` |
 | `Browser` | Installe une extension (D255, `browser-agents.md`) | Pas de firmware | `browser_agent` |
 
 ```mermaid
@@ -219,7 +219,7 @@ Le contrat fil (`crates/pnex-core/src/proto.rs`) est additif :
 
 ### 3.5 Agent edge `pnex-agent` (D95–D99)
 
-L'agent est un binaire Rust (crate `crates/pnex-edge-agent`, bin `pnex-agent`). Il tourne sur un PC, un serveur ou un Raspberry Pi. Il sert une API HTTP locale aux scripts, garde les points sur disque et les envoie au serveur. Les exemples d'ingestion sont dans `examples/edge-agent/`.
+L'agent est un binaire Rust (crate `crates/pnex-edge-agent`, bin `pnex-agent`). Il tourne sur un ordinateur Linux (arm64 ou amd64) ou Windows. Il sert une API HTTP locale aux scripts, garde les points sur disque et les envoie au serveur. Les exemples d'ingestion sont dans `examples/edge-agent/`.
 
 ```mermaid
 ---
@@ -283,7 +283,7 @@ sequenceDiagram
 
 Distribution (D99) :
 
-- `pnex-server` sert les binaires (`/api/v1/agent/download/{target}`, `SHA256SUMS`, `PNEX_AGENT_DIST_DIR`). Cibles : Linux x86_64, aarch64 et armv7 en musl statique, Windows x86_64.
+- `pnex-server` sert les binaires (`/api/v1/agent/download/{target}`, `SHA256SUMS`, `PNEX_AGENT_DIST_DIR`). Cibles : Linux x86_64 et aarch64 en musl statique (D1123), Windows x86_64.
 - `task build:agent` construit la distribution (`deploy/agent/build-dist.sh`, zig épinglé). L'image a un stage `agent-dist`.
 - `pnex-agent install` crée un service systemd (utilisateur `pnex-agent`), un service `--user` sans root ou un service Windows LocalSystem.
 - L'API locale écoute `127.0.0.1:7070`. L'ouverture LAN est un opt-in (`--listen 0.0.0.0:7070 --allow 192.168.1.0/24`), sans mot de passe.
@@ -446,7 +446,7 @@ ESP8266 (modèle eboot) :
 - L'image actuelle + la nouvelle image doivent tenir dans environ 1 Mo. Le serveur refuse une image trop grande (`ota-too-large`). Sinon, `Update.begin` échoue proprement et le vieux firmware reste.
 - Pendant le téléchargement, le WS est fermé pour libérer la RAM. L'UI ne voit pas la progression : l'announce après reboot donne le résultat.
 
-UI : la page Devices affiche `build #N`. Le bouton « Mettre à jour (OTA) » est actif si la cap `ota` est présente et le dernier build a réussi. La progression vient d'un poll de 5 s. Une notification in-app signale la fin. Sur un site sans internet, la même stack installée sur le LAN (laptop ou Pi) suffit.
+UI : la page Devices affiche `build #N`. Le bouton « Mettre à jour (OTA) » est actif si la cap `ota` est présente et le dernier build a réussi. La progression vient d'un poll de 5 s. Une notification in-app signale la fin. Sur un site sans internet, la même stack installée sur le LAN (un laptop ou un petit serveur) suffit.
 
 ### 3.8 Mode M2M résilient (PRD, non codé)
 

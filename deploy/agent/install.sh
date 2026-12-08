@@ -32,7 +32,6 @@ SERVER="${SERVER%/}"
 case "$(uname -m)" in
   x86_64|amd64) TARGET="x86_64-linux" ;;
   aarch64|arm64) TARGET="aarch64-linux" ;;
-  armv7l|armv7|armhf) TARGET="armv7-linux" ;;
   *) die "unsupported architecture: $(uname -m)" ;;
 esac
 

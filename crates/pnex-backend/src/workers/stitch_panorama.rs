@@ -39,7 +39,7 @@ use crate::services::stitch::{
 };
 
 /// Global stitch concurrency semaphore — FIXED knob (decision
-/// 2026-09-10: 2 concurrent jobs max on RPi 8 GB, ~300 MB peak per job).
+/// 2026-09-10: 2 concurrent jobs max on an 8 GB host, ~300 MB peak per job).
 /// Initialised on the first `perform` with the settings (the workers share
 /// the same ones, the first initialisation wins).
 static STITCH_PERMITS: OnceLock<Semaphore> = OnceLock::new();

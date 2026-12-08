@@ -22,7 +22,7 @@ When you register a device (Devices & agents → **Register**, step Model) the c
 
 - **Generic PNeX**: inputs and outputs are driven from the UI with no code, or you attach your own firmware written on the Custom firmware page.
 - **Predefined boards**: ready-to-use boards whose firmware is maintained by PNeX and fixed by the model (no firmware choice).
-- **Agents**: software on a computer or Raspberry Pi that pushes values; computers are not boards.
+- **Agents**: software on a Linux or Windows computer that pushes values; computers are not boards.
 
 ## Good to know
 

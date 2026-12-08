@@ -131,7 +131,7 @@ d'agir et dit d'où vient chaque fait. Il a cinq primitives, et rien d'autre.
 | **Action** | Que peut-on faire sur cet objet, qui l'a fait, avec quel résultat ? |
 | **Provenance** | D'où vient chaque fait, et peut-on le rejouer ? |
 
-Le noyau tourne sur PostgreSQL, du Raspberry Pi au cluster. Le capteur à 3 € et l'objet métier
+Le noyau tourne sur PostgreSQL, d'un seul serveur au cluster. Le capteur à 3 € et l'objet métier
 vivent dans le même modèle. L'ontologie est optionnelle : un device sans objet rattaché fonctionne
 normalement.
 
@@ -1131,7 +1131,7 @@ bornés. L'écart réel est dans les actions, les droits fins et l'intégration 
 |---|---|
 | Neo4j | Une brique de plus, GPL pour la version Community |
 | SurrealDB | Licence BSL |
-| XTDB, ArcadeDB | JVM, trop lourd pour le Pi |
+| XTDB, ArcadeDB | JVM, trop lourd pour le serveur de référence |
 | AgensGraph | Fork de PostgreSQL : il remplace la base de toute la plateforme |
 | Grafeo, LadybugDB, NeuG | Une base de plus à synchroniser, isolation par org à refaire. À tester seulement si AGE échoue |
 | DuckDB + DuckPGQ | Dépassements de temps et erreurs au comparatif |

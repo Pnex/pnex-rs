@@ -119,7 +119,7 @@ Exigences transverses :
 3. L'extraction doit refuser une bombe zip avant toute décompression (limites au §6.3).
 4. Les statuts et les erreurs doivent passer par `t!` et `err_codes::ALL`.
 5. Toute dépendance doit compiler pour aarch64 et passer `deny.toml`.
-6. La recherche doit répondre en moins de 300 ms (p95) sur 100k passages, sur un Pi 5. Non mesuré.
+6. La recherche doit répondre en moins de 300 ms (p95) sur 100k passages, sur le serveur de référence (`runtime.md`). Non mesuré.
 
 ## 5. Décisions
 
@@ -192,9 +192,9 @@ Phases proposées, aucune codée :
 Questions ouvertes (choix de Shan) :
 
 1. BM25 par `pg_search` contre `ts_rank_cd` : gain réel contre une extension de plus (licence à vérifier). À trancher avec un jeu de test d'environ 50 questions.
-2. Rerank après RRF : utile ou trop lourd sur un Pi ?
+2. Rerank après RRF : utile ou trop lourd sur le serveur de référence ?
 3. Documents partagés entre orgs (bibliothèque publique de datasheets) ?
 4. Indexer seulement la version courante, ou toutes les versions ? Le code indexe chaque version et cherche dans la courante.
 5. Droits fins par document dès P1 ? Suit D188.
-6. DataFusion sur Pi : poids binaire et mémoire, ou une solution plus légère pour `query_table` ?
+6. DataFusion sur le serveur de référence : poids binaire et mémoire, ou une solution plus légère pour `query_table` ?
 7. Image Postgres commune pgvector + PostGIS, multi-arch (`geo-layers.md`).

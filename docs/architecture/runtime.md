@@ -18,6 +18,7 @@ Ce document décrit comment PneX est construit, emballé, migré, mis à l'éche
 - **Bail** : droit exclusif et temporaire d'un processus sur une ressource (présence device, tâche singleton).
 - **Admin plateforme** : utilisateur avec `users.platform_admin`. Il administre toute l'instance, hors des rôles d'org.
 - **Rétention effective** : durée de conservation des métriques d'une org dans OpenObserve (O2).
+- **Serveur de référence** : plus petite machine prise en charge pour le serveur. Linux 64 bits, arm64 ou amd64, 4 vCPU, 8 Go de RAM, 40 Go de SSD. Recommandé : 8 vCPU, 16 Go (D1123).
 
 ```mermaid
 ---
@@ -363,7 +364,7 @@ O2 exige un début de plage aligné sur l'heure. Le serveur arrondit donc le dé
 | Valkey | `PING`, `INFO` | mémoire, version |
 | Stockage objets | `Operator::check()` par bucket | tailles par le catalogue en base, jamais de listing de bucket |
 | Topologie | environnement, abonnés `pnex:devcmd:v1:*`, `flow_workers` vivants, bail `flow-placement` | un nœud par ligne avec son rôle. Dégradé sans flow-worker vivant ou sans contrôleur. |
-| Machine hôte | `statvfs`, `/proc`, device-tree, DMI | disque, RAM, charge, type (Raspberry Pi, VM, conteneur) |
+| Machine hôte | `statvfs`, `/proc`, device-tree, DMI | disque, RAM, charge, type (VM, conteneur, machine nue) |
 | Service IA | fournisseurs d'org (D119) | nombre de fournisseurs |
 | Coffre de secrets | trousseau `PNEX_SECRETS_KEYS`, `org_secrets` | clés, secrets sous une ancienne clé (`security.md`) |
 
@@ -419,6 +420,7 @@ M1 vérifie : pas d'index `btree_gist` sur `inet`/`cidr`, pas d'auth MD5, pas de
 13. Une sauvegarde versionnée concurrente doit répondre 409, jamais 500.
 14. La sonde de stockage ne doit jamais lister un bucket.
 15. Le dépassement de quota ne doit jamais bloquer la collecte.
+16. Le serveur doit tourner sur le serveur de référence. Une mesure de performance d'une spec se fait sur lui (D1123).
 
 ## 5. Décisions
 
@@ -426,6 +428,7 @@ M1 vérifie : pas d'index `btree_gist` sur `inet`/`cidr`, pas d'auth MD5, pas de
 - **D72** : admin plateforme, rétention O2 par mode de déploiement, nettoyage O2, statut plateforme.
 - **D108** : bail de présence device en Valkey. Valkey devient obligatoire. Révise D9.
 - **D120** : une migration de base remplace les migrations de développement. Une base antérieure doit être recréée (`task db:reset`).
+- **D1123** : le serveur tourne seulement sur Linux 64 bits, arm64 ou amd64, à partir du serveur de référence. Le Raspberry Pi n'est plus pris en charge comme serveur. armv7 est retiré partout, agent compris. L'installeur garde un profil `small` à mémoire réduite.
 - **Décision #19** (`roadmap.md`) : PostgreSQL seul, SQLite retiré.
 - Renvois : D2 (org), D106 et D107 (`flow-engine.md`), D119 (pas de LLM plateforme, amendée par D565), D179 (historique des liens), D220 (lecteur temporel).
 
@@ -464,7 +467,6 @@ Variables : `DATABASE_URL`, `TEST_DATABASE_URL`, `VALKEY_URL`, `PNEX_S3_*`, `PNE
 - Le stitch bloquant (`spawn_blocking`) n'est pas interruptible : au timeout, le thread finit en arrière-plan.
 - Dette de portabilité : `lower(col) LIKE` → `ILIKE` (`global_search.rs`, `pagination.rs`), `GROUP BY` dans `dashboard.rs::build_stats`.
 - Blocage ou dégradation de l'ingestion au dépassement de quota : décision produit (Shan).
-- Test e2e matériel sur Raspberry Pi (détection `raspberry_pi`, disque SD).
 - Histoire du graphe, sur PG 18 : graphe à une date (`as_of` dans `services/ontology/graph.rs`), défilement des instants de changement, diff entre deux dates.
 - Liens clos qui se chevauchent : les interdire (`WITHOUT OVERLAPS`, `btree_gist`) ou les signaler à l'analyste. Choix de Shan.
 - Passage à PG 19 : étapes M0 à M5 (§3.9), M2 après la GA.

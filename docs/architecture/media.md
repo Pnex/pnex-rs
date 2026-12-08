@@ -300,7 +300,7 @@ sequenceDiagram
 
 #### File et équité (D166)
 
-Le worker `transcribe_segment` suit le patron de `stitch_panorama` : claim idempotent, état terminal écrit par le worker seul. Loco 1.1 route par tags seulement. `PNEX_ASR_QUEUE_TAG` vide (défaut, Pi) partage la file non taguée en priorité 0. `asr` sert un process `--worker=asr` dédié, sur la machine GPU, où le direct passe avant le rattrapage.
+Le worker `transcribe_segment` suit le patron de `stitch_panorama` : claim idempotent, état terminal écrit par le worker seul. Loco 1.1 route par tags seulement. `PNEX_ASR_QUEUE_TAG` vide (défaut, une seule machine) partage la file non taguée en priorité 0. `asr` sert un process `--worker=asr` dédié, sur la machine GPU, où le direct passe avant le rattrapage.
 
 La concurrence ASR est bornée par org (`PNEX_ASR_MAX_PER_ORG`). Au-delà de `PNEX_ASR_MAX_LAG_SECS`, les vieux segments passent en `skipped_backlog`.
 
@@ -700,7 +700,7 @@ Vérifications en conditions réelles (O81) :
 - Détection d'objets sur une vraie vidéo MP4 avec un vrai détecteur.
 - Relecture d'un flux à rétention `days:N` et passe `platform` des agents navigateur.
 - Image ffmpeg avec décodeurs vidéo construite et mesurée, RTSP contre une vraie caméra.
-- Boîtier : 24 h sur un vrai Pi avec tuner TNT, build croisé `armv7` et `aarch64`.
+- Boîtier : 24 h sur un vrai boîtier arm64 avec tuner TNT, build croisé `aarch64`.
 - Enregistreur : essai sur un vrai Windows.
 
 Écarts à combler :
@@ -730,7 +730,7 @@ Choix de Shan :
 - Origine `face` : même régime que la voix ?
 - Stockage des apparitions d'un fichier : `speech_attributions` seul, ou aussi O2 `appearances`.
 - Lexique : « Attribution » désigne déjà le rôle d'un membre (D288, `design-system.md` §7). Le mot pour un passage attribué reste à choisir, avec « Intervenant » et « Ton ».
-- Superviseur de capture dans le process serveur sur Pi : proposé, à confirmer.
+- Superviseur de capture dans le process serveur sur une seule machine : proposé, à confirmer.
 - Enregistreur : rattacher la Personne de l'utilisateur aux événements de son dossier (base légale `guard_person`).
 - Appels matériels R2–R4 : hôte Bluetooth (Zephyr ou Bluedroid), pile firmware sous Zephyr, rétention et droit d'effacement des enregistrements.
 - Description dynamique d'un fichier (D215bis) : lancement du lot.

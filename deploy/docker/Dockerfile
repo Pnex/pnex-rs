@@ -182,7 +182,7 @@ COPY --from=ffmpeg /opt/ffmpeg/share/licenses/ /usr/share/licenses/
 COPY --from=asr /out/bin/pnex-asr /usr/local/bin/
 
 # ── Edge agent distribution (D95): built once on the build host ──────────
-# Static musl Linux (x86_64/aarch64/armv7, linked through zig) + Windows
+# Static musl Linux (x86_64/aarch64, linked through zig) + Windows
 # x86_64 (mingw) + SHA256SUMS, served by pnex-server at
 # /api/v1/agent/download/{target}.
 # Its tools are installed before the sources are copied, so a source change

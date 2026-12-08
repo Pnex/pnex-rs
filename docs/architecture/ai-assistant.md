@@ -516,7 +516,7 @@ Source du banc CPU : [Kokoro, Supertonic, Pocket TTS sur CPU](https://heyneo.com
 
 #### 11.3.2 Choix
 
-- **Piper par défaut.** C'est le plus rapide sur CPU, Raspberry Pi compris. Il a des voix françaises. sherpa-onnx lit ses voix directement. PneX a déjà sherpa-onnx (`pnex-asr`, feature `sherpa`).
+- **Piper par défaut.** C'est le plus rapide sur CPU, serveur de référence compris. Il a des voix françaises. sherpa-onnx lit ses voix directement. PneX a déjà sherpa-onnx (`pnex-asr`, feature `sherpa`).
 - **Pocket TTS en option.** La voix est plus naturelle, sur un CPU plus fort. Son format n'est peut-être pas ONNX. Il peut alors passer par Candle, la bibliothèque Rust de Kyutai.
 - **Kokoro sur GPU seulement.** Sur un petit CPU, il est trop lent.
 
@@ -553,7 +553,7 @@ Ces projets servent de modèle pour la logique des tours de parole. PneX ne les 
 7. Une interruption doit couper la lecture en moins de 300 ms après la détection.
 8. Le serveur ne doit garder aucun audio d'une session vocale. Il garde seulement le texte, dans la conversation.
 9. Un tour de parole doit respecter les règles d'un tour d'agent : registre fermé d'outils, IAM, tour contaminé (§9.5).
-10. Une session vocale doit tourner sur un Raspberry Pi avec Piper.
+10. Une session vocale doit tourner sur le serveur de référence (`runtime.md`) avec Piper.
 
 ### 11.6 Décisions
 
@@ -583,7 +583,7 @@ Codes d'erreur prévus : `voice-no-tts-model`, `voice-no-asr-model`, `voice-sess
 - **Latence du tour d'agent.** Un tour peut faire 6 appels LLM. À l'oral, l'attente peut être longue. Shan décide : moins d'appels pour un tour de parole, ou une phrase d'attente parlée.
 - Vérifier que Pocket TTS parle bien français, et sa licence.
 - Vérifier s'il existe un export ONNX de Pocket TTS. Sinon, chiffrer l'ajout de Candle à `pnex-asr`.
-- Mesurer Piper et Pocket TTS sur un Raspberry Pi et sur le serveur de référence, avec le check du registre.
+- Mesurer Piper et Pocket TTS sur le serveur de référence, avec le check du registre.
 - Choisir les voix françaises Piper par défaut, avec leur licence.
 - Choisir le transport audio : PCM brut ou Opus. L'Opus réduit le débit mais ajoute un codec.
 - Fixer le seuil d'interruption (300 ms) par mesure réelle, pas par conversation synthétique (`media.md` §3.6).

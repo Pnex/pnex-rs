@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # qemu options are comma-separated by design; remote commands are single-quoted on purpose.
 # shellcheck disable=SC2054,SC2016
-# Boot a Raspberry-Pi-like test VM (Debian 13 generic cloud image +
+# Boot an arm64/amd64 test VM (Debian 13 generic cloud image +
 # cloud-init) with plain qemu — no Vagrant, no libvirt.
 #
 #   deploy/vm/up.sh [--arch arm64|amd64] [--usb VID:PID]... [options]
 #
-#   --arch arm64    (default) qemu-system-aarch64 -M virt, cortex-a72 (Pi 4
-#                   core), TCG emulation on an x86 host: faithful but slow
+#   --arch arm64    (default) qemu-system-aarch64 -M virt, cortex-a72,
+#                   TCG emulation on an x86 host: faithful but slow
 #                   (first boot ~5-10 min, image pulls much longer).
 #   --arch amd64    KVM, fast: iterate on the installer.
-#   --cpus N / --mem MB / --disk SIZE     default 4 / 4096 / 32G (a Pi 4 4GB)
+#   --cpus N / --mem MB / --disk SIZE     default 4 / 8192 / 40G (the minimum server)
 #   --ssh-port N    host port forwarded to the VM's 22 (default 2222)
 #   --https-port N  host port forwarded to 443 (default 18443)
 #   --http-port N   host port forwarded to 80 (default 18080)
@@ -31,7 +31,7 @@ set -euo pipefail
 # shellcheck source=deploy/vm/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-ARCH="" CPUS=4 MEM=4096 DISK=32G SSH_PORT=2222 HTTPS_PORT=18443 HTTP_PORT=18080 GUEST_HTTPS=443
+ARCH="" CPUS=4 MEM=8192 DISK=40G SSH_PORT=2222 HTTPS_PORT=18443 HTTP_PORT=18080 GUEST_HTTPS=443
 NET=user CONSOLE=0
 USB=()
 while (($#)); do
@@ -151,7 +151,7 @@ else
     if [[ $(uname -m) == aarch64 && -r /dev/kvm ]]; then
         args+=(-machine virt,accel=kvm -cpu host)
     else
-        # Pi 4 = 4x Cortex-A72. Multi-threaded TCG uses one host thread per vCPU.
+        # Multi-threaded TCG uses one host thread per vCPU.
         args+=(-machine virt -accel tcg,thread=multi -cpu cortex-a72)
     fi
     args+=(-bios "$EFI")

@@ -314,7 +314,7 @@ Agents run on the org's own infrastructure, governed in one place
 - **Workers**: Loco queue in PostgreSQL. Firmware builds run in the `pnex-builder` image
   (PlatformIO); ASR runs in a confined `pnex-asr` process (Whisper / sherpa-onnx); vision uses
   ONNX on `tract`, pure Rust.
-- **Deployment**: one machine (Raspberry Pi 4/5 included) with `docker compose`, or N pods
+- **Deployment**: one 64-bit Linux machine (arm64 or amd64, 4 vCPU and 8 GB RAM at least) with `docker compose`, or N pods
   behind a load balancer with the Helm chart of [pnex-deploy](https://github.com/Pnex/pnex-deploy).
   Pipeline workers and runners scale apart from the server, on other machines or clusters.
 
@@ -361,8 +361,8 @@ Design records (in French): [`docs/architecture/`](docs/architecture) — start 
 
 ## Install
 
-One command installs a TLS-everywhere server on a Raspberry Pi 4/5 (64-bit) or any Debian /
-Ubuntu machine (amd64 or arm64):
+One command installs a TLS-everywhere server on a Debian / Ubuntu machine (amd64 or arm64,
+4 vCPU and 8 GB RAM at least):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Pnex/pnex-deploy/main/install.sh \

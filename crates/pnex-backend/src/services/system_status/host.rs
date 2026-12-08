@@ -1,6 +1,6 @@
 //! Host machine facts for the platform status page (Linux only): disk
 //! usage (`statvfs`), memory (`/proc/meminfo`), load, uptime and machine
-//! kind (Raspberry Pi / VM / container / bare metal). Every probe is
+//! kind (VM / container / bare metal). Every probe is
 //! best-effort: a missing file yields `None`, never an error.
 
 use std::path::Path;
@@ -8,7 +8,7 @@ use std::path::Path;
 /// Machine kind, resolved by the UI to `system-machine-<kind>`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MachineKind {
-    /// `raspberry_pi` | `vm` | `container` | `bare_metal` | `unknown`.
+    /// `vm` | `container` | `bare_metal` | `unknown`.
     pub kind: &'static str,
     /// Free-form model/vendor (verbatim).
     pub model: Option<String>,
@@ -133,14 +133,6 @@ fn in_container() -> bool {
 /// Machine kind. A container reports its host when visible (device-tree /
 /// DMI are usually readable from inside Docker), otherwise `container`.
 pub fn machine_kind() -> MachineKind {
-    if let Some(model) = read_trimmed("/proc/device-tree/model") {
-        if model.to_lowercase().contains("raspberry pi") {
-            return MachineKind {
-                kind: "raspberry_pi",
-                model: Some(model),
-            };
-        }
-    }
     let vendor = read_trimmed("/sys/class/dmi/id/sys_vendor").unwrap_or_default();
     let product = read_trimmed("/sys/class/dmi/id/product_name").unwrap_or_default();
     if let Some(vm) = vm_vendor(&vendor, &product) {

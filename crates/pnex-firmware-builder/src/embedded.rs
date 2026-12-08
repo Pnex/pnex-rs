@@ -5,7 +5,7 @@
 //! `include_dir!` embeds it here — ~430 KB (the `rerun-if-changed` watch
 //! covers the `firmware/` root, so new projects are
 //! re-embedded). The
-//! server binary is self-contained: on a Raspi/self-hosted, it builds
+//! server binary is self-contained: on a self-hosted server, it builds
 //! *its* firmware version with no git clone or local path. Only the
 //! toolchain (`pio`) stays external.
 

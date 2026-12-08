@@ -430,7 +430,7 @@ Questions Q1–Q15 du Media & Vision Studio, tranchées le 2026-10-13 :
 - tract reste le seul runtime ; `ort` seulement si un bench chiffré le justifie ;
 - aucun VLM livré ni imposé ;
 - détection → `device_write` régie par D128, sans porte de deploy propre à la vision ;
-- `text_decide` en production : précision ≥ 80 % sur le jeu de l'org et ECE ≤ 0,10 après calibration ; INT8 obligatoire sur Pi.
+- `text_decide` en production : précision ≥ 80 % sur le jeu de l'org et ECE ≤ 0,10 après calibration ; INT8 obligatoire sur le serveur de référence.
 
 ## 6. Interfaces
 
@@ -483,8 +483,8 @@ Tests : `cargo test -p pnex-backend --test ws_camera --test ml_models --test eve
 
 - Option `snapshot` de `vision_detect` (image annotée écrite en média) : non codée.
 - Essai de `vision_track`, `vision_zone`, `vision_caption` et `media_fuse` sur une caméra réelle et avec un vrai fournisseur LLM.
-- `text_decide` : POC de calibration et de fine-tuning sur ~200 fenêtres réelles, mesure sur Pi 5.
-- INT8 : tract exécute les opérateurs quantifiés, mais un gain demande une quantification statique avec calibration. À décider par Shan après une mesure sur Pi 5.
+- `text_decide` : POC de calibration et de fine-tuning sur ~200 fenêtres réelles, mesure sur le serveur de référence.
+- INT8 : tract exécute les opérateurs quantifiés, mais un gain demande une quantification statique avec calibration. À décider par Shan après une mesure sur le serveur de référence.
 - Calque de zones sur les enregistrements de `/cameras` : à décider par Shan.
 - Rétention du stream `camera_detections` : elle suit O2 (D72), pas celle des segments. Choix à confirmer par Shan.
 - `vision_track` : l'appariement glouton peut échanger des identifiants dans une foule. Le hongrois reste à évaluer si le cas arrive.

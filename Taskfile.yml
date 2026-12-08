@@ -285,7 +285,7 @@ tasks:
   # (cargo-zigbuild, zig fetched pinned); Windows through mingw.
   # Prerequisites: `cargo install --locked cargo-zigbuild`, `apt install mingw-w64`.
   build:agent:
-    desc: Build pnex-agent for Linux x86_64/aarch64/armv7 (static) + Windows x86_64 → target/agent-dist (+ SHA256SUMS)
+    desc: Build pnex-agent for Linux x86_64/aarch64 (static) + Windows x86_64 → target/agent-dist (+ SHA256SUMS)
     cmds:
       - deploy/agent/build-dist.sh
 
@@ -482,12 +482,12 @@ tasks:
     cmds:
       - docker compose -f compose.yaml -f compose.app.yaml rm -sf pnex-server pnex-builder
 
-  # ---------- Pi simulation VM (pnex-deploy installer tests) ----------
-  # ARCH=arm64 (default for vm:up, faithful Pi, TCG) | amd64 (KVM, fast).
+  # ---------- arm64/amd64 test VM (pnex-deploy installer tests) ----------
+  # ARCH=arm64 (default for vm:up, TCG) | amd64 (KVM, fast).
   # Extra script flags after `--`, e.g. `task vm:up ARCH=amd64 -- --usb 10c4:ea60`.
 
   vm:up:
-    desc: Boot the Raspberry-Pi-like test VM (qemu + cloud-init) — ARCH=arm64|amd64
+    desc: Boot the arm64/amd64 test VM (qemu + cloud-init) — ARCH=arm64|amd64
     cmds:
       - bash deploy/vm/up.sh --arch {{.ARCH | default "arm64"}} {{.CLI_ARGS}}
 

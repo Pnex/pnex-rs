@@ -52,7 +52,7 @@ fn main() {
         // `extern "C"` in CoolPropLib.h — without it every symbol is
         // C++-mangled and impossible to link from Rust.
         .define("CMAKE_CXX_FLAGS", "-DCOOLPROP_LIB");
-    // Linux cross-compile (CI: pnex-flow-runtime is checked aarch64/armv7):
+    // Linux cross-compile (CI: pnex-flow-runtime is checked aarch64):
     // cmake must know the target and the cross compiler, otherwise it tests
     // the host compiler and refuses. The C cross compilers (gcc-*-linux) were already
     // installed for ring/rquickjs; here the C++ cross compilers are needed.
@@ -61,7 +61,7 @@ fn main() {
             .define("CMAKE_SYSTEM_PROCESSOR", processor)
             .define("CMAKE_CXX_COMPILER", cross_cxx())
             // CoolProp's CMakeLists appends `-m${BITNESS}` (-m64/-m32) to the
-            // compile flags — x86-only flags that the aarch64/armv7 g++
+            // compile flags — x86-only flags that the aarch64 g++
             // reject. BITNESS "NATIVE" skips that addition (gcc already
             // defaults to the target's natural bitness).
             .define("FORCE_BITNESS_NATIVE", "ON");
@@ -163,28 +163,17 @@ fn apply_patches(patch: &Path, vendor: &Path) {
 }
 
 /// cmake processor of the target when cross-compiling Linux
-/// (aarch64 / armv7 — the CI's Raspberry Pi targets), otherwise `None`
+/// (aarch64, the CI's arm64 target), otherwise `None`
 /// (host build: cmake auto-detects).
 fn cross_processor() -> Option<&'static str> {
     let target = env::var("TARGET").unwrap_or_default();
-    if target.starts_with("aarch64") {
-        Some("aarch64")
-    } else if target.starts_with("armv7") {
-        Some("arm")
-    } else {
-        None
-    }
+    target.starts_with("aarch64").then_some("aarch64")
 }
 
-/// C++ cross compiler matching the target (Debian packages
-/// `g++-aarch64-linux-gnu` / `g++-arm-linux-gnueabihf`).
+/// C++ cross compiler of the aarch64 target (Debian package
+/// `g++-aarch64-linux-gnu`).
 fn cross_cxx() -> &'static str {
-    let target = env::var("TARGET").unwrap_or_default();
-    if target.starts_with("aarch64") {
-        "aarch64-linux-gnu-g++"
-    } else {
-        "arm-linux-gnueabihf-g++"
-    }
+    "aarch64-linux-gnu-g++"
 }
 
 /// Locates the directory containing libCoolProp.a (or CoolProp.lib on Windows).

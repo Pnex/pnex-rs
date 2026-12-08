@@ -147,7 +147,7 @@ pub struct QualityParams {
     // ─── Model-based pose refinement (`pose-model`, server) ───
     /// Longest side of the SuperPoint working image (multiple of 8 in
     /// practice via `pose_model::work_size`). 896 ≈ 0.44 Mpx → extraction
-    /// ~0.3 s/pair on RPi.
+    /// ~0.3 s/pair on a small arm64 CPU.
     pub model_work_px: u32,
     /// Minimum RANSAC inliers to accept a pair (a pair with 10
     /// inliers on fine text can be a mirage; 15 is cautious without

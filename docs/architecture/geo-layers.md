@@ -225,7 +225,7 @@ Formats proposés :
 | KML / KMZ | `kml` + `zip` |
 | GPX | `gpx` |
 | CSV (lat/lon ou WKT) | `csv` + `wkt` |
-| GeoParquet | `geoarrow` (si la crate reste légère sur Pi) |
+| GeoParquet | `geoarrow` (si la crate reste légère sur le serveur de référence) |
 | DXF | `dxf` (CRS local à ancrer à la main) |
 
 Chaque licence doit être vérifiée dans `deny.toml` avant l'ajout.
@@ -233,7 +233,7 @@ Chaque licence doit être vérifiée dans `deny.toml` avant l'ajout.
 ## 7. Reste à faire
 
 - Phases B à E : import de fichier, cache et seed, mise à jour partielle, éditeur de style et formats restants.
-- Simplification par zoom et plafond d'octets par tuile (L6). Mesure sur Pi : import de 100 000 features et p95 d'une tuile à froid.
+- Simplification par zoom et plafond d'octets par tuile (L6). Mesure sur le serveur de référence : import de 100 000 features et p95 d'une tuile à froid.
 - `pnex-deploy` : poser `CREATE EXTENSION postgis` dans `postInitApplicationSQL` avant de déployer. Sur une base existante, un superuser crée l'extension une fois. Non vérifié depuis ce dépôt.
 - Image commune PostGIS et pgvector (`doc-search.md`) : à valider ensemble.
 - Fournisseurs : adaptateurs Pelias, OSRM et `generic-http`. Routes `autocomplete` et `isochrone`. Fond par gabarit de tuiles ou archive PMTiles. Contrôles de L28 au-delà de `version: 8`.

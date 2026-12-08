@@ -16,7 +16,6 @@ pub const AGENT_ENROLL_TTL_SECS: i64 = 15 * 60;
 pub const AGENT_TARGETS: &[(&str, &str)] = &[
     ("x86_64-linux", "pnex-agent-x86_64-linux"),
     ("aarch64-linux", "pnex-agent-aarch64-linux"),
-    ("armv7-linux", "pnex-agent-armv7-linux"),
     ("x86_64-windows", "pnex-agent-x86_64-windows.exe"),
 ];
 

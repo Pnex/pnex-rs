@@ -17,7 +17,7 @@ The Devices & agents page (Devices menu) is the registry of the organization's b
 - Row actions: **Flash** (Web Serial in Chrome/Edge, or the desktop app), **Update over the air**, **Rebuild**, **Download**, **Detail**. Select several rows for **Build selected** or **OTA selected**.
 - **Detail** shows capabilities, the provisioning token and encryption key (Reveal / Copy, never share them), the **Labels** card (type `name:value` or `name`, Enter, then **Save**), and the board pinout. Click a pin to set its Mode (digital in/out, PWM, analog), Safe state and **Read interval**, or to write HIGH/LOW or a PWM duty by hand.
 - **Change board** (next to the board name in the detail, write roles): when the device was registered on the wrong variant — for example a NodeMCU with a soldered OLED registered as a plain NodeMCU, whose screen then stays black — pick the board actually wired among the boards with the same chip. Pin settings are kept and a soldered screen follows the board; rebuild the firmware, then update the device. No need to delete and register it again.
-- An agent (computer or Raspberry Pi) shows an install card with a single-use enrollment code and its discovered keys.
+- An agent (Linux or Windows computer) shows an install card with a single-use enrollment code and its discovered keys.
 
 ## Good to know
 

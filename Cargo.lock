@@ -9601,7 +9601,6 @@ dependencies = [
  "pnex-node-weather",
  "redis",
  "rquickjs",
- "rquickjs-sys",
  "serde",
  "serde_json",
  "sha2 0.11.3",
@@ -11328,7 +11327,6 @@ version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "27344601ef27460e82d6a4e1ecb9e7e99f518122095f3c51296da8e9be2b9d83"
 dependencies = [
- "bindgen",
  "cc",
 ]
 

@@ -86,17 +86,17 @@ pub static ALL: &[CatalogProduct] = &[
         "AI-Thinker ESP32-CAM (OV2640, PSRAM) on the generic firmware: live video to the server (resolution, quality, fps from the UI), flash LED (GPIO4) and red LED (GPIO33) driven from the UI. Flash with an ESP32-CAM-MB carrier or an FTDI adapter (GPIO0 to GND).",
         "device-predef-generic-esp32cam-desc",
     ),
-    // Edge agent (D95, edge.md §3.5): a Rust daemon on a PC / server / Pi,
+    // Edge agent (D95, edge.md §3.5): a Rust daemon on a PC / server,
     // not a microcontroller. No firmware, no pins, no OTA.
     CatalogProduct {
         name: crate::devices::EDGE_AGENT_PREDEF,
-        pretty_name: "Edge agent (PC / server / Raspberry Pi)",
+        pretty_name: "Edge agent (PC / server)",
         revision: "1.0.0",
         device_type: DeviceType::Agent,
         capabilities: &[],
         board: &boards::GENERIC,
         shop: None,
-        description: "Rust agent running on a computer (Linux, Windows, Raspberry Pi): any script pushes free-form values to a local HTTP API; the agent buffers them on disk and forwards them securely to PNeX.",
+        description: "Rust agent running on a computer (Linux arm64/amd64, Windows): any script pushes free-form values to a local HTTP API; the agent buffers them on disk and forwards them securely to PNeX.",
         description_i18n: "device-predef-edge-agent-desc",
     },
     // Browser agent (browser-agents.md D255): a Chrome/Firefox

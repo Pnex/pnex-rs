@@ -37,11 +37,6 @@ log = "0.4"
 sha2 = "0.11"
 hex = "0.4"
 
-# armv7: rquickjs-sys ships no pre-generated bindings (aarch64 does) —
-# bindgen generation on the fly (libclang required on the build machine).
-[target.'cfg(target_arch = "arm")'.dependencies]
-rquickjs-sys = { version = "0.11", features = ["bindgen"] }
-
 [dev-dependencies]
 # Sends SIGUSR1/SIGINT to the child process in the E2E tests
 libc = "0.2"
