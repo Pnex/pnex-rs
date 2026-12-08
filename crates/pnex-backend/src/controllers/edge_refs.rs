@@ -33,7 +33,7 @@ use crate::models::pnex_hosts::PnexHosts;
 use crate::models::wifi_credentials::WifiCredentials;
 use pnex_api_contract::{ServerInfo, META_VERSION_PATH, SERVICE};
 use pnex_core::{
-    err_codes, LanScanHit, LanScanResult, LockedHost, PnexHost, PnexHostInput, SecretFieldInput,
+    err_codes, DefaultHost, LanScanHit, LanScanResult, PnexHost, PnexHostInput, SecretFieldInput,
     WifiCredential, WifiCredentialInput,
 };
 
@@ -53,20 +53,6 @@ fn field_status(field: &str, msg: &str) -> Response {
     super::field_error(field, msg)
 }
 
-/// 409 when the deployment imposes the server host (`PNEX_PROD_HOST`): the
-/// host referential is read-only, builds always target the imposed host.
-fn host_locked() -> Option<Error> {
-    crate::app::prod_host().map(|_| {
-        Error::CustomError(
-            StatusCode::CONFLICT,
-            loco_rs::controller::ErrorDetail::new(
-                err_codes::EDGE_HOST_LOCKED,
-                "The PNeX server host is imposed by this deployment.".to_string(),
-            ),
-        )
-    })
-}
-
 /// 409 when the targeted referential key is already used by ANOTHER entry
 /// of the org (an in-place edit renames onto an existing (org, ssid) /
 /// (org, host), or a concurrent upsert won).
@@ -83,7 +69,7 @@ pub fn routes() -> Routes {
             put(update_wifi).delete(delete_wifi),
         )
         .add("/hosts", get(list_hosts).post(create_host))
-        .add("/hosts/locked", get(locked_host))
+        .add("/hosts/default", get(default_host))
         .add("/hosts/{id}", put(update_host).delete(delete_host))
         .add("/lan-scan", get(lan_scan))
 }
@@ -518,22 +504,22 @@ async fn list_hosts(
     .into_response())
 }
 
-/// `GET /api/v1/edge/hosts/locked` — server host imposed by the deployment,
-/// if any. The UI then replaces the host picker with a read-only display.
+/// `GET /api/v1/edge/hosts/default` — server host declared by the
+/// deployment, if any. The UI offers it first and preselects it.
 #[utoipa::path(
     get,
-    path = "/api/v1/edge/hosts/locked",
+    path = "/api/v1/edge/hosts/default",
     tag = "edge",
-    operation_id = "edge_hosts_locked",
-    summary = "Server host imposed by the deployment",
-    description = "Host imposed by `PNEX_PROD_HOST`, if any; when set, the host referential is read-only and builds always target it. Any org member.",
+    operation_id = "edge_hosts_default",
+    summary = "Default server host of the deployment",
+    description = "Host declared by `PNEX_PROD_HOST`, if any: a build without a host targets it. The org can still save other hosts. Any org member.",
     responses(
-        (status = 200, body = pnex_core::LockedHost)
+        (status = 200, body = pnex_core::DefaultHost)
     ),
     security(("bearer" = [], "org" = []))
 )]
-async fn locked_host(_org: OrgContext) -> Result<Response> {
-    format::json(LockedHost {
+async fn default_host(_org: OrgContext) -> Result<Response> {
+    format::json(DefaultHost {
         host: crate::app::prod_host(),
     })
 }
@@ -551,8 +537,7 @@ async fn locked_host(_org: OrgContext) -> Result<Response> {
     responses(
         (status = 200, description = "Already saved", body = pnex_core::PnexHost),
         (status = 201, description = "Created", body = pnex_core::PnexHost),
-        (status = 400, description = "Invalid field (`field-invalid`, `errors.fields`)", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "Host imposed by the deployment (`edge-host-locked`)", body = crate::openapi::ErrorDetail)
+        (status = 400, description = "Invalid field (`field-invalid`, `errors.fields`)", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -561,9 +546,6 @@ async fn create_host(
     org: OrgContext,
     Json(input): Json<PnexHostInput>,
 ) -> Result<Response> {
-    if let Some(err) = host_locked() {
-        return Err(err);
-    }
     if let Some(err) = validate_host(&input) {
         return Ok(err);
     }
@@ -615,7 +597,7 @@ async fn create_host(
         (status = 200, body = pnex_core::PnexHost),
         (status = 400, description = "Invalid field (`field-invalid`, `errors.fields`)", body = crate::openapi::ErrorDetail),
         (status = 404, description = "Unknown host (or other org)", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "Host imposed by the deployment (`edge-host-locked`) or used by another entry (`edge-host-taken`)", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "Host used by another entry (`edge-host-taken`)", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -625,9 +607,6 @@ async fn update_host(
     Path(id): Path<i64>,
     Json(input): Json<PnexHostInput>,
 ) -> Result<Response> {
-    if let Some(err) = host_locked() {
-        return Err(err);
-    }
     if let Some(err) = validate_host(&input) {
         return Ok(err);
     }
@@ -952,7 +931,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         update_wifi,
         delete_wifi,
         list_hosts,
-        locked_host,
+        default_host,
         create_host,
         update_host,
         delete_host,

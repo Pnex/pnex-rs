@@ -62,10 +62,31 @@ pub async fn delete(id: i64) -> Result<(), ApiError> {
     Ok(())
 }
 
-/// `GET /api/v1/edge/hosts/locked` — server host imposed by the deployment
-/// (`PNEX_PROD_HOST`), `None` when users pick from the referential.
-pub async fn locked() -> Result<Option<String>, ApiError> {
-    let locked: pnex_core::LockedHost =
-        client::request(reqwest::Method::GET, "/api/v1/edge/hosts/locked", None).await?;
-    Ok(locked.host)
+/// `GET /api/v1/edge/hosts/default` — server host declared by the
+/// deployment (`PNEX_PROD_HOST`), `None` when there is none.
+pub async fn default_host() -> Result<Option<String>, ApiError> {
+    let found: pnex_core::DefaultHost =
+        client::request(reqwest::Method::GET, "/api/v1/edge/hosts/default", None).await?;
+    Ok(found.host)
+}
+
+/// The org's hosts, led by the deployment's default host as an unsaved entry
+/// (`id` 0: neither editable nor deletable). A failed default lookup only
+/// leaves it out.
+pub async fn list_with_default() -> Result<Vec<PnexHost>, ApiError> {
+    let mut rows = list().await?;
+    if let Ok(Some(host)) = default_host().await {
+        rows.retain(|r| r.host != host);
+        rows.insert(
+            0,
+            PnexHost {
+                id: 0,
+                org_id: 0,
+                host,
+                created_at: String::new(),
+                updated_at: String::new(),
+            },
+        );
+    }
+    Ok(rows)
 }

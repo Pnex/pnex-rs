@@ -60,14 +60,8 @@ pub fn EdgeRefs() -> Element {
     });
     let hosts = use_resource(move || {
         let _ = reload();
-        async move { api::hosts::list().await }
+        async move { api::hosts::list_with_default().await }
     });
-    // Host imposed by the deployment (`PNEX_PROD_HOST`): the hosts tab turns
-    // read-only. A failed request shows the tab editable; the server still
-    // refuses writes when a host is imposed.
-    let locked = use_resource(|| async { api::hosts::locked().await.ok().flatten() });
-    let locked_host = locked.cloned().flatten();
-    let hosts_locked = locked_host.is_some();
 
     rsx! {
         ListLayout {
@@ -104,7 +98,7 @@ pub fn EdgeRefs() -> Element {
                 }
             },
             on_refresh: move |_| reload.with_mut(|r| *r += 1),
-            can_write: can_write && !(tab() == Tab::Hosts && hosts_locked),
+            can_write,
             // The "add" label follows the active tab (WiFi vs servers).
             add_label: Some(
                 if tab() == Tab::Wifi {
@@ -129,24 +123,14 @@ pub fn EdgeRefs() -> Element {
                             delete_target,
                         }
                     },
-                    Tab::Hosts => {
-                        match locked_host.clone() {
-                            Some(host) => rsx! {
-                                div { class: "rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700 space-y-1",
-                                    p { class: "font-mono", "wss://{host}" }
-                                    p { class: "text-xs text-gray-500", {t!("wizard-host-locked-hint")} }
-                                }
-                            },
-                            None => rsx! {
-                                HostsTab {
-                                    hosts,
-                                    can_write,
-                                    edit_host,
-                                    delete_target,
-                                }
-                            },
+                    Tab::Hosts => rsx! {
+                        HostsTab {
+                            hosts,
+                            can_write,
+                            edit_host,
+                            delete_target,
                         }
-                    }
+                    },
                 }
             }
 
@@ -310,7 +294,12 @@ fn HostsTab(
 
     let columns = vec![
         Column::new(t!("builds-field-server").to_string(), |host: &PnexHost| {
-            rsx! { {host_display(&host.host)} }
+            rsx! {
+                {host_display(&host.host)}
+                if host.id == 0 {
+                    p { class: "text-xs font-normal text-gray-500", {t!("wizard-host-default-hint")} }
+                }
+            }
         })
         .with_td_class("font-medium text-gray-900"),
         Column::new(t!("edgerefs-col-created").to_string(), |host: &PnexHost| {
@@ -322,7 +311,8 @@ fn HostsTab(
             let id_delete = host.id;
             let name_delete = host_display(&host.host);
             rsx! {
-                if can_write {
+                // The deployment's default host (id 0) is not a saved entry.
+                if can_write && id_delete != 0 {
                     div { class: "flex gap-2",
                         button {
                             class: "px-3 py-1 text-sm border border-gray-300 rounded-lg hover:bg-gray-50",
@@ -532,6 +522,7 @@ fn HostForm(existing: Option<PnexHost>, on_close: Callback<()>, on_saved: Callba
                             {t!("devices-host-loopback-hint")}
                         }
                     }
+                    p { class: "mt-1 text-xs text-gray-500", {t!("edgerefs-host-tls-hint")} }
                 }
                 // Server-side LAN detection: prefills the host (saving
                 // stays a "Save" click further down).

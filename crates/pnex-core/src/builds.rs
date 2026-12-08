@@ -25,7 +25,7 @@ pub struct CreateBuild {
     /// references its vault secret, the password never travels.
     pub wifi_credential_id: i64,
     /// PneX server host (e.g. `dev1.pnex.io`), passed to the firmware in
-    /// base64. An imposed production host (`PNEX_PROD_HOST`) wins.
+    /// base64. Empty = the deployment's default (`PNEX_PROD_HOST`).
     #[serde(default)]
     pub pnex_host: String,
 }

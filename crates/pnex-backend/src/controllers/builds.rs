@@ -99,6 +99,15 @@ async fn count_devices_of_type(db: &DatabaseConnection, org_id: i64, type_id: i6
 
 // ─────────────────────────── POST /build-firmware ───────────────────────────
 
+/// The host the user picked; without one, the deployment's default
+/// (`PNEX_PROD_HOST`). Empty when neither exists (refused as required).
+fn build_host<'a>(picked: &'a str, default: Option<&'a str>) -> &'a str {
+    match picked.trim() {
+        "" => default.unwrap_or(""),
+        picked => picked,
+    }
+}
+
 /// `POST /api/v1/build-firmware` — inserts a new build record (new
 /// firmware version) and enqueues the build job.
 #[utoipa::path(
@@ -107,7 +116,7 @@ async fn count_devices_of_type(db: &DatabaseConnection, org_id: i64, type_id: i6
     tag = "build-firmware",
     operation_id = "build_firmware_create",
     summary = "Launch a firmware build for a device",
-    description = "Creates a `queued` build record (its id is the new firmware version) and enqueues the background build of the device firmware, embedding the device token, key, the WiFi credential (vault reference) and the server host (`PNEX_PROD_HOST` wins when set). Subject to tier quota and a minimum interval between builds; one build at a time per device. Poll `GET /api/v1/build-records`. Owner, admin or member.",
+    description = "Creates a `queued` build record (its id is the new firmware version) and enqueues the background build of the device firmware, embedding the device token, key, the WiFi credential (vault reference) and the server host (`pnex_host`, else `PNEX_PROD_HOST`). Subject to tier quota and a minimum interval between builds; one build at a time per device. Poll `GET /api/v1/build-records`. Owner, admin or member.",
     request_body = pnex_core::CreateBuild,
     responses(
         (status = 201, body = pnex_core::CreateBuildResponse),
@@ -125,10 +134,8 @@ async fn create(
     org: OrgContext,
     Json(params): Json<pnex_core::CreateBuild>,
 ) -> Result<Response> {
-    // An imposed production host (`PNEX_PROD_HOST`) wins over the request:
-    // the client may send it, another host or nothing at all.
     let prod_host = crate::app::prod_host();
-    let requested_host = prod_host.as_deref().unwrap_or(params.pnex_host.as_str());
+    let requested_host = build_host(&params.pnex_host, prod_host.as_deref());
 
     let checks = [
         ("pnex_host", requested_host.trim(), 200),
@@ -594,4 +601,19 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
     #[openapi(paths(create, list, download))]
     struct Doc;
     <Doc as utoipa::OpenApi>::openapi()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::build_host;
+
+    #[test]
+    fn picked_host_wins_over_the_deployment_default() {
+        assert_eq!(
+            build_host("192.168.1.16", Some("iot.example.com")),
+            "192.168.1.16"
+        );
+        assert_eq!(build_host("  ", Some("iot.example.com")), "iot.example.com");
+        assert_eq!(build_host("", None), "");
+    }
 }

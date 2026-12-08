@@ -191,14 +191,16 @@ sequenceDiagram
 - Web Serial exige HTTPS ou localhost et un geste utilisateur. Le modal télécharge donc les octets à l'ouverture, puis tout se fait au clic.
 - Web Serial existe sur Chrome, Edge et Opera seulement. Sur un autre navigateur, le modal propose le téléchargement et esptool.
 
-### 3.6 Serveur imposé (`PNEX_PROD_HOST`)
+### 3.6 Serveur par défaut (`PNEX_PROD_HOST`, D1124)
 
 `PNEX_PROD_HOST` (hôte nu, port optionnel) a deux lectures :
 
-- **Serveur** : chaque build vise cet hôte, quel que soit l'hôte envoyé. Le référentiel « Serveurs PNeX » passe en lecture seule (`409 edge-host-locked`). `GET /api/v1/edge/hosts/locked` l'expose et l'UI affiche « imposé par ce déploiement ».
+- **Serveur** : la variable donne l'hôte par défaut d'un build. `GET /api/v1/edge/hosts/default` l'expose. Le référentiel « Serveurs PNeX » reste modifiable : une installation on-prem peut y ajouter ses autres points d'entrée (IP du LAN, autre nom). Un build compile l'hôte envoyé, sinon l'hôte par défaut.
 - **Apps natives** : la variable lue à la compilation fige l'URL du serveur (`api::config::locked_server`). L'app n'offre alors plus de choix de serveur. Le web n'est pas concerné.
 
-Vide ou absente, la variable laisse le choix libre.
+L'UI montre l'hôte par défaut en tête de la liste et du sélecteur de l'assistant d'ajout, présélectionné. Cette ligne n'est ni modifiable ni supprimable.
+
+**Attention :** ajoutez un hôte seulement si le certificat TLS du serveur le couvre (`PNEX_EXTRA_SANS` à l'installation). Sinon, l'appareil compilé pour cet hôte échoue au TLS et ne se connecte jamais.
 
 ### 3.7 IDE de firmware custom (D87–D94)
 
@@ -445,6 +447,10 @@ Chaque carte livre un rapport de valeurs relues sur la broche. La CI recalcule l
 
 Deux nœuds device seulement, lecture et écriture. Device (write) cible pins et commandes annoncées (§3.8).
 
+### D1124 — L'hôte du déploiement est un défaut, pas un verrou
+
+`PNEX_PROD_HOST` ne fige plus le référentiel « Serveurs PNeX ». Il présélectionne un hôte, et l'org peut en ajouter d'autres (§3.6).
+
 ## 6. Interfaces
 
 ### 6.1 Routes
@@ -459,7 +465,7 @@ Deux nœuds device seulement, lecture et écriture. Device (write) cible pins et
 | `POST /api/v1/build-firmware` | met un build en file |
 | `GET /api/v1/build-records` | état des builds |
 | `GET /api/v1/download/firmware/{id}` | image fusionnée du device |
-| `GET /api/v1/edge/hosts/locked` | hôte imposé (§3.6) |
+| `GET /api/v1/edge/hosts/default` | hôte par défaut (§3.6) |
 | `/api/v1/firmware-projects…` | CRUD des projets, `revisions`, `lib-catalog`, `check`, `checks/{check_id}` |
 
 Les rôles requis sont dans le spec `docs/contracts/openapi.json` et le registre IAM.
@@ -478,7 +484,7 @@ Les rôles requis sont dans le spec `docs/contracts/openapi.json` et le registre
 | `PNEX_FIRMWARE_CUSTOM_ENABLED`, `PNEX_FIRMWARE_SANDBOX` (`bwrap`/`none`) | surcharges d'environnement |
 | `PNEX_STORAGE_BACKEND` (`db`/`s3`), `PNEX_S3_*` | backend d'artefacts |
 | `PNEX_CA_CERT_FILE` | racine injectée dans chaque build |
-| `PNEX_PROD_HOST` | hôte imposé (§3.6) |
+| `PNEX_PROD_HOST` | hôte par défaut des builds (§3.6) |
 
 ## 7. Reste à faire
 

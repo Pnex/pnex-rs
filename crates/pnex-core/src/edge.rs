@@ -58,17 +58,17 @@ pub struct WifiCredentialInput {
 }
 
 /// Saved PNeX server host — `GET /api/v1/edge/hosts`.
-/// `GET /api/v1/edge/hosts/locked` — server host imposed by the deployment
-/// (`PNEX_PROD_HOST`). `host: None` = free choice from the org's referential.
+/// `GET /api/v1/edge/hosts/default` — server host declared by the deployment
+/// (`PNEX_PROD_HOST`), offered first. `host: None` = no default.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[cfg_attr(
     feature = "openapi",
     schema(
-        description = "Server host imposed by the deployment (`PNEX_PROD_HOST`); `host: null` = free choice from the org referential."
+        description = "Server host declared by the deployment (`PNEX_PROD_HOST`), the default of a build; `host: null` = no default."
     )
 )]
-pub struct LockedHost {
+pub struct DefaultHost {
     pub host: Option<String>,
 }
 

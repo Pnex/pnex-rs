@@ -289,6 +289,36 @@ async fn hosts_cycle_upsert_and_validation() {
     .await;
 }
 
+/// A deployment host (`PNEX_PROD_HOST`) is only the default: the org can
+/// still save other hosts (on-prem installs with several entry points).
+#[tokio::test]
+#[serial]
+async fn default_host_does_not_lock_the_referential() {
+    unsafe { std::env::set_var("PNEX_PROD_HOST", "iot.example.com") };
+    with_app(|server, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let res = server
+            .get("/api/v1/edge/hosts/default")
+            .add_header("Authorization", bearer(&env.alice))
+            .add_header("X-Org-Id", org.to_string())
+            .await;
+        assert_eq!(res.json::<serde_json::Value>()["host"], "iot.example.com");
+
+        let (status, body) =
+            post_host(&server, &env.alice, org, json!({ "host": "192.168.1.16" })).await;
+        assert_eq!(status, 201, "{body}");
+        let res = server
+            .put(&format!("/api/v1/edge/hosts/{}", body["id"]))
+            .add_header("Authorization", bearer(&env.alice))
+            .add_header("X-Org-Id", org.to_string())
+            .json(&json!({ "host": "192.168.1.17" }))
+            .await;
+        assert_eq!(res.status_code(), 200);
+    })
+    .await;
+    unsafe { std::env::remove_var("PNEX_PROD_HOST") };
+}
+
 #[tokio::test]
 #[serial]
 async fn org_isolation_and_auth_401() {

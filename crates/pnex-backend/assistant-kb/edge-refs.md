@@ -4,7 +4,7 @@ title: Edge referentials
 kind: feature
 pages: /edges/refs
 nodes: 
-err_codes: edge-host-locked
+err_codes: edge-host-taken
 tools: 
 tags: wifi, ssid, password, server, host, referentials, provisioning, lan, référentiels, mot de passe
 ---
@@ -21,7 +21,8 @@ The Referentials page (Devices menu, titled Edge referentials) stores the Wi-Fi 
 ## Good to know
 
 - A device cannot reach "localhost": enter the server's LAN address (for example 192.168.1.16:5150).
-- Some deployments impose their server: it is then shown as "Server imposed by this deployment" and cannot be added or changed.
+- A deployment can declare a default server: it comes first in the list and in the Register wizard, preselected, marked "Default server of this deployment". It cannot be edited or deleted, but you can still add other servers (another LAN address, another name).
+- The server TLS certificate must cover every host you add, otherwise devices built for it never connect.
 - Every firmware is unique to its device. Changing a Wi-Fi password rebuilds nothing: devices already flashed keep the old credentials until you rebuild and reflash them one by one.
 - Deleting an entry only affects future builds; devices already flashed keep working.
 - Secrets only transit the build queue; they never appear in the UI after saving.

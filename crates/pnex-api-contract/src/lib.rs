@@ -88,7 +88,11 @@ pub mod as_of;
 /// run is not listed. `GET …/runs/{run_id}` takes a journal line's id too.
 /// 19 (2026-12-06, flow-engine.md D1100): `FlowSummary` carries `usage_7d`,
 /// the consumption of the flow's functions; `GET /flows/{id}/usage` reads it.
-pub const CONTRACT: u32 = 19;
+/// 20 (2026-12-08, firmware.md D1124): `GET /edge/hosts/default`
+/// (`DefaultHost`) replaces `GET /edge/hosts/locked` (`LockedHost`). The
+/// deployment host is only the default: the host referential stays writable
+/// and a build keeps the host it is sent.
+pub const CONTRACT: u32 = 20;
 
 /// Routes under this prefix act on the org of their `{id}`, which must also be
 /// the `X-Org-Id` (SEC-75): generated clients send the path org there instead

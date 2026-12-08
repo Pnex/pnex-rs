@@ -7479,7 +7479,7 @@
             "type": "string"
           },
           "pnex_host": {
-            "description": "PneX server host (e.g. `dev1.pnex.io`), passed to the firmware in\nbase64. An imposed production host (`PNEX_PROD_HOST`) wins.",
+            "description": "PneX server host (e.g. `dev1.pnex.io`), passed to the firmware in\nbase64. Empty = the deployment's default (`PNEX_PROD_HOST`).",
             "type": "string"
           },
           "wifi_credential_id": {
@@ -8864,6 +8864,18 @@
           "marking",
           "justification"
         ],
+        "type": "object"
+      },
+      "DefaultHost": {
+        "description": "Server host declared by the deployment (`PNEX_PROD_HOST`), the default of a build; `host: null` = no default.",
+        "properties": {
+          "host": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
         "type": "object"
       },
       "DeliverySource": {
@@ -15640,18 +15652,6 @@
           "id",
           "name"
         ],
-        "type": "object"
-      },
-      "LockedHost": {
-        "description": "Server host imposed by the deployment (`PNEX_PROD_HOST`); `host: null` = free choice from the org referential.",
-        "properties": {
-          "host": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
         "type": "object"
       },
       "MailAddress": {
@@ -47652,7 +47652,7 @@
     },
     "/api/v1/build-firmware": {
       "post": {
-        "description": "Creates a `queued` build record (its id is the new firmware version) and enqueues the background build of the device firmware, embedding the device token, key, the WiFi credential (vault reference) and the server host (`PNEX_PROD_HOST` wins when set). Subject to tier quota and a minimum interval between builds; one build at a time per device. Poll `GET /api/v1/build-records`. Owner, admin or member.",
+        "description": "Creates a `queued` build record (its id is the new firmware version) and enqueues the background build of the device firmware, embedding the device token, key, the WiFi credential (vault reference) and the server host (`pnex_host`, else `PNEX_PROD_HOST`). Subject to tier quota and a minimum interval between builds; one build at a time per device. Poll `GET /api/v1/build-records`. Owner, admin or member.",
         "operationId": "build_firmware_create",
         "parameters": [
           {
@@ -59987,16 +59987,6 @@
               }
             },
             "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `edge:write`): the caller's role does not grant it"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "Host imposed by the deployment (`edge-host-locked`)"
           }
         },
         "security": [
@@ -60010,10 +60000,10 @@
         ]
       }
     },
-    "/api/v1/edge/hosts/locked": {
+    "/api/v1/edge/hosts/default": {
       "get": {
-        "description": "Host imposed by `PNEX_PROD_HOST`, if any; when set, the host referential is read-only and builds always target it. Any org member.",
-        "operationId": "edge_hosts_locked",
+        "description": "Host declared by `PNEX_PROD_HOST`, if any: a build without a host targets it. The org can still save other hosts. Any org member.",
+        "operationId": "edge_hosts_default",
         "parameters": [
           {
             "description": "Id of the selected organisation; the caller must be a member.",
@@ -60031,7 +60021,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LockedHost"
+                  "$ref": "#/components/schemas/DefaultHost"
                 }
               }
             },
@@ -60063,7 +60053,7 @@
             "bearer": []
           }
         ],
-        "summary": "Server host imposed by the deployment",
+        "summary": "Default server host of the deployment",
         "tags": [
           "edge"
         ],
@@ -60235,7 +60225,7 @@
                 }
               }
             },
-            "description": "Host imposed by the deployment (`edge-host-locked`) or used by another entry (`edge-host-taken`)"
+            "description": "Host used by another entry (`edge-host-taken`)"
           }
         },
         "security": [
