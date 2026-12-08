@@ -1430,7 +1430,7 @@ La purge des Tables supprime aussi, une fois par jour, les fichiers orphelins de
 
 **Format des Tables (D1060) :**
 
-- Mesure : vérifier qu'`iceberg-rust` écrit, valide et lit des snapshots avec DataFusion 55, sur RustFS (Q-O5).
+- Mesure : lecture du code d'`iceberg` 0.11 faite (`docs/journal/iceberg-rust-2026-12-08.md`). La version officielle ne remplace pas de fichiers : pas de compaction, de `snapshot` ni d'effacement possibles. Reste l'essai exécutable sur RustFS (Q-O5), en attente de place sur le disque.
 - Lignage : porter `dataset_transaction_inputs` (D574) sur les snapshots.
 - Effacement : réécrire un fichier Parquet sans la personne doit produire un snapshot qui remplace l'ancien. Les anciens snapshots qui gardent la personne doivent être purgés (D569).
 - Droits : un moteur externe qui lit le catalogue ne doit jamais contourner les droits de l'org, les marquages (D802) ni l'effacement. Le mode d'accès externe reste à définir.
