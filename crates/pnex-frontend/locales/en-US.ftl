@@ -6545,6 +6545,7 @@ iam-verb-validate = Validate
 iam-verb-usage = See where it is used
 iam-verb-send = Send
 iam-verb-share = Share
+iam-verb-transcribe = Transcribe
 
 ## Access page (iam.md §9)
 access-title = Access
