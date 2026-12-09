@@ -24,6 +24,9 @@ Un dossier d'enquête rassemble les objets, les médias, les documents et les ac
 - **Proposition** : ligne de la table commune `proposals`, `kind = case_event`. Un humain la retient ou la rejette.
 - **Gel** : état figé du dossier, ligne de `case_snapshots`, avec son empreinte SHA-256.
 - **Curseur** : l'instant `t` partagé par toutes les vues.
+- **Fil** : ligne d'un membre dans la vue Histoire, de gauche à droite dans le temps.
+- **Faisceau** : bande d'un membre conteneur dans la vue Histoire. Les fils de ses membres courent à l'intérieur pendant la validité de leur lien.
+- **Lien de faisceau** : type de lien dont le pack déclare `bundle` (`source` ou `target`), le bout qui regroupe l'autre.
 - **Versement** : événement avec un `amount`, un `payer` et un `payee`.
 - **Pack `investigation`** : personnes, organisations, lieux, pièces, affirmations (`claim`), hypothèses, déclarations (`statement`), identifiants et leurs liens.
 
@@ -112,7 +115,7 @@ La frise est en bas et se replie. Elle porte une règle continue de la seconde �
 
 L'axe compacté replie les périodes vides en coupures étiquetées (« ≈ 6 ans »). Au-delà de 6 lignes d'étiquettes, le reste devient une pastille « +N ». Le fuseau d'affichage est toujours étiqueté, le stockage est en UTC. La lecture avance à ×1, ×3 ou ×8 en temps réel multiplié, ou en mode ajusté (toute la fenêtre en 60 s).
 
-Sélectionner un événement déplace le curseur à son début et centre la carte sur son lieu. L'inspecteur s'ouvre en tiroir à droite, en trois modes : dossier au curseur, événement, objet. La vue Histoire dessine chaque acteur présent dans au moins deux événements comme un fil dans le temps.
+Sélectionner un événement déplace le curseur à son début et centre la carte sur son lieu. L'inspecteur s'ouvre en tiroir à droite, en trois modes : dossier au curseur, événement, objet. La vue Histoire dessine chaque acteur présent dans au moins deux événements comme un fil dans le temps (§3.13).
 
 | Touche | Action |
 |---|---|
@@ -303,6 +306,44 @@ Un dossier peut contenir des sous-dossiers. Un sous-dossier est une lecture plus
 
 Un dossier de veille porte une `watch_key` et un `watch_state`. Le nœud `check_record` y écrit des événements `origin = flow`, et le panneau *Contrôles* en montre l'état (`partners.md` D426–D431).
 
+### 3.13 Histoire : fils et faisceaux
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  R[Relations entre membres] --> L{type de lien déclare bundle ?}
+  L -->|non| X[ignorée par l'Histoire]
+  L -->|oui| C[conteneur = bout déclaré]
+  C --> V[validité du lien = présence dans le faisceau]
+  V --> U{plusieurs faisceaux à la même date ?}
+  U -->|épingle du dossier| P[faisceau épinglé]
+  U -->|sinon| O[lien le plus ancien]
+  P --> D[dessin : bande ouverte ou ligne fermée]
+  O --> D
+```
+
+Un faisceau vient des liens entre membres du dossier. Il ne lit pas l'arbre de containment (D180), qui range seulement des dossiers. Le conteneur doit être membre du dossier. Pour regrouper, ajoutez au dossier l'organisation, le site web ou la chaîne.
+
+Le dessin suit ces règles :
+
+- Un fil hors faisceau suit la règle actuelle : un acteur présent dans au moins deux événements. Les types de contexte (lieu, pièce, affirmation, hypothèse, identifiant) n'ont pas de fil.
+- Dans un faisceau ouvert, tout membre présent dans un événement a un fil, quel que soit son type. Un site, un équipement ou un article y prend place.
+- Un fil entre dans le faisceau au début du lien et en sort à sa fin. La sortie porte une marque datée.
+- Un faisceau peut contenir un faisceau, sur 3 niveaux au plus. Un cycle de liens est coupé au lien le plus récent.
+- Un faisceau fermé devient une seule ligne. Chaque événement qui touche un de ses membres y porte une station avec le nombre de membres touchés.
+- Chaque fil et chaque faisceau commencent par l'icône de leur type, déclarée par le pack (`icon`).
+- Les couleurs des fils sont les six teintes des familles de graphe (`color-family-*`), dans l'ordre. Un faisceau prend la teinte de son conteneur, à 7 % d'opacité, avec un filet de la même teinte.
+
+Les choix d'affichage de la vue Histoire sont enregistrés avec le dossier, dans `case_layouts`, à côté des positions du graphe. Toute l'équipe voit la même histoire. Les choix sont :
+
+- faisceaux actifs ou non ;
+- faisceaux fermés ;
+- épingles : le faisceau d'un fil qui a plusieurs conteneurs à la même date ;
+- types masqués dans les faisceaux ouverts.
+
 ## 4. Exigences
 
 1. Le dossier ne doit copier aucune donnée : il référence des objets de l'org par des liens.
@@ -323,6 +364,10 @@ Un dossier de veille porte une `watch_key` et un `watch_state`. Le nœud `check_
 16. L'assistant ne doit ni retenir, ni rejeter, ni attacher, ni geler (D123, D189). Il lit seulement.
 17. Chaque action de l'écran doit avoir un équivalent clavier.
 18. Le dossier ne doit créer aucune frontière de sécurité : la frontière est l'org. Un dossier confiné vit dans une org dédiée (K9).
+19. Le moteur ne doit nommer aucun type de lien pour former un faisceau : seul le champ `bundle` du type de lien compte.
+20. Un fil doit être dans un seul faisceau à une date donnée.
+21. Toute icône déclarée par un pack livré doit avoir un dessin dans l'UI (garde `every_pack_icon_is_drawn`).
+22. Les choix de la vue Histoire doivent survivre à *Réorganiser* le graphe.
 
 Hors périmètre (PNEX ne doit pas le faire) :
 
@@ -449,6 +494,16 @@ Chaînes causales (D904–D911) :
 | D910 | Assistant figé | un paquet tel qu'à `T0 + 15 min` (D902) |
 | D911 | Mesurer, ne pas apprendre | bilan par couple dans les réglages du pack ; signalé sous 20 %, jamais désactivé |
 
+Histoire en faisceaux (D1130–D1134) :
+
+| # | Décision | Choix actuel |
+|---|---|---|
+| D1130 | Faisceau déclaré par le type de lien | champ `bundle` (`source` ou `target`) dans le pack ; liste de rôles écartée (un rôle = un seul type de lien par org) |
+| D1131 | Liens seulement, conteneur membre | l'arbre de containment ne sert pas ; le conteneur doit être membre du dossier |
+| D1132 | Un faisceau à la fois | épingle du dossier, sinon le lien le plus ancien ; imbrication sur 3 niveaux |
+| D1133 | Couleurs et icônes du thème | six teintes `color-family-*` (remplace `ACTOR_COLORS`, clôt Q-T3) ; icône `icon` du type sur chaque fil |
+| D1134 | Choix enregistrés avec le dossier | `CaseLayout.story` dans `case_layouts`, partagé par l'équipe, gardé par *Réorganiser* |
+
 Décisions liées, tenues ailleurs : D176–D191 (`ontology.md`), D159–D175 (`media.md`), D271–D280 (`media.md`), D426–D431 (`partners.md`), D441 (garde `engine_genericity`), D902 (`markets-research.md`).
 
 ## 6. Interfaces
@@ -498,7 +553,6 @@ Choix de Shan :
 - Seuil de confiance des apparitions sous lequel un rattachement part en revue (K17).
 - Validité « monde » sur une attache (Q-T1) : proposé non, une sous-période devient un événement.
 - Rattrapage des positions antérieures au stream `positions` (Q-T2) : proposé non.
-- Palette d'acteurs : 8 couleurs suffisent-elles (Q-T3) ?
 - Détections relancées automatiquement à l'arrivée de points (Q-T4) : proposé non.
 - Connecteur prêt à l'emploi pour une source ouverte (Q-M4), ou catalogue K63 seulement ?
 - Champs de société du pack `finance` (immatriculation, mandat `directs`) au moment de l'import FollowTheMoney (K60).

@@ -190,7 +190,8 @@ Une propriété temporelle désigne où vivent les données. Le moteur de lectur
 de chaque côté, le schéma des attributs et `temporal`. `resource_edges` (D42) est la table des
 liens. Elle porte `link_type_id`, `attributes`, `valid_from` / `valid_to` et `source_ref`. Une
 lecture « à la date T » voit seulement les liens valides à T. La section 1.3 montre le cycle de vie
-d'un lien. La purge `purge_for` (D42) ferme les liens, elle ne les supprime pas.
+d'un lien. Un type de lien peut déclarer `bundle` (`source` ou `target`) : ce bout regroupe
+l'autre dans la vue Histoire d'un dossier (`cases.md` D1130). La purge `purge_for` (D42) ferme les liens, elle ne les supprime pas.
 
 ### D180 — Le containment reste un arbre, séparé des liens
 

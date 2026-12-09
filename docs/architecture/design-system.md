@@ -263,6 +263,8 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Clés qui découpent une série temporelle | Dimensions | Dimensions | des étiquettes |
 | Voix distinguées par la diarisation | Locuteurs | Speakers | des étiquettes |
 | Texte libre d'un dossier d'enquête | Note | Note | une annotation |
+| Ligne d'un membre dans la vue Histoire d'un dossier (cases.md §3.13) | Fil | Thread | pas « ligne », pas « piste » |
+| Bande d'un membre conteneur, où courent les fils de ses membres (cases.md D1130) | Faisceau | Bundle | pas « grappe », pas « groupe » (= groupe de nœuds d'un flow) |
 | Discussion sur un passage d'une Page | Commentaire | Comment | une annotation |
 | Lieu sur la carte | Site / repère | Site / place | une annotation |
 | Site internet parcouru par des règles de navigation (D323) | Site web | Website | pas « Site » seul (= repère de la carte) |
