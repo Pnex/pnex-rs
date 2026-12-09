@@ -227,6 +227,10 @@ FLOW RULES:
     p.push_str(
         "KNOWLEDGE: for how-to, where-is or why-does-it-fail questions, call search_knowledge then read_knowledge, and diagnose_device / diagnose_flow for the facts of a given device or flow. Describe gestures in the PneX UI only: never a command line, an API call or a config file.\n\n",
     );
+    // Last before the language line: Qwen3 answered "not found" to a bare company name without calling a tool.
+    p.push_str(
+        "LOOK IT UP FIRST: when the user's message names something (a company, a person, a place, a product, even a single bare word), call query_ontology with that name as query.text before answering. A count, a total or a \"not found\" must come from a tool result of this turn (aggregate_objects for counts), never from memory or earlier messages.\n\n",
+    );
 
     // ── 5. Language ──
     p.push_str(lang_instruction(language));
