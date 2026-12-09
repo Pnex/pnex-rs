@@ -264,9 +264,9 @@ Le test d'un fournisseur rend les mêmes codes, plus `llm-provider-no-key` et `l
 | D1108 | Un nœud d'image masque un fournisseur déclaré sans images. Le serveur refuse l'appel : `llm-provider-no-images` (Shan, 2026-12-06) |
 | D1109 | Consommation LLM : un événement par appel dans le stream O2 `llm_usage`, toutes sources, coût calculé à l'appel (Shan, 2026-12-06) |
 | D1110 | Consommation affichée dans l'inspecteur du nœud (7 j), la page du flow (7 j) et la liste des fournisseurs (30 j) (Shan, 2026-12-06) |
-| D1120 | Assistant vocal intégré à PneX, sans serveur ni cloud extérieur. Proposé le 2026-12-08 |
-| D1121 | TTS = nouvelle tâche `tts` du registre `ml_models`. Piper par défaut, Pocket TTS en option, choix par org. Proposé le 2026-12-08 |
-| D1122 | Runtime TTS dans la famille de processus `pnex-asr` (sherpa-onnx, ou Candle pour Pocket TTS). Proposé le 2026-12-08 |
+| D1120 | Assistant vocal dans PneX, sans cloud extérieur, en trois lots : dictée d'abord, lecture ensuite, temps réel reporté (Shan, 2026-12-09) |
+| D1121 | TTS = tâche `tts` du registre `ml_models`. Pocket TTS par défaut proposé, car sherpa-onnx 2.0 n'embarque plus espeak-ng pour Piper (2026-12-09) |
+| D1122 | Runtime TTS dans la famille de processus `pnex-asr`, par sherpa-onnx (2026-12-09) |
 
 ### 9.1 D142 : base de connaissance
 
@@ -416,175 +416,77 @@ Lire, effacer et exporter restent permis kill-switch coupé.
 - **Dashboards.** Le couplage d'un widget dépend des versions déployées d'autres flows. Aucun verrou commun ne sérialise un deploy et une sauvegarde de dashboard. La fenêtre dure de l'ordre de la milliseconde, et le 409 protège la version du dashboard. Le deploy reste un geste humain sur un layout visible. Un verrou commun n'est pas justifié (`security.md` §7).
 - **Traces anciennes.** Les traces stockées sans clé `ai-trace-*` s'affichent verbatim.
 
-## 11. Assistant vocal (proposé)
+## 11. Assistant vocal (D1120–D1122)
 
-L'assistant vocal permet de parler à l'assistant et d'entendre sa réponse. Il s'adresse à tout membre qui a l'assistant. Il réutilise la chaîne audio locale de `media.md` : VAD, transcription et registre des modèles. Il ajoute deux pièces : la synthèse vocale et une boucle de conversation en temps réel. Tout tourne dans le déploiement PneX, sur CPU d'abord, sans serveur ni service cloud extérieur. Le seul appel sortant reste le LLM de l'org (D119, D565).
+L'assistant vocal permet de parler à l'assistant au lieu de taper, par exemple les mains occupées sur le terrain. Il sert tout client de l'API : l'UI web de PneX et toute application de métier. Tout tourne dans le déploiement PneX, sur CPU d'abord, sans service cloud extérieur. Le seul appel sortant reste le LLM de l'org (D119, D565). Il arrive en trois lots :
+
+| Lot | Contenu | État |
+|---|---|---|
+| V1 Dictée | Un enregistrement court devient du texte. Le client envoie ce texte où il veut : message de l'assistant, note, compte rendu | codé |
+| V2 Lecture | Le serveur produit l'audio d'une réponse, lu à la demande | proposé |
+| V3 Temps réel | Conversation continue avec interruption, par WebSocket | reporté |
 
 ### 11.1 Concepts
 
-- **Session vocale** : une connexion WebSocket entre le panneau de l'assistant et le serveur, ouverte pendant une conversation à l'oral. Elle porte l'audio dans les deux sens.
-- **Tour de parole** : un énoncé de l'utilisateur, puis la réponse parlée de l'assistant. Un tour de parole contient un tour d'agent (§2.1).
-- **Fin de parole** : le moment où le serveur juge que l'utilisateur a fini son énoncé. La VAD le détecte après un silence.
-- **Interruption** : l'utilisateur parle pendant la réponse parlée. Le serveur arrête la synthèse et le client coupe la lecture.
-- **Modèle TTS** : un modèle de synthèse vocale du registre (`ml_models`, tâche `tts`). Il transforme du texte en audio.
-- **Runtime TTS** : le code Rust qui charge un modèle TTS et produit l'audio. Le runtime et le modèle sont deux pièces distinctes.
-- **Voix** : un modèle TTS d'une langue et d'un locuteur. Piper livre une voix par fichier `.onnx`, avec son fichier de config JSON.
-
-```mermaid
-classDiagram
-  Conversation "1" --> "0..*" SessionVocale
-  SessionVocale "1" --> "0..*" TourDeParole
-  TourDeParole "1" --> "1" TourDAgent
-  SessionVocale ..> ModèleASR : transcrit avec
-  SessionVocale ..> ModèleVAD : découpe avec
-  SessionVocale ..> ModèleTTS : parle avec
-  ModèleTTS ..> RuntimeTTS : chargé par
-```
+- **Dictée** : la transcription d'un enregistrement court envoyé par un client. Le serveur ne garde pas l'audio.
+- **Profil de transcription** : le profil ASR de l'org (`media.md`). La dictée utilise le profil par défaut, sinon le premier profil valide.
+- **File d'envoi** : le client garde un enregistrement quand le réseau est trop faible, puis l'envoie au retour du réseau. Le serveur ne voit pas la différence.
+- **Modèle TTS** : un modèle de synthèse vocale du registre (`ml_models`, tâche `tts`). Il transforme du texte en audio (V2).
 
 ### 11.2 Fonctionnement
 
-#### 11.2.1 Ce qui existe déjà
-
-| Pièce | Où | État |
-|---|---|---|
-| Transcription (ASR) | `crates/pnex-asr`, processus `pnex-asr` chauds (`services/media_ingest/asr`) | livrée, sherpa-onnx CPU ou whisper.cpp Vulkan |
-| VAD Silero | `pnex-asr`, tâche `vad` | livrée |
-| Registre des modèles audio | `ml_models`, check `check_asr_model` (`media.md` D167) | livré, tâches `asr`, `vad`, `diarization_segmentation`, `speaker_embedding` |
-| Assistant IA | `services/ai`, `components/assistant.rs` | livré, texte seulement |
-| Synthèse vocale | — | absente |
-| Micro du navigateur vers l'assistant | — | absent |
-| Boucle temps réel | — | absente. La transcription travaille aujourd'hui par segments, pour l'ingestion |
-
-#### 11.2.2 Tour de parole
-
 ```mermaid
 sequenceDiagram
-  participant N as Panneau (navigateur)
-  participant S as Session vocale
-  participant V as VAD + ASR (pnex-asr)
-  participant A as Tour d'agent
-  participant T as TTS (pnex-asr)
-  N->>S: trames audio du micro (PCM 16 kHz)
-  S->>V: trames
-  V-->>S: texte partiel, puis fin de parole
-  S->>A: texte final
-  A-->>S: réponse, phrase par phrase
-  S->>T: une phrase
-  T-->>S: audio de la phrase
-  S-->>N: audio, lu au fil de l'eau
+  participant U as Utilisateur
+  participant C as Client
+  participant S as Serveur PneX
+  participant A as pnex-asr
+  U->>C: parle
+  C->>C: enregistre (file d'envoi si réseau faible)
+  C->>S: POST /api/v1/asr/transcribe
+  S->>S: décode (ffmpeg confiné), 120 s au plus
+  S->>A: WAV 16 kHz
+  A-->>S: texte
+  S-->>C: texte
+  C->>S: message de l'assistant (skill_id, page.object_id)
 ```
 
-La session envoie la réponse à la synthèse phrase par phrase. La première phrase part dès qu'elle est complète. Ainsi, le premier son ne doit pas attendre la fin de la réponse.
+La dictée réutilise la chaîne du test d'un modèle (D167) : même décodage, même processus `pnex-asr` chaud. Le texte part ensuite comme un message tapé au clavier. Le tour d'agent reste celui de §2, suivi par `pending` (D1072).
 
-Le texte de l'utilisateur et la réponse s'écrivent dans la conversation, comme un tour au clavier (D145). L'audio n'est pas gardé.
+### 11.3 Lecture audio (V2)
 
-#### 11.2.3 États d'une session
+sherpa-onnx 2.0, la version de `pnex-asr`, n'embarque plus espeak-ng (GPL). Une voix Piper demande donc un phonémiseur à part : Piper n'est plus le défaut. sherpa-onnx 2.0 lit Pocket TTS (Kyutai) sans phonémiseur, et Pocket TTS parle français. Le runtime TTS reste dans la famille de processus `pnex-asr`, sans Candle.
 
-```mermaid
-stateDiagram-v2
-  [*] --> Écoute
-  Écoute --> Réflexion : fin de parole
-  Réflexion --> Parole : première phrase synthétisée
-  Parole --> Écoute : fin de la réponse
-  Parole --> Écoute : interruption
-  Réflexion --> Écoute : interruption
-  Écoute --> [*] : fermeture
-```
+| Modèle | État |
+|---|---|
+| Pocket TTS | défaut proposé. Le modèle français (24 couches) est plus gros que l'anglais : mesurer sa vitesse sur CPU. Licence des poids CC-BY-4.0 à confirmer sur la page de Kyutai |
+| Piper | écarté tant qu'un phonémiseur sous licence permissive manque |
+| Kokoro | GPU seulement : trop lent sur un petit CPU |
+| Supertonic | écarté : licence OpenRAIL-M, avec des restrictions d'usage |
 
-Pendant `Parole`, la VAD continue d'écouter le micro. Si elle détecte de la parole pendant au moins 300 ms, la session passe en interruption :
+**Attention :** n'embarquez pas le code du projet Piper (`piper1-gpl`, GPL-3.0). Vérifiez la licence de chaque voix : la licence SPDX est obligatoire au registre.
 
-- le serveur arrête la synthèse en cours et vide sa file de phrases,
-- le client coupe la lecture tout de suite,
-- la conversation garde seulement le texte déjà prononcé.
+### 11.4 Exigences
 
-L'annulation d'écho du navigateur (`echoCancellation` de `getUserMedia`) empêche l'assistant de s'interrompre avec sa propre voix.
+1. L'assistant vocal ne doit appeler aucun service cloud. Le seul appel sortant est le LLM de l'org.
+2. La transcription et la synthèse doivent tourner sur CPU. Le GPU est une option.
+3. Le serveur ne doit garder aucun audio d'une dictée.
+4. Un modèle doit venir du registre `ml_models`, avec une licence SPDX.
+5. Un lecteur (`asr:transcribe`) peut dicter. Une org sans profil de transcription valide reçoit 409 `media-analysis-no-asr`.
+6. Un message dicté suit les règles d'un tour d'agent : registre fermé d'outils, IAM, tour contaminé (§9.5).
 
-### 11.3 Choix du modèle TTS
-
-#### 11.3.1 Mesures publiées
-
-Ces chiffres viennent de mesures publiques. Ils ne sont pas encore mesurés sur le matériel de PneX. RTF < 1 = plus rapide que le temps réel.
-
-| Modèle | Matériel | Résultat |
-|---|---|---|
-| Piper (VITS) | 2 cœurs ARM | plus de 8 × le temps réel |
-| Kokoro-82M | 2 cœurs ARM | environ 0,9 × le temps réel : trop lent pour une conversation |
-| Kokoro-82M | GPU RTX 3090 | RTF 0,03, environ 33 × le temps réel |
-| Pocket TTS (Kyutai) | 2 cœurs MacBook Air M4 | environ 200 ms avant le premier son, environ 6 × le temps réel |
-
-Source du banc CPU : [Kokoro, Supertonic, Pocket TTS sur CPU](https://heyneo.com/blog/kokoro-supertonic-inflect-nano-pocket-tts-cpu-benchmark).
-
-#### 11.3.2 Choix
-
-- **Piper par défaut.** C'est le plus rapide sur CPU, serveur de référence compris. Il a des voix françaises. sherpa-onnx lit ses voix directement. PneX a déjà sherpa-onnx (`pnex-asr`, feature `sherpa`).
-- **Pocket TTS en option.** La voix est plus naturelle, sur un CPU plus fort. Son format n'est peut-être pas ONNX. Il peut alors passer par Candle, la bibliothèque Rust de Kyutai.
-- **Kokoro sur GPU seulement.** Sur un petit CPU, il est trop lent.
-
-Les deux modèles vivent dans le registre. Chaque org choisit son modèle TTS, comme son profil ASR.
-
-**Attention :** n'embarquez pas le code du projet Piper lui-même. Sa suite active (`piper1-gpl`) est sous GPL-3.0. Utilisez seulement les fichiers de voix avec le runtime sherpa-onnx (Apache-2.0). Vérifiez la licence de chaque voix : la licence SPDX est obligatoire au registre.
-
-#### 11.3.3 Runtime
-
-Le runtime TTS tourne dans la famille de processus `pnex-asr`, comme la transcription. Il hérite donc du cache des modèles, du confinement (`PNEX_ASR_SANDBOX`) et de la borne mémoire. Aucun serveur extérieur n'est nécessaire.
-
-Le processus reste chaud : le modèle se charge une fois, pas à chaque phrase.
-
-### 11.4 Références open source
-
-Ces projets servent de modèle pour la logique des tours de parole. PneX ne les intègre pas.
-
-| Projet | Langage | Intérêt |
-|---|---|---|
-| Unmute (Kyutai) | serveurs STT et TTS en Rust (Candle) | streaming autour d'un LLM texte, gestion des interruptions. Référence principale |
-| Moshi (Kyutai) | Rust (Candle) et Python | conversation full-duplex. Plus lourd, demande un GPU |
-| sherpa-onnx | C++, bindings Rust | TTS (Piper, Kokoro), VAD, ASR. Déjà dans PneX |
-| Pipecat, LiveKit Agents | Python | détection de tour de parole et interruption : à lire, pas à intégrer (D553) |
-| Home Assistant, protocole Wyoming | Python | assistant vocal local et simple |
-
-### 11.5 Exigences
-
-1. L'assistant vocal doit tourner sans service cloud. Le seul appel sortant est le LLM de l'org (D119, D565).
-2. La synthèse et la transcription doivent tourner sur CPU. Le GPU est une option.
-3. Le runtime TTS doit être en Rust ou dans une bibliothèque native liée à Rust. Aucun processus Python (D553).
-4. Le modèle TTS doit venir du registre `ml_models`, avec une licence SPDX.
-5. Un modèle TTS doit passer un check au tag : chargement, `load_ms`, RTF et délai avant le premier son.
-6. Le premier son doit partir avant la fin de la réponse du LLM.
-7. Une interruption doit couper la lecture en moins de 300 ms après la détection.
-8. Le serveur ne doit garder aucun audio d'une session vocale. Il garde seulement le texte, dans la conversation.
-9. Un tour de parole doit respecter les règles d'un tour d'agent : registre fermé d'outils, IAM, tour contaminé (§9.5).
-10. Une session vocale doit tourner sur le serveur de référence (`runtime.md`) avec Piper.
-
-### 11.6 Décisions
+### 11.5 Décisions
 
 D1120, D1121 et D1122 (§9.0).
 
-### 11.7 Interfaces
+### 11.6 Interfaces
 
-Formes proposées, pas encore codées.
-
-| Élément | Forme |
-|---|---|
-| Session vocale | `GET /api/v1/ai/conversations/{id}/voice` (upgrade WebSocket), membre |
-| Trames montantes | binaire : PCM 16 bits, 16 kHz, mono |
-| Trames descendantes | binaire : audio synthétisé. Texte JSON : `{"event": "partial" \| "final" \| "speaking" \| "interrupted" \| "done", ...}` |
-| Registre | `ml_models.task = "tts"`, constante `pnex_asr::protocol::TASK_TTS` |
-| Réglage de l'org | modèle TTS par défaut et voix, à côté du profil ASR |
-
-| Variable | Rôle | Défaut |
+| Route | Accès | Effet |
 |---|---|---|
-| `PNEX_TTS_THREADS` | threads du runtime TTS | `2` |
+| `POST /api/v1/asr/transcribe?name=&language=` | lecteur (`asr:transcribe`) | corps brut audio (webm, ogg/opus, mp4, wav, mp3…), 25 Mo au plus. Rend `{text, words, audio_ms, infer_ms, truncated}`. 400 `asr-test-audio-unsupported`, 409 `media-analysis-no-asr`, 502 `asr-test-failed`, 503 sans ffmpeg |
 
-Codes d'erreur prévus : `voice-no-tts-model`, `voice-no-asr-model`, `voice-session-busy`.
+### 11.7 Reste à faire
 
-### 11.8 Reste à faire
-
-- **Conflit avec D1072.** Le suivi d'un tour d'agent se fait par lecture de `pending`, sans SSE. La voix demande la réponse du LLM phrase par phrase. Shan décide : streaming du LLM dans la session vocale, ou découpage de la réponse complète.
-- **Latence du tour d'agent.** Un tour peut faire 6 appels LLM. À l'oral, l'attente peut être longue. Shan décide : moins d'appels pour un tour de parole, ou une phrase d'attente parlée.
-- Vérifier que Pocket TTS parle bien français, et sa licence.
-- Vérifier s'il existe un export ONNX de Pocket TTS. Sinon, chiffrer l'ajout de Candle à `pnex-asr`.
-- Mesurer Piper et Pocket TTS sur le serveur de référence, avec le check du registre.
-- Choisir les voix françaises Piper par défaut, avec leur licence.
-- Choisir le transport audio : PCM brut ou Opus. L'Opus réduit le débit mais ajoute un codec.
-- Fixer le seuil d'interruption (300 ms) par mesure réelle, pas par conversation synthétique (`media.md` §3.6).
-- Transcription en streaming : la transcription actuelle travaille par segments. Vérifier qu'un modèle du registre donne des résultats partiels assez vite.
+- V1 : la dictée sans VAD, comme le test d'un modèle. Un long silence peut faire inventer du texte à Whisper. Ajouter la VAD du profil si la mesure le montre.
+- V2 : mesurer Pocket TTS français sur le serveur de référence (chargement, vitesse, délai avant le premier son). Confirmer la licence des poids. Puis la route de lecture d'une réponse.
+- V3 : conflit avec D1072. Le suivi d'un tour se fait par `pending`, sans flux. Le temps réel demande la réponse phrase par phrase. Shan décide au moment de V3.

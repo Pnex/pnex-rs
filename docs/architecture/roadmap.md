@@ -112,7 +112,7 @@ OP10 dépend aussi d'OP9, livré.
 | Recherche documentaire | P1 codée. | `doc-search.md` §7 | P2 (pgvector) → P5 | P2.18 |
 | Dossiers | C0–C7, espace de travail, argent, chaînes causales. | `cases.md` §7 | Enquête média, navigation et argent | P2.19 |
 | Création assistée | D225–D237, C1 livré. | `assisted-creation.md` | C2 → C7 | P2.22 |
-| Assistant IA | Registre fermé d'outils (`ai-assistant.md` §4), D142–D145. Assistant vocal proposé (D1120–D1122). | `ai-assistant.md` | Suit chaque fonctionnalité (D142) | P2.44 |
+| Assistant IA | Registre fermé d'outils (`ai-assistant.md` §4), D142–D145. Assistant vocal : dictée codée, lecture audio proposée (D1120–D1122). | `ai-assistant.md` | Suit chaque fonctionnalité (D142) | P2.44 |
 | Agents, environnements | D700–D720, unification des agents (D780–D790), porte OP9 livrés. Traces, évaluations, reprise, boucle, budget proposés (D1031–D1037). Sessions de site proposées (D1091–D1099). | `agents.md` §7 | Missions de l'extension en règles (`browser-agents.md` §7), forge GitLab et Forgejo, AE1 → AE7 | P1.6, P2.7, P2.29, P2.41, P2.43 |
 | Agents navigateur | v2 codée (L0–L5, D254–D270, D281–D284). | `browser-agents.md` §7 | Campagne de test réelle, publication, D268 | P2.1 |
 | Analyse | AN1–AN4 et la règle qui propose (D829) livrés. | `analysis.md` §7 | D827 (choix de Shan), poste d'analyse (Q-UI1–Q-UI4) | P2.36 |
@@ -191,7 +191,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.41 | Agents : traces, évaluations, reprise, boucle, budget | Proposé (D1031–D1037). | `agents.md` §3.19 |
 | P2.42 | Supervision des applications LLM tierces : jetons, coûts, usages hors charte | Rien de codé. Lot IT8, Q-IT8 et Q-IT9 à trancher. Les appels LLM de PneX sont déjà journalisés (`agent_llm_calls`, `ai_audit`). | `it-operations.md` |
 | P2.43 | Session de site, relais humain, identité (D1091–D1099) | Proposé, rien de codé. | `agents.md` §3.20 |
-| P2.44 | Assistant vocal (D1120–D1122) | Proposé, rien de codé. | `ai-assistant.md` §11 |
+| P2.44 | Assistant vocal (D1120–D1122) | Dictée codée (V1). Lecture audio proposée (V2). Temps réel reporté (V3). | `ai-assistant.md` §11 |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :
 

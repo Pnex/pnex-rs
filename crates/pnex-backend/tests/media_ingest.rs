@@ -760,3 +760,33 @@ async fn library_file_as_a_stream_source() {
     .await;
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// Dictation (ai-assistant.md §11): a viewer may transcribe; without a
+/// transcription profile the answer is a coded 409, never a 500.
+#[tokio::test]
+#[serial]
+async fn dictation_needs_a_profile_and_is_open_to_viewers() {
+    with_app(|server, env| async move {
+        let org_a = personal_org(&server, &env.alice).await;
+        common::join_org(
+            &server,
+            &env.alice,
+            &env.bob,
+            org_a,
+            "bob@example.com",
+            "viewer",
+        )
+        .await;
+        let res = server
+            .post("/api/v1/asr/transcribe?name=note.wav")
+            .add_header("Authorization", format!("Bearer {}", env.bob))
+            .add_header("X-Org-Id", org_a.to_string())
+            .add_header("Content-Type", "audio/wav")
+            .bytes(pnex_asr::protocol::CHECK_WAV_FR.to_vec().into())
+            .await;
+        assert_eq!(res.status_code().as_u16(), 409, "{}", res.text());
+        let e: Value = serde_json::from_str(&res.text()).unwrap();
+        assert_eq!(e["error"], "media-analysis-no-asr");
+    })
+    .await;
+}

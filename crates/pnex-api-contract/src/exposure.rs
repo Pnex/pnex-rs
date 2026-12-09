@@ -793,6 +793,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "markets_account_trades_import",
             "datasets_files_get",
             "asr_models_test",
+            "asr_transcribe",
             "cameras_recordings_export",
             "cameras_segments_content",
             "docs_versions_pdf",

@@ -61,6 +61,7 @@ pub const PERMISSIONS: &[(&str, Level)] = &[
     ("asr:delete", Level::Member),
     ("asr:read", Level::Viewer),
     ("asr:test", Level::Member),
+    ("asr:transcribe", Level::Viewer),
     ("asr:write", Level::Member),
     ("browse:use", Level::Member),
     ("browser-endpoints:delete", Level::Admin),
@@ -438,6 +439,7 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("asr_profiles_get", Access::Org("asr:read")),
     ("asr_profiles_list", Access::Org("asr:read")),
     ("asr_profiles_update", Access::Org("asr:write")),
+    ("asr_transcribe", Access::Org("asr:transcribe")),
     ("boards_list", Access::Org("devices:read")),
     (
         "browser_endpoints_create",

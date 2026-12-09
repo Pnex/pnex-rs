@@ -54,6 +54,10 @@ pub fn routes() -> Routes {
             "/asr/models/{id}/test",
             post(model_test).layer(axum::extract::DefaultBodyLimit::max(TEST_CLIP_MAX_BYTES)),
         )
+        .add(
+            "/asr/transcribe",
+            post(transcribe).layer(axum::extract::DefaultBodyLimit::max(TEST_CLIP_MAX_BYTES)),
+        )
         .add("/asr/profiles", get(profile_list).post(profile_create))
         .add(
             "/asr/profiles/{id}",
@@ -87,6 +91,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         model_delete,
         model_check,
         model_test,
+        transcribe,
         profile_list,
         profile_create,
         profile_get,
@@ -201,8 +206,8 @@ async fn model_test(
     headers: axum::http::HeaderMap,
     body: axum::body::Bytes,
 ) -> Result<Response> {
-    use crate::services::media_ingest::{asr, capture};
-    use pnex_core::media_ingest::{is_valid_language, TEST_CLIP_MAX_SECS};
+    use crate::services::media_ingest::asr;
+    use pnex_core::media_ingest::is_valid_language;
     use pnex_core::vision::ModelCheckStatus;
     let row = match models::find(&ctx.db, org.org.id, id).await {
         Ok(row) => row,
@@ -227,6 +232,29 @@ async fn model_test(
     if !is_valid_language(&language) {
         return field("language", err_codes::FIELD_INVALID);
     }
+    let (wav, truncated) = decode_upload(&headers, &q.name, body).await?;
+    match asr::test_clip(&ctx, &row, &wav, &language, truncated).await {
+        Ok(result) => format::json(result),
+        Err(e) => {
+            tracing::warn!(model = %row.id, error = %e, "asr model test failed");
+            Err(detail(
+                StatusCode::BAD_GATEWAY,
+                err_codes::ASR_TEST_FAILED,
+                "The model could not transcribe the clip.",
+            ))
+        }
+    }
+}
+
+/// The first 120 s of an uploaded audio clip as a 16 kHz mono WAV, decoded
+/// by the confined ffmpeg; `true` when the clip was cut.
+async fn decode_upload(
+    headers: &axum::http::HeaderMap,
+    name: &str,
+    body: axum::body::Bytes,
+) -> Result<(Vec<u8>, bool)> {
+    use crate::services::media_ingest::capture;
+    use pnex_core::media_ingest::TEST_CLIP_MAX_SECS;
     let unsupported = || {
         detail(
             StatusCode::BAD_REQUEST,
@@ -237,27 +265,80 @@ async fn model_test(
     let content_type = headers
         .get(axum::http::header::CONTENT_TYPE)
         .and_then(|v| v.to_str().ok());
-    let format = capture::decoder::input_format(content_type, &q.name).ok_or_else(unsupported)?;
-    let (wav, truncated) =
-        match capture::decode_clip(body.to_vec(), format, 0, TEST_CLIP_MAX_SECS).await {
-            Ok(v) => v,
-            Err(capture::CaptureError::DecoderMissing) => {
-                return Err(detail(
-                    StatusCode::SERVICE_UNAVAILABLE,
-                    err_codes::ASR_TEST_FAILED,
-                    "ffmpeg is missing on the server.",
-                ))
-            }
-            Err(_) => return Err(unsupported()),
-        };
-    match asr::test_clip(&ctx, &row, &wav, &language, truncated).await {
+    let format = capture::decoder::input_format(content_type, name).ok_or_else(unsupported)?;
+    match capture::decode_clip(body.to_vec(), format, 0, TEST_CLIP_MAX_SECS).await {
+        Ok(v) => Ok(v),
+        Err(capture::CaptureError::DecoderMissing) => Err(detail(
+            StatusCode::SERVICE_UNAVAILABLE,
+            err_codes::ASR_TEST_FAILED,
+            "ffmpeg is missing on the server.",
+        )),
+        Err(_) => Err(unsupported()),
+    }
+}
+
+/// `POST /api/v1/asr/transcribe` — viewer: dictation (ai-assistant.md §11,
+/// D1120). The org's transcription profile turns a short recording into
+/// text; the audio is never stored.
+#[utoipa::path(
+    post,
+    path = "/api/v1/asr/transcribe",
+    tag = "asr",
+    operation_id = "asr_transcribe",
+    summary = "Transcribe a recording with the org's profile",
+    description = "Transcribes the first 120 s of the uploaded recording (raw body, up to 25 MB; format from `Content-Type` or the `name` extension) with the speech-to-text model of the org's default transcription profile, in the profile's language unless `language` is given. Used for dictation: the client then sends the text where it belongs (an assistant message, a note). Nothing is stored. Viewer role required.",
+    params(TestQuery),
+    request_body(content = Vec<u8>, content_type = "application/octet-stream", description = "Audio file bytes"),
+    responses(
+        (status = 200, body = pnex_core::media_ingest::AsrTestResult),
+        (status = 400, description = "Unreadable audio (`asr-test-audio-unsupported`) or invalid `language` (`field-invalid`)", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "No transcription profile with a valid model (`media-analysis-no-asr`)", body = crate::openapi::ErrorDetail),
+        (status = 502, description = "Transcription failed (`asr-test-failed`)", body = crate::openapi::ErrorDetail),
+        (status = 503, description = "ffmpeg missing on the server (`asr-test-failed`)", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn transcribe(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Query(q): Query<TestQuery>,
+    headers: axum::http::HeaderMap,
+    body: axum::body::Bytes,
+) -> Result<Response> {
+    use crate::models::_entities::asr_profiles;
+    use crate::services::media_ingest::asr;
+    use pnex_core::media_ingest::is_valid_language;
+    let no_asr = || {
+        detail(
+            StatusCode::CONFLICT,
+            err_codes::MEDIA_ANALYSIS_NO_ASR,
+            "No transcription profile with a valid model.",
+        )
+    };
+    let profile = streams::runnable_profile(&ctx.db, org.org.id)
+        .await?
+        .ok_or_else(no_asr)?;
+    let profile = asr_profiles::Entity::find_by_id(profile)
+        .filter(asr_profiles::Column::OrgId.eq(org.org.id))
+        .one(&ctx.db)
+        .await?
+        .ok_or_else(no_asr)?;
+    let language = q.language.unwrap_or(profile.language);
+    if !is_valid_language(&language) {
+        return field("language", err_codes::FIELD_INVALID);
+    }
+    let model = models::find(&ctx.db, org.org.id, profile.asr_model_id)
+        .await
+        .map_err(|_| no_asr())?;
+    let (wav, truncated) = decode_upload(&headers, &q.name, body).await?;
+    match asr::test_clip(&ctx, &model, &wav, &language, truncated).await {
         Ok(result) => format::json(result),
         Err(e) => {
-            tracing::warn!(model = %row.id, error = %e, "asr model test failed");
+            tracing::warn!(model = %model.id, error = %e, "dictation transcription failed");
             Err(detail(
                 StatusCode::BAD_GATEWAY,
                 err_codes::ASR_TEST_FAILED,
-                "The model could not transcribe the clip.",
+                "The model could not transcribe the recording.",
             ))
         }
     }
