@@ -21,7 +21,7 @@ mod snapshots;
 mod tracks;
 pub mod watch;
 
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 pub use board::board;
 pub use detect::{detect, proposals, reject, retain};
@@ -59,7 +59,9 @@ use uuid::Uuid;
 use super::{
     invalid, links, objects, parse_instant, schema, Actor, OntologyError, OrgSchema, Result,
 };
-use crate::models::_entities::{map_pins, objects as object_rows, resource_edges};
+use crate::models::_entities::{
+    map_pins, objects as object_rows, resource_containment, resource_edges,
+};
 use crate::services::resources::containment;
 
 /// Role proposed when an object is attached (K21), changeable afterwards:
@@ -282,6 +284,7 @@ pub async fn workspace(
     zones.sort_by(|a, b| a.object.title.cmp(&b.object.title));
     let places = places_of(db, org_id, &members).await?;
     let (parents, children) = family_of(db, org_id, case_id, &m).await?;
+    let contained = contained_among(db, org_id, &members).await?;
     Ok(CaseWorkspace {
         case: objects::view(&m.case, &s),
         events,
@@ -295,7 +298,42 @@ pub async fn workspace(
         parents,
         children,
         checks: watch::case_checks(db, org_id, case_id).await?,
+        contained,
     })
+}
+
+/// Member id → id of its parent in the containment tree (D42), when the
+/// parent is a member too: the Story view draws it as a bundle (D1131).
+async fn contained_among(
+    db: &DatabaseConnection,
+    org_id: i64,
+    members: &HashMap<Uuid, object_rows::Model>,
+) -> Result<BTreeMap<String, String>> {
+    let by_row: HashMap<(&str, &str), String> = members
+        .values()
+        .map(|o| {
+            (
+                (o.type_key.as_str(), o.native_id.as_str()),
+                o.id.to_string(),
+            )
+        })
+        .collect();
+    let rows = resource_containment::Entity::find()
+        .filter(resource_containment::Column::OrgId.eq(org_id))
+        .filter(
+            resource_containment::Column::ChildId
+                .is_in(members.values().map(|o| o.native_id.clone())),
+        )
+        .all(db)
+        .await?;
+    Ok(rows
+        .iter()
+        .filter_map(|r| {
+            let child = by_row.get(&(r.child_kind.as_str(), r.child_id.as_str()))?;
+            let parent = by_row.get(&(r.parent_kind.as_str(), r.parent_id.as_str()))?;
+            Some((child.clone(), parent.clone()))
+        })
+        .collect())
 }
 
 /// The enclosing cases, nearest first, and the sub-cases with what they

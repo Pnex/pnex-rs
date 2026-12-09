@@ -217,6 +217,7 @@ mod tests {
                 parents: Vec::new(),
                 children: Vec::new(),
                 checks: Vec::new(),
+                contained: Default::default(),
             },
             board: CaseBoard::default(),
             pieces: vec![PieceEntry {

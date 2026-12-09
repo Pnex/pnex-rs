@@ -1056,6 +1056,10 @@ pub struct CaseWorkspace {
     /// Watch checks feeding the case (partners.md D430).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub checks: Vec<CaseCheck>,
+    /// Containment among members (D42, cases.md D1131): member id → id of
+    /// its parent, when the parent is a member too.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub contained: std::collections::BTreeMap<String, String>,
 }
 
 /// One watch check of a case (D430): its worst latest result over the
@@ -1540,6 +1544,27 @@ pub struct ExpandResult {
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct CaseLayout {
     pub positions: std::collections::BTreeMap<String, (f64, f64)>,
+    /// Display choices of the Story view, shared by the team (cases.md D1134).
+    #[serde(default)]
+    pub story: StoryLayout,
+}
+
+/// Display choices of the Story view of a case (cases.md D1130–D1134).
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct StoryLayout {
+    /// Threads only, no bundles.
+    #[serde(default)]
+    pub flat: bool,
+    /// Ids of the bundles drawn closed, as one line.
+    #[serde(default)]
+    pub closed: Vec<String>,
+    /// Member id → id of the bundle it runs in when several hold it at once.
+    #[serde(default)]
+    pub pins: std::collections::BTreeMap<String, String>,
+    /// Type keys left out of the open bundles.
+    #[serde(default)]
+    pub hidden: Vec<String>,
 }
 
 /// Why tracks were read.

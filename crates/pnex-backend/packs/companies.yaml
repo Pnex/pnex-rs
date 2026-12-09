@@ -27,10 +27,12 @@
 # Since 2.2.0 an establishment carries its postal address, as the register
 # publishes it (one line).
 # Since 2.4.0 `manages` declares its role (D441).
+# Since 2.5.0 `establishment_of`, `subsidiary_of` say which end gathers the other in the Story
+# view of a case (`bundle`, cases.md D1130).
 key: companies
 name: Companies
 names: {fr: "Entreprises"}
-version: "2.4.0"
+version: "2.5.0"
 requires: [investigation]
 description: Legal units of any country, their establishments on the map and their officers by mandate; country packs add the local registers.
 descriptions: {fr: "Unités légales de tout pays, leurs établissements sur la carte et leurs dirigeants par mandat ; les packs par pays ajoutent les registres locaux."}
@@ -71,6 +73,7 @@ extends:
 link_types:
   - key: establishment_of
     name: is an establishment of
+    bundle: target
     names: {fr: "est un établissement de"}
     inverse_name: has as establishment
     inverse_names: {fr: "a pour établissement"}
@@ -97,6 +100,7 @@ link_types:
       - { key: retrieved_on, name: Retrieved on, names: {fr: "Consulté le"}, kind: date }
   - key: subsidiary_of
     name: is a subsidiary of
+    bundle: target
     names: {fr: "est une filiale de"}
     inverse_name: has as subsidiary
     inverse_names: {fr: "a pour filiale"}

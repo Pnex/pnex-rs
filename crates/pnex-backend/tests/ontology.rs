@@ -2456,6 +2456,112 @@ async fn concurrent_pack_installs_both_succeed() {
     .await;
 }
 
+/// The Story view gathers members under their parent in the containment
+/// tree (cases.md D1131), only when the parent is a member too.
+#[tokio::test]
+#[serial]
+async fn case_workspace_containment_among_members() {
+    with_app(|server, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let (st, p) = call(
+            &server,
+            "POST",
+            "/api/v1/ontology/packs/maintenance/install",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert!(st < 300, "{p}");
+        let site = object(&server, &env.alice, org, "site", "Plant A", json!({})).await;
+        let line = object(
+            &server,
+            &env.alice,
+            org,
+            "line",
+            "L2",
+            json!({"code": "L2"}),
+        )
+        .await;
+        let pump = object(
+            &server,
+            &env.alice,
+            org,
+            "pump",
+            "P1",
+            json!({"serial": "1"}),
+        )
+        .await;
+        let id = |o: &Value| o["id"].as_str().unwrap().to_string();
+        for (kind, child, pk, parent) in [
+            ("line", &line, "site", &site),
+            ("pump", &pump, "line", &line),
+        ] {
+            let url = format!("/api/v1/resources/{kind}/{}/containment", id(child));
+            let (st, e) = call(
+                &server,
+                "PUT",
+                &url,
+                &env.alice,
+                org,
+                Some(json!({"parent": {"kind": pk, "id": id(parent)}})),
+            )
+            .await;
+            assert!(st < 300, "{st} {e}");
+        }
+        let case = object(
+            &server,
+            &env.alice,
+            org,
+            "case",
+            "Leak",
+            json!({"status": "open", "legal_basis": "contract"}),
+        )
+        .await;
+        let cid = case["id"].as_str().unwrap().to_string();
+        let attach = |o: &Value| json!({"object_id": o["id"]});
+        for o in [&site, &pump] {
+            let (st, w) = call(
+                &server,
+                "POST",
+                &format!("/api/v1/cases/{cid}/attach"),
+                &env.alice,
+                org,
+                Some(attach(o)),
+            )
+            .await;
+            assert_eq!(st, 200, "{w}");
+        }
+        // The pump's parent (the line) is not a member: nothing gathers it yet.
+        let (_, w) = call(
+            &server,
+            "GET",
+            &format!("/api/v1/cases/{cid}/workspace"),
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!(w.get("contained"), None, "{w}");
+        let (st, w) = call(
+            &server,
+            "POST",
+            &format!("/api/v1/cases/{cid}/attach"),
+            &env.alice,
+            org,
+            Some(attach(&line)),
+        )
+        .await;
+        assert_eq!(st, 200, "{w}");
+        assert_eq!(
+            w["contained"],
+            json!({id(&line): id(&site), id(&pump): id(&line)}),
+            "{w}"
+        );
+    })
+    .await;
+}
+
 /// The case graph (K31): relations among members with their history, and a
 /// node expanded in two steps (counted facets, then the picked neighbours).
 #[tokio::test]
@@ -2507,14 +2613,18 @@ async fn case_graph_relations_and_expansion() {
         // Positions arranged by hand are kept; none = the automatic layout.
         let lay = format!("/api/v1/cases/{cid}/layout");
         let (st, l) = call(&server, "GET", &lay, &env.alice, org, None).await;
-        assert_eq!((st, l), (200, json!({"positions": {}})));
-        let mine = json!({"positions": {ann["id"].as_str().unwrap(): [120.5, 80.0]}});
+        assert_eq!((st, &l["positions"]), (200, &json!({})));
+        let story = json!({"flat": false, "closed": [ann["id"]], "pins": {}, "hidden": ["identifier"]});
+        let mine = json!({"positions": {ann["id"].as_str().unwrap(): [120.5, 80.0]}, "story": story});
         let (st, _) = call(&server, "PUT", &lay, &env.alice, org, Some(mine.clone())).await;
         assert_eq!(st, 200);
         let (_, l) = call(&server, "GET", &lay, &env.alice, org, None).await;
         assert_eq!(l, mine);
         let (st, e) = call(&server, "PUT", &lay, &env.alice, org, Some(json!({"positions": {"x": [1e9, 0.0]}}))).await;
         assert_eq!((st, e["errors"]["fields"]["positions"].as_str()), (400, Some("invalid")), "{e}");
+        let bad = json!({"positions": {}, "story": {"hidden": ["Not A Key"]}});
+        let (st, e) = call(&server, "PUT", &lay, &env.alice, org, Some(bad)).await;
+        assert_eq!((st, e["errors"]["fields"]["story.hidden"].as_str()), (400, Some("invalid")), "{e}");
 
         // R1: another org sees neither.
         let org_b = personal_org(&server, &env.bob).await;
@@ -2530,11 +2640,21 @@ async fn case_graph_relations_and_expansion() {
         assert_eq!(st, 403);
         let (st, l) = call(&server, "GET", &lay, &env.bob, org, None).await;
         assert_eq!((st, l), (200, mine));
-        // Re-layout: empty positions clear the arrangement.
+        // Re-layout: empty positions clear the arrangement, the Story
+        // choices sent back with them stay (D1134).
+        let (st, _) = call(&server, "PUT", &lay, &env.alice, org, Some(json!({"positions": {}, "story": story}))).await;
+        assert_eq!(st, 200);
+        let (_, l) = call(&server, "GET", &lay, &env.alice, org, None).await;
+        assert_eq!((&l["positions"], &l["story"]), (&json!({}), &story));
         let (st, _) = call(&server, "PUT", &lay, &env.alice, org, Some(json!({"positions": {}}))).await;
         assert_eq!(st, 200);
         let (_, l) = call(&server, "GET", &lay, &env.alice, org, None).await;
-        assert_eq!(l, json!({"positions": {}}));
+        assert_eq!(l["story"]["closed"], json!([]));
+
+        // The pack says which end of a link gathers the other (D1130).
+        let (_, lt) = call(&server, "GET", "/api/v1/ontology/link-types?limit=100", &env.alice, org, None).await;
+        let def = |k: &str| lt["results"].as_array().unwrap().iter().find(|t| t["def"]["key"] == k).map(|t| t["def"].clone()).unwrap();
+        assert_eq!((def("employs")["bundle"].as_str(), def("knows").get("bundle")), (Some("source"), None));
     })
     .await;
 }

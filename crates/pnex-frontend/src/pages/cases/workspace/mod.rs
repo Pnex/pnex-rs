@@ -25,7 +25,7 @@ use std::future::Future;
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::ontology::api::{
-    CaseAttachInput, CaseDetachInput, CaseEventInput, CaseProposal, CaseProposalStatus,
+    CaseAttachInput, CaseDetachInput, CaseEventInput, CaseLayout, CaseProposal, CaseProposalStatus,
     CaseSignals, CaseTracks, CaseTracksQuery, CaseWorkspace as Workspace, DetectQuery,
     DetectionKind, ObjectInput, ObjectRef, ProposalReject, ProposalRetain, SignalsQuery,
 };
@@ -154,6 +154,9 @@ pub(super) struct Ws {
     pub add_open: Signal<bool>,
     /// The map's list of located items is open.
     pub map_list: Signal<bool>,
+    /// Graph positions and Story choices the team saved (K31, D1134); None
+    /// until read.
+    pub layout: Signal<Option<CaseLayout>>,
     pub can_write: bool,
 }
 
@@ -167,6 +170,21 @@ impl Ws {
 
     fn id(&self) -> String {
         self.case_id.peek().clone()
+    }
+
+    /// Changes the saved layout and sends all of it: the graph positions and
+    /// the Story choices travel together, so neither view erases the other.
+    pub fn save_layout(self, change: impl FnOnce(&mut CaseLayout)) {
+        let mut layout = self.layout;
+        let mut next = layout.peek().clone().unwrap_or_default();
+        change(&mut next);
+        layout.set(Some(next.clone()));
+        let id = self.id();
+        self.spawn(async move {
+            if let Err(e) = api::cases::save_layout(&id, &next).await {
+                toasts::error(e);
+            }
+        });
     }
 
     /// The window is too wide to read tracks or run the detectors (K27).
@@ -400,6 +418,7 @@ fn CaseWorkspaceOf(id: String) -> Element {
         show_signals: use_signal(|| false),
         add_open: use_signal(|| false),
         map_list: use_signal(|| true),
+        layout: use_signal(|| None),
         can_write: crate::state::access::can("cases:write"),
     };
     use_context_provider(|| ws);
@@ -408,6 +427,15 @@ fn CaseWorkspaceOf(id: String) -> Element {
 
     // First load: the window frames the events, the cursor sits at the end.
     let first_id = id.clone();
+    let layout_id = id.clone();
+    use_hook(move || {
+        let mut layout = ws.layout;
+        spawn(async move {
+            layout.set(Some(
+                api::cases::layout(&layout_id).await.unwrap_or_default(),
+            ));
+        });
+    });
     use_hook(move || {
         let (mut data, mut window, mut cursor) = (ws.data, ws.window, ws.cursor);
         spawn(async move {

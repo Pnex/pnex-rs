@@ -33,10 +33,12 @@
 # and `explored_by` (the user whose network showed it, D976).
 # Since 2.4.0 the shared concepts declare their role (D441): the engine
 # finds people, identities, statements, evidence and links by role.
+# Since 3.2.0 `member_of`, `employs`, `published_by`, `appears_in`, `located_at` say which end gathers the other in the Story
+# view of a case (`bundle`, cases.md D1130).
 key: investigation
 name: Investigation
 names: {fr: "Enquête"}
-version: "3.1.0"
+version: "3.2.0"
 description: People, organizations, events with approximate dates, sourced claims and hypotheses — for cases, newsrooms and root-cause analyses.
 descriptions: {fr: "Personnes, organisations, événements datés au plus juste, affirmations sourcées et hypothèses — pour les enquêtes, les rédactions et les analyses de cause racine."}
 types:
@@ -193,6 +195,7 @@ link_types:
     one_target: true
   - key: located_at
     name: is located at
+    bundle: target
     names: {fr: "se trouve à"}
     inverse_name: is the location of
     inverse_names: {fr: "est l'emplacement de"}
@@ -215,6 +218,7 @@ link_types:
   - key: member_of
     role: member_of
     name: is a member of
+    bundle: target
     names: {fr: "est membre de"}
     inverse_name: has as member
     inverse_names: {fr: "a pour membre"}
@@ -228,6 +232,7 @@ link_types:
   - key: employs
     role: employs
     name: employs
+    bundle: source
     names: {fr: "emploie"}
     inverse_name: works for
     inverse_names: {fr: "travaille pour"}
@@ -299,6 +304,7 @@ link_types:
   - key: appears_in
     role: appears_in
     name: appears in
+    bundle: target
     names: {fr: "apparaît dans"}
     inverse_name: shows
     inverse_names: {fr: "montre"}
@@ -311,6 +317,7 @@ link_types:
   - key: published_by
     role: published_by
     name: is published by
+    bundle: target
     names: {fr: "publié par"}
     inverse_name: published
     inverse_names: {fr: "a publié"}

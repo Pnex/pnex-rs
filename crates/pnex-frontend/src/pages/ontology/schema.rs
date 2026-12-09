@@ -5,7 +5,7 @@
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::ontology::api::{LinkTypeView, ObjectTypeView};
-use pnex_core::ontology::{LinkTypeDef, PropertyKind, TypeSet};
+use pnex_core::ontology::{BundleEnd, LinkTypeDef, PropertyKind, TypeSet};
 use serde_json::{Map, Value};
 
 use crate::api;
@@ -290,6 +290,7 @@ fn LinkTypeForm(
     let mut one_source = use_signal(|| false);
     let mut evidence = use_signal(|| false);
     let mut propagates = use_signal(|| false);
+    let mut bundle = use_signal(String::new);
     let mut busy = use_signal(|| false);
     let mut errors = use_signal(Map::<String, Value>::new);
     let err = move |f: &str| {
@@ -326,6 +327,11 @@ fn LinkTypeForm(
             propose_erase_targets: false,
             member_only: false,
             propagates_failure: propagates(),
+            bundle: match bundle().as_str() {
+                "source" => Some(BundleEnd::Source),
+                "target" => Some(BundleEnd::Target),
+                _ => None,
+            },
             attributes: Vec::new(),
         };
         busy.set(true);
@@ -432,6 +438,18 @@ fn LinkTypeForm(
                         onchange: move |e| propagates.set(e.checked()),
                     }
                     {t!("onto-propagates-failure")}
+                }
+                div {
+                    label { class: LABEL, r#for: "onto-link-bundle", {t!("onto-bundle")} }
+                    select {
+                        id: "onto-link-bundle",
+                        class: INPUT,
+                        onchange: move |e| bundle.set(e.value()),
+                        option { value: "", {t!("onto-bundle-none")} }
+                        option { value: "source", {t!("onto-bundle-source")} }
+                        option { value: "target", {t!("onto-bundle-target")} }
+                    }
+                    p { class: "mt-1 text-xs text-slate", {t!("onto-bundle-help")} }
                 }
             }
         }

@@ -201,6 +201,7 @@ mod m20261205_000206_pipeline_jobs_by_org;
 mod m20261206_000207_secret_data_keys;
 mod m20261206_000208_llm_provider_capabilities;
 mod m20261208_000209_dataset_compaction;
+mod m20261209_000210_case_story_layout;
 
 pub struct Migrator;
 
@@ -398,6 +399,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261206_000207_secret_data_keys::Migration),
             Box::new(m20261206_000208_llm_provider_capabilities::Migration),
             Box::new(m20261208_000209_dataset_compaction::Migration),
+            Box::new(m20261209_000210_case_story_layout::Migration),
         ]
     }
 }

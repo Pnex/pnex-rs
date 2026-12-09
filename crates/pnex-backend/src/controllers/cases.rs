@@ -925,7 +925,7 @@ async fn expand(
     tag = "cases",
     operation_id = "cases_layout_get",
     summary = "Get the hand-made layout of the case graph",
-    description = "Node positions `[x, y]` by object id, as the team arranged them; empty = automatic layout. Any org member.",
+    description = "Node positions `[x, y]` by object id, as the team arranged them (empty = automatic layout), and the display choices of the Story view (bundles closed, pinned, hidden types). Any org member.",
     params(("id" = String, Path, format = "uuid", description = "Case object id (UUID)")),
     responses(
         (status = 200, body = pnex_core::ontology::api::CaseLayout),
@@ -953,12 +953,12 @@ async fn layout(
     tag = "cases",
     operation_id = "cases_layout_save",
     summary = "Save the layout of the case graph",
-    description = "Replaces the node positions of the case graph (empty map = back to the automatic layout). Needs a writer role.",
+    description = "Replaces the node positions of the case graph (empty map = back to the automatic layout) and the display choices of the Story view. Needs a writer role.",
     params(("id" = String, Path, format = "uuid", description = "Case object id (UUID)")),
     request_body = pnex_core::ontology::api::CaseLayout,
     responses(
         (status = 200, body = pnex_core::ontology::api::CaseLayout),
-        (status = 400, description = "Invalid `positions` (field → token)", body = crate::openapi::ErrorDetail),
+        (status = 400, description = "Invalid `positions` or `story` (field → token)", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`ontology-write-forbidden`", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail)
     ),

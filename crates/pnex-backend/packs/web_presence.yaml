@@ -18,10 +18,12 @@
 # below 40 nothing. A rejected site is never proposed again.
 # Since 2.0.0 every identifier is English (breaking).
 # Since 3.0.0 the model answers YES, NO or MAYBE (breaking).
+# Since 3.1.0 `has_website` say which end gathers the other in the Story
+# view of a case (`bundle`, cases.md D1130).
 key: web_presence
 name: Web presence
 names: {fr: "Présence web"}
-version: "3.0.2"
+version: "3.1.0"
 requires: [companies]
 description: "The website of each organization: candidates found by search or from e-mail domains, checked on the site itself, confirmed by a human before any crawl."
 descriptions: {fr: "Le site web de chaque organisation : candidats trouvés par recherche ou par le domaine des e-mails, vérifiés sur le site lui-même, confirmés par un humain avant tout parcours."}
@@ -68,6 +70,7 @@ types:
 link_types:
   - key: has_website
     name: has as website
+    bundle: source
     names: {fr: "a pour site"}
     inverse_name: is the website of
     inverse_names: {fr: "est le site de"}

@@ -314,6 +314,7 @@ config:
   layout: elk
 ---
 flowchart LR
+  T[Arbre de containment] --> C
   R[Relations entre membres] --> L{type de lien déclare bundle ?}
   L -->|non| X[ignorée par l'Histoire]
   L -->|oui| C[conteneur = bout déclaré]
@@ -325,7 +326,7 @@ flowchart LR
   O --> D
 ```
 
-Un faisceau vient des liens entre membres du dossier. Il ne lit pas l'arbre de containment (D180), qui range seulement des dossiers. Le conteneur doit être membre du dossier. Pour regrouper, ajoutez au dossier l'organisation, le site web ou la chaîne.
+Un faisceau vient de deux sources. La première est un lien de faisceau entre deux membres. La seconde est l'arbre de containment (D180) : un site contient ses lignes, une ligne ses machines. Un parent de l'arbre regroupe ses enfants sans date. Le conteneur doit être membre du dossier. Pour regrouper, ajoutez au dossier l'organisation, le site ou la chaîne.
 
 Le dessin suit ces règles :
 
@@ -499,7 +500,7 @@ Histoire en faisceaux (D1130–D1134) :
 | # | Décision | Choix actuel |
 |---|---|---|
 | D1130 | Faisceau déclaré par le type de lien | champ `bundle` (`source` ou `target`) dans le pack ; liste de rôles écartée (un rôle = un seul type de lien par org) |
-| D1131 | Liens seulement, conteneur membre | l'arbre de containment ne sert pas ; le conteneur doit être membre du dossier |
+| D1131 | Liens et containment, conteneur membre | lien de faisceau daté, ou parent de l'arbre sans date ; le conteneur doit être membre du dossier |
 | D1132 | Un faisceau à la fois | épingle du dossier, sinon le lien le plus ancien ; imbrication sur 3 niveaux |
 | D1133 | Couleurs et icônes du thème | six teintes `color-family-*` (remplace `ACTOR_COLORS`, clôt Q-T3) ; icône `icon` du type sur chaque fil |
 | D1134 | Choix enregistrés avec le dossier | `CaseLayout.story` dans `case_layouts`, partagé par l'équipe, gardé par *Réorganiser* |

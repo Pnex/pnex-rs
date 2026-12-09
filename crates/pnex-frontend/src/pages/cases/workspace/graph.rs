@@ -17,8 +17,7 @@ use std::collections::{HashMap, HashSet};
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::ontology::api::{
-    CaseAttachInput, CaseLayout, CaseWorkspace, ExpandFacet, ExpandInput, ExpandResult, LinkView,
-    ObjectRef,
+    CaseAttachInput, CaseWorkspace, ExpandFacet, ExpandInput, ExpandResult, LinkView, ObjectRef,
 };
 use pnex_core::ontology::layout::{force_layout, LayoutNode};
 use pnex_core::ontology::REL_IN_CASE;
@@ -568,11 +567,6 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
         let id = ws.case_id.peek().clone();
         async move { api::cases::relations(&id).await.unwrap_or_default() }
     });
-    // The arrangement the team saved, applied once before the first layout.
-    let saved = use_resource(move || {
-        let id = ws.case_id.peek().clone();
-        async move { api::cases::layout(&id).await.unwrap_or_default() }
-    });
     let mut seeded = use_signal(|| false);
     // Sigma renderer: None while it mounts, then whether it took (else SVG).
     let mut sigma = use_signal(|| None::<bool>);
@@ -609,7 +603,8 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
         let _ = relayout();
         let svg = sigma() == Some(false);
         let Some(w) = (ws.data)() else { return };
-        let Some(saved) = saved.read().clone() else {
+        // The arrangement the team saved, applied once before the first layout.
+        let Some(saved) = (ws.layout)() else {
             return;
         };
         let rel = relations.read().clone().unwrap_or_default();
@@ -656,15 +651,7 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
     });
     // Saves the arrangement (none = back to the automatic layout).
     let save = move |p: HashMap<String, (f64, f64)>| {
-        let id = ws.case_id.peek().clone();
-        let input = CaseLayout {
-            positions: p.into_iter().collect(),
-        };
-        spawn(async move {
-            if let Err(e) = api::cases::save_layout(&id, &input).await {
-                toasts::error(e);
-            }
-        });
+        ws.save_layout(|l| l.positions = p.into_iter().collect());
     };
     // Neighbours of `node` not shown yet, offered for an expansion.
     let open_offer = move |node: String, title: String, shown: Vec<String>| {
@@ -1412,6 +1399,7 @@ mod tests {
             parents: Vec::new(),
             children: Vec::new(),
             checks: Vec::new(),
+            contained: Default::default(),
         }
     }
 

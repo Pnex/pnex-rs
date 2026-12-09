@@ -2,10 +2,12 @@
 # parts and at what price, who carries out a work order. Suppliers and
 # contractors are the organizations of the graph, technicians its people:
 # one record per company or person, shared with every other pack.
+# Since 1.3.0 `operates` say which end gathers the other in the Story
+# view of a case (`bundle`, cases.md D1130).
 key: maintenance_partners
 name: Maintenance partners
 names: {fr: "Partenaires de maintenance"}
-version: "1.2.0"
+version: "1.3.0"
 requires: [maintenance, investigation]
 description: "Suppliers of spare parts with their prices, references and lead times; technicians and contractors of work orders; the customer who operates each site. Questions: who sells this part cheapest? Which work orders are assigned to this technician? Which sites does this customer operate?"
 descriptions: {fr: "Les fournisseurs des pièces détachées avec leurs prix, références et délais ; les techniciens et sous-traitants des ordres de travail ; le client qui exploite chaque site. Questions : qui vend cette pièce le moins cher ? Quels ordres de travail sont confiés à ce technicien ? Quels sites ce client exploite-t-il ?"}
@@ -52,6 +54,7 @@ link_types:
   # for in-house maintenance; a person for a private customer.
   - key: operates
     name: operates
+    bundle: source
     names: {fr: "exploite"}
     inverse_name: is operated by
     inverse_names: {fr: "est exploité par"}

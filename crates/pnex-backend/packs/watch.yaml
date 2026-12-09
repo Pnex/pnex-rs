@@ -12,10 +12,12 @@
 # An item of a company's own source reaches the company through the source
 # (`from_source` then `source_of`); an item found elsewhere is linked by a
 # flow (`item_about`, proposed when the match is uncertain).
+# Since 1.2.0 `from_source` say which end gathers the other in the Story
+# view of a case (`bundle`, cases.md D1130).
 key: watch
 name: Watch
 names: {fr: "Veille"}
-version: "1.1.0"
+version: "1.2.0"
 requires: [investigation]
 description: "News items about the objects followed, the sources they come from, and shows with their organizers and exhibitors. Questions: what is new about this company? Which shows are coming, and who exhibits?"
 descriptions: {fr: "Les actualités des objets suivis, les sources d'où elles viennent, et les salons avec leurs organisateurs et leurs exposants. Questions : quoi de neuf sur cette société ? Quels salons arrivent, et qui expose ?"}
@@ -77,6 +79,7 @@ link_types:
     to_types: "*"
   - key: from_source
     name: comes from
+    bundle: target
     names: {fr: "provient de"}
     inverse_name: brought
     inverse_names: {fr: "a apporté"}

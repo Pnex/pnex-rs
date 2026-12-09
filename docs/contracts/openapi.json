@@ -4813,6 +4813,14 @@
         ],
         "type": "string"
       },
+      "BundleEnd": {
+        "description": "End of a link that gathers the other one (cases.md D1130).",
+        "enum": [
+          "source",
+          "target"
+        ],
+        "type": "string"
+      },
       "CalibrationBin": {
         "description": "A tenth of the probability axis (D925).",
         "properties": {
@@ -5477,6 +5485,10 @@
               "type": "string"
             },
             "type": "object"
+          },
+          "story": {
+            "$ref": "#/components/schemas/StoryLayout",
+            "description": "Display choices of the Story view, shared by the team (cases.md D1134)."
           }
         },
         "required": [
@@ -5913,6 +5925,16 @@
               "$ref": "#/components/schemas/CaseChild"
             },
             "type": "array"
+          },
+          "contained": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Containment among members (D42, cases.md D1131): member id → id of\nits parent, when the parent is a member too.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
           },
           "events": {
             "items": {
@@ -15011,6 +15033,10 @@
               "$ref": "#/components/schemas/PropertyDef"
             },
             "type": "array"
+          },
+          "bundle": {
+            "$ref": "#/components/schemas/BundleEnd",
+            "description": "The end that gathers the other in the Story view of a case\n(cases.md D1130): an organization its staff, a website its pages."
           },
           "erase_sources": {
             "description": "Erasing a target whose title is personal also erases the sources of\nthese links, open or closed: they hold what that person said or did\n(crm.md D610).",
@@ -34225,6 +34251,40 @@
         ],
         "type": "string"
       },
+      "StoryLayout": {
+        "description": "Display choices of the Story view of a case (cases.md D1130–D1134).",
+        "properties": {
+          "closed": {
+            "description": "Ids of the bundles drawn closed, as one line.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "flat": {
+            "description": "Threads only, no bundles.",
+            "type": "boolean"
+          },
+          "hidden": {
+            "description": "Type keys left out of the open bundles.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "pins": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Member id → id of the bundle it runs in when several hold it at once.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
       "StreamHealth": {
         "description": "Capture health of an enabled stream, computed when read (D160, §9).",
         "properties": {
@@ -50076,7 +50136,7 @@
     },
     "/api/v1/cases/{id}/layout": {
       "get": {
-        "description": "Node positions `[x, y]` by object id, as the team arranged them; empty = automatic layout. Any org member.",
+        "description": "Node positions `[x, y]` by object id, as the team arranged them (empty = automatic layout), and the display choices of the Story view (bundles closed, pinned, hidden types). Any org member.",
         "operationId": "cases_layout_get",
         "parameters": [
           {
@@ -50154,7 +50214,7 @@
         "x-pnex-as-of": "current_only"
       },
       "put": {
-        "description": "Replaces the node positions of the case graph (empty map = back to the automatic layout). Needs a writer role.",
+        "description": "Replaces the node positions of the case graph (empty map = back to the automatic layout) and the display choices of the Story view. Needs a writer role.",
         "operationId": "cases_layout_save",
         "parameters": [
           {
@@ -50207,7 +50267,7 @@
                 }
               }
             },
-            "description": "Invalid `positions` (field → token)"
+            "description": "Invalid `positions` or `story` (field → token)"
           },
           "401": {
             "content": {

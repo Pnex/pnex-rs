@@ -257,12 +257,25 @@ pub struct LinkTypeDef {
     /// open at the instant of the cause.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub propagates_failure: bool,
+    /// The end that gathers the other in the Story view of a case
+    /// (cases.md D1130): an organization its staff, a website its pages.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bundle: Option<BundleEnd>,
     /// Shared concept this link type stands for (D441, [`roles::LINK`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub role: Option<String>,
     /// Attributes carried by each link (scalar properties only).
     #[serde(default)]
     pub attributes: Vec<PropertyDef>,
+}
+
+/// End of a link that gathers the other one (cases.md D1130).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum BundleEnd {
+    Source,
+    Target,
 }
 
 impl LinkTypeDef {
@@ -737,6 +750,7 @@ pub fn system_link_types() -> Vec<LinkTypeDef> {
         propose_erase_targets: false,
         member_only: false,
         propagates_failure: false,
+        bundle: None,
         role: None,
         attributes: Vec::new(),
     };

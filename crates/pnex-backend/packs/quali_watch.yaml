@@ -45,10 +45,12 @@
 # the install (D123). A deterministic rule writes its finding `proposed`
 # (create only: a reviewed finding is never reset); an LLM rule must write
 # `to_validate` with its word-for-word excerpt and locator.
+# Since 3.11.0 `page_of`, `module_of` say which end gathers the other in the Story
+# view of a case (`bundle`, cases.md D1130).
 key: quali_watch
 name: Partner network watch
 names: {fr: "Veille du réseau de partenaires"}
-version: "3.10.0"
+version: "3.11.0"
 requires: [companies_fr, web_presence]
 extends:
   - type: organization
@@ -341,6 +343,7 @@ link_types:
       - { key: state_date, name: State changed on, names: {fr: "État modifié le"}, kind: date }
   - key: page_of
     name: is a page of
+    bundle: target
     names: {fr: "est une page de"}
     inverse_name: has as page
     inverse_names: {fr: "a pour page"}
@@ -474,6 +477,7 @@ link_types:
     one_target: true
   - key: module_of
     name: is a module of
+    bundle: target
     names: {fr: "est un module de"}
     inverse_name: has as module
     inverse_names: {fr: "a pour module"}
