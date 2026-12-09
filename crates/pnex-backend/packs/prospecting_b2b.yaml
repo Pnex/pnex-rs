@@ -75,7 +75,7 @@
 key: prospecting_b2b
 name: B2B account mapping
 names: {fr: "Cartographie commerciale"}
-version: "4.9.0"
+version: "4.10.0"
 requires: [companies, web_presence, watch]
 description: "Accounts as a dated network: group and subsidiaries, sites with their commercial status, contacts by persona, who recommended whom. Questions: which subsidiaries of this group have no contact yet? Who follows this account? Which sites are customers?"
 descriptions: {fr: "Les comptes vus comme un réseau daté : groupe et filiales, sites avec leur statut commercial, contacts par persona, qui a recommandé qui. Questions : quelles filiales de ce groupe n'ont encore aucun contact ? Qui suit ce compte ? Quels sites sont clients ?"}
@@ -363,6 +363,14 @@ types:
         indexed: true
       - { key: place, name: Place, names: {fr: "Lieu"}, kind: text, max_len: 255, classification: personal }
       - { key: next_step, name: Next step, names: {fr: "Suite donnée"}, kind: text, max_len: 2000, classification: personal }
+      # Set when the meeting is put aside (trash): kept, with why, so the choice can be counted.
+      - key: discard_reason
+        name: Discard reason
+        names: {fr: "Motif de mise à l'écart"}
+        kind: enum
+        values: [no_show, not_interested, not_a_fit, duplicate, other]
+        labels: {no_show: {fr: "Ne s'est pas présenté", en: "No-show"}, not_interested: {fr: "Pas intéressé", en: "Not interested"}, not_a_fit: {fr: "Hors cible", en: "Not a fit"}, duplicate: {fr: "Doublon", en: "Duplicate"}, other: {fr: "Autre", en: "Other"}}
+        indexed: true
       # Not personal on purpose: it survives an erasure so an update of the same
       # invitation hits the erased meeting, refused, instead of recreating it.
       # To review if an organizer's calendar puts an address in its UIDs.
