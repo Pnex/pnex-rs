@@ -11,6 +11,7 @@ const ENGINE_WORDS: &[(&str, &str)] = &[
     ("media", "media library, routes and ingestion"),
     ("site", "site recipes and crawls name the website they read"),
     ("line", "chart widget kind, error line numbers"),
+    ("activity", "icon name a pack type may declare (type icons, D1133)"),
     ("controls", "surfaces controls (D123)"),
     ("about", "about: URLs in the browser guard"),
     ("watch", "a site's reserved path (/watch) in the browser agent"),
