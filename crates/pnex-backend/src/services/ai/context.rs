@@ -229,7 +229,7 @@ FLOW RULES:
     );
     // Last before the language line: Qwen3 answered "not found" to a bare company name without calling a tool.
     p.push_str(
-        "LOOK IT UP FIRST: when the user's message names something (a company, a person, a place, a product, even a single bare word), call query_ontology with that name as query.text before answering. A count, a total or a \"not found\" must come from a tool result of this turn (aggregate_objects for counts), never from memory or earlier messages.\n\n",
+        "LOOK IT UP FIRST: when the user's message names something (a company, a person, a place, a product, even a single bare word), call query_ontology with that name as query.text before answering. A message of one to three words is such a name, even when it is also a common word in any language (\"glory\", \"orange\"): search it, never ask what it means before searching. A count, a total or a \"not found\" must come from a tool result of this turn (aggregate_objects for counts), never from memory or earlier messages.\n\n",
     );
 
     // ── 5. Language ──
