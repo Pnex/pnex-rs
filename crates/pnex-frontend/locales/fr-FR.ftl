@@ -882,6 +882,7 @@ flow-usage-mem-none = Mémoire non mesurée : ce flow n'a pas de fonction.
 flow-usage-mem-curve = Pic mémoire par heure
 flow-usage-calls = { $n } appels de fonctions
 flow-usage-llm-none = Aucun appel LLM.
+flow-usage-llm-unavailable = Consommation LLM indisponible : la télémétrie n'a pas répondu.
 flow-usage-note = Mesure toutes les 60 s. La mémoire des nœuds autres que les fonctions n'est pas mesurée.
 flows-col-cpu = CPU 7 j
 llm-usage-assistant = Assistant

@@ -130,13 +130,17 @@ pub fn FlowUsageChip(flow_id: i64) -> Element {
             .await
             .ok()
             .map(|s| s.rows)
-            .unwrap_or_default()
     });
     let Some(usage) = usage.value().read().clone() else {
         return rsx! {};
     };
-    let llm_rows = llm.value().read().clone().unwrap_or_default();
-    let llm_line = usage_text(&llm_rows);
+    // `None` = still loading, `Some(None)` = the telemetry store did not answer.
+    let llm_state = llm.value().read().clone();
+    let llm_rows = llm_state.clone().flatten().unwrap_or_default();
+    let llm_line = match llm_state {
+        Some(None) => Some(t!("flow-usage-llm-unavailable").to_string()),
+        _ => usage_text(&llm_rows),
+    };
     let llm_cost = costs(&llm_rows.iter().collect::<Vec<_>>());
     let FlowUsage { totals, points, .. } = usage.unwrap_or(FlowUsage {
         window_days: FLOW_DAYS as i32,

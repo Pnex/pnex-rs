@@ -883,6 +883,7 @@ flow-usage-mem-none = Memory not measured: this flow has no function.
 flow-usage-mem-curve = Memory peak per hour
 flow-usage-calls = { $n } function calls
 flow-usage-llm-none = No LLM call.
+flow-usage-llm-unavailable = LLM consumption unavailable: the telemetry store did not answer.
 flow-usage-note = Measured every 60 s. The memory of nodes other than functions is not measured.
 flows-col-cpu = CPU 7 d
 llm-usage-assistant = Assistant
