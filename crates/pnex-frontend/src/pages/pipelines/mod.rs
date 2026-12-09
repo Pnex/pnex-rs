@@ -49,7 +49,7 @@ const GOOD: &str = "bg-green-50 text-green-800 border-green-200";
 const BAD: &str = "bg-red-50 text-alarm border-red-200";
 const WAITING: &str = "bg-gray-50 text-slate border-line";
 const CHIP: &str = "rounded-full border border-line bg-surface px-2.5 py-1 text-xs text-slate hover:bg-gray-50 active:scale-[0.97] transition-transform duration-150 ease-out";
-const CHIP_ON: &str = "rounded-full border border-signal bg-signal-soft px-2.5 py-1 text-xs text-signal active:scale-[0.97] transition-transform duration-150 ease-out";
+const CHIP_ON: &str = "rounded-full border border-signal bg-signal-soft px-2.5 py-1 text-xs text-signal-800 active:scale-[0.97] transition-transform duration-150 ease-out";
 
 pub(super) fn tone(good: bool, bad: bool) -> &'static str {
     match (good, bad) {
