@@ -24,13 +24,21 @@ const MAX_EVENT_ROWS: usize = 12;
 const MAX_SIGNAL_ROWS: usize = 4;
 const EVENTS: &str = "events";
 const SIGNALS: &str = "signals";
-/// Categorical colours of the tracked members (distinct from state colours).
-pub(super) const ACTOR_COLORS: [&str; 8] = [
-    "#5b4fc4", "#a3478f", "#7a6a12", "#9a4d1c", "#3d6b2f", "#6b4f8a", "#8a3b3b", "#2f5f7a",
+/// The graph family tones in light theme, in `Family::ALL` order (cases.md
+/// D1133): for the map, whose WebGL paint reads no CSS variable.
+pub(super) const ACTOR_COLORS: [&str; 6] = [
+    "#0e7c9c", "#4a6390", "#7b5a94", "#3d7266", "#a4573a", "#5e6a77",
 ];
 
-/// Colour of a tracked member, by its order in the tracks.
+/// Colour of a member by its order: a graph family tone, which follows the
+/// theme (cases.md D1133).
 pub(super) fn actor_color(i: usize) -> &'static str {
+    let all = crate::components::graph_style::Family::ALL;
+    all[i % all.len()].color()
+}
+
+/// The same colour as a hex value, for the map.
+pub(super) fn actor_hex(i: usize) -> &'static str {
     ACTOR_COLORS[i % ACTOR_COLORS.len()]
 }
 
@@ -616,5 +624,39 @@ fn MiniBar() -> Element {
                 icons::ChevronUp { class: "h-4 w-4" }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ACTOR_COLORS;
+
+    /// The map's hex tones are the light theme's family tones, in order.
+    #[test]
+    fn map_colours_are_the_family_tones() {
+        let css = include_str!("../../../../style/tailwind.css");
+        let token = |name: &str| {
+            let line = css
+                .lines()
+                .find(|l| l.trim_start().starts_with(&format!("--color-{name}:")))
+                .unwrap_or_else(|| panic!("no --color-{name}"));
+            line.split(':')
+                .nth(1)
+                .unwrap()
+                .split(';')
+                .next()
+                .unwrap()
+                .trim()
+                .to_string()
+        };
+        let tones = [
+            token("signal-600"),
+            token("family-transform"),
+            token("family-ai"),
+            token("family-data"),
+            token("family-action"),
+            token("gray-500"),
+        ];
+        assert_eq!(ACTOR_COLORS.map(String::from), tones);
     }
 }

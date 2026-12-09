@@ -13,7 +13,7 @@ use pnex_core::geo_area::GeoArea;
 use pnex_core::ontology::api::CaseTrack;
 use serde_json::json;
 
-use super::{model, timeline::actor_color, Sel, Ws};
+use super::{model, timeline::actor_hex, Sel, Ws};
 use crate::api;
 use crate::components::map_panel::{MapPanel, MapPanelRow, MapPanelToggle};
 use crate::map_viewer::{self, MapItem, MapOpts};
@@ -37,7 +37,7 @@ fn tracks_payload(
                 .iter()
                 .map(|seg| seg.iter().map(|p| (p.lon, p.lat, p.t_ms)).collect())
                 .collect();
-            json!({ "id": t.object.id, "color": actor_color(i), "segments": segments })
+            json!({ "id": t.object.id, "color": actor_hex(i), "segments": segments })
         })
         .collect();
     json!({ "recentMs": (window.1 - window.0) / RECENT_SHARE, "tracks": tracks })
@@ -376,7 +376,7 @@ pub(super) fn CaseMap() -> Element {
                                     span { class: "flex w-5 shrink-0 justify-center",
                                         span {
                                             class: "h-2.5 w-2.5 rounded-full",
-                                            style: "background: {super::timeline::ACTOR_COLORS[1]}",
+                                            style: "background: {super::timeline::actor_color(1)}",
                                         }
                                     }
                                 } else {
@@ -460,7 +460,7 @@ mod tests {
         let p = tracks_payload(&[track("a"), track("b")], Some("b"), (0, 10_000));
         assert_eq!(p["recentMs"], 1_000);
         assert_eq!(p["tracks"].as_array().unwrap().len(), 1);
-        assert_eq!(p["tracks"][0]["color"], actor_color(1));
+        assert_eq!(p["tracks"][0]["color"], actor_hex(1));
         assert_eq!(p["tracks"][0]["segments"][0][1], json!([2.1, 48.1, 1_500]));
     }
 }

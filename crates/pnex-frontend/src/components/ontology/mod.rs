@@ -187,6 +187,33 @@ pub fn TypeIcon(icon: String, class: Option<String>) -> Element {
         "file-text" => rsx! {
             icons::FileText { class: c }
         },
+        "file" => rsx! {
+            icons::File { class: c }
+        },
+        "chart" => rsx! {
+            icons::ChartLine { class: c }
+        },
+        "package" | "box" => rsx! {
+            icons::Package { class: c }
+        },
+        "sparkles" => rsx! {
+            icons::Sparkles { class: c }
+        },
+        "shield-alert" => rsx! {
+            icons::ShieldAlert { class: c }
+        },
+        "play" => rsx! {
+            icons::Play { class: c }
+        },
+        "list" => rsx! {
+            icons::List { class: c }
+        },
+        "calendar" => rsx! {
+            icons::Calendar { class: c }
+        },
+        "activity" => rsx! {
+            icons::Activity { class: c }
+        },
         _ => rsx! {
             icons::Cube { class: c }
         },
@@ -216,6 +243,16 @@ pub const ICON_NAMES: &[&str] = &[
     "landmark",
     "newspaper",
     "file-text",
+    "file",
+    "chart",
+    "package",
+    "box",
+    "sparkles",
+    "shield-alert",
+    "play",
+    "list",
+    "calendar",
+    "activity",
 ];
 
 /// Icon of a system type key.
@@ -380,26 +417,33 @@ mod tests {
         assert_eq!(enum_label(""), "");
     }
 
+    /// Every icon a shipped pack declares is offered and drawn, none falls
+    /// back to the cube unseen (cases.md requirement 21).
     #[test]
     fn every_pack_icon_is_drawn() {
-        let packs = [
-            include_str!("../../../../pnex-backend/packs/investigation.yaml"),
-            include_str!("../../../../pnex-backend/packs/maintenance.yaml"),
-            include_str!("../../../../pnex-backend/packs/media_coverage.yaml"),
-            include_str!("../../../../pnex-backend/packs/companies.yaml"),
-            include_str!("../../../../pnex-backend/packs/companies_fr.yaml"),
-            include_str!("../../../../pnex-backend/packs/quali_watch.yaml"),
-            include_str!("../../../../pnex-backend/packs/prospecting_b2b.yaml"),
-            include_str!("../../../../pnex-backend/packs/crm.yaml"),
-        ];
-        for line in packs.iter().flat_map(|p| p.lines()) {
-            if let Some(icon) = line.trim().strip_prefix("icon:") {
-                let icon = icon.trim();
-                assert!(
-                    ICON_NAMES.contains(&icon),
-                    "pack icon `{icon}` falls back to the cube"
-                );
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../pnex-backend/packs");
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().and_then(|e| e.to_str()) != Some("yaml") {
+                continue;
             }
+            for line in std::fs::read_to_string(&path).unwrap().lines() {
+                if let Some(icon) = line.trim().strip_prefix("icon:") {
+                    let icon = icon.trim();
+                    assert!(
+                        ICON_NAMES.contains(&icon),
+                        "pack icon `{icon}` ({path:?}) falls back to the cube"
+                    );
+                }
+            }
+        }
+        let src = include_str!("mod.rs");
+        for name in ICON_NAMES.iter().filter(|n| **n != "cube") {
+            let arm = [format!("\"{name}\" =>"), format!("\"{name}\" |")];
+            assert!(
+                arm.iter().any(|a| src.contains(a.as_str())),
+                "`{name}` has no drawing in TypeIcon"
+            );
         }
     }
 

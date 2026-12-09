@@ -3,6 +3,7 @@
 //! palette, the links graph and the map with the undated pieces, and the
 //! inspector. Every gesture is one server call returning the workspace.
 
+mod bundles;
 mod checks;
 mod frame;
 mod graph;
@@ -18,6 +19,7 @@ mod palette;
 mod purge;
 mod snapshots;
 mod story;
+mod story_bundles;
 mod timeline;
 
 use std::future::Future;
@@ -179,6 +181,10 @@ impl Ws {
         let mut next = layout.peek().clone().unwrap_or_default();
         change(&mut next);
         layout.set(Some(next.clone()));
+        // A reader rearranges for themselves: nothing is saved.
+        if !self.can_write {
+            return;
+        }
         let id = self.id();
         self.spawn(async move {
             if let Err(e) = api::cases::save_layout(&id, &next).await {

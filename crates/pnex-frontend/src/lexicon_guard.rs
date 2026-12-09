@@ -33,6 +33,14 @@ struct Rule {
 const INFRA_PAGES: &[&str] = &["system-", "admin-", "err-o2-", "toast-system-"];
 
 const RULES: &[Rule] = &[
+    // cases.md D1130: a member that gathers others in the Story view is a
+    // « Faisceau » (« groupe » is a group of flow nodes).
+    Rule {
+        scope: Scope::Fr,
+        term: "grappe",
+        use_instead: "faisceau",
+        allowed_keys: &[],
+    },
     // pipelines.md D1116: the small files of a Table rewritten as big ones
     // with the same rows are a « Compaction » in both languages.
     Rule {

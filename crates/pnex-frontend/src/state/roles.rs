@@ -1,11 +1,13 @@
 //! Roles of the current org's types and link types (external-apps.md D441): the
 //! UI names a shared concept (`roles::PERSON`) and asks which type carries it,
 //! never a pack's key. Loaded per org by [`use_roles`], again after a pack
-//! install ([`reload`]).
+//! install ([`reload`]). The same load keeps what the views draw from the
+//! schema: the icon of each type, the gathering end of each link type.
 
 use std::collections::BTreeMap;
 
 use dioxus::prelude::*;
+use pnex_core::ontology::BundleEnd;
 
 use crate::state::org;
 
@@ -16,6 +18,10 @@ struct Roles {
     types: BTreeMap<String, String>,
     /// Role → link type key.
     links: BTreeMap<String, String>,
+    /// Type key → icon name (D176).
+    icons: BTreeMap<String, String>,
+    /// Link type key → the end that gathers the other (cases.md D1130).
+    bundles: BTreeMap<String, BundleEnd>,
 }
 
 static ROLES: GlobalSignal<Option<Roles>> = GlobalSignal::new(|| None);
@@ -55,6 +61,18 @@ pub fn link_keys(roles: &[&str]) -> Vec<String> {
         .collect()
 }
 
+/// Icon name of a type (`cube` before the schema arrives).
+pub fn icon(type_key: &str) -> String {
+    loaded()
+        .and_then(|r| r.icons.get(type_key).cloned())
+        .unwrap_or_else(|| crate::components::ontology::system_icon(type_key).to_string())
+}
+
+/// The end of a link type that gathers the other in the Story view.
+pub fn bundle_end(link_key: &str) -> Option<BundleEnd> {
+    loaded().and_then(|r| r.bundles.get(link_key).copied())
+}
+
 /// Is `type_key` the type carrying `role`?
 pub fn is(type_key: &str, role: &str) -> bool {
     !type_key.is_empty() && type_key == self::type_key(role)
@@ -84,6 +102,19 @@ pub fn use_roles() {
             };
             *ROLES.write() = Some(Roles {
                 org_id,
+                icons: types
+                    .iter()
+                    .map(|t| {
+                        (
+                            t.def.key.clone(),
+                            crate::components::ontology::icon_of(&t.def),
+                        )
+                    })
+                    .collect(),
+                bundles: links
+                    .iter()
+                    .filter_map(|l| Some((l.def.key.clone(), l.def.bundle?)))
+                    .collect(),
                 types: types
                     .into_iter()
                     .filter_map(|t| Some((t.def.role?, t.def.key)))

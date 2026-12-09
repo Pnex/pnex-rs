@@ -10,16 +10,17 @@ use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::ontology::api::{CaseWorkspace, ObjectRef};
 
+use super::story_bundles::{case_holds, BundledStory, BundlesChoice, Tile};
 use super::{model, timeline::actor_color, Sel, Ws};
 
-const LEFT: f64 = 250.0;
-const TOP: f64 = 110.0;
-const COL_W: f64 = 64.0;
+pub(super) const LEFT: f64 = 250.0;
+pub(super) const TOP: f64 = 110.0;
+pub(super) const COL_W: f64 = 64.0;
 const GAP: f64 = 46.0;
 const TIGHT: f64 = 16.0;
-const BOTTOM: f64 = 170.0;
+pub(super) const BOTTOM: f64 = 170.0;
 /// Threads shown before "show all".
-const TOP_ACTORS: usize = 12;
+pub(super) const TOP_ACTORS: usize = 12;
 /// Context objects, not actors: they never get a thread. Roles of types (D441),
 /// then native kinds.
 const NOT_ACTOR_ROLES: [&str; 5] = [
@@ -32,7 +33,7 @@ const NOT_ACTOR_ROLES: [&str; 5] = [
 const NOT_ACTORS: [&str; 3] = ["map_pin", "doc", "demand"];
 
 /// Actors of the case by number of events, most present first.
-fn actors(w: &CaseWorkspace) -> Vec<(ObjectRef, usize)> {
+pub(super) fn actors(w: &CaseWorkspace) -> Vec<(ObjectRef, usize)> {
     let mut count: HashMap<String, (ObjectRef, usize)> = HashMap::new();
     for e in &w.events {
         for a in &e.attachments {
@@ -56,7 +57,7 @@ fn actors(w: &CaseWorkspace) -> Vec<(ObjectRef, usize)> {
 }
 
 /// `DD/MM` of a `YYYY-MM-DD` day.
-fn day_month(day: &str) -> String {
+pub(super) fn day_month(day: &str) -> String {
     format!(
         "{}/{}",
         day.get(8..10).unwrap_or(""),
@@ -65,7 +66,7 @@ fn day_month(day: &str) -> String {
 }
 
 /// SVG path of a thread through its column positions (smooth steps).
-fn thread_path(ys: &[f64]) -> String {
+pub(super) fn thread_path(ys: &[f64]) -> String {
     let x = |c: usize| LEFT + c as f64 * COL_W;
     let mut d = format!("M {} {} L {} {}", x(0) - 40.0, ys[0], x(0), ys[0]);
     for c in 1..ys.len() {
@@ -92,7 +93,15 @@ pub(super) fn Story(workspace: CaseWorkspace) -> Element {
     let mut gathering = use_signal(|| None::<usize>);
     let local = (ws.local_time)();
     let all = actors(&workspace);
-    if all.is_empty() {
+    let relations = use_resource(move || {
+        let _ = (ws.data)();
+        let id = ws.case_id.peek().clone();
+        async move { crate::api::cases::relations(&id).await.unwrap_or_default() }
+    });
+    let holds = case_holds(&workspace, &relations.read().clone().unwrap_or_default());
+    let flat = (ws.layout)().is_some_and(|l| l.story.flat);
+    let bundled = !flat && !holds.is_empty();
+    if all.is_empty() && holds.is_empty() {
         return rsx! {
             div { class: "absolute inset-0 flex items-center justify-center p-6",
                 p { class: "max-w-md text-center text-sm text-slate", {t!("cw-story-empty")} }
@@ -166,8 +175,11 @@ pub(super) fn Story(workspace: CaseWorkspace) -> Element {
         div {
             class: "absolute inset-0 overflow-auto px-4 pb-4 pt-16",
             "data-testid": "case-story",
-            if all.len() > TOP_ACTORS {
-                div { class: "mb-2 flex justify-end",
+            div { class: "mb-2 flex flex-wrap items-center justify-end gap-2",
+                if !holds.is_empty() {
+                    BundlesChoice {}
+                }
+                if all.len() > TOP_ACTORS {
                     button {
                         r#type: "button",
                         class: crate::components::ui::BTN_SECONDARY_SM,
@@ -180,7 +192,15 @@ pub(super) fn Story(workspace: CaseWorkspace) -> Element {
                     }
                 }
             }
+            if bundled {
+                BundledStory {
+                    workspace: workspace.clone(),
+                    holds: holds.clone(),
+                    show_all: show_all(),
+                }
+            }
             svg {
+                display: if bundled { "none" } else { "block" },
                 width: "{width}",
                 height: "{height}",
                 view_box: "0 0 {width} {height}",
@@ -263,8 +283,14 @@ pub(super) fn Story(workspace: CaseWorkspace) -> Element {
                             stroke: "transparent",
                             stroke_width: "18",
                         }
+                        Tile {
+                            cx: x(0) - 40.0,
+                            cy: TOP + cols[0][i],
+                            icon: crate::state::roles::icon(&o.type_key),
+                            color: actor_color(i),
+                        }
                         text {
-                            x: "{x(0) - 46.0}",
+                            x: "{x(0) - 58.0}",
                             y: "{TOP + cols[0][i] + 4.0}",
                             text_anchor: "end",
                             class: "fill-ink text-sm font-semibold",
