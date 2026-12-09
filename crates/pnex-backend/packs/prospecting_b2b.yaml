@@ -75,7 +75,7 @@
 key: prospecting_b2b
 name: B2B account mapping
 names: {fr: "Cartographie commerciale"}
-version: "4.10.0"
+version: "4.11.0"
 requires: [companies, web_presence, watch]
 description: "Accounts as a dated network: group and subsidiaries, sites with their commercial status, contacts by persona, who recommended whom. Questions: which subsidiaries of this group have no contact yet? Who follows this account? Which sites are customers?"
 descriptions: {fr: "Les comptes vus comme un réseau daté : groupe et filiales, sites avec leur statut commercial, contacts par persona, qui a recommandé qui. Questions : quelles filiales de ce groupe n'ont encore aucun contact ? Qui suit ce compte ? Quels sites sont clients ?"}
@@ -410,6 +410,9 @@ types:
       - { key: lang, name: Language of the source, names: {fr: "Langue de la source"}, kind: text, max_len: 8 }
       - { key: credit, name: Collected through, names: {fr: "Collecté via"}, kind: text, max_len: 255 }
       - { key: tone, name: Tone of the article, names: {fr: "Tonalité de l'article"}, kind: number }
+      # How well the news fits what the org sells (0-100), and why: set by the flow that reads it.
+      - { key: relevance, name: Fit with our offer, names: {fr: "Adéquation à notre offre"}, kind: number, min: 0, max: 100, indexed: true }
+      - { key: relevance_reason, name: Why it fits, names: {fr: "Raison de l'adéquation"}, kind: text, max_len: 1000 }
       - key: state
         name: State
         names: {fr: "État"}
