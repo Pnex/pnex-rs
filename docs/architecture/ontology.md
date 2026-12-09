@@ -1346,6 +1346,7 @@ dans le moteur. Un métier ajoute au besoin sa couche `maintenance_<métier>`.
 | Stock de pièces | Par emplacement (magasin, site, véhicule), seuil de réapprovisionnement, sortie à la clôture d'un OT |
 | Fournisseurs et prix | Les `organization` du graphe (pack `investigation`, partagé avec le CRM). Pas de type « fournisseur » |
 | QR code | Sur la fiche de chaque objet, planche d'étiquettes imprimable, scan dans l'app mobile |
+| Client (D1129, 2026-12-09) | Lien `operates` (« exploite ») d'une `organization` ou d'une `person` vers un `site`. Il sert tout métier : le client d'une entreprise d'intervention, un particulier ou l'entreprise qui fait sa propre maintenance. Pas de type « client » |
 
 ### C2. Modèle
 
@@ -1357,6 +1358,7 @@ classDiagram
   work_order --> spare_part : uses_part
   spare_part --> Objet : fits
   organization --> spare_part : supplies
+  organization --> site : operates
   stock_movement --> spare_part
   stock_movement --> stock_location
   stock_level --> spare_part
@@ -1373,7 +1375,7 @@ classDiagram
   drapeau `below_min`.
 - Pack `maintenance_partners` (`requires: [maintenance, investigation]`) : `supplies` (prix `money`,
   référence fournisseur, délai, minimum, préféré), `assigned_to` (technicien), `performed_by`
-  (sous-traitant), `manufactures`.
+  (sous-traitant), `manufactures`, `operates` (client d'un site, D1129).
 
 ```mermaid
 ---

@@ -167,6 +167,58 @@ async fn a_parts_list_is_found_by_any_spelling_of_a_reference() {
     .await;
 }
 
+/// D1129: a customer, company or private person, operates sites; from the
+/// customer, its sites, and nothing but a site can be operated.
+#[tokio::test]
+#[serial]
+async fn a_customer_finds_the_sites_it_operates() {
+    with_app(|server, token, ctx| async move {
+        let org = server
+            .get("/api/v1/user-info")
+            .add_header("Authorization", format!("Bearer {token}"))
+            .await
+            .json::<Value>()["orgs"][0]["id"]
+            .as_i64()
+            .unwrap();
+        let api = Api { server: &server, ctx: &ctx, token, org };
+        let (st, r) = api.call("POST", "/api/v1/ontology/packs/maintenance_partners/install", None).await;
+        assert_eq!(st, 200, "{r}");
+        let new = |type_key: &'static str, title: &'static str| {
+            let api = &api;
+            async move {
+                let (st, o) = api
+                    .call("POST", "/api/v1/ontology/objects", Some(json!({ "type_key": type_key, "title": title, "properties": {} })))
+                    .await;
+                assert_eq!(st, 201, "{o}");
+                o["id"].as_str().unwrap().to_string()
+            }
+        };
+        let shop = new("organization", "Corner Shop").await;
+        let owner = new("person", "Jane Doe").await;
+        let site_a = new("site", "Shop, cold room").await;
+        let site_b = new("site", "Shop, warehouse").await;
+        let home = new("site", "Jane's house").await;
+        let unit = new("compressor", "Compressor 1").await;
+        for (from, to) in [(&shop, &site_a), (&shop, &site_b), (&owner, &home)] {
+            let (st, l) = api
+                .call("POST", "/api/v1/ontology/links", Some(json!({ "link_type": "operates", "source_id": from, "target_id": to })))
+                .await;
+            assert_eq!(st, 201, "{l}");
+        }
+
+        let sites = api
+            .query(json!({ "type_key": "organization", "ids": [shop], "traverse": [{ "link_type": "operates", "direction": "out" }] }))
+            .await;
+        assert_eq!(titles(&sites), ["Shop, cold room", "Shop, warehouse"], "{sites}");
+
+        let (st, e) = api
+            .call("POST", "/api/v1/ontology/links", Some(json!({ "link_type": "operates", "source_id": shop, "target_id": unit })))
+            .await;
+        assert_ne!(st, 201, "only a site is operated: {e}");
+    })
+    .await;
+}
+
 /// PD0 acceptance (parts-docs.md §4): with 100,000 parts, an old reference
 /// typed with separators leads to the current part in less than 300 ms.
 /// Run by hand: `cargo test --test maintenance_parts -- --ignored`.

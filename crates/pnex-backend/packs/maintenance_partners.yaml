@@ -5,10 +5,10 @@
 key: maintenance_partners
 name: Maintenance partners
 names: {fr: "Partenaires de maintenance"}
-version: "1.1.0"
+version: "1.2.0"
 requires: [maintenance, investigation]
-description: "Suppliers of spare parts with their prices, references and lead times; technicians and contractors of work orders. Questions: who sells this part cheapest? Which work orders are assigned to this technician?"
-descriptions: {fr: "Les fournisseurs des pièces détachées avec leurs prix, références et délais ; les techniciens et sous-traitants des ordres de travail. Questions : qui vend cette pièce le moins cher ? Quels ordres de travail sont confiés à ce technicien ?"}
+description: "Suppliers of spare parts with their prices, references and lead times; technicians and contractors of work orders; the customer who operates each site. Questions: who sells this part cheapest? Which work orders are assigned to this technician? Which sites does this customer operate?"
+descriptions: {fr: "Les fournisseurs des pièces détachées avec leurs prix, références et délais ; les techniciens et sous-traitants des ordres de travail ; le client qui exploite chaque site. Questions : qui vend cette pièce le moins cher ? Quels ordres de travail sont confiés à ce technicien ? Quels sites ce client exploite-t-il ?"}
 link_types:
   # Since 1.1.0 (parts-docs.md §2): the maker of a model or a part, an
   # organization of the graph, instead of a text field.
@@ -48,3 +48,12 @@ link_types:
     from_types: [work_order]
     to_types: [organization]
     one_target: true
+  # Since 1.2.0 (D1129): the customer of a contractor, or the company itself
+  # for in-house maintenance; a person for a private customer.
+  - key: operates
+    name: operates
+    names: {fr: "exploite"}
+    inverse_name: is operated by
+    inverse_names: {fr: "est exploité par"}
+    from_types: [organization, person]
+    to_types: [site]
