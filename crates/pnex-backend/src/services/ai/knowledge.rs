@@ -423,6 +423,10 @@ mod tests {
             ("conversation history privacy erase", "assistant"),
             ("contact retention erasure GDPR", "personal-data"),
             ("opportunity follow-up plan draft", "sales-follow-up"),
+            (
+                "prepare a part replacement for this customer",
+                "maintenance-work",
+            ),
         ] {
             let hits = search(query, 3);
             assert!(
