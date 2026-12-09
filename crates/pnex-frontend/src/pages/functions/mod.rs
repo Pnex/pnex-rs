@@ -1,6 +1,6 @@
 //! "Functions" registry ("Automation" group) — versioned user functions
 //! (js | starlark), live test. List + editor as sub-view
-//! (signal `selected` — `flows.rs` pattern); org scoping comes from the
+//! (signal `selected` mirrored in `?id=` — `flows.rs` pattern); org scoping comes from the
 //! client (`X-Org-Id`), writing is reserved to owner/admin (the server
 //! enforces, the UI hides).
 //!
@@ -34,25 +34,26 @@ use crate::components::function_ports::FunctionPortsPanel;
 use crate::components::functions_reference::FunctionsReferenceModal;
 use crate::components::icons;
 use crate::components::labels_editor::{use_row_labels, LabelChips, LabelsButton};
-use crate::state::functions::OPEN_FUNCTION;
 use crate::state::{org, toasts};
 use crate::util;
 
 #[component]
-pub fn Functions() -> Element {
+pub fn Functions(id: String) -> Element {
     let mut reload = use_signal(|| 0u32);
-    let mut selected = use_signal(|| None::<i64>);
-    // Global search deep link (D69): consume the requested function id once
-    // (guard prevents the effect from re-arming — see flows.rs comment).
-    let mut deep_link_done = use_signal(|| false);
-    use_effect(move || {
-        if deep_link_done() {
-            return;
+    // The open function mirrors the `?id=` of the URL, as in flows.rs (O31).
+    let mut selected = use_signal(|| id.parse::<i64>().ok());
+    use_effect(use_reactive((&id,), move |(id,)| {
+        let want = id.parse::<i64>().ok();
+        if *selected.peek() != want {
+            selected.set(want);
         }
-        if let Some(id) = OPEN_FUNCTION() {
-            selected.set(Some(id));
-            OPEN_FUNCTION.with_mut(|f| *f = None);
-            deep_link_done.set(true);
+    }));
+    use_effect(move || {
+        let want = selected().map(|f| f.to_string()).unwrap_or_default();
+        if let crate::app::Route::Functions { id } = router().current::<crate::app::Route>() {
+            if id != want {
+                navigator().replace(crate::app::Route::Functions { id: want });
+            }
         }
     });
     let search = use_signal(String::new);

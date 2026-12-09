@@ -109,6 +109,15 @@ pub(super) fn FunctionForm(
             }
 
             if pinned_id != 0 {
+                // New tab: the flow editor keeps its unsaved changes.
+                Link {
+                    class: "text-xs text-signal-700 hover:underline",
+                    to: crate::app::Route::Functions {
+                        id: pinned_id.to_string(),
+                    },
+                    new_tab: true,
+                    {t!("flows-inspector-function-open")}
+                }
                 div { class: "flex items-center gap-2 text-xs flex-wrap",
                     span { class: "text-gray-500", {t!("flows-inspector-function-version")} }
                     span { class: "font-mono text-gray-700", {format!("v{pinned_version}")} }

@@ -358,7 +358,7 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
     let automation = matches!(route, Route::Flows { .. })
         || at(Route::HostedAgents {})
         || at(Route::Events {})
-        || at(Route::Functions {})
+        || matches!(route, Route::Functions { .. })
         || at(Route::Controls {})
         || at(Route::Notifications {})
         || at(Route::Rules {})
@@ -626,9 +626,11 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                     on_navigate,
                 }
                 NavItem {
-                    to: Route::Functions {},
+                    to: Route::Functions {
+                        id: String::new(),
+                    },
                     label: t!("nav-functions"),
-                    active: at(Route::Functions {}),
+                    active: matches!(route, Route::Functions { .. }),
                     on_navigate,
                 }
                 NavItem {
@@ -1172,8 +1174,7 @@ fn open_hit(
             navigator.push(Route::Annotations {});
         }
         "function" => {
-            crate::state::functions::OPEN_FUNCTION.with_mut(|v| *v = hit.id.parse::<i64>().ok());
-            navigator.push(Route::Functions {});
+            navigator.push(Route::Functions { id: hit.id.clone() });
         }
         "flow" => {
             navigator.push(Route::Flows { id: hit.id.clone() });

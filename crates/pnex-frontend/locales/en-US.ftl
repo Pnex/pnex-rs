@@ -1933,6 +1933,7 @@ flows-inspector-function-stale = Newer version available
 flows-inspector-function-rebase = Take current version
 flows-inspector-function-current = current version
 flows-inspector-function-pin = Pin a version
+flows-inspector-function-open = Open the function
 functions-test-port-muted = muted port (missing/null key)
 functions-test-no-outputs = no declared output — the value goes to port 0
 

@@ -187,8 +187,9 @@ pub enum Route {
         #[route("/flows?:id")]
         Flows { id: String },
 
-        #[route("/functions")]
-        Functions {},
+        // `?id=` opens a function directly (link from a flow's function node).
+        #[route("/functions?:id")]
+        Functions { id: String },
 
         // Custom firmware IDE (firmware.md D87–D94).
         #[route("/firmware")]

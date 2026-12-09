@@ -1932,6 +1932,7 @@ flows-inspector-function-stale = Version plus récente disponible
 flows-inspector-function-rebase = Prendre la version courante
 flows-inspector-function-current = version courante
 flows-inspector-function-pin = Épingler une version
+flows-inspector-function-open = Ouvrir la fonction
 functions-test-port-muted = port muet (clé absente/null)
 functions-test-no-outputs = aucune sortie déclarée — la valeur part sur le port 0
 
