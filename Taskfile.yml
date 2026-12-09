@@ -768,6 +768,7 @@ tasks:
   graph:update:
     desc: Rebuild the graphify code graph from scratch, keep the semantic layer, drop name-guessed calls (scripts/graphify_clean.py)
     cmds:
+      - python3 scripts/graphify_clean.py selftest
       - mv graphify-out/graph.json graphify-out/graph.prev.json
       - graphify update . --force
       - python3 scripts/graphify_clean.py graphify-out/graph.prev.json

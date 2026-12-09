@@ -23,8 +23,12 @@ layer from scratch and passes the previous graph here: its semantic layer
 (docs, decisions, rationale — LLM extracted, not reproducible by `update`)
 is carried over onto the fresh code graph.
 
+Semantic chunks left by `/graphify --update` (graphify-out/.graphify_chunk_*.json)
+are spliced into PREVIOUS_GRAPH first (see `splice_chunks`).
+
 Usage: python3 scripts/graphify_clean.py [PREVIOUS_GRAPH]
        (then `graphify cluster-only .`)
+       python3 scripts/graphify_clean.py selftest
 """
 
 import fnmatch
@@ -142,6 +146,70 @@ def carry_semantic(g, prev_path):
     print(f"carried {len(semantic)} semantic nodes from {prev_path}", file=sys.stderr)
 
 
+def splice_chunks(prev_path, chunk_glob="graphify-out/.graphify_chunk_*.json"):
+    """Put the semantic chunks of a `/graphify --update` run into the previous graph.
+
+    The skill's own merge drops the LLM nodes of every file the AST pass
+    re-extracts (packs in YAML), and its shrink guard then refuses to write.
+    So the chunks are spliced here instead: the old semantic nodes of each
+    re-read file are replaced, everything else is kept for `carry_semantic`.
+    Chunks are deleted afterwards, so a later run never replays stale ones.
+    """
+    import glob
+
+    paths = sorted(glob.glob(chunk_glob))
+    if not paths:
+        return
+    root = os.getcwd()
+
+    def rel(p):
+        return os.path.relpath(p, root) if p and os.path.isabs(p) else p
+
+    nodes, edges, hyper, reread = [], [], [], set()
+    for p in paths:
+        d = json.load(open(p, encoding="utf-8"))
+        nodes += d.get("nodes", [])
+        edges += d.get("edges", [])
+        hyper += d.get("hyperedges", [])
+        reread |= {rel(f) for f, n in (d.get("coverage") or {}).items() if int(n) > 0}
+    for x in nodes + edges + hyper:
+        x["source_file"] = rel(x.get("source_file"))
+        x.setdefault("_origin", "semantic")
+    # A file read only in part must not lose its old nodes.
+    nodes = [n for n in nodes if n["source_file"] in reread]
+
+    prev = json.load(open(prev_path, encoding="utf-8"))
+    drop = {
+        n["id"]
+        for n in prev["nodes"]
+        if n.get("source_file") in reread
+        and n.get("_origin") != "ast"
+        and n.get("node_kind") not in ("page", "heading")
+    }
+    prev["nodes"] = [n for n in prev["nodes"] if n["id"] not in drop]
+    have = {n["id"] for n in prev["nodes"]}
+    for n in nodes:
+        if n["id"] not in have:
+            prev["nodes"].append(n)
+            have.add(n["id"])
+    prev["links"] = [e for e in prev["links"] if e["source"] in have and e["target"] in have]
+    seen = {(e["source"], e["target"], e.get("relation")) for e in prev["links"]}
+    for e in edges:
+        key = (e["source"], e["target"], e.get("relation"))
+        if e["source"] in have and e["target"] in have and key not in seen:
+            prev["links"].append(e)
+            seen.add(key)
+    kept = [h for h in hyperedges(prev) if h.get("source_file") not in reread]
+    set_hyperedges(prev, kept + hyper)
+    json.dump(prev, open(prev_path, "w", encoding="utf-8"))
+    for p in paths:
+        os.remove(p)
+    print(
+        f"spliced {len(paths)} chunks: {len(reread)} files, -{len(drop)} +{len(nodes)} nodes",
+        file=sys.stderr,
+    )
+
+
 def fold_doc_twins(g):
     """Fold the AST page node `<slug>` of a markdown file into its semantic
     `<slug>_doc` twin, as graphify's build_from_json does on reload.
@@ -176,6 +244,7 @@ def fold_doc_twins(g):
 def main():
     g = json.load(open(GRAPH, encoding="utf-8"))
     if len(sys.argv) > 1:
+        splice_chunks(sys.argv[1])
         carry_semantic(g, sys.argv[1])
     fold_doc_twins(g)
     patterns = ignore_patterns()
@@ -222,5 +291,52 @@ def main():
     )
 
 
+def selftest():
+    """splice_chunks: re-read file replaced, unread file and YAML nodes kept."""
+    import tempfile
+
+    here = os.getcwd()
+    with tempfile.TemporaryDirectory() as d:
+        os.chdir(d)
+        try:
+            os.makedirs("graphify-out")
+            prev = {
+                "nodes": [
+                    {"id": "a_page", "source_file": "a.md", "node_kind": "page"},
+                    {"id": "a_old", "source_file": "a.md", "_origin": "semantic"},
+                    {"id": "b_old", "source_file": "b.md", "_origin": "semantic"},
+                    {"id": "y_sem", "source_file": "x.yaml"},
+                ],
+                "links": [
+                    {"source": "a_old", "target": "b_old", "relation": "r"},
+                    {"source": "b_old", "target": "y_sem", "relation": "r"},
+                ],
+                "graph": {"hyperedges": [{"id": "h_old", "source_file": "a.md"}]},
+            }
+            chunk = {
+                "nodes": [
+                    {"id": "a_new", "source_file": f"{d}/a.md"},
+                    {"id": "b_new", "source_file": f"{d}/b.md"},
+                ],
+                "edges": [{"source": "a_new", "target": "y_sem", "relation": "r"}],
+                "hyperedges": [{"id": "h_new", "source_file": f"{d}/a.md"}],
+                "coverage": {f"{d}/a.md": 10, f"{d}/b.md": 0},
+            }
+            json.dump(prev, open("prev.json", "w"))
+            json.dump(chunk, open("graphify-out/.graphify_chunk_01.json", "w"))
+            splice_chunks("prev.json")
+            g = json.load(open("prev.json"))
+            assert {n["id"] for n in g["nodes"]} == {"a_page", "a_new", "b_old", "y_sem"}
+            assert {(e["source"], e["target"]) for e in g["links"]} == {
+                ("b_old", "y_sem"),
+                ("a_new", "y_sem"),
+            }
+            assert [h["id"] for h in hyperedges(g)] == ["h_new"]
+            assert not os.path.exists("graphify-out/.graphify_chunk_01.json")
+        finally:
+            os.chdir(here)
+    print("graphify_clean selftest OK", file=sys.stderr)
+
+
 if __name__ == "__main__":
-    main()
+    selftest() if sys.argv[1:] == ["selftest"] else main()
