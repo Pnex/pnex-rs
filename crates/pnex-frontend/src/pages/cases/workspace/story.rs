@@ -13,7 +13,7 @@ use pnex_core::ontology::api::{CaseWorkspace, ObjectRef};
 use super::story_bundles::{case_holds, BundledStory, BundlesChoice, Tile};
 use super::{model, timeline::actor_color, Sel, Ws};
 
-pub(super) const LEFT: f64 = 250.0;
+pub(super) const LEFT: f64 = 270.0;
 pub(super) const TOP: f64 = 110.0;
 pub(super) const COL_W: f64 = 64.0;
 const GAP: f64 = 46.0;
@@ -200,7 +200,7 @@ pub(super) fn Story(workspace: CaseWorkspace) -> Element {
                 }
             }
             svg {
-                display: if bundled { "none" } else { "block" },
+                class: if bundled { "hidden" },
                 width: "{width}",
                 height: "{height}",
                 view_box: "0 0 {width} {height}",

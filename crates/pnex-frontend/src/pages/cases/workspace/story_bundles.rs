@@ -15,7 +15,7 @@ use crate::components::ontology::TypeIcon;
 use crate::state::roles;
 
 /// A compact select, for the bar over the drawing.
-const SELECT: &str = "rounded-md border border-line-strong bg-surface px-2 py-1 text-sm text-ink focus:border-signal focus:outline-none";
+const SELECT: &str = "max-w-64 rounded-md border border-line-strong bg-surface px-2 py-1 text-sm text-ink focus:border-signal focus:outline-none";
 
 /// Everything the drawing needs, computed once per render.
 pub(super) struct Story {
@@ -270,67 +270,6 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
                             stroke_width: "2",
                         }
                     }
-                    Tile {
-                        cx: x(0) - 40.0,
-                        cy: TOP + band.top + HEADER / 2.0,
-                        icon: roles::icon(&o.type_key),
-                        color: band_color(s.threads.len(), i),
-                    }
-                    text {
-                        x: "{x(0) - 58.0}",
-                        y: "{TOP + band.top + HEADER / 2.0 + 4.0}",
-                        text_anchor: "end",
-                        class: "fill-ink text-sm font-semibold cursor-pointer",
-                        onclick: {
-                            let id = o.id.clone();
-                            move |_| {
-                                let mut sel = ws.sel;
-                                sel.set(Sel::Object(id.clone()));
-                            }
-                        },
-                        {model::short(&o.title, 26)}
-                    }
-                    g {
-                        role: "button",
-                        tabindex: "0",
-                        class: "cursor-pointer",
-                        "aria-label": t!("cw-story-bundle-toggle", name : o.title.clone()),
-                        "aria-expanded": "{!band.closed}",
-                        onclick: {
-                            let id = o.id.clone();
-                            move |_| toggle(id.clone())
-                        },
-                        onkeydown: {
-                            let id = o.id.clone();
-                            move |e: KeyboardEvent| {
-                                if e.key() == Key::Named(NamedKey::Enter)
-                                    || e.key() == Key::Character(" ".into())
-                                {
-                                    toggle(id.clone());
-                                }
-                            }
-                        },
-                        rect {
-                            x: "{width - 64.0}",
-                            y: "{TOP + band.top + 3.0}",
-                            width: "24",
-                            height: "24",
-                            rx: "6",
-                            class: "fill-transparent hover:fill-ground",
-                        }
-                        path {
-                            d:
-                            if band.closed {
-                                format!("M {} {} l 5 5 l 5 -5", width - 57.0, TOP + band.top + 13.0)
-                            } else {
-                                format!("M {} {} l 5 -5 l 5 5", width - 57.0, TOP + band.top + 18.0)
-                            },
-                            fill: "none",
-                            class: "stroke-slate",
-                            stroke_width: "2",
-                            stroke_linecap: "round",
-                        }
-                    }
                 }
             }
             for (t, o) in s.threads.iter().enumerate() {
@@ -365,18 +304,21 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
                         stroke: "transparent",
                         stroke_width: "18",
                     }
-                    Tile {
-                        cx: x(0) - 40.0,
-                        cy: TOP + s.plan.ys[t][0],
-                        icon: roles::icon(&o.type_key),
-                        color: actor_color(t),
-                    }
-                    text {
-                        x: "{x(0) - 58.0}",
-                        y: "{TOP + s.plan.ys[t][0] + 4.0}",
-                        text_anchor: "end",
-                        class: "fill-ink text-sm",
-                        {model::short(&o.title, 26)}
+                    // In a closed band from the start: the band's name stands for it.
+                    if !in_closed(&s, t, 0) {
+                        Tile {
+                            cx: x(0) - 40.0,
+                            cy: TOP + s.plan.ys[t][0],
+                            icon: roles::icon(&o.type_key),
+                            color: actor_color(t),
+                        }
+                        text {
+                            x: "{x(0) - 58.0}",
+                            y: "{TOP + s.plan.ys[t][0] + 4.0}",
+                            text_anchor: "end",
+                            class: "fill-ink text-sm",
+                            {model::short(&o.title, 26)}
+                        }
                     }
                     for (k, _) in s.columns
                         .iter()
@@ -414,22 +356,114 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
                     }
                 }
             }
+            // A closed band's line goes over the threads it holds.
+            for (i, band) in s.plan.bands.iter().enumerate().filter(|(_, b)| b.closed && !b.hidden) {
+                line {
+                    key: "c{i}",
+                    x1: "{x(0) - 20.0}",
+                    y1: "{TOP + band.top + HEADER / 2.0}",
+                    x2: "{width - 40.0}",
+                    y2: "{TOP + band.top + HEADER / 2.0}",
+                    stroke: band_color(s.threads.len(), i),
+                    stroke_width: "6",
+                    stroke_linecap: "round",
+                }
+            }
+            // Name, icon and toggle over the threads: a closed band's threads run under them.
+            for (i, (band, o)) in s.plan.bands.iter().zip(&s.bundles).enumerate().filter(|(_, (b, _))| !b.hidden) {
+                g { key: "h{o.id}",
+                    Tile {
+                        cx: x(0) - 40.0,
+                        cy: TOP + band.top + HEADER / 2.0,
+                        icon: roles::icon(&o.type_key),
+                        color: band_color(s.threads.len(), i),
+                    }
+                    text {
+                        x: "{x(0) - 58.0}",
+                        y: "{TOP + band.top + HEADER / 2.0 + 4.0}",
+                        text_anchor: "end",
+                        class: "fill-ink text-sm font-semibold cursor-pointer",
+                        onclick: {
+                            let id = o.id.clone();
+                            move |_| {
+                                let mut sel = ws.sel;
+                                sel.set(Sel::Object(id.clone()));
+                            }
+                        },
+                        {model::short(&o.title, 26)}
+                    }
+                    g {
+                        role: "button",
+                        tabindex: "0",
+                        class: "cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-signal",
+                        "aria-label": t!("cw-story-bundle-toggle", name : o.title.clone()),
+                        "aria-expanded": "{!band.closed}",
+                        onclick: {
+                            let id = o.id.clone();
+                            move |_| toggle(id.clone())
+                        },
+                        onkeydown: {
+                            let id = o.id.clone();
+                            move |e: KeyboardEvent| {
+                                if e.key() == Key::Named(NamedKey::Enter)
+                                    || e.key() == Key::Character(" ".into())
+                                {
+                                    toggle(id.clone());
+                                }
+                            }
+                        },
+                        rect {
+                            x: "{width - 64.0}",
+                            y: "{TOP + band.top + 3.0}",
+                            width: "24",
+                            height: "24",
+                            rx: "6",
+                            class:
+                            if band.closed {
+                                "fill-surface stroke-line"
+                            } else {
+                                "fill-transparent hover:fill-ground"
+                            },
+                        }
+                        path {
+                            d:
+                            if band.closed {
+                                format!("M {} {} l 5 5 l 5 -5", width - 57.0, TOP + band.top + 13.0)
+                            } else {
+                                format!("M {} {} l 5 -5 l 5 5", width - 57.0, TOP + band.top + 18.0)
+                            },
+                            fill: "none",
+                            class: "stroke-slate",
+                            stroke_width: "2",
+                            stroke_linecap: "round",
+                        }
+                    }
+                }
+            }
             // What the bundle itself does, and what its hidden threads do
             // when it is closed: one mark per event.
             for (i, (band, o)) in s.plan.bands.iter().zip(&s.bundles).enumerate().filter(|(_, (b, _))| !b.hidden) {
                 for (k, _) in s.columns.iter().enumerate() {
                     if let Some(count) = Some(on_band(&s, i, k, &o.id)).filter(|c| *c > 0) {
                         g { key: "s{o.id}-{k}",
-                            rect {
-                                x: "{x(k + 1) - 11.0}",
-                                y: "{TOP + band.top + HEADER / 2.0 - 8.0}",
-                                width: "22",
-                                height: "16",
-                                rx: "8",
-                                class: "fill-surface stroke-ink",
-                                stroke_width: "1.5",
-                            }
-                            if band.closed {
+                            if !band.closed {
+                                circle {
+                                    cx: "{x(k + 1)}",
+                                    cy: "{TOP + band.top + HEADER / 2.0}",
+                                    r: "5",
+                                    class: "fill-surface stroke-ink",
+                                    stroke_width: "2",
+                                }
+                            } else {
+                                rect {
+                                    x: "{x(k + 1) - 11.0}",
+                                    y: "{TOP + band.top + HEADER / 2.0 - 8.0}",
+                                    width: "22",
+                                    height: "16",
+                                    rx: "8",
+                                    class: "fill-surface stroke-ink",
+                                    stroke_width: "1.5",
+                                }
                                 text {
                                     x: "{x(k + 1)}",
                                     y: "{TOP + band.top + HEADER / 2.0 + 4.0}",
