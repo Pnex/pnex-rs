@@ -72,6 +72,8 @@
 # Since 4.6.0 a contact's connections are read by the pipeline
 # `connections_capture_linkedin` (D976, PE5.4).
 # Since 4.7.0 `recommended` declares its role (D441).
+# Since 4.11.0 the org describes what it sells as `offer` objects; a signal links to
+# the offer it fits (`fits_offer`, score and why) and keeps its best fit (`relevance`).
 key: prospecting_b2b
 name: B2B account mapping
 names: {fr: "Cartographie commerciale"}
@@ -243,6 +245,16 @@ link_types:
     inverse_names: {fr: "a pour signal"}
     from_types: [sales_signal]
     to_types: [organization, map_pin, person]
+  - key: fits_offer
+    name: fits the offer
+    names: {fr: "correspond à l'offre"}
+    inverse_name: is fitted by
+    inverse_names: {fr: "a pour signal adapté"}
+    from_types: [sales_signal]
+    to_types: [offer]
+    attributes:
+      - { key: score, name: Fit, names: {fr: "Adéquation"}, kind: number, min: 0, max: 100 }
+      - { key: reason, name: Why, names: {fr: "Pourquoi"}, kind: text, max_len: 1000 }
   - key: page_about
     name: is a page about
     names: {fr: "est une page sur"}
@@ -410,8 +422,8 @@ types:
       - { key: lang, name: Language of the source, names: {fr: "Langue de la source"}, kind: text, max_len: 8 }
       - { key: credit, name: Collected through, names: {fr: "Collecté via"}, kind: text, max_len: 255 }
       - { key: tone, name: Tone of the article, names: {fr: "Tonalité de l'article"}, kind: number }
-      # How well the news fits what the org sells (0-100), and why: set by the flow that reads it.
-      - { key: relevance, name: Fit with our offer, names: {fr: "Adéquation à notre offre"}, kind: number, min: 0, max: 100, indexed: true }
+      # The best fit among its fits_offer links (0-100) and why, kept here to sort and show signals.
+      - { key: relevance, name: Fit with our offers, names: {fr: "Adéquation à nos offres"}, kind: number, min: 0, max: 100, indexed: true }
       - { key: relevance_reason, name: Why it fits, names: {fr: "Raison de l'adéquation"}, kind: text, max_len: 1000 }
       - key: state
         name: State
@@ -422,6 +434,16 @@ types:
         colors: { to_validate: amber, retained: green, dismissed: gray }
         indexed: true
       - { key: notified_on, name: Notified on, names: {fr: "Notifié le"}, kind: date }
+  # What the org sells: the flow that reads news scores each signal against the active offers.
+  - key: offer
+    name: Offer
+    names: {fr: "Offre"}
+    icon: tag
+    properties:
+      - { key: pitch, name: What it does, names: {fr: "Ce qu'elle apporte"}, kind: text, max_len: 4000 }
+      - { key: buyers, name: Who buys it, names: {fr: "Qui l'achète"}, kind: text, max_len: 2000 }
+      - { key: triggers, name: What makes it needed, names: {fr: "Ce qui la rend nécessaire"}, kind: text, max_len: 2000 }
+      - { key: active, name: Active, names: {fr: "Active"}, kind: bool, indexed: true }
   - key: targeting_criterion
     name: Targeting criterion
     names: {fr: "Critère de ciblage"}

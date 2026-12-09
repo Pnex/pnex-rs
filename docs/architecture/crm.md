@@ -15,6 +15,7 @@ Le suivi commercial couvre un compte de la liste cible au contrat, dans le même
 - **Couverture** : résumé calculé à la lecture sur une hiérarchie (sites clients, utilisateurs, contacts par persona, signaux).
 - **Espace blanc** : filiales et sites d'un groupe sans contact ni statut client.
 - **Signal commercial** (`sales_signal`) : ce qui a bougé sur un compte suivi. `kind` dit comment il a été détecté, `topic` dit de quoi il parle.
+- **Offre** (`offer`) : ce que l'org vend (ce qu'elle apporte, qui l'achète, ce qui la rend nécessaire). Le flux qui lit les actualités note chaque signal contre les offres actives : un lien `fits_offer` (score 0-100, raison) vers l'offre qui correspond, et la meilleure note sur le signal (`relevance`, `relevance_reason`) pour trier. Le pack ne livre aucune offre.
 - **Contact de liste** (`list_contact`) : une ligne d'une liste de salon, d'association ou de salariés. Ce n'est pas une `person` du graphe.
 - **Rendez-vous** (`meeting`) : rencontre avec un compte, ses participants, son enregistrement et son compte rendu.
 - **Piste** (`lead`) : une demande ou un contact pas encore qualifié. Elle devient une opportunité par l'action `convert`.
