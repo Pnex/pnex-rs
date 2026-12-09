@@ -244,10 +244,18 @@ pub(crate) async fn run_loop<P: LoopPolicy>(
 
         // Final text answer → turn done.
         if turn.tool_calls.is_empty() {
+            let text = turn.text.unwrap_or_default();
+            // A call the server could not parse (malformed JSON) comes back as text:
+            // ask again, never show it as the answer.
+            if text.contains("<tool_call>") {
+                tracing::warn!("assistant tool call left in text, asked again");
+                messages.push(Msg::User {
+                    text: format!("{MALFORMED_CALL}\n{text}"),
+                });
+                continue;
+            }
             return Ok(AgentReply {
-                answer: turn
-                    .text
-                    .unwrap_or_else(|| "(the model returned an empty answer)".to_string()),
+                answer: answer_of(Some(text)),
                 tool_trace: trace,
                 usage: usage_total,
             });
@@ -341,12 +349,28 @@ pub(crate) async fn run_loop<P: LoopPolicy>(
     record_usage(deps, cfg, policy, &turn.usage);
     policy.after_call(&turn.usage, turn.text.as_deref()).await;
     Ok(AgentReply {
-        answer: turn
-            .text
-            .unwrap_or_else(|| "(the model returned an empty answer)".to_string()),
+        answer: answer_of(turn.text),
         tool_trace: trace,
         usage: usage_total,
     })
+}
+
+const MALFORMED_CALL: &str = "(your last tool call was not valid JSON and did not run — call the tool again with valid JSON arguments, or answer the user)";
+
+/// The answer shown to the user: without any tool call the model wrote as text.
+fn answer_of(text: Option<String>) -> String {
+    let mut text = text.unwrap_or_default();
+    while let Some(start) = text.find("<tool_call>") {
+        let end = text[start..]
+            .find("</tool_call>")
+            .map_or(text.len(), |e| start + e + "</tool_call>".len());
+        text.replace_range(start..end, "");
+    }
+    if text.trim().is_empty() {
+        "(the model returned an empty answer)".to_string()
+    } else {
+        text.trim().to_string()
+    }
 }
 
 /// Tools whose output carries content from outside the platform: mail
@@ -448,6 +472,21 @@ pub async fn run_confirmed(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_tool_call_written_as_text_is_not_shown() {
+        let call = "<tool_call>\n{\"name\": \"query_ontology\", \"arguments\": {}}]}\n</tool_call>";
+        assert_eq!(answer_of(Some(format!("Voici :\n{call}"))), "Voici :");
+        assert_eq!(
+            answer_of(Some(call.into())),
+            "(the model returned an empty answer)"
+        );
+        assert_eq!(
+            answer_of(Some("<tool_call>{".into())),
+            "(the model returned an empty answer)"
+        );
+        assert_eq!(answer_of(Some("Bonjour".into())), "Bonjour");
+    }
 
     #[test]
     fn writes_are_held_reads_and_proposals_are_not() {
