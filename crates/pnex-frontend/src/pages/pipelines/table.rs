@@ -531,12 +531,17 @@ fn CompactionPanel(table: Dataset, on_change: EventHandler<()>) -> Element {
             busy.set(false);
         });
     };
-    let columns = table
+    // A wide table would turn the help into a wall of names: show the first few.
+    let mut columns = table
         .columns
         .iter()
+        .take(8)
         .map(|c| c.name.as_str())
         .collect::<Vec<_>>()
         .join(", ");
+    if table.columns.len() > 8 {
+        columns.push_str(", …");
+    }
     let last = match &table.compacted_at {
         Some(at) => t!("pipe-table-compacted-at", at: short_time(at)).to_string(),
         None => t!("pipe-table-never-compacted").to_string(),

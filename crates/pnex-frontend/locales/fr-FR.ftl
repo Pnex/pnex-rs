@@ -7453,7 +7453,14 @@ pipe-table-delete-message = Supprimer { $name } et toutes ses versions ?
 pipe-version-committed = Validée
 pipe-version-compaction = Compaction
 pipe-table-compaction = Compaction
-pipe-table-files = { $files } fichiers dans la version courante, dont { $small } petits (moins de 64 Mio).
+pipe-table-files = { $files ->
+    [one] 1 fichier dans la version courante
+   *[other] { $files } fichiers dans la version courante
+}, { $small ->
+    [0] aucun petit (moins de 64 Mio).
+    [one] dont 1 petit (moins de 64 Mio).
+   *[other] dont { $small } petits (moins de 64 Mio).
+}
 pipe-table-compacted-at = Dernière compaction : { $at }.
 pipe-table-never-compacted = Jamais compactée. PneX compacte la table seul dès 16 petits fichiers à la suite.
 pipe-table-compact-sort = Clé de tri
