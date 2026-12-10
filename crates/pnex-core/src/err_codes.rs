@@ -616,6 +616,8 @@ pub const ACCOUNT_TRADES_CSV_INVALID: &str = "account-trades-csv-invalid";
 pub const ONTOLOGY_NOT_FOUND: &str = "ontology-not-found";
 /// A type, link type or open link with this key already exists.
 pub const ONTOLOGY_ALREADY_EXISTS: &str = "ontology-already-exists";
+/// A pack's type or link type keys are the org's own (D1159); `args.keys`.
+pub const ONTOLOGY_PACK_KEY_TAKEN: &str = "ontology-pack-key-taken";
 /// Optimistic concurrency: written over a stale version; `args.current`.
 pub const ONTOLOGY_VERSION_CONFLICT: &str = "ontology-version-conflict";
 /// The type still has live objects, references or links.
@@ -1382,6 +1384,7 @@ pub const ALL: &[&str] = &[
     MIXTURE_INVALID,
     ONTOLOGY_NOT_FOUND,
     ONTOLOGY_ALREADY_EXISTS,
+    ONTOLOGY_PACK_KEY_TAKEN,
     ONTOLOGY_VERSION_CONFLICT,
     ONTOLOGY_TYPE_IN_USE,
     ONTOLOGY_WRITE_FORBIDDEN,

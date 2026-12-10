@@ -5151,6 +5151,7 @@ asr-profiles-delete-message = Delete the profile “{ $name }”? Its streams st
 ## Ontology errors (D176–D191)
 err-ontology-not-found = Not found in the organization's ontology: it may have been archived or deleted.
 err-ontology-already-exists = This already exists (same type key, or the same link is already open).
+err-ontology-pack-key-taken = The organization already has its own { $keys }: the pack cannot replace them.
 err-ontology-version-conflict = Someone changed it in the meantime (version { $current }): reload, then redo your change.
 err-ontology-type-in-use = This type is still in use (live objects, references or links): archive them or remove the references first.
 err-ontology-write-forbidden = Your role cannot change objects of this type.
@@ -5500,6 +5501,7 @@ onto-pack-done = Pack installed
 onto-pack-kept = Not updated, because your organization edited them: { $names }. They keep your version.
 onto-pack-retired = The pack no longer ships these properties, but objects hold values in them: { $names }. They stay, as properties of your organization.
 onto-pack-edited = Edited by your organization (kept at upgrades):
+onto-pack-blocked = Cannot be installed: your organization already has its own { $keys }.
 onto-pack-take = take the pack's version
 onto-pack-taken = { $name } takes the pack's version; yours stays in its history. A flow runs it at its next deploy.
 onto-pack-taken-import = { $name } takes the pack's version; yours stays in its history, and its schedule stays yours.

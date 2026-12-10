@@ -5150,6 +5150,7 @@ asr-profiles-delete-message = Supprimer le profil « { $name } » ? Ses flux ces
 ## Ontology errors (D176–D191)
 err-ontology-not-found = Introuvable dans l'ontologie de l'organisation : l'élément a peut-être été archivé ou supprimé.
 err-ontology-already-exists = Cet élément existe déjà (même clé de type, ou même lien déjà ouvert).
+err-ontology-pack-key-taken = L'organisation a déjà ses propres { $keys } : le pack ne peut pas les remplacer.
 err-ontology-version-conflict = Quelqu'un l'a modifié entre-temps (version { $current }) : rechargez puis refaites votre modification.
 err-ontology-type-in-use = Ce type est encore utilisé (objets actifs, références ou liens) : archivez-les ou retirez les références d'abord.
 err-ontology-write-forbidden = Votre rôle ne permet pas de modifier les objets de ce type.
@@ -5499,6 +5500,7 @@ onto-pack-done = Pack installé
 onto-pack-kept = Non mis à jour, car votre organisation les a modifiés : { $names }. Ils gardent votre version.
 onto-pack-retired = Le pack ne livre plus ces propriétés, mais des objets ont des valeurs dedans : { $names }. Elles restent, comme des propriétés de votre organisation.
 onto-pack-edited = Modifiés par votre organisation (gardés à la mise à jour) :
+onto-pack-blocked = Installation impossible : votre organisation a déjà ses propres { $keys }.
 onto-pack-take = reprendre la version du pack
 onto-pack-taken = { $name } reprend la version du pack ; votre version reste dans son historique. Un flow la prend à son prochain déploiement.
 onto-pack-taken-import = { $name } reprend la version du pack ; la vôtre reste dans son historique, et sa récurrence reste la vôtre.

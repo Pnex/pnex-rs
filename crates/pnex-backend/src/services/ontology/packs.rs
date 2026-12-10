@@ -205,12 +205,18 @@ pub async fn list(db: &DatabaseConnection, org_id: i64) -> Result<Vec<PackView>>
         .all(db)
         .await?;
     let layers = layers(db, org_id).await?;
+    let s = schema(db, org_id).await?;
     let mut out = Vec::new();
     for p in shipped() {
         let installed_version = installed
             .iter()
             .find(|i| i.key == p.key)
             .map(|i| i.version.clone());
+        let blocked_by = if installed_version.as_deref() == Some(p.version.as_str()) {
+            Vec::new()
+        } else {
+            conflicts(&s, &p)
+        };
         let (settings, (kept, differs), causal_stats) = match installed_version {
             Some(_) => (
                 settings_view(&p, layers.get(&p.key).unwrap_or(&Value::Null)),
@@ -228,6 +234,7 @@ pub async fn list(db: &DatabaseConnection, org_id: i64) -> Result<Vec<PackView>>
             differs,
             causal_stats,
             retired: Vec::new(),
+            blocked_by,
             key: p.key,
             name: p.name,
             version: p.version,
@@ -707,9 +714,30 @@ fn check(s: &super::OrgSchema, pack: &Pack) -> Result<()> {
     Ok(())
 }
 
+/// Keys of the pack's types and link types the org holds as its own or
+/// under another pack, sorted: they block its install (D1159). A key of a
+/// pack that now builds on this one is taken over, not a conflict (D363).
+fn conflicts(s: &super::OrgSchema, pack: &Pack) -> Vec<String> {
+    let taken = |owner: Option<&String>| {
+        owner.map(String::as_str) != Some(pack.key.as_str())
+            && !owner.is_some_and(|o| hands_over(o, &pack.key))
+    };
+    let types = pack.types.iter().filter_map(|t| {
+        let (_, _, owner) = s.types.iter().find(|(d, _, _)| d.key == t.key)?;
+        taken(owner.as_ref()).then(|| t.key.clone())
+    });
+    let links = pack.link_types.iter().filter_map(|l| {
+        let (_, _, owner) = s.links.iter().find(|(d, _, _)| d.key == l.key)?;
+        taken(owner.as_ref()).then(|| l.key.clone())
+    });
+    let mut keys: Vec<String> = types.chain(links).collect();
+    keys.sort();
+    keys
+}
+
 /// Installs or upgrades a pack in the org. Types and link types the org
 /// already has under the same key are versioned when they come from this
-/// pack, refused (409) when they are the org's own.
+/// pack, refused (409, with their keys) when they are the org's own.
 pub async fn install(
     db: &DatabaseConnection,
     org_id: i64,
@@ -760,6 +788,7 @@ async fn install_locked(
             differs: Default::default(),
             causal_stats: Vec::new(),
             retired: Vec::new(),
+            blocked_by: Vec::new(),
         });
     }
     let before: Shipped = installed
@@ -789,21 +818,9 @@ async fn install_locked(
     }
     let s = schema(db, org_id).await?;
     check(&s, pack)?;
-    // A type of a pack that now builds on this one is taken over (D363).
-    let owned_by_other = |key: &str, pk: Option<&String>| {
-        s.knows(key)
-            && pk.map(String::as_str) != Some(pack.key.as_str())
-            && !pk.is_some_and(|o| hands_over(o, &pack.key))
-    };
-    for t in &pack.types {
-        let pk = s
-            .types
-            .iter()
-            .find(|(d, _, _)| d.key == t.key)
-            .and_then(|(_, _, p)| p.as_ref());
-        if owned_by_other(&t.key, pk) {
-            return Err(OntologyError::KeyTaken);
-        }
+    let keys = conflicts(&s, pack);
+    if !keys.is_empty() {
+        return Err(OntologyError::PackKeysTaken { keys });
     }
     let display = display_layer(db, org_id, &pack.key).await?;
     // Create the missing types first with an empty schema so that types of
@@ -933,6 +950,7 @@ async fn install_locked(
         differs,
         causal_stats: Vec::new(),
         retired,
+        blocked_by: Vec::new(),
     })
 }
 

@@ -153,6 +153,12 @@ pub(crate) fn onto_error(e: OntologyError) -> Result<Response> {
             "It changed since it was read; reload it.",
             Some(serde_json::json!({ "current": current.to_string() })),
         )),
+        OntologyError::PackKeysTaken { keys } => Err(coded_error(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_PACK_KEY_TAKEN,
+            format!("The organization already has its own {}.", keys.join(", ")),
+            Some(serde_json::json!({ "keys": keys.join(", ") })),
+        )),
         OntologyError::TypeInUse => coded(
             StatusCode::CONFLICT,
             err_codes::ONTOLOGY_TYPE_IN_USE,
@@ -1824,7 +1830,7 @@ async fn list_packs(
         (status = 200, body = pnex_core::ontology::api::PackView),
         (status = 400, description = "Invalid pack content (field → token)", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found` (unknown pack)", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`ontology-already-exists`, `ontology-system-read-only`", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`ontology-pack-key-taken` (`args.keys`: the org's own type or link type keys the pack also ships, D1159), `ontology-already-exists`, `ontology-system-read-only`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]

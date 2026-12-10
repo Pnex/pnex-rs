@@ -128,6 +128,15 @@ Référence : `docs/architecture/operational-platform.md` D998.
 - Un lien **affirmé par la source** reste dans le mapping de l'import ; un lien **déduit** est de l'organisation (flow ou humain), par proposition sauf seuil sûr. Le LLM n'est jamais la seule voie (D119).
 - **Jamais de décision d'organisation dans un pipeline sans une ligne au tableau des écarts de D998** (quoi, pourquoi, quand elle se lève). Justifications admises : volume (jointure ensembliste), minimisation (ne jamais stocker un inconnu), calcul dérivé recalculé en entier. Une revue qui trouve l'écart sans ligne le refuse.
 
+## Packs d'ontologie : le schéma vient du pack (D1159, règle permanente, 2026-12-10)
+
+Cause réelle : un type et un lien créés à la main pour la démo GitLab (orgs 3 et 8). Ils ont bloqué agent_ops 1.3.0, qui livrait la même clé avec un autre sens.
+
+- **Jamais de type, de type de lien ni de propriété créé à la main dans une org** (UI, CLI, API, SQL) pour une démo, un test ou un flow. Il va d'abord dans le YAML du pack qui porte ce métier, avec la version du pack montée, puis l'org installe le pack.
+- **Un pack qui change une clé, une cible de lien ou une valeur d'enum** met à jour, dans le même lot, les flows et fonctions qui l'écrivent. Cela vaut pour ceux du dépôt et pour ceux des orgs de démo du cluster de dev.
+- **Après un déploiement qui monte un pack** : dans l'org de démo, chaque pack installé est à sa version livrée et aucun n'a de `blocked_by` (`pnex ontology packs-list`). Un pack bloqué se règle avant de dire « fini ».
+- Gardes : `ontology-pack-key-taken` (409 avec `args.keys`), `blocked_by` sur la page Packs, test `every_pack_installs_together` (tous les packs dans une org, deux fois).
+
 ## Assistant IA : toute fonctionnalité lui est livrée (D142–D145, règle permanente)
 
 Ajouter un nœud de flow ou une fonctionnalité utilisateur **sans mettre l'assistant à jour dans le même commit = travail non fini**, au même titre qu'une clé fluent manquante. Référence : `docs/architecture/ai-assistant.md` §9.

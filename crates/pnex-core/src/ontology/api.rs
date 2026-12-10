@@ -987,6 +987,10 @@ pub struct PackView {
     /// hold values: they stay as the org's own (D368). Install answer only.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub retired: Vec<String>,
+    /// Type and link type keys of the pack the org holds as its own (or
+    /// another pack's): installing it is refused until they go (D1159).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub blocked_by: Vec<String>,
 }
 
 /// `POST /ontology/packs/{key}/take`: the pack's version of functions,

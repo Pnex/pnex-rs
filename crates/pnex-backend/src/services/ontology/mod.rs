@@ -54,6 +54,9 @@ pub enum OntologyError {
     NotFound,
     #[error("key taken")]
     KeyTaken,
+    /// Type or link type keys of a pack the org holds as its own (D1159).
+    #[error("pack keys taken: {}", keys.join(", "))]
+    PackKeysTaken { keys: Vec<String> },
     #[error("version conflict (current {current})")]
     VersionConflict { current: i32 },
     /// A type still has live objects (or a link type open links).

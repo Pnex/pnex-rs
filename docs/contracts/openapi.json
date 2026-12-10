@@ -20975,6 +20975,13 @@
       "PackView": {
         "description": "A pack the server offers, and whether the org installed it.",
         "properties": {
+          "blocked_by": {
+            "description": "Type and link type keys of the pack the org holds as its own (or\nanother pack's): installing it is refused until they go (D1159).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "causal_stats": {
             "description": "How each causal pair of the pack fared in the org's cases (D911).",
             "items": {
@@ -93393,7 +93400,7 @@
                 }
               }
             },
-            "description": "`ontology-already-exists`, `ontology-system-read-only`"
+            "description": "`ontology-pack-key-taken` (`args.keys`: the org's own type or link type keys the pack also ships, D1159), `ontology-already-exists`, `ontology-system-read-only`"
           }
         },
         "security": [

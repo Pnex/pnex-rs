@@ -2493,6 +2493,79 @@ async fn case_pages_from_templates_and_conclusion() {
     .await;
 }
 
+/// A pack whose type or link type keys the org already holds as its own
+/// is refused with those keys, and the pack list shows them before any
+/// install (ontology.md D1159).
+#[tokio::test]
+#[serial]
+async fn pack_blocked_by_org_keys_names_them() {
+    with_app(|server, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let post = |path: &'static str, body: Value| {
+            let (server, alice) = (&server, &env.alice);
+            async move { call(server, "POST", path, alice, org, Some(body)).await }
+        };
+        // The org made `site` and `maintains` by hand before the pack shipped them.
+        let (st, e) = post("/api/v1/ontology/types", json!({"def": {"key": "site", "name": "Site", "properties": []}})).await;
+        assert_eq!(st, 201, "{e}");
+        let (st, e) = post("/api/v1/ontology/link-types", json!({"key": "maintains", "name": "maintains", "from_types": ["device"], "to_types": ["device"]})).await;
+        assert_eq!(st, 201, "{e}");
+
+        let (st, list) = call(&server, "GET", "/api/v1/ontology/packs?limit=100", &env.alice, org, None).await;
+        assert_eq!(st, 200, "{list}");
+        let pack = list["results"].as_array().unwrap().iter().find(|p| p["key"] == "maintenance").unwrap();
+        assert_eq!(pack["blocked_by"], json!(["maintains", "site"]), "{pack}");
+
+        let (st, e) = call(&server, "POST", "/api/v1/ontology/packs/maintenance/install", &env.alice, org, None).await;
+        assert_eq!((st, e["error"].as_str()), (409, Some("ontology-pack-key-taken")), "{e}");
+        assert_eq!(e["errors"]["args"]["keys"], "maintains, site", "{e}");
+    })
+    .await;
+}
+
+/// Every shipped pack installs in one org, twice, and none is blocked: two
+/// packs never ship the same key unless one builds on the other (D1159).
+#[tokio::test]
+#[serial]
+async fn every_pack_installs_together() {
+    with_app(|server, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let keys: Vec<String> = pnex_backend::services::ontology::packs::shipped()
+            .into_iter()
+            .map(|p| p.key)
+            .collect();
+        for round in 0..2 {
+            for key in &keys {
+                let (st, e) = call(
+                    &server,
+                    "POST",
+                    &format!("/api/v1/ontology/packs/{key}/install"),
+                    &env.alice,
+                    org,
+                    None,
+                )
+                .await;
+                assert!(st < 300, "round {round}, pack {key}: {e}");
+            }
+        }
+        let (st, list) = call(
+            &server,
+            "GET",
+            "/api/v1/ontology/packs?limit=100",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!(st, 200, "{list}");
+        for p in list["results"].as_array().unwrap() {
+            assert_eq!(p["installed_version"], p["version"], "{p}");
+            assert!(p.get("blocked_by").is_none(), "{p}");
+        }
+    })
+    .await;
+}
+
 /// Two installs of the same pack at once both succeed: the second waits,
 /// then finds the pack installed (they used to race into a 409).
 #[tokio::test]

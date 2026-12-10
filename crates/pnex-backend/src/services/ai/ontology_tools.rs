@@ -57,6 +57,11 @@ fn onto_error(e: OntologyError) -> ToolError {
         }
         OntologyError::NotFound => coded(c::ONTOLOGY_NOT_FOUND, "not found in this organization's ontology".into(), None),
         OntologyError::KeyTaken => coded(c::ONTOLOGY_ALREADY_EXISTS, "it already exists (same key, or the same link is already open)".into(), None),
+        OntologyError::PackKeysTaken { keys } => coded(
+            c::ONTOLOGY_PACK_KEY_TAKEN,
+            format!("the organization already has its own {} — the pack cannot replace them", keys.join(", ")),
+            Some(json!({ "keys": keys.join(", ") })),
+        ),
         OntologyError::VersionConflict { current } => coded(
             c::ONTOLOGY_VERSION_CONFLICT,
             format!("version conflict: it is now at version {current} — read it again and redo the change"),

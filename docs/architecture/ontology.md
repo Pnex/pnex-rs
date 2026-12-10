@@ -1096,6 +1096,23 @@ write_back:
 - Le miroir en lecture d'un outil qui lit par `POST` (`search_read` d'Odoo) : l'étape `connector`
   d'un pipeline lit seulement par `GET` (D793).
 
+### D1159 — Une clé locale bloque le pack qui la livre, et l'UI le dit
+
+Une org peut créer à la main un type ou un type de lien dont un pack livre la même clé plus tard.
+L'installation du pack ne reprend pas ce type local, car les deux définitions peuvent avoir deux
+sens. Cas réel : dans les orgs 3 et 8, `work_item_opened_by` visait `forge_account`. Agent_ops 1.3.0
+relie le ticket à un `identifier`.
+
+- L'installation refuse avec le code `ontology-pack-key-taken` (409). `args.keys` nomme chaque clé
+  en conflit, triée. L'ancien refus sans clé (`ontology-already-exists`) ne sert plus à ce cas.
+- `GET /ontology/packs` donne `blocked_by` pour un pack absent ou en retard : la page Packs affiche
+  ces clés et désactive le bouton d'installation.
+- Une clé d'un pack qui s'appuie sur ce pack n'est pas un conflit : `hands_over` la reprend (D363).
+- Un test installe tous les packs livrés dans une seule org, deux fois. Aucun pack ne doit être
+  bloqué (`every_pack_installs_together`).
+- Le produit ne supprime pas un type de lien qui a des liens, même fermés. Une clé locale déjà
+  utilisée se libère donc hors de l'UI : voir « Reste à faire ».
+
 ## Annexe A — Ontologie et stockage graphe
 
 ### A1. Principes
@@ -1474,3 +1491,6 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **Question de Shan (D1066)** : les clés d'étiquettes système doivent être en anglais (règle des
   identifiants). Faut-il `ai:` et `review:` à la place de `ia:` et `revue:` ? Quelles valeurs
   (`review:pending`, `review:approved`) ? L'étiquette système attend cette réponse.
+- **D1159** : l'UI ne sait pas libérer une clé locale déjà utilisée (liens fermés compris). Cette
+  clé bloque le pack qui la livre. Choix à faire par Shan : une reprise explicite par le pack (option
+  `adopt` à l'installation), ou une suppression qui garde l'historique ailleurs.
