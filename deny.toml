@@ -15,7 +15,7 @@ ignore = [
     # (the Marvin timing attack needs one) runs in the process. MySQL connectors
     # also require TLS, so that path is never taken (pipelines.md D792). No fixed
     # release upstream.
-    { id = "RUSTSEC-2023-0071", reason = "public-key operations only, MySQL under TLS, no fix upstream" },
+    { id = "RUSTSEC-2023-0071", reason = "rsa 0.9 via mail-auth 0.13 (DKIM): signature checks are public-key operations, the timing attack targets decryption; mail-auth 0.15+ needs mail-parser 1.0, its own lot" },
     # Unmaintained, no vulnerability, no maintained drop-in upstream.
     { id = "RUSTSEC-2025-0141", reason = "bincode unmaintained (edgelinkd / flow nodes)" },
     { id = "RUSTSEC-2026-0215", reason = "smallstr unmaintained (edgelinkd / flow nodes)" },
