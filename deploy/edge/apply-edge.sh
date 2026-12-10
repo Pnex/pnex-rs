@@ -165,9 +165,11 @@ import json, os, sys
 client = json.loads(sys.argv[1])
 origin = f"https://{os.environ['DOMAIN']}"
 wanted = {
-    # The last one: MCP clients' loopback callback (`--callback-port 33418`).
+    # Then the MCP clients: loopback callback (`--callback-port 33418`) and the
+    # claude.ai connectors (Claude Desktop, claude.ai, D1158).
     "redirect_uris": [f"{origin}/auth/callback", f"{origin}/api/v1/oauth2/native",
-                      "http://localhost:33418/callback"],
+                      "http://localhost:33418/callback",
+                      "https://claude.ai/api/mcp/auth_callback"],
     "post_logout_redirect_uris": [f"{origin}/"],
     "allowed_origins": [origin],  # Rauthy rejects a trailing slash here
     # RFC 8707 `resource` sent by MCP clients (docs/architecture/api.md §3.3).

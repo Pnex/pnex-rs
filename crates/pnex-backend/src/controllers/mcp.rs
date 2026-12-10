@@ -16,7 +16,9 @@ use crate::services::mcp::{self, AppRouter, PROTOCOL_VERSIONS};
 const INSTRUCTIONS: &str = "Tools are operations of the PneX HTTP API, run with your own \
 account and rights. Org-scoped tools take `X-Org-Id`: list your organisations with \
 `user_info_get`. Lists are paginated (`limit`, `offset`, answer `{count, results}`). Deleting data, acting on \
-devices and deploying or stopping flows are not available here: they stay in the PneX UI.";
+devices and deploying or stopping flows are not available here: they stay in the PneX UI. Prompts are the \
+active skills of the organisation: read the one that fits the task before you write objects or links, and \
+search for an object (`search_global`, `ontology_query`, `ontology_external_ids_resolve`) before you create it.";
 
 /// Query of the MCP endpoint, set once in the client's server URL.
 #[derive(Debug, serde::Deserialize, utoipa::IntoParams)]
@@ -25,6 +27,9 @@ pub struct McpQuery {
     /// Comma-separated spec tags (`devices,flows`): `tools/list` answers only
     /// their tools. Absent = every tool.
     pub tags: Option<String>,
+    /// Name of a tool set (D1156, `records`): `tools/list` answers only its tools.
+    /// Unknown name = JSON-RPC error.
+    pub set: Option<String>,
 }
 
 /// JSON-RPC endpoint of the MCP server.
@@ -34,7 +39,7 @@ pub struct McpQuery {
     tag = "mcp",
     operation_id = "mcp",
     summary = "MCP server (JSON-RPC)",
-    description = "Model Context Protocol endpoint (Streamable HTTP, JSON answers, stateless): `initialize`, `ping`, `tools/list`, `tools/call`. The tools are the operations of this spec listed as exposed (D245); a call runs with the caller's token and rights. `X-Org-Id` on this request is the default organisation of the calls. `?tags=` limits `tools/list` to the tools of those spec tags. Notifications answer 202.",
+    description = "Model Context Protocol endpoint (Streamable HTTP, JSON answers, stateless): `initialize`, `ping`, `tools/list`, `tools/call`. The tools are the operations of this spec listed as exposed (D245); a call runs with the caller's token and rights. `X-Org-Id` on this request is the default organisation of the calls. `?tags=` limits `tools/list` to the tools of those spec tags, `?set=` to a named tool set (D1156). `prompts/list` and `prompts/get` serve the active skills of the organisation, read with the caller's rights (D1157). Notifications answer 202.",
     params(McpQuery),
     request_body = Value,
     responses(
@@ -76,7 +81,10 @@ async fn rpc(
                 .unwrap_or(&PROTOCOL_VERSIONS[0]);
             Ok(json!({
                 "protocolVersion": version,
-                "capabilities": { "tools": { "listChanged": false } },
+                "capabilities": {
+                    "tools": { "listChanged": false },
+                    "prompts": { "listChanged": false }
+                },
                 "serverInfo": { "name": "pnex", "version": env!("CARGO_PKG_VERSION") },
                 "instructions": INSTRUCTIONS,
             }))
@@ -89,11 +97,29 @@ async fn rpc(
                     .filter(|t| !t.is_empty())
                     .collect()
             });
-            Ok(json!({ "tools": mcp::tool_list(tags.as_deref()) }))
+            match query
+                .set
+                .as_deref()
+                .map(|n| mcp::tool_set(n).ok_or(n))
+                .transpose()
+            {
+                Ok(only) => Ok(json!({ "tools": mcp::tool_list(tags.as_deref(), only) })),
+                Err(name) => Err((-32602, format!("unknown tool set `{name}`"))),
+            }
         }
         "tools/call" => match replay {
             Some(axum::Extension(AppRouter(router))) => {
                 mcp::call((*router).clone(), &headers, params).await
+            }
+            None => Err((-32603, "server not ready".to_string())),
+        },
+        "prompts/list" => match &replay {
+            Some(axum::Extension(AppRouter(router))) => mcp::prompt_list(router, &headers).await,
+            None => Err((-32603, "server not ready".to_string())),
+        },
+        "prompts/get" => match &replay {
+            Some(axum::Extension(AppRouter(router))) => {
+                mcp::prompt_get(router, &headers, params).await
             }
             None => Err((-32603, "server not ready".to_string())),
         },

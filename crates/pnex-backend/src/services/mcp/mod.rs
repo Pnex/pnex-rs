@@ -53,15 +53,24 @@ struct Tool {
 static TOOLS: LazyLock<Vec<(String, Tool)>> = LazyLock::new(build_tools);
 
 /// `tools/list` answer: every exposed operation, or only those carrying one
-/// of `tags` (spec tags) when given.
-pub fn tool_list(tags: Option<&[&str]>) -> Value {
+/// of `tags` (spec tags) and those of the tool set `only` (D1156), when given.
+pub fn tool_list(tags: Option<&[&str]>, only: Option<&[&str]>) -> Value {
     Value::Array(
         TOOLS
             .iter()
             .filter(|(_, t)| tags.is_none_or(|w| t.tags.iter().any(|g| w.contains(&g.as_str()))))
+            .filter(|(n, _)| only.is_none_or(|o| o.contains(&n.as_str())))
             .map(|(_, t)| t.def.clone())
             .collect(),
     )
+}
+
+/// The operations of the tool set `name` (D1156); `None` for an unknown set.
+pub fn tool_set(name: &str) -> Option<&'static [&'static str]> {
+    exposure::SETS
+        .iter()
+        .find(|(n, _)| *n == name)
+        .map(|(_, ops)| *ops)
 }
 
 fn build_tools() -> Vec<(String, Tool)> {
@@ -242,6 +251,90 @@ pub async fn call(
     Ok(json!({
         "content": [{ "type": "text", "text": text }],
         "isError": !status.is_success(),
+    }))
+}
+
+/// Replays the exposed operation `name` with the caller's credentials: its JSON answer, or
+/// a JSON-RPC error carrying the HTTP status and body of a refusal.
+async fn replay(
+    router: &axum::Router,
+    headers: &HeaderMap,
+    name: &str,
+    args: Value,
+) -> Result<Value, CallError> {
+    let (_, tool) = TOOLS
+        .iter()
+        .find(|(n, _)| n == name)
+        .ok_or((-32603, format!("tool `{name}` not exposed")))?;
+    let req = request(tool, &json!({ "arguments": args }), headers)?;
+    let res = router
+        .clone()
+        .oneshot(req)
+        .await
+        .expect("router is infallible");
+    let status = res.status();
+    let bytes = axum::body::to_bytes(res.into_body(), MAX_ANSWER)
+        .await
+        .map_err(|_| (-32603, format!("answer larger than {MAX_ANSWER} bytes")))?;
+    if !status.is_success() {
+        let body = String::from_utf8_lossy(&bytes);
+        return Err((-32603, format!("HTTP {}: {body}", status.as_u16())));
+    }
+    serde_json::from_slice(&bytes).map_err(|e| (-32603, e.to_string()))
+}
+
+/// Skills read per page by the prompts.
+const SKILLS_PAGE: i64 = 100;
+
+/// `prompts/list` (D1157): the skills of the caller's org that have an active text, read
+/// through the skills' own routes, so with the caller's rights (`skills:read`).
+pub async fn prompt_list(router: &axum::Router, headers: &HeaderMap) -> Result<Value, CallError> {
+    let mut prompts = Vec::new();
+    let mut offset = 0;
+    loop {
+        let args = json!({ "limit": SKILLS_PAGE, "offset": offset });
+        let page = replay(router, headers, "agent_skills_list", args).await?;
+        let results = page["results"].as_array().cloned().unwrap_or_default();
+        for skill in results.iter().filter(|s| !s["active_number"].is_null()) {
+            prompts.push(json!({
+                "name": skill["name"],
+                "title": skill["name"],
+                "description": skill["description"],
+            }));
+        }
+        offset += SKILLS_PAGE;
+        if results.is_empty() || offset >= page["count"].as_i64().unwrap_or(0) {
+            break;
+        }
+    }
+    Ok(json!({ "prompts": prompts }))
+}
+
+/// `prompts/get` (D1157): the active text of the skill named `name`, as one user message.
+pub async fn prompt_get(
+    router: &axum::Router,
+    headers: &HeaderMap,
+    params: &Value,
+) -> Result<Value, CallError> {
+    let name = params["name"].as_str().unwrap_or_default();
+    let found = replay(
+        router,
+        headers,
+        "agent_skills_list",
+        json!({ "search": name }),
+    )
+    .await?;
+    let skill = found["results"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|s| s["name"] == name && !s["active_number"].is_null())
+        .ok_or((-32602, format!("unknown prompt `{name}`")))?;
+    let args = json!({ "id": skill["id"], "number": skill["active_number"] });
+    let version = replay(router, headers, "agent_skills_versions_get", args).await?;
+    Ok(json!({
+        "description": skill["description"],
+        "messages": [{ "role": "user", "content": { "type": "text", "text": version["body"] } }],
     }))
 }
 

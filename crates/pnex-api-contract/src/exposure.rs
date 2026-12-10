@@ -4,6 +4,41 @@
 //! `tests/mcp.rs` fails on any operation missing, listed twice or stale,
 //! and on an exposed operation that deletes or is not JSON.
 
+/// Named tool sets (D1156): `?set=<name>` in the MCP URL limits `tools/list` to one of
+/// them, a short list fit for one use by a market LLM client. Each name is in [`EXPOSED`].
+pub const SETS: &[(&str, &[&str])] = &[(
+    // Find, read and write objects, links and places; file proposals; read mail.
+    "records",
+    &[
+        "user_info_get",
+        "search_global",
+        "ontology_query",
+        "ontology_external_ids_resolve",
+        "ontology_types_list",
+        "ontology_types_get",
+        "ontology_link_types_list",
+        "ontology_objects_get",
+        "ontology_objects_links",
+        "ontology_objects_create",
+        "ontology_objects_update",
+        "ontology_objects_external_ids_list",
+        "ontology_objects_external_ids_put",
+        "ontology_links_create",
+        "ontology_links_update",
+        "ontology_links_close",
+        "geo_geocode",
+        "pois_list",
+        "pois_get",
+        "pois_create",
+        "pois_update",
+        "proposals_list",
+        "proposals_get",
+        "proposals_file",
+        "mailboxes_list",
+        "mailboxes_messages_list",
+    ],
+)];
+
 /// Operations served as MCP tools, with the caller's own rights.
 pub const EXPOSED: &[&str] = &[
     "ai_conversations_export",

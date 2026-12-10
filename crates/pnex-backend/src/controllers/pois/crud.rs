@@ -79,7 +79,7 @@ pub(super) async fn list(
     tag = "pois",
     operation_id = "pois_create",
     summary = "Create a POI",
-    description = "Creates a geographic POI (label and coordinates required). Devices are attached afterwards with `POST /pois/{id}/devices`. Requires owner, admin or member role.",
+    description = "Creates a geographic POI (label and coordinates required). Devices are attached afterwards with `POST /pois/{id}/devices`. For a postal address, get the coordinates from `GET /geo/geocode` and look for an existing POI (`GET /pois`) first. Requires owner, admin or member role.",
     request_body = PoiPayload,
     responses(
         (status = 201, body = PoiDto),

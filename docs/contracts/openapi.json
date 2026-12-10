@@ -79692,13 +79692,22 @@
     },
     "/api/v1/mcp": {
       "post": {
-        "description": "Model Context Protocol endpoint (Streamable HTTP, JSON answers, stateless): `initialize`, `ping`, `tools/list`, `tools/call`. The tools are the operations of this spec listed as exposed (D245); a call runs with the caller's token and rights. `X-Org-Id` on this request is the default organisation of the calls. `?tags=` limits `tools/list` to the tools of those spec tags. Notifications answer 202.",
+        "description": "Model Context Protocol endpoint (Streamable HTTP, JSON answers, stateless): `initialize`, `ping`, `tools/list`, `tools/call`. The tools are the operations of this spec listed as exposed (D245); a call runs with the caller's token and rights. `X-Org-Id` on this request is the default organisation of the calls. `?tags=` limits `tools/list` to the tools of those spec tags, `?set=` to a named tool set (D1156). `prompts/list` and `prompts/get` serve the active skills of the organisation, read with the caller's rights (D1157). Notifications answer 202.",
         "operationId": "mcp",
         "parameters": [
           {
             "description": "Comma-separated spec tags (`devices,flows`): `tools/list` answers only\ntheir tools. Absent = every tool.",
             "in": "query",
             "name": "tags",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Name of a tool set (D1156, `records`): `tools/list` answers only its tools.\nUnknown name = JSON-RPC error.",
+            "in": "query",
+            "name": "set",
             "required": false,
             "schema": {
               "type": "string"
@@ -89729,7 +89738,7 @@
     },
     "/api/v1/ontology/links": {
       "post": {
-        "description": "Opens a link of `link_type` from `source_id` to `target_id`, starting at `valid_from` (default now; may be in the past). With `valid_to` (after `valid_from`, not in the future) the link is written closed, as history, even while the same pair has an open link; cardinalities bind open links only. Checks the link type allows these object types and its cardinality. Journaled on both ends. Needs a writer role.",
+        "description": "Opens a link of `link_type` from `source_id` to `target_id`, starting at `valid_from` (default now; may be in the past). With `valid_to` (after `valid_from`, not in the future) the link is written closed, as history, even while the same pair has an open link; cardinalities bind open links only. Checks the link type allows these object types and its cardinality. Journaled on both ends. Needs a writer role. Read the allowed link types first (`GET /ontology/link-types`) and the open links of the source (`GET /ontology/objects/{id}/links`): an existing link is updated, not created again.",
         "operationId": "ontology_links_create",
         "parameters": [
           {
@@ -90331,7 +90340,7 @@
     },
     "/api/v1/ontology/objects": {
       "post": {
-        "description": "Creates an object of an org type with a title and properties validated against the type; the change is journaled. Needs a writer role and the type's write role. System objects are created from their own pages, not here.",
+        "description": "Creates an object of an org type with a title and properties validated against the type; the change is journaled. Needs a writer role and the type's write role. System objects are created from their own pages, not here. Search first (`GET /search`, `POST /ontology/query`, `GET /ontology/external-ids`): the same thing must not exist twice.",
         "operationId": "ontology_objects_create",
         "parameters": [
           {
@@ -98529,7 +98538,7 @@
         "x-pnex-as-of": "current_only"
       },
       "post": {
-        "description": "Creates a geographic POI (label and coordinates required). Devices are attached afterwards with `POST /pois/{id}/devices`. Requires owner, admin or member role.",
+        "description": "Creates a geographic POI (label and coordinates required). Devices are attached afterwards with `POST /pois/{id}/devices`. For a postal address, get the coordinates from `GET /geo/geocode` and look for an existing POI (`GET /pois`) first. Requires owner, admin or member role.",
         "operationId": "pois_create",
         "parameters": [
           {

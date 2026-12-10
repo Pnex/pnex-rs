@@ -205,7 +205,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.42 | Supervision des applications LLM tierces : jetons, coûts, usages hors charte | Rien de codé. Lot IT8, Q-IT8 et Q-IT9 à trancher. Les appels LLM de PNeX sont déjà journalisés (`agent_llm_calls`, `ai_audit`). | `it-operations.md` |
 | P2.43 | Session de site, relais humain, identité (D1091–D1099) | Proposé, rien de codé. | `agents.md` §3.20 |
 | P2.44 | Assistant vocal (D1120–D1122) | Dictée codée (V1). Lecture audio proposée (V2). Temps réel reporté (V3). | `ai-assistant.md` §11 |
-| P2.45 | MCP pour les clients LLM du marché (D1156–D1158) | Décidé, rien de codé. | `api.md` §7 |
+| P2.45 | MCP pour les clients LLM du marché (D1156–D1158) | Codé le 2026-12-10. Reste l'essai avec un vrai client. | `api.md` §7 |
 | P2.46 | Fusion des mécanismes en double (C1–C6) | Décidé (#29), rien de codé. | `docs/journal/audit-2026-12-08-docs.md` §3 |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :

@@ -91,7 +91,7 @@ sequenceDiagram
 
 Le client rafraîchit seul l'access token dans sa dernière minute. Le refresh token vit 48 h et se renouvelle à chaque usage. L'utilisateur revoit le navigateur seulement après 48 h sans usage. La CLI suit le même schéma par les proxys de l'instance (`/api/v1/oauth2/sso`, `/token`), sans découverte. Sans edge HTTPS (dev nu), le MCP n'a pas de découverte : passer `--header "Authorization: Bearer <jeton>"`.
 
-Rauthy exige que la ressource RFC 8707 du client figure dans `allowed_resources` du client `pnex`. Le jeton porte alors `aud = ["pnex", "<origine>/api/v1/mcp"]`, et le backend l'accepte. `deploy/edge/apply-edge.sh` pose l'URI de retour et la ressource à chaque `task app:up`.
+Rauthy exige que la ressource RFC 8707 du client figure dans `allowed_resources` du client `pnex`. Le jeton porte alors `aud = ["pnex", "<origine>/api/v1/mcp"]`, et le backend l'accepte. `deploy/edge/apply-edge.sh` pose les URI de retour (boucle locale, claude.ai) et la ressource à chaque `task app:up`.
 
 **Attention :** Une installation `pnex-deploy` doit recevoir ces deux mêmes réglages. Sinon, la connexion MCP échoue.
 
@@ -162,9 +162,9 @@ Une commande est `pnex <tag> <action>`. Le tag vient du spec. L'action est l'`op
 | D251 | Un binaire `pnex`, généré du spec embarqué, sans liste à maintenir. |
 | D252 | La CLI se connecte une fois, sur toute instance, avec le retour en boucle locale du MCP. |
 | D253 | `--yes` est obligatoire pour une opération dangereuse, sans invite interactive. |
-| D1156 | Un jeu d'outils nommé, choisi par `?set=` dans l'URL du MCP, limite `tools/list` à une liste fixée dans `exposure.rs`. Choix de Shan du 2026-12-10, à coder. |
-| D1157 | Les compétences actives de l'org (`agent_skills`) se servent en prompts MCP (`prompts/list`, `prompts/get`). La recette d'un usage vit dans l'org, pas dans le client. Choix de Shan du 2026-12-10, à coder. |
-| D1158 | Le client public `pnex` admet le retour `https://claude.ai/api/mcp/auth_callback`. Pas d'enregistrement dynamique de client. Choix de Shan du 2026-12-10, à coder. |
+| D1156 | Un jeu d'outils nommé, choisi par `?set=` dans l'URL du MCP, limite `tools/list` à une liste fixée dans `exposure.rs`. Premier jeu : `records`. Choix de Shan du 2026-12-10, codé. |
+| D1157 | Les compétences actives de l'org (`agent_skills`) se servent en prompts MCP (`prompts/list`, `prompts/get`). La recette d'un usage vit dans l'org, pas dans le client. Choix de Shan du 2026-12-10, codé. |
+| D1158 | Le client public `pnex` admet le retour `https://claude.ai/api/mcp/auth_callback`. Pas d'enregistrement dynamique de client. Choix de Shan du 2026-12-10, codé. |
 
 ## 6. Interfaces
 
@@ -181,10 +181,13 @@ Une commande est `pnex <tag> <action>`. Le tag vient du spec. L'action est l'`op
 
 ### 6.2 MCP
 
-- Route : `POST /api/v1/mcp`. Méthodes : `initialize`, `ping`, `tools/list`, `tools/call`. Une notification répond 202.
+- Route : `POST /api/v1/mcp`. Méthodes : `initialize`, `ping`, `tools/list`, `tools/call`, `prompts/list`, `prompts/get`. Une notification répond 202.
 - Protocole 2025-06-18. Le serveur accepte aussi 2025-03-26 et 2024-11-05.
 - Une réponse est plafonnée à 4 Mio. Au-delà, l'outil demande de restreindre la requête.
 - `tools/list` envoie environ 340 Ko. Un client peut limiter la liste aux tags du spec : `?tags=devices,flows` dans l'URL du serveur. `tools/call` accepte toujours tout outil exposé.
+- Jeu d'outils (D1156) : `?set=records` limite `tools/list` à 26 outils (trouver, lire et écrire objets, liens et POI, géocoder, déposer une proposition, lire le mail). La liste vit dans `SETS` de `exposure.rs`. Un nom inconnu répond l'erreur -32602.
+- Prompts (D1157) : une compétence de l'org avec un texte actif devient un prompt du même nom. `prompts/get` rend ce texte en un message. Le serveur lit les compétences par leurs routes, avec les droits de l'appelant (`skills:read`).
+- claude.ai et Claude Desktop (D1158) : ajouter un connecteur personnalisé avec l'URL `https://<hôte>/api/v1/mcp?set=records` et l'id de client OAuth `pnex`, sans secret.
 - Motifs d'`EXCLUDED` : `destructive`, `physical`, `runtime`, `firmware`, `credential`, `access`, `outward`, `sign-off`, `assistant`, `platform`, `bulk`, `binary`, `auth`, `mcp`.
 
 ```sh
@@ -225,7 +228,7 @@ Les verbes (D242) et les enums restent à la revue humaine.
 
 ## 7. Reste à faire
 
-- MCP pour les clients LLM du marché (P2.45) : coder D1156 (premier jeu, nom à fixer : lire et écrire objets, liens, identifiants, POI, recherche, propositions, mail en lecture), D1157 et D1158. Réécrire pour un LLM la description des opérations du premier jeu.
+- MCP pour les clients LLM du marché (P2.45) : connecter un vrai client claude.ai ou Claude Desktop à une instance, puis réécrire pour un LLM les descriptions du jeu `records` qui gênent le modèle.
 - Les codes de violation de documents (flow, visite, calque) restent en snake_case, hors `ALL`.
 - `o2-not-configured` sert aussi à « OpenObserve injoignable » (502). Renommer ce code avec le chantier O2.
 - Le rejeu MCP ne porte pas l'adresse du client. Sans effet aujourd'hui : les routes sous rate-limit sont exclues.

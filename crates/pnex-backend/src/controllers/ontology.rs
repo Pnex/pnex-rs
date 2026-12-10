@@ -712,7 +712,7 @@ async fn delete_link_type(
     tag = "ontology",
     operation_id = "ontology_objects_create",
     summary = "Create an object",
-    description = "Creates an object of an org type with a title and properties validated against the type; the change is journaled. Needs a writer role and the type's write role. System objects are created from their own pages, not here.",
+    description = "Creates an object of an org type with a title and properties validated against the type; the change is journaled. Needs a writer role and the type's write role. System objects are created from their own pages, not here. Search first (`GET /search`, `POST /ontology/query`, `GET /ontology/external-ids`): the same thing must not exist twice.",
     params(ThroughApp),
     request_body = pnex_core::ontology::api::ObjectInput,
     responses(
@@ -1581,7 +1581,7 @@ fn changes_unavailable() -> Error {
     tag = "ontology",
     operation_id = "ontology_links_create",
     summary = "Create a link between two objects",
-    description = "Opens a link of `link_type` from `source_id` to `target_id`, starting at `valid_from` (default now; may be in the past). With `valid_to` (after `valid_from`, not in the future) the link is written closed, as history, even while the same pair has an open link; cardinalities bind open links only. Checks the link type allows these object types and its cardinality. Journaled on both ends. Needs a writer role.",
+    description = "Opens a link of `link_type` from `source_id` to `target_id`, starting at `valid_from` (default now; may be in the past). With `valid_to` (after `valid_from`, not in the future) the link is written closed, as history, even while the same pair has an open link; cardinalities bind open links only. Checks the link type allows these object types and its cardinality. Journaled on both ends. Needs a writer role. Read the allowed link types first (`GET /ontology/link-types`) and the open links of the source (`GET /ontology/objects/{id}/links`): an existing link is updated, not created again.",
     request_body = pnex_core::ontology::api::LinkInput,
     responses(
         (status = 201, body = pnex_core::ontology::api::LinkView),

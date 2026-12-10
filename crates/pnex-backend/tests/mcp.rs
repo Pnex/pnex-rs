@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 
 use loco_rs::testing::request::{RequestConfig, RequestConfigBuilder};
 use pnex_backend::app::App;
-use pnex_backend::services::mcp::exposure::{EXCLUDED, EXPOSED};
+use pnex_backend::services::mcp::exposure::{EXCLUDED, EXPOSED, SETS};
 use serde_json::{json, Value};
 use serial_test::serial;
 
@@ -101,6 +101,20 @@ fn exposed_operations_are_safe_and_json() {
             if status.starts_with('2') {
                 assert!(json_only(&res["content"]), "{id}: non-JSON answer");
             }
+        }
+    }
+}
+
+#[test]
+fn every_tool_set_lists_exposed_operations_once() {
+    for (name, ops) in SETS {
+        let mut seen = std::collections::BTreeSet::new();
+        for op in *ops {
+            assert!(
+                EXPOSED.contains(op),
+                "set {name}: `{op}` is not an exposed tool"
+            );
+            assert!(seen.insert(op), "set {name}: `{op}` listed twice");
         }
     }
 }
@@ -265,6 +279,67 @@ async fn mcp_serves_tools_with_the_callers_rights() {
                          "params": {"name": "devices_delete", "arguments": {"id": 1}}});
         let res = rpc(&server, &env.alice, Some(org), msg).await;
         assert_eq!(res["error"]["code"], -32602);
+
+        // `?set=` keeps only a named tool set (D1156); an unknown set is refused.
+        let list_of = |set: &'static str| {
+            server
+                .post(&format!("/api/v1/mcp?set={set}"))
+                .add_header("Authorization", format!("Bearer {}", env.alice))
+                .json(&json!({"jsonrpc": "2.0", "id": 4, "method": "tools/list"}))
+        };
+        let records: Value = list_of("records").await.json();
+        let names: Vec<_> = records["result"]["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|t| t["name"].as_str().unwrap().to_string())
+            .collect();
+        let (_, wanted) = SETS.iter().find(|(n, _)| *n == "records").unwrap();
+        assert_eq!(names.len(), wanted.len());
+        assert!(names.contains(&"ontology_objects_create".to_string()));
+        assert!(!names.contains(&"viz_widgets_create".to_string()));
+        let unknown: Value = list_of("nope").await.json();
+        assert_eq!(unknown["error"]["code"], -32602);
+
+        // Prompts are the org's skills with an active text (D1157), read with the caller's rights.
+        let prompts = |token: &str| {
+            let token = token.to_string();
+            let server = &server;
+            async move {
+                rpc(server, &token, Some(org), json!({"jsonrpc": "2.0", "id": 5, "method": "prompts/list"})).await
+            }
+        };
+        let created = server
+            .post("/api/v1/agent-skills")
+            .add_header("Authorization", format!("Bearer {}", env.alice))
+            .add_header("X-Org-Id", org.to_string())
+            .json(&json!({"name": "company-card", "description": "Shape of a company card",
+                          "body": "Search the company before you create it."}))
+            .await;
+        assert_eq!(created.status_code(), 201, "{}", created.text());
+        let skill: Value = created.json();
+        assert_eq!(prompts(&env.alice).await["result"]["prompts"], json!([]), "a draft is no prompt");
+        let id = skill["id"].as_str().unwrap();
+        let activated = server
+            .post(&format!("/api/v1/agent-skills/{id}/activate"))
+            .add_header("Authorization", format!("Bearer {}", env.alice))
+            .add_header("X-Org-Id", org.to_string())
+            .json(&json!({"number": 1, "expected_version": skill["version"]}))
+            .await;
+        assert!(activated.status_code().is_success(), "{}", activated.text());
+        let listed = prompts(&env.alice).await;
+        assert_eq!(listed["result"]["prompts"][0]["name"], "company-card", "{listed}");
+        let got = rpc(&server, &env.alice, Some(org), json!({"jsonrpc": "2.0", "id": 6,
+            "method": "prompts/get", "params": {"name": "company-card"}})).await;
+        assert_eq!(
+            got["result"]["messages"][0]["content"]["text"],
+            "Search the company before you create it."
+        );
+        let missing = rpc(&server, &env.alice, Some(org), json!({"jsonrpc": "2.0", "id": 7,
+            "method": "prompts/get", "params": {"name": "nope"}})).await;
+        assert_eq!(missing["error"]["code"], -32602);
+        let theirs = prompts(&env.bob).await;
+        assert!(theirs["error"]["message"].as_str().unwrap().contains("HTTP 403"), "{theirs}");
     })
     .await;
 }
