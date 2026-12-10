@@ -20,3 +20,4 @@ crates/pnex-frontend/src/lexicon_guard.rs  # French lexicon on purpose
 crates/pnex-frontend/src/pages/showcase.rs # documented verbatim exception
 crates/pnex-core/src/fold.rs   # accent folding table
 scripts/english_guard.py       # detector data
+.vale/styles/FR/*              # French prose linter rules: French patterns and notes on purpose
