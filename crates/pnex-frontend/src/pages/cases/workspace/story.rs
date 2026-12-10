@@ -15,7 +15,7 @@ use super::{model, timeline::actor_color, Sel, Ws};
 
 pub(super) const LEFT: f64 = 270.0;
 pub(super) const TOP: f64 = 110.0;
-pub(super) const COL_W: f64 = 64.0;
+pub(super) const COL_W: f64 = 96.0;
 const GAP: f64 = 46.0;
 const TIGHT: f64 = 16.0;
 pub(super) const BOTTOM: f64 = 170.0;
@@ -182,7 +182,8 @@ pub(super) fn Story(workspace: CaseWorkspace) -> Element {
             class: "absolute inset-0 overflow-auto px-4 pb-4 pt-16",
             "data-testid": "case-story",
             div { class: "mb-2 flex flex-wrap items-center justify-end gap-2",
-                if !holds.is_empty() {
+                // Drawn with bundles, the choice sits in the Story bar.
+                if !holds.is_empty() && !bundled {
                     BundlesChoice {}
                 }
                 if all.len() > TOP_ACTORS {

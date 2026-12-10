@@ -207,6 +207,13 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
         Sel::Object(id) => Some(id),
         _ => None,
     };
+    // The thread under the pointer, else the selected one, stands out.
+    let mut hovered = use_signal(|| None::<usize>);
+    let focus = hovered().or_else(|| {
+        s.threads
+            .iter()
+            .position(|o| selected.as_deref() == Some(o.id.as_str()))
+    });
     let toggle = move |id: String| {
         ws.save_layout(move |l| {
             let closed = &mut l.story.closed;
@@ -268,11 +275,12 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
                     }
                     text {
                         transform: "translate({x(c + 1) + 3.0} {base + 34.0}) rotate(38)",
-                        class: "fill-ink text-xs cursor-pointer hover:fill-signal",
+                        class: "fill-slate text-xs cursor-pointer hover:fill-ink",
                         onclick: {
                             let id = id.clone();
                             move |_| ws.select_event(id.clone())
                         },
+                        title { "{title}" }
                         {model::short(title, 34)}
                     }
                 }
@@ -305,7 +313,10 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
             for (t, o) in s.threads.iter().enumerate() {
                 g {
                     key: "t{o.id}",
-                    class: "cursor-pointer",
+                    class: "cursor-pointer transition-opacity duration-150",
+                    opacity: if focus.is_some_and(|f| f != t) { "0.25" } else { "1" },
+                    onmouseenter: move |_| hovered.set(Some(t)),
+                    onmouseleave: move |_| hovered.set(None),
                     onclick: {
                         let id = o.id.clone();
                         move |_| {
@@ -370,7 +381,8 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
                         text {
                             x: "{ends + 8.0}",
                             y: "{TOP + s.plan.ys[t][n + 1] + 4.0}",
-                            class: "fill-slate text-sm",
+                            class: "text-sm font-medium",
+                            fill: actor_color(t),
                             {model::short(&o.title, 22)}
                         }
                     }
@@ -378,8 +390,8 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
                     for m in moved[t].iter() {
                         text {
                             key: "m{m.k}",
-                            x: "{x(m.k + 1) + m.at * COL_W - COL_W / 4.0}",
-                            y: "{TOP + s.plan.ys[t][m.k + 1] - 7.0}",
+                            x: "{x(m.k + 1) + (m.at * COL_W).clamp(COL_W * 0.36, COL_W * 0.64)}",
+                            y: "{TOP + s.plan.ys[t][m.k + 1].min(s.plan.ys[t][m.k + 2]) - 8.0}",
                             text_anchor: "middle",
                             class: "text-xs font-mono stroke-surface",
                             fill: actor_color(t),
@@ -399,11 +411,12 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
                                     ]
                                         .into_iter()
                                         .flatten()
+                                        .chain([full_day(&model::day(m.when, local))])
                                         .collect::<Vec<_>>()
                                         .join(" · ")
                                 }
                             }
-                            {full_day(&model::day(m.when, local))}
+                            {short_day(&model::day(m.when, local))}
                         }
                     }
                 }
@@ -503,8 +516,9 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
                                     cx: "{x(k + 1)}",
                                     cy: "{TOP + band.top + HEADER / 2.0}",
                                     r: "5",
-                                    class: "fill-surface stroke-ink",
-                                    stroke_width: "2",
+                                    class: "fill-surface",
+                                    stroke: band_color(s.threads.len(), i),
+                                    stroke_width: "2.5",
                                 }
                             } else {
                                 rect {
@@ -513,7 +527,8 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
                                     width: "22",
                                     height: "16",
                                     rx: "8",
-                                    class: "fill-surface stroke-ink",
+                                    class: "fill-surface",
+                                    stroke: band_color(s.threads.len(), i),
                                     stroke_width: "1.5",
                                 }
                                 text {
@@ -592,6 +607,15 @@ fn path(ys: &[f64], moves: &[Move]) -> String {
         ));
     }
     d
+}
+
+/// `dd/mm/yy` of a `yyyy-mm-dd` day: it fits between two columns.
+fn short_day(day: &str) -> String {
+    format!(
+        "{}/{}",
+        super::story::day_month(day),
+        day.get(2..4).unwrap_or("")
+    )
 }
 
 /// `dd/mm/yyyy` of a `yyyy-mm-dd` day.
@@ -673,6 +697,7 @@ fn StoryBar(types: Vec<String>, choices: Vec<(ObjectRef, Vec<ObjectRef>)>) -> El
     };
     rsx! {
         div { class: "mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm",
+            BundlesChoice {}
             if !story.closed.is_empty() {
                 button {
                     r#type: "button",
