@@ -35,14 +35,50 @@ pub fn run() -> i32 {
         eprintln!("PNEX_EGRESS_PROBE is not an address: not starting");
         return 1;
     };
-    let reachable = || TcpStream::connect_timeout(&probe, Duration::from_secs(2)).is_ok();
-    if wait_until_blocked(reachable, TRIES, Duration::from_secs(1)) {
-        println!("egress rule in place");
-        0
-    } else {
+    let open = |a: &SocketAddr| TcpStream::connect_timeout(a, Duration::from_secs(2)).is_ok();
+    if !wait_until_blocked(|| open(&probe), TRIES, Duration::from_secs(1)) {
         eprintln!("egress rule not applied after a minute: not starting");
-        1
+        return 1;
     }
+    let env = |k: &str| std::env::var(k).ok();
+    let apis = match cluster_apis(
+        env("PNEX_NODE_IP").as_deref(),
+        env("KUBERNETES_SERVICE_HOST").as_deref(),
+        env("KUBERNETES_SERVICE_PORT").as_deref(),
+    ) {
+        Ok(apis) => apis,
+        Err(e) => {
+            eprintln!("egress gate: {e}: not starting");
+            return 1;
+        }
+    };
+    if let Some(api) = apis.iter().find(|a| open(a)) {
+        eprintln!("egress gate: {api} answers: not starting");
+        return 1;
+    }
+    println!("egress rule in place");
+    0
+}
+
+/// SEC-E5: what a job must never reach, whatever its rule exempts: the cluster's API and the
+/// node's (API server on 6443 or 16443, kubelet on 10250). No node address = refused.
+pub fn cluster_apis(
+    node: Option<&str>,
+    service_host: Option<&str>,
+    service_port: Option<&str>,
+) -> Result<Vec<SocketAddr>, String> {
+    let node: std::net::IpAddr = node
+        .and_then(|n| n.parse().ok())
+        .ok_or("node address unknown")?;
+    let mut apis: Vec<SocketAddr> = [6443, 16443, 10250]
+        .into_iter()
+        .map(|p| SocketAddr::new(node, p))
+        .collect();
+    if let Some(host) = service_host.and_then(|h| h.parse().ok()) {
+        let port = service_port.and_then(|p| p.parse().ok()).unwrap_or(443);
+        apis.push(SocketAddr::new(host, port));
+    }
+    Ok(apis)
 }
 
 /// The runner's side: accepts connections from gates and drops them, in the background.
@@ -77,5 +113,26 @@ mod tests {
             !wait_until_blocked(|| true, 3, Duration::ZERO),
             "still open: never starts"
         );
+    }
+
+    #[test]
+    fn the_gate_checks_the_cluster_and_node_apis_and_needs_the_node_address() {
+        let apis = cluster_apis(Some("fd00::2"), Some("10.96.0.1"), Some("6443")).unwrap();
+        let shown: Vec<String> = apis.iter().map(ToString::to_string).collect();
+        assert_eq!(
+            shown,
+            [
+                "[fd00::2]:6443",
+                "[fd00::2]:16443",
+                "[fd00::2]:10250",
+                "10.96.0.1:6443"
+            ]
+        );
+        assert_eq!(
+            cluster_apis(Some("172.18.0.2"), None, None).unwrap().len(),
+            3
+        );
+        assert!(cluster_apis(None, Some("10.96.0.1"), None).is_err());
+        assert!(cluster_apis(Some("not-an-ip"), None, None).is_err());
     }
 }

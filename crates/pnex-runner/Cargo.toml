@@ -25,6 +25,8 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 # Layers of an image unpacked for a micro-VM (D762).
 flate2 = "1"
 tar = "0.4"
+# Reads what the guest left on its disk, in memory-safe Rust (SEC-E6).
+ext4-view = { version = "1", features = ["std"] }
 sha2 = "0.11"
 hex = "0.4"
 

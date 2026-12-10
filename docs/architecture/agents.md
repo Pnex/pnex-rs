@@ -2,7 +2,7 @@
 
 ## 1. Résumé
 
-Ce document décrit les agents de PneX et tout ce qui les exécute. Il s'adresse aux développeurs et aux admins d'org. Un agent est une identité de l'org qui mène une tâche : un run. Chaque run a le même état, le même journal, les mêmes entrées et sorties, quel que soit son moteur. Quatre moteurs existent : un bac à sable chez un runner, une boucle LLM dans le backend, le navigateur du serveur et l'extension Chrome. PneX garde le contrôle : droits, budget, journal, arrêt, et une porte de validation sur les écritures.
+Ce document décrit les agents de PNeX et tout ce qui les exécute. Il s'adresse aux développeurs et aux admins d'org. Un agent est une identité de l'org qui mène une tâche : un run. Chaque run a le même état, le même journal, les mêmes entrées et sorties, quel que soit son moteur. Quatre moteurs existent : un bac à sable chez un runner, une boucle LLM dans le backend, le navigateur du serveur et l'extension Chrome. PNeX garde le contrôle : droits, budget, journal, arrêt, et une porte de validation sur les écritures.
 
 ## 2. Concepts
 
@@ -17,7 +17,7 @@ Ce document décrit les agents de PneX et tout ce qui les exécute. Il s'adresse
 - **Harnais** : agent de code qui mène la boucle dans le bac (choix de l'org, D750).
 - **Passerelle LLM** : seul point d'appel des modèles pour un bac. Elle compte, borne et trace.
 - **Token de run** : jeton `pnagr_…` frappé au claim, valable tant que le job tourne.
-- **Artefact** : fichier ou dossier déclaré en entrée ou en sortie d'un run, transporté par PneX.
+- **Artefact** : fichier ou dossier déclaré en entrée ou en sortie d'un run, transporté par PNeX.
 - **Chaîne** : suite de runs d'un même sujet, avec un budget et un sujet tenu.
 - **Compétence** : texte versionné que l'agent lit à chaque run.
 - **Règle de navigation (règle)** : YAML qui décrit un parcours de site web (`pnex_core::site_recipe`). Le code dit `recipe`.
@@ -121,7 +121,7 @@ Les droits viennent de la fiche, jamais du contenu lu (D381). Un texte lu par l'
 ```mermaid
 sequenceDiagram
   participant R as Runner
-  participant P as PneX
+  participant P as PNeX
   R->>P: POST /runner/register (join token à usage unique)
   P-->>R: identité du runner
   loop poll sortant
@@ -134,7 +134,7 @@ sequenceDiagram
   Note over P: bail expiré : job remis en file
 ```
 
-Le runner suit le modèle d'un runner de CI. PneX ne détient aucun kubeconfig ni accès à un hyperviseur (D386). Le runner tourne avec un compte de service limité à son namespace : pods, Secrets, `NetworkPolicy`, lecture de `pods/log`. Un runner sert un namespace, car il range son jeton dans le Secret `pnex-runner-token`.
+Le runner suit le modèle d'un runner de CI. PNeX ne détient aucun kubeconfig ni accès à un hyperviseur (D386). Le runner tourne avec un compte de service limité à son namespace : pods, Secrets, `NetworkPolicy`, lecture de `pods/log`. Un runner sert un namespace, car il range son jeton dans le Secret `pnex-runner-token`.
 
 Le runner annonce ses capacités (`sandbox:pod`, `sandbox:vm`, `builder:buildkit`…). Le serveur prend un job par `FOR UPDATE SKIP LOCKED`. Un bail et un heartbeat détectent un runner mort. Un job dont le bail expire repart en file.
 
@@ -245,7 +245,7 @@ flowchart LR
   host[runner sur l'hôte] -->|clone, entrées, caches| disk
   disk --> b1[boot 1 : setup sans secret]
   b1 --> b2[boot 2 : agent sur disque neuf]
-  b2 --> dbg[debugfs : sorties et caches lus]
+  b2 --> dbg[ext4-view : sorties et caches lus]
   dbg --> host
 ```
 
@@ -254,17 +254,17 @@ Une VM partagée n'exécute que des builds et des sondes : Podman rootless ne ti
 - Le runner clone et tire entrées et caches côté hôte. Aucun jeton (clone, artefacts) n'entre dans la VM.
 - L'agent repart d'un disque neuf de l'image. Seuls l'espace de travail et les caches reviennent. `setup` ne peut rien changer à ce qui tourne avec les secrets.
 - Réseau : une tap et une /30 par VM, une table nftables par VM côté hôte (destinations du claim et résolveur seuls).
-- Le runner lit la console série comme `pods/log`. Il lit les sorties par `debugfs`, sans montage ni root, sans suivre les liens.
+- Le runner lit la console série comme `pods/log`. Il lit les sorties par `ext4-view`, un lecteur ext4 en Rust, sans montage ni root, sans suivre les liens (SEC-E6).
 - Un job détruit envoie encore ses sorties pendant `COLLECT_GRACE_SECS` (5 min), en tâche de fond.
 
-L'hôte doit porter `firecracker`, `mkfs.ext4`, `debugfs`, `nft`, `ip`, `git`, `curl`, `tar`. Le service du runner doit avoir `CAP_NET_ADMIN`, `/dev/kvm` et `/dev/net/tun`. Sans `CAP_NET_ADMIN`, il prend seulement des jobs sans réseau.
+L'hôte doit porter `firecracker`, `mkfs.ext4`, `nft`, `ip`, `git`, `curl`, `tar`. Le service du runner doit avoir `CAP_NET_ADMIN`, `/dev/kvm` et `/dev/net/tun`. Sans `CAP_NET_ADMIN`, il prend seulement des jobs sans réseau.
 
 ### 3.6 Passerelle LLM (D383–D385, D709, D710, D732)
 
 ```mermaid
 sequenceDiagram
   participant H as Harnais (bac)
-  participant G as Passerelle PneX
+  participant G as Passerelle PNeX
   participant F as Fournisseur de l'org
   H->>G: POST /agent-gateway/v1/messages (token de run)
   G->>G: job en cours ? budget ? modèle de l'org
@@ -288,7 +288,7 @@ La clé du fournisseur n'entre jamais dans le bac (D385). Le bac reçoit le toke
 - **Limites** : corps de 8 Mo au plus, client HTTP sous la garde d'egress R8, sans redirection.
 - **Adresse** : `PNEX_AGENT_GATEWAY_URL`, sinon `https://$PNEX_PROD_HOST`. Sans elle, le job échoue au claim.
 
-PneX ne livre aucun harnais et n'en propose aucun par défaut (D750). L'org installe le sien dans son Dockerfile, sous sa propre licence.
+PNeX ne livre aucun harnais et n'en propose aucun par défaut (D750). L'org installe le sien dans son Dockerfile, sous sa propre licence.
 
 ### 3.7 Artefacts et caches (D729, D730, D744)
 
@@ -300,13 +300,13 @@ config:
 flowchart LR
   up[dépôt d'une personne] --> s3[(S3 : org_id/agent-artifacts)]
   prev[sortie d'un run précédent] --> s3
-  s3 -->|via PneX, empreinte vérifiée| ain[artifacts-in]
+  s3 -->|via PNeX, empreinte vérifiée| ain[artifacts-in]
   ain --> ag[agent : /artifacts/in/nom]
   ag --> aout[artifacts-out : /artifacts/out/nom]
-  aout -->|via PneX| s3
+  aout -->|via PNeX| s3
 ```
 
-S3 est le seul stockage entre deux runs. Aucun volume n'est partagé, aucune donnée ne reste sur un nœud. Le bac n'a jamais d'accès S3 : PneX transporte tout, ce qui garde le journal complet et le même code sur pod et sur VM.
+S3 est le seul stockage entre deux runs. Aucun volume n'est partagé, aucune donnée ne reste sur un nœud. Le bac n'a jamais d'accès S3 : PNeX transporte tout, ce qui garde le journal complet et le même code sur pod et sur VM.
 
 - **Déclaration** : `inputs: [{name, artifact_id}]`, `outputs: [{name, required}]`, 16 de chaque au plus, noms `[a-z0-9-]`. Les chemins sont fixes : `/artifacts/in/<nom>`, `/artifacts/out/<nom>` (`PNEX_ARTIFACTS_IN`, `PNEX_ARTIFACTS_OUT`).
 - **Jeton `pnart_…`** : frappé au claim, distinct du token de run. Il va seulement aux conteneurs de transfert. Il ouvre `GET /agent-transfer/inputs/{nom}` et `PUT …/outputs/{nom}` des noms déclarés, tant que le job tourne. Une sortie s'envoie une fois (409 ensuite).
@@ -329,14 +329,14 @@ config:
 ---
 flowchart LR
   c[conteneurs du pod] -->|pods/log en fin de job| r[runner : masque les secrets livrés]
-  r -->|POST /runner/jobs/id/logs| p[PneX : masque les formes d'identifiant]
+  r -->|POST /runner/jobs/id/logs| p[PNeX : masque les formes d'identifiant]
   p --> o2[(O2 : runner_job_logs)]
   o2 -->|GET /agent-runs/id/logs| ui[UI, MCP]
 ```
 
 Le runner lit le journal à la fin du job, quelle qu'elle soit, avant la destruction. Il lit chaque conteneur dans l'ordre où il a tourné. Bornes : 4 000 dernières lignes et 256 Kio par conteneur, 32 conteneurs, ligne coupée à 16 Kio.
 
-Le masquage se fait deux fois. Le runner remplace chaque secret livré au claim. PneX remplace ensuite toute forme d'identifiant connue (`pnagr_`, `ghp_`, `sk-`, `AKIA`…) et les blocs de clé privée.
+Le masquage se fait deux fois. Le runner remplace chaque secret livré au claim. PNeX remplace ensuite toute forme d'identifiant connue (`pnagr_`, `ghp_`, `sk-`, `AKIA`…) et les blocs de clé privée.
 
 L'envoi se fait au mieux : un échec n'empêche jamais le résultat du job. Après un arrêt humain, le serveur prend encore les logs pendant dix minutes. Sans O2, la lecture rend 503 `agent-run-logs-unavailable`. Les logs d'un build se lisent sur `GET /environments/{id}/builds/{build}/logs`.
 
@@ -382,7 +382,7 @@ sequenceDiagram
   participant P as push-i (sidecar)
   participant A as Agent
   participant F as Forge
-  participant S as Serveur PneX
+  participant S as Serveur PNeX
   P->>F: clone de la ref de base, dans son volume
   A->>A: travail dans workspace
   A-->>P: fin de l'agent
@@ -404,7 +404,7 @@ Une chaîne peut porter un ticket `{ref, title, url}` de tout outil de tickets :
 | Titre de la demande de fusion | `Agent run <8 car.>` | `PROJ-123 <titre du ticket>` |
 | Description | id de l'exécution | `Ticket: <ref> <url>` et l'id de l'exécution |
 
-Si l'URL du ticket est dans le dépôt de la demande de fusion, la description commence par `Closes <ref>`. GitLab et GitHub relient alors la demande de fusion au ticket et le ferment à la fusion. Jira lit la clé dans la branche et le titre, si l'intégration GitLab ou GitHub de Jira est installée. Le préfixe `pnex/run-` reste : le sidecar refuse toute autre branche. `services/forge.rs` parle à GitHub sur `github.com` et à GitLab sur tout autre hôte `https` (D1051). Le jeton va seulement à l'hôte du dépôt, sous la règle de sortie de l'org (R8). Sur micro-VM, le runner lit l'arbre par `debugfs` et lance le même script côté hôte.
+Si l'URL du ticket est dans le dépôt de la demande de fusion, la description commence par `Closes <ref>`. GitLab et GitHub relient alors la demande de fusion au ticket et le ferment à la fusion. Jira lit la clé dans la branche et le titre, si l'intégration GitLab ou GitHub de Jira est installée. Le préfixe `pnex/run-` reste : le sidecar refuse toute autre branche. `services/forge.rs` parle à GitHub sur `github.com` et à GitLab sur tout autre hôte `https` (D1051). Le jeton va seulement à l'hôte du dépôt, sous la règle de sortie de l'org (R8). Sur micro-VM, le runner lit l'arbre par `ext4-view` et lance le même script côté hôte.
 
 ### 3.11 Agent interne (D785)
 
@@ -450,7 +450,7 @@ stateDiagram-v2
   rejet --> [*]
 ```
 
-Chaque écriture reste une proposition `tool_call`, même en autonome, pour un journal complet des décisions. Un agent hébergé n'écrit pas dans PneX : la porte ne le concerne pas.
+Chaque écriture reste une proposition `tool_call`, même en autonome, pour un journal complet des décisions. Un agent hébergé n'écrit pas dans PNeX : la porte ne le concerne pas.
 
 - **Mode par outil (D833)** : `AgentSpec.gate` associe un outil d'écriture à `human` (défaut), `autonomous`, `validator` ou `chain`.
 - **Droits (D834)** : une écriture autonome, ou acceptée par le validateur, s'exécute par `tools::execute` avec le compte de service de l'agent demandeur. Mêmes validations, mêmes 409. Une décision humaine s'exécute avec les droits de la personne.
@@ -673,7 +673,7 @@ Principes retenus par la proposition :
 
 ### 3.19 Traces, évaluations, reprise, boucle, budget (proposition non construite, D1031–D1037)
 
-Le benchmark du 2026-11-24 (`docs/journal/bench/agents-ops-correlation.md`) compare PneX aux outils d'agents connus. Le lancement planifié avec harnais, compétences et secrets existe déjà : un flow avec `inject` périodique et le nœud `agent_run`. Les manques ci-dessous sont retenus par Shan le 2026-11-24, après dix fiches détaillées. Un organigramme d'agents a été écarté le même jour : un rôle n'est qu'une compétence, la délégation est un flow, le budget existe par chaîne et par run.
+Le benchmark du 2026-11-24 (`docs/journal/bench/agents-ops-correlation.md`) compare PNeX aux outils d'agents connus. Le lancement planifié avec harnais, compétences et secrets existe déjà : un flow avec `inject` périodique et le nœud `agent_run`. Les manques ci-dessous sont retenus par Shan le 2026-11-24, après dix fiches détaillées. Un organigramme d'agents a été écarté le même jour : un rôle n'est qu'une compétence, la délégation est un flow, le budget existe par chaîne et par run.
 
 ```mermaid
 ---
@@ -715,7 +715,7 @@ flowchart LR
   - Le modèle voit le nom et la description des compétences. Il lit le texte d'une compétence à la demande.
   - Une source indisponible est citée au modèle avec son erreur, pour qu'il dise « intégration absente » au lieu d'inventer.
 - **Budget en argent et file (D1036)** : un run réserve son budget en argent avant de partir. La réservation est revérifiée avant le premier appel au modèle. Un modèle sans prix connu est refusé, il ne compte jamais comme gratuit. Une alerte part à 80 %. À 100 %, l'arrêt est dur, et reprendre demande une décision humaine. Un frein par org coupe les runs automatiques après trop d'échecs ou de refus du fournisseur. Il ne coupe jamais un run lancé par une personne. Dans la file, un run humain passe d'abord, et un départ sur quatre va au run qui attend depuis le plus longtemps.
-- **Porte des agents hébergés (D1037)** : une demande de permission du harnais tiers devient une proposition de la porte, comme une écriture d'agent interne. Le runner branche cette demande sur PneX quand le harnais l'accepte. Avant le validateur, un étage déterministe classe le risque par règles. Le risque déclaré par le modèle ne suffit jamais, car une injection peut le baisser.
+- **Porte des agents hébergés (D1037)** : une demande de permission du harnais tiers devient une proposition de la porte, comme une écriture d'agent interne. Le runner branche cette demande sur PNeX quand le harnais l'accepte. Avant le validateur, un étage déterministe classe le risque par règles. Le risque déclaré par le modèle ne suffit jamais, car une injection peut le baisser.
 
 ### 3.20 Session de site, relais humain, identité (proposition non construite, D1091–D1099)
 
@@ -724,16 +724,16 @@ Une règle `session: required` part aujourd'hui seulement sur l'extension, dans 
 - jouer des règles connectées à heure fixe, poste éteint.
 - jouer les tests de bout en bout d'une application web de l'org, derrière une connexion ou un SSO.
 
-La veille du 2026-12-05 (`docs/journal/bench/browser-sessions.md`) montre quatre étages dans les outils d'automatisation. PneX les suit dans cet ordre de préférence :
+La veille du 2026-12-05 (`docs/journal/bench/browser-sessions.md`) montre quatre étages dans les outils d'automatisation. PNeX les suit dans cet ordre de préférence :
 
-| Étage | Pratique du secteur | Réponse de PneX |
+| Étage | Pratique du secteur | Réponse de PNeX |
 |---|---|---|
 | API | OAuth, jeton délégué | Un connecteur (`pipelines.md`), jamais une session de navigateur |
 | Session | Cookie jar rejoué (`storageState`, contextes persistants) | Session de site au coffre (D1091–D1095) |
 | Relais humain | L'agent s'arrête au login, l'humain se connecte dans le navigateur de l'agent | Prise en main dans la vue en direct (D1097) |
 | Identité | Requêtes signées (Web Bot Auth), droits délégués | Requêtes du navigateur du serveur signées (D1099) |
 
-Le paiement reste hors de PneX à tous les étages (D1098). Le secteur paie par des jetons à usage unique (carte virtuelle, mandat signé), émis hors de l'agent. PneX ne garde aucun moyen de paiement et ne passe aucune commande.
+Le paiement reste hors de PNeX à tous les étages (D1098). Le secteur paie par des jetons à usage unique (carte virtuelle, mandat signé), émis hors de l'agent. PNeX ne garde aucun moyen de paiement et ne passe aucune commande.
 
 **Danger :** une session de site donne l'accès complet au compte, sans mot de passe ni second facteur. Sur un site marchand, elle donne aussi la carte enregistrée sur le compte. N'importez une session que pour un compte dédié (D265), et supprimez-la quand elle ne sert plus.
 
@@ -742,7 +742,7 @@ Le paiement reste hors de PneX à tous les étages (D1098). Le secteur paie par 
 ```mermaid
 sequenceDiagram
   participant U as Utilisateur
-  participant X as Extension PneX
+  participant X as Extension PNeX
   participant S as Serveur
   participant V as Coffre
   U->>X: « Envoyer ma session de ce site »
@@ -756,7 +756,7 @@ sequenceDiagram
 Trois voies créent une session, dans cet ordre de préférence :
 
 1. **Relais humain** : l'utilisateur se connecte dans la vue en direct d'un passage (D1097). Le serveur garde la session à la fin. Aucun export n'a lieu.
-2. **Extension PneX** : la popup offre « Envoyer ma session de ce site » sur l'onglet actif. L'extension demande `cookies` en permission optionnelle, pour cette origine seulement. Elle lit les cookies par l'API `cookies` du navigateur, `httpOnly` et partitionnés compris. Elle lit aussi le stockage local de l'origine par `scripting`. L'envoi passe par le canal signé de l'extension (D262). Aucun fichier ne touche le disque. Le même code sert Chrome et Firefox (D264).
+2. **Extension PNeX** : la popup offre « Envoyer ma session de ce site » sur l'onglet actif. L'extension demande `cookies` en permission optionnelle, pour cette origine seulement. Elle lit les cookies par l'API `cookies` du navigateur, `httpOnly` et partitionnés compris. Elle lit aussi le stockage local de l'origine par `scripting`. L'envoi passe par le canal signé de l'extension (D262). Aucun fichier ne touche le disque. Le même code sert Chrome et Firefox (D264).
 3. **Fichier** : pour un navigateur sans l'extension, l'utilisateur importe un fichier dans l'UI. Le serveur admet trois formats :
    - le `cookies.txt` Netscape, celui de curl et wget.
    - un tableau JSON de cookies, forme de CDP et des extensions d'édition de cookies.
@@ -764,7 +764,7 @@ Trois voies créent une session, dans cet ordre de préférence :
 
    Le serveur lit le fichier en mémoire, garde la valeur normalisée et jette le fichier.
 
-PneX ne lit jamais la base de cookies d'un navigateur sur le disque. Chrome la chiffre par application depuis la version 127, et cette lecture est la technique d'un vol de cookies.
+PNeX ne lit jamais la base de cookies d'un navigateur sur le disque. Chrome la chiffre par application depuis la version 127, et cette lecture est la technique d'un vol de cookies.
 
 #### Stockage (D1091, D1093)
 
@@ -794,7 +794,7 @@ stateDiagram-v2
 
 - **Isolation (D1094)** : le moteur ouvre un contexte de navigation neuf (`Target.createBrowserContext`). Il injecte les cookies (`Storage.setCookies`) et le stockage local avant la première étape. Il ferme le contexte à la fin, réussite ou échec. Le navigateur de la plateforme est partagé entre les orgs, donc un navigateur sans contextes isolés refuse un passage connecté (`browser-no-isolation`). Un navigateur à stockage persistant (`--storage-dir` d'Obscura) ne joue jamais un passage connecté.
 - **Lecture seule (D1098)** : un passage connecté bloque toute requête non `GET` vers le site et ses `allow_hosts`, par l'interception `Fetch` de CDP. Une étape qui doit écrire porte `writes: true`. Chaque passage demande alors l'accord de son lanceur par la porte de validation (D833–D840). Une requête bloquée termine le passage en `write-blocked`. Un moteur sans interception refuse un passage connecté (`browser-no-interception`).
-- **Paiement (D1098)** : PneX ne garde aucun moyen de paiement, ni au coffre ni dans une règle. Une règle ne remplit jamais un champ de paiement (`autocomplete="cc-*"`), comme un champ de mot de passe (D789). Une étape `writes: true` vers une page de paiement ou de commande est refusée (`payment-forbidden`).
+- **Paiement (D1098)** : PNeX ne garde aucun moyen de paiement, ni au coffre ni dans une règle. Une règle ne remplit jamais un champ de paiement (`autocomplete="cc-*"`), comme un champ de mot de passe (D789). Une étape `writes: true` vers une page de paiement ou de commande est refusée (`payment-forbidden`).
 - **Rotation (D1095)** : à la fin d'un passage réussi, le serveur relit les cookies des domaines gardés. Si la valeur a changé, il réécrit le secret. Un passage échoué ne réécrit rien. Quand la date d'expiration passe, la session prend l'état `expired` et son propriétaire reçoit une notification.
 
 #### Relais humain (D1097)
@@ -813,7 +813,7 @@ Le relais remplace aussi l'onglet de l'extension pour un SSO avec second facteur
 
 #### Identité (D1099)
 
-Le navigateur du serveur signe ses requêtes selon Web Bot Auth (RFC 9421 : en-têtes `Signature`, `Signature-Input`, `Signature-Agent`). La clé publique est servie à `/.well-known/http-message-signatures-directory`. Un site peut ainsi reconnaître PneX et l'admettre, au lieu de le bloquer. La signature passe par l'interception `Fetch`, comme la lecture seule. Le mode furtif d'un moteur (empreinte masquée) reste coupé : il contredit D254.
+Le navigateur du serveur signe ses requêtes selon Web Bot Auth (RFC 9421 : en-têtes `Signature`, `Signature-Input`, `Signature-Agent`). La clé publique est servie à `/.well-known/http-message-signatures-directory`. Un site peut ainsi reconnaître PNeX et l'admettre, au lieu de le bloquer. La signature passe par l'interception `Fetch`, comme la lecture seule. Le mode furtif d'un moteur (empreinte masquée) reste coupé : il contredit D254.
 
 #### Routage et droits (D1096)
 
@@ -841,11 +841,11 @@ Une session est personnelle à son importateur. Pour une règle `session: requir
 2. Un agent doit être un compte de service de l'org. Son rôle ne doit jamais dépasser celui de son auteur.
 3. Une demande de run doit seulement resserrer la fiche de l'agent.
 4. Les droits d'un run doivent venir de la fiche, jamais d'un contenu lu.
-5. PneX ne doit détenir aucun kubeconfig ni accès à un hyperviseur.
+5. PNeX ne doit détenir aucun kubeconfig ni accès à un hyperviseur.
 6. Un bac doit exécuter une image par digest, jamais par tag.
 7. Un bac ne doit jamais recevoir la clé d'un fournisseur LLM ni un secret de la plateforme.
 8. Chaque secret d'un bac doit aller à un seul conteneur, et `setup` ne doit recevoir aucun secret.
-9. Le bac ne doit jamais accéder à S3. PneX doit transporter les artefacts et les caches.
+9. Le bac ne doit jamais accéder à S3. PNeX doit transporter les artefacts et les caches.
 10. Le journal doit masquer les secrets livrés et les formes d'identifiant connues avant O2.
 11. La passerelle doit imposer le modèle de l'org et compter chaque appel sur le budget du run et de l'org.
 12. Le budget LLM des agents ne doit consommer ni celui de l'assistant ni celui des flows.
@@ -862,7 +862,7 @@ Une session est personnelle à son importateur. Pour une règle `session: requir
 23. Les limites de la fabric doivent être des réglages globaux `settings.agents.*`, modifiables par un admin plateforme.
 24. Un passage connecté doit tourner dans un contexte de navigation neuf, fermé à la fin (D1094).
 25. Un passage connecté doit bloquer toute requête non `GET` vers le site, sauf une étape `writes: true` validée par son lanceur (D1098).
-26. PneX ne doit garder aucun moyen de paiement ni passer aucune commande (D1098).
+26. PNeX ne doit garder aucun moyen de paiement ni passer aucune commande (D1098).
 27. Pendant un relais humain, aucune touche ni capture ne doit être gardée, et aucun modèle ne doit voir la page (D1097).
 28. Aucune session de site ne doit sortir du coffre en lecture, ni servir un autre site que le sien (D1091, D1093).
 29. Le contrôle des prérequis doit appliquer les mêmes règles que le départ d'un run, sans rien changer (D1119).
@@ -887,7 +887,7 @@ Une session est personnelle à son importateur. Pour une règle `session: requir
 | D383 | Usage LLM `agent`, surchargeable par agent | ✅ (D710, D732) |
 | D384 | Budgets LLM cloisonnés par usage et par run | ✅ (D732) |
 | D385 | Passerelle unique, aucune clé de fournisseur dans un bac | ✅ |
-| D386 | Runner par cluster, aucun identifiant de cluster dans PneX | ✅ |
+| D386 | Runner par cluster, aucun identifiant de cluster dans PNeX | ✅ |
 | D387 | Isolation pod durci ou VM, jamais privilégié. Écarts propres au pod de build (D701) | ✅ |
 | D388 | Agent codeur : branche et demande de fusion, jamais de fusion | ✅ GitHub (D775), GitLab (D1051) |
 | D389 | Provenance `agent_run_id`, TTL, purge par geste humain | ⬜ |
@@ -910,11 +910,11 @@ Une session est personnelle à son importateur. Pour une règle `session: requir
 | D704 | Environnement versionné, qui absorbe le catalogue de harnais | ✅ |
 | D705 | Secrets du run en variables par un Secret Kubernetes par run, masqués dans les journaux | ✅ |
 | D706 | Un contrat d'exécution pour Kubernetes et VM | ✅ |
-| D707 | Entrées et sorties d'un run par PneX. Seul git est un accès direct à un tiers | 🟡 pas de déclencheur Jira ni mail |
+| D707 | Entrées et sorties d'un run par PNeX. Seul git est un accès direct à un tiers | 🟡 pas de déclencheur Jira ni mail |
 | D708 | Pack `agent_ops` pour les faits durables, étapes dans O2 | 🟡 sans version d'environnement, `started_by`, registre |
 | D709 | Audit LLM : empreintes dès le départ, contenu chiffré plus tard | 🟡 niveau `metadata` seul |
 | D710 | Une clé LLM par agent, au coffre | ✅ |
-| D711 | Compétences stockées dans PneX : build, dépôt git, saisie | 🟡 saisie seule (D770) |
+| D711 | Compétences stockées dans PNeX : build, dépôt git, saisie | 🟡 saisie seule (D770) |
 | D712 | Un pod par run, aucun pod d'agent permanent | ✅ |
 | D713 | Un flow enchaîne des runs courts, sans superviseur LLM | ✅ |
 | D714 | Bac préparé par des init containers. `bundle` remplacé par l'entrée `skills` (D770) | ✅ |
@@ -925,7 +925,7 @@ Une session est personnelle à son importateur. Pour une règle `session: requir
 | D719 | Logs collectés par le runner vers O2 | ✅ (D733) |
 | D720 | Scan Trivy des versions d'environnement, au build puis chaque jour | ✅ |
 | D728 | SBOM tracé dans l'ontologie, pack `software_supply` | ✅ |
-| D729 | Artefacts déclarés en entrée et en sortie, transportés par PneX | ✅ (D744) |
+| D729 | Artefacts déclarés en entrée et en sortie, transportés par PNeX | ✅ (D744) |
 | D730 | Cache S3 à deux niveaux : couches et dépendances | ✅ |
 | D731 | Run = job `sandbox` sur le build actif, token frappé au claim | ✅ |
 | D732 | Passerelle Anthropic et OpenAI, modèle de l'org imposé, budget, empreintes | ✅ |
@@ -993,7 +993,7 @@ Une session est personnelle à son importateur. Pour une règle `session: requir
 | D1036 | Budget en argent réservé, alerte, frein par org, file équitable | ⬜ proposée |
 | D1037 | Porte de validation pour les harnais hébergés, étage déterministe avant le validateur | ⬜ proposée |
 | D1091 | Session de site : état de stockage d'un site, au coffre, pour le navigateur du serveur | ⬜ proposée |
-| D1092 | Session créée par relais humain, par l'extension PneX ou par fichier (Netscape, JSON, `storageState`), jamais par lecture de la base du navigateur | ⬜ proposée |
+| D1092 | Session créée par relais humain, par l'extension PNeX ou par fichier (Netscape, JSON, `storageState`), jamais par lecture de la base du navigateur | ⬜ proposée |
 | D1093 | Une session sert seulement son site et ses `allow_hosts`, IdP compris (R9), les autres cookies sont écartés à l'import | ⬜ proposée |
 | D1094 | Contexte de navigation neuf par passage connecté, refus sans isolation | ⬜ proposée |
 | D1095 | Rotation : un passage réussi réécrit la valeur si les cookies ont changé | ⬜ proposée |
@@ -1081,7 +1081,7 @@ Un admin plateforme les remplace dans la carte « Limites des agents hébergés 
   - Partage : une session reste-t-elle personnelle, ou un admin peut-il la rendre commune à l'org, comme un agent commun (D550) ? Un nœud de flow peut-il jouer une session ?
   - Sites de D254 : une session sert-elle tous les sites, ou seulement les cas bornés de D254 (D333, D779, D784, D976) ?
   - Lecture seule : certains sites lisent leurs données en `POST`. Une règle peut-elle déclarer des chemins `POST` en lecture, sans la porte ?
-  - Web Bot Auth : une clé par instance de PneX, ou une clé par org ? Qui inscrit la clé chez Cloudflare ?
+  - Web Bot Auth : une clé par instance de PNeX, ou une clé par org ? Qui inscrit la clé chez Cloudflare ?
   - Obscura : vérifier `Storage.setCookies`, `Target.createBrowserContext`, `Fetch`, `Target.setDiscoverTargets`, `Page.startScreencast` et `Input.dispatch*` sur la version déployée. Sans isolation ni interception, seul Chrome headless-shell joue un passage connecté.
   - Adresse IP : un site peut bloquer un compte quand la session passe du poste à un centre de données. Faut-il un proxy de sortie par session ?
 - **§3.19 (D1031–D1037)** : lots AE1 traces, AE2 export OTLP, AE3 évaluations, AE4 reprise, AE5 boucle, AE6 budget en argent et file, AE7 porte des agents hébergés. Ordre proposé : AE1 → AE5 → AE3 → AE4, puis AE2, AE6, AE7. Fiches : `docs/journal/bench/agents-ops-correlation/`. À trancher : contenu des étapes visible dans la trace (jamais, ou au choix de l'org) et campagne réussie obligatoire avant activation d'une compétence.

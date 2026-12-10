@@ -6,8 +6,8 @@
 //! transfer scripts of the pods; `setup` boots a first VM with neither secret nor input;
 //! the agent boots a fresh disk of the image where only the workspace and the caches of
 //! that first boot are carried over, so `setup` cannot touch what runs with the secrets.
-//! At the end the runner reads the outputs and caches off the disk (`debugfs`, no mount,
-//! no root) and sends them. Services are not run in a VM yet.
+//! At the end the runner reads the outputs and caches off the disk (`ext4-view`, no mount,
+//! no root, SEC-E6) and sends them. Services are not run in a VM yet.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -192,41 +192,115 @@ fn remove(path: &Path) {
     };
 }
 
+/// Most entries read off one disk: hard-linked folders can make a tree without end.
+const EXTRACT_MAX_ENTRIES: u64 = 1_000_000;
+/// Deepest folder read off one disk.
+const EXTRACT_MAX_DEPTH: usize = 128;
+
 /// The folder `path` of the guest's disk into `dest` (replaced; empty when the guest left
 /// nothing there). Links come out as links, never followed; every file is made readable to
-/// the runner, which sends or repacks them.
+/// the runner, which sends or repacks them. The disk is written by the guest, so it is read
+/// by a memory-safe parser (SEC-E6), never mounted, and what comes out is bounded: no more
+/// bytes than the disk holds, whatever blocks its files claim to share.
 pub async fn extract(disk: &Path, path: &str, dest: &Path) -> Result<(), String> {
     if path.contains(['"', '\n', '\\']) || !path.starts_with('/') {
         return Err(format!("{path}: not a path of the guest"));
     }
+    let (disk, path, dest) = (disk.to_path_buf(), path.to_string(), dest.to_path_buf());
+    tokio::task::spawn_blocking(move || extract_sync(&disk, &path, &dest))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+fn extract_sync(disk: &Path, path: &str, dest: &Path) -> Result<(), String> {
+    let budget = std::fs::metadata(disk).map_err(|e| e.to_string())?.len();
+    let fs = ext4_view::Ext4::load_from_path(disk).map_err(|e| format!("disk: {e}"))?;
     let stage = dest.with_extension("extract");
     remove(&stage);
     std::fs::create_dir_all(&stage).map_err(|e| e.to_string())?;
-    run(Command::new("debugfs")
-        .arg("-R")
-        .arg(format!("rdump \"{path}\" \"{}\"", stage.display()))
-        .arg(disk))
-    .await?;
-    remove(dest);
-    let name = Path::new(path).file_name().ok_or("no folder name")?;
-    let got = stage.join(name);
-    if got.is_dir() {
-        let mut stack = vec![got.clone()];
-        while let Some(d) = stack.pop() {
-            crate::oci::readable_by_owner(&d);
-            for e in std::fs::read_dir(&d).into_iter().flatten().flatten() {
-                let p = e.path();
-                crate::oci::readable_by_owner(&p);
-                if std::fs::symlink_metadata(&p).is_ok_and(|m| m.is_dir()) {
-                    stack.push(p);
-                }
-            }
-        }
-        std::fs::rename(&got, dest).map_err(|e| e.to_string())?;
+    let top = ext4_view::PathBuf::new(path);
+    // The folder itself, not where a link would lead: a link there reads as nothing.
+    let is_dir = fs
+        .symlink_metadata(top.as_path())
+        .is_ok_and(|m| m.file_type().is_dir());
+    let mut left = Budget {
+        bytes: budget,
+        entries: EXTRACT_MAX_ENTRIES,
+    };
+    let got = if is_dir {
+        copy_dir(&fs, &top, &stage, 0, &mut left)
     } else {
-        std::fs::create_dir_all(dest).map_err(|e| e.to_string())?;
+        Ok(())
+    };
+    if let Err(e) = got {
+        remove(&stage);
+        return Err(e);
     }
-    remove(&stage);
+    remove(dest);
+    std::fs::rename(&stage, dest).map_err(|e| e.to_string())
+}
+
+struct Budget {
+    bytes: u64,
+    entries: u64,
+}
+
+fn copy_dir(
+    fs: &ext4_view::Ext4,
+    src: &ext4_view::PathBuf,
+    dest: &Path,
+    depth: usize,
+    left: &mut Budget,
+) -> Result<(), String> {
+    use std::os::unix::ffi::OsStrExt;
+    use std::os::unix::fs::PermissionsExt;
+    if depth > EXTRACT_MAX_DEPTH {
+        return Err(format!("{}: folders nested too deep", src.display()));
+    }
+    for entry in fs.read_dir(src.as_path()).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let file_name = entry.file_name();
+        let name: &[u8] = file_name.as_ref();
+        if name == b"."
+            || name == b".."
+            || name.is_empty()
+            || name.contains(&b'/')
+            || name.contains(&0)
+        {
+            continue;
+        }
+        left.entries = left
+            .entries
+            .checked_sub(1)
+            .ok_or("too many entries on the disk")?;
+        let to = dest.join(std::ffi::OsStr::from_bytes(name));
+        let from = entry.path();
+        let kind = entry.file_type().map_err(|e| e.to_string())?;
+        if kind.is_dir() {
+            std::fs::create_dir(&to).map_err(|e| e.to_string())?;
+            copy_dir(fs, &from, &to, depth + 1, left)?;
+        } else if kind.is_symlink() {
+            let target = fs.read_link(from.as_path()).map_err(|e| e.to_string())?;
+            let target: &[u8] = target.as_ref();
+            std::os::unix::fs::symlink(std::ffi::OsStr::from_bytes(target), &to)
+                .map_err(|e| e.to_string())?;
+        } else if kind.is_regular_file() {
+            let meta = entry.metadata().map_err(|e| e.to_string())?;
+            left.bytes = left
+                .bytes
+                .checked_sub(meta.len())
+                .ok_or("the files claim more bytes than the disk holds")?;
+            let mut file = fs.open(from.as_path()).map_err(|e| e.to_string())?;
+            let mut out = std::fs::File::create(&to).map_err(|e| e.to_string())?;
+            // `take`: a file never yields more than it declared.
+            std::io::copy(&mut std::io::Read::take(&mut file, meta.len()), &mut out)
+                .map_err(|e| e.to_string())?;
+            let mode = u32::from(meta.mode()) & 0o755 | 0o600;
+            std::fs::set_permissions(&to, std::fs::Permissions::from_mode(mode))
+                .map_err(|e| e.to_string())?;
+        }
+        // Devices, pipes and sockets of the guest never come out.
+    }
     Ok(())
 }
 
@@ -370,7 +444,7 @@ impl Machine {
         let size = (dir_bytes(&root) * 13 / 10 + headroom).div_ceil(1 << 20) << 20;
         let file = std::fs::File::create(&disk).map_err(|e| e.to_string())?;
         file.set_len(size).map_err(|e| e.to_string())?;
-        // No journal: `debugfs` reads what the guest wrote, it never replays one.
+        // No journal: the host reads what the guest wrote, it never replays one.
         run(Command::new("mkfs.ext4")
             .args(["-q", "-F", "-O", "^has_journal", "-d"])
             .arg(&root)
@@ -876,14 +950,6 @@ mod tests {
 
     #[tokio::test]
     async fn what_the_guest_leaves_on_its_disk_comes_out_links_unfollowed() {
-        if std::process::Command::new("debugfs")
-            .arg("-V")
-            .output()
-            .is_err()
-        {
-            eprintln!("debugfs absent: skipped");
-            return;
-        }
         let work = tempfile::tempdir().unwrap();
         let root = work.path().join("root");
         std::fs::create_dir_all(root.join("artifacts/out/tree")).unwrap();
@@ -916,6 +982,9 @@ mod tests {
         extract(&disk, "/nothing", &out).await.unwrap();
         assert_eq!(std::fs::read_dir(&out).unwrap().count(), 0);
         assert!(extract(&disk, "rel\"; rm", &out).await.is_err());
+        // A link in place of the folder reads as nothing, it is not followed.
+        extract(&disk, "/artifacts/out/leak", &out).await.unwrap();
+        assert_eq!(std::fs::read_dir(&out).unwrap().count(), 0);
         assert!(inside(&root, "/a/../../x").is_err());
     }
 

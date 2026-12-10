@@ -2,7 +2,7 @@
 
 ## Résumé
 
-Ce document fixe la sécurité de PneX comme une garde permanente (D130).
+Ce document fixe la sécurité de PNeX comme une garde permanente (D130).
 Il donne le modèle de menace, les règles invariantes R1–R23, la grille de revue et le registre des findings.
 Il décrit aussi les profils de sécurité, du maker au souverain (D148–D158), les certifications possibles (§8.7, D1102) et le coffre de secrets des orgs (D110–D119).
 Toute modification de code passe la grille du §6 avant commit. Un finding va au registre du §7, même s'il n'est pas corrigé.
@@ -88,7 +88,7 @@ flowchart LR
 
 ### Code utilisateur (flows, fonctions, firmware)
 
-- **R5 — Le registre de nœuds est une liste blanche explicite.** Le runtime enregistre seulement les nœuds PneX et les builtins sans effet hôte. Jamais `exec`, `file`, `file in`, `watch`, tcp/udp, ni un builtin non revu. Le `validate` du graphe rejette tout type hors liste, au save et au deploy.
+- **R5 — Le registre de nœuds est une liste blanche explicite.** Le runtime enregistre seulement les nœuds PNeX et les builtins sans effet hôte. Jamais `exec`, `file`, `file in`, `watch`, tcp/udp, ni un builtin non revu. Le `validate` du graphe rejette tout type hors liste, au save et au deploy.
 - **R6 — Le code utilisateur ne voit aucun secret plateforme.** Le code JS/Starlark ne voit ni l'environnement du process (`env.get`), ni les fichiers, ni les jetons de service. Les identifiants des nœuds natifs passent par un canal Rust hors du sandbox.
 - **R7 — Les routes `/internal/*` sont privées et scopées.** Le jeton de service est comparé en temps constant (`auth::service_token::matches`, échec fermé si vide). nginx ne les route pas. Le backend re-vérifie l'`org_id` fourni contre ce que le déploiement autorise. En mode cluster, un en-tête de fencing absent ferme l'accès.
 - **R8 — Les requêtes sortantes vers un hôte choisi par l'utilisateur passent la garde d'egress** (http-fetch, webhooks, fournisseurs LLM, pipelines). La garde refuse loopback, link-local (169.254/16, fe80::/10), métadonnées cloud et noms de services internes. Elle re-vérifie chaque redirection.
@@ -222,7 +222,7 @@ Sévérité : HIGH = compromission inter-org, plateforme ou prise de compte. MED
 | SEC-49 | LOW | **Imports d'ontologie : l'URL source est lue par tout membre** (`object_imports.source_url`) : une clé d'API dans l'URL serait visible de l'org | R4, R16 | accepté 2026-10-19 : sources livrées publiques ; aide « jamais de secret dans l'adresse » ; une source authentifiée prendra une référence du coffre |
 | SEC-50 | LOW | **`/ws/extension` sans vérification de l'edge device (4013)** : l'agent navigateur passe par l'ingress public | R7 | accepté 2026-10-19 (décision utilisateur) : ticket à usage unique obtenu en HTTPS, puis poignée de main Noise NNpsk0 (D262) |
 | SEC-51 | MEDIUM | **Requête d'ontologie = oracle des données masquées** (`services/ontology/query.rs`) : filtre, recherche ou tri sur une valeur masquée | R2 | corrigé 2026-10-26 : `query::run` reçoit la `Redaction` de l'appelant ; test `personal_data.rs` ; les flows lisent sans masque |
-| SEC-52 | MEDIUM | **Effacement annulable et transfert forgeable** : coquille effacée modifiable (D446) ; `Authentication-Results` du message cru (D463) | R2 | corrigé 2026-10-26 : objet effacé en lecture seule (`ontology-erased` 409) ; PneX vérifie lui-même DKIM aligné sur `From:` (`services/mail/verify.rs`) |
+| SEC-52 | MEDIUM | **Effacement annulable et transfert forgeable** : coquille effacée modifiable (D446) ; `Authentication-Results` du message cru (D463) | R2 | corrigé 2026-10-26 : objet effacé en lecture seule (`ontology-erased` 409) ; PNeX vérifie lui-même DKIM aligné sur `From:` (`services/mail/verify.rs`) |
 | SEC-53 | MEDIUM | **Page générée depuis un objet = lecture sans masque** (`services/ontology/cases/pages.rs`) | R2 | corrigé 2026-10-27 : la page reçoit la `Redaction` de son auteur ; reste ouvert : un lecteur ultérieur voit ce que l'auteur voyait (`iam.md` I5) |
 | SEC-54 | LOW | **Alertes zstd (RUSTSEC-2026-0391, -0398, -0403, -0410)** | R20 | corrigé 2026-10-27 au runtime ; exceptions du script de build de sherpa retirées le 2026-11-09 |
 | SEC-55 | MEDIUM | **Écriture masquée = perte de données** (`controllers/ontology.rs`) : renvoyer une fiche masquée écrivait le masque | R2 | corrigé 2026-11-02 : `Redaction::keep_hidden`, `keep_hidden_attributes`, réponse masquée aussi ; test `personal_data.rs` |
@@ -241,8 +241,8 @@ Sévérité : HIGH = compromission inter-org, plateforme ou prise de compte. MED
 | SEC-E2 | MEDIUM | **Pod de build et pod de scan sans `NetworkPolicy`** | R8 | corrigé 2026-11-05 : `k8s::job_policy` (DNS et internet public seulement, plus `PNEX_RUNNER_JOB_EGRESS`) ; reste : un `RUN` joint tout l'internet public (Q-E13) |
 | SEC-E3 | LOW | **Digest et rapport déclarés par le pod** : un Dockerfile peut annoncer une autre image de la même org | R4, R16 | ouvert ; correctif : relire le digest dans le registre |
 | SEC-E4 | MEDIUM | **Une `NetworkPolicy` s'applique après coup** : mesuré sur kind, un pod sort librement pendant le délai | R8 | corrigé 2026-11-06 : porte `egress-gate` avant tout conteneur du bac, des pods de build, de scan et de sonde |
-| SEC-E5 | MEDIUM | **Le bac joint l'API Kubernetes de son nœud** (kind), en anonyme seulement | R8 | ouvert pour kind et tout plugin qui exempte ce trafic ; refusé sur le cluster de recette (microk8s, Calico, 2026-11-07) ; correctif par cluster : `--anonymous-auth=false` |
-| SEC-E6 | MEDIUM | **Le runner Firecracker relit un disque écrit par l'invité** (`debugfs` côté hôte, D762) | R5 | ouvert : e2fsprogs tenu à jour ; à reprendre avant d'ouvrir E6 à du code tiers |
+| SEC-E5 | MEDIUM | **Le bac joint l'API Kubernetes de son nœud** (kind), en anonyme seulement | R8 | corrigé 2026-12-10 : la porte d'egress refuse le job si l'API du cluster ou du nœud répond (6443, 16443, 10250, service `kubernetes`), et si l'adresse du nœud manque. Un cluster dont le plugin réseau exempte ce trafic (kind avec kindnet) ne lance donc plus aucun job. Tests : `the_egress_gate_refuses_a_job_that_reaches_the_cluster_api`, `the_gate_checks_the_cluster_and_node_apis_and_needs_the_node_address` |
+| SEC-E6 | MEDIUM | **Le runner Firecracker relit un disque écrit par l'invité** (`debugfs` côté hôte, D762) | R5 | corrigé 2026-12-10 : le runner lit le disque avec `ext4-view` (Rust, sans `unsafe`), sans `debugfs`. Lecture bornée : octets au plus la taille du disque, 1 000 000 entrées, 128 niveaux, liens jamais suivis. Test : `what_the_guest_leaves_on_its_disk_comes_out_links_unfollowed` |
 | SEC-E7 | MEDIUM | **La porte d'egress du bac s'ouvrait sans son outil de sonde** (`curl` absent) | R8 | corrigé 2026-11-07 : refus sans `curl`, test `the_egress_gate_never_opens_without_its_probe_tool` |
 
 \* SEC-4 seul exige le jeton de service. Il amplifiait SEC-1 et SEC-3 en inter-org.
@@ -367,7 +367,7 @@ Détail et correctifs dans `docs/journal/audit-2026-11-06.md` (référence entre
 
 Les profils servent à la fois les makers et les clients les plus exigeants (D148).
 Le profil `open` reste le défaut, pour toujours. Tout verrouillage est un choix explicite, par org et par device.
-PneX n'est jamais le seul détenteur des clés d'un client durci (D150).
+PNeX n'est jamais le seul détenteur des clés d'un client durci (D150).
 Argument produit : *« vos cartes restent les vôtres : reflashables à vie, et pourtant trafic et mises à jour authentifiés »*.
 
 ### 8.1 Les profils
@@ -380,7 +380,7 @@ Argument produit : *« vos cartes restent les vôtres : reflashables à vie, et 
 | `sovereign` | Défense, nucléaire | IEC 62443 SL4, homologation ANSSI, II 901 | SL4 | À définir | Oui |
 
 Un ESP32 du commerce ne sera probablement pas accepté en `sovereign` : pas d'élément sécurisé certifié, sans-fil souvent interdit.
-À ce niveau, le rôle réaliste de PneX est la supervision sur réseau isolé, avec des devices filaires ou des automates certifiés.
+À ce niveau, le rôle réaliste de PNeX est la supervision sur réseau isolé, avec des devices filaires ou des automates certifiés.
 Les cibles SL sont indicatives. La correspondance exacte exige le texte de IEC 62443-4-2, à acquérir avant V3.
 
 ### 8.2 Mécanisme de flags
@@ -444,7 +444,7 @@ Faits du lien :
 
 - **PKI par org (L3)** : CA ECDSA P-256 par org, créée au premier build, clé au coffre. Au build : clé et certificat du device (CN = `device_id`, SAN = org, 10 ans). La clé privée vit seulement dans l'image. Registre `device_certificates` (empreinte SHA-256, série, révocation). Pas de CRL.
 - **Vérification (L4)** : nginx `ssl_verify_client optional_no_ca` sur le point d'entrée devices. Il transmet `X-Client-Cert` et efface la valeur venue du client. Le backend croit ces en-têtes seulement avec `X-Pnex-Edge` (SEC-21).
-- **Point d'entrée devices (D158)** : `PNEX_DEVICE_HOST` (chart : `deviceHost`), 4443 en LAN, `devices.` + hôte en cloud. Certificat serveur émis par la CA PneX de l'instance. 8883 est réservé à MQTT.
+- **Point d'entrée devices (D158)** : `PNEX_DEVICE_HOST` (chart : `deviceHost`), 4443 en LAN, `devices.` + hôte en cloud. Certificat serveur émis par la CA PNeX de l'instance. 8883 est réservé à MQTT.
 - **Firmware (L5)** : certificat et clé compilés (`PNEX_CLIENT_CERT/KEY`). ESP32 : `WiFiClientSecure`. ESP8266 : BearSSL `setClientECCert`.
 - **Agent edge et déploiement (L6)** : certificat rustls émis à l'enrôlement. Compose et Helm portent le point d'entrée devices dédié.
 - **Jeton (L2)** : en-tête `Authorization: Bearer` sur `/ws/device`, `/ws/camera` et le téléchargement OTA. Un jeton en URL est ignoré.
@@ -567,15 +567,15 @@ Prérequis de V4, à lever avant tout eFuse :
 | EX-I1 | Politique de divulgation (`security.txt`) | O | P | V2 | Absent |
 | EX-I2 | CRA : signalement ENISA (24 h, 72 h, rapport final), en vigueur depuis le 11/09/2026 | O | P | V2 | Absent, à qualifier juridiquement |
 | EX-I3 | Durée de support de sécurité annoncée (≥ 5 ans) | O | P | V2 | Absent |
-| EX-I4 | Directive radio (EN 18031) si PneX vend des cartes | — | P | — | Question ouverte (§11) |
+| EX-I4 | Directive radio (EN 18031) si PNeX vend des cartes | — | P | — | Question ouverte (§11) |
 
 **J. Sûreté de fonctionnement et pérennité**
 
 | ID | Exigence | Profil | Impact | Vague | État |
 |---|---|---|---|---|---|
 | EX-J1 | Watchdog et état sûr au redémarrage | I | L | V2 | Partiel |
-| EX-J2 | PneX n'est pas un système de sécurité IEC 61508 (pas de SIL) | tous | P | V2 | Non écrit |
-| EX-J3 | Continuité si PneX disparaît (séquestre, self-hosted autonome) | C | P | V3 | Self-hosted fait ; séquestre absent |
+| EX-J2 | PNeX n'est pas un système de sécurité IEC 61508 (pas de SIL) | tous | P | V2 | Non écrit |
+| EX-J3 | Continuité si PNeX disparaît (séquestre, self-hosted autonome) | C | P | V3 | Self-hosted fait ; séquestre absent |
 
 ### 8.5 Vagues
 
@@ -628,7 +628,7 @@ flowchart LR
 
 ### 8.7 Certifications cryptographiques et de produit
 
-PneX n'a aucune certification. Cette section dit ce que chaque certification exige, ce qu'elle change dans PneX et la charge estimée. Un lot de certification démarre seulement sur la demande écrite d'un client (D1102).
+PNeX n'a aucune certification. Cette section dit ce que chaque certification exige, ce qu'elle change dans PNeX et la charge estimée. Un lot de certification démarre seulement sur la demande écrite d'un client (D1102).
 
 - **FIPS 140-3** : validation américaine (programme CMVP du NIST) d'un module cryptographique. Elle certifie la bibliothèque, pas le produit. Elle compte seulement dans les environnements d'exploitation testés du certificat.
 - **CSPN** : Certification de Sécurité de Premier Niveau de l'ANSSI. Un laboratoire agréé (CESTI) teste le produit en temps contraint. Le certificat est valable 3 ans au plus.
@@ -953,7 +953,7 @@ Une demande de compatibilité externe des valeurs (valeurs gardées hors de Post
 | D130 | Sécurité = garde permanente : règles §3, revue §6, `cargo deny` bloquant §5, registre unique §7 |
 | D148 | Profils gradués `open`, `industrial`, `critical`, `sovereign` ; `open` reste le défaut |
 | D149 | Rien d'irréversible par défaut ; eFuses gelés jusqu'à la fin de la phase communautaire (V4) |
-| D150 | PneX ne détient jamais seul les clés d'un client durci |
+| D150 | PNeX ne détient jamais seul les clés d'un client durci |
 | D151 | Le matériel reste réutilisable par son propriétaire ; anti-downgrade logiciel en `open` et `industrial` |
 | D152 | Exigences tracées maintenant, implémentées par vagues ; SEC-17 à SEC-19 corrigés pour tous en V1 |
 | D153 | Identité device = X.509 + TLS mutuel, une CA par org, révocation par registre ; Rauthy reste l'IdP des humains (D19) |
@@ -975,8 +975,8 @@ Une demande de compatibilité externe des valeurs (valeurs gardées hors de Post
 - **V2** : mécanisme de flags (`security_floor`, `security_profile`, flags par device) et exigences du profil `industrial`.
 - **Rotation de CA d'org** : outillage absent (double CA de transition, OTA), EX-A8 en V3.
 - **Questions de Shan, à trancher** :
-  1. CRA : PneX est-il un produit avec éléments numériques mis sur le marché, ou un logiciel libre exempté ? Qui est fabricant quand l'utilisateur assemble sa carte ? Avis juridique avant V2.
-  2. Directive radio : obligations si PneX vend un jour des cartes.
+  1. CRA : PNeX est-il un produit avec éléments numériques mis sur le marché, ou un logiciel libre exempté ? Qui est fabricant quand l'utilisateur assemble sa carte ? Avis juridique avant V2.
+  2. Directive radio : obligations si PNeX vend un jour des cartes.
   3. Socle de V4 : migration ESP-IDF (C++) ou firmware Rust (esp-hal) ?
   4. `sovereign` : quel matériel (élément sécurisé, filaire, automates derrière passerelle) ? À trancher avec un client réel.
   5. Format d'export et de séquestre des clés (EX-E4, D150).

@@ -348,8 +348,8 @@ exec git clone --depth 1 --no-recurse-submodules --branch "$1" -- "$2" "$3"
 /// First container of a sandbox: a `NetworkPolicy` is applied by the network plugin some
 /// time after it exists (seconds on kindnet, measured 2026-11-06), so a pod started at once
 /// gets out freely meanwhile. Nothing else starts until a public address, which the rule
-/// refuses, stops answering; past a minute the pod fails instead of running open. Not the
-/// API of the cluster: on its own node, a pod reaches it whatever the rule (SEC-E5).
+/// refuses, stops answering; past a minute the pod fails instead of running open. Then the
+/// cluster's and the node's API must not answer either (SEC-E5): a plugin may exempt them.
 /// shortcut: a fixed probe; read it from the runner's settings when a site has no internet
 /// (there the probe never answers and the gate opens at once, with no internet to leak to).
 pub const EGRESS_GATE_SCRIPT: &str = r#"set -u
@@ -365,8 +365,25 @@ while curl -sk -o /dev/null --max-time 2 "$target"; do
   fi
   sleep 1
 done
+# SEC-E5: the cluster's API and the node's (API server, kubelet) must be out of reach too,
+# whatever the network plugin exempts.
+[ -n "${PNEX_NODE_IP:-}" ] || { echo "egress gate: node address unknown: not starting" >&2; exit 1; }
+bracket() { case "$1" in *:*) echo "[$1]" ;; *) echo "$1" ;; esac; }
+node=$(bracket "$PNEX_NODE_IP")
+for api in ${KUBERNETES_SERVICE_HOST:+"https://$(bracket "$KUBERNETES_SERVICE_HOST"):${KUBERNETES_SERVICE_PORT:-443}/"} \
+    "https://$node:6443/" "https://$node:16443/" "https://$node:10250/"; do
+  if curl -sk -o /dev/null --max-time 2 "$api"; then
+    echo "egress gate: $api answers: not starting" >&2
+    exit 1
+  fi
+done
 echo "egress rule in place"
 "#;
+
+/// The node's address, for the gate to check its API is out of reach (SEC-E5).
+fn node_ip() -> Value {
+    json!({ "name": "PNEX_NODE_IP", "valueFrom": { "fieldRef": { "fieldPath": "status.hostIP" } } })
+}
 
 /// Puts the egress gate first in a job pod (SEC-E4): the job starts only once its rule
 /// holds. Hardened, no volume, no secret: a TCP connect from the runner's image.
@@ -375,7 +392,7 @@ pub fn with_gate(pod: &mut Value, image: &str, probe: &str) {
         "name": "egress-gate",
         "image": image,
         "command": ["/usr/local/bin/pnex-runner", "egress-gate"],
-        "env": [{ "name": "PNEX_EGRESS_PROBE", "value": probe }],
+        "env": [{ "name": "PNEX_EGRESS_PROBE", "value": probe }, node_ip()],
         "securityContext": hardened(UID),
         "resources": {
             "requests": { "cpu": "10m", "memory": "16Mi" },
@@ -443,6 +460,7 @@ pub fn sandbox_manifests(
         "name": "egress-gate",
         "image": input.init_image,
         "command": ["sh", "-c", EGRESS_GATE_SCRIPT],
+        "env": [node_ip()],
         "securityContext": hardened(UID),
         "resources": resources,
         "volumeMounts": [tmp],
@@ -1523,7 +1541,10 @@ mod tests {
         assert!(init[0]["volumeMounts"].is_null(), "no volume");
         assert_eq!(
             init[0]["env"],
-            json!([{ "name": "PNEX_EGRESS_PROBE", "value": "10.1.2.3:7171" }])
+            json!([
+                { "name": "PNEX_EGRESS_PROBE", "value": "10.1.2.3:7171" },
+                { "name": "PNEX_NODE_IP", "valueFrom": { "fieldRef": { "fieldPath": "status.hostIP" } } }
+            ])
         );
         assert_eq!(init[0]["securityContext"]["readOnlyRootFilesystem"], true);
         // Before whatever init containers a pod already has.
@@ -1579,7 +1600,7 @@ mod tests {
                 .map(str::to_string)
                 .collect::<Vec<_>>()
         };
-        assert!(init[0]["env"].is_null(), "the gate holds nothing");
+        assert!(refs(&init[0]).is_empty(), "the gate holds no secret");
         assert_eq!(refs(&init[1]), ["clone-token-0"]);
         assert_eq!(refs(&init[2]), ["service-valkey-0"]);
         assert!(refs(&init[3]).is_empty(), "setup runs repository code");
@@ -1691,5 +1712,48 @@ mod tests {
             .unwrap();
         assert_eq!(out.status.code(), Some(1));
         assert!(!String::from_utf8_lossy(&out.stdout).contains("in place"));
+    }
+
+    /// Runs the sandbox gate with a fake `curl` that answers only for `answering` URLs.
+    fn gate_with(answering: &str, node_ip: Option<&str>) -> std::process::Output {
+        let dir =
+            std::env::temp_dir().join(format!("gate-{}-{}", std::process::id(), answering.len()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let curl = dir.join("curl");
+        let body = format!("#!/bin/sh\nfor a; do last=$a; done\ncase \"$last\" in \"{answering}\") exit 0 ;; esac\nexit 7\n");
+        std::fs::write(&curl, body).unwrap();
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&curl, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let mut cmd = std::process::Command::new("/bin/sh");
+        cmd.args(["-c", EGRESS_GATE_SCRIPT])
+            .env_clear()
+            .env("PATH", format!("{}:/bin:/usr/bin", dir.display()))
+            .env("PNEX_EGRESS_PROBE", "https://probe.test/")
+            .env("KUBERNETES_SERVICE_HOST", "10.96.0.1")
+            .env("KUBERNETES_SERVICE_PORT", "443");
+        if let Some(ip) = node_ip {
+            cmd.env("PNEX_NODE_IP", ip);
+        }
+        cmd.output().unwrap()
+    }
+
+    #[test]
+    fn the_egress_gate_refuses_a_job_that_reaches_the_cluster_api() {
+        for api in [
+            "https://10.96.0.1:443/",
+            "https://172.18.0.2:6443/",
+            "https://172.18.0.2:10250/",
+        ] {
+            let out = gate_with(api, Some("172.18.0.2"));
+            assert_eq!(out.status.code(), Some(1), "{api} reachable: must refuse");
+            assert!(String::from_utf8_lossy(&out.stderr).contains("answers"));
+        }
+        let v6 = gate_with("https://[fd00::2]:16443/", Some("fd00::2"));
+        assert_eq!(v6.status.code(), Some(1), "IPv6 node address is bracketed");
+        let blind = gate_with("nothing", None);
+        assert_eq!(blind.status.code(), Some(1), "no node address: never opens");
+        let closed = gate_with("nothing", Some("172.18.0.2"));
+        assert_eq!(closed.status.code(), Some(0));
+        assert!(String::from_utf8_lossy(&closed.stdout).contains("in place"));
     }
 }
