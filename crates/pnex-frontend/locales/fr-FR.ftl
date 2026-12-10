@@ -6107,6 +6107,7 @@ cw-story-pin = Faisceau de { $name }
 cw-story-pin-oldest = Le lien le plus ancien
 cw-story-bundle-toggle = Ouvrir ou fermer le faisceau { $name }
 cw-story-leaves = Quitte { $name }
+cw-story-joins = Rejoint { $name }
 cw-map-empty = Les positions des acteurs suivis apparaissent ici.
 cw-inspector = Inspecteur
 cw-case-at = L'enquête à { $time }

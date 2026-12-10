@@ -101,6 +101,12 @@ pub(super) fn Story(workspace: CaseWorkspace) -> Element {
     let holds = case_holds(&workspace, &relations.read().clone().unwrap_or_default());
     let flat = (ws.layout)().is_some_and(|l| l.story.flat);
     let bundled = !flat && !holds.is_empty();
+    // Until the links arrive, nothing: the flat drawing would flash first.
+    if !flat && relations.read().is_none() {
+        return rsx! {
+            div { class: "absolute inset-0", "data-testid": "case-story" }
+        };
+    }
     if all.is_empty() && holds.is_empty() {
         return rsx! {
             div { class: "absolute inset-0 flex items-center justify-center p-6",

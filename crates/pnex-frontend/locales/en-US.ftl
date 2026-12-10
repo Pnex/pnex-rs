@@ -6111,6 +6111,7 @@ cw-story-pin = Bundle of { $name }
 cw-story-pin-oldest = The oldest link
 cw-story-bundle-toggle = Open or close the bundle { $name }
 cw-story-leaves = Leaves { $name }
+cw-story-joins = Joins { $name }
 cw-map-empty = Positions of the tracked actors show here.
 cw-inspector = Inspector
 cw-case-at = The investigation at { $time }

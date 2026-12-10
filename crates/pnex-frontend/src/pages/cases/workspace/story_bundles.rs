@@ -9,7 +9,7 @@ use dioxus_i18n::t;
 use pnex_core::ontology::api::{CaseWorkspace, LinkView, ObjectRef};
 
 use super::bundles::{self, Hold, Plan, PlanInput, HEADER};
-use super::story::{actors, thread_path, COL_W, LEFT, TOP};
+use super::story::{actors, COL_W, LEFT, TOP};
 use super::{model, timeline::actor_color, Sel, Ws};
 use crate::components::ontology::TypeIcon;
 use crate::state::roles;
@@ -192,7 +192,15 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
     let s = compute(&workspace, &holds, &story, show_all);
     let n = s.columns.len();
     let x = |c: usize| LEFT + c as f64 * COL_W;
-    let width = x(n + 1) + 40.0;
+    let width = x(n + 1) + 40.0 + END_LABEL;
+    let ends = x(n + 1) + 40.0;
+    let moved: Vec<Vec<Move>> = (0..s.threads.len()).map(|t| moves(&s, &holds, t)).collect();
+    let paths: Vec<String> = (0..s.threads.len())
+        .map(|t| {
+            let ys: Vec<f64> = s.plan.ys[t].iter().map(|y| TOP + y).collect();
+            path(&ys, &moved[t])
+        })
+        .collect();
     let base = TOP + s.plan.height;
     let height = base + super::story::BOTTOM;
     let selected = match (ws.sel)() {
@@ -236,6 +244,28 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
                         class: "fill-slate text-xs font-mono",
                         {super::story::day_month(&model::day(*at, local))}
                     }
+                    // The year where it changes: the columns are in order, not to scale.
+                    if c == 0
+                        || model::day(*at, local).get(0..4)
+                            != model::day(s.columns[c - 1].2, local).get(0..4)
+                    {
+                        text {
+                            x: "{x(c + 1)}",
+                            y: "{TOP - 58.0}",
+                            text_anchor: "middle",
+                            class: "fill-ink text-xs font-mono font-semibold",
+                            {model::day(*at, local).get(0..4).unwrap_or("").to_string()}
+                        }
+                    }
+                    if c > 0 && *at - s.columns[c - 1].2 > 60 * 86_400_000 {
+                        text {
+                            x: "{x(c + 1) - COL_W / 2.0}",
+                            y: "{TOP - 26.0}",
+                            text_anchor: "middle",
+                            class: "fill-slate text-[10px] italic",
+                            {model::TimeBase::Wall { local }.span_text(*at - s.columns[c - 1].2)}
+                        }
+                    }
                     text {
                         transform: "translate({x(c + 1) + 3.0} {base + 34.0}) rotate(38)",
                         class: "fill-ink text-xs cursor-pointer hover:fill-signal",
@@ -252,7 +282,7 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
                     rect {
                         x: "{x(0) - 56.0 + band.depth as f64 * 6.0}",
                         y: "{TOP + band.top}",
-                        width: "{width - x(0) + 30.0 - band.depth as f64 * 12.0}",
+                        width: "{ends - x(0) + 30.0 - band.depth as f64 * 12.0}",
                         height: "{band.bottom - band.top}",
                         rx: "{HEADER / 2.0}",
                         fill: band_color(s.threads.len(), i),
@@ -264,7 +294,7 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
                         line {
                             x1: "{x(0) - 40.0}",
                             y1: "{TOP + band.top + HEADER / 2.0}",
-                            x2: "{width - 40.0}",
+                            x2: "{ends - 40.0}",
                             y2: "{TOP + band.top + HEADER / 2.0}",
                             stroke: band_color(s.threads.len(), i),
                             stroke_width: "2",
@@ -284,14 +314,14 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
                         }
                     },
                     path {
-                        d: thread_path(&s.plan.ys[t].iter().map(|y| TOP + y).collect::<Vec<_>>()),
+                        d: "{paths[t]}",
                         fill: "none",
                         class: "stroke-surface",
                         stroke_width: "8",
                         stroke_linecap: "round",
                     }
                     path {
-                        d: thread_path(&s.plan.ys[t].iter().map(|y| TOP + y).collect::<Vec<_>>()),
+                        d: "{paths[t]}",
                         fill: "none",
                         stroke: actor_color(t),
                         stroke_width: if selected.as_deref() == Some(o.id.as_str()) { "5" } else { "3" },
@@ -299,7 +329,7 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
                     }
                     // A wide invisible stroke: easy to hit with a finger.
                     path {
-                        d: thread_path(&s.plan.ys[t].iter().map(|y| TOP + y).collect::<Vec<_>>()),
+                        d: "{paths[t]}",
                         fill: "none",
                         stroke: "transparent",
                         stroke_width: "18",
@@ -335,23 +365,45 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
                             stroke_width: "3",
                         }
                     }
-                    // Leaving a bundle: the end of the link that held it.
-                    for k in (0..n.saturating_sub(1))
-                        .filter(|k| {
-                            s.plan.at[t][*k].is_some() && s.plan.at[t][*k] != s.plan.at[t][*k + 1]
-                        })
-                    {
-                        circle {
-                            key: "x{k}",
-                            cx: "{x(k + 1) + COL_W * 0.3}",
-                            cy: "{TOP + s.plan.ys[t][k + 1]}",
-                            r: "4",
-                            class: "fill-surface",
-                            stroke: actor_color(t),
-                            stroke_width: "2",
+                    // The name again at the end: a thread that left its band stays readable.
+                    if n > 0 && !in_closed(&s, t, n - 1) {
+                        text {
+                            x: "{ends + 8.0}",
+                            y: "{TOP + s.plan.ys[t][n + 1] + 4.0}",
+                            class: "fill-slate text-sm",
+                            {model::short(&o.title, 22)}
+                        }
+                    }
+                    // Joining or leaving a bundle, on the step, with the link's date.
+                    for m in moved[t].iter() {
+                        text {
+                            key: "m{m.k}",
+                            x: "{x(m.k + 1) + m.at * COL_W - COL_W / 4.0}",
+                            y: "{TOP + s.plan.ys[t][m.k + 1] - 7.0}",
+                            text_anchor: "middle",
+                            class: "text-[10px] font-mono stroke-surface",
+                            fill: actor_color(t),
+                            stroke_width: "3",
+                            paint_order: "stroke",
                             title {
-                                {t!("cw-story-leaves", name : name_of(& s, s.plan.at[t] [k].as_deref()))}
+                                {
+                                    [
+                                        m
+                                            .left
+                                            .as_deref()
+                                            .map(|b| t!("cw-story-leaves", name : name_of(& s, Some(b)))),
+                                        m
+                                            .joined
+                                            .as_deref()
+                                            .map(|b| t!("cw-story-joins", name : name_of(& s, Some(b)))),
+                                    ]
+                                        .into_iter()
+                                        .flatten()
+                                        .collect::<Vec<_>>()
+                                        .join(" · ")
+                                }
                             }
+                            {full_day(&model::day(m.when, local))}
                         }
                     }
                 }
@@ -362,7 +414,7 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
                     key: "c{i}",
                     x1: "{x(0) - 20.0}",
                     y1: "{TOP + band.top + HEADER / 2.0}",
-                    x2: "{width - 40.0}",
+                    x2: "{ends - 40.0}",
                     y2: "{TOP + band.top + HEADER / 2.0}",
                     stroke: band_color(s.threads.len(), i),
                     stroke_width: "6",
@@ -413,7 +465,7 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
                             }
                         },
                         rect {
-                            x: "{width - 64.0}",
+                            x: "{ends - 64.0}",
                             y: "{TOP + band.top + 3.0}",
                             width: "24",
                             height: "24",
@@ -428,9 +480,9 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
                         path {
                             d:
                             if band.closed {
-                                format!("M {} {} l 5 5 l 5 -5", width - 57.0, TOP + band.top + 13.0)
+                                format!("M {} {} l 5 5 l 5 -5", ends - 57.0, TOP + band.top + 13.0)
                             } else {
-                                format!("M {} {} l 5 -5 l 5 5", width - 57.0, TOP + band.top + 18.0)
+                                format!("M {} {} l 5 -5 l 5 5", ends - 57.0, TOP + band.top + 18.0)
                             },
                             fill: "none",
                             class: "stroke-slate",
@@ -478,6 +530,77 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
             }
         }
     }
+}
+
+/// Room on the right for each thread's name at its end.
+const END_LABEL: f64 = 200.0;
+
+/// A thread moving from one bundle to another between columns `k` and
+/// `k + 1`: the date the link opened or closed, and where it falls in the gap.
+struct Move {
+    k: usize,
+    at: f64,
+    when: i64,
+    left: Option<String>,
+    joined: Option<String>,
+}
+
+fn moves(s: &Story, holds: &[Hold], t: usize) -> Vec<Move> {
+    let id = &s.threads[t].id;
+    (0..s.columns.len().saturating_sub(1))
+        .filter_map(|k| {
+            let (a, b) = (&s.plan.at[t][k], &s.plan.at[t][k + 1]);
+            if a == b {
+                return None;
+            }
+            let (t0, t1) = (s.columns[k].2, s.columns[k + 1].2);
+            let when = holds
+                .iter()
+                .filter(|h| &h.member == id)
+                .flat_map(|h| {
+                    let left = h.to.filter(|_| a.as_ref() == Some(&h.container));
+                    let joined = h.from.filter(|_| b.as_ref() == Some(&h.container));
+                    [left, joined]
+                })
+                .flatten()
+                .find(|w| t0 < *w && *w <= t1)?;
+            Some(Move {
+                k,
+                at: ((when - t0) as f64 / (t1 - t0).max(1) as f64).clamp(0.25, 0.75),
+                when,
+                left: a.clone(),
+                joined: b.clone(),
+            })
+        })
+        .collect()
+}
+
+/// A thread through its column positions: each step sits where its move
+/// falls in the gap (the middle when nothing dates it).
+fn path(ys: &[f64], moves: &[Move]) -> String {
+    let x = |c: usize| LEFT + c as f64 * COL_W;
+    let mut d = format!("M {} {} L {} {}", x(0) - 40.0, ys[0], x(0), ys[0]);
+    for c in 1..ys.len() {
+        let f = moves.iter().find(|m| m.k + 2 == c).map_or(0.5, |m| m.at);
+        let (m, h) = (x(c - 1) + f * COL_W, COL_W / 4.0);
+        let (y0, y1) = (ys[c - 1], ys[c]);
+        d.push_str(&format!(
+            " L {} {y0} C {m} {y0}, {m} {y1}, {} {y1} L {} {y1}",
+            m - h,
+            m + h,
+            x(c)
+        ));
+    }
+    d
+}
+
+/// `dd/mm/yyyy` of a `yyyy-mm-dd` day.
+fn full_day(day: &str) -> String {
+    format!(
+        "{}/{}",
+        super::story::day_month(day),
+        day.get(0..4).unwrap_or("")
+    )
 }
 
 /// Thread `t` runs on a closed band's line at column `k`.
