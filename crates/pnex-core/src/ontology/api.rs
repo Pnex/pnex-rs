@@ -236,6 +236,8 @@ pub enum FilterOp {
 pub struct PropertyFilter {
     /// A property key, or `@external:<system>` to match the object's
     /// external id in that system (D369: `eq`, `in`, `exists`, `missing`).
+    /// A link type matches the objects linked to the value, either way
+    /// (`eq`, `ne`, `in` object ids, `exists`, `missing`).
     pub key: String,
     pub op: FilterOp,
     #[serde(default)]

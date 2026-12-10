@@ -907,6 +907,40 @@ async fn iteration_bound_forces_the_final_answer() {
     .await;
 }
 
+/// An empty answer after the tools (Qwen3 spent its budget in an unclosed
+/// `<think>`) is asked again, never shown as "(the model returned an empty answer)".
+#[tokio::test]
+#[serial]
+async fn an_empty_answer_is_asked_again() {
+    with_app_ai(true, true, |server, env, _ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        reset_mock();
+        push_reply(MockReply::Ok(reply_tool_call(
+            "t0",
+            "validate_calc_expression",
+            serde_json::json!({"expression": "x * 2"}),
+        )));
+        push_reply(MockReply::Ok(serde_json::json!({
+            "choices": [{
+                "message": {"content": "<think>the lookups found nothing, so", "tool_calls": null},
+                "finish_reason": "length"
+            }]
+        })));
+        push_reply(MockReply::Ok(reply_text(
+            "Nothing was found for this account.",
+        )));
+
+        let resp = chat_send(&server, &env.alice, org, "summarize the account").await;
+        assert_eq!(resp.status_code(), 200, "{}", resp.text());
+        let body = resp.json::<serde_json::Value>();
+        assert_eq!(
+            body["answer"], "Nothing was found for this account.",
+            "{body}"
+        );
+    })
+    .await;
+}
+
 // ─────────────────────── Conversations (D145) ───────────────────────
 
 /// Adds bob to `org` with `role` (bob logs in once first: JIT user).

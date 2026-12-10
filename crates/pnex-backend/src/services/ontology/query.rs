@@ -194,6 +194,62 @@ pub(super) fn filter_sql(
     })
 }
 
+/// A filter on a link type: objects linked to the value, in either
+/// direction. `eq`/`in` an object id, `ne` not linked to it, `exists`/`missing`
+/// any such link; other operators mean nothing on a link and are refused.
+fn link_filter(
+    sql: &mut Sql,
+    f: &pnex_core::ontology::api::PropertyFilter,
+    i: usize,
+    org: &str,
+    valid: &str,
+) -> Result<String> {
+    let rel = sql.bind(f.key.clone());
+    let any = |cond: &str| {
+        format!(
+            "EXISTS (SELECT 1 FROM resource_edges le WHERE le.org_id = {org} \
+             AND le.relation = {rel} AND {valid} AND {cond})"
+        )
+    };
+    Ok(match f.op {
+        FilterOp::Exists => any("(le.source_object_id = o.id OR le.target_object_id = o.id)"),
+        FilterOp::Missing => format!(
+            "NOT {}",
+            any("(le.source_object_id = o.id OR le.target_object_id = o.id)")
+        ),
+        FilterOp::Eq | FilterOp::Ne | FilterOp::In => {
+            let values = match f.op {
+                FilterOp::In => f.value.as_array().cloned().unwrap_or_default(),
+                _ => vec![f.value.clone()],
+            };
+            let ids = values
+                .iter()
+                .map(|v| {
+                    v.as_str()
+                        .and_then(|v| uuid::Uuid::parse_str(v.trim()).ok())
+                })
+                .collect::<Option<Vec<_>>>()
+                .filter(|ids| !ids.is_empty() && ids.len() <= 500)
+                .ok_or_else(|| {
+                    invalid(
+                        format!("filters.{i}.value"),
+                        pnex_core::err_codes::FIELD_INVALID_UUID,
+                    )
+                })?;
+            let p = sql.bind(ids);
+            let linked = any(&format!(
+                "((le.source_object_id = o.id AND le.target_object_id = ANY({p})) \
+                 OR (le.target_object_id = o.id AND le.source_object_id = ANY({p})))"
+            ));
+            match f.op {
+                FilterOp::Ne => format!("NOT {linked}"),
+                _ => linked,
+            }
+        }
+        _ => return Err(invalid(format!("filters.{i}.op"), FIELD_INVALID)),
+    })
+}
+
 /// `@external:<system>` (D369): the object's identity in that system,
 /// matched in its own org only.
 fn external_filter(
@@ -415,8 +471,21 @@ pub(super) async fn plan(
     if let Some(t) = q.type_key.as_deref().and_then(|t| s.object_type(t)) {
         pnex_core::ontology::schema::normalize_filters(&t.properties, &mut filters);
     }
+    // A filter key naming a link type (not a property of the queried type)
+    // matches the objects linked to the value, never a property that cannot exist.
+    let typed = q.type_key.as_deref().and_then(|t| s.object_type(t));
+    let is_link = |k: &str| {
+        s.link_type(k).is_some() && !typed.is_some_and(|t| t.properties.iter().any(|p| p.key == k))
+    };
+    let link_valid = match q.as_of.is_some() {
+        true => known_link("le", &at, &valid),
+        false => validity("le", &valid, false),
+    };
     for (i, f) in filters.iter().enumerate() {
-        let cond = filter_sql(&mut sql, f, i)?;
+        let cond = match is_link(&f.key) {
+            true => link_filter(&mut sql, f, i, &org, &link_valid)?,
+            false => filter_sql(&mut sql, f, i)?,
+        };
         let hidden = hide.property_hidden_types(&s, &f.key);
         start.push(visible(&mut sql, cond, hidden));
     }
@@ -479,7 +548,10 @@ pub(super) async fn plan(
     // Conditions on the objects the last hop reaches, same masking as `filters`.
     let mut reached = String::new();
     for (i, f) in q.reached.iter().enumerate() {
-        let cond = filter_sql(&mut sql, f, i)?;
+        let cond = match is_link(&f.key) {
+            true => link_filter(&mut sql, f, i, &org, &link_valid)?,
+            false => filter_sql(&mut sql, f, i)?,
+        };
         let hidden = hide.property_hidden_types(&s, &f.key);
         reached.push_str(" AND ");
         reached.push_str(&visible(&mut sql, cond, hidden));

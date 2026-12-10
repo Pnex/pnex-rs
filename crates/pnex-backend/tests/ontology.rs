@@ -306,6 +306,15 @@ async fn temporal_links_containment_and_graph() {
         assert_eq!(r["rows"][0]["object"]["title"], "P2");
         let (st, _) = call(&server, "POST", "/api/v1/ontology/query", &env.alice, org, Some(json!({"traverse": [{"link_type": "feeds"}, {"link_type": "feeds"}, {"link_type": "feeds"}, {"link_type": "feeds"}, {"link_type": "feeds"}]}))).await;
         assert_eq!(st, 400, "bounded to 4 hops");
+        // A filter on a link type finds the objects linked to the value, either way.
+        let (st, r) = call(&server, "POST", "/api/v1/ontology/query", &env.alice, org, Some(json!({"type_key": "pump", "filters": [{"key": "feeds", "op": "eq", "value": id(&p2)}]}))).await;
+        assert_eq!((st, r["count"].clone(), r["rows"][0]["object"]["title"].clone()), (200, json!(1), json!("P1")), "{r}");
+        let (_, r) = call(&server, "POST", "/api/v1/ontology/query", &env.alice, org, Some(json!({"type_key": "line", "filters": [{"key": "feeds", "op": "in", "value": [id(&p2)]}]}))).await;
+        assert_eq!(r["count"], 1, "the incoming end matches too: {r}");
+        let (_, r) = call(&server, "POST", "/api/v1/ontology/query", &env.alice, org, Some(json!({"type_key": "pump", "filters": [{"key": "feeds", "op": "missing"}]}))).await;
+        assert_eq!(r["count"], 1, "P3 has no feeds link: {r}");
+        let (st, _) = call(&server, "POST", "/api/v1/ontology/query", &env.alice, org, Some(json!({"type_key": "pump", "filters": [{"key": "feeds", "op": "gt", "value": 1}]}))).await;
+        assert_eq!(st, 400, "gt means nothing on a link");
 
         // Close P1→P2: the link stays as history, `as_of` still sees it.
         let lid = l1["id"].as_i64().unwrap();

@@ -28948,7 +28948,7 @@
       "PropertyFilter": {
         "properties": {
           "key": {
-            "description": "A property key, or `@external:<system>` to match the object's\nexternal id in that system (D369: `eq`, `in`, `exists`, `missing`).",
+            "description": "A property key, or `@external:<system>` to match the object's\nexternal id in that system (D369: `eq`, `in`, `exists`, `missing`).\nA link type matches the objects linked to the value, either way\n(`eq`, `ne`, `in` object ids, `exists`, `missing`).",
             "type": "string"
           },
           "op": {
