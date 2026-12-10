@@ -1003,7 +1003,7 @@ Une session est personnelle à son importateur. Pour une règle `session: requir
 | D1099 | Requêtes du navigateur du serveur signées (Web Bot Auth), mode furtif coupé, connecteur OAuth avant navigateur | ⬜ proposée |
 | D1139 | Version de compétence rejetée avec un motif obligatoire, relu par l'agent qui apprend | ⬜ acceptée le 2026-12-10, à coder |
 | D1141 | Rejeu avant décision : D1033 minimal, une retouche = un cas, score = distance au texte final | ✅ codé le 2026-12-10 (`services/skill_replay.rs`, 5 cas au plus, entrée gardée par `input_of`) |
-| D1142 | Taux de retouche par version, calculé par le moteur ; l'alerte d'absence est un flow de pack | 🟡 acceptée le 2026-12-10 ; moteur codé, flow modèle à faire |
+| D1142 | Taux de retouche par version, calculé par le moteur ; l'alerte d'absence est un flow de pack | ✅ codé le 2026-12-10 : taux par `…/stats`, flow modèle « CRM · revision watch » du pack `crm` (une activité à faire quand aucun mail IA n'a été retouché en 28 jours) |
 | D1149 | Un pack livre des agents internes (`agents:`), créés à l'installation si l'org n'en a aucun de ce nom, jamais lancés par l'installation ; premier : l'agent qui apprend les compétences, avec son flow hebdomadaire en brouillon | ✅ codé le 2026-12-10 : pack `crm` 4.8.0, agent `skill-learner` et flow « CRM · skill learning » ; sans le droit `agents:write`, l'installation ne crée pas l'agent |
 | D1119 | Agent hébergé enregistrable sans environnement. Contrôle des prérequis d'un run, montré dans la fenêtre « Lancer » avec l'action sur place | ✅ |
 

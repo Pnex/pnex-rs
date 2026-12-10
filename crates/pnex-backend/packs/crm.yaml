@@ -929,6 +929,33 @@ functions:
               "title": (msg["object"].get("title") or kind.replace("_", " ") + " D" + str(day)) + " · " + opp["name"],
               "step": msg["object"]["id"],
           }
+  - name: crm_revision_watch
+    language: starlark
+    description: "One activity to do when the AI mails sent in the period were all sent as written: nobody revised them (agents.md D1142)."
+    code: |
+      def handle(inputs, msg):
+          sent, changed = 0, 0
+          for row in msg["payload"]:
+              p = row.get("properties", {})
+              draft, content = p.get("draft") or "", p.get("content") or ""
+              if draft and content:
+                  sent += 1
+                  if content.strip() != draft.strip():
+                      changed += 1
+          if sent == 0 or changed > 0:
+              return None
+          today = msg.get("today", "")
+          return {
+              "payload": {
+                  "ref": "revision-watch:" + today,
+                  "kind": "task",
+                  "state": "to_do",
+                  "due_on": today,
+                  "direction": "outbound",
+                  "content": "No AI mail was changed before sending in 4 weeks (" + str(sent) + " sent). Read a few: either the skill writes well, or nobody reads the drafts.",
+              },
+              "title": "AI mails sent without revision",
+          }
   - name: crm_link
     language: starlark
     description: The links from the activity just written to its opportunity and to its step of the plan.
@@ -1556,6 +1583,24 @@ agents:
     inputs: [task]
     max_steps: 12
 flows:
+  - name: "CRM · revision watch"
+    note: "Every Monday at 7:00, when the AI mails done in the last 28 days were all sent exactly as the AI wrote them, an activity to do asks someone to read them. Either the skill writes well, or nobody reads the drafts before sending. Change the 28 days in the query node if needed, then deploy."
+    graph:
+      nodes:
+        - { id: tick, kind: inject, config: { cron: "0 7 * * 1" }, outputs: [{ port: 0, targets: [sent] }] }
+        - id: sent
+          kind: ontology_query
+          config:
+            object_type: activity
+            filters:
+              - { key: kind, op: eq, value: mail }
+              - { key: draft, op: exists }
+              - { key: done_at, op: gte, value: "$today-28" }
+            limit: 500
+            output: array
+          outputs: [{ port: 0, targets: [watch] }]
+        - { id: watch, kind: pnex_function, config: { function_name: crm_revision_watch, language: starlark }, outputs: [{ port: 0, targets: [write] }] }
+        - { id: write, kind: object_upsert, config: { object_type: activity, key: ref, skip_existing: true } }
   - name: "CRM · skill learning"
     note: "Every Monday at 6:00, the agent skill-learner reads the revisions of one skill and files a draft of its next version in To validate when enough people made the same change. Put the name of your skill in the task of the inject node, then deploy. The agent never activates anything."
     graph:

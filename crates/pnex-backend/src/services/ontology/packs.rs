@@ -1610,6 +1610,37 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_revision_watch_asks_a_person_only_when_no_ai_mail_was_changed() {
+        let crm = shipped().into_iter().find(|p| p.key == "crm").unwrap();
+        let f = crm
+            .functions
+            .iter()
+            .find(|f| f.name == "crm_revision_watch")
+            .unwrap();
+        let run = |rows: serde_json::Value| {
+            let msg = serde_json::json!({"payload": rows, "today": "2026-12-14"});
+            pnex_core::starlark_sandbox::execute(&f.code, &Default::default(), &msg, 1000)
+                .unwrap()
+                .return_json
+        };
+        let mail = |draft: &str, content: &str| serde_json::json!({"properties": {"draft": draft, "content": content}});
+        assert_eq!(run(serde_json::json!([])), None);
+        assert_eq!(
+            run(serde_json::json!([mail("Thanks.", "Thanks, Anne.")])),
+            None
+        );
+        let out = run(serde_json::json!([
+            mail("Thanks.", "Thanks. "),
+            mail("Hi", "")
+        ]))
+        .unwrap();
+        assert_eq!(out["payload"]["ref"], "revision-watch:2026-12-14");
+        assert!(out["payload"]["content"].as_str().unwrap().ends_with(
+            "(1 sent). Read a few: either the skill writes well, or nobody reads the drafts."
+        ));
+    }
+
+    #[test]
     fn an_org_removal_of_a_pack_colour_survives_the_upgrade() {
         let def = |v: Value| -> PropertyDef { serde_json::from_value(v).unwrap() };
         let pack = def(

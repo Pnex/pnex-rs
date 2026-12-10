@@ -424,7 +424,7 @@ Les autres décisions de la boucle vivent dans leur domaine :
 - **Paire IA / humain (D1135–D1146)**, en cinq lots. Chaque lot livre le contrat OpenAPI, l'IAM, le MCP, les clés `.ftl`, la fiche de l'assistant, la page du guide et ses tests :
   1. Codé : docs, permissions `skills:*` (D1143), rejet avec motif (D1139), proposition `skill_version` (D1138). Reste : auteur nommé dans la provenance (D1145, à confirmer par Shan).
   2. Codé : `llm_text` avec une compétence, et sa provenance (D1137).
-  3. Codé : paires déclarées (`final_of`, `final_by`), pack `crm` 4.7.0 (D1146), route `/revisions`, diff, taux (D1142). Le panneau de « À valider » montre les règles d'un brouillon avec leurs preuves, le rejeu et le changement du texte. Reste : le flow modèle « aucune retouche depuis N semaines », la page du guide.
+  3. Codé : paires déclarées (`final_of`, `final_by`), pack `crm` 4.7.0 (D1146), route `/revisions`, diff, taux (D1142). Le panneau de « À valider » montre les règles d'un brouillon avec leurs preuves, le rejeu et le changement du texte. Le flow modèle « CRM · revision watch » crée une activité à faire quand aucun mail IA n'a été retouché en 28 jours (D1142). Reste : la page du guide.
   4. Codé : vérification des preuves (D1140), outils `skill_revisions` et `propose_skill_version`. Reste : le modèle d'agent hebdomadaire (D1144).
   5. Codé : rejeu sur 5 cas au plus, ceux dont l'entrée est gardée (`input_of`, D1148), lancé après le dépôt du brouillon par l'outil (D1141).
 - **Même propriété réécrite** : troisième source de retouche, par l'historique d'un pack (`history: true`). À coder quand un pack en a besoin.
