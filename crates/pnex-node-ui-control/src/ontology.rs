@@ -542,6 +542,8 @@ impl ObjectUpsertNode {
                         }
                     },
                 },
+                // A malformed mark is dropped, never the write: the text is still worth keeping.
+                ai: serde_json::from_value(to_json(m.get("ai"))).ok(),
             }
         };
         let who = format!("pnex-object-upsert [{}]", self.name());

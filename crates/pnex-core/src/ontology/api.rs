@@ -572,6 +572,11 @@ pub struct Pack {
     /// node names its function by `function_name` (resolved at install).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub flows: Vec<PackFlow>,
+    /// Internal agents created at install when the org has none of that name
+    /// (agents.md D1149), never run by the install. A flow model's `agent_run`
+    /// node names its agent by `agent_name` (resolved at install).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub agents: Vec<PackAgent>,
     /// Points the org may set in its own layer (D368): thresholds, weights.
     /// Pack functions read them with `pack_setting("<pack>.<key>", default)`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -680,6 +685,24 @@ pub struct PackFunction {
     pub inputs: Vec<crate::functions::FunctionInput>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub outputs: Vec<crate::functions::FunctionOutput>,
+}
+
+/// An internal agent a pack ships (agents.md D1149). Its task comes from the
+/// `texts` of the flow that runs it; its tools are a closed subset of the assistant's.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct PackAgent {
+    pub name: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub description: String,
+    #[serde(default)]
+    pub role: crate::agents::AgentRole,
+    pub tools: Vec<String>,
+    /// Names of the texts each run is given (its task).
+    #[serde(default)]
+    pub inputs: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_steps: Option<i32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

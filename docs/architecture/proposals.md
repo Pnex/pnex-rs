@@ -1,16 +1,18 @@
-# Propositions et décisions (D367, D371–D377)
+# Propositions et décisions (D367, D371–D377, D1135–D1146, D1148)
 
 | | |
 |---|---|
-| **Statut** | Codé : lots P0 à P4. Reste : acceptation automatique pour `object_upsert` et les imports, proposition d'objet dans un mapping. |
+| **Statut** | Codé : lots P0 à P4. Reste : acceptation automatique pour `object_upsert` et les imports, proposition d'objet dans un mapping. Paire IA / humain (D1135–D1146) : acceptée le 2026-12-10, lots 1 à 3 codés (§7). |
 | **Décision mère** | D367 (`ontology.md` §11) : la proposition est un objet du noyau. |
-| **Renvois** | `ontology.md` (D176–D191, provenance D184, packs D190, réglages D368), `cases.md` (détections), `media.md` (D275 voix), `operational-platform.md` (D563, D998), `agents.md` (porte de validation), `crm.md` (D445), `governance.md` (D804) |
+| **Renvois** | `ontology.md` (D176–D191, provenance D184, packs D190, réglages D368), `cases.md` (détections), `media.md` (D275 voix), `operational-platform.md` (D563, D998), `agents.md` (porte de validation, compétences §3.13, évaluation D1033), `flow-engine.md` (D1137), `iam.md` (D1143), `crm.md` (D445, D1146), `governance.md` (D804) |
 
 ## 1. Résumé
 
 Une proposition est une écriture que la plateforme ne fait pas seule, parce qu'elle n'est pas sûre que la donnée soit vraie. Une machine la produit : import, flow, détecteur, modèle, agent. Un humain l'accepte ou la rejette depuis une seule boîte, « À valider ». Accepter écrit par les mêmes services que l'UI. Chaque décision reste dans un journal complet, et une valeur rejetée ne revient jamais.
 
 Un lien déduit passe par une proposition, posée par un flow ou un humain. Un pipeline de collecte ne fige jamais un lien déduit (D998).
+
+Chaque écriture de l'IA garde son pendant humain : la décision, la correction ou le texte final. Cette paire IA / humain fait partie de l'ADN de PneX (D1135). L'écart entre les deux textes nourrit une compétence versionnée, qu'une personne active après lecture du diff (§3.5).
 
 ## 2. Concepts
 
@@ -24,6 +26,9 @@ Un lien déduit passe par une proposition, posée par un flow ou un humain. Un p
 | **Destinataire** | Membre, équipe ou rôle de l'org à qui la proposition est demandée (`assignee`, D1063). |
 | **Échéance** | Date `due_at` après laquelle la proposition passe à `escalate_to`, une seule fois. |
 | **Statut de tri** | Choix métier sur une donnée vraie (signal retenu ou écarté). Ce n'est pas une proposition. |
+| **Paire IA / humain** | Une valeur écrite par l'IA et la valeur qu'une personne a validée, corrigée ou envoyée à sa place. Les deux restent en base (D1135). |
+| **Retouche** | Paire IA / humain de deux textes, avec son diff au niveau des mots, son auteur et la version de compétence qui a écrit le texte IA (D1136). |
+| **Paire déclarée** | Propriété d'un type qui déclare `final_of` : elle porte le texte final d'une autre propriété, écrite par l'IA (D1136). |
 
 Exemples de propositions : un lien de groupe tiré de Wikidata, le site web d'une organisation, une société retrouvée par son nom, la voix d'une personne, un événement détecté, une extraction par LLM. Un constat d'écart d'une règle déterministe est un fait daté, et son suivi est un workflow (Q-P1).
 
@@ -141,6 +146,44 @@ sequenceDiagram
 
 L'UI affiche « Automatique : <règle> », par exemple `web_presence.confirm_threshold >= 80 (score 92)`. Le code du flow peut déjà écrire sans proposer : `accept` n'ouvre donc aucun droit nouveau.
 
+### 3.5 Paire IA / humain : apprendre des corrections (D1135–D1146)
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  ia[llm_text + compétence active] --> brou[Propriété IA]
+  pers[Personne : corrige, envoie] --> fin[Propriété finale]
+  corr[Proposition acceptée corrigée] --> ret
+  brou --> ret[Retouche]
+  fin --> ret
+  ret --> diff[Diff des mots changés]
+  diff --> ag[Agent hebdomadaire]
+  ag --> sv[Proposition skill_version]
+  sv --> rej[Rejeu sur les cas]
+  rej --> box[Boîte « À valider »]
+  box -->|accepter| act[Nouvelle version active]
+  box -->|rejeter avec motif| mot[Motif relu par l'agent]
+  act --> ia
+```
+
+Une retouche a trois sources :
+- **Paire déclarée** : un type déclare qu'une propriété finalise une autre (`content` finalise `draft` dans `crm`, D1146). La retouche existe dès que les deux propriétés ont une valeur.
+- **Proposition corrigée** : une proposition acceptée avec d'autres valeurs que les valeurs proposées. Les valeurs proposées sont le texte IA, les valeurs acceptées sont le texte final.
+- **Même propriété réécrite** : une valeur marquée IA (D1066), puis réécrite par une personne. Cette source demande l'historique du pack (`history: true`). Elle reste à faire (§7).
+
+Le moteur calcule le diff au niveau des mots. Le producteur du texte final retire d'abord le fil cité et la signature. Ce nettoyage dépend de la source, donc il reste dans le pipeline ou le flow de l'org, jamais dans le moteur. L'auteur d'une retouche est le membre dont un identifiant e-mail correspond à l'auteur du texte final. Une retouche sans membre reste en base, mais elle ne compte pas comme auteur (D1140).
+
+Un agent interne apprend chaque semaine. Un flow le lance par un `inject` périodique et le nœud `agent_run`. Il reçoit les diffs seulement, avec l'id et l'auteur de chaque retouche, et les motifs des rejets passés (D1144). Il écrit un brouillon de compétence par `agent_skills_update`. Le serveur dépose ce brouillon dans la boîte comme une proposition `skill_version` (D1138). Chaque règle du brouillon cite ses retouches, et le serveur vérifie le seuil (D1140). Avant la décision, un rejeu compare la version active et le brouillon sur les retouches passées (D1141). La boîte montre le diff, les règles avec leurs preuves et le score du rejeu.
+
+- **Accepter** active la version. Il faut `proposals:decide` et `skills:write`. L'auteur n'accepte jamais, et une règle d'org non plus.
+- **Corriger et accepter** crée une version au texte corrigé et l'active. Cette correction est elle-même une retouche.
+- **Rejeter** exige un motif. La version garde le motif, et l'agent ne repropose pas la même règle (D1139).
+
+**Danger :** ne donnez jamais à l'agent qui apprend le texte complet d'un mail reçu ou d'un document d'un tiers. Un texte piégé devient sinon une consigne chargée à chaque appel.
+
 ## 4. Exigences
 
 1. Une empreinte rejetée ne doit jamais produire une nouvelle proposition ouverte.
@@ -156,6 +199,11 @@ L'UI affiche « Automatique : <règle> », par exemple `web_presence.confirm_thr
 11. Un destinataire doit être un membre, une équipe ou un rôle de l'org. Sinon, la proposition est refusée (`field-invalid`).
 12. Une escalade doit exiger une échéance. Un délai doit rester entre 1 s et 1 an. L'expiration ne doit pas précéder l'échéance.
 13. Le balayage de l'échéance et de l'expiration doit rester idempotent, même avec plusieurs serveurs.
+14. Une écriture de l'IA ne doit jamais effacer son pendant humain, ni l'inverse : les deux textes d'une retouche restent lisibles (D1135).
+15. Une compétence ne doit changer que par une version qu'une personne active. Aucun fine-tuning, aucune mémoire libre, aucune activation automatique.
+16. Le serveur doit refuser une proposition `skill_version` dont une règle cite moins de retouches ou moins d'auteurs que le seuil de la compétence (`skill-evidence-short`).
+17. Un rejet d'une proposition `skill_version` doit porter un motif. Sinon, le serveur répond 400 (`reason`).
+18. L'agent qui apprend ne doit recevoir que des diffs, jamais un texte complet venu d'un tiers.
 
 ## 5. Décisions
 
@@ -300,6 +348,42 @@ valeurs, l'auteur, `source_ref` et la proposition. Le motif est celui de la déc
 proposition. Un changement écrit par un pipeline a aussi sa ligne : son `source_ref` nomme la
 source.
 
+### Décisions : paire IA / humain (2026-12-10)
+
+Statut : acceptées par Shan le 2026-12-10 (wizard), à coder, sauf D1145, proposée. Premier cas : le mail de suivi d'une réunion, retouché puis envoyé depuis l'outil CRM de l'org.
+
+#### D1135 — La paire IA / humain est un principe de PneX
+
+Partout où l'IA écrit, PneX garde le texte IA et son pendant humain : la décision, la correction, le texte envoyé. L'écart entre les deux nourrit une compétence versionnée (`agents.md` §3.13), jamais un fine-tuning ni une mémoire libre. Une personne active chaque nouvelle version après lecture du diff.
+
+#### D1136 — Une retouche est une paire déclarée ou une proposition corrigée
+
+Un pack déclare la paire sur la propriété finale : `final_of: <clé de la propriété IA>`. Le moteur lit les paires de tous les packs, sans table nouvelle. Une proposition acceptée avec correction est aussi une retouche. Le diff se calcule au niveau des mots.
+
+#### D1138 — Le brouillon d'un agent est une proposition `skill_version`
+
+Un brouillon de compétence écrit par un agent devient une proposition dans la boîte commune. Ses `values` portent le diff (`TextDiff`), les règles avec leurs retouches citées et le score du rejeu. Accepter active la version. Corriger crée une version corrigée et l'active. Rejeter exige un motif. Une personne peut aussi modifier une compétence à la main. Elle crée alors un brouillon et l'active dans la page Compétences, sans proposition.
+
+#### D1140 — Le serveur vérifie les preuves
+
+Chaque règle d'un brouillon d'agent cite ses retouches. Le serveur exige au moins `min_revisions` retouches (3 par défaut) de `min_authors` auteurs distincts (2 par défaut). Ces deux seuils sont des réglages de la compétence. Un auteur est un membre trouvé par son identifiant e-mail.
+
+#### D1144 — L'agent qui apprend lit les diffs seulement
+
+L'agent reçoit les passages ajoutés ou supprimés par une personne, sans fil cité ni signature, avec l'id et l'auteur de la retouche. Il ne voit jamais le texte complet, ni les données qui ont servi à écrire le texte IA.
+
+#### D1148 — L'entrée d'un texte IA est une propriété du pack
+
+Choix de Shan, 2026-12-10. Le rejeu (D1141) rejoue l'entrée qui a servi au texte IA. Une propriété texte déclare `input_of: <clé de la propriété IA>`. Le flow y écrit `payload.input` de `llm_text` : la consigne et les données envoyées au LLM, coupées à 20 000 caractères. La propriété est classée personnelle. Elle est donc masquée et effacée comme le reste de l'objet. L'agent qui apprend ne la lit jamais (D1144). Le pack `crm` 4.8.0 ajoute `ai_input` à l'activité.
+
+Les autres décisions de la boucle vivent dans leur domaine :
+- **D1137** (`flow-engine.md`) : `llm_text` lit une compétence active.
+- **D1139, D1141, D1142** (`agents.md`) : rejet avec motif, rejeu, taux de retouche.
+- **D1143** (`iam.md`) : permissions `skills:read` et `skills:write`.
+- **D1145** (`ontology.md`) : la provenance nomme l'auteur et le relecteur.
+- **D1146** (`crm.md`) : le mail de suivi est une activité, `content` finalise `draft`.
+- **D1149** (`agents.md`) : un pack livre des agents internes, dont l'agent qui apprend.
+
 ## 6. Interfaces
 
 | Route | Effet | Permission | MCP |
@@ -308,16 +392,26 @@ source.
 | `GET /api/v1/proposals/{id}` | une proposition, avec `approval` (étapes), `approvals` (approbations données), `changes` (clé, avant, après), `writes_to` et `write_backs` (`ontology.md` D1069) | `proposals:read` | exposé |
 | `POST /api/v1/proposals/{id}/decision` | `decision` (`accept` / `reject`), `reason`, `values` | `proposals:decide` | exclu (sign-off) |
 | `PATCH /api/v1/proposals/{id}/routing` | `assignee` (`{kind, ref}`), `due_at` ; un champ absent reste | `proposals:decide` | exclu (sign-off) |
+| `GET /api/v1/revisions` | retouches, filtres `skill_id`, `author_id`, `since` (D1136) | `ontology:read` | exposé |
+
+- **Retouche** (`Revision`) : `{id, object_id, type_key, ai_key, final_key, ai_text, final_text, diff: [{op: equal|insert|delete, text}], distance, author_id | null, skill_id | null, skill_number | null, ai_model | null, ai_at, final_at}`. `id` vaut `<objet>:<propriété finale>`, ou `proposal:<id>:<clé>` pour une proposition corrigée. Une proposition corrigée donne `object_id` = sa cible et `ai_key` = `final_key` = la clé corrigée. `distance` va de 0 (même texte) à 1 (aucun mot commun). Un texte final écrit par l'IA ne fait pas de retouche. Une paire dont une propriété est masquée à l'appelant (D443) n'apparaît pas.
+- **Auteur** : le membre dont l'e-mail égale `final_by`, sinon le membre de la provenance `manual:<id>` du texte final, sinon le décideur de la proposition qui a écrit le texte final ou qui a été corrigée.
+- **Proposition corrigée** : elle compte seulement si ses valeurs viennent d'une IA (origine `llm:`, `agent:` ou `assistant`). Une proposition d'un flow ou d'un import qui écrit le texte final d'une paire fait une seule retouche, celle de la paire.
+- **Outils de l'agent qui apprend** : `skill_revisions` (`skills:read`) donne le texte actif, les passages changés (`[+ajout]`, `[-retrait]`, avec quelques mots de contexte), l'id et l'auteur de chaque retouche, et les motifs des rejets. `propose_skill_version` (`skills:write`) dépose le brouillon. Code : `services/ai/skill_tools.rs`.
+- **Code** : `pnex_core::revisions` (diff, distance), `services/revisions.rs`, `controllers/revisions.rs`, migration 000212 (`ai_skill`, `property_marks`), test `tests/skill_learning.rs`.
+- **Proposition `skill_version`** (à coder) : `values` = `{skill_id, skill_name, number, base_number, diff: TextDiff, rules: [{text, revision_ids, authors}], replay: {base: {score, cases}, draft: {score, cases}} | null}`. Le score est une distance moyenne au texte final, de 0 (identique) à 1. Accepter demande aussi `skills:write`. `values.body` corrige le texte.
 
 - **Filtre `assigned`** : `me` (au membre appelant), `my_teams` (aussi à ses équipes et à ses rôles).
 - **Routage d'un producteur** : `routing` = `{assignee, due_in_s, remind_in_s, expires_in_s, escalate_to, approval}`, dans `ProposalInput` et dans la configuration des nœuds `object_upsert` et `link_upsert` (avec `propose`). Le service `proposal_routing` balaie la relance, l'échéance et l'expiration chaque minute. Chaque étape, l'envoi et une réassignation mettent un avis dans la cloche du destinataire (`notifications.md` D1067). Un avis à une équipe ou à un rôle part à chaque membre.
 
 - **Écriture retour (`ontology.md` D1069)** : une proposition `object_update` garde à sa création les valeurs qu'elle remplace (colonne `before`). `changes` donne, pour une création ou une modification d'objet, chaque clé avec sa valeur avant et après. `writes_to` nomme les systèmes externes où une proposition ouverte sera écrite. `write_backs` donne l'état de chaque écriture d'une proposition acceptée : `waiting`, `sending`, `written`, `conflict` ou `failed`, avec un code de motif.
-- **Kinds** : `object_create`, `object_update`, `link_create`, `link_update`, `link_close`, `case_event`, `voice_span` (lu, jamais stocké), `object_erase`, `tool_call`, `dataset_mark`.
+- **Kinds** : `object_create`, `object_update`, `link_create`, `link_update`, `link_close`, `case_event`, `voice_span` (lu, jamais stocké), `object_erase`, `tool_call`, `dataset_mark`, `skill_version` (à coder, D1138).
 - **Statuts** : `proposed`, `accepted`, `rejected`, `superseded`, `expired`.
 - **Origines** : `import:<id>@<run>`, `flow:<id>@<version>:<node>`, `detector:<clé>`, `llm:<modèle>`, `agent:<id>`, `assistant`, `manual:<membre>` et `assistant:<membre>` (une transition à approbation, D1062).
 - **Codes d'erreur** : `proposal-decided`, `proposal-own`, `proposal-not-approver`,
-  `ontology-transition-refused`, `ontology-transition-forbidden`.
+  `ontology-transition-refused`, `ontology-transition-forbidden`. À coder (D1138, D1140) :
+  `skill-version-stale` (409, la version active a changé depuis le brouillon, `args.active`),
+  `skill-evidence-short` (422, `args` : `rule`, `revisions`, `authors`, `min_revisions`, `min_authors`).
 - **Transitions** : `PUT /api/v1/ontology/objects/{id}` répond 202 (`ProposalFiled`) quand la
   transition demande des approbations. Code : `objects::check_transitions`,
   `objects::trace_transitions`, migration 000198.
@@ -326,6 +420,15 @@ source.
 - **Tests** : `tests/proposals.rs`, `ontology` `case_detections_are_proposed_and_reviewed_by_a_human`, `media_review` `voice_proposals_respect_what_people_decided`, `partner_watch`, e2e `proposals.spec.ts` (avec les étapes d'une transition, D1062 et D1064) et `notices.spec.ts`.
 
 ## 7. Reste à faire
+
+- **Paire IA / humain (D1135–D1146)**, en cinq lots. Chaque lot livre le contrat OpenAPI, l'IAM, le MCP, les clés `.ftl`, la fiche de l'assistant, la page du guide et ses tests :
+  1. Codé : docs, permissions `skills:*` (D1143), rejet avec motif (D1139), proposition `skill_version` (D1138). Reste : auteur nommé dans la provenance (D1145, à confirmer par Shan).
+  2. Codé : `llm_text` avec une compétence, et sa provenance (D1137).
+  3. Codé : paires déclarées (`final_of`, `final_by`), pack `crm` 4.7.0 (D1146), route `/revisions`, diff, taux (D1142). Reste : le panneau de la boîte pour `skill_version`, le flow modèle « aucune retouche depuis N semaines », la page du guide.
+  4. Codé : vérification des preuves (D1140), outils `skill_revisions` et `propose_skill_version`. Reste : le modèle d'agent hebdomadaire (D1144).
+  5. Codé : rejeu sur 5 cas au plus, ceux dont l'entrée est gardée (`input_of`, D1148), lancé après le dépôt du brouillon par l'outil (D1141).
+- **Même propriété réécrite** : troisième source de retouche, par l'historique d'un pack (`history: true`). À coder quand un pack en a besoin.
+- **D1145** : à confirmer par Shan. Elle change la règle de D1066 « l'UI résout le nom à la lecture ».
 
 - Acceptation automatique (D377) pour `object_upsert` et pour les imports.
 - Entrée d'objet d'un mapping qui propose : à faire quand un cas réel le demande.

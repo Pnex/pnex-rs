@@ -79,7 +79,7 @@ impl Group {
                 ProposalKind::LinkUpdate,
                 ProposalKind::LinkClose,
             ],
-            Self::Agent => &[ProposalKind::ToolCall],
+            Self::Agent => &[ProposalKind::ToolCall, ProposalKind::SkillVersion],
             Self::Cases => &[ProposalKind::CaseEvent, ProposalKind::VoiceSpan],
             Self::Personal => &[ProposalKind::ObjectErase, ProposalKind::DatasetMark],
         }

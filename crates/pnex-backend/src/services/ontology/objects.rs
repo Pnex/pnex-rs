@@ -519,6 +519,7 @@ pub async fn create_with<C: ConnectionTrait>(
         source_ref: Set(Some(actor.source_ref.clone())),
         ai_generated: Set(actor.ai.generated),
         ai_model: Set(actor.ai.model.clone()),
+        ai_skill: Set(actor.ai.skill.clone()),
         approved_by: Set(actor.ai.approved_by),
         version: Set(1),
         ..Default::default()
@@ -709,6 +710,10 @@ pub async fn update_in_with<C: ConnectionTrait>(
         .col_expr(
             objects::Column::AiModel,
             Expr::value(actor.ai.model.clone()),
+        )
+        .col_expr(
+            objects::Column::AiSkill,
+            Expr::value(actor.ai.skill.clone()),
         )
         .col_expr(
             objects::Column::ApprovedBy,
@@ -972,9 +977,9 @@ pub async fn create_many_with<C: ConnectionTrait>(
         let rows = objects::Entity::find()
             .from_raw_sql(bulk_stmt(
                 "INSERT INTO objects (id, org_id, type_key, type_version, title, native_id, \
-                   properties, source_ref, version, ai_generated, ai_model, approved_by) \
+                   properties, source_ref, version, ai_generated, ai_model, approved_by, ai_skill) \
                  SELECT u.id, $1, u.type_key, u.type_version, u.title, u.id::text, u.properties, $2, 1, \
-                   $4, $5, $6 \
+                   $4, $5, $6, $7 \
                  FROM jsonb_to_recordset($3::jsonb) AS u(id uuid, type_key text, type_version int, \
                    title text, properties jsonb) \
                  RETURNING *",
@@ -985,6 +990,7 @@ pub async fn create_many_with<C: ConnectionTrait>(
                     actor.ai.generated.into(),
                     actor.ai.model.clone().into(),
                     actor.ai.approved_by.into(),
+                    actor.ai.skill.clone().into(),
                 ],
             ))
             .all(db)
@@ -1085,7 +1091,7 @@ pub async fn update_many_with<C: ConnectionTrait>(
             .from_raw_sql(bulk_stmt(
                 "UPDATE objects o SET title = u.title, properties = u.properties, \
                    type_version = u.type_version, source_ref = $2, version = u.version + 1, \
-                   updated_at = now(), ai_generated = $4, ai_model = $5, approved_by = $6 \
+                   updated_at = now(), ai_generated = $4, ai_model = $5, approved_by = $6, ai_skill = $7 \
                  FROM jsonb_to_recordset($3::jsonb) AS u(id uuid, version int, title text, \
                    properties jsonb, type_version int) \
                  WHERE o.org_id = $1 AND o.id = u.id AND o.version = u.version \
@@ -1097,6 +1103,7 @@ pub async fn update_many_with<C: ConnectionTrait>(
                     actor.ai.generated.into(),
                     actor.ai.model.clone().into(),
                     actor.ai.approved_by.into(),
+                    actor.ai.skill.clone().into(),
                 ],
             ))
             .all(db)

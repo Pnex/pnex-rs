@@ -907,6 +907,7 @@ async fn run_conversation_turn(
                 generated: true,
                 model: Some(cfg.model.clone()),
                 approved_by: None,
+                skill: None,
             },
         }),
         frozen_at: conv.frozen_at,

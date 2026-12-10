@@ -878,6 +878,7 @@ async fn install_locked(
         install_link(db, org_id, &s, &pack.key, l, &before, &mut retired).await?;
     }
     super::imports::install_copies(db, org_id, pack, &[]).await?;
+    install_agents(db, org_id, user_id, pack).await?;
     install_automation(db, org_id, user_id, pack, &[]).await?;
     drop_unshipped_flows(db, org_id, pack).await?;
     for app in &pack.apps {
@@ -1322,6 +1323,7 @@ async fn install_automation(
                 .get(name)
                 .map(|(id, v, inputs, outputs)| (*id, *v, inputs.clone(), outputs.clone()))
         });
+        resolve_agents(db, org_id, &mut graph).await?;
         let graph: pnex_core::FlowGraph = serde_json::from_value(graph)
             .map_err(|_| invalid(format!("flows.{i}.graph"), FIELD_INVALID))?;
         let note = Some(f.note.clone()).filter(|n| !n.is_empty());
@@ -1353,6 +1355,89 @@ async fn install_automation(
             tracing::warn!(pack = %pack.key, flow = %f.name, error = ?e, "pack flow refused");
             invalid(format!("flows.{i}"), FIELD_INVALID)
         })?;
+    }
+    Ok(())
+}
+
+/// Creates the pack's internal agents the org has none of by name (agents.md D1149).
+/// They need a person allowed to manage agents: an install without one creates none,
+/// and the flow model that runs them stays without an agent until someone adds it.
+async fn install_agents(
+    db: &DatabaseConnection,
+    org_id: i64,
+    user_id: Option<i64>,
+    pack: &Pack,
+) -> Result<()> {
+    let Some(user) = user_id.filter(|_| !pack.agents.is_empty()) else {
+        return Ok(());
+    };
+    use crate::models::_entities::organization_members as m;
+    let role = m::Entity::find()
+        .filter(m::Column::OrgId.eq(org_id))
+        .filter(m::Column::UserId.eq(user))
+        .one(db)
+        .await?
+        .map(|r| r.role);
+    let grants = crate::services::iam::store::grants(db, org_id, user, role.as_ref()).await?;
+    if !grants.can("agents:write") {
+        tracing::info!(pack = %pack.key, "pack agents skipped: the installer cannot manage agents");
+        return Ok(());
+    }
+    for (i, a) in pack.agents.iter().enumerate() {
+        let body = pnex_core::agents::AgentCreate {
+            name: a.name.clone(),
+            description: a.description.clone(),
+            role: a.role,
+            spec: pnex_core::agents::AgentSpec {
+                level: pnex_core::agents::AgentLevel::Internal,
+                timeout_secs: 600,
+                inputs: a.inputs.clone(),
+                tools: a.tools.clone(),
+                max_steps: a.max_steps,
+                ..Default::default()
+            },
+        };
+        match crate::services::agents::create(db, org_id, user, &grants, &body).await {
+            Ok(_) | Err(crate::services::agents::AgentError::NameTaken) => {}
+            Err(crate::services::agents::AgentError::Quota { max }) => {
+                tracing::info!(pack = %pack.key, agent = %a.name, max, "pack agent skipped: agent quota reached");
+            }
+            Err(e) => {
+                tracing::warn!(pack = %pack.key, agent = %a.name, error = ?e, "pack agent refused");
+                return Err(invalid(format!("agents.{i}"), FIELD_INVALID));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// `agent_run` nodes naming an agent (`agent_name`, no id) get the id of the
+/// org's agent of that name, when there is one.
+async fn resolve_agents(
+    db: &DatabaseConnection,
+    org_id: i64,
+    graph: &mut serde_json::Value,
+) -> Result<()> {
+    let Some(nodes) = graph.get_mut("nodes").and_then(|n| n.as_array_mut()) else {
+        return Ok(());
+    };
+    for n in nodes.iter_mut().filter(|n| n["kind"] == "agent_run") {
+        let Some(name) = n["config"]
+            .as_object_mut()
+            .and_then(|c| c.remove("agent_name"))
+        else {
+            continue;
+        };
+        let row = db
+            .query_one_raw(sea_orm::Statement::from_sql_and_values(
+                sea_orm::DatabaseBackend::Postgres,
+                "SELECT id::text AS id FROM agents WHERE org_id = $1 AND lower(name) = lower($2)",
+                vec![org_id.into(), name.as_str().unwrap_or_default().into()],
+            ))
+            .await?;
+        if let Some(r) = row {
+            n["config"]["agent_id"] = r.try_get::<String>("", "id")?.into();
+        }
     }
     Ok(())
 }
@@ -1512,6 +1597,7 @@ pub async fn export(db: &DatabaseConnection, org_id: i64) -> Result<String> {
         extractors: Vec::new(),
         queries: Vec::new(),
         flows: Vec::new(),
+        agents: Vec::new(),
         settings: Vec::new(),
         causal_pairs: Vec::new(),
     };

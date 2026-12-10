@@ -477,7 +477,13 @@ pub async fn upsert(
             opposed: true,
         });
     }
-    let actor = actor(db, &req.node).await?;
+    let mut actor = actor(db, &req.node).await?;
+    if let Some(ai) = &req.ai {
+        actor.ai.generated = true;
+        actor.ai.model =
+            Some(ai.model.chars().take(200).collect()).filter(|m: &String| !m.is_empty());
+        actor.ai.skill = ai.skill.as_ref().map(|s| format!("{}@{}", s.id, s.number));
+    }
     let ack = |created, object| FlowUpsertAck {
         created,
         object: Some(object),

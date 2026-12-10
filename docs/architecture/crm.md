@@ -335,6 +335,7 @@ sequenceDiagram
 
 - **Plan de relance** (D450) : une activité `to_do` par étape active, due au jour de lancement plus le jour de l'étape. Une opportunité dont tous les contacts se sont opposés est sautée.
 - **Brouillons** : une activité `mail` ou `network_message` due d'ici demain reçoit un brouillon du LLM de l'org. Les messages réseau restent sur l'activité.
+- **Retouche du brouillon** (D1146, pack 4.7.0) : `content` déclare `final_of: draft` et `final_by: author_email`. Le texte réellement envoyé va dans `content`, et la paire devient une retouche (`proposals.md` §3.5). Le pipeline de l'outil de mail écrit l'e-mail de l'expéditeur dans `author_email`. Un texte écrit dans PneX a pour auteur le membre qui l'écrit. Depuis 4.8.0, `ai_input` garde l'entrée du texte IA (`payload.input` de `llm_text`) pour le rejeu (`proposals.md` D1148). Un mail de suivi de réunion est une activité `mail` à faire, rattachée à l'opportunité, avec le texte IA dans `draft`. La note de réunion garde seulement le compte rendu. Un mail envoyé depuis un outil externe arrive par un pipeline. Un flow le rapproche ensuite du brouillon. Une ressemblance forte écrit `content`. Une ressemblance moyenne le propose. Une ressemblance faible ne fait rien. Un chiffre du mail (un ROI) vient d'une fonction déterministe, jamais du LLM.
 - **Boîte d'envoi** (D522) : un brouillon de mail devient un mail en attente de la boîte choisie, 20 par heure au plus. Destinataires : les adresses des personnes impliquées, sauf les personnes opposées. Rien ne part sans un humain, sauf une boîte partagée réglée sur l'envoi direct (D520).
 - **Réponses** : le flow `replies to follow-ups` marque une relance faite quand une activité entrante arrive sur la même opportunité.
 - **Dernière activité** : une activité faite met à jour `last_activity` de son opportunité.
@@ -488,6 +489,7 @@ La période de l'écran Résultats est un filtre de session (D509, 365 jours par
 | D727 | Motifs de perte | `loss_category` + texte libre |
 | D779 | Liste des salariés d'une entreprise | une page, demandée par un humain, 10 par jour par org |
 | D976 | Relations d'un contact | gardée le 2026-11-20 ; capture par un pipeline de pack (PE5.4, en cours, §3.6) |
+| D1146 | Retouche d'un brouillon | `content` finalise `draft` (pack 4.7.0) ; mail de suivi = activité `mail` ; flow modèle « aucune retouche depuis N semaines » ; acceptée le 2026-12-10, pack codé, flow modèle à faire |
 | D1147 | Lecture de communication par rendez-vous | type `communication_reading` (pack 4.13.0) : scores 0–100 sur cinq grilles, étiquettes calculées par `cr_labels`, libellés neutres ; liens `reading_of` et `read_in` ; toujours proposée, côté client seulement ; `object_upsert` propose un objet avec ses liens (`msg.links`) ; acceptée le 2026-12-10 |
 | D977 | État de relation et règle `connections_capture` | gardée avec D976 ; la règle devient un pipeline de pack (PE5.4) |
 

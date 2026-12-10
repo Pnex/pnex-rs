@@ -5,7 +5,7 @@
 //!
 //! The data travels as data, never as instructions (the backend prompt
 //! says so); calls count in the org's daily AI quota. Output (port 0):
-//! `payload = {text, model, took_ms, data_truncated, ai_generated: true}`,
+//! `payload = {text, model, took_ms, data_truncated, ai_generated: true, skill?}`,
 //! `topic` kept. A failed call is logged and shown on the node status
 //! (D103), nothing is emitted.
 
@@ -48,6 +48,8 @@ struct NodeConfig {
     max_chars: u32,
     #[serde(default)]
     provider_id: Option<uuid::Uuid>,
+    #[serde(default)]
+    skill: String,
     #[serde(default)]
     pnex_org_id: i64,
     #[serde(default)]
@@ -101,6 +103,7 @@ impl LlmTextNode {
             language: raw.language,
             max_chars: raw.max_chars,
             provider_id: raw.provider_id,
+            skill: raw.skill,
         };
         if let Some((code, message)) = cfg.check() {
             return Err(EdgelinkError::BadFlowsJson(format!("{NODE} [{code}] : {message}")).into());
@@ -175,6 +178,7 @@ impl LlmTextNode {
         let req = LlmTextRequest {
             org_id: self.org_id,
             prompt: self.cfg.prompt.clone(),
+            skill: self.cfg.skill.trim().to_string(),
             data,
             language: self.cfg.language.clone(),
             max_chars: self.cfg.max_chars,
@@ -182,6 +186,8 @@ impl LlmTextNode {
             flow_id: self.flow_id,
             node_id: self.node_id.clone(),
         };
+        // What the text was written from, for a replay of the skill (D1148).
+        let input = (!req.skill.is_empty()).then(|| pnex_core::vision_ai::LlmInput::of(&req));
         let res: std::result::Result<LlmTextResponse, String> =
             post_ai(&self.http, &self.url, &self.token, &req).await;
         let res = match res {
@@ -199,16 +205,25 @@ impl LlmTextNode {
             }
         };
         publish_status(self, &self.node_id, &self.status());
-        let out = json!({
+        let mut out = json!({
             "text": res.text,
             "model": res.model,
             "took_ms": res.took_ms,
             "data_truncated": res.data_truncated,
             "ai_generated": true,
         });
-        msg.write()
-            .await
-            .set("payload".to_string(), Variant::from(out));
+        // Which skill version wrote it: kept with the text, it ties a revision to it (D1137).
+        if let Some(skill) = &res.skill {
+            out["skill"] = json!({ "id": skill.id, "number": skill.number });
+            out["input"] = json!(input);
+        }
+        // `msg.ai` outlives a node that rewrites the payload: object_upsert marks its write.
+        let ai = json!({ "model": out["model"].clone(), "skill": out.get("skill").cloned() });
+        {
+            let mut m = msg.write().await;
+            m.set("payload".to_string(), Variant::from(out));
+            m.set("ai".to_string(), Variant::from(ai));
+        }
         self.fan_out_one(Envelope { port: 0, msg }, cancel).await
     }
 }

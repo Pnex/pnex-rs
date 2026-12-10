@@ -188,6 +188,18 @@ pub struct PropertyDef {
     /// identifier's `value` by its `kind`); other values are only trimmed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub normalize_by: Option<NormalizeBy>,
+    /// Text only: this property holds the final text of the sibling text property an AI
+    /// writes (proposals.md D1136). The two values form a revision.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub final_of: Option<String>,
+    /// With `final_of`: the sibling text property holding the e-mail of the person who
+    /// wrote the final text; empty, the member who wrote it in PneX.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub final_by: Option<String>,
+    /// Text only: this property holds what the AI was given to write the sibling text
+    /// property (proposals.md D1148), replayed when a new version of its skill is judged.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub input_of: Option<String>,
 }
 
 /// A stored form chosen by the value of a sibling enum property.
@@ -505,6 +517,12 @@ impl<'de> Deserialize<'de> for PropertyDef {
             unique_with: Vec<String>,
             #[serde(default)]
             normalize_by: Option<NormalizeBy>,
+            #[serde(default)]
+            final_of: Option<String>,
+            #[serde(default)]
+            final_by: Option<String>,
+            #[serde(default)]
+            input_of: Option<String>,
         }
         #[derive(Deserialize, Default)]
         #[serde(default)]
@@ -593,6 +611,9 @@ impl<'de> Deserialize<'de> for PropertyDef {
             transitions: h.transitions,
             normalize: h.normalize,
             normalize_by: h.normalize_by,
+            final_of: h.final_of,
+            final_by: h.final_by,
+            input_of: h.input_of,
         })
     }
 }
@@ -740,6 +761,29 @@ pub fn check_defs(
             if bad {
                 return Err(err(at("transitions"), FIELD_INVALID));
             }
+        }
+        // A pair: two other text properties of the same type (proposals.md D1136).
+        let is_text = |key: &String| {
+            key != &d.key
+                && defs
+                    .iter()
+                    .any(|o| o.key == *key && matches!(o.kind, PropertyKind::Text { .. }))
+        };
+        if d.final_of.is_some() || d.final_by.is_some() {
+            let text = matches!(d.kind, PropertyKind::Text { .. });
+            if !text || !d.final_of.as_ref().is_some_and(is_text) {
+                return Err(err(at("final_of"), FIELD_INVALID));
+            }
+            if d.final_by
+                .as_ref()
+                .is_some_and(|k| !is_text(k) || Some(k) == d.final_of.as_ref())
+            {
+                return Err(err(at("final_by"), FIELD_INVALID));
+            }
+        }
+        let text = matches!(d.kind, PropertyKind::Text { .. });
+        if d.input_of.as_ref().is_some_and(|k| !text || !is_text(k)) {
+            return Err(err(at("input_of"), FIELD_INVALID));
         }
         if let Some(h) = &d.history {
             // Only closed internal values reach the O2 stream: nothing to erase there.
@@ -1108,6 +1152,9 @@ mod tests {
             normalize: None,
             unique_with: Vec::new(),
             normalize_by: None,
+            final_of: None,
+            final_by: None,
+            input_of: None,
         }
     }
 
@@ -1489,6 +1536,44 @@ mod tests {
         let mut personal = stage.clone();
         personal.classification = Classification::Personal;
         assert!(check_defs(&[personal, date("closed")], "p", &known).is_err());
+    }
+
+    #[test]
+    fn a_final_text_names_two_other_text_properties() {
+        let text = |key: &str| def(key, PropertyKind::Text { max_len: None });
+        let known = |_: &str| true;
+        let fin = |of: &str, by: Option<&str>| PropertyDef {
+            final_of: Some(of.into()),
+            final_by: by.map(String::from),
+            ..text("content")
+        };
+        let ok = [fin("draft", Some("author")), text("draft"), text("author")];
+        assert!(check_defs(&ok, "p", &known).is_ok());
+        for bad in [
+            vec![fin("nope", None), text("draft")],
+            vec![fin("content", None)],
+            vec![fin("draft", Some("draft")), text("draft")],
+            vec![
+                fin("draft", Some("n")),
+                text("draft"),
+                def("n", PropertyKind::Bool),
+            ],
+            vec![
+                PropertyDef {
+                    final_of: Some("draft".into()),
+                    ..def("c", PropertyKind::Bool)
+                },
+                text("draft"),
+            ],
+        ] {
+            assert!(check_defs(&bad, "p", &known).is_err(), "{bad:?}");
+        }
+        let input = PropertyDef {
+            input_of: Some("draft".into()),
+            ..text("input")
+        };
+        assert!(check_defs(&[input.clone(), text("draft")], "p", &known).is_ok());
+        assert!(check_defs(&[input], "p", &known).is_err());
     }
 
     fn pump() -> Vec<PropertyDef> {

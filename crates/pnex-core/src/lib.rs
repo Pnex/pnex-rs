@@ -234,6 +234,8 @@ pub use prompb::*;
 #[cfg(feature = "frame-crypto")]
 pub mod frame;
 
+/// AI text / final text pairs and their word diff (proposals.md D1135).
+pub mod revisions;
 /// Paragraph diff of two document versions (partners.md D311).
 pub mod text_diff;
 

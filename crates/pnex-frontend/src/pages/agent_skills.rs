@@ -1,5 +1,5 @@
 //! Skills tab of the Agents page (agents.md D711): texts the agents read at each
-//! run. Every save is a draft; a person holding `agents:write` activates a version after
+//! run. Every save is a draft; a person holding `skills:write` activates a version after
 //! comparing it in the common versions drawer (D221, D222). The editor is the common shell.
 
 use dioxus::prelude::*;
@@ -31,7 +31,7 @@ pub fn SkillsTab(reload: Signal<u32>) -> Element {
     let mut open = use_signal(|| Option::<String>::None);
     let mut error = use_signal(|| Option::<ApiError>::None);
     let mut confirm_delete = use_signal(|| Option::<String>::None);
-    let can_write = access::can("agents:write");
+    let can_write = access::can("skills:write");
     let can_delete = access::can("agents:delete");
     // D218: label filter ("name" or "name:value"), applied server-side.
     let filter_label = use_signal(String::new);
@@ -302,7 +302,7 @@ fn NewSkill(adding: Signal<bool>, open: Signal<Option<String>>, reload: Signal<u
 
 #[component]
 fn SkillEditor(id: String, open: Signal<Option<String>>, reload: Signal<u32>) -> Element {
-    let can_write = access::can("agents:write");
+    let can_write = access::can("skills:write");
     let mut tick = use_signal(|| 0u32);
     let mut text = use_signal(String::new);
     let mut dirty = use_signal(|| false);

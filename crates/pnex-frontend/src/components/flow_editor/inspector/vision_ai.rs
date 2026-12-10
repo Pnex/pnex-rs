@@ -113,6 +113,50 @@ fn ProviderField(
     }
 }
 
+/// Skill whose active version guides the text (flow-engine.md D1137): stored by its
+/// name, which never changes; a name no longer in the org stays shown, the call fails.
+#[component]
+fn SkillField(current: String, can_write: bool, on_pick: EventHandler<String>) -> Element {
+    let skills = use_resource(|| async {
+        if !crate::state::access::can("skills:read") {
+            return None;
+        }
+        crate::api::agent_skills::list(200, 0, "", "").await.ok()
+    });
+    let list = skills
+        .value()
+        .read()
+        .clone()
+        .flatten()
+        .map(|p| p.results)
+        .unwrap_or_default();
+    let missing = !current.is_empty() && !list.iter().any(|s| s.name == current);
+    rsx! {
+        label { class: "block",
+            span { class: FIELD_LABEL, {t!("flows-llm-skill")} }
+            select {
+                class: "w-full px-2 py-1 border border-gray-300 rounded-lg text-sm",
+                disabled: !can_write,
+                onchange: move |event| on_pick.call(event.value()),
+                option { value: "", selected: current.is_empty(), {t!("flows-llm-skill-none")} }
+                for s in list {
+                    option {
+                        key: "{s.id}",
+                        value: "{s.name}",
+                        selected: current == s.name,
+                        disabled: s.active_number.is_none(),
+                        "{s.name}"
+                    }
+                }
+                if missing {
+                    option { value: "{current}", selected: true, {t!("flows-llm-skill-missing")} }
+                }
+            }
+            span { class: "text-xs text-gray-500 mt-1 block", {t!("flows-llm-skill-hint")} }
+        }
+    }
+}
+
 /// Red frame on an invalid number field.
 fn number_class(invalid: bool) -> &'static str {
     if invalid {
@@ -305,6 +349,11 @@ pub(super) fn LlmTextForm(mut cx: EditorCx, initial: LlmTextConfig, can_write: b
                 current: initial.provider_id,
                 can_write,
                 on_pick: move |id| patch_llm(&mut cx, move |c| c.provider_id = id),
+            }
+            SkillField {
+                current: initial.skill.clone(),
+                can_write,
+                on_pick: move |name: String| patch_llm(&mut cx, move |c| c.skill = name),
             }
             label { class: "block",
                 span { class: FIELD_LABEL, {t!("flows-llm-prompt")} }

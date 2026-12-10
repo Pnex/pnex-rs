@@ -389,6 +389,7 @@ fn answer_of(text: Option<String>) -> String {
 /// Once one ran, the turn is tainted: its write tools wait for the human
 /// (SEC-71).
 pub const UNTRUSTED_TOOLS: &[&str] = &[
+    "skill_revisions",
     "list_mails",
     "read_mail",
     "try_site_recipe",

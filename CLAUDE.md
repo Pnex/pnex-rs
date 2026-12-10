@@ -17,6 +17,16 @@
 - **Moteur générique d'abord** (2026-11-30) : les besoins d'un client (pnex-sales, une org de test) orientent les évolutions, mais chaque réponse prend la forme d'une capacité générique du moteur ou d'un pack, utile à toute org. Jamais de nom de client, de champ, de route ni de règle propre à un client dans pnex-rust. Si une demande ne se généralise pas, elle reste chez le client.
 - **Un but vérifiable** : bug → un test qui le reproduit, puis passe ; validation → des tests d'entrées invalides ; refactor → tests verts avant et après. Tâche en plusieurs étapes : un plan numéroté court, une vérification par étape.
 
+## Paire IA / humain (D1135, règle permanente, 2026-12-10)
+
+ADN de PneX : l'IA propose, une personne valide, corrige ou réécrit, et l'écart entre les deux apprend. Référence : `docs/architecture/proposals.md` §3.5 (D1135–D1146).
+
+- **Garder les deux textes** : toute écriture de l'IA garde son pendant humain (décision, correction, texte final envoyé). Ne jamais écraser l'un par l'autre.
+- **Déclarer la paire** : une fonctionnalité où l'IA écrit déclare sa paire, soit `final_of` sur la propriété finale d'un pack, soit une proposition que la personne peut corriger. Pas de paire = travail non fini.
+- **Apprendre seulement par une compétence versionnée** : l'écart nourrit une compétence (`agent_skills`), par une proposition `skill_version` qu'une personne active après lecture du diff. Jamais de fine-tuning, de mémoire libre, de réglage caché ni d'activation automatique.
+- **Preuves, pas d'impression** : une règle apprise cite ses retouches (3 au moins, de 2 auteurs au moins, vérifié par le serveur). Un rejet garde son motif.
+- **Injection** : l'agent qui apprend lit les diffs humains, jamais le texte complet d'un tiers (mail reçu, document).
+
 ## Dette de l'audit avant les features (règle permanente, 2026-12-05)
 
 - Un audit ponytail tourne chaque vendredi. Son rapport va dans `docs/journal/audit-<date>.md`, avec un tableau « Suivi » (premier : `audit-2026-12-05.md`).

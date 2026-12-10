@@ -118,6 +118,7 @@ pub mod regulator;
 /// Cross-cutting organization layer (D42): labels / containment / edges.
 pub mod resources;
 pub mod retention;
+pub mod revisions;
 pub mod rules;
 pub mod runners;
 /// Shared Valkey connection for small cross-pod auth/security state.
@@ -131,6 +132,7 @@ pub mod singleton;
 pub mod site_crawl;
 /// Site navigation rules and the server browser (agents.md D323–D326).
 pub mod site_recipes;
+pub mod skill_replay;
 pub mod software_supply;
 pub mod stitch;
 pub mod stop;

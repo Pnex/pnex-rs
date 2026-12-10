@@ -8,6 +8,8 @@ use serde::{Deserialize, Serialize};
 /// A name is also the file name in the sandbox: `<name>.md`.
 pub const NAME_MAX: usize = 60;
 pub const DESCRIPTION_MAX: usize = 1000;
+/// Longest reason of a rejected version (D1139).
+pub const REASON_MAX: usize = 500;
 pub const BODY_MAX: usize = 64 * 1024;
 /// Skills one agent may pin.
 pub const PINS_MAX: usize = 20;
@@ -47,8 +49,30 @@ pub struct AgentSkillVersion {
     pub created_at: String,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub activated_at: Option<String>,
+    /// A person rejected it (D1139): it never activates. The agent that learns reads the
+    /// reason, so it does not propose the same rule again.
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub rejected_at: Option<String>,
+    pub rejected_reason: Option<String>,
     #[serde(flatten)]
     pub provenance: crate::provenance::Provenance,
+}
+
+/// Rejects a draft, with the reason a person gives (D1139).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct AgentSkillReject {
+    /// Why, 1..500 characters.
+    pub reason: String,
+}
+
+/// One rule of a draft an agent proposes, with the revisions it comes from (D1140).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct SkillRule {
+    pub text: String,
+    /// Ids of the revisions that show the rule.
+    pub revision_ids: Vec<String>,
 }
 
 /// A new skill, its text as a first draft.
@@ -102,6 +126,15 @@ pub fn name_error(name: &str) -> Option<&'static str> {
             .chars()
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
     (!ok).then_some("invalid")
+}
+
+/// The reason of a rejection, trimmed, or the token of its problem.
+pub fn reason_error(reason: &str) -> Option<&'static str> {
+    let r = reason.trim();
+    if r.is_empty() {
+        return Some("required");
+    }
+    (r.chars().count() > REASON_MAX).then_some("max_length:500")
 }
 
 pub fn body_error(body: &str) -> Option<&'static str> {

@@ -552,6 +552,9 @@ fn prop(key: &str, kind: PropertyKind) -> PropertyDef {
         normalize: None,
         unique_with: Vec::new(),
         normalize_by: None,
+        final_of: None,
+        final_by: None,
+        input_of: None,
     }
 }
 
@@ -733,6 +736,9 @@ pub fn system_link_types() -> Vec<LinkTypeDef> {
         normalize: None,
         unique_with: Vec::new(),
         normalize_by: None,
+        final_of: None,
+        final_by: None,
+        input_of: None,
     };
     let link = |key: &str, from: TypeSet, to: TypeSet| LinkTypeDef {
         inverse_names: Default::default(),

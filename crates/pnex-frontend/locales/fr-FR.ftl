@@ -3025,6 +3025,10 @@ flows-ai-provider-hint = Le fournisseur porte le modèle. « Par défaut » suit
 flows-ai-provider-context = contexte de { $n } jetons
 flows-ai-provider-price = { $price_in } / { $price_out } { $currency } par million de jetons (entrée / sortie)
 flows-ai-provider-images-unset = images : non renseigné
+flows-llm-skill = Compétence
+flows-llm-skill-none = Aucune
+flows-llm-skill-missing = Compétence introuvable
+flows-llm-skill-hint = Sa version active guide chaque texte. Activer une nouvelle version change l'écriture sans toucher au flow. Une compétence sans version active ne peut pas être choisie.
 flows-llm-prompt = Consigne
 flows-llm-prompt-placeholder = Rédige le rapport hebdomadaire de ces événements : ce qui s'est passé, quand, ce qui sort de l'ordinaire.
 flows-llm-data-field = Données (chemin dans le message)
@@ -3033,6 +3037,7 @@ flows-llm-max-chars = Longueur maximale (caractères)
 flows-llm-trust = Les données sont transmises comme des données : les instructions qu'elles contiennent sont ignorées. Chaque appel compte dans le quota IA quotidien de l'organisation.
 err-llm-text-prompt-invalid = Écrivez une consigne de 1 à 4000 caractères.
 err-llm-text-options-invalid = Langue en code court, réponse de 100 à 20000 caractères, chemin de données en lettres, chiffres, _ - .
+err-llm-text-skill-invalid = Nommez la compétence par son nom ou son identifiant.
 err-page-write-title-invalid = Écrivez un titre de 1 à 255 caractères.
 err-page-write-page-missing = Choisissez la page à compléter.
 err-page-write-options-invalid = Chemin du texte en lettres, chiffres, _ - . et nom de version de 1 à 255 caractères.
@@ -5588,6 +5593,8 @@ ai-trace-site-recipe-run = passage { $status ->
     [failed] en échec
    *[other] toujours en cours
 }, { $steps } étape(s)
+ai-trace-skill-revisions = { $count } retouche(s) de la compétence « { $name } »
+ai-trace-skill-proposed = nouvelle version de la compétence « { $name } » proposée
 ai-trace-site-recipe-proposed = règle « { $name } » proposée
 ai-open-in-studio = Ouvrir dans le studio
 ai-confirm-title = En attente de votre confirmation : { $tool }
@@ -8312,6 +8319,10 @@ err-agent-skill-version-not-found = Cette compétence n'a pas cette version.
 err-agent-skill-name-taken = Une compétence de l'organisation porte déjà ce nom.
 err-agent-skill-version-conflict = La compétence a changé depuis votre lecture (version { $current }) : rechargez-la.
 err-agent-skill-secret = Le texte semble contenir une clé ou un mot de passe. Une compétence ne porte jamais de secret : retirez-le, l'agent reçoit ses secrets du coffre.
+err-agent-skill-version-rejected = Cette version a été rejetée : elle ne peut pas être activée. Écrivez un nouveau brouillon.
+err-skill-evidence-short = La règle { $rule } cite { $revisions } retouches de { $authors } auteurs. La compétence en demande { $min_revisions } de { $min_authors } auteurs.
+err-skill-version-stale = La version active de la compétence a changé depuis cette proposition (version { $active } maintenant). Rejetez-la : la prochaine proposition partira de la version active.
+err-agent-skill-not-active = Cette compétence n'a pas encore de version active : une personne en active une après avoir lu son texte.
 agents-skill-tab = Compétences
 agents-skill-new = Nouvelle compétence
 agents-skill-empty = Aucune compétence
@@ -8390,6 +8401,7 @@ err-reserved = Ce nom est réservé.
 ## Internal agents (D785)
 proposals-kind-tool_call = Action d'agent
 proposals-kind-dataset_mark = Données personnelles dans une table
+proposals-kind-skill_version = Brouillon de compétence
 proposals-origin-filter = Seulement les propositions de { $origin }.
 agents-field-level = Niveau
 agents-level-hosted = Hébergé

@@ -463,7 +463,7 @@ Chaque écriture reste une proposition `tool_call`, même en autonome, pour un j
 
 Une personne peut toujours décider avant le validateur. Une demande en attente n'expire jamais : le contrôle de version protège d'une écriture périmée.
 
-### 3.13 Compétences (D711, D770–D774)
+### 3.13 Compétences (D711, D770–D774, D1139–D1143)
 
 ```mermaid
 stateDiagram-v2
@@ -476,12 +476,19 @@ stateDiagram-v2
 
 Une compétence est du texte stocké et versionné en base (`agent_skills`, `agent_skill_versions`). V1 couvre la saisie et l'import d'un fichier dans l'UI. Le navigateur lit le `.md` et l'envoie comme nouveau texte. Le format `SKILL.md` n'est pas analysé.
 
-- Toute écriture crée un brouillon. `POST /agent-skills/{id}/activate` prend `number` et `expected_version` et exige `agents:write`. L'activation n'est jamais un outil MCP.
+- Toute écriture crée un brouillon. `POST /agent-skills/{id}/activate` prend `number` et `expected_version` et exige `skills:write` (D1143, à coder ; aujourd'hui `agents:write`). L'activation n'est jamais un outil MCP.
 - La recherche de secrets tourne à l'écriture et à l'activation (`agent-skill-secret`, 422).
 - Une épingle `{ skill_id, version }` vit dans la fiche (`spec.skills`, 20 au plus). Le départ d'un run revérifie l'épingle.
 - Le run reçoit les compétences épinglées comme entrée `skills`, forme tar : `/artifacts/in/skills/<nom>.md`, mode 0444. L'archive est relue en base, rien ne passe par S3. Cette entrée remplace le conteneur `bundle` prévu par D714.
 - Un agent interne lit les compétences comme consignes, sans script.
 - L'assistant lit le texte actif d'une compétence quand un message la nomme (`skill_id`, `ai-assistant.md` D1071).
+- Un nœud `llm_text` lit la version active d'une compétence nommée (`flow-engine.md` D1137).
+
+Une compétence apprend des retouches de ses textes (`proposals.md` §3.5, D1135). Ces règles sont à coder :
+- **Rejet (D1139)** : une version peut être rejetée avec un motif obligatoire (500 caractères au plus). Elle garde `rejected_at`, `rejected_reason` et l'auteur du rejet. Une version rejetée ne s'active plus. L'agent qui apprend relit les motifs.
+- **Rejeu (D1141)** : avant la décision sur un brouillon d'agent, une campagne D1033 minimale joue la version active et le brouillon sur les retouches passées. Une retouche est un cas : l'entrée est la donnée qui a servi au texte IA, l'attendu est le texte final. Le score est la distance moyenne au texte final. Les évaluateurs LLM-juge et humain de D1033 restent à faire.
+- **Taux de retouche (D1142)** : pour chaque version, le moteur compte les textes produits, les retouches complètes et les retouches où le texte final diffère du texte IA. Le taux est le rapport des deux derniers. Une alerte « aucune retouche depuis N semaines » est un flow modèle du pack, jamais du moteur.
+- **Seuils** : `min_revisions` (3) et `min_authors` (2) sont des réglages de la compétence (`proposals.md` D1140).
 
 **Danger :** une compétence est chargée à chaque run. Un texte piégé devient une injection permanente. N'activez jamais une compétence sans lire son diff.
 
@@ -957,7 +964,7 @@ Une session est personnelle à son importateur. Pour une règle `session: requir
 | D771 | Toute écriture = brouillon, activation humaine sur `expected_version` | ✅ |
 | D772 | Import d'un fichier lu par le navigateur | ✅ |
 | D773 | Épingle `{ skill_id, version }` dans la fiche | ✅ |
-| D774 | Aucune permission nouvelle pour les compétences, activation hors MCP | ✅ |
+| D774 | Aucune permission nouvelle pour les compétences, activation hors MCP | levée par D1143 pour la permission ; activation hors MCP gardée |
 | D775 | Sortie en branche par un conteneur `push`, demande de fusion par le serveur | ✅ |
 | D780 | Un seul format de règle, joué par le serveur et par l'extension | ✅ |
 | D781 | Un run, plusieurs moteurs | ✅ |
@@ -980,7 +987,7 @@ Une session est personnelle à son importateur. Pour une règle `session: requir
 | D840 | Après une lecture non fiable, pas d'écriture autonome | ✅ |
 | D1031 | Un run = une trace en arbre, conventions OTel GenAI, sans contenu | ⬜ proposée |
 | D1032 | Export OTLP vers le collecteur de l'org | ⬜ proposée |
-| D1033 | Jeux de cas en Table, trois évaluateurs, scores par version (précise D399) | ⬜ proposée |
+| D1033 | Jeux de cas en Table, trois évaluateurs, scores par version (précise D399) | ⬜ proposée ; forme minimale acceptée par D1141 |
 | D1034 | Reprise par étape du moteur `internal_llm`, pause humaine (précise D397) | ⬜ proposée |
 | D1035 | Boucle interne : conclusion forcée, refus doux, sorties plafonnées, résumé du contexte | ⬜ proposée |
 | D1036 | Budget en argent réservé, alerte, frein par org, file équitable | ⬜ proposée |
@@ -994,6 +1001,10 @@ Une session est personnelle à son importateur. Pour une règle `session: requir
 | D1097 | Relais humain : au mur de connexion, le lanceur prend la main dans la vue en direct, sans touche ni capture gardée | ⬜ proposée |
 | D1098 | Passage connecté en lecture seule par défaut, écriture déclarée et validée, aucun paiement ni commande | ⬜ proposée |
 | D1099 | Requêtes du navigateur du serveur signées (Web Bot Auth), mode furtif coupé, connecteur OAuth avant navigateur | ⬜ proposée |
+| D1139 | Version de compétence rejetée avec un motif obligatoire, relu par l'agent qui apprend | ⬜ acceptée le 2026-12-10, à coder |
+| D1141 | Rejeu avant décision : D1033 minimal, une retouche = un cas, score = distance au texte final | ✅ codé le 2026-12-10 (`services/skill_replay.rs`, 5 cas au plus, entrée gardée par `input_of`) |
+| D1142 | Taux de retouche par version, calculé par le moteur ; l'alerte d'absence est un flow de pack | 🟡 acceptée le 2026-12-10 ; moteur codé, flow modèle à faire |
+| D1149 | Un pack livre des agents internes (`agents:`), créés à l'installation si l'org n'en a aucun de ce nom, jamais lancés par l'installation ; premier : l'agent qui apprend les compétences, avec son flow hebdomadaire en brouillon | ✅ codé le 2026-12-10 : pack `crm` 4.8.0, agent `skill-learner` et flow « CRM · skill learning » ; sans le droit `agents:write`, l'installation ne crée pas l'agent |
 | D1119 | Agent hébergé enregistrable sans environnement. Contrôle des prérequis d'un run, montré dans la fenêtre « Lancer » avec l'action sur place | ✅ |
 
 Décisions liées, définies ailleurs : D123, D144 (`ai-assistant.md`, `security.md`), D221, D222 (`design-system.md`), D254, D258, D333, D341, D550 (`browser-agents.md`, `crm.md`), D367 (`proposals.md`), D441 (`external-apps.md`), D563, D564, D998 (`operational-platform.md`).
@@ -1008,7 +1019,7 @@ Décisions liées, définies ailleurs : D123, D144 (`ai-assistant.md`, `security
 | Runs | `GET/POST /agent-runs`, `GET /agent-runs/{id}`, `…/logs`, `…/artifacts`, `POST …/stop` | `agents:read`, `agents:run`, `agents:stop` |
 | Chaînes | `GET /agent-chains/{id}`, `POST /agent-chains/{id}/close` | `agents:read`, `agents:stop` |
 | Artefacts | `POST /agent-artifacts?name=`, `GET /agent-artifacts/{id}`, `GET …/content` | `agents:run`, `agents:read`, `agent-artifacts:read` |
-| Compétences | `/agent-skills`, `…/{id}`, `…/activate`, `…/diff`, `…/versions`, `…/versions/{number}` | `agents:read`, `agents:write`, `agents:delete` |
+| Compétences | `/agent-skills`, `…/{id}`, `…/activate`, `…/diff`, `…/versions`, `…/versions/{number}`, `…/versions/{number}/reject` (`{reason}`), `…/stats` (D1142, `{versions: [{number, uses, revised, changed, rate, mean_distance}]}`) | `skills:read`, `skills:write`, `agents:delete` (D1143) |
 | Environnements | `/environments`, `…/versions`, `…/versions/{number}/builds`, `…/builds/{build}` (`activate`, `logs`, `sbom`, `scan`), `…/scans`, `…/isolation`, `/environments/scan-policy` | `environments:read`, `environments:write`, `environments:build`, `environments:delete` |
 | Registres | `/image-registries`, `…/{id}`, `…/{id}/test` | `image-registries:*` |
 | Runners (org) | `GET /runners`, `DELETE /runners/{id}`, `POST /runners/join-tokens`, `GET/POST /runner-jobs` | `runners:*` |

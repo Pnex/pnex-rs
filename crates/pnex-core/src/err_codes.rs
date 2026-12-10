@@ -956,6 +956,14 @@ pub const AGENT_SKILL_NAME_TAKEN: &str = "agent-skill-name-taken";
 pub const AGENT_SKILL_VERSION_CONFLICT: &str = "agent-skill-version-conflict";
 /// The text holds what looks like a credential: a skill never carries a secret (D396).
 pub const AGENT_SKILL_SECRET: &str = "agent-skill-secret";
+/// A rejected version never activates (proposals.md D1139).
+pub const AGENT_SKILL_VERSION_REJECTED: &str = "agent-skill-version-rejected";
+/// The active version changed since the draft was proposed (D1138); args `active`.
+pub const SKILL_VERSION_STALE: &str = "skill-version-stale";
+/// A rule of a skill draft cites fewer revisions or authors than the skill asks (D1140).
+pub const SKILL_EVIDENCE_SHORT: &str = "skill-evidence-short";
+/// The skill an `llm_text` node names has no active version yet (D1137).
+pub const AGENT_SKILL_NOT_ACTIVE: &str = "agent-skill-not-active";
 /// The image is over the scan threshold and the org refuses such images (D748).
 pub const ENVIRONMENT_SCAN_REFUSED: &str = "environment-scan-refused";
 /// The journal of builds cannot be read on this deployment (D759).
@@ -1556,6 +1564,10 @@ pub const ALL: &[&str] = &[
     AGENT_SKILL_NAME_TAKEN,
     AGENT_SKILL_VERSION_CONFLICT,
     AGENT_SKILL_SECRET,
+    AGENT_SKILL_VERSION_REJECTED,
+    SKILL_VERSION_STALE,
+    SKILL_EVIDENCE_SHORT,
+    AGENT_SKILL_NOT_ACTIVE,
     AGENT_ARTIFACT_NOT_FOUND,
     AGENT_ARTIFACT_NOT_DECLARED,
     AGENT_ARTIFACT_ALREADY_SENT,

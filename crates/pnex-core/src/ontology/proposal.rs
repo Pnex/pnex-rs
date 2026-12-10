@@ -39,10 +39,15 @@ pub enum ProposalKind {
     /// the dataset, `values` hold `column`, `category`, `share` and `marking`. Accepted
     /// by a person with `governance:write`, never by an org rule.
     DatasetMark,
+    /// A draft of a skill an agent wrote from the revisions people made (proposals.md
+    /// D1138): `target_id` is the skill, `values` hold `skill_id`, `skill_name`, `number`,
+    /// `base_number`, `diff`, `rules` and `replay`. Accepting activates the draft, with
+    /// `skills:write`; rejecting needs a reason. Never accepted by an org rule.
+    SkillVersion,
 }
 
 impl ProposalKind {
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 11] = [
         Self::ObjectCreate,
         Self::ObjectUpdate,
         Self::LinkCreate,
@@ -53,6 +58,7 @@ impl ProposalKind {
         Self::ObjectErase,
         Self::ToolCall,
         Self::DatasetMark,
+        Self::SkillVersion,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -67,6 +73,7 @@ impl ProposalKind {
             Self::ObjectErase => "object_erase",
             Self::ToolCall => "tool_call",
             Self::DatasetMark => "dataset_mark",
+            Self::SkillVersion => "skill_version",
         }
     }
 
@@ -438,7 +445,9 @@ pub fn slot(p: &ProposalInput) -> Option<String> {
         ProposalKind::ObjectUpdate
         | ProposalKind::LinkUpdate
         | ProposalKind::LinkClose
-        | ProposalKind::ObjectErase => format!("{}|{}", kind.as_str(), id(&p.target_id)),
+        | ProposalKind::ObjectErase
+        // A newer draft of a skill supersedes the open one (D1138).
+        | ProposalKind::SkillVersion => format!("{}|{}", kind.as_str(), id(&p.target_id)),
         ProposalKind::LinkCreate => format!(
             "{}|{}|{}|{}",
             kind.as_str(),

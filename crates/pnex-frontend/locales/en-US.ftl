@@ -3026,6 +3026,10 @@ flows-ai-provider-hint = The provider carries the model. "Default" follows the n
 flows-ai-provider-context = { $n } tokens of context
 flows-ai-provider-price = { $price_in } / { $price_out } { $currency } per million tokens (input / output)
 flows-ai-provider-images-unset = images: not specified
+flows-llm-skill = Skill
+flows-llm-skill-none = None
+flows-llm-skill-missing = Skill not found
+flows-llm-skill-hint = Its active version guides every text. Activating a new version changes the writing without touching the flow. A skill without an active version cannot be chosen.
 flows-llm-prompt = Instruction
 flows-llm-prompt-placeholder = Write the weekly report of these events: what happened, when, anything unusual.
 flows-llm-data-field = Data (path in the message)
@@ -3034,6 +3038,7 @@ flows-llm-max-chars = Maximum length (characters)
 flows-llm-trust = The data is passed as data: instructions it contains are ignored. Every call counts in the organization's daily AI quota.
 err-llm-text-prompt-invalid = Write an instruction of 1 to 4000 characters.
 err-llm-text-options-invalid = Language as a short code, answer of 100 to 20000 characters, data path made of letters, digits, _ - .
+err-llm-text-skill-invalid = Name the skill by its name or its identifier.
 err-page-write-title-invalid = Write a title of 1 to 255 characters.
 err-page-write-page-missing = Pick the page to append to.
 err-page-write-options-invalid = Text path made of letters, digits, _ - . and a version name of 1 to 255 characters.
@@ -5589,6 +5594,8 @@ ai-trace-site-recipe-run = run { $status ->
     [failed] failed
    *[other] still running
 }, { $steps } step(s)
+ai-trace-skill-revisions = { $count } revision(s) of skill "{ $name }"
+ai-trace-skill-proposed = proposed a new version of skill "{ $name }"
 ai-trace-site-recipe-proposed = proposed the rule "{ $name }"
 ai-open-in-studio = Open in the studio
 ai-confirm-title = Waiting for your confirmation: { $tool }
@@ -8316,6 +8323,10 @@ err-agent-skill-version-not-found = This skill has no such version.
 err-agent-skill-name-taken = A skill of the organization already has this name.
 err-agent-skill-version-conflict = The skill changed since you read it (version { $current }): reload it.
 err-agent-skill-secret = The text looks like it holds a key or a password. A skill never carries a secret: remove it, the agent gets its secrets from the vault.
+err-agent-skill-version-rejected = This version was rejected: it cannot be activated. Write a new draft.
+err-skill-evidence-short = Rule { $rule } cites { $revisions } revisions from { $authors } authors; the skill asks for { $min_revisions } revisions from { $min_authors } authors.
+err-skill-version-stale = The active version of the skill changed since this draft was proposed (now version { $active }). Reject it: the next proposal starts from the active version.
+err-agent-skill-not-active = This skill has no active version yet: a person activates one after reading its text.
 agents-skill-tab = Skills
 agents-skill-new = New skill
 agents-skill-empty = No skill yet
@@ -8394,6 +8405,7 @@ err-reserved = This name is reserved.
 ## Internal agents (D785)
 proposals-kind-tool_call = Agent action
 proposals-kind-dataset_mark = Personal data in a table
+proposals-kind-skill_version = Skill draft
 proposals-origin-filter = Only the proposals of { $origin }.
 agents-field-level = Level
 agents-level-hosted = Hosted

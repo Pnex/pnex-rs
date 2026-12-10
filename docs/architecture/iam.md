@@ -490,6 +490,7 @@ graphe, chemin, historique, notifications et contexte de l'assistant.
 | D297 | Graphe, impact et chemin sur le sous-graphe visible |
 | D298 | Classification des propriétés : `public`, `internal`, `personal`, `sensitive` (liste fermée, livrée par `crm.md` D442) |
 | D299 | Historique : auteur = identité tamponnée par le serveur. Compte supprimé = pierre tombale pseudonyme |
+| D1143 | Permissions `skills:read` (lecteur) et `skills:write` (membre) pour lire, modifier, activer et rejeter une compétence. Les agents restent sous `agents:*`. Lève la permission de D774 (`agents.md`). Acceptée le 2026-12-10, à coder |
 | D1115 | Invitation par lien à usage unique, envoyé par le serveur de mail choisi ou copié. Inscription par déploiement : sur invitation ou ouverte. Le compte Rauthy est créé à l'ouverture du lien. Proposé le 2026-12-07, à coder |
 
 Choix tranchés (2026-10-19) :

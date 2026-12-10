@@ -368,6 +368,9 @@ flowchart LR
   et contient seulement ce qui est propre au pays.
 - Le format porte aussi `unique` (D302), des mappings d'import (D301), des fonctions et des modèles
   de flows jamais déployés par l'installation (D316, D123).
+- `agents:` (`agents.md` D1149) livre des agents internes. L'installation les crée si l'org n'a aucun
+  agent de ce nom et si la personne qui installe a le droit `agents:write`. Elle ne les lance jamais.
+  Un nœud `agent_run` d'un modèle de flow nomme son agent par `agent_name`.
 - Les types installés appartiennent à l'org et restent éditables. Une montée de version garde les
   ajouts de l'org : propriétés, actions, attributs de lien, types source et cible (test
   `pack_upgrade_keeps_org_additions`).
@@ -704,6 +707,11 @@ d'un modèle de page : `body` en anglais, `bodies.fr` pour le français, avec le
   (D951). Sur un autre site, l'adresse passe en `https`, sans fragment ni `/` final.
 - `normalize_by` choisit la forme selon une énumération sœur. La `value` d'un identifiant suit son
   `kind`.
+- `final_of: <clé>` déclare une paire IA / humain (`proposals.md` D1136). Cette propriété texte
+  porte le texte final de la propriété texte sœur que l'IA écrit. `final_by: <clé>` nomme la
+  propriété texte sœur qui porte l'e-mail de l'auteur du texte final.
+- `input_of: <clé>` déclare que cette propriété texte garde l'entrée du texte IA de la propriété
+  sœur (`payload.input` de `llm_text`). Le rejeu d'une compétence la lit (`proposals.md` D1148).
 - Un filtre `eq`, `ne` ou `in` d'une requête sur un type prend la forme stockée de sa propriété.
 - Le nœud `object_upsert` met les valeurs sous leur forme stockée avant de chercher l'objet et avant
   de contrôler les oppositions (D447, D610). Les oppositions et les effacements comparent ainsi les
@@ -806,6 +814,9 @@ Choix de Shan, 2026-12-03. Constats : `docs/journal/audit-2026-12-03-traceabilit
   déployé et de la bonne sorte. Une analyse de média écrit `analysis:<id>`.
 - Une version écrite par un LLM porte `ai_generated` et son modèle (`ai_model`). Un objet et un
   lien gardent la marque de leur dernière écriture, et leur version la recopie.
+- Une écriture IA guidée par une compétence porte aussi `ai_skill` (`<uuid>@<version>`, D1136).
+  Un objet garde la marque de chaque propriété dans `property_marks` : date, `source_ref`, modèle et
+  compétence. Un trigger la tient à jour. Une écriture sur une autre propriété ne l'efface donc pas.
 - Une version porte son statut de revue, sur le modèle des Pages : `approved_by`, `approved_at`. La
   porte de validation (D563) et les propositions (D367) l'écrivent à l'acceptation.
 - Le journal O2 `object_changes` reçoit aussi les versions des objets hors ontologie.
@@ -831,6 +842,10 @@ Choix de Shan, 2026-12-03. Constats : `docs/journal/audit-2026-12-03-traceabilit
 - Les versions des objets hors ontologie vont dans le même stream `object_changes`, avec `kind` et
   `id`. Un trigger de chaque table de versions écrit la création et l'approbation dans la table
   `version_journal`. Le backend vide cette table vers O2 toutes les 2 s.
+
+### D1145 — La provenance nomme l'auteur et le relecteur
+
+Proposée le 2026-12-10, à confirmer par Shan. Une version renvoie `author: {id, name} | null` et `approved_by_user: {id, name} | null`, à côté de `source_ref` et `approved_by`. Le serveur résout le nom à la lecture, pour toutes les tables de versions. `author` est nul pour un flow, un import ou un pack. Un compte supprimé garde sa pierre tombale (D299). Elle remplace la règle « l'UI résout le nom » de D1066. Un client tiers n'a plus à charger la liste des membres.
 
 ### D1069 — Écriture retour validée sur la donnée PneX
 

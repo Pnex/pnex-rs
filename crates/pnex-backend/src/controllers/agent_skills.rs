@@ -1,6 +1,6 @@
 //! Skills of hosted agents (agents.md D711, D396). The org
 //! comes from the principal (R1), permissions are applied by `OrgContext` (R2):
-//! `agents:read` to read, `agents:write` (Admin) to write a draft or activate a version,
+//! `skills:read` to read, `skills:write` (member, D1143) to write a draft, activate or reject a version,
 //! `agents:delete` to remove. Every text lands as a draft; only a person activates one.
 
 use axum::extract::{Path, Query, State};
@@ -10,7 +10,8 @@ use axum::Json;
 use loco_rs::controller::format;
 use loco_rs::prelude::*;
 use pnex_core::agent_skills::{
-    AgentSkill, AgentSkillActivate, AgentSkillCreate, AgentSkillUpdate, AgentSkillVersion,
+    AgentSkill, AgentSkillActivate, AgentSkillCreate, AgentSkillReject, AgentSkillUpdate,
+    AgentSkillVersion,
 };
 use pnex_core::err_codes;
 use pnex_core::text_diff::TextDiff;
@@ -28,27 +29,34 @@ pub fn routes() -> Routes {
         .add("/agent-skills/{id}/versions", get(versions))
         .add("/agent-skills/{id}/versions/{number}", get(version))
         .add("/agent-skills/{id}/diff", get(diff))
+        .add("/agent-skills/{id}/stats", get(stats))
         .add("/agent-skills/{id}/activate", post(activate))
+        .add("/agent-skills/{id}/versions/{number}/reject", post(reject))
 }
 
 pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
     #[openapi(
-        paths(list, create, one, update, remove, versions, version, diff, activate),
+        paths(
+            list, create, one, update, remove, versions, version, diff, activate, reject, stats
+        ),
         components(schemas(
             AgentSkill,
             AgentSkillCreate,
             AgentSkillUpdate,
             AgentSkillVersion,
             AgentSkillActivate,
-            pnex_core::agent_skills::SkillPin
+            AgentSkillReject,
+            pnex_core::agent_skills::SkillPin,
+            pnex_core::revisions::SkillVersionStats,
+            pnex_core::revisions::SkillStats
         ))
     )]
     struct Doc;
     <Doc as utoipa::OpenApi>::openapi()
 }
 
-fn skill_error(e: SkillError) -> Result<Response> {
+pub(crate) fn skill_error(e: SkillError) -> Result<Response> {
     Err(match e {
         SkillError::Invalid { field, token } => return Ok(super::field_error(&field, &token)),
         SkillError::NotFound => super::coded_error(
@@ -87,6 +95,37 @@ fn skill_error(e: SkillError) -> Result<Response> {
             "an AI text is activated once a person approved it",
             None,
         ),
+        SkillError::Rejected => super::coded_error(
+            StatusCode::CONFLICT,
+            err_codes::AGENT_SKILL_VERSION_REJECTED,
+            "A rejected version never activates; write a new draft.",
+            None,
+        ),
+        SkillError::Stale { active } => super::coded_error(
+            StatusCode::CONFLICT,
+            err_codes::SKILL_VERSION_STALE,
+            "The active version changed since this draft was proposed.",
+            Some(serde_json::json!({
+                "active": active.map_or_else(String::new, |n| n.to_string())
+            })),
+        ),
+        SkillError::EvidenceShort {
+            rule,
+            revisions,
+            authors,
+            min_revisions,
+            min_authors,
+        } => super::coded_error(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            err_codes::SKILL_EVIDENCE_SHORT,
+            "A rule cites fewer revisions or authors than the skill asks.",
+            Some(serde_json::json!({
+                "rule": rule.to_string(), "revisions": revisions.to_string(),
+                "authors": authors.to_string(), "min_revisions": min_revisions.to_string(),
+                "min_authors": min_authors.to_string(),
+            })),
+        ),
+        SkillError::Proposal(e) => return super::ontology::onto_error(e),
         SkillError::Db(e) => {
             tracing::error!(error = %e, "agent skill database error");
             Error::InternalServerError
@@ -119,7 +158,7 @@ struct DiffQuery {
     tag = "agents",
     operation_id = "agent_skills_list",
     summary = "List the skills of the org",
-    description = "Each skill with the number of its newest text and of its active one. Requires `agents:read`. Paginated (`limit`/`offset`), filtered by `label` (D218).",
+    description = "Each skill with the number of its newest text and of its active one. Requires `skills:read`. Paginated (`limit`/`offset`), filtered by `label` (D218).",
     params(pagination::LabeledPageQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<AgentSkill>),
@@ -160,7 +199,7 @@ async fn list(
     tag = "agents",
     operation_id = "agent_skills_create",
     summary = "Create a skill",
-    description = "Creates a skill whose text is its first draft; no agent can use it before a person activates a version. A text shaped like a credential is refused. Requires `agents:write` (Admin).",
+    description = "Creates a skill whose text is its first draft; no agent can use it before a person activates a version. A text shaped like a credential is refused. Requires `skills:write`.",
     request_body = AgentSkillCreate,
     responses(
         (status = 201, body = AgentSkill),
@@ -189,7 +228,7 @@ async fn create(
     tag = "agents",
     operation_id = "agent_skills_get",
     summary = "Get a skill",
-    description = "Requires `agents:read`.",
+    description = "Requires `skills:read`.",
     params(("id" = String, Path, format = "uuid", description = "Skill id (UUID)")),
     responses(
         (status = 200, body = AgentSkill),
@@ -216,7 +255,7 @@ async fn one(
     tag = "agents",
     operation_id = "agent_skills_update",
     summary = "Change a skill, a new text being a new draft",
-    description = "On the version that was read (`expected_version`). A new `body` becomes the next draft; the active version stays until a person activates another. Requires `agents:write` (Admin).",
+    description = "On the version that was read (`expected_version`). A new `body` becomes the next draft; the active version stays until a person activates another. Requires `skills:write`.",
     params(("id" = String, Path, format = "uuid", description = "Skill id (UUID)")),
     request_body = AgentSkillUpdate,
     responses(
@@ -275,7 +314,7 @@ async fn remove(
     tag = "agents",
     operation_id = "agent_skills_versions_list",
     summary = "List the texts of a skill",
-    description = "Newest first, each with its text and whether it was ever activated. Requires `agents:read`. Paginated (`limit`/`offset`).",
+    description = "Newest first, each with its text and whether it was ever activated. Requires `skills:read`. Paginated (`limit`/`offset`).",
     params(("id" = String, Path, format = "uuid", description = "Skill id (UUID)"), PageQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<AgentSkillVersion>),
@@ -310,7 +349,7 @@ async fn versions(
     tag = "agents",
     operation_id = "agent_skills_versions_get",
     summary = "Get one text of a skill",
-    description = "Requires `agents:read`.",
+    description = "Requires `skills:read`.",
     params(
         ("id" = String, Path, format = "uuid", description = "Skill id (UUID)"),
         ("number" = i32, Path, description = "Version number")
@@ -340,7 +379,7 @@ async fn version(
     tag = "agents",
     operation_id = "agent_skills_diff",
     summary = "Compare two texts of a skill",
-    description = "Paragraph by paragraph, from `from` to `to`: what a person reads before activating a version. Requires `agents:read`.",
+    description = "Paragraph by paragraph, from `from` to `to`: what a person reads before activating a version. Requires `skills:read`.",
     params(("id" = String, Path, format = "uuid", description = "Skill id (UUID)"), DiffQuery),
     responses(
         (status = 200, body = TextDiff),
@@ -368,7 +407,7 @@ async fn diff(
     tag = "agents",
     operation_id = "agent_skills_activate",
     summary = "Activate a version of a skill",
-    description = "A person's decision, after reading its diff: from then on agents may pin this version. Never automatic, whoever wrote the text. On the version of the skill that was read (`expected_version`); a text shaped like a credential is refused. Requires `agents:write` (Admin).",
+    description = "A person's decision, after reading its diff: from then on agents may pin this version. Never automatic, whoever wrote the text. On the version of the skill that was read (`expected_version`); a text shaped like a credential is refused. Requires `skills:write`.",
     params(("id" = String, Path, format = "uuid", description = "Skill id (UUID)")),
     request_body = AgentSkillActivate,
     responses(
@@ -390,4 +429,76 @@ async fn activate(
         Ok(s) => format::json(s),
         Err(e) => skill_error(e),
     }
+}
+
+/// `POST /api/v1/agent-skills/{id}/versions/{number}/reject`
+#[utoipa::path(
+    post,
+    path = "/api/v1/agent-skills/{id}/versions/{number}/reject",
+    tag = "agents",
+    operation_id = "agent_skills_versions_reject",
+    summary = "Reject a draft of a skill",
+    description = "A person's decision, with a reason: the draft never activates, and the agent that learns from revisions reads the reason so it does not propose the same rule again (proposals.md D1139). An open proposal of this draft is rejected with it. An activated version cannot be rejected. Requires `skills:write`.",
+    params(
+        ("id" = String, Path, format = "uuid", description = "Skill id (UUID)"),
+        ("number" = i32, Path, description = "Version number")
+    ),
+    request_body = AgentSkillReject,
+    responses(
+        (status = 200, body = AgentSkillVersion),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`agent-skill-not-found`, `agent-skill-version-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 400, description = "`field-invalid`: `reason` missing or longer than 500 characters, `number` already activated", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn reject(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path((id, number)): Path<(Uuid, i32)>,
+    Json(body): Json<AgentSkillReject>,
+) -> Result<Response> {
+    match agent_skills::reject(
+        &ctx.db,
+        org.org.id,
+        org.auth.user.id,
+        id,
+        number,
+        &body.reason,
+    )
+    .await
+    {
+        Ok(v) => format::json(v),
+        Err(e) => skill_error(e),
+    }
+}
+
+/// `GET /api/v1/agent-skills/{id}/stats`
+#[utoipa::path(
+    get,
+    path = "/api/v1/agent-skills/{id}/stats",
+    tag = "agents",
+    operation_id = "agent_skills_stats",
+    summary = "Retouche rate of each version of a skill",
+    description = "For each version: the AI texts it wrote that a declared pair holds, how many got a final text, how many a person changed, the rate and the mean word distance (agents.md D1142). Requires `skills:read`.",
+    params(("id" = String, Path, format = "uuid", description = "Skill id (UUID)")),
+    responses(
+        (status = 200, body = pnex_core::revisions::SkillStats),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`agent-skill-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn stats(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<Uuid>,
+) -> Result<Response> {
+    if let Err(e) = agent_skills::get(&ctx.db, org.org.id, id).await {
+        return skill_error(e);
+    }
+    let versions = crate::services::revisions::skill_stats(&ctx.db, org.org.id, id)
+        .await
+        .map_err(Error::DB)?;
+    format::json(pnex_core::revisions::SkillStats { versions })
 }

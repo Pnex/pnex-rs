@@ -223,7 +223,7 @@ async fn every_text_is_a_draft_until_a_person_activates_it() {
 
 #[tokio::test]
 #[serial]
-async fn only_agents_write_drafts_or_activates_them() {
+async fn only_skills_write_drafts_or_activates_them() {
     with_db(|server, env, _db| async move {
         let org = personal_org(&server, &env.alice).await;
         let (_, skill) = call(
@@ -242,10 +242,10 @@ async fn only_agents_write_drafts_or_activates_them() {
             &env.bob,
             org,
             "bob@example.com",
-            "member",
+            "viewer",
         )
         .await;
-        // A member reads, never writes nor activates (agents:write is Admin).
+        // A viewer reads, never writes nor activates (skills:write is Member, D1143).
         let (s, _) = call(
             &server,
             &env.bob,

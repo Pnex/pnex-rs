@@ -485,6 +485,19 @@ pub struct FlowUpsertRequest {
     /// to its meeting).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub links: Vec<FlowNewLink>,
+    /// `msg.ai`, set by `llm_text`: the write holds AI text, from this model and skill
+    /// version (ontology.md D1066, proposals.md D1136).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai: Option<FlowAiMark>,
+}
+
+/// AI mark a flow message carries (`msg.ai`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FlowAiMark {
+    #[serde(default)]
+    pub model: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skill: Option<crate::vision_ai::SkillUsed>,
 }
 
 /// One link a proposed object gets on acceptance: from it to `target_id`.

@@ -48,10 +48,17 @@
 # Since 4.5.0 `opportunity_with`, `activity_on`, `meeting_for`, `quote_for`, `invoice_for`, `lead_of` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
 # Since 4.6.0 an activity's `content` holds 50,000 characters: a meeting report kept whole.
+# Since 4.7.0 (crm.md D1146) `content` is the final text of the AI `draft`: the text a
+# person sent, written there by them or by the pipeline of the mail tool, with its
+# author's e-mail in `author_email`. The pair is a revision the org's skills learn from.
+# Since 4.8.0 (proposals.md D1148) `ai_input` keeps what the AI was given to write the
+# `draft` (the `input` of llm_text), so a new version of its skill is replayed on it.
+# 4.8.0 also ships the internal agent « skill-learner » and its weekly flow model
+# (agents.md D1149): it reads what people changed and files skill drafts to validate.
 key: crm
 name: Sales follow-up
 names: {fr: "Suivi commercial"}
-version: "4.6.0"
+version: "4.8.0"
 requires: [prospecting_b2b, watch]
 description: "Opportunities of an account, their stages and qualification, the people involved, activities and follow-up plans, a morning digest. Questions: which opportunities had no activity for two weeks? What is due today? Which criteria are missing on this opportunity?"
 descriptions: {fr: "Les opportunités d'un compte, leurs étapes et leur qualification, les personnes impliquées, les activités et les plans de relance, un digest du matin. Questions : quelles opportunités n'ont eu aucune activité depuis deux semaines ? Qu'y a-t-il à faire aujourd'hui ? Quels critères manquent sur cette opportunité ?"}
@@ -837,7 +844,9 @@ types:
         kind: enum
         values: [inbound, outbound]
         labels: {inbound: {fr: "Entrant", en: "Incoming"}, outbound: {fr: "Sortant", en: "Outgoing"}}
-      - { key: content, name: Content, names: {fr: "Contenu"}, kind: text, max_len: 50000, classification: personal }
+      - { key: content, name: Content, names: {fr: "Contenu"}, kind: text, max_len: 50000, classification: personal, final_of: draft, final_by: author_email }
+      - { key: author_email, name: Author e-mail, names: {fr: "E-mail de l'auteur"}, kind: text, max_len: 255, classification: personal }
+      - { key: ai_input, name: AI input, names: {fr: "Entrée de l'IA"}, kind: text, max_len: 20000, classification: personal, input_of: draft }
       - { key: context, name: Context, names: {fr: "Contexte"}, kind: text, max_len: 1000, classification: personal }
       - { key: draft, name: Draft, names: {fr: "Brouillon"}, kind: text, max_len: 4000, classification: personal }
       - { key: replied, name: Replied, names: {fr: "A obtenu une réponse"}, kind: bool, indexed: true }
@@ -1539,7 +1548,25 @@ functions:
                   p = r["properties"]
                   lines.append("- " + r["title"] + " (" + " · ".join([x for x in [p.get("received_on", ""), p.get("source_detail", "")] if x]) + ")")
           return {"digest": {"trigger": True, "count": len(dues) + len(dormant) + len(leads), "text": "\n".join(lines)}}
+agents:
+  - name: skill-learner
+    description: "Reads what people changed in the texts a skill wrote and files a new version of the skill, each rule citing its revisions. A person activates or rejects it on the To validate page."
+    role: member
+    tools: [skill_revisions, propose_skill_version]
+    inputs: [task]
+    max_steps: 12
 flows:
+  - name: "CRM · skill learning"
+    note: "Every Monday at 6:00, the agent skill-learner reads the revisions of one skill and files a draft of its next version in To validate when enough people made the same change. Put the name of your skill in the task of the inject node, then deploy. The agent never activates anything."
+    graph:
+      nodes:
+        - id: tick
+          kind: inject
+          config:
+            cron: "0 6 * * 1"
+            payload: { task: "Skill: follow-up-mail. Read it with skill_revisions. Find the changes people made again and again, by several authors. If a rule has enough evidence, propose the whole new text with propose_skill_version, each rule citing the revision ids you read. Else propose nothing and say why." }
+          outputs: [{ port: 0, targets: [run] }]
+        - { id: run, kind: agent_run, config: { agent_name: skill-learner, texts: { task: payload.task } } }
   - name: "CRM · follow-up plan"
     note: "Every hour, up to 20 opportunities that entered the stage qualification get one activity to do per active step of the org's follow-up plan (objects 'Follow-up step': day, kind, instruction), due on the start day plus the step's day, linked to the opportunity. An opportunity whose people involved all objected is only marked. Add the steps first, then deploy."
     graph:

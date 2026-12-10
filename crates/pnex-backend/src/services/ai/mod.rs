@@ -29,6 +29,7 @@ pub mod ontology_tools;
 pub mod provider;
 pub mod providers;
 pub mod site_tools;
+pub mod skill_tools;
 pub mod tools;
 pub mod usage;
 

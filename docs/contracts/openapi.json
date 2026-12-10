@@ -1223,6 +1223,19 @@
         ],
         "type": "object"
       },
+      "AgentSkillReject": {
+        "description": "Rejects a draft, with the reason a person gives (D1139).",
+        "properties": {
+          "reason": {
+            "description": "Why, 1..500 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
       "AgentSkillUpdate": {
         "description": "A change on the version that was read; a new text is a new draft.",
         "properties": {
@@ -1276,6 +1289,20 @@
               "number": {
                 "format": "int32",
                 "type": "integer"
+              },
+              "rejected_at": {
+                "description": "A person rejected it (D1139): it never activates. The agent that learns reads the\nreason, so it does not propose the same rule again.",
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "rejected_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "sha256": {
                 "description": "`sha256:<hex>` of the body.",
@@ -9440,6 +9467,30 @@
           "agent"
         ],
         "type": "string"
+      },
+      "DiffKind": {
+        "enum": [
+          "equal",
+          "insert",
+          "delete"
+        ],
+        "type": "string"
+      },
+      "DiffOp": {
+        "description": "One step of a word diff.",
+        "properties": {
+          "op": {
+            "$ref": "#/components/schemas/DiffKind"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "op",
+          "text"
+        ],
+        "type": "object"
       },
       "Direction": {
         "enum": [
@@ -25536,6 +25587,42 @@
         ],
         "type": "object"
       },
+      "Paginated_Revision": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
       "Paginated_RoleView": {
         "description": "Envelope of a paginated list.",
         "properties": {
@@ -28873,6 +28960,20 @@
                 "description": "The value reaches a person (an address, a phone number; crm.md D610):\nan erasure or an objection keeps a hash of it, flows no longer create\nan object carrying it, and other objects holding it are proposed for\nerasure.",
                 "type": "boolean"
               },
+              "final_by": {
+                "description": "With `final_of`: the sibling text property holding the e-mail of the person who\nwrote the final text; empty, the member who wrote it in PneX.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "final_of": {
+                "description": "Text only: this property holds the final text of the sibling text property an AI\nwrites (proposals.md D1136). The two values form a revision.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "history": {
                 "$ref": "#/components/schemas/PropertyHistory",
                 "description": "Changes of this enum property are recorded and stamped\n(crm.md D722, D723)."
@@ -28880,6 +28981,13 @@
               "indexed": {
                 "description": "Backed by the GIN index of `objects.properties` in queries.",
                 "type": "boolean"
+              },
+              "input_of": {
+                "description": "Text only: this property holds what the AI was given to write the sibling text\nproperty (proposals.md D1148), replayed when a new version of its skill is judged.",
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "key": {
                 "type": "string"
@@ -29359,7 +29467,8 @@
           "voice_span",
           "object_erase",
           "tool_call",
-          "dataset_mark"
+          "dataset_mark",
+          "skill_version"
         ],
         "type": "string"
       },
@@ -30556,6 +30665,94 @@
           "text",
           "start_ms",
           "end_ms"
+        ],
+        "type": "object"
+      },
+      "Revision": {
+        "description": "A revision of the org: an AI text and its final text.",
+        "properties": {
+          "ai_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ai_key": {
+            "type": "string"
+          },
+          "ai_model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ai_text": {
+            "type": "string"
+          },
+          "author_id": {
+            "description": "Member who wrote the final text; `None` when no member matches.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "diff": {
+            "items": {
+              "$ref": "#/components/schemas/DiffOp"
+            },
+            "type": "array"
+          },
+          "distance": {
+            "description": "0 = the same text, 1 = nothing in common.",
+            "format": "double",
+            "type": "number"
+          },
+          "final_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "final_key": {
+            "type": "string"
+          },
+          "final_text": {
+            "type": "string"
+          },
+          "id": {
+            "description": "`<object id>:<final property>` for a declared pair, `proposal:<id>` for a\ncorrected proposal: what a learned rule cites.",
+            "type": "string"
+          },
+          "object_id": {
+            "type": "string"
+          },
+          "skill_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "skill_number": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "type_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "object_id",
+          "type_key",
+          "ai_key",
+          "final_key",
+          "ai_text",
+          "final_text",
+          "diff",
+          "distance",
+          "ai_at",
+          "final_at"
         ],
         "type": "object"
       },
@@ -33576,6 +33773,67 @@
         "required": [
           "skill_id",
           "version"
+        ],
+        "type": "object"
+      },
+      "SkillStats": {
+        "description": "`GET /agent-skills/{id}/stats`: one row per version that wrote a text.",
+        "properties": {
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/SkillVersionStats"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "versions"
+        ],
+        "type": "object"
+      },
+      "SkillVersionStats": {
+        "description": "Use of one version of a skill (D1142).",
+        "properties": {
+          "changed": {
+            "description": "Of those, the ones a person changed.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "mean_distance": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "number": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "rate": {
+            "description": "`changed / revised`, `None` before any final text.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "revised": {
+            "description": "Of those, the ones with a final text.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "uses": {
+            "description": "Texts it wrote that a pair holds.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "number",
+          "uses",
+          "revised",
+          "changed"
         ],
         "type": "object"
       },
@@ -39675,7 +39933,7 @@
     },
     "/api/v1/agent-skills": {
       "get": {
-        "description": "Each skill with the number of its newest text and of its active one. Requires `agents:read`. Paginated (`limit`/`offset`), filtered by `label` (D218).",
+        "description": "Each skill with the number of its newest text and of its active one. Requires `skills:read`. Paginated (`limit`/`offset`), filtered by `label` (D218).",
         "operationId": "agent_skills_list",
         "parameters": [
           {
@@ -39764,7 +40022,7 @@
                 }
               }
             },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `agents:read`): the caller's role does not grant it"
+            "description": "`access-denied` · `access-denied` (`args.permission` = `skills:read`): the caller's role does not grant it"
           }
         },
         "security": [
@@ -39779,7 +40037,7 @@
         "x-pnex-as-of": "current_only"
       },
       "post": {
-        "description": "Creates a skill whose text is its first draft; no agent can use it before a person activates a version. A text shaped like a credential is refused. Requires `agents:write` (Admin).",
+        "description": "Creates a skill whose text is its first draft; no agent can use it before a person activates a version. A text shaped like a credential is refused. Requires `skills:write`.",
         "operationId": "agent_skills_create",
         "parameters": [
           {
@@ -39842,7 +40100,7 @@
                 }
               }
             },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `agents:write`): the caller's role does not grant it"
+            "description": "`access-denied` · `access-denied` (`args.permission` = `skills:write`): the caller's role does not grant it"
           },
           "409": {
             "content": {
@@ -39948,7 +40206,7 @@
         ]
       },
       "get": {
-        "description": "Requires `agents:read`.",
+        "description": "Requires `skills:read`.",
         "operationId": "agent_skills_get",
         "parameters": [
           {
@@ -40001,7 +40259,7 @@
                 }
               }
             },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `agents:read`): the caller's role does not grant it"
+            "description": "`access-denied` · `access-denied` (`args.permission` = `skills:read`): the caller's role does not grant it"
           },
           "404": {
             "content": {
@@ -40026,7 +40284,7 @@
         "x-pnex-as-of": "current_only"
       },
       "patch": {
-        "description": "On the version that was read (`expected_version`). A new `body` becomes the next draft; the active version stays until a person activates another. Requires `agents:write` (Admin).",
+        "description": "On the version that was read (`expected_version`). A new `body` becomes the next draft; the active version stays until a person activates another. Requires `skills:write`.",
         "operationId": "agent_skills_update",
         "parameters": [
           {
@@ -40099,7 +40357,7 @@
                 }
               }
             },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `agents:write`): the caller's role does not grant it"
+            "description": "`access-denied` · `access-denied` (`args.permission` = `skills:write`): the caller's role does not grant it"
           },
           "404": {
             "content": {
@@ -40145,7 +40403,7 @@
     },
     "/api/v1/agent-skills/{id}/activate": {
       "post": {
-        "description": "A person's decision, after reading its diff: from then on agents may pin this version. Never automatic, whoever wrote the text. On the version of the skill that was read (`expected_version`); a text shaped like a credential is refused. Requires `agents:write` (Admin).",
+        "description": "A person's decision, after reading its diff: from then on agents may pin this version. Never automatic, whoever wrote the text. On the version of the skill that was read (`expected_version`); a text shaped like a credential is refused. Requires `skills:write`.",
         "operationId": "agent_skills_activate",
         "parameters": [
           {
@@ -40208,7 +40466,7 @@
                 }
               }
             },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `agents:write`): the caller's role does not grant it"
+            "description": "`access-denied` · `access-denied` (`args.permission` = `skills:write`): the caller's role does not grant it"
           },
           "404": {
             "content": {
@@ -40254,7 +40512,7 @@
     },
     "/api/v1/agent-skills/{id}/diff": {
       "get": {
-        "description": "Paragraph by paragraph, from `from` to `to`: what a person reads before activating a version. Requires `agents:read`.",
+        "description": "Paragraph by paragraph, from `from` to `to`: what a person reads before activating a version. Requires `skills:read`.",
         "operationId": "agent_skills_diff",
         "parameters": [
           {
@@ -40327,7 +40585,7 @@
                 }
               }
             },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `agents:read`): the caller's role does not grant it"
+            "description": "`access-denied` · `access-denied` (`args.permission` = `skills:read`): the caller's role does not grant it"
           },
           "404": {
             "content": {
@@ -40352,9 +40610,89 @@
         "x-pnex-as-of": "current_only"
       }
     },
+    "/api/v1/agent-skills/{id}/stats": {
+      "get": {
+        "description": "For each version: the AI texts it wrote that a declared pair holds, how many got a final text, how many a person changed, the rate and the mean word distance (agents.md D1142). Requires `skills:read`.",
+        "operationId": "agent_skills_stats",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Skill id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillStats"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `skills:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`agent-skill-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Retouche rate of each version of a skill",
+        "tags": [
+          "agents"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
     "/api/v1/agent-skills/{id}/versions": {
       "get": {
-        "description": "Newest first, each with its text and whether it was ever activated. Requires `agents:read`. Paginated (`limit`/`offset`).",
+        "description": "Newest first, each with its text and whether it was ever activated. Requires `skills:read`. Paginated (`limit`/`offset`).",
         "operationId": "agent_skills_versions_list",
         "parameters": [
           {
@@ -40425,7 +40763,7 @@
                 }
               }
             },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `agents:read`): the caller's role does not grant it"
+            "description": "`access-denied` · `access-denied` (`args.permission` = `skills:read`): the caller's role does not grant it"
           },
           "404": {
             "content": {
@@ -40452,7 +40790,7 @@
     },
     "/api/v1/agent-skills/{id}/versions/{number}": {
       "get": {
-        "description": "Requires `agents:read`.",
+        "description": "Requires `skills:read`.",
         "operationId": "agent_skills_versions_get",
         "parameters": [
           {
@@ -40515,7 +40853,7 @@
                 }
               }
             },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `agents:read`): the caller's role does not grant it"
+            "description": "`access-denied` · `access-denied` (`args.permission` = `skills:read`): the caller's role does not grant it"
           },
           "404": {
             "content": {
@@ -40538,6 +40876,115 @@
           "agents"
         ],
         "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/agent-skills/{id}/versions/{number}/reject": {
+      "post": {
+        "description": "A person's decision, with a reason: the draft never activates, and the agent that learns from revisions reads the reason so it does not propose the same rule again (proposals.md D1139). An open proposal of this draft is rejected with it. An activated version cannot be rejected. Requires `skills:write`.",
+        "operationId": "agent_skills_versions_reject",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Skill id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Version number",
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentSkillReject"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentSkillVersion"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid`: `reason` missing or longer than 500 characters, `number` already activated"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `skills:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`agent-skill-not-found`, `agent-skill-version-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reject a draft of a skill",
+        "tags": [
+          "agents"
+        ]
       }
     },
     "/api/v1/agent-transfer/caches/{name}": {
@@ -99285,7 +99732,7 @@
     },
     "/api/v1/proposals/{id}/decision": {
       "post": {
-        "description": "`accept` writes what the proposal says through the same checks as the ontology pages (optionally with corrected `values`), provenance `proposal:<id>`; `reject` keeps it with its reason so the same values are never proposed again. Accepting an erasure (`object_erase`, from the retention queue) erases the object's personal data (`POST /ontology/objects/{id}/erase`) and needs a person: never an org rule. Accepting a `tool_call` (a write of an internal agent, D785) runs its exact arguments with the decider's rights; a refusal of the tool keeps it open (409 with the tool's code, or `proposal-tool-failed`). Accepting a `dataset_mark` (personal data detected in a table) marks the table and needs `governance:write`. With approval steps (`approval`), an `accept` short of the last approval is recorded and the proposal stays open, handed to the next step's approvers. Repeating the same decision is harmless. Needs the right to decide proposals and to write the type concerned.",
+        "description": "`accept` writes what the proposal says through the same checks as the ontology pages (optionally with corrected `values`), provenance `proposal:<id>`; `reject` keeps it with its reason so the same values are never proposed again. Accepting an erasure (`object_erase`, from the retention queue) erases the object's personal data (`POST /ontology/objects/{id}/erase`) and needs a person: never an org rule. Accepting a `tool_call` (a write of an internal agent, D785) runs its exact arguments with the decider's rights; a refusal of the tool keeps it open (409 with the tool's code, or `proposal-tool-failed`). Accepting a `dataset_mark` (personal data detected in a table) marks the table and needs `governance:write`. Accepting a `skill_version` (a skill draft of an agent) activates it, or with `values.body` activates a corrected version, and needs `skills:write`; it fails with `skill-version-stale` once another version became active. Rejecting it needs a `reason`. With approval steps (`approval`), an `accept` short of the last approval is recorded and the proposal stays open, handed to the next step's approvers. Repeating the same decision is harmless. Needs the right to decide proposals and to write the type concerned.",
         "operationId": "proposals_decide",
         "parameters": [
           {
@@ -101936,6 +102383,124 @@
         "tags": [
           "resources"
         ]
+      }
+    },
+    "/api/v1/revisions": {
+      "get": {
+        "description": "Each pair a pack declares (`final_of`) whose two texts are set, and each object proposal accepted with a corrected text: the AI text, the final text, their word diff, the member who wrote the final text and the skill version that wrote the AI text. Most recent first. A pair whose property the caller may not read is left out. Requires `ontology:read`. Paginated (`limit`/`offset`).",
+        "operationId": "revisions_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Only the texts written by a version of this skill.",
+            "in": "query",
+            "name": "skill_id",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only the final texts of this member.",
+            "in": "query",
+            "name": "author_id",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Only the final texts written since this instant (RFC 3339).",
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_Revision"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid` (`skill_id`, `author_id`, `since`)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `ontology:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the revisions of the org",
+        "tags": [
+          "proposals"
+        ],
+        "x-pnex-as-of": "current_only"
       }
     },
     "/api/v1/rules": {

@@ -159,6 +159,10 @@ pub struct LlmTextConfig {
     /// the node's usage, then the org default.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub provider_id: Option<uuid::Uuid>,
+    /// Skill of the org whose active version guides the text (flow-engine.md D1137):
+    /// its name or uuid, empty = none. A person activates each version after its diff.
+    #[serde(default)]
+    pub skill: String,
 }
 
 fn default_llm_max_chars() -> u32 {
@@ -173,6 +177,7 @@ impl Default for LlmTextConfig {
             language: String::new(),
             max_chars: default_llm_max_chars(),
             provider_id: None,
+            skill: String::new(),
         }
     }
 }
@@ -202,6 +207,12 @@ impl LlmTextConfig {
                 format!("language as a short code, answer of {lo} to {hi} characters, data path made of letters, digits, _ - ."),
             ));
         }
+        if self.skill.trim().chars().count() > crate::agent_skills::NAME_MAX.max(36) {
+            return Some((
+                "llm_text_skill_invalid",
+                "name the skill by its name or its uuid".to_string(),
+            ));
+        }
         None
     }
 }
@@ -211,6 +222,9 @@ impl LlmTextConfig {
 pub struct LlmTextRequest {
     pub org_id: i64,
     pub prompt: String,
+    /// Skill named by the node (D1137), empty = none.
+    #[serde(default)]
+    pub skill: String,
     /// Untrusted data the instruction works on.
     #[serde(default)]
     pub data: serde_json::Value,
@@ -236,6 +250,60 @@ pub struct LlmTextResponse {
     /// The data was cut to [`LLM_DATA_MAX`] chars before the call.
     #[serde(default)]
     pub data_truncated: bool,
+    /// The skill version that guided the text (D1137): the provenance of a revision.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skill: Option<SkillUsed>,
+}
+
+/// Longest stored input of an AI text (proposals.md D1148), in characters.
+pub const LLM_INPUT_MAX: usize = 20_000;
+
+/// What an `llm_text` call was given, kept next to its text so a replay plays it
+/// again (D1148). `truncated`: the data was cut to fit [`LLM_INPUT_MAX`].
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct LlmInput {
+    pub prompt: String,
+    pub data: String,
+    pub language: String,
+    pub max_chars: u32,
+    #[serde(default)]
+    pub truncated: bool,
+}
+
+impl LlmInput {
+    /// The input of `req` as stored text: JSON of at most [`LLM_INPUT_MAX`] characters.
+    pub fn of(req: &LlmTextRequest) -> String {
+        let data = match &req.data {
+            serde_json::Value::String(s) => s.clone(),
+            other => other.to_string(),
+        };
+        let mut input = Self {
+            prompt: req.prompt.clone(),
+            data,
+            language: req.language.clone(),
+            max_chars: req.max_chars,
+            truncated: false,
+        };
+        loop {
+            let text = serde_json::to_string(&input).unwrap_or_default();
+            let n = text.chars().count();
+            if n <= LLM_INPUT_MAX || input.data.is_empty() {
+                return text;
+            }
+            // Escapes make JSON longer than the data: cut in proportion, then check again.
+            let len = input.data.chars().count();
+            let keep = (len * LLM_INPUT_MAX / n).saturating_sub(16).min(len - 1);
+            input.data = input.data.chars().take(keep).collect();
+            input.truncated = true;
+        }
+    }
+}
+
+/// A skill and the version of it a text was written with.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SkillUsed {
+    pub id: uuid::Uuid,
+    pub number: i32,
 }
 
 /// `POST /internal/flow/ai/caption` — the backend reads the frame itself
@@ -354,6 +422,32 @@ pub fn clip(text: &str, max: usize) -> String {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn an_input_is_kept_whole_or_cut_to_its_bound() {
+        let req = |data: serde_json::Value| LlmTextRequest {
+            org_id: 1,
+            prompt: "Write the mail".into(),
+            skill: String::new(),
+            data,
+            language: "fr".into(),
+            max_chars: 1000,
+            provider_id: None,
+            flow_id: 0,
+            node_id: String::new(),
+        };
+        let small: LlmInput =
+            serde_json::from_str(&LlmInput::of(&req(serde_json::json!({"notes": "met"})))).unwrap();
+        assert_eq!(
+            (small.data.as_str(), small.truncated),
+            (r#"{"notes":"met"}"#, false)
+        );
+        let long = LlmInput::of(&req(serde_json::Value::String("\"é\n".repeat(20_000))));
+        assert!(long.chars().count() <= LLM_INPUT_MAX);
+        let long: LlmInput = serde_json::from_str(&long).unwrap();
+        assert!(long.truncated && long.data.starts_with("\"é\n"));
+    }
+
     use super::*;
 
     #[test]

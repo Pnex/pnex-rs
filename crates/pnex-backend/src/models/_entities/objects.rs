@@ -22,6 +22,7 @@ pub struct Model {
     /// AI mark and review of the last write (D1066).
     pub ai_generated: bool,
     pub ai_model: Option<String>,
+    pub ai_skill: Option<String>,
     pub approved_by: Option<i64>,
     pub valid_from: DateTimeWithTimeZone,
     pub valid_to: Option<DateTimeWithTimeZone>,

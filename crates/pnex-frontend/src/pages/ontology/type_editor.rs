@@ -364,6 +364,9 @@ fn Editor(
                                             normalize: None,
                                             unique_with: Vec::new(),
                                             normalize_by: None,
+                                            final_of: None,
+                                            final_by: None,
+                                            input_of: None,
                                         })
                                 });
                             },
@@ -1035,6 +1038,9 @@ mod display_tests {
             normalize: None,
             unique_with: Vec::new(),
             normalize_by: None,
+            final_of: None,
+            final_by: None,
+            input_of: None,
         };
         set_label(&mut p, "customer", "fr", "Client actif");
         set_color(&mut p, "target", "amber");

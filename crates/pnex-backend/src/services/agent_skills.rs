@@ -9,8 +9,8 @@
 //! variable, nothing through the LLM gateway.
 
 use pnex_core::agent_skills::{
-    body_error, name_error, AgentSkill, AgentSkillActivate, AgentSkillCreate, AgentSkillUpdate,
-    AgentSkillVersion, SkillPin, DESCRIPTION_MAX, SKILLS_INPUT,
+    body_error, name_error, reason_error, AgentSkill, AgentSkillActivate, AgentSkillCreate,
+    AgentSkillUpdate, AgentSkillVersion, SkillPin, SkillRule, DESCRIPTION_MAX, SKILLS_INPUT,
 };
 use pnex_core::environments::holds_a_secret;
 use pnex_core::runners::SandboxArtifact;
@@ -37,6 +37,22 @@ pub enum SkillError {
     Secret,
     /// An AI text not yet approved (D1066).
     NeedsReview,
+    /// A rejected version never activates (D1139).
+    Rejected,
+    /// The active version changed since the draft was proposed (D1138).
+    Stale {
+        active: Option<i32>,
+    },
+    /// A rule cites too few revisions or authors (D1140); `rule` counts from 1.
+    EvidenceShort {
+        rule: usize,
+        revisions: usize,
+        authors: usize,
+        min_revisions: i32,
+        min_authors: i32,
+    },
+    /// A decision of the proposal itself (decided, own, not found).
+    Proposal(crate::services::ontology::OntologyError),
     Db(DbErr),
 }
 
@@ -89,7 +105,8 @@ fn version_select() -> String {
     format!(
         "SELECT number, body, sha256, {cols}, \
            to_char(created_at AT TIME ZONE 'UTC', {ISO}) AS created_at, \
-           to_char(activated_at AT TIME ZONE 'UTC', {ISO}) AS activated_at \
+           to_char(activated_at AT TIME ZONE 'UTC', {ISO}) AS activated_at, \
+           to_char(rejected_at AT TIME ZONE 'UTC', {ISO}) AS rejected_at, rejected_reason \
          FROM agent_skill_versions",
         cols = crate::services::provenance::COLUMNS
     )
@@ -104,6 +121,8 @@ fn version_view(r: &QueryResult) -> Result<AgentSkillVersion, DbErr> {
         activated: activated_at.is_some(),
         created_at: r.try_get("", "created_at")?,
         activated_at,
+        rejected_at: r.try_get("", "rejected_at")?,
+        rejected_reason: r.try_get("", "rejected_reason")?,
         provenance: crate::services::provenance::from_row(r)?,
     })
 }
@@ -368,6 +387,9 @@ pub async fn activate(
     if text.provenance.needs_review() {
         return Err(SkillError::NeedsReview);
     }
+    if text.rejected_at.is_some() {
+        return Err(SkillError::Rejected);
+    }
     let txn = db.begin().await?;
     let done = txn
         .execute_raw(stmt(
@@ -392,8 +414,398 @@ pub async fn activate(
         vec![id.into(), body.number.into(), caller_id.into()],
     ))
     .await?;
+    settle_proposals(&txn, org_id, caller_id, id, body.number).await?;
     txn.commit().await?;
     get(db, org_id, id).await
+}
+
+/// The open drafts proposed for a skill once a person activated `number` (D1138): the
+/// proposal of that draft is accepted by this activation, the others start from a version
+/// that is no longer active.
+async fn settle_proposals<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    caller_id: i64,
+    id: Uuid,
+    number: i32,
+) -> Result<(), DbErr> {
+    db.execute_raw(stmt(
+        "UPDATE proposals SET status = CASE WHEN (vals->>'number')::int = $3 \
+             THEN 'accepted' ELSE 'superseded' END, \
+           applied = CASE WHEN (vals->>'number')::int = $3 THEN $2::text END, \
+           decided_by = $4, decided_at = now() \
+         WHERE org_id = $1 AND kind = 'skill_version' AND target_id = $2::text \
+           AND status = 'proposed'",
+        vec![org_id.into(), id.into(), number.into(), caller_id.into()],
+    ))
+    .await?;
+    Ok(())
+}
+
+/// A person rejects a draft with a reason (D1139): it never activates, the agent that
+/// learns reads the reason, and the open proposal of that draft is rejected with it.
+pub async fn reject(
+    db: &DatabaseConnection,
+    org_id: i64,
+    caller_id: i64,
+    id: Uuid,
+    number: i32,
+    reason: &str,
+) -> Result<AgentSkillVersion, SkillError> {
+    if let Some(token) = reason_error(reason) {
+        return Err(invalid("reason", token));
+    }
+    let skill = get(db, org_id, id).await?;
+    let text = version(db, org_id, id, number).await?;
+    if skill.active_number == Some(number) || text.activated_at.is_some() {
+        return Err(invalid("number", "activated"));
+    }
+    let reason = reason.trim();
+    let txn = db.begin().await?;
+    txn.execute_raw(stmt(
+        "UPDATE agent_skill_versions SET rejected_at = coalesce(rejected_at, now()), \
+           rejected_by = coalesce(rejected_by, $3), rejected_reason = coalesce(rejected_reason, $4) \
+         WHERE skill_id = $1 AND number = $2",
+        vec![id.into(), number.into(), caller_id.into(), reason.into()],
+    ))
+    .await?;
+    txn.execute_raw(stmt(
+        "UPDATE proposals SET status = 'rejected', reason = $4, decided_by = $5, decided_at = now() \
+         WHERE org_id = $1 AND kind = 'skill_version' AND target_id = $2::text \
+           AND (vals->>'number')::int = $3 AND status = 'proposed'",
+        vec![
+            org_id.into(),
+            id.into(),
+            number.into(),
+            reason.into(),
+            caller_id.into(),
+        ],
+    ))
+    .await?;
+    txn.commit().await?;
+    version(db, org_id, id, number).await
+}
+
+/// An agent proposes a new text of a skill (D1138): the text lands as a draft marked as
+/// written by the agent, and a `skill_version` proposal asks a person to activate it. The
+/// draft starts from the active version, whose number the proposal keeps.
+pub async fn propose(
+    db: &DatabaseConnection,
+    org_id: i64,
+    prov: &pnex_core::provenance::Provenance,
+    origin: &str,
+    id: Uuid,
+    body: &str,
+    rules: &[SkillRule],
+) -> Result<Uuid, SkillError> {
+    use pnex_core::ontology::proposal::{ProposalInput, ProposalKind};
+    check_body(body)?;
+    if rules.is_empty() {
+        return Err(invalid("rules", "required"));
+    }
+    let skill = get(db, org_id, id).await?;
+    let rules = evidence(db, org_id, id, rules).await?;
+    let base = match skill.active_number {
+        Some(n) => Some(version(db, org_id, id, n).await?),
+        None => None,
+    };
+    let number = skill.latest_number + 1;
+    let txn = db.begin().await?;
+    let done = txn
+        .execute_raw(stmt(
+            "UPDATE agent_skills SET version = version + 1, latest_number = $3, updated_at = now() \
+             WHERE org_id = $1 AND id = $2 AND latest_number = $4",
+            vec![
+                org_id.into(),
+                id.into(),
+                number.into(),
+                skill.latest_number.into(),
+            ],
+        ))
+        .await?;
+    if done.rows_affected() == 0 {
+        return Err(SkillError::VersionConflict {
+            current: skill.version,
+        });
+    }
+    txn.execute_raw(stmt(
+        "INSERT INTO agent_skill_versions (skill_id, number, body, sha256, source_ref, \
+           ai_generated, ai_model, approved_by, approved_at) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+        [
+            id.into(),
+            number.into(),
+            body.to_string().into(),
+            sha256(body).into(),
+        ]
+        .into_iter()
+        .chain(crate::services::provenance::values(prov))
+        .collect(),
+    ))
+    .await?;
+    let mut d = text_diff::diff(base.as_ref().map_or("", |b| b.body.as_str()), body);
+    d.from_version = base.as_ref().map_or(0, |b| i64::from(b.number));
+    d.to_version = i64::from(number);
+    let mut values = serde_json::Map::new();
+    values.insert("skill_id".into(), id.to_string().into());
+    values.insert("skill_name".into(), skill.name.clone().into());
+    values.insert("number".into(), number.into());
+    values.insert("base_number".into(), skill.active_number.into());
+    values.insert(
+        "diff".into(),
+        serde_json::to_value(&d).map_err(|e| DbErr::Custom(e.to_string()))?,
+    );
+    values.insert("rules".into(), serde_json::Value::Array(rules));
+    values.insert("replay".into(), serde_json::Value::Null);
+    let input = ProposalInput {
+        kind: Some(ProposalKind::SkillVersion),
+        type_key: "skill".into(),
+        target_id: Some(id.to_string()),
+        title: Some(format!("{} v{number}", skill.name)),
+        values,
+        origin: origin.to_string(),
+        ..Default::default()
+    };
+    let filed = crate::services::ontology::proposals::propose(&txn, org_id, &input)
+        .await
+        .map_err(SkillError::Proposal)?
+        .ok_or(SkillError::Proposal(
+            crate::services::ontology::OntologyError::ProposalDecided,
+        ))?;
+    txn.commit().await?;
+    Ok(filed)
+}
+
+/// `min_revisions`, `min_authors` of a skill (D1140).
+pub async fn thresholds(
+    db: &DatabaseConnection,
+    org_id: i64,
+    id: Uuid,
+) -> Result<(i32, i32), SkillError> {
+    let row = db
+        .query_one_raw(stmt(
+            "SELECT min_revisions, min_authors FROM agent_skills WHERE org_id = $1 AND id = $2",
+            vec![org_id.into(), id.into()],
+        ))
+        .await?
+        .ok_or(SkillError::NotFound)?;
+    Ok((
+        row.try_get("", "min_revisions")?,
+        row.try_get("", "min_authors")?,
+    ))
+}
+
+/// Rejected versions of a skill with their reason, newest first (D1139): what the agent
+/// that learns must not propose again.
+pub async fn rejections(
+    db: &DatabaseConnection,
+    org_id: i64,
+    id: Uuid,
+) -> Result<Vec<(i32, String)>, DbErr> {
+    let rows = db
+        .query_all_raw(stmt(
+            "SELECT v.number, v.rejected_reason FROM agent_skill_versions v \
+             JOIN agent_skills s ON s.id = v.skill_id \
+             WHERE s.org_id = $1 AND s.id = $2 AND v.rejected_reason IS NOT NULL \
+             ORDER BY v.number DESC LIMIT 20",
+            vec![org_id.into(), id.into()],
+        ))
+        .await?;
+    rows.iter()
+        .map(|r| Ok((r.try_get("", "number")?, r.try_get("", "rejected_reason")?)))
+        .collect()
+}
+
+/// Revisions a rule may cite: past this, the draft is refused rather than scanned.
+const RULE_REVISIONS_MAX: usize = 200;
+
+/// Checks that each rule cites at least `min_revisions` revisions of the org from
+/// `min_authors` distinct members (D1140), and returns the rules with their authors.
+async fn evidence(
+    db: &DatabaseConnection,
+    org_id: i64,
+    id: Uuid,
+    rules: &[SkillRule],
+) -> Result<Vec<serde_json::Value>, SkillError> {
+    let (min_revisions, min_authors) = thresholds(db, org_id, id).await?;
+    let mut out = Vec::new();
+    for (i, rule) in rules.iter().enumerate() {
+        let text = rule.text.trim();
+        if text.is_empty() || text.chars().count() > 2000 {
+            return Err(invalid(&format!("rules.{i}.text"), "invalid"));
+        }
+        if rule.revision_ids.len() > RULE_REVISIONS_MAX {
+            return Err(invalid(&format!("rules.{i}.revision_ids"), "invalid"));
+        }
+        let f = crate::services::revisions::Filter {
+            ids: rule.revision_ids.clone(),
+            ..Default::default()
+        };
+        let (found, _) = if rule.revision_ids.is_empty() {
+            (Vec::new(), 0)
+        } else {
+            crate::services::revisions::list(
+                db,
+                org_id,
+                &crate::services::ontology::redact::Redaction::NONE,
+                &f,
+                RULE_REVISIONS_MAX as u64,
+                0,
+            )
+            .await?
+        };
+        let authors: std::collections::BTreeSet<i64> =
+            found.iter().filter_map(|r| r.author_id).collect();
+        if found.len() < min_revisions as usize || authors.len() < min_authors as usize {
+            return Err(SkillError::EvidenceShort {
+                rule: i + 1,
+                revisions: found.len(),
+                authors: authors.len(),
+                min_revisions,
+                min_authors,
+            });
+        }
+        out.push(serde_json::json!({
+            "text": text,
+            "revision_ids": found.iter().map(|r| r.id.clone()).collect::<Vec<_>>(),
+            "authors": authors,
+        }));
+    }
+    Ok(out)
+}
+
+/// Accepts or rejects a `skill_version` proposal (D1138). Accepting reviews the draft and
+/// activates it; corrected `values.body` becomes a new text of the decider, activated in
+/// its place (the correction is kept, it is itself a revision). Rejecting needs a reason.
+pub async fn decide_proposal(
+    db: &DatabaseConnection,
+    org_id: i64,
+    user_id: i64,
+    pid: Uuid,
+    d: &pnex_core::ontology::proposal::ProposalDecision,
+) -> Result<pnex_core::ontology::proposal::ProposalView, SkillError> {
+    use crate::services::ontology::{proposals, OntologyError};
+    use pnex_core::ontology::proposal::{DecisionKind, ProposalKind, ProposalStatus};
+    let p = proposals::get(db, org_id, pid)
+        .await
+        .map_err(SkillError::Proposal)?;
+    if p.kind != ProposalKind::SkillVersion {
+        return Err(SkillError::Proposal(OntologyError::NotFound));
+    }
+    let wanted = match d.decision {
+        DecisionKind::Accept => ProposalStatus::Accepted,
+        DecisionKind::Reject => ProposalStatus::Rejected,
+    };
+    if p.status == wanted {
+        return Ok(p);
+    }
+    if p.status != ProposalStatus::Proposed {
+        return Err(SkillError::Proposal(OntologyError::ProposalDecided));
+    }
+    let id = p
+        .values
+        .get("skill_id")
+        .and_then(serde_json::Value::as_str)
+        .and_then(|s| Uuid::parse_str(s).ok())
+        .ok_or(SkillError::NotFound)?;
+    let number = p
+        .values
+        .get("number")
+        .and_then(serde_json::Value::as_i64)
+        .and_then(|n| i32::try_from(n).ok())
+        .ok_or(SkillError::VersionNotFound)?;
+    if d.decision == DecisionKind::Reject {
+        reject(
+            db,
+            org_id,
+            user_id,
+            id,
+            number,
+            d.reason.as_deref().unwrap_or(""),
+        )
+        .await?;
+        return proposals::get(db, org_id, pid)
+            .await
+            .map_err(SkillError::Proposal);
+    }
+    let skill = get(db, org_id, id).await?;
+    let base = p
+        .values
+        .get("base_number")
+        .and_then(serde_json::Value::as_i64)
+        .and_then(|n| i32::try_from(n).ok());
+    if skill.active_number != base {
+        return Err(SkillError::Stale {
+            active: skill.active_number,
+        });
+    }
+    let corrected = d
+        .values
+        .as_ref()
+        .and_then(|v| v.get("body"))
+        .and_then(serde_json::Value::as_str);
+    let activated = match corrected {
+        Some(text) => {
+            let s = update(
+                db,
+                org_id,
+                user_id,
+                id,
+                &AgentSkillUpdate {
+                    expected_version: skill.version,
+                    description: None,
+                    body: Some(text.to_string()),
+                },
+            )
+            .await?;
+            s.latest_number
+        }
+        None => {
+            // The person who accepts the agent's text reviews it (D1066).
+            db.execute_raw(stmt(
+                "UPDATE agent_skill_versions SET approved_by = $3, approved_at = now() \
+                 WHERE skill_id = $1 AND number = $2 AND approved_by IS NULL",
+                vec![id.into(), number.into(), user_id.into()],
+            ))
+            .await?;
+            number
+        }
+    };
+    let current = get(db, org_id, id).await?;
+    activate(
+        db,
+        org_id,
+        user_id,
+        id,
+        &AgentSkillActivate {
+            number: activated,
+            expected_version: current.version,
+        },
+    )
+    .await?;
+    // `activate` accepted the proposal of `activated`; a correction accepts this one instead.
+    let correction = d.values.clone().map(serde_json::Value::Object);
+    db.execute_raw(stmt(
+        "UPDATE proposals SET status = 'accepted', applied = $3, correction = $4, \
+           reason = $5, decided_by = $6, decided_at = now() \
+         WHERE org_id = $1 AND id = $2",
+        vec![
+            org_id.into(),
+            pid.into(),
+            id.to_string().into(),
+            correction.into(),
+            d.reason
+                .as_deref()
+                .map(str::trim)
+                .filter(|r| !r.is_empty())
+                .into(),
+            user_id.into(),
+        ],
+    ))
+    .await?;
+    proposals::get(db, org_id, pid)
+        .await
+        .map_err(SkillError::Proposal)
 }
 
 /// `(name, text)` of the active text of a skill of the org, for one assistant turn
@@ -417,6 +829,48 @@ pub async fn active_text<C: ConnectionTrait>(
     match row.try_get::<Option<String>>("", "body")? {
         Some(body) => Ok(Ok((row.try_get("", "name")?, body))),
         None => Ok(Err("not_active")),
+    }
+}
+
+/// The active text of a skill, found by its uuid or its name.
+#[derive(Debug, Clone)]
+pub struct ActiveSkill {
+    pub id: Uuid,
+    pub name: String,
+    pub number: i32,
+    pub body: String,
+}
+
+/// The active version of a skill of the org named by uuid or name (flow-engine.md
+/// D1137); `Err(code)`: not found, or never activated.
+pub async fn active_by_ref<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    reference: &str,
+) -> Result<Result<ActiveSkill, &'static str>, DbErr> {
+    let by_id = Uuid::parse_str(reference).ok();
+    let row = db
+        .query_one_raw(stmt(
+            "SELECT s.id, s.name, s.active_number, v.body FROM agent_skills s \
+             LEFT JOIN agent_skill_versions v ON v.skill_id = s.id AND v.number = s.active_number \
+             WHERE s.org_id = $1 AND (s.id = $2::uuid OR ($2::uuid IS NULL AND s.name = $3))",
+            vec![org_id.into(), by_id.into(), reference.into()],
+        ))
+        .await?;
+    let Some(row) = row else {
+        return Ok(Err(pnex_core::err_codes::AGENT_SKILL_NOT_FOUND));
+    };
+    match (
+        row.try_get::<Option<i32>>("", "active_number")?,
+        row.try_get::<Option<String>>("", "body")?,
+    ) {
+        (Some(number), Some(body)) => Ok(Ok(ActiveSkill {
+            id: row.try_get("", "id")?,
+            name: row.try_get("", "name")?,
+            number,
+            body,
+        })),
+        _ => Ok(Err(pnex_core::err_codes::AGENT_SKILL_NOT_ACTIVE)),
     }
 }
 

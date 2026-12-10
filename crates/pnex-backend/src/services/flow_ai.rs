@@ -46,6 +46,9 @@ pub enum FlowAiError {
     /// Local decision model missing, failed to load or busy (D197).
     #[error("decision model unavailable: {0}")]
     Unavailable(String),
+    /// The skill named by the node is not in the org, or has no active version (D1137).
+    #[error("skill of the node not found or never activated")]
+    Skill(&'static str),
 }
 
 impl FlowAiError {
@@ -60,6 +63,7 @@ impl FlowAiError {
             Self::Invalid(_) => "flow-ai-invalid",
             Self::Ai(e) => e.code(),
             Self::Unavailable(_) => "decide-unavailable",
+            Self::Skill(code) => code,
         }
     }
 }
@@ -268,6 +272,26 @@ pub async fn text(ctx: &AppContext, req: &LlmTextRequest) -> Result<LlmTextRespo
     {
         return Err(FlowAiError::Invalid("options".into()));
     }
+    // The guidance a person activated (D1137); a missing one fails, never falls back.
+    let skill = match req.skill.trim() {
+        "" => None,
+        r => Some(
+            crate::services::agent_skills::active_by_ref(&ctx.db, req.org_id, r)
+                .await
+                .map_err(|e| FlowAiError::Invalid(e.to_string()))?
+                .map_err(FlowAiError::Skill)?,
+        ),
+    };
+    write(ctx, req, skill).await
+}
+
+/// `text` with the skill text given: the active version, or a draft being replayed (D1141).
+pub async fn write(
+    ctx: &AppContext,
+    req: &LlmTextRequest,
+    skill: Option<crate::services::agent_skills::ActiveSkill>,
+) -> Result<LlmTextResponse, FlowAiError> {
+    let prompt = req.prompt.trim();
     let data = match &req.data {
         serde_json::Value::String(s) => s.clone(),
         other => serde_json::to_string(other).map_err(|e| FlowAiError::Invalid(e.to_string()))?,
@@ -283,6 +307,13 @@ pub async fn text(ctx: &AppContext, req: &LlmTextRequest) -> Result<LlmTextRespo
     .await?;
     take_quota(ctx, req.org_id).await?;
     let started = std::time::Instant::now();
+    let mut system = text_system(&req.language);
+    if let Some(s) = &skill {
+        system.push_str(&format!(
+            "\n\nGuidance of the organization (skill `{}`, version {}), to follow for every task:\n{}",
+            s.name, s.number, s.body
+        ));
+    }
     let msgs = [Msg::User {
         text: format!(
             "Task: {prompt}\n\n{}",
@@ -295,7 +326,7 @@ pub async fn text(ctx: &AppContext, req: &LlmTextRequest) -> Result<LlmTextRespo
             shared_http(),
             &cfg,
             &AiChatRequest {
-                system: text_system(&req.language),
+                system,
                 messages: &msgs,
                 tools: &[],
                 // ~3 chars per token, floored: a reasoning model spends
@@ -325,6 +356,10 @@ pub async fn text(ctx: &AppContext, req: &LlmTextRequest) -> Result<LlmTextRespo
         model: cfg.model,
         took_ms: started.elapsed().as_millis() as u64,
         data_truncated,
+        skill: skill.map(|s| pnex_core::vision_ai::SkillUsed {
+            id: s.id,
+            number: s.number,
+        }),
     })
 }
 

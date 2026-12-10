@@ -83,6 +83,7 @@ pub mod public_tours;
 pub mod qr_tags;
 /// Cross-cutting organization layer (D42) — kind-agnostic endpoints.
 pub mod resources;
+pub mod revisions;
 pub mod rules;
 pub mod runners;
 /// Org secrets vault (D110–D118).
