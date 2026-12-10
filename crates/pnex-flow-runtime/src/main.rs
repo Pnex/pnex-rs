@@ -1,8 +1,8 @@
 //! `pnex-flow-runtime` — headless binary of the PNEX ETL flow engine (D18).
 //!
-//! Our own `main` on top of `edgelink-core` (never the upstream `edgelinkd`,
+//! Our own `main` on top of `pnex-flow-core` (never the upstream `pnex-flow`,
 //! whose web admin API must never be exposed):
-//! - **engine farm**: one edgelinkd `Engine` **per flow** (1 tab = 1
+//! - **engine farm**: one pnex-flow `Engine` **per flow** (1 tab = 1
 //!   engine, see `engines.rs`) — an invalid tab only fails its own
 //!   engine, the others keep running (no more global exit(1) for a faulty
 //!   flow);
@@ -41,7 +41,7 @@ use std::io::Write;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use edgelink_core::runtime::registry::RegistryBuilder;
+use pnex_flow_core::runtime::registry::RegistryBuilder;
 
 fn main() -> ExitCode {
     // A Starlark child serves before the logger, the panic hook or any thread.
@@ -172,8 +172,8 @@ async fn run() -> ExitCode {
 /// docs/architecture/security.md R5): every compiled-in builtin with a host
 /// effect (`exec`, `template`, …) is dropped, so an artifact naming one fails
 /// to load instead of running it.
-fn allowlisted_registry() -> edgelink_core::Result<edgelink_core::runtime::registry::RegistryHandle>
-{
+fn allowlisted_registry(
+) -> pnex_flow_core::Result<pnex_flow_core::runtime::registry::RegistryHandle> {
     let all = RegistryBuilder::default().build()?;
     let mut builder = RegistryBuilder::new();
     for (type_name, meta) in all.all() {
@@ -190,7 +190,7 @@ fn allowlisted_registry() -> edgelink_core::Result<edgelink_core::runtime::regis
 /// node task, no side effect; `--home` accepted but useless. Report
 /// per tab on stdout, exit 0/1.
 async fn run_check(
-    reg: &edgelink_core::runtime::registry::RegistryHandle,
+    reg: &pnex_flow_core::runtime::registry::RegistryHandle,
     flows_path: &str,
 ) -> ExitCode {
     let (tabs, _rev) = match engines::read_tabs(flows_path).await {
@@ -232,7 +232,7 @@ async fn run_check(
 }
 
 async fn run_serve(
-    reg: edgelink_core::runtime::registry::RegistryHandle,
+    reg: pnex_flow_core::runtime::registry::RegistryHandle,
     flows_path: String,
     home: PathBuf,
 ) -> ExitCode {
@@ -411,12 +411,12 @@ fn usage_window_s() -> u64 {
 /// One `flow_usage` per flow whose functions ran in the window (D1100).
 /// Counters of an engine gone since are dropped.
 fn emit_usage(farm: &engines::EngineFarm) {
-    let usage = edgelink_core::runtime::usage::drain();
+    let usage = pnex_flow_core::runtime::usage::drain();
     if usage.is_empty() {
         return;
     }
     for fe in farm.engines() {
-        let Some(tab) = edgelink_core::runtime::model::json::deser::parse_red_id_str(&fe.tab_id)
+        let Some(tab) = pnex_flow_core::runtime::model::json::deser::parse_red_id_str(&fe.tab_id)
         else {
             continue;
         };
@@ -426,7 +426,7 @@ fn emit_usage(farm: &engines::EngineFarm) {
     }
 }
 
-fn usage_fields(flow_id: i64, u: &edgelink_core::runtime::usage::Usage) -> serde_json::Value {
+fn usage_fields(flow_id: i64, u: &pnex_flow_core::runtime::usage::Usage) -> serde_json::Value {
     let mut fields = serde_json::json!({
         "flow": flow_id,
         "cpu_ms": u.cpu_ns as f64 / 1e6,
@@ -485,7 +485,7 @@ fn emit_outcome_streamed(oc: engines::FlowOutcome) {
 }
 
 async fn pump_debug(
-    mut rx: tokio::sync::broadcast::Receiver<edgelink_core::runtime::debug_channel::DebugMessage>,
+    mut rx: tokio::sync::broadcast::Receiver<pnex_flow_core::runtime::debug_channel::DebugMessage>,
     flow_id: i64,
     node_by_hex: std::sync::Arc<HashMap<String, String>>,
 ) {

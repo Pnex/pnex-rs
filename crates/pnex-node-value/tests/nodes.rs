@@ -2,7 +2,7 @@
 //! invalid configs (inverted random range, missing static value), static
 //! replacement and random bounds — in-process engine (no subprocess).
 
-use edgelink_core::runtime::registry::RegistryBuilder;
+use pnex_flow_core::runtime::registry::RegistryBuilder;
 
 #[test]
 fn registry_contains_pnex_value() {
@@ -60,7 +60,7 @@ fn build_rejects_missing_value() {
         .build()
         .unwrap();
     rt.block_on(async move {
-        let result = edgelink_core::runtime::engine::Engine::with_json_string(&reg, json, None);
+        let result = pnex_flow_core::runtime::engine::Engine::with_json_string(&reg, json, None);
         let err = result.expect_err("missing value must fail the build");
         let _ = err;
     });
@@ -80,7 +80,7 @@ fn value_replaces_payload() {
         .build()
         .unwrap();
     rt.block_on(async move {
-        let engine = edgelink_core::runtime::engine::Engine::with_flows_file(
+        let engine = pnex_flow_core::runtime::engine::Engine::with_flows_file(
             &reg,
             &flows_path.to_string_lossy(),
             None,

@@ -6,10 +6,10 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use edgelink_core::runtime::debug_channel::DebugMessage;
-use edgelink_core::runtime::model::FlowsElement;
-use edgelink_core::runtime::nodes::FlowNodeBehavior;
 use pnex_core::vision::{NodeStatus, NodeStatusLevel, NODE_STATUS_FORMAT};
+use pnex_flow_core::runtime::debug_channel::DebugMessage;
+use pnex_flow_core::runtime::model::FlowsElement;
+use pnex_flow_core::runtime::nodes::FlowNodeBehavior;
 
 /// Same heartbeat as the camera/vision nodes: the backend drops a status
 /// after 60 s, so a steady state is re-sent at most every 10 s.

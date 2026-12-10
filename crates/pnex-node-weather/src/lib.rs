@@ -19,14 +19,14 @@ use async_trait::async_trait;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
-use edgelink_core::runtime::context::*;
-use edgelink_core::runtime::debug_channel::DebugMessage;
-use edgelink_core::runtime::flow::*;
-use edgelink_core::runtime::model::json::*;
-use edgelink_core::runtime::model::*;
-use edgelink_core::runtime::nodes::*;
-use edgelink_core::{EdgelinkError, Result};
-use edgelink_macro::*;
+use pnex_flow_core::runtime::context::*;
+use pnex_flow_core::runtime::debug_channel::DebugMessage;
+use pnex_flow_core::runtime::flow::*;
+use pnex_flow_core::runtime::model::json::*;
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::runtime::nodes::*;
+use pnex_flow_core::{PnexFlowError, Result};
+use pnex_flow_macro::*;
 
 use pnex_core::vision::{NodeStatus, NodeStatusLevel, NODE_STATUS_FORMAT};
 use pnex_core::weather::{parse_weather, WeatherConfig, WeatherPayloads};
@@ -98,9 +98,9 @@ impl WeatherNode {
         _options: Option<&config::Config>,
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let cfg = NodeConfig::deserialize(&config.rest)
-            .map_err(|e| EdgelinkError::BadFlowsJson(format!("{NODE} : invalid config : {e}")))?;
+            .map_err(|e| PnexFlowError::BadFlowsJson(format!("{NODE} : invalid config : {e}")))?;
         if let Some((code, message)) = cfg.weather.check() {
-            return Err(EdgelinkError::BadFlowsJson(format!("{NODE} [{code}] : {message}")).into());
+            return Err(PnexFlowError::BadFlowsJson(format!("{NODE} [{code}] : {message}")).into());
         }
         let http = reqwest::Client::builder()
             .user_agent(USER_AGENT)
@@ -108,7 +108,7 @@ impl WeatherNode {
             // Fixed provider hosts: never follow a redirect elsewhere.
             .redirect(reqwest::redirect::Policy::none())
             .build()
-            .map_err(|e| EdgelinkError::InvalidOperation(format!("{NODE} : http client: {e}")))?;
+            .map_err(|e| PnexFlowError::InvalidOperation(format!("{NODE} : http client: {e}")))?;
         Ok(Box::new(WeatherNode {
             base: base_node,
             config: cfg,

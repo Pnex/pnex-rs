@@ -29,13 +29,13 @@ use async_trait::async_trait;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
-use edgelink_core::runtime::context::*;
-use edgelink_core::runtime::flow::*;
-use edgelink_core::runtime::model::json::*;
-use edgelink_core::runtime::model::*;
-use edgelink_core::runtime::nodes::*;
-use edgelink_core::{EdgelinkError, Result};
-use edgelink_macro::*;
+use pnex_flow_core::runtime::context::*;
+use pnex_flow_core::runtime::flow::*;
+use pnex_flow_core::runtime::model::json::*;
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::runtime::nodes::*;
+use pnex_flow_core::{PnexFlowError, Result};
+use pnex_flow_macro::*;
 
 #[derive(Debug, Deserialize)]
 struct DeviceWriteNodeConfig {
@@ -76,17 +76,17 @@ impl DeviceWriteNode {
         _options: Option<&config::Config>,
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let cfg = DeviceWriteNodeConfig::deserialize(&config.rest).map_err(|e| {
-            EdgelinkError::BadFlowsJson(format!("pnex-device-write: invalid config: {e}"))
+            PnexFlowError::BadFlowsJson(format!("pnex-device-write: invalid config: {e}"))
         })?;
         if !pnex_core::valid_device_label(&cfg.device_id) {
-            return Err(EdgelinkError::BadFlowsJson(format!(
+            return Err(PnexFlowError::BadFlowsJson(format!(
                 "pnex-device-write: invalid device \"{}\" (slug required)",
                 cfg.device_id
             ))
             .into());
         }
         if cfg.pins.is_empty() && cfg.commands.is_empty() {
-            return Err(EdgelinkError::BadFlowsJson(
+            return Err(PnexFlowError::BadFlowsJson(
                 "pnex-device-write: no pin or command selected".into(),
             )
             .into());
@@ -96,7 +96,7 @@ impl DeviceWriteNode {
             .iter()
             .any(|c| !pnex_core::valid_command_name(c))
         {
-            return Err(EdgelinkError::BadFlowsJson(format!(
+            return Err(PnexFlowError::BadFlowsJson(format!(
                 "pnex-device-write: invalid command name for \"{}\"",
                 cfg.device_id
             ))
@@ -104,7 +104,7 @@ impl DeviceWriteNode {
         }
         for pin in &cfg.pins {
             if pin.trim().is_empty() {
-                return Err(EdgelinkError::BadFlowsJson(format!(
+                return Err(PnexFlowError::BadFlowsJson(format!(
                     "pnex-device-write: empty pin for \"{}\"",
                     cfg.device_id
                 ))
@@ -112,7 +112,7 @@ impl DeviceWriteNode {
             }
         }
         if cfg.pnex_org_id <= 0 {
-            return Err(EdgelinkError::BadFlowsJson(
+            return Err(PnexFlowError::BadFlowsJson(
                 "pnex-device-write: pnex_org_id missing from the artefact (redeploy the flow)"
                     .into(),
             )
@@ -122,14 +122,14 @@ impl DeviceWriteNode {
         // → apply_runtime_env). Never in flows.json — missing ⇒ fail-loud at
         // build: the deploy preflight fails explicitly.
         let url = std::env::var("PNEX_FLOW_WRITE_URL").map_err(|_| {
-            EdgelinkError::InvalidOperation(
+            PnexFlowError::InvalidOperation(
                 "pnex-device-write: PNEX_FLOW_WRITE_URL missing from the runtime \
                  environment (runtime_token not configured on the server?)"
                     .into(),
             )
         })?;
         let token = std::env::var("PNEX_FLOW_WRITE_TOKEN").map_err(|_| {
-            EdgelinkError::InvalidOperation(
+            PnexFlowError::InvalidOperation(
                 "pnex-device-write: PNEX_FLOW_WRITE_TOKEN missing from the runtime \
                  environment"
                     .into(),
@@ -276,7 +276,7 @@ impl DeviceWriteNode {
             match serde_json::to_value(&payload_value) {
                 Ok(v) => v.as_object().cloned().unwrap_or_default(),
                 Err(e) => {
-                    return Err(EdgelinkError::InvalidOperation(format!(
+                    return Err(PnexFlowError::InvalidOperation(format!(
                         "pnex-device-write: payload not serializable: {e}"
                     ))
                     .into());
@@ -376,7 +376,7 @@ impl DeviceWriteNode {
                 Ok(Err(e)) => self.reject(format!("write request failed: {e}")),
                 Err(_) => self.reject("write timed out (10 s)".into()),
             },
-            _ = cancel.cancelled() => return Err(EdgelinkError::TaskCancelled.into()),
+            _ = cancel.cancelled() => return Err(PnexFlowError::TaskCancelled.into()),
         }
         self.fan_out_done(msg, cancel).await
     }

@@ -102,7 +102,7 @@ impl Drop for RuntimeProc {
 }
 
 /// Minimal Node-RED flows.json: tab + inject(0.1 s, text payload) + debug.
-/// NB: no `topic` prop — without a value, the EdgeLinkd deserialiser
+/// NB: no `topic` prop — without a value, the PNeX Flow deserialiser
 /// refuses it (`invalid type: null, expected a string`).
 pub fn inject_debug_flows(payload: &str) -> String {
     serde_json::json!([

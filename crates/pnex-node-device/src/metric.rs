@@ -20,13 +20,13 @@ use async_trait::async_trait;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
-use edgelink_core::runtime::context::*;
-use edgelink_core::runtime::flow::*;
-use edgelink_core::runtime::model::json::*;
-use edgelink_core::runtime::model::*;
-use edgelink_core::runtime::nodes::*;
-use edgelink_core::{EdgelinkError, Result};
-use edgelink_macro::*;
+use pnex_flow_core::runtime::context::*;
+use pnex_flow_core::runtime::flow::*;
+use pnex_flow_core::runtime::model::json::*;
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::runtime::nodes::*;
+use pnex_flow_core::{PnexFlowError, Result};
+use pnex_flow_macro::*;
 
 use crate::o2::O2Client;
 
@@ -97,22 +97,22 @@ impl PnexMetricNode {
         _options: Option<&config::Config>,
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let cfg = MetricNodeConfig::deserialize(&config.rest).map_err(|e| {
-            EdgelinkError::BadFlowsJson(format!("pnex-metric: invalid config: {e}"))
+            PnexFlowError::BadFlowsJson(format!("pnex-metric: invalid config: {e}"))
         })?;
         if cfg.metric_name.trim().is_empty() {
-            return Err(EdgelinkError::BadFlowsJson(
+            return Err(PnexFlowError::BadFlowsJson(
                 "pnex-metric: the metric name is required".into(),
             )
             .into());
         }
         if cfg.pnex_flow_id <= 0 {
-            return Err(EdgelinkError::BadFlowsJson(
+            return Err(PnexFlowError::BadFlowsJson(
                 "pnex-metric: pnex_flow_id missing from the artefact (redeploy the flow)".into(),
             )
             .into());
         }
         if cfg.pnex_org_id <= 0 {
-            return Err(EdgelinkError::BadFlowsJson(
+            return Err(PnexFlowError::BadFlowsJson(
                 "pnex-metric: pnex_org_id missing from the artefact (redeploy the flow)".into(),
             )
             .into());
@@ -123,7 +123,7 @@ impl PnexMetricNode {
         }
         .check();
         if let Some((_, message)) = check {
-            return Err(EdgelinkError::BadFlowsJson(format!("pnex-metric: {message}")).into());
+            return Err(PnexFlowError::BadFlowsJson(format!("pnex-metric: {message}")).into());
         }
         // empty O2 org: NO fail-loud at build — a missing O2 org is a
         // transient state (provisioning not done yet), not an invalid
@@ -144,7 +144,7 @@ impl PnexMetricNode {
             let m = msg.read().await;
             let payload_json = match m.get("payload").cloned() {
                 Some(v) => Some(serde_json::to_value(&v).map_err(|e| {
-                    EdgelinkError::InvalidOperation(format!(
+                    PnexFlowError::InvalidOperation(format!(
                         "pnex-metric: payload not serializable: {e}"
                     ))
                 })?),
@@ -152,7 +152,7 @@ impl PnexMetricNode {
             };
             let values =
                 pnex_core::metric_values_from_payload(payload_json.as_ref()).map_err(|v| {
-                    EdgelinkError::InvalidOperation(format!(
+                    PnexFlowError::InvalidOperation(format!(
                         "pnex-metric [{}] : {}",
                         self.name(),
                         v.message
@@ -209,12 +209,12 @@ impl PnexMetricNode {
             tokio::select! {
                 res = self.o2.write(&org, series) => {
                     if let Err(e) = res {
-                        return Err(EdgelinkError::InvalidOperation(format!(
+                        return Err(PnexFlowError::InvalidOperation(format!(
                             "pnex-metric [{}]: write refused: {e}", self.name()
                         )).into());
                     }
                 }
-                _ = cancel.cancelled() => return Err(EdgelinkError::TaskCancelled.into()),
+                _ = cancel.cancelled() => return Err(PnexFlowError::TaskCancelled.into()),
             }
 
             log::debug!(

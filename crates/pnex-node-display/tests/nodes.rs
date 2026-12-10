@@ -2,7 +2,7 @@
 //! `pnex_node_id`, passthrough + publication to the debug channel (in-process
 //! engine — no subprocess).
 
-use edgelink_core::runtime::registry::RegistryBuilder;
+use pnex_flow_core::runtime::registry::RegistryBuilder;
 
 #[test]
 fn registry_contains_pnex_display() {
@@ -60,7 +60,7 @@ fn build_refuses_without_pnex_node_id() {
         .build()
         .unwrap();
     rt.block_on(async move {
-        let result = edgelink_core::runtime::engine::Engine::with_json_string(&reg, json, None);
+        let result = pnex_flow_core::runtime::engine::Engine::with_json_string(&reg, json, None);
         let err = result.expect_err("build without pnex_node_id must fail");
         let _ = err; // BadFlowsJson — the exact message is not contractual
     });
@@ -79,7 +79,7 @@ fn passthrough_and_debug_publication() {
         .build()
         .unwrap();
     rt.block_on(async move {
-        let engine = edgelink_core::runtime::engine::Engine::with_flows_file(
+        let engine = pnex_flow_core::runtime::engine::Engine::with_flows_file(
             &reg,
             &flows_path.to_string_lossy(),
             None,

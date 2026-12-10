@@ -2,7 +2,7 @@
 
 ## 1. Résumé
 
-Un flow est un graphe de nœuds qu'une personne dessine dans l'éditeur `/flows`. Il porte les petites données et l'organisation de l'ontologie : il fait et défait les liens déduits, sur les données du moment (D998). L'ingestion en volume reste aux pipelines. Le moteur exécute les flows déployés dans `pnex-flow-runtime`, un binaire maison qui lie `edgelink-core` (D18). Le backend ne lie jamais ce moteur : il projette les flows en artefact, supervise le process et acquitte chaque déploiement.
+Un flow est un graphe de nœuds qu'une personne dessine dans l'éditeur `/flows`. Il porte les petites données et l'organisation de l'ontologie : il fait et défait les liens déduits, sur les données du moment (D998). L'ingestion en volume reste aux pipelines. Le moteur exécute les flows déployés dans `pnex-flow-runtime`, un binaire maison qui lie `pnex-flow-core` (D18). Le backend ne lie jamais ce moteur : il projette les flows en artefact, supervise le process et acquitte chaque déploiement.
 
 ## 2. Concepts
 
@@ -11,7 +11,7 @@ Un flow est un graphe de nœuds qu'une personne dessine dans l'éditeur `/flows`
 - **Kind** : type d'un nœud du graphe (`inject`, `device_read`, `calc`, `function`…). La liste et la doc de chaque kind vivent dans `crates/pnex-core/src/flow/node_docs.rs`.
 - **Projection** : traduction des flows déployés d'une org en tableau Node-RED (`flows.json`). Un flow donne un tab `pnexflow{id}`.
 - **Runtime** : process `pnex-flow-runtime`, enfant du serveur. Il lit l'artefact et exécute les tabs.
-- **Engine** : instance `edgelink-core` qui exécute un seul tab. La ferme d'engines tient un engine par flow.
+- **Engine** : instance `pnex-flow-core` qui exécute un seul tab. La ferme d'engines tient un engine par flow.
 - **Superviseur** : tâche du backend qui lance le runtime, lui envoie `SIGUSR1` et lit ses événements.
 - **Worker** : un superviseur et son runtime. Il exécute les flows des orgs placées chez lui.
 - **Contrôleur** : rôle élu qui place chaque org sur un worker. Il n'exécute aucun flow.
@@ -241,7 +241,7 @@ Une personne qui conçoit un flow veut savoir ce que ce flow consomme. PNeX mesu
 - **Tâche d'un nœud** : le fork entoure la tâche de chaque nœud (`usage::measured`). Chaque poll ajoute son temps CPU au flow. La mesure reste juste quand des tâches de plusieurs flows alternent sur un même thread.
 - **Calcul hors de la tâche** : un nœud JS calcule sur son propre thread système, et un nœud Starlark dans un processus enfant (§3.10). Chacun mesure son appel et l'envoie avec `report_call`. Un appel en erreur est aussi compté.
 - **Pic mémoire** : seul le tas d'une fonction est isolé, donc mesurable. Le tas Starlark (`allocated_bytes`) est neuf à chaque appel, sa valeur est donc le pic de l'appel. Le nœud JS lit la taille de son runtime QuickJS au plus une fois par 60 s, car la lecture parcourt le tas. La mémoire des autres nœuds n'est pas mesurée.
-- **Accumulateur** : compteur du fork par flow (`edgelink_core::runtime::usage`), vidé toutes les 60 s par le runtime.
+- **Accumulateur** : compteur du fork par flow (`pnex_flow_core::runtime::usage`), vidé toutes les 60 s par le runtime.
 
 ```mermaid
 sequenceDiagram
@@ -360,11 +360,11 @@ graph:
     - { id: link, name: "Link", nodes: [site, linked], collapsed: true }
 ```
 
-Le groupe vit dans le graphe PNeX (`FlowGraph.groups`), jamais dans `flows.json`. La projection (`red_flows.rs`) l'ignore. Raison : edgelinkd lit déjà le type Node-RED `group` (`runtime/group.rs`, `model/json/deser.rs`) et lui donne un sens à l'exécution. Un groupe Node-RED porte des variables d'environnement, un état désactivé et la portée `group` des nœuds `status`, `catch` et `complete`. Un groupe projeté changerait donc l'exécution d'un flow. Le champ est `#[serde(default)]` : une version enregistrée avant D1113 se lit sans migration.
+Le groupe vit dans le graphe PNeX (`FlowGraph.groups`), jamais dans `flows.json`. La projection (`red_flows.rs`) l'ignore. Raison : pnex-flow lit déjà le type Node-RED `group` (`runtime/group.rs`, `model/json/deser.rs`) et lui donne un sens à l'exécution. Un groupe Node-RED porte des variables d'environnement, un état désactivé et la portée `group` des nœuds `status`, `catch` et `complete`. Un groupe projeté changerait donc l'exécution d'un flow. Le champ est `#[serde(default)]` : une version enregistrée avant D1113 se lit sans migration.
 
 ## 4. Exigences
 
-1. Le backend ne doit jamais lier `edgelink-core`.
+1. Le backend ne doit jamais lier `pnex-flow-core`.
 2. La base doit marquer un déploiement, un stop ou un start seulement après l'acquittement du runtime.
 3. Un flow invalide doit produire un `flow_error` isolé, sans arrêter les autres flows.
 4. Un save avec une version périmée doit répondre 409 et ne créer aucune version.
@@ -410,7 +410,7 @@ Tests de référence : `tests/flows.rs::deploy_edit_rollback_cycle_with_runtime`
 
 ## 5. Décisions
 
-- **D18** : moteur de flows sur `edgelink-core`, binaire maison supervisé (mode B), rechargement à chaud par `SIGUSR1` (`docs/journal/inventory.md`).
+- **D18** : moteur de flows sur `pnex-flow-core`, binaire maison supervisé (mode B), rechargement à chaud par `SIGUSR1` (`docs/journal/inventory.md`).
 - **D13, D17** : frontière d'écriture device. D17 est amendé : `device_write` écrit depuis un flow déployé.
 - **D102** : la demande caméra est tenue par worker source. La poussée `CameraConfig` passe par le bus D107.
 - **D106** : plan de contrôle et plan d'exécution séparés, sharding par org, contrôleur élu (§3.4).
@@ -453,8 +453,8 @@ Contrat runtime :
 | Erreurs deploy | 400 `engine_load`, 400 `graph_unreadable`, 400 `{"violations": [...]}`, 503 `flow-runtime` |
 | Env enfant | `PATH`, `HOME`, `PNEX_FLOW_LOG`, `env_allowlist`, identifiants OpenObserve |
 | Mémoire | `PNEX_FLOW_RUNTIME_MAX_MEMORY_MB`, 4096 par défaut, 0 = sans limite (SEC-67) |
-| Moteur | `vendor/edgelinkd` (fork `Pnex/edgelinkd`), features `["core", "js"]` : `core` seul ne compile pas |
-| Rust | `rust-version` 1.88 (let-chains de `edgelink-core` edition 2024) |
+| Moteur | `vendor/pnex-flow` (fork `Pnex/pnex-flow`), features `["core", "js"]` : `core` seul ne compile pas |
+| Rust | `rust-version` 1.88 (let-chains de `pnex-flow-core` edition 2024) |
 | Tables | `flows`, `flow_versions`, FK circulaire `flows.deployed_version_id` (`ON DELETE SET NULL`) |
 
 Configuration du cluster (`settings.flow.cluster`) : un nœud unique n'a rien à régler. Pour plusieurs pods :

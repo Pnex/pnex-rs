@@ -25,13 +25,13 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use tokio_util::sync::CancellationToken;
 
-use edgelink_core::runtime::context::*;
-use edgelink_core::runtime::flow::*;
-use edgelink_core::runtime::model::json::*;
-use edgelink_core::runtime::model::*;
-use edgelink_core::runtime::nodes::*;
-use edgelink_core::{EdgelinkError, Result};
-use edgelink_macro::*;
+use pnex_flow_core::runtime::context::*;
+use pnex_flow_core::runtime::flow::*;
+use pnex_flow_core::runtime::model::json::*;
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::runtime::nodes::*;
+use pnex_flow_core::{PnexFlowError, Result};
+use pnex_flow_macro::*;
 
 use pnex_core::vision::{Detection, VisionTrackConfig};
 
@@ -331,9 +331,9 @@ impl VisionTrackNode {
         _options: Option<&config::Config>,
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let cfg = VisionTrackConfig::deserialize(&config.rest)
-            .map_err(|e| EdgelinkError::BadFlowsJson(format!("{NODE} : invalid config : {e}")))?;
+            .map_err(|e| PnexFlowError::BadFlowsJson(format!("{NODE} : invalid config : {e}")))?;
         if let Some((code, message)) = cfg.check() {
-            return Err(EdgelinkError::BadFlowsJson(format!("{NODE} [{code}] : {message}")).into());
+            return Err(PnexFlowError::BadFlowsJson(format!("{NODE} [{code}] : {message}")).into());
         }
         Ok(Box::new(VisionTrackNode {
             base: base_node,

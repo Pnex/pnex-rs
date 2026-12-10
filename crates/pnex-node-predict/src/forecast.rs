@@ -10,13 +10,13 @@ use serde::Deserialize;
 use serde_json::json;
 use tokio_util::sync::CancellationToken;
 
-use edgelink_core::runtime::context::*;
-use edgelink_core::runtime::flow::*;
-use edgelink_core::runtime::model::json::*;
-use edgelink_core::runtime::model::*;
-use edgelink_core::runtime::nodes::*;
-use edgelink_core::{EdgelinkError, Result};
-use edgelink_macro::*;
+use pnex_flow_core::runtime::context::*;
+use pnex_flow_core::runtime::flow::*;
+use pnex_flow_core::runtime::model::json::*;
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::runtime::nodes::*;
+use pnex_flow_core::{PnexFlowError, Result};
+use pnex_flow_macro::*;
 
 use pnex_core::predictive::{BreachDirection, ForecastConfig, ForecastModel, FORECAST_PORT_COUNT};
 
@@ -130,9 +130,9 @@ impl ForecastNode {
         _options: Option<&config::Config>,
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let cfg = ForecastConfig::deserialize(&config.rest)
-            .map_err(|e| EdgelinkError::BadFlowsJson(format!("{NODE} : invalid config : {e}")))?;
+            .map_err(|e| PnexFlowError::BadFlowsJson(format!("{NODE} : invalid config : {e}")))?;
         if let Some((code, message)) = cfg.check() {
-            return Err(EdgelinkError::BadFlowsJson(format!("{NODE} [{code}] : {message}")).into());
+            return Err(PnexFlowError::BadFlowsJson(format!("{NODE} [{code}] : {message}")).into());
         }
         let meta = ArtifactMeta::deserialize(&config.rest).unwrap_or_default();
         let node_id = if meta.pnex_node_id.is_empty() {
@@ -165,7 +165,7 @@ impl ForecastNode {
             .push(&topic, sample, |s| evaluate(&self.config, s))
             .await
             .map_err(|e| {
-                EdgelinkError::InvalidOperation(format!("{NODE} [{}] : {e}", self.name()))
+                PnexFlowError::InvalidOperation(format!("{NODE} [{}] : {e}", self.name()))
             })?;
         let Some(detail) = detail else { return Ok(()) };
         let mut extra = vec![(1, detail["breach"].clone())];

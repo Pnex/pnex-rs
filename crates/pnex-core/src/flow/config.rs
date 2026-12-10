@@ -17,7 +17,7 @@ pub struct Position {
     pub y: f64,
 }
 
-/// Configuration of the `inject` node (EdgeLinkd interval/cron trigger).
+/// Configuration of the `inject` node (PNeX Flow interval/cron trigger).
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct InjectConfig {
     /// Repeat interval in seconds (Node-RED `repeat`).

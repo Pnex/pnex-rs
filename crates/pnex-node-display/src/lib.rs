@@ -1,4 +1,4 @@
-//! PNEX **probe** flow node (`pnex-display`) for the headless EdgeLinkd
+//! PNEX **probe** flow node (`pnex-display`) for the headless PNeX Flow
 //! headless — same convention as [`pnex_node_device`]: registered through
 //! `inventory` (`#[flow_node]` macro), typed build, secrets never in
 //! flows.json.

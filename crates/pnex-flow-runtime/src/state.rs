@@ -15,7 +15,7 @@ pub struct RuntimeState {
     pub running: bool,
     /// Epoch seconds of the process start.
     pub started_at: u64,
-    /// Fingerprint of the running flows.json (SHA-256 hex, EdgeLinkd).
+    /// Fingerprint of the running flows.json (SHA-256 hex, PNeX Flow).
     pub flow_rev: Option<String>,
     /// Number of successful hot reloads since start.
     pub redeploys: u64,

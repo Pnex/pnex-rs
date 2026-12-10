@@ -290,7 +290,7 @@ pub fn build_inputs(
 // ───────────────────────── Codegen wrapper JS ─────────────────────────
 
 /// Generates the body of `async function __el_user_func(msg) { … }` consumed
-/// by the `function` node of the EdgeLinkd vendor (QuickJS): embedded helpers
+/// by the `function` node of the PNeX Flow vendor (QuickJS): embedded helpers
 /// + user code (defining `handle`) + tail that builds `inputs`
 ///   (each input implicitly reads `payload.<name>`, declared defaults
 ///   included) and maps the return value to ports — **key→value object routed by

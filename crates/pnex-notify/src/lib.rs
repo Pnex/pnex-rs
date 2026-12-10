@@ -6,7 +6,7 @@
 //! through [`channel`] + [`Channel::send`] + [`with_retry`] — no duplicated
 //! send code.
 //!
-//! Zero loco dep: linked by the backend, by `pnex-node-notify` (edgelinkd
+//! Zero loco dep: linked by the backend, by `pnex-node-notify` (pnex-flow
 //! runtime) and testable in isolation. Target scope = a few proven
 //! channels, not Apprise coverage:
 //!

@@ -11,7 +11,7 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 
-use edgelink_core::runtime::model::json::deser::parse_red_id_str;
+use pnex_flow_core::runtime::model::json::deser::parse_red_id_str;
 
 /// hex(node `ElementId`) → editor id (`"n2"`) for the entries of a tab
 /// (those carrying `z`). The projected id `pnexflow{fid}_{raw}` is

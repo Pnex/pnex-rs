@@ -35,7 +35,7 @@ jobs:
           df -h /
       - uses: actions/checkout@v5
         with:
-          # vendor/edgelinkd (D18): submodule required by the pnex-node-* crates and
+          # vendor/pnex-flow (D18): submodule required by the pnex-node-* crates and
           # pnex-flow-runtime. NOT recursive — 3rd-party/node-red is useless.
           submodules: true
       - uses: dtolnay/rust-toolchain@stable
@@ -185,7 +185,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           # cargo fmt --all loads the workspace, whose path deps live in the
-          # vendor/edgelinkd submodule.
+          # vendor/pnex-flow submodule.
           submodules: true
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -228,7 +228,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          # Path deps of the workspace live in the vendor/edgelinkd submodule.
+          # Path deps of the workspace live in the vendor/pnex-flow submodule.
           submodules: true
       - uses: dtolnay/rust-toolchain@stable
       - uses: cargo-bins/cargo-binstall@main
@@ -250,7 +250,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           # Since D18 the workspace resolves the WHOLE graph (pnex-flow-runtime
-          # → vendor/edgelinkd): without the submodule, dx build fails when
+          # → vendor/pnex-flow): without the submodule, dx build fails when
           # loading path deps. NOT recursive — 3rd-party/node-red is
           # useless (same choice as the check job).
           submodules: true

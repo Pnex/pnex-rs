@@ -1,7 +1,7 @@
 # Build context for deploy/docker/Dockerfile — keep it lean: target/ alone
 # weighs tens of GB.
 target/
-vendor/edgelinkd/target/
+vendor/pnex-flow/target/
 vendor/CoolProp/install_root/
 vendor/CoolProp/Web/
 **/node_modules/

@@ -16,7 +16,7 @@ pnex-core = { workspace = true, features = ["naming", "prompb", "frame-crypto", 
 pnex-notify = { workspace = true }
 # In-process CoolProp: mixture validation on save + (phase 3) diagram
 # engine. Allowed outside mode B: the "backend never links" rule covers
-# edgelinkd and the node crates, not the computation lib.
+# pnex-flow and the node crates, not the computation lib.
 pnex-coolprop = { workspace = true }
 # App ↔ server contract (contract version + ServerInfo) — shared source.
 pnex-api-contract = { workspace = true, features = ["openapi"] }
@@ -167,7 +167,7 @@ chrono = { workspace = true }
 # ICS TZID of the time range import (D169); MIT OR Apache-2.0, already in
 # the tree through loco (tokio-cron-scheduler).
 chrono-tz = "0.10"
-# Next runs of the flows that play a site recipe (D326); already locked via edgelink.
+# Next runs of the flows that play a site recipe (D326); already locked via pnex_flow.
 croner = "5"
 # GPX track import (cases.md K26); MIT, same version as pnex-core's.
 quick-xml = "0.42"

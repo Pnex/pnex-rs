@@ -1,6 +1,6 @@
-[submodule "vendor/edgelinkd"]
-	path = vendor/edgelinkd
-	url = git@github.com:Pnex/edgelinkd.git
+[submodule "vendor/pnex-flow"]
+	path = vendor/pnex-flow
+	url = git@github.com:Pnex/pnex-flow.git
 	branch = main
 [submodule "vendor/CoolProp"]
 	path = vendor/CoolProp

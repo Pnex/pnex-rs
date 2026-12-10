@@ -23,7 +23,7 @@ mod source;
 pub mod status;
 mod topics;
 
-use edgelink_core::runtime::model::Variant;
+use pnex_flow_core::runtime::model::Variant;
 
 /// Anti-stripping anchor: without a reference to the crate the linker may
 /// drop the `inventory` submissions (same guard as the runtime binary calls).
@@ -31,18 +31,18 @@ pub fn registered() {}
 
 /// Reads the `VALKEY_URL` injected by the supervisor — camera and media
 /// nodes need the bus: absent = explicit build error (deploy preflight fails loud).
-fn valkey_client(node: &str) -> edgelink_core::Result<redis::Client> {
+fn valkey_client(node: &str) -> pnex_flow_core::Result<redis::Client> {
     let url = std::env::var("VALKEY_URL")
         .ok()
         .filter(|u| !u.trim().is_empty())
         .ok_or_else(|| {
-            edgelink_core::EdgelinkError::InvalidOperation(format!(
+            pnex_flow_core::PnexFlowError::InvalidOperation(format!(
                 "{node} [camera_bus_unavailable] : VALKEY_URL is not set in the runtime \
                  environment (the camera / media event bus needs Valkey)"
             ))
         })?;
     redis::Client::open(url.as_str()).map_err(|e| {
-        edgelink_core::EdgelinkError::InvalidOperation(format!("{node} : invalid VALKEY_URL: {e}"))
+        pnex_flow_core::PnexFlowError::InvalidOperation(format!("{node} : invalid VALKEY_URL: {e}"))
             .into()
     })
 }

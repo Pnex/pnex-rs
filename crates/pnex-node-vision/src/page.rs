@@ -21,13 +21,13 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use tokio_util::sync::CancellationToken;
 
-use edgelink_core::runtime::context::*;
-use edgelink_core::runtime::flow::*;
-use edgelink_core::runtime::model::json::*;
-use edgelink_core::runtime::model::*;
-use edgelink_core::runtime::nodes::*;
-use edgelink_core::{EdgelinkError, Result};
-use edgelink_macro::*;
+use pnex_flow_core::runtime::context::*;
+use pnex_flow_core::runtime::flow::*;
+use pnex_flow_core::runtime::model::json::*;
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::runtime::nodes::*;
+use pnex_flow_core::{PnexFlowError, Result};
+use pnex_flow_macro::*;
 
 use pnex_core::ontology::flow::FlowNodeRef;
 use pnex_core::pages::{
@@ -111,7 +111,7 @@ impl PageWriteNode {
         _options: Option<&config::Config>,
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let raw = NodeConfig::deserialize(&config.rest)
-            .map_err(|e| EdgelinkError::BadFlowsJson(format!("{NODE} : invalid config : {e}")))?;
+            .map_err(|e| PnexFlowError::BadFlowsJson(format!("{NODE} : invalid config : {e}")))?;
         let cfg = PageWriteConfig {
             mode: raw.mode,
             title: raw.title,
@@ -120,17 +120,17 @@ impl PageWriteNode {
             version_label: raw.version_label,
         };
         if let Some((code, message)) = cfg.check() {
-            return Err(EdgelinkError::BadFlowsJson(format!("{NODE} [{code}] : {message}")).into());
+            return Err(PnexFlowError::BadFlowsJson(format!("{NODE} [{code}] : {message}")).into());
         }
         if raw.pnex_org_id <= 0 {
-            return Err(EdgelinkError::BadFlowsJson(format!(
+            return Err(PnexFlowError::BadFlowsJson(format!(
                 "{NODE} : pnex_org_id missing from the artifact (redeploy the flow)"
             ))
             .into());
         }
         let env = |k: &str| {
             std::env::var(k).map_err(|_| {
-                EdgelinkError::InvalidOperation(format!(
+                PnexFlowError::InvalidOperation(format!(
                     "{NODE} : {k} is not set in the runtime environment"
                 ))
             })
@@ -140,7 +140,7 @@ impl PageWriteNode {
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(60))
             .build()
-            .map_err(|e| EdgelinkError::InvalidOperation(format!("{NODE} : http client: {e}")))?;
+            .map_err(|e| PnexFlowError::InvalidOperation(format!("{NODE} : http client: {e}")))?;
         Ok(Box::new(PageWriteNode {
             base: base_node,
             cfg,
@@ -310,7 +310,7 @@ impl PagePdfNode {
         _options: Option<&config::Config>,
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let raw = PdfNodeConfig::deserialize(&config.rest).map_err(|e| {
-            EdgelinkError::BadFlowsJson(format!("{PDF_NODE} : invalid config : {e}"))
+            PnexFlowError::BadFlowsJson(format!("{PDF_NODE} : invalid config : {e}"))
         })?;
         let cfg = PagePdfConfig {
             source: raw.source,
@@ -320,18 +320,18 @@ impl PagePdfNode {
         };
         if let Some((code, message)) = cfg.check() {
             return Err(
-                EdgelinkError::BadFlowsJson(format!("{PDF_NODE} [{code}] : {message}")).into(),
+                PnexFlowError::BadFlowsJson(format!("{PDF_NODE} [{code}] : {message}")).into(),
             );
         }
         if raw.pnex_org_id <= 0 {
-            return Err(EdgelinkError::BadFlowsJson(format!(
+            return Err(PnexFlowError::BadFlowsJson(format!(
                 "{PDF_NODE} : pnex_org_id missing from the artifact (redeploy the flow)"
             ))
             .into());
         }
         let env = |k: &str| {
             std::env::var(k).map_err(|_| {
-                EdgelinkError::InvalidOperation(format!(
+                PnexFlowError::InvalidOperation(format!(
                     "{PDF_NODE} : {k} is not set in the runtime environment"
                 ))
             })
@@ -343,7 +343,7 @@ impl PagePdfNode {
             .timeout(Duration::from_secs(120))
             .build()
             .map_err(|e| {
-                EdgelinkError::InvalidOperation(format!("{PDF_NODE} : http client: {e}"))
+                PnexFlowError::InvalidOperation(format!("{PDF_NODE} : http client: {e}"))
             })?;
         Ok(Box::new(PagePdfNode {
             base: base_node,

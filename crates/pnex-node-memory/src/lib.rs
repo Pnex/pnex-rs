@@ -18,13 +18,13 @@ use redis::aio::ConnectionManager;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
-use edgelink_core::runtime::context::*;
-use edgelink_core::runtime::flow::*;
-use edgelink_core::runtime::model::json::*;
-use edgelink_core::runtime::model::*;
-use edgelink_core::runtime::nodes::*;
-use edgelink_core::{EdgelinkError, Result};
-use edgelink_macro::*;
+use pnex_flow_core::runtime::context::*;
+use pnex_flow_core::runtime::flow::*;
+use pnex_flow_core::runtime::model::json::*;
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::runtime::nodes::*;
+use pnex_flow_core::{PnexFlowError, Result};
+use pnex_flow_macro::*;
 
 use pnex_core::memory::{
     memory_cache_key, resolve_memory, MemoryEntry, MemoryReadConfig, MemoryWriteConfig,
@@ -45,20 +45,20 @@ fn valkey_from_env(node: &str) -> Result<ConnectionManager> {
         .ok()
         .filter(|u| !u.trim().is_empty())
         .ok_or_else(|| {
-            EdgelinkError::InvalidOperation(format!(
+            PnexFlowError::InvalidOperation(format!(
                 "{node} [memory_store_unavailable] : VALKEY_URL is not set in the runtime environment"
             ))
         })?;
     let client = redis::Client::open(url.as_str()).map_err(|e| {
-        EdgelinkError::InvalidOperation(format!("{node} : invalid VALKEY_URL: {e}"))
+        PnexFlowError::InvalidOperation(format!("{node} : invalid VALKEY_URL: {e}"))
     })?;
     ConnectionManager::new_lazy_with_config(client, redis::aio::ConnectionManagerConfig::new())
-        .map_err(|e| EdgelinkError::InvalidOperation(format!("{node} : valkey client: {e}")).into())
+        .map_err(|e| PnexFlowError::InvalidOperation(format!("{node} : valkey client: {e}")).into())
 }
 
 fn org_id_or_reject(node: &str, org_id: i64) -> Result<i64> {
     if org_id <= 0 {
-        return Err(EdgelinkError::BadFlowsJson(format!(
+        return Err(PnexFlowError::BadFlowsJson(format!(
             "{node} : pnex_org_id missing from the artifact (redeploy the flow)"
         ))
         .into());
@@ -72,7 +72,7 @@ fn now_ms() -> i64 {
 
 fn to_variant(node: &str, v: serde_json::Value) -> Result<Variant> {
     serde_json::from_value(v).map_err(|e| {
-        EdgelinkError::InvalidOperation(format!("{node} : non-convertible value : {e}")).into()
+        PnexFlowError::InvalidOperation(format!("{node} : non-convertible value : {e}")).into()
     })
 }
 
@@ -104,10 +104,10 @@ impl MemoryWriteNode {
         _options: Option<&config::Config>,
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let cfg = WriteNodeConfig::deserialize(&config.rest)
-            .map_err(|e| EdgelinkError::BadFlowsJson(format!("{WRITE} : invalid config : {e}")))?;
+            .map_err(|e| PnexFlowError::BadFlowsJson(format!("{WRITE} : invalid config : {e}")))?;
         if let Some((code, message)) = cfg.config.check() {
             return Err(
-                EdgelinkError::BadFlowsJson(format!("{WRITE} [{code}] : {message}")).into(),
+                PnexFlowError::BadFlowsJson(format!("{WRITE} [{code}] : {message}")).into(),
             );
         }
         let org_id = org_id_or_reject(WRITE, cfg.pnex_org_id)?;
@@ -124,7 +124,7 @@ impl MemoryWriteNode {
             let m = msg.read().await;
             match m.get("payload") {
                 Some(v) => serde_json::to_value(v).map_err(|e| {
-                    EdgelinkError::InvalidOperation(format!(
+                    PnexFlowError::InvalidOperation(format!(
                         "{WRITE}: non-serializable payload: {e}"
                     ))
                 })?,
@@ -135,9 +135,9 @@ impl MemoryWriteNode {
             v: payload,
             ts_ms: now_ms(),
         })
-        .map_err(|e| EdgelinkError::InvalidOperation(format!("{WRITE} : encode: {e}")))?;
+        .map_err(|e| PnexFlowError::InvalidOperation(format!("{WRITE} : encode: {e}")))?;
         if raw.len() > MEMORY_VALUE_MAX_BYTES {
-            return Err(EdgelinkError::InvalidOperation(format!(
+            return Err(PnexFlowError::InvalidOperation(format!(
                 "{WRITE} [memory_value_too_large] : {} bytes (max {MEMORY_VALUE_MAX_BYTES})",
                 raw.len()
             ))
@@ -151,14 +151,14 @@ impl MemoryWriteNode {
         match tokio::time::timeout(VALKEY_TIMEOUT, op).await {
             Ok(Ok(())) => {}
             Ok(Err(e)) => {
-                return Err(EdgelinkError::InvalidOperation(format!(
+                return Err(PnexFlowError::InvalidOperation(format!(
                     "{WRITE} : valkey write failed for \"{}\": {e}",
                     self.config.key
                 ))
                 .into())
             }
             Err(_) => {
-                return Err(EdgelinkError::InvalidOperation(format!(
+                return Err(PnexFlowError::InvalidOperation(format!(
                     "{WRITE} : valkey write timed out (1 s) for \"{}\"",
                     self.config.key
                 ))
@@ -224,9 +224,9 @@ impl MemoryReadNode {
         _options: Option<&config::Config>,
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let cfg = ReadNodeConfig::deserialize(&config.rest)
-            .map_err(|e| EdgelinkError::BadFlowsJson(format!("{READ} : invalid config : {e}")))?;
+            .map_err(|e| PnexFlowError::BadFlowsJson(format!("{READ} : invalid config : {e}")))?;
         if let Some((code, message)) = cfg.config.check() {
-            return Err(EdgelinkError::BadFlowsJson(format!("{READ} [{code}] : {message}")).into());
+            return Err(PnexFlowError::BadFlowsJson(format!("{READ} [{code}] : {message}")).into());
         }
         let org_id = org_id_or_reject(READ, cfg.pnex_org_id)?;
         Ok(Box::new(MemoryReadNode {
@@ -252,13 +252,13 @@ impl MemoryReadNode {
         let raw = match tokio::time::timeout(VALKEY_TIMEOUT, op).await {
             Ok(Ok(raw)) => raw,
             Ok(Err(e)) => {
-                return Err(EdgelinkError::InvalidOperation(format!(
+                return Err(PnexFlowError::InvalidOperation(format!(
                     "{READ} : valkey read failed: {e}"
                 ))
                 .into())
             }
             Err(_) => {
-                return Err(EdgelinkError::InvalidOperation(format!(
+                return Err(PnexFlowError::InvalidOperation(format!(
                     "{READ} : valkey read timed out (1 s)"
                 ))
                 .into())

@@ -3,10 +3,10 @@
 //! debug channel, tagged [`pnex_core::vision::NODE_STATUS_FORMAT`], under
 //! their raw canvas id (same matching as the `pnex-display` probe).
 
-use edgelink_core::runtime::debug_channel::DebugMessage;
-use edgelink_core::runtime::model::FlowsElement;
-use edgelink_core::runtime::nodes::FlowNodeBehavior;
 use pnex_core::vision::{NodeStatus, NODE_STATUS_FORMAT};
+use pnex_flow_core::runtime::debug_channel::DebugMessage;
+use pnex_flow_core::runtime::model::FlowsElement;
+use pnex_flow_core::runtime::nodes::FlowNodeBehavior;
 
 /// Heartbeat period of the status of a running node.
 pub const STATUS_PERIOD: std::time::Duration = std::time::Duration::from_secs(10);

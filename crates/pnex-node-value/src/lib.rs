@@ -11,13 +11,13 @@ use async_trait::async_trait;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
-use edgelink_core::runtime::context::*;
-use edgelink_core::runtime::flow::*;
-use edgelink_core::runtime::model::json::*;
-use edgelink_core::runtime::model::*;
-use edgelink_core::runtime::nodes::*;
-use edgelink_core::{EdgelinkError, Result};
-use edgelink_macro::*;
+use pnex_flow_core::runtime::context::*;
+use pnex_flow_core::runtime::flow::*;
+use pnex_flow_core::runtime::model::json::*;
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::runtime::nodes::*;
+use pnex_flow_core::{PnexFlowError, Result};
+use pnex_flow_macro::*;
 
 /// Anti-stripping anchor: without a reference to the crate the linker may
 /// drop the `inventory` submissions (same guard as the runtime binary calls).
@@ -43,14 +43,14 @@ impl PnexValueNode {
         _options: Option<&config::Config>,
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let cfg = ValueNodeConfig::deserialize(&config.rest).map_err(|e| {
-            EdgelinkError::BadFlowsJson(format!("pnex-value : invalid config : {e}"))
+            PnexFlowError::BadFlowsJson(format!("pnex-value : invalid config : {e}"))
         })?;
         // Same rule as the save validation (pnex_core::ValueConfig::check):
         // a config the editor flags must fail loud at deploy, never silently
         // emit a null payload or an inverted range.
         if let Some((code, message)) = cfg.config.check() {
             return Err(
-                EdgelinkError::BadFlowsJson(format!("pnex-value [{code}] : {message}")).into(),
+                PnexFlowError::BadFlowsJson(format!("pnex-value [{code}] : {message}")).into(),
             );
         }
         Ok(Box::new(PnexValueNode {
@@ -62,7 +62,7 @@ impl PnexValueNode {
     async fn execute(&self, msg: MsgHandle, cancel: CancellationToken) -> Result<()> {
         let json = self.config.config.value.clone();
         let payload: Variant = serde_json::from_value(json).map_err(|e| {
-            EdgelinkError::InvalidOperation(format!("pnex-value : non-convertible payload : {e}"))
+            PnexFlowError::InvalidOperation(format!("pnex-value : non-convertible payload : {e}"))
         })?;
         {
             let mut m = msg.write().await;

@@ -15,14 +15,14 @@ use serde::Deserialize;
 use serde_json::Value;
 use tokio_util::sync::CancellationToken;
 
-use edgelink_core::runtime::context::*;
-use edgelink_core::runtime::debug_channel::DebugMessage;
-use edgelink_core::runtime::flow::*;
-use edgelink_core::runtime::model::json::*;
-use edgelink_core::runtime::model::*;
-use edgelink_core::runtime::nodes::*;
-use edgelink_core::{EdgelinkError, Result};
-use edgelink_macro::*;
+use pnex_flow_core::runtime::context::*;
+use pnex_flow_core::runtime::debug_channel::DebugMessage;
+use pnex_flow_core::runtime::flow::*;
+use pnex_flow_core::runtime::model::json::*;
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::runtime::nodes::*;
+use pnex_flow_core::{PnexFlowError, Result};
+use pnex_flow_macro::*;
 
 use pnex_core::ontology::api::PropertyFilter;
 use pnex_core::ontology::check::{CheckRecordAck, CheckRecordRequest, CheckRun};
@@ -61,25 +61,25 @@ struct Backend {
 impl Backend {
     fn build(name: &str, c: Common, path: &str) -> Result<Self> {
         if c.pnex_org_id <= 0 || c.pnex_flow_id <= 0 {
-            return Err(EdgelinkError::BadFlowsJson(format!(
+            return Err(PnexFlowError::BadFlowsJson(format!(
                 "{name} : pnex_org_id / pnex_flow_id missing from the artifact (redeploy the flow)"
             ))
             .into());
         }
         let base = std::env::var("PNEX_FLOW_ONTOLOGY_URL").map_err(|_| {
-            EdgelinkError::InvalidOperation(format!(
+            PnexFlowError::InvalidOperation(format!(
                 "{name} : PNEX_FLOW_ONTOLOGY_URL is not set in the runtime environment"
             ))
         })?;
         let token = std::env::var("PNEX_FLOW_WRITE_TOKEN").map_err(|_| {
-            EdgelinkError::InvalidOperation(format!(
+            PnexFlowError::InvalidOperation(format!(
                 "{name} : PNEX_FLOW_WRITE_TOKEN is not set in the runtime environment"
             ))
         })?;
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(20))
             .build()
-            .map_err(|e| EdgelinkError::InvalidOperation(format!("{name} : http client: {e}")))?;
+            .map_err(|e| PnexFlowError::InvalidOperation(format!("{name} : http client: {e}")))?;
         Ok(Self {
             node: FlowNodeRef {
                 org_id: c.pnex_org_id,
@@ -230,9 +230,9 @@ impl OntologyQueryNode {
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let name = "pnex-ontology-query";
         let cfg = QueryConfig::deserialize(&config.rest)
-            .map_err(|e| EdgelinkError::BadFlowsJson(format!("{name} : invalid config : {e}")))?;
+            .map_err(|e| PnexFlowError::BadFlowsJson(format!("{name} : invalid config : {e}")))?;
         let common = Common::deserialize(&config.rest)
-            .map_err(|e| EdgelinkError::BadFlowsJson(format!("{name} : invalid config : {e}")))?;
+            .map_err(|e| PnexFlowError::BadFlowsJson(format!("{name} : invalid config : {e}")))?;
         Ok(Box::new(OntologyQueryNode {
             base: base_node,
             config: cfg,
@@ -329,9 +329,9 @@ impl OntologyAggregateNode {
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let name = "pnex-ontology-aggregate";
         let cfg = AggregateConfig::deserialize(&config.rest)
-            .map_err(|e| EdgelinkError::BadFlowsJson(format!("{name} : invalid config : {e}")))?;
+            .map_err(|e| PnexFlowError::BadFlowsJson(format!("{name} : invalid config : {e}")))?;
         let common = Common::deserialize(&config.rest)
-            .map_err(|e| EdgelinkError::BadFlowsJson(format!("{name} : invalid config : {e}")))?;
+            .map_err(|e| PnexFlowError::BadFlowsJson(format!("{name} : invalid config : {e}")))?;
         Ok(Box::new(OntologyAggregateNode {
             base: base_node,
             config: cfg,
@@ -366,7 +366,7 @@ impl OntologyAggregateNode {
 
 fn outbox_backend(config: &RedFlowNodeConfig, name: &str, path: &str) -> Result<Backend> {
     let common = Common::deserialize(&config.rest)
-        .map_err(|e| EdgelinkError::BadFlowsJson(format!("{name} : invalid config : {e}")))?;
+        .map_err(|e| PnexFlowError::BadFlowsJson(format!("{name} : invalid config : {e}")))?;
     Backend::build(name, common, path)
 }
 
@@ -494,7 +494,7 @@ impl ObjectUpsertNode {
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let name = "pnex-object-upsert";
         let common = Common::deserialize(&config.rest)
-            .map_err(|e| EdgelinkError::BadFlowsJson(format!("{name} : invalid config : {e}")))?;
+            .map_err(|e| PnexFlowError::BadFlowsJson(format!("{name} : invalid config : {e}")))?;
         Ok(Box::new(ObjectUpsertNode {
             base: base_node,
             backend: Backend::build(name, common, "upsert")?,
@@ -587,7 +587,7 @@ impl CheckRecordNode {
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let name = "pnex-check-record";
         let common = Common::deserialize(&config.rest)
-            .map_err(|e| EdgelinkError::BadFlowsJson(format!("{name} : invalid config : {e}")))?;
+            .map_err(|e| PnexFlowError::BadFlowsJson(format!("{name} : invalid config : {e}")))?;
         Ok(Box::new(CheckRecordNode {
             base: base_node,
             backend: Backend::build(name, common, "check")?,
@@ -643,7 +643,7 @@ macro_rules! payload_node {
                 _options: Option<&config::Config>,
             ) -> Result<Box<dyn FlowNodeBehavior>> {
                 let common = Common::deserialize(&config.rest).map_err(|e| {
-                    EdgelinkError::BadFlowsJson(format!("{} : invalid config : {e}", $name))
+                    PnexFlowError::BadFlowsJson(format!("{} : invalid config : {e}", $name))
                 })?;
                 Ok(Box::new($t {
                     base: base_node,
@@ -716,7 +716,7 @@ impl LinkUpsertNode {
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let name = "pnex-link-upsert";
         let common = Common::deserialize(&config.rest)
-            .map_err(|e| EdgelinkError::BadFlowsJson(format!("{name} : invalid config : {e}")))?;
+            .map_err(|e| PnexFlowError::BadFlowsJson(format!("{name} : invalid config : {e}")))?;
         Ok(Box::new(LinkUpsertNode {
             base: base_node,
             backend: Backend::build(name, common, "link")?,

@@ -30,13 +30,13 @@ use async_trait::async_trait;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
-use edgelink_core::runtime::context::*;
-use edgelink_core::runtime::flow::*;
-use edgelink_core::runtime::model::json::*;
-use edgelink_core::runtime::model::*;
-use edgelink_core::runtime::nodes::*;
-use edgelink_core::{EdgelinkError, Result};
-use edgelink_macro::*;
+use pnex_flow_core::runtime::context::*;
+use pnex_flow_core::runtime::flow::*;
+use pnex_flow_core::runtime::model::json::*;
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::runtime::nodes::*;
+use pnex_flow_core::{PnexFlowError, Result};
+use pnex_flow_macro::*;
 
 use crate::o2::O2Client;
 
@@ -80,12 +80,12 @@ impl DeviceReadNode {
         _options: Option<&config::Config>,
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let cfg = DeviceReadNodeConfig::deserialize(&config.rest).map_err(|e| {
-            EdgelinkError::BadFlowsJson(format!("pnex-device-read: invalid config: {e}"))
+            PnexFlowError::BadFlowsJson(format!("pnex-device-read: invalid config: {e}"))
         })?;
 
         // Typed contract at build (mirrors validate_graph on the backend/wasm side).
         if !pnex_core::valid_device_label(&cfg.device_id) {
-            return Err(EdgelinkError::BadFlowsJson(format!(
+            return Err(PnexFlowError::BadFlowsJson(format!(
                 "pnex-device-read: invalid device \"{}\" (slug required)",
                 cfg.device_id
             ))
@@ -93,12 +93,12 @@ impl DeviceReadNode {
         }
         if cfg.pins.is_empty() {
             return Err(
-                EdgelinkError::BadFlowsJson("pnex-device-read: no pin selected".into()).into(),
+                PnexFlowError::BadFlowsJson("pnex-device-read: no pin selected".into()).into(),
             );
         }
         for pin in &cfg.pins {
             if pin.trim().is_empty() {
-                return Err(EdgelinkError::BadFlowsJson(format!(
+                return Err(PnexFlowError::BadFlowsJson(format!(
                     "pnex-device-read: empty pin for \"{}\"",
                     cfg.device_id
                 ))
@@ -106,13 +106,13 @@ impl DeviceReadNode {
             }
         }
         if !(cfg.window_secs.is_finite() && (1.0..=3600.0).contains(&cfg.window_secs)) {
-            return Err(EdgelinkError::BadFlowsJson(
+            return Err(PnexFlowError::BadFlowsJson(
                 "pnex-device-read: window_secs out of bounds (1..=3600)".into(),
             )
             .into());
         }
         if cfg.pnex_org_id <= 0 {
-            return Err(EdgelinkError::BadFlowsJson(
+            return Err(PnexFlowError::BadFlowsJson(
                 "pnex-device-read: pnex_org_id missing from the artefact (redeploy the flow)"
                     .into(),
             )
@@ -177,7 +177,7 @@ impl DeviceReadNode {
                         );
                     }
                 },
-                _ = cancel.cancelled() => return Err(EdgelinkError::TaskCancelled.into()),
+                _ = cancel.cancelled() => return Err(PnexFlowError::TaskCancelled.into()),
             }
         }
         if !cache_served && self.config.pnex_o2_org.trim().is_empty() {
@@ -233,7 +233,7 @@ impl DeviceReadNode {
                             );
                         }
                     },
-                    _ = cancel.cancelled() => return Err(EdgelinkError::TaskCancelled.into()),
+                    _ = cancel.cancelled() => return Err(PnexFlowError::TaskCancelled.into()),
                 }
             }
         }

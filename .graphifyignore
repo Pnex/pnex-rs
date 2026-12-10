@@ -4,7 +4,7 @@ crates/pnex-backend/storage/
 
 # Third-party code, never read when working on PneX: pure noise in the
 # graph (name-collision INFERRED edges, thousands of isolated nodes).
-# vendor/edgelinkd stays in: it is our fork and the flow engine core.
+# vendor/pnex-flow stays in: it is our fork and the flow engine core.
 vendor/CoolProp/
 vendor/patches/
 

@@ -13,13 +13,13 @@ use async_trait::async_trait;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
-use edgelink_core::runtime::context::*;
-use edgelink_core::runtime::flow::*;
-use edgelink_core::runtime::model::json::*;
-use edgelink_core::runtime::model::*;
-use edgelink_core::runtime::nodes::*;
-use edgelink_core::{EdgelinkError, Result};
-use edgelink_macro::*;
+use pnex_flow_core::runtime::context::*;
+use pnex_flow_core::runtime::flow::*;
+use pnex_flow_core::runtime::model::json::*;
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::runtime::nodes::*;
+use pnex_flow_core::{PnexFlowError, Result};
+use pnex_flow_macro::*;
 
 use pnex_core::taxonomy::{classify_keywords, Topic, TopicClassifyConfig};
 
@@ -75,14 +75,14 @@ impl TopicClassifyNode {
         _options: Option<&config::Config>,
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let cfg = NodeConfig::deserialize(&config.rest)
-            .map_err(|e| EdgelinkError::BadFlowsJson(format!("{NODE} : invalid config : {e}")))?;
+            .map_err(|e| PnexFlowError::BadFlowsJson(format!("{NODE} : invalid config : {e}")))?;
         let check = TopicClassifyConfig {
             taxonomy_id: cfg.taxonomy_id.clone(),
             version: cfg.version,
             text_field: cfg.text_field.clone(),
         };
         if let Some((code, message)) = check.check() {
-            return Err(EdgelinkError::BadFlowsJson(format!("{NODE} [{code}] : {message}")).into());
+            return Err(PnexFlowError::BadFlowsJson(format!("{NODE} [{code}] : {message}")).into());
         }
         if cfg.topics.is_empty() {
             log::warn!(

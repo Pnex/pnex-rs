@@ -7,8 +7,8 @@ description = "PNEX flow node — sandboxed Starlark executor (\"Functions\" reg
 
 [dependencies]
 pnex-core = { workspace = true, features = ["starlark"] }
-edgelink-core = { path = "../../vendor/edgelinkd/crates/core", default-features = false, features = ["core", "js"] }
-edgelink-macro = { path = "../../vendor/edgelinkd/crates/macro" }
+pnex-flow-core = { path = "../../vendor/pnex-flow/crates/core", default-features = false, features = ["core", "js"] }
+pnex-flow-macro = { path = "../../vendor/pnex-flow/crates/macro" }
 config = { version = "0.15", default-features = false, features = ["convert-case", "toml"] }
 serde = { workspace = true }
 serde_json = { workspace = true }

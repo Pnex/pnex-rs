@@ -2,7 +2,7 @@
 //! field by field with defaults (`FirmwareSettings` pattern).
 //!
 //! The runtime (`pnex-flow-runtime`) is a **supervised child process** (mode
-//! B): the backend never links the EdgeLinkd crates — alpha-stage
+//! B): the backend never links the PNeX Flow crates — alpha-stage
 //! isolation. `enabled` (default `false`) turns everything off: without it,
 //! no process and no deploy (flows stay editable in the database).
 

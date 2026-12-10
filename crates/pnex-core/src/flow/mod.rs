@@ -1,5 +1,5 @@
 //! Typed model of the PNEX ETL flows (decision D18) — single source of truth
-//! consumed by the Loco backend (validation + projection), by the EdgeLinkd
+//! consumed by the Loco backend (validation + projection), by the PNeX Flow
 //! runtime (contracts at the custom node boundaries) and, later, by
 //! the Dioxus editor (palette).
 //!

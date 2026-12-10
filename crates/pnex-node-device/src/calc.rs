@@ -14,13 +14,13 @@ use async_trait::async_trait;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
-use edgelink_core::runtime::context::*;
-use edgelink_core::runtime::flow::*;
-use edgelink_core::runtime::model::json::*;
-use edgelink_core::runtime::model::*;
-use edgelink_core::runtime::nodes::*;
-use edgelink_core::{EdgelinkError, Result};
-use edgelink_macro::*;
+use pnex_flow_core::runtime::context::*;
+use pnex_flow_core::runtime::flow::*;
+use pnex_flow_core::runtime::model::json::*;
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::runtime::nodes::*;
+use pnex_flow_core::{PnexFlowError, Result};
+use pnex_flow_macro::*;
 
 #[derive(Debug, Deserialize)]
 struct CalcNodeConfig {
@@ -46,9 +46,9 @@ impl PnexCalcNode {
         _options: Option<&config::Config>,
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let cfg = CalcNodeConfig::deserialize(&config.rest)
-            .map_err(|e| EdgelinkError::BadFlowsJson(format!("pnex-calc: invalid config: {e}")))?;
+            .map_err(|e| PnexFlowError::BadFlowsJson(format!("pnex-calc: invalid config: {e}")))?;
         if let Some(e) = pnex_core::validate_calc(&cfg.expression).first() {
-            return Err(EdgelinkError::BadFlowsJson(format!("pnex-calc : {e}")).into());
+            return Err(PnexFlowError::BadFlowsJson(format!("pnex-calc : {e}")).into());
         }
         Ok(Box::new(PnexCalcNode {
             base: base_node,
@@ -66,14 +66,14 @@ impl PnexCalcNode {
             let m = msg.read().await;
             let payload_json = match m.get("payload").cloned() {
                 Some(v) => Some(serde_json::to_value(&v).map_err(|e| {
-                    EdgelinkError::InvalidOperation(format!(
+                    PnexFlowError::InvalidOperation(format!(
                         "pnex-calc: payload not serializable: {e}"
                     ))
                 })?),
                 None => None,
             };
             pnex_core::numeric_map_from_payload(payload_json.as_ref(), "calc").map_err(|v| {
-                EdgelinkError::InvalidOperation(format!(
+                PnexFlowError::InvalidOperation(format!(
                     "pnex-calc [{}] : {}",
                     self.name(),
                     v.message
@@ -82,7 +82,7 @@ impl PnexCalcNode {
         };
 
         let value = pnex_core::eval_calc(&self.config.expression, &vars).map_err(|e| {
-            EdgelinkError::InvalidOperation(format!("pnex-calc [{}] : {e}", self.name()))
+            PnexFlowError::InvalidOperation(format!("pnex-calc [{}] : {e}", self.name()))
         })?;
 
         log::debug!(
@@ -91,7 +91,7 @@ impl PnexCalcNode {
             expression = self.config.expression
         );
         let payload: Variant = serde_json::from_value(serde_json::json!(value)).map_err(|e| {
-            EdgelinkError::InvalidOperation(format!("pnex-calc: result not convertible: {e}"))
+            PnexFlowError::InvalidOperation(format!("pnex-calc: result not convertible: {e}"))
         })?;
         {
             let mut m = msg.write().await;

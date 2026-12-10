@@ -6,11 +6,11 @@ license.workspace = true
 description = "Flow nodes PNeX — control-source (org controls written from the surfaces), action-trigger (ontology actions, over Valkey pub/sub) and the ontology query / upsert / link nodes"
 
 [dependencies]
-edgelink-core = { path = "../../vendor/edgelinkd/crates/core", default-features = false, features = ["core", "js"] }
-edgelink-macro = { path = "../../vendor/edgelinkd/crates/macro" }
+pnex-flow-core = { path = "../../vendor/pnex-flow/crates/core", default-features = false, features = ["core", "js"] }
+pnex-flow-macro = { path = "../../vendor/pnex-flow/crates/macro" }
 # Config + check (single source of truth with the editor), key/channel builders.
 pnex-core = { workspace = true }
-# Only for the Option<&config::Config> factory type — same features as edgelink-core
+# Only for the Option<&config::Config> factory type — same features as pnex-flow-core
 config = { version = "0.15", default-features = false, features = ["convert-case", "toml"] }
 serde = { workspace = true }
 serde_json = { workspace = true }

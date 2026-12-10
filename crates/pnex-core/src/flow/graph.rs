@@ -8,7 +8,7 @@ use super::*;
 use crate::functions::FunctionNodeConfig;
 use serde::{Deserialize, Serialize};
 
-/// Id of the projected Node-RED "tab" — unique per flow: the EdgeLinkd runtime
+/// Id of the projected Node-RED "tab" — unique per flow: the PNeX Flow runtime
 /// runs a single multi-tab `flows.json`, so the projection concatenates
 /// all the deployed flows of the instance.
 pub fn flow_tab_id(flow_id: i64) -> String {
@@ -760,7 +760,7 @@ pub struct FlowGraph {
 pub const GROUP_TONES: [&str; 6] = ["source", "transform", "ai", "data", "action", "display"];
 
 /// Node group (D1113): a named frame around nodes, with no effect on the
-/// run. Kept out of `flows.json` on purpose: edgelinkd gives a Node-RED
+/// run. Kept out of `flows.json` on purpose: pnex-flow gives a Node-RED
 /// `group` runtime meaning (env, disabled state, `group` scope).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct FlowGroup {

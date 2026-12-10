@@ -10,13 +10,13 @@ use async_trait::async_trait;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
-use edgelink_core::runtime::context::*;
-use edgelink_core::runtime::flow::*;
-use edgelink_core::runtime::model::json::*;
-use edgelink_core::runtime::model::*;
-use edgelink_core::runtime::nodes::*;
-use edgelink_core::{EdgelinkError, Result};
-use edgelink_macro::*;
+use pnex_flow_core::runtime::context::*;
+use pnex_flow_core::runtime::flow::*;
+use pnex_flow_core::runtime::model::json::*;
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::runtime::nodes::*;
+use pnex_flow_core::{PnexFlowError, Result};
+use pnex_flow_macro::*;
 
 use pnex_core::{FlowGraph, FlowNode, FlowNodeKind, RegPidConfig, RegTtConfig, SafeState};
 
@@ -89,7 +89,7 @@ impl RegNodeConfig {
     /// backend sync).
     fn validate(&self, kind: RegKind) -> Result<()> {
         if self.pnex_flow_id <= 0 {
-            return Err(EdgelinkError::BadFlowsJson(format!(
+            return Err(PnexFlowError::BadFlowsJson(format!(
                 "{}: pnex_flow_id missing from the artefact (redeploy the flow)",
                 kind.type_name()
             ))
@@ -160,7 +160,7 @@ impl RegNodeConfig {
             Ok(())
         } else {
             let messages: Vec<String> = violations.iter().map(|v| v.message.clone()).collect();
-            Err(EdgelinkError::BadFlowsJson(format!(
+            Err(PnexFlowError::BadFlowsJson(format!(
                 "{}: invalid config: {}",
                 kind.type_name(),
                 messages.join(" ; ")
@@ -199,7 +199,7 @@ macro_rules! reg_node {
                 _options: Option<&config::Config>,
             ) -> Result<Box<dyn FlowNodeBehavior>> {
                 let cfg = RegNodeConfig::deserialize(&config.rest).map_err(|e| {
-                    EdgelinkError::BadFlowsJson(format!("{}: invalid config: {e}", $type_name))
+                    PnexFlowError::BadFlowsJson(format!("{}: invalid config: {e}", $type_name))
                 })?;
                 cfg.validate($kind)?;
                 Ok(Box::new($struct_name {

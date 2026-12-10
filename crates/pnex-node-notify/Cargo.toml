@@ -8,9 +8,9 @@ description = "PNEX flow node — multi-channel notification (websocket/webhook)
 [dependencies]
 pnex-core = { workspace = true }
 pnex-notify = { workspace = true }
-edgelink-core = { path = "../../vendor/edgelinkd/crates/core", default-features = false, features = ["core", "js"] }
-edgelink-macro = { path = "../../vendor/edgelinkd/crates/macro" }
-# Only for the factory's Option<&config::Config> type — same features as edgelink-core
+pnex-flow-core = { path = "../../vendor/pnex-flow/crates/core", default-features = false, features = ["core", "js"] }
+pnex-flow-macro = { path = "../../vendor/pnex-flow/crates/macro" }
+# Only for the factory's Option<&config::Config> type — same features as pnex-flow-core
 config = { version = "0.15", default-features = false, features = ["convert-case", "toml"] }
 serde = { workspace = true }
 serde_json = { workspace = true }

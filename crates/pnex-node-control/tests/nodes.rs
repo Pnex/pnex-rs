@@ -3,7 +3,7 @@
 //! vendor's silent degradation into an `unknown` node is exactly what
 //! these tests make impossible.
 
-use edgelink_core::runtime::registry::RegistryBuilder;
+use pnex_flow_core::runtime::registry::RegistryBuilder;
 
 #[test]
 fn registry_contains_the_three_cards() {
@@ -38,7 +38,7 @@ fn reg_flows(type_name: &str, extra: serde_json::Value) -> String {
     .to_string()
 }
 
-fn build_flows(json: String) -> edgelink_core::Result<()> {
+fn build_flows(json: String) -> pnex_flow_core::Result<()> {
     let reg = RegistryBuilder::default().build().expect("registry");
     let rt = tokio::runtime::Builder::new_current_thread()
         .enable_all()
@@ -47,7 +47,7 @@ fn build_flows(json: String) -> edgelink_core::Result<()> {
     rt.block_on(async move {
         // The full engine build guarantees fail-loud: without the crate
         // linked, the type would fall back to `unknown` (warn only).
-        edgelink_core::runtime::engine::Engine::with_json_string(&reg, json, None)?;
+        pnex_flow_core::runtime::engine::Engine::with_json_string(&reg, json, None)?;
         Ok(())
     })
 }

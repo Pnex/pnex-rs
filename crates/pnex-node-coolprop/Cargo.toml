@@ -9,11 +9,11 @@ description = "PNEX flow node — in-process thermophysical properties (pnex-coo
 pnex-core = { workspace = true }
 # In-process CoolProp: linked by this node crate → pnex-flow-runtime (mode B:
 # never in pnex-backend... except as a "calculation lib" outside the engine —
-# the rule applies to edgelinkd and the node crates).
+# the rule applies to pnex-flow and the node crates).
 pnex-coolprop = { workspace = true }
-edgelink-core = { path = "../../vendor/edgelinkd/crates/core", default-features = false, features = ["core", "js"] }
-edgelink-macro = { path = "../../vendor/edgelinkd/crates/macro" }
-# Only for the factory's Option<&config::Config> type — same features as edgelink-core
+pnex-flow-core = { path = "../../vendor/pnex-flow/crates/core", default-features = false, features = ["core", "js"] }
+pnex-flow-macro = { path = "../../vendor/pnex-flow/crates/macro" }
+# Only for the factory's Option<&config::Config> type — same features as pnex-flow-core
 config = { version = "0.15", default-features = false, features = ["convert-case", "toml"] }
 serde = { workspace = true }
 serde_json = { workspace = true }

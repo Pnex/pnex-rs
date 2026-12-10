@@ -61,10 +61,10 @@ members = [
     # Creates a pod per job in its own namespace (agents.md section 3.3).
     "crates/pnex-runner",
 ]
-# Vendored EdgeLinkd (submodule) stays a separate workspace — without exclude,
+# Vendored PNeX Flow (submodule) stays a separate workspace — without exclude,
 # Cargo would attach its crates to the PNEX workspace and the
 # `workspace.dependencies` inheritance would fail.
-exclude = ["vendor/edgelinkd"]
+exclude = ["vendor/pnex-flow"]
 
 [workspace.package]
 version = "0.3.0"

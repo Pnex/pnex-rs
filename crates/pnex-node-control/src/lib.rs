@@ -1,4 +1,4 @@
-//! PNEX flow nodes — **mixed control cards** for the headless EdgeLinkd
+//! PNEX flow nodes — **mixed control cards** for the headless PNeX Flow
 //! runtime:
 //!
 //! - `pnex-reg-tt-heat`: on/off heating (value hysteresis + anti

@@ -1,4 +1,4 @@
-//! Custom EdgeLinkd node `pnex-starlark` — sandboxed Starlark executor for
+//! Custom PNeX Flow node `pnex-starlark` — sandboxed Starlark executor for
 //! the functions of the "Functions" registry (`starlark` language).
 //!
 //! Role in the architecture:
@@ -20,16 +20,16 @@ use async_trait::async_trait;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
-// Wildcard imports like the reference plugin edgelink-nodes-dummy:
+// Wildcard imports like the reference plugin pnex-flow-nodes-dummy:
 // the `#[flow_node]` macro expands code (MetaNode, NodeFactory,
 // FlowsElement, ElementId, Context…) resolved in the module scope.
-use edgelink_core::runtime::context::*;
-use edgelink_core::runtime::flow::*;
-use edgelink_core::runtime::model::json::*;
-use edgelink_core::runtime::model::*;
-use edgelink_core::runtime::nodes::*;
-use edgelink_core::{EdgelinkError, Result};
-use edgelink_macro::*;
+use pnex_flow_core::runtime::context::*;
+use pnex_flow_core::runtime::flow::*;
+use pnex_flow_core::runtime::model::json::*;
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::runtime::nodes::*;
+use pnex_flow_core::{PnexFlowError, Result};
+use pnex_flow_macro::*;
 
 /// Anchor referenced by the `pnex-flow-runtime` binary: guarantees that
 /// linking keeps this crate's `inventory` submissions.
@@ -72,14 +72,14 @@ impl StarlarkNode {
         _options: Option<&config::Config>,
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let cfg = StarlarkNodeConfig::deserialize(&config.rest).map_err(|e| {
-            EdgelinkError::BadFlowsJson(format!("pnex-starlark: invalid config: {e}"))
+            PnexFlowError::BadFlowsJson(format!("pnex-starlark: invalid config: {e}"))
         })?;
 
         // Compiles + evaluates the module (defs only) and requires `handle`:
         // error = rejection at BUILD → `--check` pre-flight fails (400
         // engine_load) — the editor sees the real engine error at deploy.
         pnex_core::starlark_isolated::compile_check(&cfg.code)
-            .map_err(|e| EdgelinkError::BadFlowsJson(format!("pnex-starlark : {e}")))?;
+            .map_err(|e| PnexFlowError::BadFlowsJson(format!("pnex-starlark : {e}")))?;
 
         Ok(Box::new(StarlarkNode {
             base: base_node,
@@ -92,7 +92,7 @@ impl StarlarkNode {
         let incoming: serde_json::Value = {
             let m = msg.read().await;
             serde_json::to_value(&*m).map_err(|e| {
-                EdgelinkError::InvalidOperation(format!(
+                PnexFlowError::InvalidOperation(format!(
                     "pnex-starlark [{}]: msg not serializable: {e}",
                     self.name()
                 ))
@@ -121,23 +121,23 @@ impl StarlarkNode {
         });
         let outcome = tokio::select! {
             res = exec => res.map_err(|e| {
-                EdgelinkError::InvalidOperation(format!(
+                PnexFlowError::InvalidOperation(format!(
                     "pnex-starlark [{}]: execution task: {e}",
                     self.name()
                 ))
             })?,
-            _ = cancel.cancelled() => return Err(EdgelinkError::TaskCancelled.into()),
+            _ = cancel.cancelled() => return Err(PnexFlowError::TaskCancelled.into()),
         };
         let (outcome, cpu_ns) = outcome;
         // Flow usage (D1100): failed calls count too.
         if let Some(flow) = self.flow() {
-            edgelink_core::runtime::usage::report_call(flow.id(), cpu_ns);
+            pnex_flow_core::runtime::usage::report_call(flow.id(), cpu_ns);
             if let Ok(out) = &outcome {
-                edgelink_core::runtime::usage::report_mem(flow.id(), out.heap_bytes);
+                pnex_flow_core::runtime::usage::report_mem(flow.id(), out.heap_bytes);
             }
         }
         let outcome = outcome.map_err(|e| {
-            EdgelinkError::InvalidOperation(format!("pnex-starlark [{}] : {e}", self.name()))
+            PnexFlowError::InvalidOperation(format!("pnex-starlark [{}] : {e}", self.name()))
         })?;
 
         // 3) Return mapping (same contract as the JS wrapper) → fan-out.
@@ -146,7 +146,7 @@ impl StarlarkNode {
         for (port, out) in outs.into_iter().enumerate() {
             if let Some(v) = out {
                 let variant: Variant = serde_json::from_value(v).map_err(|e| {
-                    EdgelinkError::InvalidOperation(format!(
+                    PnexFlowError::InvalidOperation(format!(
                         "pnex-starlark [{}]: output not convertible: {e}",
                         self.name()
                     ))
@@ -198,7 +198,7 @@ mod tests {
 
     #[test]
     fn node_is_in_the_registry() {
-        let reg = edgelink_core::runtime::registry::RegistryBuilder::default()
+        let reg = pnex_flow_core::runtime::registry::RegistryBuilder::default()
             .build()
             .expect("registry");
         let meta = reg

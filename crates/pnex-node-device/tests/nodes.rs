@@ -143,7 +143,7 @@ async fn o2_client_reads_and_writes() {
 
 #[test]
 fn registry_contains_the_device_nodes() {
-    use edgelink_core::runtime::registry::RegistryBuilder;
+    use pnex_flow_core::runtime::registry::RegistryBuilder;
     let reg = RegistryBuilder::default().build().expect("registry");
     for type_name in [
         "pnex-device-read",

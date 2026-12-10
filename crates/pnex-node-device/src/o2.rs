@@ -15,7 +15,7 @@
 use std::time::Duration;
 
 use base64::Engine;
-use edgelink_core::EdgelinkError;
+use pnex_flow_core::PnexFlowError;
 use prost::Message;
 
 /// Client HTTP OpenObserve — auth Basic racine, timeout 10 s.
@@ -31,7 +31,7 @@ pub type LastSample = (f64, i64);
 impl O2Client {
     /// Built from the runtime env. Typed error if a variable
     /// is missing (node rejected at build → flow not deployed, visible cause).
-    pub fn from_env() -> Result<Self, EdgelinkError> {
+    pub fn from_env() -> Result<Self, PnexFlowError> {
         let missing = [
             "OPENOBSERVE_URL",
             "OPENOBSERVE_ROOT_EMAIL",
@@ -42,7 +42,7 @@ impl O2Client {
         .collect::<Vec<_>>()
         .join(", ");
         if !missing.is_empty() {
-            return Err(EdgelinkError::InvalidOperation(format!(
+            return Err(PnexFlowError::InvalidOperation(format!(
                 "pnex-device/metric: missing environment variables: {missing} \
                  (supervisor allowlist)"
             )));
@@ -53,7 +53,7 @@ impl O2Client {
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(10))
             .build()
-            .map_err(|e| EdgelinkError::InvalidOperation(format!("O2 client: {e}")))?;
+            .map_err(|e| PnexFlowError::InvalidOperation(format!("O2 client: {e}")))?;
         let basic = base64::engine::general_purpose::STANDARD.encode(format!("{email}:{password}"));
         Ok(Self { base, basic, http })
     }

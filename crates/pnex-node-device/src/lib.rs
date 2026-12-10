@@ -1,5 +1,5 @@
 //! PNEX **Phase 6** flow nodes (device reads → calculation → OpenObserve
-//! metric) for the headless EdgeLinkd runtime — structs registered
+//! metric) for the headless PNeX Flow runtime — structs registered
 //! through `inventory`, typed build, boundary contracts, secrets from env
 //! only.
 //!

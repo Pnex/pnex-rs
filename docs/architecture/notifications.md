@@ -102,7 +102,7 @@ Le port `trigger` est obligatoire (D67). Une fonction logique y branche sa sorti
 
 - Un message de topic `trigger` met à jour le gate. Il ne passe jamais vers l'aval.
 - La coercion suit Node-RED : booléens, nombres non nuls, chaînes `"true"`/`"false"`/`"1"`/`"0"`. Toute autre valeur désarme.
-- Un `true` sur un set en attente lance le rendu après `COMMIT_GRACE` (250 ms). Les données qui arrivent pendant ce délai mettent le set à jour. Raison : l'ordre du fan-out d'edgelink n'est pas garanti.
+- Un `true` sur un set en attente lance le rendu après `COMMIT_GRACE` (250 ms). Les données qui arrivent pendant ce délai mettent le set à jour. Raison : l'ordre du fan-out de pnex-flow n'est pas garanti.
 - Un modèle sans variable envoie sur le front montant du trigger. Un `true` maintenu n'envoie rien de plus. Un `false` réarme le front suivant.
 
 L'anti-spam est optionnel : au plus N envois par fenêtre de D secondes. En mode ancres, un envoi bloqué est différé, jamais perdu. Sans ancre, un envoi bloqué est abandonné.

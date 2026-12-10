@@ -42,13 +42,13 @@ use serde::Deserialize;
 use tokio::sync::{Mutex, OnceCell};
 use tokio_util::sync::CancellationToken;
 
-use edgelink_core::runtime::context::*;
-use edgelink_core::runtime::flow::*;
-use edgelink_core::runtime::model::json::*;
-use edgelink_core::runtime::model::*;
-use edgelink_core::runtime::nodes::*;
-use edgelink_core::{EdgelinkError, Result};
-use edgelink_macro::*;
+use pnex_flow_core::runtime::context::*;
+use pnex_flow_core::runtime::flow::*;
+use pnex_flow_core::runtime::model::json::*;
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::runtime::nodes::*;
+use pnex_flow_core::{PnexFlowError, Result};
+use pnex_flow_macro::*;
 
 use pnex_core::camera::{layer_id_of, AnnotationBatch, FrameAnnotation};
 use pnex_core::vision::{
@@ -189,12 +189,12 @@ impl VisionDetectNode {
         _options: Option<&config::Config>,
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let cfg = DetectNodeConfig::deserialize(&config.rest)
-            .map_err(|e| EdgelinkError::BadFlowsJson(format!("{NODE} : invalid config : {e}")))?;
+            .map_err(|e| PnexFlowError::BadFlowsJson(format!("{NODE} : invalid config : {e}")))?;
         let emit = match cfg.emit.as_str() {
             "" | "on_detection" => VisionEmit::OnDetection,
             "always" => VisionEmit::Always,
             other => {
-                return Err(EdgelinkError::BadFlowsJson(format!(
+                return Err(PnexFlowError::BadFlowsJson(format!(
                     "{NODE} : unknown emit mode `{other}`"
                 ))
                 .into())
@@ -213,10 +213,10 @@ impl VisionDetectNode {
             review_every_secs: cfg.review_every_secs,
         };
         if let Some((code, message)) = check.check() {
-            return Err(EdgelinkError::BadFlowsJson(format!("{NODE} [{code}] : {message}")).into());
+            return Err(PnexFlowError::BadFlowsJson(format!("{NODE} [{code}] : {message}")).into());
         }
         if cfg.pnex_org_id <= 0 {
-            return Err(EdgelinkError::BadFlowsJson(format!(
+            return Err(PnexFlowError::BadFlowsJson(format!(
                 "{NODE} : pnex_org_id missing from the artifact (redeploy the flow)"
             ))
             .into());
@@ -225,36 +225,36 @@ impl VisionDetectNode {
             .ok()
             .filter(|u| !u.trim().is_empty())
             .ok_or_else(|| {
-                EdgelinkError::InvalidOperation(format!(
+                PnexFlowError::InvalidOperation(format!(
                     "{NODE} [camera_bus_unavailable] : VALKEY_URL is not set in the runtime environment"
                 ))
             })?;
         let client = redis::Client::open(url.as_str()).map_err(|e| {
-            EdgelinkError::InvalidOperation(format!("{NODE} : invalid VALKEY_URL: {e}"))
+            PnexFlowError::InvalidOperation(format!("{NODE} : invalid VALKEY_URL: {e}"))
         })?;
         let valkey = redis::aio::ConnectionManager::new_lazy_with_config(
             client,
             redis::aio::ConnectionManagerConfig::new(),
         )
-        .map_err(|e| EdgelinkError::InvalidOperation(format!("{NODE} : valkey client: {e}")))?;
+        .map_err(|e| PnexFlowError::InvalidOperation(format!("{NODE} : valkey client: {e}")))?;
         let model_url = std::env::var("PNEX_FLOW_MODEL_URL").map_err(|_| {
-            EdgelinkError::InvalidOperation(format!(
+            PnexFlowError::InvalidOperation(format!(
                 "{NODE} : PNEX_FLOW_MODEL_URL is not set in the runtime environment \
                  (runtime_token not configured on the server?)"
             ))
         })?;
         let token = std::env::var("PNEX_FLOW_WRITE_TOKEN").map_err(|_| {
-            EdgelinkError::InvalidOperation(format!(
+            PnexFlowError::InvalidOperation(format!(
                 "{NODE} : PNEX_FLOW_WRITE_TOKEN is not set in the runtime environment"
             ))
         })?;
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(120))
             .build()
-            .map_err(|e| EdgelinkError::InvalidOperation(format!("{NODE} : http client: {e}")))?;
+            .map_err(|e| PnexFlowError::InvalidOperation(format!("{NODE} : http client: {e}")))?;
         let layer_url = if cfg.record_layer {
             Some(std::env::var("PNEX_FLOW_ANNOTATION_URL").map_err(|_| {
-                EdgelinkError::InvalidOperation(format!(
+                PnexFlowError::InvalidOperation(format!(
                     "{NODE} : PNEX_FLOW_ANNOTATION_URL is not set in the runtime environment \
                      (server older than the annotation layers?)"
                 ))

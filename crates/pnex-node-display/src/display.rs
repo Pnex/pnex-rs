@@ -14,13 +14,13 @@ use async_trait::async_trait;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
-use edgelink_core::runtime::context::*;
-use edgelink_core::runtime::flow::*;
-use edgelink_core::runtime::model::json::*;
-use edgelink_core::runtime::model::*;
-use edgelink_core::runtime::nodes::*;
-use edgelink_core::{EdgelinkError, Result};
-use edgelink_macro::*;
+use pnex_flow_core::runtime::context::*;
+use pnex_flow_core::runtime::flow::*;
+use pnex_flow_core::runtime::model::json::*;
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::runtime::nodes::*;
+use pnex_flow_core::{PnexFlowError, Result};
+use pnex_flow_macro::*;
 
 #[derive(Debug, Deserialize)]
 struct DisplayNodeConfig {
@@ -45,10 +45,10 @@ impl PnexDisplayNode {
         _options: Option<&config::Config>,
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let cfg = DisplayNodeConfig::deserialize(&config.rest).map_err(|e| {
-            EdgelinkError::BadFlowsJson(format!("pnex-display: invalid config: {e}"))
+            PnexFlowError::BadFlowsJson(format!("pnex-display: invalid config: {e}"))
         })?;
         if cfg.pnex_node_id.trim().is_empty() {
-            return Err(EdgelinkError::BadFlowsJson(
+            return Err(PnexFlowError::BadFlowsJson(
                 "pnex-display: pnex_node_id missing from the artefact (redeploy the flow)".into(),
             )
             .into());
@@ -82,7 +82,7 @@ impl PnexDisplayNode {
             let name = self.name();
             engine
                 .debug_channel()
-                .send(edgelink_core::runtime::debug_channel::DebugMessage {
+                .send(pnex_flow_core::runtime::debug_channel::DebugMessage {
                     // RAW canvas id (not the engine hash): direct match with
                     // the editor node for the live badge.
                     id: self.config.pnex_node_id.clone(),

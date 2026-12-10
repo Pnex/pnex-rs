@@ -1,4 +1,4 @@
-//! Custom EdgeLinkd node `pnex-http-fetch` (C1a) — configurable "curl-like"
+//! Custom PNeX Flow node `pnex-http-fetch` (C1a) — configurable "curl-like"
 //! HTTP client request (D48 amendment, edge.md §2.3, 2026-09-15: everyday
 //! web collection is a simple flow block, not a domain).
 //!
@@ -35,13 +35,13 @@ use async_trait::async_trait;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
-use edgelink_core::runtime::context::*;
-use edgelink_core::runtime::flow::*;
-use edgelink_core::runtime::model::json::*;
-use edgelink_core::runtime::model::*;
-use edgelink_core::runtime::nodes::*;
-use edgelink_core::{EdgelinkError, Result};
-use edgelink_macro::*;
+use pnex_flow_core::runtime::context::*;
+use pnex_flow_core::runtime::flow::*;
+use pnex_flow_core::runtime::model::json::*;
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::runtime::nodes::*;
+use pnex_flow_core::{PnexFlowError, Result};
+use pnex_flow_macro::*;
 
 use pnex_core::{
     HttpFetchAuth, HttpFetchMethod, HttpFetchNodeConfig, HttpFetchOnError, SecretSlot,
@@ -84,13 +84,13 @@ fn build_client(cfg: &HttpFetchNodeConfig, proxy_password: &str) -> Result<reqwe
                     pnex_core::egress::check_url(&u)
                 });
             if let Some(code) = refused {
-                return Err(EdgelinkError::BadFlowsJson(format!(
+                return Err(PnexFlowError::BadFlowsJson(format!(
                     "pnex-http-fetch: proxy \"{url}\" refused ({code})"
                 ))
                 .into());
             }
             let mut proxy = reqwest::Proxy::all(url).map_err(|e| {
-                EdgelinkError::BadFlowsJson(format!(
+                PnexFlowError::BadFlowsJson(format!(
                     "pnex-http-fetch: invalid proxy \"{url}\": {e}"
                 ))
             })?;
@@ -101,7 +101,7 @@ fn build_client(cfg: &HttpFetchNodeConfig, proxy_password: &str) -> Result<reqwe
         }
     }
     Ok(builder.build().map_err(|e| {
-        EdgelinkError::BadFlowsJson(format!("pnex-http-fetch: cannot build HTTP client: {e}"))
+        PnexFlowError::BadFlowsJson(format!("pnex-http-fetch: cannot build HTTP client: {e}"))
     })?)
 }
 
@@ -193,7 +193,7 @@ impl PnexHttpFetchNode {
         _options: Option<&config::Config>,
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let cfg = HttpFetchNodeConfig::deserialize(&config.rest).map_err(|e| {
-            EdgelinkError::BadFlowsJson(format!("pnex-http-fetch: invalid config: {e}"))
+            PnexFlowError::BadFlowsJson(format!("pnex-http-fetch: invalid config: {e}"))
         })?;
         let org_id = Stamps::deserialize(&config.rest)
             .unwrap_or_default()
@@ -215,7 +215,7 @@ impl PnexHttpFetchNode {
             match (url, token) {
                 (Some(url), Some(token)) => Some((url, token)),
                 _ => {
-                    return Err(EdgelinkError::InvalidOperation(
+                    return Err(PnexFlowError::InvalidOperation(
                         "pnex-http-fetch: PNEX_FLOW_SECRET_URL/PNEX_FLOW_WRITE_TOKEN missing \
                          from the runtime environment (runtime_token not configured on the \
                          server?)"
@@ -298,7 +298,7 @@ impl PnexHttpFetchNode {
         cancel: CancellationToken,
     ) -> Result<()> {
         match self.config.on_error {
-            HttpFetchOnError::Reject => Err(EdgelinkError::InvalidOperation(format!(
+            HttpFetchOnError::Reject => Err(PnexFlowError::InvalidOperation(format!(
                 "pnex-http-fetch [{}] : {reason}",
                 self.name()
             ))
@@ -355,7 +355,7 @@ impl PnexHttpFetchNode {
                 let payload = msg.read().await.get("payload").cloned();
                 let json = match payload {
                     Some(v) => serde_json::to_value(&v).map_err(|e| {
-                        EdgelinkError::InvalidOperation(format!(
+                        PnexFlowError::InvalidOperation(format!(
                             "pnex-http-fetch [{}]: payload not serializable: {e}",
                             self.name()
                         ))
@@ -368,7 +368,7 @@ impl PnexHttpFetchNode {
                     serde_json::Value::Null => None,
                     other => Some((
                         serde_json::to_string(&other).map_err(|e| {
-                            EdgelinkError::InvalidOperation(format!(
+                            PnexFlowError::InvalidOperation(format!(
                                 "pnex-http-fetch [{}]: cannot serialize JSON body: {e}",
                                 self.name()
                             ))
@@ -385,7 +385,7 @@ impl PnexHttpFetchNode {
             HttpFetchMethod::Post => b"POST",
         })
         .map_err(|e| {
-            EdgelinkError::InvalidOperation(format!(
+            PnexFlowError::InvalidOperation(format!(
                 "pnex-http-fetch [{}]: invalid method: {e}",
                 self.name()
             ))
@@ -468,7 +468,7 @@ impl PnexHttpFetchNode {
         }
         let mut bytes: Vec<u8> = Vec::new();
         while let Some(chunk) = resp.chunk().await.map_err(|e| {
-            EdgelinkError::InvalidOperation(format!(
+            PnexFlowError::InvalidOperation(format!(
                 "pnex-http-fetch [{}]: body read interrupted: {e}",
                 self.name()
             ))
@@ -528,11 +528,11 @@ fn url_on_origin(base: &str, candidate: Option<&str>) -> std::result::Result<Str
     Ok(url.into())
 }
 
-/// serde_json ↔ Variant boundary of the edgelink model (pnex-node-device
+/// serde_json ↔ Variant boundary of the pnex_flow model (pnex-node-device
 /// calc.rs pattern) — never a panic on an unexpected value.
 fn variant_from_json(json: serde_json::Value) -> Result<Variant> {
     Ok(serde_json::from_value(json).map_err(|e| {
-        EdgelinkError::InvalidOperation(format!("pnex-http-fetch: value not convertible: {e}"))
+        PnexFlowError::InvalidOperation(format!("pnex-http-fetch: value not convertible: {e}"))
     })?)
 }
 
@@ -568,8 +568,8 @@ impl FlowNodeBehavior for PnexHttpFetchNode {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use edgelink_core::runtime::registry::RegistryBuilder;
     use pnex_core::{HttpFetchHeader, HttpFetchProxy};
+    use pnex_flow_core::runtime::registry::RegistryBuilder;
 
     #[test]
     fn node_is_in_the_registry() {

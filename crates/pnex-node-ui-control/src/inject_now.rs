@@ -15,13 +15,13 @@ use futures_util::StreamExt;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
-use edgelink_core::runtime::context::*;
-use edgelink_core::runtime::flow::*;
-use edgelink_core::runtime::model::json::*;
-use edgelink_core::runtime::model::*;
-use edgelink_core::runtime::nodes::*;
-use edgelink_core::{EdgelinkError, Result};
-use edgelink_macro::*;
+use pnex_flow_core::runtime::context::*;
+use pnex_flow_core::runtime::flow::*;
+use pnex_flow_core::runtime::model::json::*;
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::runtime::nodes::*;
+use pnex_flow_core::{PnexFlowError, Result};
+use pnex_flow_macro::*;
 
 use pnex_core::flow::{run_now_channel, RunNowEvent};
 
@@ -74,9 +74,9 @@ impl InjectNowNode {
         _options: Option<&config::Config>,
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let cfg = NodeConfig::deserialize(&config.rest)
-            .map_err(|e| EdgelinkError::BadFlowsJson(format!("{NODE} : invalid config : {e}")))?;
+            .map_err(|e| PnexFlowError::BadFlowsJson(format!("{NODE} : invalid config : {e}")))?;
         if cfg.pnex_org_id <= 0 || cfg.pnex_flow_id <= 0 || cfg.inject_of.is_empty() {
-            return Err(EdgelinkError::BadFlowsJson(format!(
+            return Err(PnexFlowError::BadFlowsJson(format!(
                 "{NODE} : org, flow or inject node missing from the artifact (redeploy the flow)"
             ))
             .into());
@@ -85,12 +85,12 @@ impl InjectNowNode {
             .ok()
             .filter(|u| !u.trim().is_empty())
             .ok_or_else(|| {
-                EdgelinkError::InvalidOperation(format!(
+                PnexFlowError::InvalidOperation(format!(
                     "{NODE} [run_now_bus_unavailable] : VALKEY_URL is not set in the runtime environment"
                 ))
             })?;
         let client = redis::Client::open(url.as_str()).map_err(|e| {
-            EdgelinkError::InvalidOperation(format!("{NODE} : invalid VALKEY_URL: {e}"))
+            PnexFlowError::InvalidOperation(format!("{NODE} : invalid VALKEY_URL: {e}"))
         })?;
         Ok(Box::new(InjectNowNode {
             base: base_node,

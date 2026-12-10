@@ -1,4 +1,4 @@
-//! Custom EdgeLinkd node `pnex-notify` (D49–D54) — multi-channel
+//! Custom PNeX Flow node `pnex-notify` (D49–D54) — multi-channel
 //! notification rendered from an org minijinja template.
 //!
 //! D50 doctrine (snapshot at deploy): this node carries in the artefact a
@@ -63,13 +63,13 @@ use async_trait::async_trait;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
-use edgelink_core::runtime::context::*;
-use edgelink_core::runtime::flow::*;
-use edgelink_core::runtime::model::json::*;
-use edgelink_core::runtime::model::*;
-use edgelink_core::runtime::nodes::*;
-use edgelink_core::{EdgelinkError, Result};
-use edgelink_macro::*;
+use pnex_flow_core::runtime::context::*;
+use pnex_flow_core::runtime::flow::*;
+use pnex_flow_core::runtime::model::json::*;
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::runtime::nodes::*;
+use pnex_flow_core::{PnexFlowError, Result};
+use pnex_flow_macro::*;
 
 /// Anchor referenced by the `pnex-flow-runtime` binary: guarantees that
 /// linking keeps this crate's `inventory` submissions.
@@ -294,7 +294,7 @@ impl PnexNotifyNode {
             } else {
                 ""
             };
-            EdgelinkError::BadFlowsJson(format!("pnex-notify: invalid config: {e}{hint}"))
+            PnexFlowError::BadFlowsJson(format!("pnex-notify: invalid config: {e}{hint}"))
         })?;
         ensure_trigger_wired(&cfg)?;
         let mut resolved = Vec::with_capacity(cfg.channels.len());
@@ -321,14 +321,14 @@ impl PnexNotifyNode {
                 // Coordinates injected by the supervisor ( FlowSettings
                 // .notify_deliver → apply_runtime_env). Never in flows.json.
                 let url = std::env::var("PNEX_NOTIFY_DELIVER_URL").map_err(|_| {
-                    EdgelinkError::InvalidOperation(
+                    PnexFlowError::InvalidOperation(
                         "pnex-notify: PNEX_NOTIFY_DELIVER_URL missing from the runtime \
                          environment (internal_token not configured on the server?)"
                             .into(),
                     )
                 })?;
                 let token = std::env::var("PNEX_NOTIFY_DELIVER_TOKEN").map_err(|_| {
-                    EdgelinkError::InvalidOperation(
+                    PnexFlowError::InvalidOperation(
                         "pnex-notify: PNEX_NOTIFY_DELIVER_TOKEN missing from the runtime \
                          environment"
                             .into(),
@@ -360,7 +360,7 @@ impl PnexNotifyNode {
                     .filter(|v| !v.is_empty());
                 match (url, token) {
                     (Some(url), Some(token)) => Some((url, token)),
-                    _ => return Err(EdgelinkError::InvalidOperation(
+                    _ => return Err(PnexFlowError::InvalidOperation(
                         "pnex-notify: PNEX_FLOW_SECRET_URL/PNEX_FLOW_WRITE_TOKEN missing from the \
                          runtime environment (runtime_token not configured on the server?)"
                             .into(),
@@ -380,7 +380,7 @@ impl PnexNotifyNode {
             ) {
                 (Ok(url), Ok(token)) if !url.is_empty() && !token.is_empty() => Some((url, token)),
                 _ => {
-                    return Err(EdgelinkError::InvalidOperation(
+                    return Err(PnexFlowError::InvalidOperation(
                         "pnex-notify: PNEX_FLOW_MEDIA_URL/PNEX_FLOW_WRITE_TOKEN missing from the \
                          runtime environment (attachment configured)"
                             .into(),
@@ -398,7 +398,7 @@ impl PnexNotifyNode {
                     url.replace("/internal/notify/journal", "/internal/notify/recipient"),
                     token.clone(),
                 )),
-                (false, None) => return Err(EdgelinkError::InvalidOperation(
+                (false, None) => return Err(PnexFlowError::InvalidOperation(
                     "pnex-notify: PNEX_NOTIFY_JOURNAL_URL/_DELIVER_TOKEN missing from the runtime \
                      environment (recipient read from the message)"
                         .into(),
@@ -529,7 +529,7 @@ impl PnexNotifyNode {
             let m = msg.read().await;
             let payload = match m.get("payload").cloned() {
                 Some(v) => serde_json::to_value(&v).map_err(|e| {
-                    EdgelinkError::InvalidOperation(format!(
+                    PnexFlowError::InvalidOperation(format!(
                         "pnex-notify [{}] : payload is not serializable: {e}",
                         self.name()
                     ))
@@ -656,7 +656,7 @@ impl PnexNotifyNode {
             Ok(m) => m,
             Err(e) => {
                 if self.config.strict {
-                    return Err(EdgelinkError::InvalidOperation(format!(
+                    return Err(PnexFlowError::InvalidOperation(format!(
                         "pnex-notify [{}] : render failed: {e}",
                         self.name()
                     ))
@@ -802,7 +802,7 @@ impl PnexNotifyNode {
                 }
                 Err(e) => {
                     if self.config.strict {
-                        return Err(EdgelinkError::InvalidOperation(format!(
+                        return Err(PnexFlowError::InvalidOperation(format!(
                             "pnex-notify [{}] : send on \"{kind}\" failed: {e}",
                             self.name()
                         ))
@@ -1069,7 +1069,7 @@ fn ensure_trigger_wired(cfg: &PnexNotifyNodeConfig) -> Result<()> {
     if cfg.trigger {
         return Ok(());
     }
-    Err(EdgelinkError::BadFlowsJson(
+    Err(PnexFlowError::BadFlowsJson(
         "pnex-notify: the trigger input is not wired — wire a boolean logic-function output \
          to the trigger anchor (mandatory anti-spam gate) and redeploy the flow"
             .into(),
@@ -1147,7 +1147,7 @@ mod tests {
         assert_eq!(attachment_id(&ctx, "n"), None);
         assert_eq!(attachment_id(&ctx, "missing"), None);
     }
-    use edgelink_core::runtime::registry::RegistryBuilder;
+    use pnex_flow_core::runtime::registry::RegistryBuilder;
 
     #[test]
     fn node_is_in_the_registry() {

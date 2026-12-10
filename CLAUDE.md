@@ -191,7 +191,7 @@ Cause réelle, 5ᵉ fois : un build Rust lancé depuis un terminal vit dans le c
 
 ## graphify
 
-This project has a graphify knowledge graph at `graphify-out/` (code AST + semantic layer of the docs, EXTRACTED/INFERRED audit trail; size and build commit in the header of `GRAPH_REPORT.md`). `.graphifyignore` excludes `vendor/CoolProp` and `vendor/patches`; `vendor/edgelinkd` stays in. Use it by default for understanding the codebase:
+This project has a graphify knowledge graph at `graphify-out/` (code AST + semantic layer of the docs, EXTRACTED/INFERRED audit trail; size and build commit in the header of `GRAPH_REPORT.md`). `.graphifyignore` excludes `vendor/CoolProp` and `vendor/patches`; `vendor/pnex-flow` stays in. Use it by default for understanding the codebase:
 
 - Before answering architecture or codebase questions, read `graphify-out/GRAPH_REPORT.md` for god nodes and community structure. Decision register: D1–D72 in `docs/journal/inventory.md` §0, every later Dn in the « Décisions » section of its domain doc (`docs/architecture/*.md`, STE template), product decisions #n in `roadmap.md` §4
 - For cross-module "how does X relate to Y" questions, prefer `graphify query "<question>"`, `graphify path "<A>" "<B>"`, or `graphify explain "<concept>"` over grep — these traverse the graph's edges instead of scanning files. The docs use the UI lexicon (`design-system.md` §7): query with those words (« Table », not « dataset »)

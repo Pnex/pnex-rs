@@ -9,8 +9,8 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use edgelink_core::runtime::model::json::RedFlowNodeConfig;
-use edgelink_core::{EdgelinkError, Result};
+use pnex_flow_core::runtime::model::json::RedFlowNodeConfig;
+use pnex_flow_core::{PnexFlowError, Result};
 
 use pnex_core::flow::FLOW_TOKEN_HEADER;
 use pnex_core::ontology::flow::FlowNodeRef;
@@ -46,16 +46,16 @@ impl BackendProxy {
         timeout: Duration,
     ) -> Result<Self> {
         let c = Common::deserialize(&config.rest)
-            .map_err(|e| EdgelinkError::BadFlowsJson(format!("{kind} : invalid config : {e}")))?;
+            .map_err(|e| PnexFlowError::BadFlowsJson(format!("{kind} : invalid config : {e}")))?;
         if c.pnex_org_id <= 0 || c.pnex_flow_id <= 0 {
-            return Err(EdgelinkError::BadFlowsJson(format!(
+            return Err(PnexFlowError::BadFlowsJson(format!(
                 "{kind} : pnex_org_id / pnex_flow_id missing from the artifact (redeploy the flow)"
             ))
             .into());
         }
         let env = |k: &str| {
             std::env::var(k).map_err(|_| {
-                EdgelinkError::InvalidOperation(format!(
+                PnexFlowError::InvalidOperation(format!(
                     "{kind} : {k} is not set in the runtime environment"
                 ))
             })
@@ -63,7 +63,7 @@ impl BackendProxy {
         let http = reqwest::Client::builder()
             .timeout(timeout)
             .build()
-            .map_err(|e| EdgelinkError::InvalidOperation(format!("{kind} : http client: {e}")))?;
+            .map_err(|e| PnexFlowError::InvalidOperation(format!("{kind} : http client: {e}")))?;
         Ok(Self {
             kind,
             node: FlowNodeRef {

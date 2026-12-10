@@ -364,12 +364,12 @@ mod runtime_log_tests {
 
     #[test]
     fn json_log_line_keeps_its_level() {
-        let line = r#"{"ts":1,"level":"INFO","target":"edgelink_core","message":"flow started"}"#;
+        let line = r#"{"ts":1,"level":"INFO","target":"pnex_flow_core","message":"flow started"}"#;
         assert_eq!(
             parse_runtime_log(line),
             Some(RuntimeLog {
                 level: tracing::Level::INFO,
-                target: "edgelink_core".into(),
+                target: "pnex_flow_core".into(),
                 message: "flow started".into(),
             })
         );
@@ -388,7 +388,7 @@ mod runtime_log_tests {
     fn load_noise_is_benign_real_warnings_are_not() {
         let warn = |message: &str| RuntimeLog {
             level: tracing::Level::WARN,
-            target: "edgelink_core".into(),
+            target: "pnex_flow_core".into(),
             message: message.into(),
         };
         assert!(is_benign(&warn(

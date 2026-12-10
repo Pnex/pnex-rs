@@ -1,4 +1,4 @@
-//! The engine farm: **one edgelinkd `Engine` per deployed flow** — 1 tab
+//! The engine farm: **one pnex-flow `Engine` per deployed flow** — 1 tab
 //! of the artifact = 1 engine in the same process.
 //!
 //! Why a farm: the vendor loads its array all-or-nothing
@@ -23,8 +23,8 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use edgelink_core::runtime::engine::Engine;
-use edgelink_core::runtime::registry::RegistryHandle;
+use pnex_flow_core::runtime::engine::Engine;
+use pnex_flow_core::runtime::registry::RegistryHandle;
 use serde_json::Value;
 
 /// A tab of the artifact isolated with its nodes — the unit of deployment.

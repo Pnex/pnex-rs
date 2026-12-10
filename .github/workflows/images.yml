@@ -76,7 +76,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-          # vendor/edgelinkd is part of the build context (COPY . .).
+          # vendor/pnex-flow is part of the build context (COPY . .).
           submodules: true
       - name: Commit
         id: sha

@@ -10,7 +10,7 @@
 
 use std::time::Duration;
 
-use edgelink_core::{EdgelinkError, Result};
+use pnex_flow_core::{PnexFlowError, Result};
 use redis::aio::ConnectionManager;
 
 use pnex_core::CachedSample;
@@ -40,14 +40,14 @@ impl ValkeyLastClient {
     /// Opens a client from an explicit URL (test entry point).
     pub fn open(url: &str) -> Result<Self> {
         let client = redis::Client::open(url).map_err(|e| {
-            EdgelinkError::InvalidOperation(format!("pnex-device-read : invalid VALKEY_URL: {e}"))
+            PnexFlowError::InvalidOperation(format!("pnex-device-read : invalid VALKEY_URL: {e}"))
         })?;
         let conn = ConnectionManager::new_lazy_with_config(
             client,
             redis::aio::ConnectionManagerConfig::new(),
         )
         .map_err(|e| {
-            EdgelinkError::InvalidOperation(format!(
+            PnexFlowError::InvalidOperation(format!(
                 "pnex-device-read: cannot create valkey client: {e}"
             ))
         })?;

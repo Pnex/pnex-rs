@@ -1,4 +1,4 @@
-//! Custom EdgeLinkd node `pnex-coolprop` — in-process thermophysical
+//! Custom PNeX Flow node `pnex-coolprop` — in-process thermophysical
 //! properties via [`pnex_coolprop`] (CoolProp v8.0.0 statically linked).
 //!
 //! Safeguards:
@@ -21,13 +21,13 @@ use async_trait::async_trait;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
-use edgelink_core::runtime::context::*;
-use edgelink_core::runtime::flow::*;
-use edgelink_core::runtime::model::json::*;
-use edgelink_core::runtime::model::*;
-use edgelink_core::runtime::nodes::*;
-use edgelink_core::{EdgelinkError, Result};
-use edgelink_macro::*;
+use pnex_flow_core::runtime::context::*;
+use pnex_flow_core::runtime::flow::*;
+use pnex_flow_core::runtime::model::json::*;
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::runtime::nodes::*;
+use pnex_flow_core::{PnexFlowError, Result};
+use pnex_flow_macro::*;
 
 /// Anchor referenced by the `pnex-flow-runtime` binary: guarantees that
 /// linking keeps this crate's `inventory` submissions.
@@ -87,18 +87,18 @@ impl PnexCoolPropNode {
         _options: Option<&config::Config>,
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let cfg = PnexCoolPropNodeConfig::deserialize(&config.rest).map_err(|e| {
-            EdgelinkError::BadFlowsJson(format!("pnex-coolprop: invalid config: {e}"))
+            PnexFlowError::BadFlowsJson(format!("pnex-coolprop: invalid config: {e}"))
         })?;
 
         // Build-time contracts: CoolProp names resolved (fail-fast at --check).
         if cfg.fluid_spec.trim().is_empty() {
             return Err(
-                EdgelinkError::BadFlowsJson("pnex-coolprop: fluid_spec required".into()).into(),
+                PnexFlowError::BadFlowsJson("pnex-coolprop: fluid_spec required".into()).into(),
             );
         }
         for f in [&cfg.input1, &cfg.input2] {
             if pnex_coolprop::get_param_index(f).is_err() {
-                return Err(EdgelinkError::BadFlowsJson(format!(
+                return Err(PnexFlowError::BadFlowsJson(format!(
                     "pnex-coolprop: unknown input property: {f:?}"
                 ))
                 .into());
@@ -109,7 +109,7 @@ impl PnexCoolPropNode {
             let derived = pnex_core::thermo_quantity(o)
                 .is_some_and(|q| q.derivation != pnex_core::ThermoDerivation::Direct);
             if !derived && pnex_coolprop::get_param_index(o).is_err() {
-                return Err(EdgelinkError::BadFlowsJson(format!(
+                return Err(PnexFlowError::BadFlowsJson(format!(
                     "pnex-coolprop: unknown output: {o:?}"
                 ))
                 .into());
@@ -123,8 +123,8 @@ impl PnexCoolPropNode {
         }))
     }
 
-    fn reject(&self, what: impl std::fmt::Display) -> EdgelinkError {
-        EdgelinkError::InvalidOperation(format!("pnex-coolprop [{}] : {what}", self.name()))
+    fn reject(&self, what: impl std::fmt::Display) -> PnexFlowError {
+        PnexFlowError::InvalidOperation(format!("pnex-coolprop [{}] : {what}", self.name()))
     }
 
     /// Latches the input values carried by one message: a scalar on a named
@@ -220,7 +220,7 @@ impl PnexCoolPropNode {
             let m = msg.read().await;
             let payload = match m.get("payload").cloned() {
                 Some(v) => Some(serde_json::to_value(&v).map_err(|e| {
-                    EdgelinkError::InvalidOperation(format!(
+                    PnexFlowError::InvalidOperation(format!(
                         "pnex-coolprop: payload not serializable: {e}"
                     ))
                 })?),
@@ -287,7 +287,7 @@ impl PnexCoolPropNode {
         // wired) are skipped.
         let to_variant = |v: serde_json::Value| -> Result<Variant> {
             serde_json::from_value(v).map_err(|e| {
-                EdgelinkError::InvalidOperation(format!(
+                PnexFlowError::InvalidOperation(format!(
                     "pnex-coolprop: result not convertible: {e}"
                 ))
                 .into()
@@ -365,7 +365,7 @@ impl FlowNodeBehavior for PnexCoolPropNode {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use edgelink_core::runtime::registry::RegistryBuilder;
+    use pnex_flow_core::runtime::registry::RegistryBuilder;
 
     #[test]
     fn node_is_in_the_registry() {

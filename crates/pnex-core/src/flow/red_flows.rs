@@ -1,5 +1,5 @@
 //! Node-RED projection: renders the typed graph as the `flows.json` entries
-//! consumed by the headless EdgeLinkd runtime (one tab per flow, custom
+//! consumed by the headless PNeX Flow runtime (one tab per flow, custom
 //! nodes carry version metadata through unknown-key preservation).
 
 use super::*;
@@ -7,7 +7,7 @@ use crate::functions::{build_js_wrapper, FunctionLanguage, FunctionResolver};
 use crate::proto::SafeState;
 
 /// Projects the typed PNEX graph to the Node-RED entries of `flows.json`
-/// (one tab + its nodes) consumed by the headless EdgeLinkd runtime.
+/// (one tab + its nodes) consumed by the headless PNeX Flow runtime.
 /// The full artifact = concatenation of the projections of all deployed
 /// flows. Version metadata is embedded on the tab and on
 /// the custom nodes (unknown keys preserved by the deserializer).
@@ -947,7 +947,7 @@ fn inject_entry(c: &InjectConfig) -> serde_json::Value {
         "props": [{"p": "payload"}],
     });
     let obj = e.as_object_mut().expect("inject entry");
-    // EdgeLinkd inherits the legacy props (`props[].v` = string value): the
+    // PNeX Flow inherits the legacy props (`props[].v` = string value): the
     // `payload` key must always exist — an empty string is enough for `date` mode.
     match c.payload {
         serde_json::Value::Null => {
@@ -955,7 +955,7 @@ fn inject_entry(c: &InjectConfig) -> serde_json::Value {
             obj.insert("payload".into(), serde_json::json!(""));
         }
         ref p => {
-            // EdgeLinkd evaluates `props[].v` as a string: the JSON payload is
+            // PNeX Flow evaluates `props[].v` as a string: the JSON payload is
             // encoded as a string (vt "json") to be re-parsed at execution.
             obj.insert("payloadType".into(), serde_json::json!("json"));
             obj.insert("payload".into(), serde_json::json!(p.to_string()));
@@ -963,7 +963,7 @@ fn inject_entry(c: &InjectConfig) -> serde_json::Value {
     }
     if let Some(t) = &c.topic {
         // The `topic` prop is only emitted if a topic exists: without `v`, the
-        // EdgeLinkd deserializer would reject the null value.
+        // PNeX Flow deserializer would reject the null value.
         if let Some(props) = obj.get_mut("props").and_then(|p| p.as_array_mut()) {
             props.push(serde_json::json!({"p": "topic", "vt": "str", "v": t}));
         }

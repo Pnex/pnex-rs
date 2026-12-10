@@ -308,7 +308,7 @@ Agents run on the org's own infrastructure, governed in one place
 
 ### Processing and scaling
 
-- **Flow runtime**: a vendored fork of EdgeLinkd plus PNeX nodes (`crates/pnex-node-*`),
+- **Flow runtime**: PNeX Flow (vendored, our hard fork of EdgeLinkd) plus PNeX nodes (`crates/pnex-node-*`),
   supervised by the server. Orgs are sharded across flow-worker pods; Valkey carries the device
   bus and live state, so API pods need no session affinity.
 - **Workers**: Loco queue in PostgreSQL. Firmware builds run in the `pnex-builder` image
@@ -343,7 +343,7 @@ Design records (in French): [`docs/architecture/`](docs/architecture) — start 
 | `crates/pnex-cli` | `pnex` admin CLI generated from the OpenAPI spec |
 | `crates/pnex-extension` | Browser agent (Chrome / Firefox), compiled to wasm |
 | `crates/pnex-mirror` | Offline copy of an org for applications (change feed, SQLite, media by hash) |
-| `crates/pnex-flow-runtime`, `pnex-node-*` | Flow engine on the vendored EdgeLinkd fork, and its nodes (device, control, camera, vision, predict, memory, notify, events, weather, Starlark…) |
+| `crates/pnex-flow-runtime`, `pnex-node-*` | Flow engine on the vendored PNeX Flow fork, and its nodes (device, control, camera, vision, predict, memory, notify, events, weather, Starlark…) |
 | `crates/pnex-media-capture`, `pnex-asr` | Stream capture chain (fetcher, RTSP, confined ffmpeg, segmenter) and speech-to-text |
 | `crates/pnex-recorder` | Desktop call and meeting recorder (tray, capture, upload, voice enrollment check) |
 | `crates/pnex-vision`, `pnex-decide` | ONNX detectors and typed decisions on `tract` |
@@ -355,7 +355,7 @@ Design records (in French): [`docs/architecture/`](docs/architecture) — start 
 | `firmware/` | PlatformIO firmware: generic ESP8266 / ESP32 / C3 / C6 / S3 / CAM, the `pnex` library, hardware-in-the-loop bench |
 | `e2e/` | Playwright suite (web), plus Linux desktop and Android harnesses |
 | `deploy/` | Dockerfiles, TLS edge, edge agent distribution |
-| `vendor/` | EdgeLinkd fork, CoolProp, patched crates |
+| `vendor/` | PNeX Flow fork, CoolProp, patched crates |
 | `docs/architecture/` | Design and decision records |
 | `docs/contracts/` | Public OpenAPI spec |
 
@@ -390,7 +390,7 @@ provider is required from the `critical` floor up
 
 ```bash
 git clone https://github.com/Pnex/pnex-rs.git && cd pnex-rs
-git submodule update --init   # vendor/edgelinkd (not recursive)
+git submodule update --init   # vendor/pnex-flow (not recursive)
 task db:up        # PostgreSQL, Rauthy, OpenObserve, Valkey, RustFS, OpenBao, headless Chrome, mailcrab
 task db:migrate
 task db:seed

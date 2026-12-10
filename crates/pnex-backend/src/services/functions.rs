@@ -1,6 +1,6 @@
 //! "Functions" service — CRUD + append-only versioning + resolution for
 //! the deploy projection + live test spawn. The backend never links
-//! edgelink: it generates the text (pnex-core) and spawns the runtime binary.
+//! pnex_flow: it generates the text (pnex-core) and spawns the runtime binary.
 //! Modelled on services/flow.rs.
 
 use std::collections::{BTreeMap, BTreeSet};

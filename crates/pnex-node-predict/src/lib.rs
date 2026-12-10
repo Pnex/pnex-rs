@@ -12,8 +12,8 @@ mod anomaly;
 mod forecast;
 pub mod series;
 
-use edgelink_core::runtime::model::*;
-use edgelink_core::{EdgelinkError, Result};
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::{PnexFlowError, Result};
 use serde::Deserialize;
 
 /// Anti-stripping anchor referenced by the `pnex-flow-runtime` binary: keeps
@@ -50,14 +50,14 @@ async fn read_input(node: &str, msg: &MsgHandle, key: &str) -> Result<(String, f
         .to_string();
     let payload = match m.get("payload") {
         Some(v) => serde_json::to_value(v).map_err(|e| {
-            EdgelinkError::InvalidOperation(format!("{node} : payload not serializable : {e}"))
+            PnexFlowError::InvalidOperation(format!("{node} : payload not serializable : {e}"))
         })?,
         None => serde_json::Value::Null,
     };
     let value = match (&payload, key.is_empty()) {
         (serde_json::Value::Object(map), false) => {
             map.get(key).and_then(scalar_of).ok_or_else(|| {
-                EdgelinkError::InvalidOperation(format!(
+                PnexFlowError::InvalidOperation(format!(
                     "{node} : payload field \"{key}\" is missing or not numeric"
                 ))
             })?
@@ -68,7 +68,7 @@ async fn read_input(node: &str, msg: &MsgHandle, key: &str) -> Result<(String, f
             } else {
                 ""
             };
-            EdgelinkError::InvalidOperation(format!("{node} : expected a numeric payload{hint}"))
+            PnexFlowError::InvalidOperation(format!("{node} : expected a numeric payload{hint}"))
         })?,
     };
     Ok((topic, value))
@@ -76,7 +76,7 @@ async fn read_input(node: &str, msg: &MsgHandle, key: &str) -> Result<(String, f
 
 fn to_variant(node: &str, v: serde_json::Value) -> Result<Variant> {
     serde_json::from_value(v).map_err(|e| {
-        EdgelinkError::InvalidOperation(format!("{node} : result not convertible : {e}")).into()
+        PnexFlowError::InvalidOperation(format!("{node} : result not convertible : {e}")).into()
     })
 }
 

@@ -17,13 +17,13 @@ use serde::Deserialize;
 use tokio::sync::Mutex;
 use tokio_util::sync::CancellationToken;
 
-use edgelink_core::runtime::context::*;
-use edgelink_core::runtime::flow::*;
-use edgelink_core::runtime::model::json::*;
-use edgelink_core::runtime::model::*;
-use edgelink_core::runtime::nodes::*;
-use edgelink_core::{EdgelinkError, Result};
-use edgelink_macro::*;
+use pnex_flow_core::runtime::context::*;
+use pnex_flow_core::runtime::flow::*;
+use pnex_flow_core::runtime::model::json::*;
+use pnex_flow_core::runtime::model::*;
+use pnex_flow_core::runtime::nodes::*;
+use pnex_flow_core::{PnexFlowError, Result};
+use pnex_flow_macro::*;
 
 use pnex_core::avi::AviWriter;
 
@@ -161,7 +161,7 @@ impl VideoRecordNode {
         _options: Option<&config::Config>,
     ) -> Result<Box<dyn FlowNodeBehavior>> {
         let cfg = RecordNodeConfig::deserialize(&config.rest)
-            .map_err(|e| EdgelinkError::BadFlowsJson(format!("{NODE} : invalid config : {e}")))?;
+            .map_err(|e| PnexFlowError::BadFlowsJson(format!("{NODE} : invalid config : {e}")))?;
         let check = pnex_core::VideoRecordConfig {
             segment_secs: cfg.segment_secs,
             max_segment_mb: cfg.max_segment_mb,
@@ -171,10 +171,10 @@ impl VideoRecordNode {
             stream: cfg.stream.clone(),
         };
         if let Some((code, message)) = check.check() {
-            return Err(EdgelinkError::BadFlowsJson(format!("{NODE} [{code}] : {message}")).into());
+            return Err(PnexFlowError::BadFlowsJson(format!("{NODE} [{code}] : {message}")).into());
         }
         if cfg.pnex_org_id <= 0 {
-            return Err(EdgelinkError::BadFlowsJson(format!(
+            return Err(PnexFlowError::BadFlowsJson(format!(
                 "{NODE} : pnex_org_id missing from the artifact (redeploy the flow)"
             ))
             .into());
@@ -184,24 +184,24 @@ impl VideoRecordNode {
             client,
             redis::aio::ConnectionManagerConfig::new(),
         )
-        .map_err(|e| EdgelinkError::InvalidOperation(format!("{NODE} : valkey client: {e}")))?;
+        .map_err(|e| PnexFlowError::InvalidOperation(format!("{NODE} : valkey client: {e}")))?;
         // Injected by the supervisor next to the device-write coordinates
         // (same host and service token) — absent = fail loud at deploy.
         let url = std::env::var("PNEX_FLOW_VIDEO_URL").map_err(|_| {
-            EdgelinkError::InvalidOperation(format!(
+            PnexFlowError::InvalidOperation(format!(
                 "{NODE} : PNEX_FLOW_VIDEO_URL is not set in the runtime environment \
                  (runtime_token not configured on the server?)"
             ))
         })?;
         let token = std::env::var("PNEX_FLOW_WRITE_TOKEN").map_err(|_| {
-            EdgelinkError::InvalidOperation(format!(
+            PnexFlowError::InvalidOperation(format!(
                 "{NODE} : PNEX_FLOW_WRITE_TOKEN is not set in the runtime environment"
             ))
         })?;
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(UPLOAD_TIMEOUT_SECS))
             .build()
-            .map_err(|e| EdgelinkError::InvalidOperation(format!("{NODE} : http client: {e}")))?;
+            .map_err(|e| PnexFlowError::InvalidOperation(format!("{NODE} : http client: {e}")))?;
         Ok(Box::new(VideoRecordNode {
             base: base_node,
             config: cfg,

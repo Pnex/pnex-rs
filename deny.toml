@@ -17,8 +17,8 @@ ignore = [
     # release upstream.
     { id = "RUSTSEC-2023-0071", reason = "rsa 0.9 via mail-auth 0.13 (DKIM): signature checks are public-key operations, the timing attack targets decryption; mail-auth 0.15+ needs mail-parser 1.0, its own lot" },
     # Unmaintained, no vulnerability, no maintained drop-in upstream.
-    { id = "RUSTSEC-2025-0141", reason = "bincode unmaintained (edgelinkd / flow nodes)" },
-    { id = "RUSTSEC-2026-0215", reason = "smallstr unmaintained (edgelinkd / flow nodes)" },
+    { id = "RUSTSEC-2025-0141", reason = "bincode unmaintained (pnex-flow / flow nodes)" },
+    { id = "RUSTSEC-2026-0215", reason = "smallstr unmaintained (pnex-flow / flow nodes)" },
     { id = "RUSTSEC-2023-0089", reason = "atomic-polyfill unmaintained (starlark)" },
     { id = "RUSTSEC-2024-0388", reason = "derivative unmaintained (starlark)" },
     { id = "RUSTSEC-2025-0057", reason = "fxhash unmaintained (starlark)" },
