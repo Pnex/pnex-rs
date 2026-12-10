@@ -204,6 +204,7 @@ mod m20261208_000209_dataset_compaction;
 mod m20261209_000210_case_story_layout;
 mod m20261210_000211_skill_learning;
 mod m20261210_000212_property_marks;
+mod m20261210_000213_changed_keys_marks;
 
 pub struct Migrator;
 
@@ -404,6 +405,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261209_000210_case_story_layout::Migration),
             Box::new(m20261210_000211_skill_learning::Migration),
             Box::new(m20261210_000212_property_marks::Migration),
+            Box::new(m20261210_000213_changed_keys_marks::Migration),
         ]
     }
 }
