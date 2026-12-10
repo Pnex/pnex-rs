@@ -280,9 +280,10 @@ pub async fn run(
     let title = unless("title".into(), title_hidden);
     let order = match q.order_by.as_deref().filter(|k| !k.is_empty()) {
         // The key enters the text: same charset check as the filters.
+        // jsonb, not text: numbers sort as numbers (9 before 85), strings and ISO dates as text.
         Some(k) if valid_key(k) => {
             let col = unless(
-                format!("(properties ->> '{k}')"),
+                format!("(properties -> '{k}')"),
                 hide.property_hidden_types(&s, k),
             );
             format!("{col} {dir} NULLS LAST, {title}, id")

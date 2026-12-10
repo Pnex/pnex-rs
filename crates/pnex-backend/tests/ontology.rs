@@ -381,6 +381,51 @@ async fn a_path_from_too_many_starts_still_walks() {
     .await;
 }
 
+#[tokio::test]
+#[serial]
+async fn order_by_sorts_numbers_as_numbers() {
+    with_app(|server, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        call(
+            &server,
+            "POST",
+            "/api/v1/ontology/packs/maintenance/install",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        env.db
+            .execute_unprepared(&format!(
+                "INSERT INTO objects (org_id, type_key, title, native_id, properties) VALUES \
+                 ({org}, 'pump', 'nine', 'n9', '{{\"score\": 9}}'), \
+                 ({org}, 'pump', 'eighty-five', 'n85', '{{\"score\": 85}}'), \
+                 ({org}, 'pump', 'none', 'n0', '{{}}')"
+            ))
+            .await
+            .unwrap();
+        let body = json!({"type_key": "pump", "order_by": "score", "descending": true});
+        let (st, q) = call(
+            &server,
+            "POST",
+            "/api/v1/ontology/query",
+            &env.alice,
+            org,
+            Some(body),
+        )
+        .await;
+        assert_eq!(st, 200, "{q}");
+        let titles: Vec<&str> = q["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| r["object"]["title"].as_str().unwrap())
+            .collect();
+        assert_eq!(titles, ["eighty-five", "nine", "none"]);
+    })
+    .await;
+}
+
 /// A system link key also left in the org's rows (a pack shipped it before the
 /// core took it) is listed once: the system one.
 #[tokio::test]
