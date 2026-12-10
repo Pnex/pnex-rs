@@ -529,6 +529,19 @@ impl ObjectUpsertNode {
                 confidence: to_json(m.get("confidence")).as_f64(),
                 evidence: to_json(m.get("evidence")),
                 about: to_json(m.get("about")).as_str().map(str::to_string),
+                links: match to_json(m.get("links")) {
+                    Value::Null => Vec::new(),
+                    v => match serde_json::from_value(v) {
+                        Ok(l) => l,
+                        Err(_) => {
+                            log::warn!(
+                                "pnex-object-upsert [{}] : message dropped — links is not a list of {{link_type, target_id}}",
+                                self.name()
+                            );
+                            return Ok(());
+                        }
+                    },
+                },
             }
         };
         let who = format!("pnex-object-upsert [{}]", self.name());

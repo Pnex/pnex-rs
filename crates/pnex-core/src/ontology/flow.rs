@@ -480,6 +480,18 @@ pub struct FlowUpsertRequest {
     /// (an employer); its name objected there stops the creation (D447).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub about: Option<String>,
+    /// `msg.links`, with `propose` only: links from a new object, made when
+    /// its proposal is accepted (several readings of one person, each tied
+    /// to its meeting).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<FlowNewLink>,
+}
+
+/// One link a proposed object gets on acceptance: from it to `target_id`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FlowNewLink {
+    pub link_type: String,
+    pub target_id: String,
 }
 
 /// `POST /internal/flow/ontology/link`.

@@ -2130,3 +2130,36 @@ fn stock_levels_sum_movements_and_flag_the_reorder_point() {
         .unwrap();
     assert_eq!(r["payload"].as_array().map(Vec::len), Some(1), "{r}");
 }
+
+/// crm.md D1147: the labels of a communication reading come from its scores,
+/// never from a model; a grid with a missing score gets no label.
+#[test]
+fn communication_labels_follow_the_scores() {
+    let labels = |payload: serde_json::Value| {
+        let msg = json!({"payload": payload, "object": {"id": "r1", "title": "Reading"}});
+        execute(&code_in(PROSPECTING, "cr_labels"), &msg, 2000)
+            .unwrap()
+            .return_json
+            .unwrap()
+    };
+    let r = labels(json!({
+        "harmonizer": 10, "thinker": 35, "persister": 15, "imaginer": 5, "promoter": 20, "rebel": 15,
+        "jung_e": 70, "jung_s": 30, "jung_t": 50, "jung_j": 49.5,
+        "disc_d": 20, "disc_i": 60, "disc_s": 10, "disc_c": 10,
+        "assertiveness": 80, "responsiveness": 20
+    }));
+    assert_eq!(r["object_id"], "r1");
+    assert_eq!(
+        r["payload"],
+        json!({"base": "thinker", "jung_type": "entp", "disc_style": "influence", "social_style": "driver"})
+    );
+    // A tie keeps the first type; a grid with a score missing gets no label.
+    let r = labels(json!({
+        "harmonizer": 30, "thinker": 30, "persister": 10, "imaginer": 10, "promoter": 10, "rebel": 10,
+        "jung_e": 70, "disc_d": 50, "disc_i": 50, "disc_s": 0, "disc_c": 0, "assertiveness": 10
+    }));
+    assert_eq!(
+        r["payload"],
+        json!({"base": "harmonizer", "disc_style": "dominance"})
+    );
+}

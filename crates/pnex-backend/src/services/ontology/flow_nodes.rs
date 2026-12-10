@@ -394,6 +394,9 @@ pub async fn upsert(
         return Err(OntologyError::SystemReadOnly.into());
     }
     spend(org)?;
+    if !req.links.is_empty() && !config.propose {
+        return Err(invalid("links", pnex_core::err_codes::FIELD_INVALID).into());
+    }
     // Stored forms (normalized e-mail, phone…): the key and the objection
     // checks compare what would be written. `required` is checked on write.
     let loose: Vec<_> = def
@@ -521,11 +524,13 @@ pub async fn upsert(
                 values: req.properties.clone(),
                 ..proposal(&actor, req, &config.routing)
             };
+            let extra = new_links(db, &s, org, def, &req.links).await?;
+            let id = super::proposals::propose_by(db, org, &input, None, "", &extra).await?;
             Ok(FlowUpsertAck {
                 created: false,
                 object: None,
                 proposed: true,
-                proposal_id: propose(db, org, &input).await?,
+                proposal_id: id.map(|i| i.to_string()),
                 opposed: false,
             })
         }
@@ -709,6 +714,49 @@ impl LinkedEnd {
         })
         .await
     }
+}
+
+/// Most links one proposed object may carry (`msg.links`).
+const NEW_LINKS_MAX: usize = 10;
+
+/// `msg.links` of a proposed object, checked now so that the proposal does
+/// not fail on acceptance: link types from this object type, live targets
+/// of the org (R1) whose type the link type accepts.
+async fn new_links(
+    db: &DatabaseConnection,
+    s: &super::OrgSchema,
+    org: i64,
+    def: &pnex_core::ontology::ObjectTypeDef,
+    wanted: &[pnex_core::ontology::flow::FlowNewLink],
+) -> Result<Vec<super::proposals::ExtraLink>> {
+    if wanted.len() > NEW_LINKS_MAX {
+        return Err(invalid("links", pnex_core::err_codes::FIELD_INVALID));
+    }
+    let mut out = Vec::with_capacity(wanted.len());
+    for (i, l) in wanted.iter().enumerate() {
+        let field = |f: &str| format!("links[{i}].{f}");
+        let lt = s
+            .link_type(&l.link_type)
+            .filter(|lt| lt.from_types.contains(&def.key))
+            .ok_or_else(|| invalid(field("link_type"), pnex_core::err_codes::FIELD_INVALID))?;
+        let id = Uuid::parse_str(l.target_id.trim())
+            .map_err(|_| invalid(field("target_id"), pnex_core::err_codes::FIELD_INVALID_UUID))?;
+        let o = objects::find(db, org, id).await?;
+        if o.valid_to.is_some() {
+            return Err(OntologyError::NotFound);
+        }
+        if !lt.to_types.contains(&o.type_key) {
+            return Err(invalid(
+                field("target_id"),
+                pnex_core::err_codes::FIELD_INVALID,
+            ));
+        }
+        out.push(super::proposals::ExtraLink {
+            link_type: l.link_type.clone(),
+            target_id: id.to_string(),
+        });
+    }
+    Ok(out)
 }
 
 /// `check_record`: one run of a watch check (partners.md D426).

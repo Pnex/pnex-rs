@@ -1,6 +1,6 @@
 # Suivi commercial : comptes, données personnelles et pack `crm`
 
-Décisions D329–D343, D442–D452, D514–D517, D522, D537–D539, D590, D591, D610, D611, D721–D727, D779, D976–D977. Liens : `ontology.md` (D176–D191, D368 réglages de pack, D370 libellés), `partners.md` (D300–D316 : imports, clé naturelle, vue Hiérarchie, crawl, preuves), `browser-agents.md` (D254–D284), `agents.md` (D780–D790, recherche d'une personne D788), `pipelines.md` (D972–D973 pack `watch`, D996–D999), `operational-platform.md` (D998), `iam.md` (D296, D298), `proposals.md` (D367, D371–D377), `mail.md` (D453–D462, D518–D521), `viz.md` §3.5 (calculs sur des objets, D579–D588), `app-builder.md` (D506–D513), `cases.md` (chemins K51), `labor-market.md`.
+Décisions D329–D343, D442–D452, D514–D517, D522, D537–D539, D590, D591, D610, D611, D721–D727, D779, D976–D977, D1147. Liens : `ontology.md` (D176–D191, D368 réglages de pack, D370 libellés), `partners.md` (D300–D316 : imports, clé naturelle, vue Hiérarchie, crawl, preuves), `browser-agents.md` (D254–D284), `agents.md` (D780–D790, recherche d'une personne D788), `pipelines.md` (D972–D973 pack `watch`, D996–D999), `operational-platform.md` (D998), `iam.md` (D296, D298), `proposals.md` (D367, D371–D377), `mail.md` (D453–D462, D518–D521), `viz.md` §3.5 (calculs sur des objets, D579–D588), `app-builder.md` (D506–D513), `cases.md` (chemins K51), `labor-market.md`.
 
 ## 1. Résumé
 
@@ -242,6 +242,35 @@ Le texte capturé est purgé après 30 jours. Une personne opposée n'est ni cap
 
 **Rendez-vous** : `meeting` (date, `purpose`, `status` `planned`/`held`/`cancelled`, lieu, suite). Liens `meeting_with`, `takes_part_in` (côté `internal` ou `customer`), `recording_of` (média) et `covered` (critère du playbook). Un mail d'invitation crée ou déplace un rendez-vous par son `invitation_uid` (D484, `mail.md`). L'enregistrement suit le chemin des médias. L'étape `summarize` accepte un `focus` saisi par l'utilisateur. La hiérarchie `coaching` compte les rendez-vous par critère, jamais par personne.
 
+**Lecture de communication** (D1147) : une `communication_reading` dit comment un interlocuteur communique pendant un rendez-vous. Elle porte un score de 0 à 100 par dimension, sur cinq grilles. Les étiquettes dominantes sont calculées à partir des scores.
+
+| Grille | Scores | Étiquette calculée |
+|---|---|---|
+| 6 types de communication (modèle de Kahler) | `harmonizer`, `thinker`, `persister`, `imaginer`, `promoter`, `rebel` (part de chacun) | `base` (la plus grande part) ; `phase` est lue, pas calculée |
+| 16 types (dichotomies de Jung) | `jung_e`, `jung_s`, `jung_t`, `jung_j` (100 = premier pôle) | `jung_type` (50 ou plus = premier pôle) |
+| DISC | `disc_d`, `disc_i`, `disc_s`, `disc_c` | `disc_style` |
+| Big Five | `openness`, `conscientiousness`, `extraversion`, `agreeableness`, `neuroticism` | aucune |
+| Styles sociaux | `assertiveness`, `responsiveness` | `social_style` (quadrant) |
+
+La lecture porte aussi une `confidence` et les indices (`cues`) : des phrases citées de la transcription et un conseil pour le rendez-vous suivant. La lecture n'est pas une mesure exacte. C'est une aide pour préparer la réunion suivante.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  T[Transcription] --> F[Flow de l'org]
+  F -->|object_upsert propose + msg.links| P[Proposition À valider]
+  P -->|acceptée ou corrigée| R[communication_reading]
+  R -->|scores changés| L[Flow du pack : cr_labels]
+  L -->|étiquettes| R
+  R -->|reading_of| Pe[person]
+  R -->|read_in| M[meeting]
+```
+
+Un flow de l'org lit la transcription avec le LLM de l'org. Il ne lit que les participants `takes_part_in` du côté `customer`. Un locuteur sans correspondance sûre avec un participant ne reçoit aucune lecture. Le LLM écrit seulement les scores, la phase, la confiance et les indices. La clé `ref` vaut `<id du rendez-vous>:<id de la personne>`. Un deuxième passage sur le même rendez-vous propose donc une mise à jour, jamais une deuxième lecture. Une personne valide ou corrige la lecture, ce qui fait la paire IA / humain (`proposals.md` §3.5). Le flow du pack « Prospecting · communication reading labels » calcule les étiquettes avec la fonction `cr_labels`, à chaque changement d'un score. Une égalité garde le premier type de la liste. Une grille incomplète ne reçoit pas d'étiquette. Les lectures d'une personne, rendez-vous après rendez-vous, montrent son évolution. La lecture est `personal` et disparaît quand la personne est effacée. Les noms de marque (Process Communication, MBTI) ne figurent ni dans les clés ni dans les libellés.
+
 **Pages remplies depuis un objet** (D340, D452, D516) : un modèle de page de pack déclare `subject` et `link`. Ses balises (`{{prop:…}}`, `{{links:…}}`, `{{tree:…}}`, `{{coverage:…}}`, `{{white_space:…}}`) sont remplies à la création (`pnex_core::ontology::page_render`). La page est un instantané : pour la rafraîchir, on la recrée. Modèles : `account_plan`, `competitor_sheet`, `meeting_prep`, `meeting_debrief`, `opportunity_sheet`, `quote_sheet`. Export PDF par `page_pdf`.
 
 ### 3.8 Pistes et opportunités
@@ -406,6 +435,7 @@ La période de l'écran Résultats est un filtre de session (D509, 365 jours par
 11. Chaque chiffre d'un tableau de bord doit afficher sa définition et sa période réelle.
 12. Les sources GLEIF, Wikidata, BODACC, GDELT et le registre doivent passer la garde de sortie réseau (R8).
 13. Chaque route doit prendre l'org du principal (R1) et figurer au registre IAM (R2).
+14. Une lecture de communication doit passer par une proposition. Elle doit concerner seulement un participant du côté `customer` (D1147).
 
 ## 5. Décisions
 
@@ -458,6 +488,7 @@ La période de l'écran Résultats est un filtre de session (D509, 365 jours par
 | D727 | Motifs de perte | `loss_category` + texte libre |
 | D779 | Liste des salariés d'une entreprise | une page, demandée par un humain, 10 par jour par org |
 | D976 | Relations d'un contact | gardée le 2026-11-20 ; capture par un pipeline de pack (PE5.4, en cours, §3.6) |
+| D1147 | Lecture de communication par rendez-vous | type `communication_reading` (pack 4.13.0) : scores 0–100 sur cinq grilles, étiquettes calculées par `cr_labels`, libellés neutres ; liens `reading_of` et `read_in` ; toujours proposée, côté client seulement ; `object_upsert` propose un objet avec ses liens (`msg.links`) ; acceptée le 2026-12-10 |
 | D977 | État de relation et règle `connections_capture` | gardée avec D976 ; la règle devient un pipeline de pack (PE5.4) |
 
 ## 6. Interfaces
@@ -491,6 +522,7 @@ Routes (sous `/api/v1`) :
 - **Établissements** : 100 sites par société au plus avec l'API du registre. L'API de l'INSEE lèverait ce plafond, avec une clé.
 - **Presse** : environ 1 Go lu par run et par org, sans partage entre orgs.
 - **Pistes** : la reprise de l'historique d'étape et de statut n'est pas faite (décidé : pas de reprise).
+- **Lecture de communication** (D1147) : base légale du profilage et information des personnes lues, à confirmer avec un juriste avant un usage réel.
 
 Choix de Shan :
 

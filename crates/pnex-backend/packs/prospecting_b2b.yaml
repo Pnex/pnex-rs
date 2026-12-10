@@ -76,10 +76,17 @@
 # the offer it fits (`fits_offer`, score and why) and keeps its best fit (`relevance`).
 # Since 4.12.0 `contact_of` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
+# Since 4.13.0 a `communication_reading` is one reading of how a person
+# communicates in one meeting (crm.md D1147): scores from 0 to 100 on five
+# grids (six communication types after Kahler with a phase, 16 types from
+# Jung's dichotomies, DISC, Big Five, social styles), the quoted cues and
+# advice for the next meeting. A model proposes the scores, a person validates
+# or corrects them; the function cr_labels computes the dominant labels.
+# The readings of a person, meeting after meeting, are the trend.
 key: prospecting_b2b
 name: B2B account mapping
 names: {fr: "Cartographie commerciale"}
-version: "4.12.0"
+version: "4.13.0"
 requires: [companies, web_presence, watch]
 description: "Accounts as a dated network: group and subsidiaries, sites with their commercial status, contacts by persona, who recommended whom. Questions: which subsidiaries of this group have no contact yet? Who follows this account? Which sites are customers?"
 descriptions: {fr: "Les comptes vus comme un réseau daté : groupe et filiales, sites avec leur statut commercial, contacts par persona, qui a recommandé qui. Questions : quelles filiales de ce groupe n'ont encore aucun contact ? Qui suit ce compte ? Quels sites sont clients ?"}
@@ -303,6 +310,23 @@ link_types:
     to_types: [coaching_criterion]
     attributes:
       - { key: comment, name: Comment, names: {fr: "Commentaire"}, kind: text, max_len: 1000 }
+  - key: reading_of
+    name: is a reading of
+    bundle: target
+    names: {fr: "est une lecture de"}
+    inverse_name: has as reading
+    inverse_names: {fr: "a pour lecture"}
+    from_types: [communication_reading]
+    to_types: [person]
+    one_target: true
+  - key: read_in
+    name: was read in
+    names: {fr: "a été lue lors de"}
+    inverse_name: has as reading
+    inverse_names: {fr: "a pour lecture"}
+    from_types: [communication_reading]
+    to_types: [meeting]
+    one_target: true
   - key: uses_solution
     name: uses the solution of
     names: {fr: "utilise la solution de"}
@@ -390,6 +414,86 @@ types:
       # invitation hits the erased meeting, refused, instead of recreating it.
       # To review if an organizer's calendar puts an address in its UIDs.
       - { key: invitation_uid, name: Invitation id, names: {fr: "Identifiant de l'invitation"}, kind: text, max_len: 1024, unique: true }
+  - key: communication_reading
+    name: Communication reading
+    names: {fr: "Lecture de communication"}
+    icon: user
+    # Names the person and quotes them: personal, erased with them.
+    title_classification: personal
+    properties:
+      # `<meeting id>:<person id>`: one reading per person and meeting.
+      - { key: ref, name: Key, names: {fr: "Clé"}, kind: text, max_len: 80, required: true, unique: true }
+      - { key: confidence, name: Confidence, names: {fr: "Confiance"}, kind: number, unit: "%", min: 0, max: 100 }
+      # Six communication types (Kahler model): the share of each, summing to about 100.
+      - { key: harmonizer, name: Harmonizer, names: {fr: "Empathique"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - { key: thinker, name: Thinker, names: {fr: "Travaillomane"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - { key: persister, name: Persister, names: {fr: "Persévérant"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - { key: imaginer, name: Imaginer, names: {fr: "Rêveur"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - { key: promoter, name: Promoter, names: {fr: "Promoteur"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - { key: rebel, name: Rebel, names: {fr: "Rebelle"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      # The largest share, computed by the function cr_labels, never by a model.
+      - key: base
+        name: Base type
+        names: {fr: "Type de base"}
+        kind: enum
+        values: &communication_types [harmonizer, thinker, persister, imaginer, promoter, rebel]
+        labels: &communication_labels {harmonizer: {fr: "Empathique", en: "Harmonizer"}, thinker: {fr: "Travaillomane", en: "Thinker"}, persister: {fr: "Persévérant", en: "Persister"}, imaginer: {fr: "Rêveur", en: "Imaginer"}, promoter: {fr: "Promoteur", en: "Promoter"}, rebel: {fr: "Rebelle", en: "Rebel"}}
+        indexed: true
+        classification: personal
+      # The type of the moment (motivation, stress), read from the meeting.
+      - key: phase
+        name: Phase
+        names: {fr: "Phase"}
+        kind: enum
+        values: *communication_types
+        labels: *communication_labels
+        indexed: true
+        classification: personal
+      # 16 types (Jung's dichotomies): each score leans to the first pole (100) or the second (0).
+      - { key: jung_e, name: Extraversion vs introversion, names: {fr: "Extraversion ou introversion"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - { key: jung_s, name: Sensing vs intuition, names: {fr: "Sensation ou intuition"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - { key: jung_t, name: Thinking vs feeling, names: {fr: "Pensée ou sentiment"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - { key: jung_j, name: Judging vs perceiving, names: {fr: "Jugement ou perception"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      # Four letters from the four scores (50 or more = first pole), computed by cr_labels.
+      - key: jung_type
+        name: 16 types
+        names: {fr: "16 types"}
+        kind: enum
+        values: [estj, estp, esfj, esfp, entj, entp, enfj, enfp, istj, istp, isfj, isfp, intj, intp, infj, infp]
+        labels: {estj: {fr: "ESTJ", en: "ESTJ"}, estp: {fr: "ESTP", en: "ESTP"}, esfj: {fr: "ESFJ", en: "ESFJ"}, esfp: {fr: "ESFP", en: "ESFP"}, entj: {fr: "ENTJ", en: "ENTJ"}, entp: {fr: "ENTP", en: "ENTP"}, enfj: {fr: "ENFJ", en: "ENFJ"}, enfp: {fr: "ENFP", en: "ENFP"}, istj: {fr: "ISTJ", en: "ISTJ"}, istp: {fr: "ISTP", en: "ISTP"}, isfj: {fr: "ISFJ", en: "ISFJ"}, isfp: {fr: "ISFP", en: "ISFP"}, intj: {fr: "INTJ", en: "INTJ"}, intp: {fr: "INTP", en: "INTP"}, infj: {fr: "INFJ", en: "INFJ"}, infp: {fr: "INFP", en: "INFP"}}
+        indexed: true
+        classification: personal
+      # DISC: dominance, influence, steadiness, compliance.
+      - { key: disc_d, name: Dominance, names: {fr: "Dominance"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - { key: disc_i, name: Influence, names: {fr: "Influence"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - { key: disc_s, name: Steadiness, names: {fr: "Stabilité"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - { key: disc_c, name: Compliance, names: {fr: "Conformité"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - key: disc_style
+        name: DISC style
+        names: {fr: "Style DISC"}
+        kind: enum
+        values: [dominance, influence, steadiness, compliance]
+        labels: {dominance: {fr: "Dominance", en: "Dominance"}, influence: {fr: "Influence", en: "Influence"}, steadiness: {fr: "Stabilité", en: "Steadiness"}, compliance: {fr: "Conformité", en: "Compliance"}}
+        indexed: true
+        classification: personal
+      # Big Five (OCEAN): five independent traits, no dominant label.
+      - { key: openness, name: Openness, names: {fr: "Ouverture"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - { key: conscientiousness, name: Conscientiousness, names: {fr: "Conscienciosité"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - { key: extraversion, name: Extraversion, names: {fr: "Extraversion"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - { key: agreeableness, name: Agreeableness, names: {fr: "Agréabilité"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - { key: neuroticism, name: Neuroticism, names: {fr: "Névrosisme"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      # Social styles: two axes, the quadrant computed by cr_labels.
+      - { key: assertiveness, name: Assertiveness, names: {fr: "Affirmation"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - { key: responsiveness, name: Responsiveness, names: {fr: "Expressivité"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - key: social_style
+        name: Social style
+        names: {fr: "Style social"}
+        kind: enum
+        values: [driver, expressive, amiable, analytical]
+        labels: {driver: {fr: "Directif", en: "Driver"}, expressive: {fr: "Expressif", en: "Expressive"}, amiable: {fr: "Aimable", en: "Amiable"}, analytical: {fr: "Analytique", en: "Analytical"}}
+        indexed: true
+        classification: personal
+      - { key: cues, name: Cues and advice, names: {fr: "Indices et conseil"}, kind: text, max_len: 8000, classification: personal }
   - key: coaching_criterion
     name: Playbook criterion
     names: {fr: "Critère du playbook"}
@@ -1266,6 +1370,39 @@ functions:
       def handle(inputs, msg):
           rows = [{"page": str(n), "network": "F"} for n in range(1, PAGES + 1)]
           return {"payload": [rows[i:i + BATCH] for i in range(0, len(rows), BATCH)]}
+  - name: cr_labels
+    language: starlark
+    description: "Dominant labels of a communication reading, computed from its scores (D1147): base type, 16 types, DISC style, social style. A grid without all its scores gets no label."
+    code: |
+      # Deterministic, never a model: a person who corrects a score sees the
+      # label follow. A tie keeps the first type of the list.
+      def top(p, keys):
+          best = None
+          for k in keys:
+              v = p.get(k)
+              if type(v) not in ("int", "float"):
+                  return None
+              if best == None or v > p[best]:
+                  best = k
+          return best
+
+      def handle(inputs, msg):
+          p = msg["payload"]
+          out = {}
+          base = top(p, ["harmonizer", "thinker", "persister", "imaginer", "promoter", "rebel"])
+          if base:
+              out["base"] = base
+          poles = [("jung_e", "e", "i"), ("jung_s", "s", "n"), ("jung_t", "t", "f"), ("jung_j", "j", "p")]
+          if all([type(p.get(k)) in ("int", "float") for k, _, _ in poles]):
+              out["jung_type"] = "".join([a if p[k] >= 50 else b for k, a, b in poles])
+          disc = top(p, ["disc_d", "disc_i", "disc_s", "disc_c"])
+          if disc:
+              out["disc_style"] = {"disc_d": "dominance", "disc_i": "influence", "disc_s": "steadiness", "disc_c": "compliance"}[disc]
+          a, r = p.get("assertiveness"), p.get("responsiveness")
+          if type(a) in ("int", "float") and type(r) in ("int", "float"):
+              out["social_style"] = {(True, False): "driver", (True, True): "expressive",
+                                     (False, True): "amiable", (False, False): "analytical"}[(a >= 50, r >= 50)]
+          return {"payload": out, "object_id": msg["object"]["id"]}
 flows:
   - name: "Prospecting · captured employee lists"
     note: "Every hour, up to 5 organizations whose employee list was captured by a person (Capture employees, on the organization's page) are read by the organization's LLM: each person the page names becomes a list contact (name, position) and is proposed as a contact at that company on the To validate page. Someone who objected at that company is never brought back. It follows no link of the network and opens no profile. Needs an AI provider."
@@ -1503,6 +1640,20 @@ flows:
         - { id: pages, kind: pnex_function, config: { function_name: mc_pages, language: starlark }, outputs: [{ port: 0, targets: [each] }] }
         - { id: each, kind: json_split, config: { auto: false }, outputs: [{ port: 0, targets: [ask] }] }
         - { id: ask, kind: pipeline_ask, config: { pipeline: prospecting_b2b/my_connections_linkedin, per_day: 50 } }
+  - name: "Prospecting · communication reading labels"
+    note: "When the scores of a communication reading are written or corrected, the function cr_labels computes its dominant labels (base type, 16 types, DISC style, social style) from them. No model: the reading itself comes from your own flow, proposed on the To validate page (D1147)."
+    graph:
+      nodes:
+        - { id: changed, kind: ontology_trigger, config: { object_type: communication_reading, properties: [harmonizer, thinker, persister, imaginer, promoter, rebel, jung_e, jung_s, jung_t, jung_j, disc_d, disc_i, disc_s, disc_c, assertiveness, responsiveness], skip_own: true }, outputs: [{ port: 0, targets: [reading] }] }
+        - id: reading
+          kind: ontology_query
+          config:
+            object_type: communication_reading
+            filters: [{ key: id, op: eq, value: "$msg.payload.object_id" }]
+            limit: 1
+          outputs: [{ port: 0, targets: [labels] }]
+        - { id: labels, kind: pnex_function, config: { function_name: cr_labels, language: starlark }, outputs: [{ port: 0, targets: [write] }] }
+        - { id: write, kind: object_upsert, config: { object_type: communication_reading, key: id } }
 page_templates:
   - key: account_plan
     name: Account plan

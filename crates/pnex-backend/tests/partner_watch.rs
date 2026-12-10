@@ -1683,6 +1683,30 @@ async fn flow_nodes_write_as_their_deployed_node() {
         let (st, again) = internal(&server, "upsert", json!({"node": node("u"), "properties": {"siren": "987654321"}})).await;
         assert_eq!((st, again["created"].clone(), again["object"]["title"].clone()), (200, json!(false), json!("Beta")), "{again}");
 
+        // D1147: a proposed new object brings its links (msg.links), made on acceptance.
+        let with_links = |siren: &str, links: Value| json!({"node": node("v"), "title": "Epsilon",
+                                                            "properties": {"siren": siren}, "links": links});
+        let accredited = json!([{"link_type": "accredited_for", "target_id": cert["id"]}]);
+        let (st, _) = internal(&server, "upsert", with_links("666666666", json!([{"link_type": "nope", "target_id": cert["id"]}]))).await;
+        assert_eq!(st, 400, "an unknown link type is refused before any proposal");
+        let (st, _) = internal(&server, "upsert", with_links("666666666", json!([{"link_type": "accredited_for", "target_id": a["object"]["id"]}]))).await;
+        assert_eq!(st, 400, "a target of a type the link refuses is refused");
+        let (st, _) = internal(&server, "upsert", with_links("666666666", json!([{"link_type": "accredited_for",
+                                                                                     "target_id": "00000000-0000-0000-0000-000000000001"}]))).await;
+        assert_eq!(st, 404, "a target out of the org is not found");
+        let (st, _) = internal(&server, "upsert", json!({"node": node("u"), "properties": {"siren": "666666666"}, "links": accredited})).await;
+        assert_eq!(st, 400, "msg.links needs propose");
+        let (st, e) = internal(&server, "upsert", with_links("666666666", accredited.clone())).await;
+        assert_eq!((st, e["proposed"].clone()), (200, json!(true)), "{e}");
+        let id = e["proposal_id"].as_str().unwrap().to_string();
+        let (st, _) = call(&server, "POST", &format!("/api/v1/proposals/{id}/decision"), &env.alice, org, Some(json!({"decision": "accept"}))).await;
+        assert_eq!(st, 200);
+        let (_, eps) = internal(&server, "upsert", json!({"node": node("u"), "properties": {"siren": "666666666"}})).await;
+        let holds = env.db.execute_unprepared(&format!(
+            "SELECT 1 FROM resource_edges WHERE org_id = {org} AND relation = 'accredited_for' AND valid_to IS NULL
+               AND source_object_id = '{}' AND target_object_id = '{}'", eps["object"]["id"].as_str().unwrap(), cert["id"].as_str().unwrap())).await.unwrap();
+        assert_eq!(holds.rows_affected(), 1, "the accepted object is accredited for the certification");
+
         // D369: found by its id in an outside system, created with it.
         let ext = |id: Value, siren: &str| json!({"node": node("x"), "external_id": id, "title": "Gamma", "properties": {"siren": siren}});
         let (st, g) = internal(&server, "upsert", ext(json!("7"), "111111111")).await;
