@@ -125,6 +125,11 @@ const COUPLED: &[(&str, &[&str], &str)] = &[
         "the session summary rule action watches the market moves of the markets pack only (markets-research.md D814)",
     ),
     (
+        "pnex-api-contract/src/exposure.rs",
+        &["records"],
+        "name of an MCP tool set in the URL (`?set=records`, api.md D1156), not the CRM key",
+    ),
+    (
         "pnex-backend/src/services/device_liveness.rs",
         &["claim"],
         "device session lease, not the investigation claim",
