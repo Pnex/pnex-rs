@@ -626,48 +626,54 @@ fn Detail(
                 }
             }
             div { class: "space-y-5 px-5 py-4",
-                section { class: "space-y-2",
-                    h3 { class: "text-sm font-semibold text-ink", {t!("proposals-changes")} }
-                    if diff.is_empty() {
-                        p { class: "text-sm text-slate", {t!("proposals-changes-none")} }
-                    } else {
-                        table { class: "w-full overflow-hidden rounded-md border border-line text-sm wrap-anywhere",
-                            thead { class: "bg-gray-50 text-left text-xs text-slate",
-                                tr {
-                                    th { class: "px-2.5 py-1.5 font-medium", {t!("proposals-field")} }
-                                    if has_before {
+                if p.kind == ProposalKind::SkillVersion {
+                    SkillDraft { values: p.values.clone() }
+                } else {
+                    section { class: "space-y-2",
+                        h3 { class: "text-sm font-semibold text-ink", {t!("proposals-changes")} }
+                        if diff.is_empty() {
+                            p { class: "text-sm text-slate", {t!("proposals-changes-none")} }
+                        } else {
+                            table { class: "w-full overflow-hidden rounded-md border border-line text-sm wrap-anywhere",
+                                thead { class: "bg-gray-50 text-left text-xs text-slate",
+                                    tr {
                                         th { class: "px-2.5 py-1.5 font-medium",
-                                            {t!("proposals-before")}
+                                            {t!("proposals-field")}
+                                        }
+                                        if has_before {
+                                            th { class: "px-2.5 py-1.5 font-medium",
+                                                {t!("proposals-before")}
+                                            }
+                                        }
+                                        th { class: "px-2.5 py-1.5 font-medium",
+                                            {t!("proposals-proposed")}
                                         }
                                     }
-                                    th { class: "px-2.5 py-1.5 font-medium",
-                                        {t!("proposals-proposed")}
-                                    }
                                 }
-                            }
-                            tbody {
-                                for (i, (field, was, now)) in diff.into_iter().enumerate() {
-                                    tr {
-                                        key: "{i}",
-                                        class: "border-t border-ground align-top",
-                                        td { class: "px-2.5 py-2 text-slate", "{field}" }
-                                        if has_before {
+                                tbody {
+                                    for (i, (field, was, now)) in diff.into_iter().enumerate() {
+                                        tr {
+                                            key: "{i}",
+                                            class: "border-t border-ground align-top",
+                                            td { class: "px-2.5 py-2 text-slate", "{field}" }
+                                            if has_before {
+                                                td { class:
+                                                    if was != now {
+                                                        "px-2.5 py-2 text-slate line-through decoration-idle"
+                                                    } else {
+                                                        "px-2.5 py-2 text-slate"
+                                                    },
+                                                    "{was}"
+                                                }
+                                            }
                                             td { class:
                                                 if was != now {
-                                                    "px-2.5 py-2 text-slate line-through decoration-idle"
+                                                    "bg-signal-soft px-2.5 py-2 font-medium text-signal-800"
                                                 } else {
                                                     "px-2.5 py-2 text-slate"
                                                 },
-                                                "{was}"
+                                                "{now}"
                                             }
-                                        }
-                                        td { class:
-                                            if was != now {
-                                                "bg-signal-soft px-2.5 py-2 font-medium text-signal-800"
-                                            } else {
-                                                "px-2.5 py-2 text-slate"
-                                            },
-                                            "{now}"
                                         }
                                     }
                                 }
@@ -845,6 +851,88 @@ fn Detail(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/// A skill draft (proposals.md D1138): its rules with their evidence, its replay
+/// against the texts people sent (D1141), and the change of its text.
+#[component]
+fn SkillDraft(values: serde_json::Map<String, serde_json::Value>) -> Element {
+    let rules: Vec<(String, String)> = values
+        .get("rules")
+        .and_then(serde_json::Value::as_array)
+        .into_iter()
+        .flatten()
+        .map(|r| {
+            let revisions = r["revision_ids"].as_array().map_or(0, Vec::len);
+            let authors = r["authors"]
+                .as_u64()
+                .or_else(|| r["authors"].as_array().map(|a| a.len() as u64))
+                .unwrap_or(0);
+            (
+                text(&r["text"]),
+                t!("proposals-skill-rule-evidence", revisions : revisions, authors : authors)
+                    .to_string(),
+            )
+        })
+        .collect();
+    let gap = |v: &serde_json::Value| v["score"].as_f64().map(|s| format!("{:.0} %", s * 100.0));
+    let replay = values.get("replay").filter(|r| !r.is_null());
+    let draft = replay.and_then(|r| gap(&r["draft"]));
+    let base = replay.and_then(|r| gap(&r["base"]));
+    let cases = replay
+        .and_then(|r| r["draft"]["cases"].as_u64())
+        .unwrap_or(0);
+    let number = values
+        .get("number")
+        .and_then(serde_json::Value::as_i64)
+        .unwrap_or(0);
+    let base_number = values
+        .get("base_number")
+        .and_then(serde_json::Value::as_i64)
+        .unwrap_or(0);
+    let change: Option<pnex_core::text_diff::TextDiff> = values
+        .get("diff")
+        .and_then(|d| serde_json::from_value(d.clone()).ok());
+    rsx! {
+        section { class: "space-y-2", "data-testid": "skill-draft-rules",
+            h3 { class: "text-sm font-semibold text-ink", {t!("proposals-skill-rules")} }
+            if rules.is_empty() {
+                p { class: "text-sm text-slate", {t!("proposals-skill-rules-none")} }
+            }
+            ul { class: "space-y-1.5",
+                for (i, (rule, evidence)) in rules.into_iter().enumerate() {
+                    li {
+                        key: "{i}",
+                        class: "rounded-md bg-gray-50 px-2.5 py-2 text-sm leading-relaxed text-ink wrap-anywhere",
+                        "{rule}"
+                        span { class: "block text-xs text-slate", "{evidence}" }
+                    }
+                }
+            }
+        }
+        section { class: "space-y-1", "data-testid": "skill-draft-replay",
+            h3 { class: "text-sm font-semibold text-ink", {t!("proposals-skill-replay")} }
+            if let Some(d) = draft {
+                p { class: "text-sm text-ink tabular-nums",
+                    {t!("proposals-skill-replay-draft", number : number, gap : d)}
+                }
+                if let Some(b) = base {
+                    p { class: "text-sm text-slate tabular-nums",
+                        {t!("proposals-skill-replay-base", number : base_number, gap : b)}
+                    }
+                }
+                p { class: "text-xs text-slate", {t!("proposals-skill-replay-hint", cases : cases)} }
+            } else {
+                p { class: "text-sm text-slate", {t!("proposals-skill-replay-none")} }
+            }
+        }
+        if let Some(c) = change {
+            section { class: "space-y-2",
+                h3 { class: "text-sm font-semibold text-ink", {t!("proposals-skill-text")} }
+                crate::components::versions_drawer::DiffView { diff: c }
             }
         }
     }

@@ -201,6 +201,30 @@ const RULES: &[Rule] = &[
         use_instead: "unread notice",
         allowed_keys: &[],
     },
+    // proposals.md D1136: the pair of an AI text and the text a person kept is a
+    // « retouche »; « révision » stays the saved revision of a firmware project.
+    Rule {
+        scope: Scope::Fr,
+        term: "révision",
+        use_instead: "retouche",
+        allowed_keys: &[
+            "firmware-",
+            "err-firmware-",
+            "toast-firmware-",
+            "build-fail-build-custom-",
+        ],
+    },
+    Rule {
+        scope: Scope::Fr,
+        term: "révisions",
+        use_instead: "retouches",
+        allowed_keys: &[
+            "firmware-",
+            "err-firmware-",
+            "toast-firmware-",
+            "build-fail-build-custom-",
+        ],
+    },
     // SEC-72: nobody is added to an org, they are invited and accept.
     // A team gains members directly (`iam-`).
     Rule {

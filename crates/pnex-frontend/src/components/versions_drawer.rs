@@ -213,7 +213,7 @@ pub fn VersionsDrawer(
 }
 
 #[component]
-fn DiffView(diff: pnex_core::text_diff::TextDiff) -> Element {
+pub fn DiffView(diff: pnex_core::text_diff::TextDiff) -> Element {
     rsx! {
         div { class: "space-y-1 rounded-md bg-gray-50 p-2 font-mono text-xs",
             p { class: "text-slate", {t!("web-sites-version-diff", summary : diff.summary())} }
