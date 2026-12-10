@@ -210,7 +210,7 @@ sequenceDiagram
   F->>S: propriétés et liens à valider
 ```
 
-PneX ne surveille aucun profil et ne parcourt aucun graphe social (D254). Chaque capture part d'un humain, une page à la fois, dans la session déjà connectée de son agent.
+PNeX ne surveille aucun profil et ne parcourt aucun graphe social (D254). Chaque capture part d'un humain, une page à la fois, dans la session déjà connectée de son agent.
 
 - **Profil d'une personne** (D333) : six réseaux déclarés par le pack `prospecting_b2b` (`networks/*.yaml`, D951). Toute autre page reçoit `ext-target-not-profile`. Plafond compilé : 30 captures par jour, par org et par réseau (`ext-profile-daily-cap`). Le texte va dans un document `captured_text` lié à la personne. L'adresse devient un `identifier` relié par `uses_identifier`.
 - **Lecture du profil** (D538) : le flow `captured profiles` écrit poste et société sur la personne (`personal`). Il propose `employs` quand le registre trouve la société. Il ne crée aucune personne.
@@ -218,12 +218,12 @@ PneX ne surveille aucun profil et ne parcourt aucun graphe social (D254). Chaque
 - **Export de profils réseau** : l'import *Network profiles export (file)* crée une personne par `profile_url` (unique, point de contact). Un flow cherche l'employeur au registre et le propose.
 - **Relations du membre connecté** : un pipeline du pack lit les relations directes du membre qui déploie le flow, 50 pages par jour. Chaque relation devient une personne de clé `profile_url`. Le flow `employers from profiles` la rattache à sa société.
 - **Partage des relations du membre (D999, choix de Shan du 2026-11-20 et du 2026-11-21)** : les relations restent par défaut dans l'org où le flow du membre les lit (son org personnelle). Un interrupteur par réseau, sur la page Profil, les partage avec l'org courante. Seul LinkedIn existe. Le pipeline déclare `share: linkedin` sur son écriture `objects`. Le fonctionnement est le suivant :
-  - **Activer** : PneX trouve la personne qui utilise l'adresse mail du membre comme identifiant. Sinon, PneX crée une personne au nom du membre. La table `connection_shares` garde l'interrupteur et cette personne.
+  - **Activer** : PNeX trouve la personne qui utilise l'adresse mail du membre comme identifiant. Sinon, PNeX crée une personne au nom du membre. La table `connection_shares` garde l'interrupteur et cette personne.
   - **Pendant le partage** : chaque ligne du run du membre arrive aussi dans l'org d'équipe, avec la même clé, et un lien `knows` part de la personne du membre. Une personne déjà là garde ses valeurs. Le serveur relit à chaque écriture que le membre a `ontology:write` dans l'org (R2). Ces liens nourrissent les chemins d'introduction.
   - **Couper** : les liens `knows` du partage se ferment, historique gardé. Une personne amenée par un partage reçoit une proposition d'effacement si trois conditions sont vraies : aucun lien ouvert, aucun lien fermé hors partage, aucune modification depuis sa création (version 1).
   - **Réactiver** (choix de Shan, 2026-11-25) : chaque relation encore partagée reçoit un nouveau lien `knows` ouvert. Le lien fermé reste dans l'historique. Couper efface la dernière base du partage, donc le run suivant écrit de nouveau chaque paire.
   - **Une base par membre** (choix de Shan, 2026-12-03) : la dernière base d'un partage a pour clé `share:<réseau>:<id du membre>`. Couper ou partir efface seulement la base de ce membre.
-  - **Départ du membre** (choix de Shan, 2026-11-24, codé le 2026-11-25) : quand le membre quitte l'org ou qu'un admin le retire, PneX coupe chacun de ses partages dans cette org, comme l'interrupteur. La ligne de `connection_shares` est supprimée dans la même transaction.
+  - **Départ du membre** (choix de Shan, 2026-11-24, codé le 2026-11-25) : quand le membre quitte l'org ou qu'un admin le retire, PNeX coupe chacun de ses partages dans cette org, comme l'interrupteur. La ligne de `connection_shares` est supprimée dans la même transaction.
   - **Org personnelle** (choix de Shan, 2026-11-24, codé le 2026-11-25) : l'interrupteur n'apparaît pas, car personne ne reçoit le partage. La colonne `organizations.personal_of` désigne l'org créée pour le membre à son inscription. `user-info` la signale par `personal`. Le serveur refuse l'activation dans cette org (409 `connection-share-personal-org`).
 - **Recherche d'une personne** (D788, `agents.md`) : action `find_profile` sur la fiche, ou flow horaire pour les comptes cibles et prospects.
 
@@ -335,7 +335,7 @@ sequenceDiagram
 
 - **Plan de relance** (D450) : une activité `to_do` par étape active, due au jour de lancement plus le jour de l'étape. Une opportunité dont tous les contacts se sont opposés est sautée.
 - **Brouillons** : une activité `mail` ou `network_message` due d'ici demain reçoit un brouillon du LLM de l'org. Les messages réseau restent sur l'activité.
-- **Retouche du brouillon** (D1146, pack 4.7.0) : `content` déclare `final_of: draft` et `final_by: author_email`. Le texte réellement envoyé va dans `content`, et la paire devient une retouche (`proposals.md` §3.5). Le pipeline de l'outil de mail écrit l'e-mail de l'expéditeur dans `author_email`. Un texte écrit dans PneX a pour auteur le membre qui l'écrit. Depuis 4.8.0, `ai_input` garde l'entrée du texte IA (`payload.input` de `llm_text`) pour le rejeu (`proposals.md` D1148). Un mail de suivi de réunion est une activité `mail` à faire, rattachée à l'opportunité, avec le texte IA dans `draft`. La note de réunion garde seulement le compte rendu. Un mail envoyé depuis un outil externe arrive par un pipeline. Un flow le rapproche ensuite du brouillon. Une ressemblance forte écrit `content`. Une ressemblance moyenne le propose. Une ressemblance faible ne fait rien. Un chiffre du mail (un ROI) vient d'une fonction déterministe, jamais du LLM.
+- **Retouche du brouillon** (D1146, pack 4.7.0) : `content` déclare `final_of: draft` et `final_by: author_email`. Le texte réellement envoyé va dans `content`, et la paire devient une retouche (`proposals.md` §3.5). Le pipeline de l'outil de mail écrit l'e-mail de l'expéditeur dans `author_email`. Un texte écrit dans PNeX a pour auteur le membre qui l'écrit. Depuis 4.8.0, `ai_input` garde l'entrée du texte IA (`payload.input` de `llm_text`) pour le rejeu (`proposals.md` D1148). Un mail de suivi de réunion est une activité `mail` à faire, rattachée à l'opportunité, avec le texte IA dans `draft`. La note de réunion garde seulement le compte rendu. Un mail envoyé depuis un outil externe arrive par un pipeline. Un flow le rapproche ensuite du brouillon. Une ressemblance forte écrit `content`. Une ressemblance moyenne le propose. Une ressemblance faible ne fait rien. Un chiffre du mail (un ROI) vient d'une fonction déterministe, jamais du LLM.
 - **Boîte d'envoi** (D522) : un brouillon de mail devient un mail en attente de la boîte choisie, 20 par heure au plus. Destinataires : les adresses des personnes impliquées, sauf les personnes opposées. Rien ne part sans un humain, sauf une boîte partagée réglée sur l'envoi direct (D520).
 - **Réponses** : le flow `replies to follow-ups` marque une relance faite quand une activité entrante arrive sur la même opportunité.
 - **Dernière activité** : une activité faite met à jour `last_activity` de son opportunité.
@@ -356,7 +356,7 @@ stateDiagram-v2
   paid --> [*]
 ```
 
-L'outil de facturation de l'org émet la facture légale (D516). PneX suit le numéro, les montants et les dates. Un devis (`quote` : `draft`, `sent`, `accepted`, `refused`, `expired`) peut naître dans PneX par le modèle `quote_sheet`. Le flow `quotes and invoices due` (D517) marque un devis `sent` expiré et une facture en retard. Il crée une tâche par facture en retard (`ref` `invoice:<id>:overdue`). Rien ne lie devis, facture et étape : un devis accepté ne fait pas gagner l'opportunité.
+L'outil de facturation de l'org émet la facture légale (D516). PNeX suit le numéro, les montants et les dates. Un devis (`quote` : `draft`, `sent`, `accepted`, `refused`, `expired`) peut naître dans PNeX par le modèle `quote_sheet`. Le flow `quotes and invoices due` (D517) marque un devis `sent` expiré et une facture en retard. Il crée une tâche par facture en retard (`ref` `invoice:<id>:overdue`). Rien ne lie devis, facture et étape : un devis accepté ne fait pas gagner l'opportunité.
 
 ### 3.11 Données personnelles
 
@@ -392,7 +392,7 @@ flowchart TD
 - **Repli des noms** : une seule table (`pnex_core::fold`) sert aux empreintes, à la recherche globale et à la requête D185.
 - **Rendez-vous** : effacer un participant propose le rendez-vous à l'effacement (`propose_erase_targets`). Accepté, il garde sa date, son statut et `invitation_uid`.
 
-Un membre garde la main : la saisie et la réponse à quelqu'un qui écrit restent possibles. L'empreinte est une pseudonymisation salée par l'id de l'org, sans clé secrète. PneX ne génère pas le registre des traitements : l'org le tient pour tous ses outils.
+Un membre garde la main : la saisie et la réponse à quelqu'un qui écrit restent possibles. L'empreinte est une pseudonymisation salée par l'id de l'org, sans clé secrète. PNeX ne génère pas le registre des traitements : l'org le tient pour tous ses outils.
 
 ### 3.12 Tableaux de bord
 
@@ -470,7 +470,7 @@ La période de l'écran Résultats est un filtre de session (D509, 365 jours par
 | D452 | Modèle `opportunity_sheet` | fiche remplie depuis l'opportunité |
 | D514 | Piste avant l'opportunité | type `lead`, coordonnées `personal` |
 | D515 | Convertir une piste | action `convert`, flow modèle, clé `lead:<id>` |
-| D516 | Devis et factures suivis | émission légale hors PneX, modèle `quote_sheet` |
+| D516 | Devis et factures suivis | émission légale hors PNeX, modèle `quote_sheet` |
 | D517 | Échéances | devis expirés, factures en retard avec tâche, pistes au digest |
 | D522 | Brouillons vers la boîte d'envoi | sans les personnes opposées |
 | D537 | Actualités par moteur de recherche | abandonnée, remplacée par D539 |
@@ -492,6 +492,8 @@ La période de l'écran Résultats est un filtre de session (D509, 365 jours par
 | D1146 | Retouche d'un brouillon | `content` finalise `draft` (pack 4.7.0) ; mail de suivi = activité `mail` ; flow modèle « aucune retouche depuis N semaines » ; acceptée le 2026-12-10, pack codé, flow modèle à faire |
 | D1147 | Lecture de communication par rendez-vous | type `communication_reading` (pack 4.13.0) : scores 0–100 sur cinq grilles, étiquettes calculées par `cr_labels`, libellés neutres ; liens `reading_of` et `read_in` ; toujours proposée, côté client seulement ; `object_upsert` propose un objet avec ses liens (`msg.links`) ; acceptée le 2026-12-10 |
 | D977 | État de relation et règle `connections_capture` | gardée avec D976 ; la règle devient un pipeline de pack (PE5.4) |
+| D1154 | Journal O2 d'un objet effacé (ex-Q-CRM1) | pas de purge avant la rétention ; choix de Shan du 2026-12-10 |
+| D1155 | Titres `personal` dans le graphe et les chemins (ex-Q-CRM2) | masquage actuel tenu jusqu'à la visibilité par objet (I5) ; choix de Shan du 2026-12-10 |
 
 ## 6. Interfaces
 
@@ -530,8 +532,6 @@ Choix de Shan :
 
 - **Filtre par propriétaire et écran Équipe** : seulement après l'avis d'un juriste sur le suivi de l'activité de salariés. Objectifs par personne avec l'écran Équipe.
 - **Formulaire public de pistes** : reporté (2026-11-04), avec sa protection contre les abus.
-- **Q-CRM1** : purger du journal O2 les lignes d'un objet effacé avant sa rétention. Défaut tenu : pas de purge.
-- **Q-CRM2** : masquer les titres `personal` dans le graphe et les chemins avant la visibilité par objet (I5). Défaut tenu : masquage actuel.
 - **Clé secrète d'empreinte** par org : écartée, à rouvrir sur une demande de conformité.
 - **Q-CC1** : source payante en option pour les groupes sans LEI.
 - **Q-CC2** : personne interne = type dédié ou propriété sur `person`.

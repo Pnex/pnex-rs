@@ -2,7 +2,7 @@
 
 ## Résumé
 
-Ce document fixe l'identité visuelle, les primitives et le vocabulaire de l'interface PNeX. Il s'adresse à toute personne qui écrit un écran du front Dioxus. Le code porte les règles (`style/tailwind.css`, `components/ui.rs`, socle `components/crud/`). Trois gardes bloquent la dérive : `design_guard.rs`, `lexicon_guard.rs` et le formatage gardé du `rsx!` (§9). Le design system « PneX » de claude.ai est une copie générée de ces fichiers. Toute maquette, tout deck et tout croquis part de lui (§10). Le document couvre aussi la coquille d'éditeur (§8) et l'affichage sur téléphone (§4, règle 11).
+Ce document fixe l'identité visuelle, les primitives et le vocabulaire de l'interface PNeX. Il s'adresse à toute personne qui écrit un écran du front Dioxus. Le code porte les règles (`style/tailwind.css`, `components/ui.rs`, socle `components/crud/`). Trois gardes bloquent la dérive : `design_guard.rs`, `lexicon_guard.rs` et le formatage gardé du `rsx!` (§9). Le design system « PNeX » de claude.ai est une copie générée de ces fichiers. Toute maquette, tout deck et tout croquis part de lui (§10). Le document couvre aussi la coquille d'éditeur (§8) et l'affichage sur téléphone (§4, règle 11).
 
 ## 1. Concepts : un poste d'instrumentation pour les données
 
@@ -245,6 +245,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Événement commercial avec un coût, où l'on rencontre des prospects (Q-AG1) | Salon | Trade show | — |
 | Liste des pièces d'un modèle d'appareil, bornée par série, date et variante (parts-docs.md D960) | Nomenclature | Parts list | pas « BOM » ni « bill of materials » |
 | Écriture d'une pièce chez un fabricant ou un distributeur, gardée normalisée (D961) | Référence de pièce | Part reference | pas le numéro interne de l'org (« Référence interne ») |
+| Nom du produit (audit 2026-12-08, A7) | PNeX | PNeX | pas « PneX », « PNEX » ni « Pnex » en prose ; les identifiants gardent `pnex`, `PNEX_` |
 | Objet physique qui mesure ou agit, relié à PNeX (carte, caméra, agent edge) | Appareil | Device | pas « device » en français ; les routes et le code gardent `device` |
 | Service qui garde les mesures et l'historique (télémétrie, événements) | Service de mesures | Metrics service | pas le nom du produit, sauf sur les pages d'admin plateforme |
 | Service qui authentifie les membres | Serveur de connexion | Sign-in server | pas le nom du produit, sauf sur les pages d'admin plateforme |
@@ -285,11 +286,11 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Fichier donné à une exécution d'agent ou laissé par elle (D729) | Entrée / Sortie | Input / Output | pas « artefact » dans l'UI |
 | Où s'exécutent les exécutions d'un environnement (D763) | Isolation : Pod / Micro-VM | Isolation: Pod / Micro-VM | pas « isolement », pas « VM » seul |
 | Texte versionné qu'un agent lit à chaque exécution, brouillon jusqu'à son activation par un humain (D711) | Compétence | Skill | pas « skill » en français |
-| Où tourne la boucle d'un agent : dans PneX avec les outils de l'assistant, ou dans un bac à sable (D378, D785) | Niveau : Interne / Hébergé | Level: Internal / Hosted | pas « agent embarqué », pas « mode » |
+| Où tourne la boucle d'un agent : dans PNeX avec les outils de l'assistant, ou dans un bac à sable (D378, D785) | Niveau : Interne / Hébergé | Level: Internal / Hosted | pas « agent embarqué », pas « mode » |
 | Suite d'exécutions d'agents lancées par un flow, avec un budget, un nombre de tours et au plus un sujet (D716, D718) | Chaîne d'exécutions | Chain of runs | pas « exécution enchaînée » (= pipeline, D575), pas « workflow » |
 | Accès enregistré à un registre OCI, secrets de lecture et d'écriture distincts (D703) | Registre d'images | Image registry | pas « connecteur » (= base externe), pas « dépôt » (= chemin dans le registre) |
 | Jeton à usage unique qui inscrit un runner | Jeton d'inscription | Join token | pas « token » en français, pas « clé » |
-| Message de PneX à un membre dans l'app, montré par la cloche (D1067) | Avis | Notice | pas une notification (= envoi sur un canal externe, page Notifications) |
+| Message de PNeX à un membre dans l'app, montré par la cloche (D1067) | Avis | Notice | pas une notification (= envoi sur un canal externe, page Notifications) |
 | Proposition de fusionner la branche poussée par un agent codeur, ouverte sur la forge ; la fusion reste humaine (D388, D775) | Demande de fusion | Merge request | pas « pull request » ni « PR » en français |
 | Service démarré à côté d'un agent à chaque exécution, mot de passe `@generated` (D717) | Service de test | Test service | pas « service annexe », pas « sidecar » (= conteneur interne de PNeX) |
 | Dossier gardé d'une exécution à l'autre, indexé par des fichiers de verrouillage (D730) | Cache de dépendances | Dependency cache | pas « cache de build » ; « cache live » reste la mémoire Valkey |
@@ -304,7 +305,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | État des éléments d'un pipeline par période et par partition (D1081) | Couverture | Coverage | pas « complétude » |
 | Condition sur les lignes d'une écriture avant sa validation (D576) | Contrôle | Check | — |
 | Accès enregistré à une base ou une API externe, ou point d'arrivée d'appels signés, identifiants au coffre (D352, D791) | Connecteur | Connector | pas « connexion » (= se connecter), pas « source » |
-| Outil hors de PneX qui donne ses propres identifiants (`erp`, `crm`) (ontology.md D369) | Système externe | External system | pas « système tiers », pas « outil tiers » |
+| Outil hors de PNeX qui donne ses propres identifiants (`erp`, `crm`) (ontology.md D369) | Système externe | External system | pas « système tiers », pas « outil tiers » |
 | Couple (système externe, identifiant) d'un objet ou d'un lien (ontology.md D369) | Identité externe | External identity | distincte de l'« identifiant externe » d'une plage (ranges) |
 | Référence d'un objet vers un objet d'une autre org par sa clé naturelle (legal-research.md) | Renvoi | Cross-reference | pas « référence partagée », pas « lien » (un lien reste dans l'org) |
 | File durable des changements d'objets et de liens qu'un outil externe lit (ontology.md D1061) | Boîte d'envoi | Outbox | pas « file d'attente », pas « journal » (le journal est la provenance D184) |
@@ -324,7 +325,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Essai de 5 s qui vérifie que le serveur transcrit, depuis l'enregistreur | Test de transcription | Transcription test | pas « test STT », pas « speech to text » |
 | État sauvegardé d'un objet | Version | Version | — |
 | Proposition d'entrer dans une org, en attente de la réponse de la personne (SEC-72) | Invitation | Invitation | jamais « ajouter un membre » : personne n'entre sans accepter ; ≠ invitation de calendrier d'un mail |
-| Programme construit sur les données d'une org : par un compte de service (D433), ou par ses écrans dans PneX (D506) | Application | Application | ni « intégration », ni « connecteur » (= fournisseur) |
+| Programme construit sur les données d'une org : par un compte de service (D433), ou par ses écrans dans PNeX (D506) | Application | Application | ni « intégration », ni « connecteur » (= fournisseur) |
 | Vue d'une application, avec sa version publiée (D507) | Écran | Screen | ni « page d'application » |
 | Valeur passée entre les widgets d'une application, le temps de la session (D509) | Variable | Variable | — |
 | Requête D185 enregistrée sous un nom par une application (D434) | Ensemble d'objets | Object set | pas « requête nommée » (= requête d'un pack, D948) |
@@ -369,7 +370,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Étape du plan de relance de l'org : jour, nature, consigne (crm.md D450) | Étape de relance ; plan de relance | Follow-up step ; follow-up plan | pas « séquence » (= production), pas « cadence » (= lecture d'un pin) |
 | Point exigé d'une opportunité avant une étape (crm.md D449) | Critère de qualification | Qualification criterion | pas « critère du playbook » (= rendez-vous) |
 | Retrait des données personnelles d'un objet, qui reste en coquille (crm.md D446) | Effacement | Erasure | pas « suppression » (= archivage) |
-| Boîte relevée par PneX (IMAP), personnelle, partagée ou d'un compte de service (mail.md D453) | Boîte mail | Mailbox | pas « compte mail », pas « email account » |
+| Boîte relevée par PNeX (IMAP), personnelle, partagée ou d'un compte de service (mail.md D453) | Boîte mail | Mailbox | pas « compte mail », pas « email account » |
 
 Une chaîne d'interface qui emploie un mot pour une autre notion est un défaut, comme une chaîne en dur. **Garde bloquante** : `crates/pnex-frontend/src/lexicon_guard.rs` scanne les deux `.ftl` et les fiches de l'assistant. Un concept nouveau ajoute sa ligne au lexique **et** sa règle à la garde (mot interdit, mot à employer, clés exemptées avec leur raison).
 
@@ -631,7 +632,7 @@ Dioxus 0.8.0-alpha.4 panique quand un `if` disparaît dans le même rendu où de
 | Catalogue d'étiquettes | `GET /api/v1/resources/labels/catalog` |
 | Recherche par étiquette | `GET /api/v1/resources/search` |
 | Stockage local | `pnex.theme`, `pnex.sidebar_rail` |
-| Design system des maquettes | `crates/pnex-frontend/design-system/` : `build.py` génère `project/` depuis `style/` et `assets/`. `task design-system` régénère, `task design-system:check` vérifie. Le dossier se publie dans l'artefact « PneX » de type Design System sur claude.ai, en lecture seule (`editing: code`). |
+| Design system des maquettes | `crates/pnex-frontend/design-system/` : `build.py` génère `project/` depuis `style/` et `assets/`. `task design-system` régénère, `task design-system:check` vérifie. Le dossier se publie dans l'artefact « PNeX » de type Design System sur claude.ai, en lecture seule (`editing: code`). |
 | Formatage | `task fmt`, `task fmt:check`, `crates/pnex-frontend/scripts/rsx_fmt.py`, `crates/pnex-frontend/scripts/rsx_key_guard.py` |
 
 ## 11. Reste à faire

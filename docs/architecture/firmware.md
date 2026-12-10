@@ -2,7 +2,7 @@
 
 ## 1. Résumé
 
-Ce document décrit le firmware ESP de PneX et sa fabrication côté serveur. Il couvre le firmware générique piloté par le serveur, le build par device, le flash navigateur, l'IDE de firmware custom, le banc de pins obligatoire par carte et les cartes de régulation mixtes. Il s'adresse aux développeurs firmware et backend. La taxonomie des devices, le firmware en couches, l'OTA, le TLS et l'agent edge sont décrits dans `edge.md` : ce document y renvoie sans les répéter.
+Ce document décrit le firmware ESP de PNeX et sa fabrication côté serveur. Il couvre le firmware générique piloté par le serveur, le build par device, le flash navigateur, l'IDE de firmware custom, le banc de pins obligatoire par carte et les cartes de régulation mixtes. Il s'adresse aux développeurs firmware et backend. La taxonomie des devices, le firmware en couches, l'OTA, le TLS et l'agent edge sont décrits dans `edge.md` : ce document y renvoie sans les répéter.
 
 ## 2. Concepts
 
@@ -220,7 +220,7 @@ flowchart LR
   sand --> art[artefact] --> flash[flash USB ou OTA]
 ```
 
-L'utilisateur écrit un seul `main.cpp` qui inclut `<Pnex.h>`. Il dispose de toute la lib PneX dans la version du serveur. La carte vient de la variante figée du device. Le serveur génère le `platformio.ini` : l'utilisateur ne l'édite jamais, car il porte les secrets et la politique de libs.
+L'utilisateur écrit un seul `main.cpp` qui inclut `<Pnex.h>`. Il dispose de toute la lib PNeX dans la version du serveur. La carte vient de la variante figée du device. Le serveur génère le `platformio.ini` : l'utilisateur ne l'édite jamais, car il porte les secrets et la politique de libs.
 
 API de la lib pour le code custom :
 
@@ -425,7 +425,7 @@ Pas de secret serveur, réseau coupé, sandbox `bwrap`, garde lexicale, limites.
 
 ### D92 — Catalogue curé, versions épinglées, préchargé dans l'image builder
 
-`LIB_CATALOG` est la source unique du front et du back. Les clients de transport (MQTT, HTTP cloud) sont exclus : le transport, c'est PneX.
+`LIB_CATALOG` est la source unique du front et du back. Les clients de transport (MQTT, HTTP cloud) sont exclus : le transport, c'est PNeX.
 
 ### D93 — Éditeur : overlay maison, CodeMirror 6 plus tard
 
@@ -474,7 +474,7 @@ Les rôles requis sont dans le spec `docs/contracts/openapi.json` et le registre
 
 - Panneau « Pins » de la fiche device (`components/pins_panel.rs`) : mode par pin, toggle des sorties, dernière valeur, abonnement ADC.
 - Bouton « Flasher » sur la ligne device et à la fin du wizard (§3.5).
-- Pages `/firmware` et `/firmware/{id}` (menu Edges) : éditeur C++, menus « + Lib » et « + PneX API », Vérifier, Compiler, historique des révisions.
+- Pages `/firmware` et `/firmware/{id}` (menu Edges) : éditeur C++, menus « + Lib » et « + PNeX API », Vérifier, Compiler, historique des révisions.
 
 ### 6.3 Configuration
 
@@ -494,7 +494,7 @@ Les rôles requis sont dans le spec `docs/contracts/openapi.json` et le registre
 4. Politique de re-flash du générique quand une v2 du `.bin` existera (l'`Announce` porte `fw`).
 5. Sandbox D91 réelle en production : worker dédié sans secret DB, ou `bwrap` validé sur l'hôte.
 6. Fiche device : afficher le projet, la révision déployée et « mise à jour disponible » (D94).
-7. Lib PneX : déduplication de `cmd_id`, puis renvoi des commandes idempotentes.
+7. Lib PNeX : déduplication de `cmd_id`, puis renvoi des commandes idempotentes.
 8. État réel après une commande custom : la lib pourrait publier la valeur appliquée par `cap_id`. Choix de Shan.
 9. E2E matériel de l'IDE : BME280 I2C → O2 → flow → notification.
 10. Plafond du nombre de révisions conservées (tout garder ou purger les révisions jamais buildées). Choix de Shan.

@@ -12,7 +12,7 @@ Une proposition est une écriture que la plateforme ne fait pas seule, parce qu'
 
 Un lien déduit passe par une proposition, posée par un flow ou un humain. Un pipeline de collecte ne fige jamais un lien déduit (D998).
 
-Chaque écriture de l'IA garde son pendant humain : la décision, la correction ou le texte final. Cette paire IA / humain fait partie de l'ADN de PneX (D1135). L'écart entre les deux textes nourrit une compétence versionnée, qu'une personne active après lecture du diff (§3.5).
+Chaque écriture de l'IA garde son pendant humain : la décision, la correction ou le texte final. Cette paire IA / humain fait partie de l'ADN de PNeX (D1135). L'écart entre les deux textes nourrit une compétence versionnée, qu'une personne active après lecture du diff (§3.5).
 
 ## 2. Concepts
 
@@ -30,7 +30,7 @@ Chaque écriture de l'IA garde son pendant humain : la décision, la correction 
 | **Retouche** | Paire IA / humain de deux textes, avec son diff au niveau des mots, son auteur et la version de compétence qui a écrit le texte IA (D1136). |
 | **Paire déclarée** | Propriété d'un type qui déclare `final_of` : elle porte le texte final d'une autre propriété, écrite par l'IA (D1136). |
 
-Exemples de propositions : un lien de groupe tiré de Wikidata, le site web d'une organisation, une société retrouvée par son nom, la voix d'une personne, un événement détecté, une extraction par LLM. Un constat d'écart d'une règle déterministe est un fait daté, et son suivi est un workflow (Q-P1).
+Exemples de propositions : un lien de groupe tiré de Wikidata, le site web d'une organisation, une société retrouvée par son nom, la voix d'une personne, un événement détecté, une extraction par LLM. Un constat d'écart d'une règle déterministe est un fait daté, et son suivi est un workflow (D1150).
 
 ```mermaid
 classDiagram
@@ -94,7 +94,7 @@ sequenceDiagram
   end
 ```
 
-L'écriture se fait sous l'utilisateur qui décide. L'origine machine reste lisible sur la proposition. « Corriger et accepter » remplace les valeurs proposées, et la correction reste sur la décision (Q-P5). Un rejet peut porter un motif de 500 caractères au plus.
+L'écriture se fait sous l'utilisateur qui décide. L'origine machine reste lisible sur la proposition. « Corriger et accepter » remplace les valeurs proposées, et la correction reste sur la décision (D1153). Un rejet peut porter un motif de 500 caractères au plus.
 
 ### 3.3 Producteurs
 
@@ -309,11 +309,11 @@ comme tout canal de l'org (`notify_channels` : e-mail, Slack, Telegram, ntfy, we
 choix, l'avis part par l'e-mail système de la plateforme. L'admin de l'org peut choisir un de ses
 canaux à la place. Le destinataire choisit son canal parmi ceux de l'org, dans ses préférences. La
 règle qui crée la proposition peut imposer le canal d'une escalade. Un avis se rend par un modèle de
-message (`notify_templates`). PneX livre quatre modèles par défaut : demande, relance, escalade et
+message (`notify_templates`). PNeX livre quatre modèles par défaut : demande, relance, escalade et
 expiration. L'org peut les modifier comme ses autres modèles. Un modèle reçoit la sorte, le titre,
 l'échéance et le lien vers la proposition, jamais une valeur proposée. La proposition garde chaque avis :
 destinataire, canal, heure d'envoi et heure de lecture. Le panneau de détail montre ces avis. Une proposition peut porter
-`expires_at`. Passée cette date, elle prend le statut `expired`. Q-P4 change pour les propositions
+`expires_at`. Passée cette date, elle prend le statut `expired`. D1152 change pour les propositions
 qui portent une date. Les autres n'expirent toujours pas.
 
 #### D1064 — Plusieurs approbateurs
@@ -352,9 +352,9 @@ source.
 
 Statut : acceptées par Shan le 2026-12-10 (wizard), à coder, sauf D1145, proposée. Premier cas : le mail de suivi d'une réunion, retouché puis envoyé depuis l'outil CRM de l'org.
 
-#### D1135 — La paire IA / humain est un principe de PneX
+#### D1135 — La paire IA / humain est un principe de PNeX
 
-Partout où l'IA écrit, PneX garde le texte IA et son pendant humain : la décision, la correction, le texte envoyé. L'écart entre les deux nourrit une compétence versionnée (`agents.md` §3.13), jamais un fine-tuning ni une mémoire libre. Une personne active chaque nouvelle version après lecture du diff.
+Partout où l'IA écrit, PNeX garde le texte IA et son pendant humain : la décision, la correction, le texte envoyé. L'écart entre les deux nourrit une compétence versionnée (`agents.md` §3.13), jamais un fine-tuning ni une mémoire libre. Une personne active chaque nouvelle version après lecture du diff.
 
 #### D1136 — Une retouche est une paire déclarée ou une proposition corrigée
 
@@ -383,6 +383,22 @@ Les autres décisions de la boucle vivent dans leur domaine :
 - **D1145** (`ontology.md`) : la provenance nomme l'auteur et le relecteur.
 - **D1146** (`crm.md`) : le mail de suivi est une activité, `content` finalise `draft`.
 - **D1149** (`agents.md`) : un pack livre des agents internes, dont l'agent qui apprend.
+
+### D1150 — Un statut de tri reste une propriété métier (ex-Q-P1)
+
+Choix de Shan, 2026-12-10. Un statut de tri (à traiter, traité) est une propriété du pack, pas une proposition. Un constat d'écart d'une règle déterministe est un fait daté, et son suivi est un workflow.
+
+### D1151 — Les données communautaires entrent en propositions (ex-Q-P2)
+
+Choix de Shan, 2026-12-10. Une donnée communautaire (Wikidata) n'écrit jamais l'objet directement. Elle entre par une proposition.
+
+### D1152 — Une proposition sans date n'expire pas (ex-Q-P4)
+
+Choix de Shan, 2026-12-10. Une proposition sans `expires_at` reste ouverte jusqu'à une décision. La boîte n'a pas de filtre d'ancienneté.
+
+### D1153 — « Corriger et accepter » vaut pour les propriétés (ex-Q-P5)
+
+Choix de Shan, 2026-12-10. « Corriger et accepter » remplace les valeurs de propriété proposées. La correction reste sur la décision.
 
 ## 6. Interfaces
 
@@ -432,11 +448,6 @@ Les autres décisions de la boucle vivent dans leur domaine :
 
 - Acceptation automatique (D377) pour `object_upsert` et pour les imports.
 - Entrée d'objet d'un mapping qui propose : à faire quand un cas réel le demande.
-- Choix de Shan : les défauts appliqués restent à confirmer.
-  - **Q-P1** : un statut de tri reste une propriété métier, pas une proposition. Défaut appliqué.
-  - **Q-P2** : les données communautaires (Wikidata) entrent en propositions. Défaut appliqué.
-  - **Q-P4** : une proposition sans réponse n'expire pas. Défaut appliqué, sans filtre d'ancienneté dans la boîte.
-  - **Q-P5** : « Corriger et accepter » vaut pour les propriétés. Défaut appliqué.
 - **D1062–D1065** (acceptées le 2026-12-03) : codées. Reste un pack qui déclare des transitions
   (un bon de travail de la maintenance) et la trace sur la page d'un objet. Réponses de Shan :
   - un pipeline qui recopie l'état d'un outil source (D998) passe outre les transitions, car la source

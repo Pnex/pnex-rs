@@ -2,7 +2,7 @@
 
 ## 1. Résumé
 
-Ce document décrit les surfaces de visualisation de PneX dans leur état actuel. La carte montre les sites (POI) de l'org, leurs devices et leurs positions GPS. Les tableaux de bord composent des widgets au format PC ou mobile. Les contrôles d'org portent les commandes posées sur une surface. Les calculs sur des objets donnent des nombres et des répartitions à ces widgets. Le Studio crée des parcours de visite en panoramas 360.
+Ce document décrit les surfaces de visualisation de PNeX dans leur état actuel. La carte montre les sites (POI) de l'org, leurs devices et leurs positions GPS. Les tableaux de bord composent des widgets au format PC ou mobile. Les contrôles d'org portent les commandes posées sur une surface. Les calculs sur des objets donnent des nombres et des répartitions à ces widgets. Le Studio crée des parcours de visite en panoramas 360.
 
 Règle de frontière (D123, D128) : **une surface lit, un flow agit.** Une surface n'envoie jamais de commande à un device. Seul un flow déployé par un humain agit sur un device. L'assistant n'agit jamais physiquement : il n'écrit aucune valeur de contrôle (D143).
 
@@ -186,7 +186,7 @@ flowchart LR
 
 Une carte maison est un widget `home_card` (D138). Elle déclare des rôles de contrôle et de source. Le save crée un contrôle par rôle actif (clé `…w-0001.setpoint`, libellé « Titre · rôle »). Un rôle optionnel est actif quand son domaine est déclaré. Le catalogue a 18 cartes (`pnex_core::home`) : éclairage, climat, ouvrants, sécurité, énergie, environnement, scènes, appareils, horloge, météo.
 
-Les règles d'état sont communes (D135). Une règle `states` associe une valeur à une couleur, une icône et un libellé. Une valeur plus vieille que `stale_after_s` grise la carte. La palette range les widgets par groupe (D134). Les icônes maison sont des dessins originaux de PneX (D136).
+Les règles d'état sont communes (D135). Une règle `states` associe une valeur à une couleur, une icône et un libellé. Une valeur plus vieille que `stale_after_s` grise la carte. La palette range les widgets par groupe (D134). Les icônes maison sont des dessins originaux de PNeX (D136).
 
 Le format mobile a des pages, 12 au plus (D139). Une section peut être une pièce : elle affiche une moyenne de température, le nombre de lumières allumées, la puissance totale et un bouton « Tout éteindre ». Ce bouton demande une confirmation, puis écrit la valeur « off » de chaque contrôle `power` de la pièce. Une section « pastilles » montre des résumés courts. Un bouton détail ouvre la carte et la courbe 24 h de ses sources. La grille a 2, 4 ou 6 colonnes selon la largeur. `visible_when` masque une carte selon une règle d'état.
 

@@ -7,7 +7,7 @@
 
 ## 1. Résumé
 
-Cette page liste les cas d'usage de PneX par famille, avec leur état et le doc qui les décrit. Les familles du haut viennent des appareils et de la télémétrie. Les familles du bas viennent de l'ontologie et de la collecte. L'état est vérifié dans le code. Le détail de chaque cas vit dans le doc lié.
+Cette page liste les cas d'usage de PNeX par famille, avec leur état et le doc qui les décrit. Les familles du haut viennent des appareils et de la télémétrie. Les familles du bas viennent de l'ontologie et de la collecte. L'état est vérifié dans le code. Le détail de chaque cas vit dans le doc lié.
 
 ## 2. Vue d'ensemble
 

@@ -7,7 +7,7 @@
 
 ## 1. Résumé
 
-Une organisation a souvent un site web, mais aucune source ouverte ne le donne. PneX trouve des candidats par le domaine des e-mails connus, puis par un fournisseur de recherche web de l'org. Il visite chaque candidat une fois et calcule un score sur ce que le site dit de lui-même. Un score fort écrit le lien, un score moyen devient une proposition pour un humain. Seul un site accepté peut ensuite être parcouru chaque semaine (D307).
+Une organisation a souvent un site web, mais aucune source ouverte ne le donne. PNeX trouve des candidats par le domaine des e-mails connus, puis par un fournisseur de recherche web de l'org. Il visite chaque candidat une fois et calcule un score sur ce que le site dit de lui-même. Un score fort écrit le lien, un score moyen devient une proposition pour un humain. Seul un site accepté peut ensuite être parcouru chaque semaine (D307).
 
 ## 2. Concepts
 

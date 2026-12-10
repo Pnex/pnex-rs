@@ -21,9 +21,12 @@ Statuts : « ouvert » (correction de doc à faire), « choix de Shan » (décis
 
 | # | Statut | Commit | Note |
 |---|---|---|---|
-| A1–A5 | choix de Shan | | Priorités produit, §1 |
-| A6 | choix de Shan | | CLA avant la première contribution externe |
-| A7 | choix de Shan | | Graphie canonique à fixer, voir N36 |
+| A1, A2 | traité | | Choix de Shan (2026-12-10) : la roadmap reste. Elle doit être reclassée pour traiter d'abord les chantiers de pnex-sales. Fait : roadmap #28, l'outillage commercial passe en tête des extensions |
+| A3 | rejeté | | Choix de Shan (2026-12-10) : le premier client et les applications satellites sont des solutions payantes. Ils restent hors du dépôt |
+| A4 | traité | | Choix de Shan (2026-12-10) : reporté. Le PRD de l'axe G attend |
+| A5 | traité | | Choix de Shan (2026-12-10) : reporté. La fabric de workers reste dans la roadmap §5 |
+| A6 | rejeté | | Choix de Shan (2026-12-10) : PNeX est entièrement open source. Les produits satellites sont propriétaires, dans des dépôts privés. Une CLA est inutile |
+| A7 | traité | | Choix de Shan (2026-12-10) : la graphie canonique est « PNeX ». Fait : ligne au lexique `design-system.md` §7, prose de `docs/architecture` et des deux `.ftl`. Les identifiants gardent leur forme |
 | B1 | corrigé | ce commit | D369 garde un seul sens. `operational-platform.md` D555 et §9 disent l'ancien état de D369 (code au premier connecteur CRM ou ERP) |
 | B2 | corrigé | ce commit | P2.28 dit que D367–D370 sont nées du chantier et vivent dans `ontology.md` §11 |
 | B3, B4 | corrigé | ce commit | Roadmap §1 : D369 livrée, D1100 livrée (reste l'affichage) |
@@ -31,19 +34,20 @@ Statuts : « ouvert » (correction de doc à faire), « choix de Shan » (décis
 | B6 | corrigé | ce commit | D190 dit « kit = pack ». `hub.md` §1 et son « Reste à faire » alignés |
 | B7 | corrigé | ce commit | Question retirée de la roadmap §5 |
 | B8 | corrigé | ce commit | `observations.md` O71 : ESP32-CAM sur un pod d'API, flow sur un pod de flows. Point retiré de `flow-engine.md` §7, points renumérotés, renvois de la roadmap mis à jour |
-| B9 | choix de Shan | | Le gabarit STE n'exige pas d'en-tête de statut, et la roadmap §1 porte déjà l'état de chaque domaine. 19 en-têtes de plus = 19 copies de cet état à tenir (B3, B4, N1, N3, N14 viennent de cette dérive). Conseil : rejeter |
+| B9 | rejeté | | Le gabarit STE n'exige pas d'en-tête de statut, et la roadmap §1 porte déjà l'état de chaque domaine. 19 en-têtes de plus = 19 copies de cet état à tenir (B3, B4, N1, N3, N14 viennent de cette dérive). Choix de Shan (2026-12-10) : rejeté |
 | B10 | corrigé | ce commit | Roadmap revue le 2026-12-08 |
-| C1–C6 | choix de Shan | | Fusions de mécanismes, §3 |
-| D1 | choix de Shan | | Plus de 41 questions. Une liste centrale demande à Shan la date et le lot bloqué de chaque question (proposition 8) |
+| C1–C6 | traité | | Choix de Shan (2026-12-10) : un lot de fusion pour C1, C5 et C2/C3/C6, plus une harmonisation plus large (exemple : les compétences LLM sont rangées sous les agents). Fait : roadmap #29 et P2.46 |
+| D1 | traité | | Choix de Shan (2026-12-10) : liste centrale dans la roadmap §5. Fait : table « Questions ouvertes des docs » de la roadmap §5 (172 questions, compte par doc). Plus de 41 questions. Une liste centrale demande à Shan la date et le lot bloqué de chaque question (proposition 8) |
 | D2 | rejeté | | Q-W1 à Q-W4 sont déjà « tranchées » |
-| D3 | choix de Shan | | Confirmer les défauts de Q-P et Q-CRM |
-| D4 | choix de Shan | | Q-O3 |
-| D5 | choix de Shan | | Critères des choix de la roadmap §5 |
+| D3 | traité | | Choix de Shan (2026-12-10) : les six défauts (Q-P1, Q-P2, Q-P4, Q-P5, Q-CRM1, Q-CRM2) sont confirmés. Fait : D1150 → D1153 (`proposals.md`), D1154, D1155 (`crm.md`) |
+| D4 | traité | | Choix de Shan (2026-12-10) : Q-O3 reportée. L'OSINT sur des personnes reste exclu |
+| D5 | traité | | Choix de Shan (2026-12-10) : chaque choix du §5 dit le lot qu'il bloque et une date. Fait : tableau du §5 de la roadmap, colonnes « Bloque » et « Trancher » |
 | E1 | corrigé | ce commit | SEC-107 ouvert : un jeton par worker |
-| E2, E3 | choix de Shan | | |
+| E2 | corrigé | ce commit | Choix de Shan (2026-12-10) : corriger maintenant, comme en prod. SEC-E5 : la porte d'egress refuse le job si l'API du cluster ou du nœud répond. SEC-E6 : `ext4-view` remplace `debugfs`. Voir `security.md` §7 |
+| E3 | traité | | Choix de Shan (2026-12-10) : EX-B5 reste en V3 |
 | N1–N15, N17–N21, N24–N35 | corrigé | ce commit | §6. N17 vérifié dans `orgs.rs` (`leave` reste en `AuthUser`, opération `User`). N18 vérifié (`off_spec`). N19 vérifié (`crypto.rs`). N26 : la liste des versions renvoie aux YAML, pour ne plus dériver. N27 vérifié : `service_account_id` est optionnel dans `services/apps.rs` |
 | N16 | corrigé | ce commit | P2.21 cite D1111–D1113 et nomme D1114 à part |
-| N36 | choix de Shan | | « Jeux de données » corrigé dans `discourse-analysis.md`. La graphie du nom attend A7 |
+| N36 | traité | | « Jeux de données » corrigé dans `discourse-analysis.md`. Graphie : « PNeX », voir A7 |
 | N22, N23 | rejeté | | Journaux datés, voir §6.2 |
 
 ## 1. Constats stratégiques (audit externe)

@@ -123,7 +123,7 @@ flowchart LR
 
 `pseudonym(text)` calcule un HMAC-SHA256 et garde 16 octets en hexadécimal. NULL reste NULL. Le
 pseudonyme est stable dans l'org, donc les jointures marchent. La table dérivée peut perdre son
-marquage par déclassification justifiée. PneX ne réidentifie jamais.
+marquage par déclassification justifiée. PNeX ne réidentifie jamais.
 
 **Attention :** sans `PNEX_PSEUDONYM_KEY` (32 octets au moins) chez le worker, la fonction n'existe
 pas et la transformation échoue. Changer la clé change tous les pseudonymes.

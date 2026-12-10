@@ -4,7 +4,7 @@ Entrée roadmap P2.18, décision #22. Liens : `media.md` (bibliothèque D21, ver
 
 ## 1. Résumé
 
-La recherche documentaire indexe les fichiers texte et les tableurs de la médiathèque. L'utilisateur cherche dans ces fichiers depuis la médiathèque. L'assistant IA cherche aussi dans ces fichiers et cite le document et la page ou la section. Le but : le technicien trouve la documentation de l'org sans quitter PneX. Tout tient dans PostgreSQL et le MediaStore : aucune base vectorielle dédiée.
+La recherche documentaire indexe les fichiers texte et les tableurs de la médiathèque. L'utilisateur cherche dans ces fichiers depuis la médiathèque. L'assistant IA cherche aussi dans ces fichiers et cite le document et la page ou la section. Le but : le technicien trouve la documentation de l'org sans quitter PNeX. Tout tient dans PostgreSQL et le MediaStore : aucune base vectorielle dédiée.
 
 **État.** La phase P1 est codée : extraction, découpage, recherche lexicale, trois outils de l'assistant, état d'indexation dans l'UI. Les phases P2 à P5 (embeddings, tableurs en SQL, liens d'ontologie, OCR) sont seulement proposées.
 

@@ -4,7 +4,7 @@ Décisions D468–D483, lots DD0–DD7, entrée roadmap P2.32. Liens : `ontology
 
 ## 1. Résumé
 
-Un utilisateur ouvre un dossier de transaction sur 1 à N sociétés : fusion, acquisition, évaluation de solvabilité ou screening. Il dépose n'importe quel document : FEC, balance, liasse fiscale, états financiers, bilan social, contrats, statuts. PneX en tire l'ontologie des sociétés, les flux financiers, la rentabilité, la solvabilité, le social agrégé, le juridique, un comparatif, un pro forma et des signaux. Chaque chiffre remonte à sa source en un clic (D184).
+Un utilisateur ouvre un dossier de transaction sur 1 à N sociétés : fusion, acquisition, évaluation de solvabilité ou screening. Il dépose n'importe quel document : FEC, balance, liasse fiscale, états financiers, bilan social, contrats, statuts. PNeX en tire l'ontologie des sociétés, les flux financiers, la rentabilité, la solvabilité, le social agrégé, le juridique, un comparatif, un pro forma et des signaux. Chaque chiffre remonte à sa source en un clic (D184).
 
 **État.** Ce document est un PRD **proposé**. Un seul mécanisme est codé : les extracteurs de pack à citation vérifiée (`pnex_core::extractor`, livrés pour les marchés en D841). Aucune table `fin_*`, aucun module `pnex_core::finance`, aucun pack `finance` ni `due_diligence` n'existe.
 
@@ -204,7 +204,7 @@ Comptes auxiliaires → tiers, rapprochement proposé, jamais automatique. Volum
 
 ### D480 — Social agrégé, jamais nominatif
 
-PneX garde seulement des agrégats : effectifs, ETP, masse salariale, entrées et sorties, tranches d'âge et d'ancienneté, absentéisme. Les fichiers nominatifs restent dans la médiathèque, soumis à la purge K16 et à la classification D298.
+PNeX garde seulement des agrégats : effectifs, ETP, masse salariale, entrées et sorties, tranches d'âge et d'ancienneté, absentéisme. Les fichiers nominatifs restent dans la médiathèque, soumis à la purge K16 et à la classification D298.
 
 ### D481 — Pro forma : somme explicite, éliminations listées
 

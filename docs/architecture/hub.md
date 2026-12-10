@@ -8,7 +8,7 @@
 
 ## 1. Résumé
 
-Le hub permet de partager un kit : un lot d'objets PneX prêts à l'emploi (flow, tableau de bord, fonction…). Un développeur exporte un kit depuis son instance et le publie par une demande de fusion Git. Un utilisateur installe le kit depuis l'UI et le relie à son matériel. Le hub n'a pas de backend : un dépôt Git, une CI et un index statique suffisent. Un tutoriel peut ainsi finir par « installe le kit en un clic ».
+Le hub permet de partager un kit : un lot d'objets PNeX prêts à l'emploi (flow, tableau de bord, fonction…). Un développeur exporte un kit depuis son instance et le publie par une demande de fusion Git. Un utilisateur installe le kit depuis l'UI et le relie à son matériel. Le hub n'a pas de backend : un dépôt Git, une CI et un index statique suffisent. Un tutoriel peut ainsi finir par « installe le kit en un clic ».
 
 **État du code** : rien n'est codé. Aucune commande `pnex kit`, aucun format `kit.toml`, aucune classe de sensibilité dans `pnex-core`. Les packs d'ontologie existent (`services/ontology/packs.rs`, D190). Un pack est le kit officiel (D190), mais l'outillage du hub n'existe pas.
 
@@ -172,7 +172,7 @@ Une liaison passe par l'UUID : renommer un appareil ne casse rien. Pour remplace
 
 ### 3.6 Taps
 
-Une org peut ajouter un tap dans l'UI (ou `pnex tap add <nom> <url>`). Un tap suit la structure du hub et réutilise la CI publiée par PneX. Cas d'usage : hub interne d'une org, hub d'un fabricant de cartes, fork communautaire. Le tap public est actif par défaut, et une org peut le couper (air-gap).
+Une org peut ajouter un tap dans l'UI (ou `pnex tap add <nom> <url>`). Un tap suit la structure du hub et réutilise la CI publiée par PNeX. Cas d'usage : hub interne d'une org, hub d'un fabricant de cartes, fork communautaire. Le tap public est actif par défaut, et une org peut le couper (air-gap).
 
 ## 4. Exigences
 

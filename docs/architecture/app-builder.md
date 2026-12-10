@@ -1,4 +1,4 @@
-# Applications construites dans PneX : écrans métier sur l'ontologie (D506–D513)
+# Applications construites dans PNeX : écrans métier sur l'ontologie (D506–D513)
 
 **Statut : codé, en pause.** Les lots AB0–AB5 sont livrés (commit `546904b9`). Shan a mis le chantier en pause le 2026-11-02. Aucun nouveau lot ne démarre sans son accord. Le code livré reste en place et reçoit des correctifs.
 
@@ -6,7 +6,7 @@ Liens : `external-apps.md` (D432–D441, D560), `viz.md` (D24, D40, D123–D133,
 
 ## 1. Résumé
 
-Une application (D433) peut avoir une interface construite dans PneX, sans code. Cette interface est un ensemble d'écrans qui lisent et écrivent des objets de l'ontologie. Elle sert aux membres d'une org qui travaillent sur des objets : chercher, consulter, saisir, déclencher une action. Un tableau de bord sert à regarder des séries. Une application sert à travailler sur des objets. Une application ne donne aucun droit : elle réduit les droits du lecteur à son périmètre.
+Une application (D433) peut avoir une interface construite dans PNeX, sans code. Cette interface est un ensemble d'écrans qui lisent et écrivent des objets de l'ontologie. Elle sert aux membres d'une org qui travaillent sur des objets : chercher, consulter, saisir, déclencher une action. Un tableau de bord sert à regarder des séries. Une application sert à travailler sur des objets. Une application ne donne aucun droit : elle réduit les droits du lecteur à son périmètre.
 
 ## 2. Concepts
 
@@ -247,7 +247,7 @@ Tests : `crates/pnex-backend/tests/apps.rs` (`a_screen_reads_and_writes_inside_i
 
 Le chantier est en pause. Chaque point attend l'accord de Shan.
 
-- La vue reste dans la coquille PneX (barre latérale visible), pas en plein écran comme D513 le prévoit.
+- La vue reste dans la coquille PNeX (barre latérale visible), pas en plein écran comme D513 le prévoit.
 - Pas d'aperçu d'un écran non publié : il faut publier pour le voir.
 - L'assistant ne propose pas de brouillon d'écran (prévu par D513).
 - Le tri d'un tableau ne porte pas sur le titre.

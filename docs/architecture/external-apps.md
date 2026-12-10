@@ -1,10 +1,10 @@
-# Applications sur PneX : SDK d'applications (D432–D441)
+# Applications sur PNeX : SDK d'applications (D432–D441)
 
 Liens : `ontology.md` (D176–D190, dont D183 actions, D184 journal, D185 requêtes, D190 packs), `iam.md` (comptes de service), `media.md`, `partners.md` (D408 preuves serveur, D421 documents d'une page), `api.md` (D238–D253), `app-builder.md` (écrans d'une application), `operational-platform.md` (D560).
 
 ## 1. Résumé
 
-PneX est une plateforme de données générique. Le moteur ne connaît aucun métier. Le métier vit dans les packs et dans les applications. Une application est un programme hors de PneX qui lit l'ontologie d'une org par le SDK d'applications. Ce document décrit ce SDK : identité, ensembles d'objets, flux des changements, médias, preuves, miroir hors ligne et garde de généricité. Les écritures par actions (D440) et les SDK typés (D560) sont seulement proposés.
+PNeX est une plateforme de données générique. Le moteur ne connaît aucun métier. Le métier vit dans les packs et dans les applications. Une application est un programme hors de PNeX qui lit l'ontologie d'une org par le SDK d'applications. Ce document décrit ce SDK : identité, ensembles d'objets, flux des changements, médias, preuves, miroir hors ligne et garde de généricité. Les écritures par actions (D440) et les SDK typés (D560) sont seulement proposés.
 
 ## 2. Concepts
 

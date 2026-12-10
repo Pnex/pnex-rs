@@ -8,7 +8,7 @@
 
 ## 1. Résumé
 
-Ce domaine collecte des données de marché publiques et les date par l'instant où elles sont devenues connues. Il sert une org qui analyse des sociétés cotées, des séries macro, des événements du monde et des flux physiques. Il sert aussi un modèle de décision externe qui lit ces données à une date passée sans voir le futur. PneX ingère, range, mesure et sert des lectures. Le modèle de prévision vit dans un projet à part (market-advisor) : PneX ne prévoit rien et ne passe aucun ordre.
+Ce domaine collecte des données de marché publiques et les date par l'instant où elles sont devenues connues. Il sert une org qui analyse des sociétés cotées, des séries macro, des événements du monde et des flux physiques. Il sert aussi un modèle de décision externe qui lit ces données à une date passée sans voir le futur. PNeX ingère, range, mesure et sert des lectures. Le modèle de prévision vit dans un projet à part (market-advisor) : PNeX ne prévoit rien et ne passe aucun ordre.
 
 Les écrans du domaine affichent : « aide à l'analyse, pas un conseil en investissement ni une recommandation ».
 
@@ -18,7 +18,7 @@ Les écrans du domaine affichent : « aide à l'analyse, pas un conseil en inves
 |---|---|
 | **Source primaire** | Source qui publie le chiffre elle-même : SEC, FRED, BRI, BCE, Eurostat, CFTC, EIA, UCDP. La presse détecte, elle ne nourrit aucun calcul (D540). |
 | **Valeur datée** | Ligne de `market_observations` : objet, indicateur, période, valeur, `known_at`. Une valeur révisée ajoute une ligne (D541). |
-| **`known_at`** | Instant où PneX pouvait savoir un fait. Toute lecture à une date `t` filtre `known_at <= t` (D531). |
+| **`known_at`** | Instant où PNeX pouvait savoir un fait. Toute lecture à une date `t` filtre `known_at <= t` (D531). |
 | **`backfilled`** | Marque d'une valeur rattrapée sans date de publication. Les tests l'excluent par défaut. |
 | **Table** | Table de l'org (`pipelines.md`) qui porte un historique fin : barres, ticks, positions, transactions. Jamais d'objet par ligne (D807). |
 | **Barre** | Bougie OHLCV d'un instrument, ouverte à `ts`, connue à sa clôture `ts + interval` (D892). |
@@ -176,7 +176,7 @@ Le pack `world_events` (`geo_event`) ne dépend pas de `markets` (D739). GDELT d
 
 Le pipeline `lead_confirmations` confirme une piste GDELT par un événement vérifié du même pays, à un jour près, de nature compatible (D741). Un statut posé par un membre n'est jamais repris. Les événements s'affichent sur la carte générale (30 jours) et sur la carte des dossiers.
 
-PneX ne stocke aucun lien de cause entre un `geo_event` et un `market_event` (D742). Il calcule à la lecture une concomitance (même fenêtre, ±1 séance). Seul un membre crée `attributed_to` (pack `market_attribution`), depuis un dossier, avec une justification et une source. Le type de lien porte `member_only: true` : l'assistant, un import ou un service est refusé (`ontology-link-member-only`).
+PNeX ne stocke aucun lien de cause entre un `geo_event` et un `market_event` (D742). Il calcule à la lecture une concomitance (même fenêtre, ±1 séance). Seul un membre crée `attributed_to` (pack `market_attribution`), depuis un dossier, avec une justification et une source. Le type de lien porte `member_only: true` : l'assistant, un import ou un service est refusé (`ontology-link-member-only`).
 
 ### 3.6 Événements extraits des communiqués
 
@@ -263,7 +263,7 @@ Mesure : la vue d'une table tient à 10⁵ transactions `append` (431 ms pour li
 ```mermaid
 sequenceDiagram
   participant U as Membre (UI)
-  participant S as PneX
+  participant S as PNeX
   participant E as EA du terminal
   U->>S: crée le terminal, génère l'EA
   S-->>U: EA avec URL et jeton
@@ -320,7 +320,7 @@ Les flux physiques vivent dans des packs à part (D887) : `trade_flows`, `real_e
 ```mermaid
 sequenceDiagram
   participant R as Runner (compte de service)
-  participant S as PneX
+  participant S as PNeX
   R->>S: GET /markets/bars?as_of= (barres closes)
   R->>S: lectures de séries, calendrier, événements à as_of
   R->>R: calcule la décision
@@ -330,7 +330,7 @@ sequenceDiagram
   S->>S: issue mesurée une fois l'horizon clos
 ```
 
-Le modèle et son runner vivent dans un projet Python privé, hors de PneX (D890). Pour PneX, c'est un client de l'API : HTTP, SDK généré, Parquet pour le volume. Le même code de features sert à l'entraînement et en direct : seule la date `as_of` change. Les alertes sont faites par le projet Python.
+Le modèle et son runner vivent dans un projet Python privé, hors de PNeX (D890). Pour PNeX, c'est un client de l'API : HTTP, SDK généré, Parquet pour le volume. Le même code de features sert à l'entraînement et en direct : seule la date `as_of` change. Les alertes sont faites par le projet Python.
 
 Le runner est un compte de service (D891). La liste blanche `SERVICE_WRITES` ne contient que `market-decisions:write` : toute autre écriture d'un compte de service est refusée (SEC-85).
 
@@ -385,7 +385,7 @@ flowchart LR
   val --> out[Lien tel que connu]
 ```
 
-Un fait a deux dates : quand il est vrai dans le monde (« Vrai le ») et quand PneX l'a su (« Su le ») (D912). Une lecture prend `as_of` et, en option, `valid_at`, qui vaut `as_of` par défaut. `valid_at` seul lit la connaissance courante : il est refusé à une clé point-in-time.
+Un fait a deux dates : quand il est vrai dans le monde (« Vrai le ») et quand PNeX l'a su (« Su le ») (D912). Une lecture prend `as_of` et, en option, `valid_at`, qui vaut `as_of` par défaut. `valid_at` seul lit la connaissance courante : il est refusé à une clé point-in-time.
 
 Un trigger sur `resource_edges` remplit `link_versions` à chaque création ou changement (D913). Un lien déclaré aujourd'hui « depuis 2025 » n'existe donc pas dans un backtest de 2025. Un lien fermé après coup reste ouvert à un `as_of` antérieur. Un lien antérieur à la migration porte `history: partial`. Un lien effacé garde des versions vides (`erased = true`).
 
@@ -428,7 +428,7 @@ stateDiagram-v2
   indeterminate --> [*]
 ```
 
-Le pack `prediction_markets` (D918, `history: true`) lit les API publiques de lecture de Polymarket. PneX ne parie pas, ne signe aucune transaction et ne détient aucune clé de wallet. Parier sur Polymarket n'est pas autorisé en France.
+Le pack `prediction_markets` (D918, `history: true`) lit les API publiques de lecture de Polymarket. PNeX ne parie pas, ne signe aucune transaction et ne détient aucune clé de wallet. Parier sur Polymarket n'est pas autorisé en France.
 
 **Attention :** les hôtes de Polymarket sont bloqués en France (résolution DNS vers la page de l'ANJ). Une org en France doit poser son proxy dans le coffre (`polymarket_proxy`, URL http(s)). Sans ce secret, le serveur appelle les hôtes en direct.
 
@@ -453,7 +453,7 @@ flowchart LR
   prop -->|rétention| acc[trading_account + lien trades]
 ```
 
-Le pack `trading_accounts` lit l'historique qu'un auteur a rendu public sur une plateforme de suivi (D926). PneX ne copie aucune position, ne passe aucun ordre et ne se connecte au compte de personne. Les transactions vont dans la table PostgreSQL `account_trades` (D927). Un compte a pour clé sa plateforme (`platform`) et son identifiant sur la plateforme (`account_id`). L'API d'objets refuse un deuxième compte avec la même clé (`duplicate`). Les routes `account-trades` prennent les paramètres `platform` et `account_id`. Une transaction réimportée garde son premier `known_at`. Sans preuve de publication, `known_at` = date d'import et `backfilled = true` (D928).
+Le pack `trading_accounts` lit l'historique qu'un auteur a rendu public sur une plateforme de suivi (D926). PNeX ne copie aucune position, ne passe aucun ordre et ne se connecte au compte de personne. Les transactions vont dans la table PostgreSQL `account_trades` (D927). Un compte a pour clé sa plateforme (`platform`) et son identifiant sur la plateforme (`account_id`). L'API d'objets refuse un deuxième compte avec la même clé (`duplicate`). Les routes `account-trades` prennent les paramètres `platform` et `account_id`. Une transaction réimportée garde son premier `known_at`. Sans preuve de publication, `known_at` = date d'import et `backfilled = true` (D928).
 
 L'import accepte un CSV canonique produit par le client (D929). L'API Myfxbook attend la lecture de ses conditions par Shan (Q-TA1). Les pages HTML de la plateforme ne sont jamais lues. Le détecteur `entry_timing@1` propose un compte dont les entrées précèdent les mouvements ou entourent les publications (D930). La décomposition du profit se fait dans le projet Python (D931).
 
@@ -479,7 +479,7 @@ flowchart TB
 
 Une boîte partagée de l'org reçoit les newsletters qu'un membre transfère (D987). Le flow « Prospecting · forwarded newsletters » en tire des `news_item` (pack `watch`) : thème, résumé, extrait cité, lien (D986). Une approche dont la citation n'est pas dans le mail est jetée (D990). L'entreprise trouvée par son SIREN devient une cible si elle n'a pas de statut de compte (D992).
 
-Le flow, le prompt et la liste des vecteurs d'accroche vivent dans le projet pnex-sales (D991). PneX ne livre que des nœuds et des types génériques. PneX ne crée ni `lead` ni piste dans le CRM externe : un commercial la crée depuis pnex-sales. Le lot L1 réutilise l'existant sans table neuve (D989). La carte des relations se construit dans pnex-sales sur `/ontology/query` et `/objects/{id}/graph` (D993).
+Le flow, le prompt et la liste des vecteurs d'accroche vivent dans le projet pnex-sales (D991). PNeX ne livre que des nœuds et des types génériques. PNeX ne crée ni `lead` ni piste dans le CRM externe : un commercial la crée depuis pnex-sales. Le lot L1 réutilise l'existant sans table neuve (D989). La carte des relations se construit dans pnex-sales sur `/ontology/query` et `/objects/{id}/graph` (D993).
 
 Modèle proposé pour la suite (brouillon du 2026-11-17, non codé) :
 
@@ -498,7 +498,7 @@ Modèle proposé pour la suite (brouillon du 2026-11-17, non codé) :
 6. Chaque route `point_in_time` doit passer le test canari, liens rétroactifs compris.
 7. Un lien de cause (`attributed_to`) doit être créé par un membre seulement, avec justification et source.
 8. Une extraction par LLM doit produire une proposition. Chaque valeur doit citer le texte mot pour mot.
-9. PneX ne doit passer aucun ordre : ni route, ni outil, ni EA, ni compte de service.
+9. PNeX ne doit passer aucun ordre : ni route, ni outil, ni EA, ni compte de service.
 10. Un compte de service doit avoir pour seule écriture `market-decisions:write`.
 11. Un `trading_account` ne doit être relié à aucune `person`.
 12. Une table d'historique doit rester privée à l'org.
@@ -674,7 +674,7 @@ Non codé (MK3c).
 #### D847 — Le terminal est une source enregistrée, son EA est généré
 Codé. Routes gardées par `pipelines.md` D950.
 
-#### D848 — L'EA annonce tout, PneX choisit
+#### D848 — L'EA annonce tout, PNeX choisit
 Catalogue, profondeur, sélection par filtres. Codé.
 
 #### D849 — Un point d'entrée dédié, la même file, la même écriture
@@ -827,7 +827,7 @@ Garde `never_linked_to`. Codé.
 ### 5.7 Ingestion de contenus (D986–D993)
 
 #### D986 — Le résultat est un `news_item`, l'entreprise devient une cible
-Lien `item_about` proposé. PneX ne crée aucune piste commerciale. Codé (flow de pnex-sales).
+Lien `item_about` proposé. PNeX ne crée aucune piste commerciale. Codé (flow de pnex-sales).
 
 #### D987 — Source = une boîte partagée dédiée
 Transferts d'un membre seulement. Expéditeur non signé : « expéditeur non vérifié » (`mail.md` D994). Codé.
@@ -841,14 +841,14 @@ Aucune table neuve au lot L1. Tient.
 #### D990 — Extrait vérifié
 Citation présente mot pour mot dans le mail, lien présent. Codé.
 
-#### D991 — Aucun vecteur d'accroche dans PneX
+#### D991 — Aucun vecteur d'accroche dans PNeX
 Prompt, vecteurs et flow dans pnex-sales. Tient.
 
-#### D992 — Retrouver dans PneX
+#### D992 — Retrouver dans PNeX
 `org_resolve` par SIREN, cas ambigu sans lien. Codé.
 
 #### D993 — Carte des relations
-Construite dans pnex-sales. PneX fournit les liens.
+Construite dans pnex-sales. PNeX fournit les liens.
 
 ## 6. Interfaces
 

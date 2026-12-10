@@ -214,13 +214,13 @@ Une fonction utile seulement à la création va dans le pack. Une fonction qui s
 
 ### 5.3 Salle blanche
 
-PneX est sous MIT. L'étude du corpus suit l'annexe B de `ontology.md` :
+PNeX est sous MIT. L'étude du corpus suit l'annexe B de `ontology.md` :
 
 - Étudier des concepts et des comportements, jamais du code, des textes d'interface ni des icônes.
 - Écrire un schéma au niveau concept, sans noms de tables ni de colonnes.
 - Rédiger les sections de fiche avec nos mots. Ne recopier aucune liste de questions.
 - Garder les notes dans `research/assisted-creation/` et les captures hors du dépôt.
-- Utiliser un outil copyleft ou Python seulement à côté de PneX (montage, rendu), jamais dedans.
+- Utiliser un outil copyleft ou Python seulement à côté de PNeX (montage, rendu), jamais dedans.
 
 ## 6. Lots
 

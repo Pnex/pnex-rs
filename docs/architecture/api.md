@@ -2,7 +2,7 @@
 
 ## 1. Résumé
 
-Le spec OpenAPI `docs/contracts/openapi.json` est le contrat public de l'API HTTP de PneX. Le code génère ce spec. Trois consommateurs partent de lui : les SDK, le serveur MCP pour les clients LLM et la CLI d'administration `pnex`. Le MCP expose seulement les opérations sûres, avec les droits de l'appelant. La CLI expose tout, mais une opération dangereuse exige `--yes`. Le serveur reste le seul juge des droits.
+Le spec OpenAPI `docs/contracts/openapi.json` est le contrat public de l'API HTTP de PNeX. Le code génère ce spec. Trois consommateurs partent de lui : les SDK, le serveur MCP pour les clients LLM et la CLI d'administration `pnex`. Le MCP expose seulement les opérations sûres, avec les droits de l'appelant. La CLI expose tout, mais une opération dangereuse exige `--yes`. Le serveur reste le seul juge des droits.
 
 ## 2. Concepts
 
@@ -162,6 +162,9 @@ Une commande est `pnex <tag> <action>`. Le tag vient du spec. L'action est l'`op
 | D251 | Un binaire `pnex`, généré du spec embarqué, sans liste à maintenir. |
 | D252 | La CLI se connecte une fois, sur toute instance, avec le retour en boucle locale du MCP. |
 | D253 | `--yes` est obligatoire pour une opération dangereuse, sans invite interactive. |
+| D1156 | Un jeu d'outils nommé, choisi par `?set=` dans l'URL du MCP, limite `tools/list` à une liste fixée dans `exposure.rs`. Choix de Shan du 2026-12-10, à coder. |
+| D1157 | Les compétences actives de l'org (`agent_skills`) se servent en prompts MCP (`prompts/list`, `prompts/get`). La recette d'un usage vit dans l'org, pas dans le client. Choix de Shan du 2026-12-10, à coder. |
+| D1158 | Le client public `pnex` admet le retour `https://claude.ai/api/mcp/auth_callback`. Pas d'enregistrement dynamique de client. Choix de Shan du 2026-12-10, à coder. |
 
 ## 6. Interfaces
 
@@ -222,6 +225,7 @@ Les verbes (D242) et les enums restent à la revue humaine.
 
 ## 7. Reste à faire
 
+- MCP pour les clients LLM du marché (P2.45) : coder D1156 (premier jeu, nom à fixer : lire et écrire objets, liens, identifiants, POI, recherche, propositions, mail en lecture), D1157 et D1158. Réécrire pour un LLM la description des opérations du premier jeu.
 - Les codes de violation de documents (flow, visite, calque) restent en snake_case, hors `ALL`.
 - `o2-not-configured` sert aussi à « OpenObserve injoignable » (502). Renommer ce code avec le chantier O2.
 - Le rejeu MCP ne porte pas l'adresse du client. Sans effet aujourd'hui : les routes sous rate-limit sont exclues.

@@ -2,7 +2,7 @@
 
 ## 1. Résumé
 
-Ce document décrit la partie edge de PneX : tout ce qui tourne hors du serveur et lui envoie des données. Il couvre la taxonomie des devices, le firmware en couches, les collecteurs, l'agent edge `pnex-agent`, le TLS de bout en bout et la mise à jour firmware par le réseau (OTA). Il s'adresse aux développeurs firmware, backend et aux exploitants d'une instance. Le mode M2M résilient est un PRD : il n'est pas codé. Le build firmware, l'IDE custom, les cartes de régulation et le banc de pins sont décrits dans `firmware.md`.
+Ce document décrit la partie edge de PNeX : tout ce qui tourne hors du serveur et lui envoie des données. Il couvre la taxonomie des devices, le firmware en couches, les collecteurs, l'agent edge `pnex-agent`, le TLS de bout en bout et la mise à jour firmware par le réseau (OTA). Il s'adresse aux développeurs firmware, backend et aux exploitants d'une instance. Le mode M2M résilient est un PRD : il n'est pas codé. Le build firmware, l'IDE custom, les cartes de régulation et le banc de pins sont décrits dans `firmware.md`.
 
 ## 2. Concepts
 
@@ -43,7 +43,7 @@ La taxonomie décrit le contenu d'un firmware. Dans l'UI, l'utilisateur choisit 
 | Famille | Ce que fait l'utilisateur | Firmware | Modèles du catalogue |
 |---|---|---|---|
 | `Generic` | Configure ses pins depuis l'UI (modes, write, subscribe, PWM) | Firmware générique compilé par device, ou projet de l'IDE custom (D87–D94) | `generic_esp8266`, `generic_esp32c3`, `generic_esp32`, `generic_esp32s3`, `generic_esp32c6` (`GENERIC_IO_PREDEFS`) |
-| `Predefined` | Branche une carte typée, aux fonctions fixes | Firmware maintenu par PneX, fixé par le modèle | `generic_esp32cam` (vidéo) |
+| `Predefined` | Branche une carte typée, aux fonctions fixes | Firmware maintenu par PNeX, fixé par le modèle | `generic_esp32cam` (vidéo) |
 | `Agent` | Installe un binaire sur un ordinateur Linux ou Windows | Pas de firmware (§3.5) | `edge_agent` |
 | `Browser` | Installe une extension (D255, `browser-agents.md`) | Pas de firmware | `browser_agent` |
 
@@ -454,7 +454,7 @@ Ce mode n'est pas codé : aucun code zenoh ni OpenThread n'existe dans le dépô
 
 Le mode flex existant fait passer la décision par le moteur de flows central. Si le moteur ou le lien tombe, la boucle s'arrête et les devices passent en safe-state. Le mode M2M place la décision dans le nœud qui porte l'action.
 
-| Axe | Doctrine serveur (reste de PneX) | École M2M |
+| Axe | Doctrine serveur (reste de PNeX) | École M2M |
 |---|---|---|
 | Décision | serveur ou moteur de flows | dans le nœud actionneur |
 | Boucle terrain | passe par le serveur | pair-à-pair, sans hub |

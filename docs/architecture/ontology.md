@@ -9,8 +9,8 @@
 
 ## Résumé
 
-Le noyau ontologique donne à PneX un modèle d'objets métier que l'org définit elle-même. Tout ce que
-PneX connaît est un objet typé, relié à d'autres objets, porteur de temps. Chaque fait dit d'où il
+Le noyau ontologique donne à PNeX un modèle d'objets métier que l'org définit elle-même. Tout ce que
+PNeX connaît est un objet typé, relié à d'autres objets, porteur de temps. Chaque fait dit d'où il
 vient, et l'humain peut agir depuis l'objet. Le noyau ne connaît aucun métier : les métiers vivent
 dans des packs. Ce document fixe le modèle, ses règles de lecture et d'écriture, le stockage graphe
 (annexe A) et la GMAO livrée en packs (annexes B et C).
@@ -526,7 +526,7 @@ sélecteur d'objet de type.
 
 ## 11. Décisions de pérennité (D367–D370)
 
-Critère : ce qui deviendrait un piège de migration si PneX attendait.
+Critère : ce qui deviendrait un piège de migration si PNeX attendait.
 
 ### D367 — La proposition est un objet du noyau
 
@@ -615,7 +615,7 @@ pack par-dessus. La version de l'org reste dans l'historique. Un flow mis à jou
 Conception validée par Shan le 2026-11-30.
 
 **Concepts.**
-- **Système externe** : un outil hors de PneX qui donne ses propres identifiants (`odoo`,
+- **Système externe** : un outil hors de PNeX qui donne ses propres identifiants (`odoo`,
   `hubspot`). Sa clé suit `valid_key`.
 - **Identité externe** : le couple (système externe, identifiant externe) d'un objet ou d'un lien
   de l'org. Un objet a au plus une identité par système. Une identité désigne au plus un objet
@@ -784,7 +784,7 @@ l'union des clés changées des lignes qu'elle remplace (choix de Shan, 2026-12-
    nœud `ontology_outbox_ack` (« Acquitter la boîte d'envoi ») doit acquitter `msg.outbox.next`. Les
    deux passent par le même service que la route (choix de Shan, 2026-12-03). Le déploiement refuse
    un nœud sans consommateur ou avec un consommateur inconnu.
-10. La validation d'une écriture retour porte sur la donnée PneX (D1069). La boîte d'envoi reste
+10. La validation d'une écriture retour porte sur la donnée PNeX (D1069). La boîte d'envoi reste
     séparée des propositions (choix de Shan, 2026-12-03). L'écriture retour par connecteur ne lit
     pas la boîte d'envoi : elle naît à l'acceptation (D1069).
 
@@ -847,15 +847,15 @@ Choix de Shan, 2026-12-03. Constats : `docs/journal/audit-2026-12-03-traceabilit
 
 Proposée le 2026-12-10, à confirmer par Shan. Une version renvoie `author: {id, name} | null` et `approved_by_user: {id, name} | null`, à côté de `source_ref` et `approved_by`. Le serveur résout le nom à la lecture, pour toutes les tables de versions. `author` est nul pour un flow, un import ou un pack. Un compte supprimé garde sa pierre tombale (D299). Elle remplace la règle « l'UI résout le nom » de D1066. Un client tiers n'a plus à charger la liste des membres.
 
-### D1069 — Écriture retour validée sur la donnée PneX
+### D1069 — Écriture retour validée sur la donnée PNeX
 
 Choix de Shan (2026-12-04). Un flow trouve une donnée qui manque dans un système externe. Il prépare
-l'écriture par une proposition. Un humain accepte la proposition. Puis le backend de PneX écrit dans
+l'écriture par une proposition. Un humain accepte la proposition. Puis le backend de PNeX écrit dans
 l'outil par un connecteur. D1069 donne la forme de l'écriture retour de D555. Premier cas : une note
 de réunion, un contact ou une opportunité écrits dans Odoo depuis la boîte « À valider ».
 
 **Concepts.**
-- **Écriture retour** : un changement accepté d'un objet de PneX que le backend écrit dans un outil
+- **Écriture retour** : un changement accepté d'un objet de PNeX que le backend écrit dans un outil
   externe, sur l'identité externe de l'objet (D369).
 - **Mapping d'écriture** : la partie `write_back` d'un consommateur (D1061). Elle nomme le
   connecteur, le système externe et, pour chaque type d'objet, les champs et les appels de l'outil.
@@ -933,7 +933,7 @@ l'outil donne `failed` avec un code machine, jamais le texte de l'outil. Une lig
 l'appel, et l'outil a peut-être écrit. Renvoyer la ligne risquerait une seconde écriture.
 
 **Règles et motifs.**
-- L'humain valide la donnée dans PneX, par une proposition. Il ne valide pas l'appel externe. La
+- L'humain valide la donnée dans PNeX, par une proposition. Il ne valide pas l'appel externe. La
   poussée qui suit ne demande pas une seconde validation. Motif : l'humain juge une valeur, pas une
   requête HTTP.
 - Seule une proposition acceptée produit une écriture retour (choix de Shan, 2026-12-04). Une
@@ -1013,7 +1013,7 @@ Règles de ces opérations :
   version et rend un identifiant. Un journal (`kafka`, `s3`) ajoute un message ou un objet par
   changement accepté. Un journal n'a pas de conflit.
 - La clé d'idempotence d'un journal est l'identifiant de la ligne d'écriture retour. Motif : un
-  lecteur reconnaît un message reçu deux fois, sans que PneX rejoue un envoi.
+  lecteur reconnaît un message reçu deux fois, sans que PNeX rejoue un envoi.
 - Une instruction SQL est déclarée dans le mapping, jamais écrite par la donnée. Les valeurs
   passent toujours en paramètres liés. Motif : une valeur venue d'un flow ne doit jamais devenir du
   SQL.
@@ -1022,7 +1022,7 @@ Règles de ces opérations :
   un pipeline ingère et ne doit jamais écrire chez le tiers. L'écriture retour suit une acceptation
   humaine.
 - Un objet S3 est un appel d'API (`PUT`), sous la garde d'egress R8, avec les clés au coffre (choix
-  de Shan, 2026-12-04). D796 vise le stockage des Tables et des fichiers de PneX. Il ne vise pas
+  de Shan, 2026-12-04). D796 vise le stockage des Tables et des fichiers de PNeX. Il ne vise pas
   une écriture retour.
 - Une sorte nouvelle ajoute une forme d'opération et son envoi. Elle ne change ni la ligne, ni
   l'état, ni l'acceptation.
@@ -1086,7 +1086,7 @@ write_back:
 
 **Reste à faire.**
 - Saisir le mapping d'écriture dans l'UI. Aujourd'hui, il se déclare par l'API.
-- Une table de valeurs par champ (clé d'énumération de PneX → identifiant de l'outil, comme une
+- Une table de valeurs par champ (clé d'énumération de PNeX → identifiant de l'outil, comme une
   étape `stage_id`). Aujourd'hui, une valeur part telle quelle.
 - L'écriture retour d'un lien (une personne qui rejoint une organisation).
 - Relancer une ligne `failed` depuis l'UI.
@@ -1125,7 +1125,7 @@ destination explicites.
 
 Toutes les requêtes graphe passent par une seule interface, un trait Rust. L'API D185 reste bornée à
 4 sauts. SQL/PGQ n'est pas dans PostgreSQL 19 (vérifié sur 19beta4). Il donnerait seulement une
-syntaxe. PneX reste sur PostgreSQL 18. Il passera à 19 en GA, quand PostGIS et pgvector le suivront
+syntaxe. PNeX reste sur PostgreSQL 18. Il passera à 19 en GA, quand PostGIS et pgvector le suivront
 sur arm64. pgRouting (GPL-2) et Apache AGE (A4) sont des branchements possibles, jamais des
 prérequis.
 
@@ -1136,7 +1136,7 @@ bornés. L'écart réel est dans les actions, les droits fins et l'intégration 
 
 - AGE (Apache-2.0) apporte openCypher et les chemins de longueur variable.
 - Cible éventuelle : une projection en lecture, alimentée par triggers, sur le même serveur.
-  PostgreSQL relationnel reste la source de vérité. PneX fonctionne sans AGE.
+  PostgreSQL relationnel reste la source de vérité. PNeX fonctionne sans AGE.
 - AGE seul est écarté : perte des jointures, `agtype` sans schéma, temporel verbeux, pas de
   migrations Loco, retard possible sur les versions majeures.
 - Le coût réel d'une projection est la cohérence de deux modèles, pas le disque.
@@ -1155,9 +1155,9 @@ bornés. L'écart réel est dans les actions, les droits fins et l'intégration 
 
 ### D589 — Graphe à grande échelle : PostgreSQL d'abord, AGE en réserve
 
-Shan a tranché le 2026-11-04. PostgreSQL reste la seule source de vérité. PneX corrige la requête de
+Shan a tranché le 2026-11-04. PostgreSQL reste la seule source de vérité. PNeX corrige la requête de
 parcours avant d'ajouter un composant. AGE reste la seule réserve : une projection en lecture,
-jamais une dépendance d'une fonction essentielle. Si PneX l'adopte, ce sera un seul graphe à labels
+jamais une dépendance d'une fonction essentielle. Si PNeX l'adopte, ce sera un seul graphe à labels
 génériques (`object`, `link`). L'org devient une propriété filtrée dans chaque requête.
 
 ```mermaid
@@ -1220,7 +1220,7 @@ optimisation. En tirer des règles en langage naturel, puis écrire le code depu
 
 ### B2. Règles d'étude (clean-room)
 
-PneX est sous MIT. Une partie du corpus est sous copyleft.
+PNeX est sous MIT. Une partie du corpus est sous copyleft.
 
 | Règle | Détail |
 |---|---|

@@ -15,9 +15,9 @@ place de la personne qui enquête.
 
 ## 1. Concepts
 
-- **Fait mesurable** : valeur calculée et sourcée, par exemple le temps d'antenne d'un intervenant par chaîne. PneX le calcule et l'affiche.
-- **Indice** : signal calculé avec ses seuils et ses sources, par exemple une apparition synchronisée. PneX le propose. L'humain le retient ou l'écarte avec un motif.
-- **Interprétation** : qualification d'une campagne, d'une stratégie ou d'une intention. PneX n'en produit jamais. L'analyste la rédige dans une page de l'enquête, sous sa signature.
+- **Fait mesurable** : valeur calculée et sourcée, par exemple le temps d'antenne d'un intervenant par chaîne. PNeX le calcule et l'affiche.
+- **Indice** : signal calculé avec ses seuils et ses sources, par exemple une apparition synchronisée. PNeX le propose. L'humain le retient ou l'écarte avec un motif.
+- **Interprétation** : qualification d'une campagne, d'une stratégie ou d'une intention. PNeX n'en produit jamais. L'analyste la rédige dans une page de l'enquête, sous sa signature.
 - **Formule récurrente** : objet `talking_point` (DA1). Ses occurrences sont des déclarations (`statement`).
 - **Empreinte** : hachage d'un fragment de *k* mots d'une transcription normalisée (DA2).
 - **Variante** : occurrence de la même idée avec d'autres mots (DA3). Elle n'est jamais présentée comme une reprise mot pour mot.
@@ -133,13 +133,13 @@ Similarité de sens puis classifieur fermé du LLM de l'org. Le résultat reste 
 
 Un chiffre unique sur un nom résume mal et se lit comme un jugement. Les mesures sont donc des agrégats ou des propositions sourcées.
 
-### DA5 — Ce que PneX documente, et ce qu'il laisse à l'analyste
+### DA5 — Ce que PNeX documente, et ce qu'il laisse à l'analyste
 
-PneX documente la synchronisation, l'antériorité, les liens et l'écart avec les faits. L'intention et le commanditaire restent à l'analyste.
+PNeX documente la synchronisation, l'antériorité, les liens et l'écart avec les faits. L'intention et le commanditaire restent à l'analyste.
 
 ### DA6 — Périmètre des données
 
-PneX couvre les flux audio et vidéo déclarés, les documents et les Tables importés avec leur
+PNeX couvre les flux audio et vidéo déclarés, les documents et les Tables importés avec leur
 provenance. La collecte automatisée sur les réseaux sociaux et le moissonnage de profils sont exclus
 (`cases.md` §4). Les sources publiques déclarées une par une passent par `browser-agents.md` D254.
 
@@ -224,5 +224,5 @@ Autres points :
 - `pgvector` n'est pas installé : aucune migration ne le crée. DA3 et DL4 en dépendent (voir `doc-search.md` P2).
 - Décision de Shan : B tout de suite pour les orgs dont la veille est le métier ?
 - Décision de Shan : quelle référence fait foi pour l'étiquette documentée des sources (registre public, déclaration de l'éditeur, choix motivé de l'org) ?
-- Décision de Shan : corpus de référence du filtre de fréquence, par org ou corpus français général livré avec PneX ?
+- Décision de Shan : corpus de référence du filtre de fréquence, par org ou corpus français général livré avec PNeX ?
 - Décision de Shan : le périmètre sans réseaux sociaux (DA6) suffit-il aux usages visés ?

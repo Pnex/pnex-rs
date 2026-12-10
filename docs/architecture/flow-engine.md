@@ -182,7 +182,7 @@ L'éditeur (`crates/pnex-frontend/src/components/flow_editor/`) parle seulement 
 - **Types sur le canevas** : le fil reste neutre (D1111). Le type émis s'affiche au survol du fil et du port de sortie. Un nœud de passage prend le type de son entrée.
 - **Rejets visibles** : `calc` et `Device (écriture)` publient un statut. Un rejet affiche un badge ambre « Nothing written · N ok / M rejected » avec la raison.
 
-### 3.7 Nœuds PneX
+### 3.7 Nœuds PNeX
 
 Les nœuds custom vivent dans `crates/pnex-node-*`. Ils s'enregistrent par `inventory` (`#[flow_node]`). Le runtime enregistre seulement les builtins que la projection émet et les types `pnex-*` (`runtime_type_allowed`). Un graphe enregistré avec `pnex_sql` échoue au parse avec un message explicite.
 
@@ -235,7 +235,7 @@ Le code définit `handle(inputs, msg)`. L'interface est une donnée de la versio
 
 ### 3.9 Consommation d'un flow (D1100)
 
-Une personne qui conçoit un flow veut savoir ce que ce flow consomme. PneX mesure, pour chaque flow, le temps CPU de tous ses nœuds, les appels de ses fonctions et le pic mémoire de ses fonctions, sur 7 jours.
+Une personne qui conçoit un flow veut savoir ce que ce flow consomme. PNeX mesure, pour chaque flow, le temps CPU de tous ses nœuds, les appels de ses fonctions et le pic mémoire de ses fonctions, sur 7 jours.
 
 - **Temps CPU** : temps de calcul lu sur l'horloge CPU du thread (`CLOCK_THREAD_CPUTIME_ID`). L'attente I/O n'en fait pas partie.
 - **Tâche d'un nœud** : le fork entoure la tâche de chaque nœud (`usage::measured`). Chaque poll ajoute son temps CPU au flow. La mesure reste juste quand des tâches de plusieurs flows alternent sur un même thread.
@@ -360,7 +360,7 @@ graph:
     - { id: link, name: "Link", nodes: [site, linked], collapsed: true }
 ```
 
-Le groupe vit dans le graphe PneX (`FlowGraph.groups`), jamais dans `flows.json`. La projection (`red_flows.rs`) l'ignore. Raison : edgelinkd lit déjà le type Node-RED `group` (`runtime/group.rs`, `model/json/deser.rs`) et lui donne un sens à l'exécution. Un groupe Node-RED porte des variables d'environnement, un état désactivé et la portée `group` des nœuds `status`, `catch` et `complete`. Un groupe projeté changerait donc l'exécution d'un flow. Le champ est `#[serde(default)]` : une version enregistrée avant D1113 se lit sans migration.
+Le groupe vit dans le graphe PNeX (`FlowGraph.groups`), jamais dans `flows.json`. La projection (`red_flows.rs`) l'ignore. Raison : edgelinkd lit déjà le type Node-RED `group` (`runtime/group.rs`, `model/json/deser.rs`) et lui donne un sens à l'exécution. Un groupe Node-RED porte des variables d'environnement, un état désactivé et la portée `group` des nœuds `status`, `catch` et `complete`. Un groupe projeté changerait donc l'exécution d'un flow. Le champ est `#[serde(default)]` : une version enregistrée avant D1113 se lit sans migration.
 
 ## 4. Exigences
 

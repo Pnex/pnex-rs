@@ -9,7 +9,7 @@
 
 ## Résumé
 
-PneX vise toutes les capacités civiles d'une plateforme opérationnelle ontologique. Le militaire est
+PNeX vise toutes les capacités civiles d'une plateforme opérationnelle ontologique. Le militaire est
 exclu. Ce document fixe ce périmètre et lève les décisions antérieures qui le bloquaient (§9). Le
 travail est découpé en quinze lots, OP1 à OP15. Chaque lot a son PRD avant le code. Le document
 porte aussi D998, la règle des trois couches : ingérer, manipuler, organiser (§3).
@@ -36,7 +36,7 @@ Les diagrammes de D998 (§3) et de D563 (§6) montrent les relations entre ces t
 
 ### D551 — Toute capacité d'une plateforme opérationnelle ontologique, sauf le militaire
 
-PneX vise les capacités civiles du marché des plateformes opérationnelles : données versionnées,
+PNeX vise les capacités civiles du marché des plateformes opérationnelles : données versionnées,
 ontologie, applications, analyse, IA, gouvernance, livraison logicielle, edge. Une décision
 antérieure qui l'empêche est levée ou amendée (§9).
 
@@ -51,13 +51,13 @@ finalité (OP3) et un avis juridique n'existent pas (Q-O3).
 ### D552 — Aucun éditeur de référence nommé
 
 Ni le repo, ni l'UI, ni le site, ni un commit ne nomment l'éditeur de référence ou ses produits. Les
-capacités portent des noms génériques. PneX ne reprend ni ses noms, ni ses visuels, ni ses textes,
+capacités portent des noms génériques. PNeX ne reprend ni ses noms, ni ses visuels, ni ses textes,
 et ne se vend jamais par comparaison à un éditeur nommé.
 
 ### D553 — Le cœur reste en Rust
 
-Tout ce qui est requis pour faire tourner PneX est en Rust. Python et la JVM entrent seulement dans
-un **déploiement optionnel, séparé et débranchable** (D559), jamais comme dépendance du cœur. PneX
+Tout ce qui est requis pour faire tourner PNeX est en Rust. Python et la JVM entrent seulement dans
+un **déploiement optionnel, séparé et débranchable** (D559), jamais comme dépendance du cœur. PNeX
 n'embarque ni Spark ni Flink. Les transformations et le streaming passent par un moteur Rust (Q-O1).
 Les gros traitements répartis passent par Ballista (`pipelines.md` D1058).
 Les règles de licence (briques permissives) ne changent pas.
@@ -181,7 +181,7 @@ Tableau des écarts :
 Décision sur Q-D998-1 (Q-D998-2 : voir la ligne presse du tableau des écarts) :
 
 - **Q-D998-1 (Shan, 2026-11-18)** : un profil LinkedIn est seulement un identifiant lié à la
-  personne, et une personne peut en avoir plusieurs. PneX ne garde aucune carte de candidat. La
+  personne, et une personne peut en avoir plusieurs. PNeX ne garde aucune carte de candidat. La
   collecte garde seulement les profils qui nomment la personne (minimisation), dans un document de 2
   jours que le flow évalue. Rescorer = relancer la collecte (D999).
 
@@ -217,7 +217,7 @@ Aucun de ces outils n'est dans la JVM (D553). Tous sont sous licence Apache-2.0.
 | Ticks MT5 en continu (D824) | Débit par terminal, non mesuré | Iggy, puis Arroyo (`arroyo run`) | Agrégats en fenêtre au fil des ticks |
 | Jointure de Tables (`pipelines.md` §7) | 44,5 M × 38 M lignes | Worker seul d'abord | Mesure à faire sur dev. Ballista seulement si le worker échoue |
 | Presse GDELT (T7) | Environ 1 Go par run et par org | Aucun | Le volume vient de la copie par org, pas du calcul |
-| Exploitation IT (`it-operations.md` D1001) | Po chez le client | Aucun | PneX lit sur place. Il ne reçoit que des signaux et des résultats de requêtes |
+| Exploitation IT (`it-operations.md` D1001) | Po chez le client | Aucun | PNeX lit sur place. Il ne reçoit que des signaux et des résultats de requêtes |
 | Télémétrie des devices, captation média | Séries et journaux | Aucun | OpenObserve les garde (D86) |
 | Graphe de l'ontologie (`ontology.md`) | 30 M de liens mesurés | Aucun | Parcours de graphe, pas de calcul de Table. Apache AGE reste en réserve (D589) |
 
@@ -225,11 +225,11 @@ Ballista et Arroyo lisent et écrivent sur S3. Leur usage dépend donc aussi de 
 
 ### D1059 — Flux : Arroyo en `arroyo run`, seulement pour un résultat en secondes
 
-Choix de Shan (2026-12-03), amendé le 2026-12-08. Rien n'est codé. Si un résultat à la minute suffit, un pipeline incrémental fréquent et des flows traitent le besoin (D578). Un client peut exiger un résultat en quelques secondes sur un flux continu. PneX utilise alors Arroyo en mode `arroyo run` : un seul processus, lancé et surveillé par le worker. PneX ne déploie aucun service à côté pour le flux : ni cluster Arroyo, ni controller, ni base Postgres d'Arroyo (choix de Shan, 2026-12-08). L'état d'Arroyo va sur S3 (`--state-dir`). Le SQL d'Arroyo doit suivre les règles de D572. Étude : `docs/journal/stream-processing-2026-12-08.md`. Il écrit dans des Tables et envoie des événements aux flows (`dataset_trigger`). Le premier client avec ce besoin ouvre le lot.
+Choix de Shan (2026-12-03), amendé le 2026-12-08. Rien n'est codé. Si un résultat à la minute suffit, un pipeline incrémental fréquent et des flows traitent le besoin (D578). Un client peut exiger un résultat en quelques secondes sur un flux continu. PNeX utilise alors Arroyo en mode `arroyo run` : un seul processus, lancé et surveillé par le worker. PNeX ne déploie aucun service à côté pour le flux : ni cluster Arroyo, ni controller, ni base Postgres d'Arroyo (choix de Shan, 2026-12-08). L'état d'Arroyo va sur S3 (`--state-dir`). Le SQL d'Arroyo doit suivre les règles de D572. Étude : `docs/journal/stream-processing-2026-12-08.md`. Il écrit dans des Tables et envoie des événements aux flows (`dataset_trigger`). Le premier client avec ce besoin ouvre le lot.
 
 ## 4. Bureautique (D558)
 
-**GridCraft** et **WordCraft** deviennent le tableur et le traitement de texte de PneX. Ce sont des
+**GridCraft** et **WordCraft** deviennent le tableur et le traitement de texte de PNeX. Ce sont des
 briques ArtCraft : `MIT OR Apache-2.0`, Rust pur, WebAssembly, `xlsx`/`docx`/`pdf`, MCP. Relevé du
 2026-11-03 :
 
@@ -269,7 +269,7 @@ fonction.
 
 ### D560 — SDK typés et applications en code
 
-D438 et D512 sont amendées. PneX génère, en plus du client générique, un SDK **typé par ontologie**
+D438 et D512 sont amendées. PNeX génère, en plus du client générique, un SDK **typé par ontologie**
 (TypeScript, Python, Rust). Le builder sans code reste la voie par défaut. Une application en code
 s'exécute sur **une origine isolée** (R11–R13), avec un jeton borné à l'application et à ses
 ensembles d'objets. Rien d'utilisateur en HTML sur l'origine de l'app.
@@ -407,9 +407,9 @@ stateDiagram-v2
   Auto --> Retire : vérification d'effet dégradée
 ```
 
-**Limite assumée** : PneX ne garantit pas la sécurité fonctionnelle et ne revendique aucun niveau
+**Limite assumée** : PNeX ne garantit pas la sécurité fonctionnelle et ne revendique aucun niveau
 SIL (EX-J2). Une fonction qui protège une personne, une installation ou l'environnement reste sur un
-automate de sécurité indépendant. PneX ne peut ni le piloter ni le contourner. Un site sans cette
+automate de sécurité indépendant. PNeX ne peut ni le piloter ni le contourner. Un site sans cette
 séparation ne dépasse pas C1.
 
 ## 8. Livraison, edge, IA (D562, D565–D568)
@@ -432,7 +432,7 @@ fonction LLM passe des évaluations avant sa promotion en production (étend D39
 
 ### D566 — Edge
 
-PneX pousse des modèles signés aux sites et devices capables, avec retour arrière. Les décisions
+PNeX pousse des modèles signés aux sites et devices capables, avec retour arrière. Les décisions
 locales suivent les mêmes enveloppes (D564). Hors ligne, le site applique une politique déjà signée
 et n'en reçoit pas de nouvelle. Le M2M résilient (`edge.md` §3.8) reste le socle.
 

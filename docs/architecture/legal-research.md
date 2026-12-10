@@ -9,7 +9,7 @@
 
 ## 1. Résumé
 
-Des avocats emploient des assistants conversationnels généralistes. Ces assistants citent parfois une décision qui n'existe pas, ou une décision réelle avec un numéro, une date ou un passage faux. PneX ne fournit pas d'assistant. Il fournit une source vérifiable que chacun branche sur son assistant (MCP ou API), et un vérificateur de citations. La vérification de citations est la première brique d'une famille de packs : corpus public, pratique d'un cabinet, veille et doctrine interne.
+Des avocats emploient des assistants conversationnels généralistes. Ces assistants citent parfois une décision qui n'existe pas, ou une décision réelle avec un numéro, une date ou un passage faux. PNeX ne fournit pas d'assistant. Il fournit une source vérifiable que chacun branche sur son assistant (MCP ou API), et un vérificateur de citations. La vérification de citations est la première brique d'une famille de packs : corpus public, pratique d'un cabinet, veille et doctrine interne.
 
 ## 2. Concepts
 
@@ -69,7 +69,7 @@ flowchart LR
   J -- "compte de service, lecture" --> C
 ```
 
-La famille compte trois étages indépendants : corpus, pratique, veille. Chaque étage s'installe seul. L'interface du cabinet est l'UI de PneX. La façade n'est qu'un consommateur du corpus.
+La famille compte trois étages indépendants : corpus, pratique, veille. Chaque étage s'installe seul. L'interface du cabinet est l'UI de PNeX. La façade n'est qu'un consommateur du corpus.
 
 ## 3. Fonctionnement
 
@@ -104,7 +104,7 @@ Un lien trouvé par un motif est un lien déduit : un flow le propose (D998). Un
 sequenceDiagram
   participant A as Assistant tiers
   participant J as pnex-juris
-  participant P as PneX (org de référence)
+  participant P as PNeX (org de référence)
   A->>J: verify_citation(citation, passage)
   J->>J: contrôle de la clé et du quota
   J->>P: recherche par clé naturelle (compte de service)
@@ -182,7 +182,7 @@ Une recherche couvre l'org et le corpus. Chaque résultat porte sa source : offi
 8. Aucun type, propriété, lien, agrégat, filtre ni outil ne doit porter sur un magistrat ou un greffier (loi n° 2019-222, art. 33). Un test du pack et un test de la façade doivent le vérifier.
 9. Aucune partie ne doit être ré-identifiée, rattachée à un objet `person` ni croisée avec un autre pack.
 10. Une occultation reçue de la source doit retirer la version précédente de l'index et de la façade au différentiel suivant.
-11. La façade doit lire PneX par un compte de service en lecture seule, sur un réseau privé. PneX ne doit pas être joignable depuis Internet pour ce service.
+11. La façade doit lire PNeX par un compte de service en lecture seule, sur un réseau privé. PNeX ne doit pas être joignable depuis Internet pour ce service.
 12. La façade ne doit journaliser ni les questions ni les passages, sauf pour compter les quotas.
 13. La façade doit borner la longueur des passages et des requêtes. Elle ne doit renvoyer aucun texte utilisateur en HTML.
 14. Les clés des utilisateurs doivent être stockées hachées. La clé du compte de service doit rester sur le serveur de la façade (R4, R16).
@@ -192,9 +192,9 @@ Une recherche couvre l'org et le corpus. Chaque résultat porte sa source : offi
 
 ## 5. Décisions
 
-### D485 — PneX moteur, `pnex-juris` seule surface publique
+### D485 — PNeX moteur, `pnex-juris` seule surface publique
 
-`pnex-juris` est une application au sens de D432 : dépôt à part, compte de service en lecture seule (D433). Aucun utilisateur de la façade n'a de compte PneX.
+`pnex-juris` est une application au sens de D432 : dépôt à part, compte de service en lecture seule (D433). Aucun utilisateur de la façade n'a de compte PNeX.
 
 ### D486 — Pack `case_law`, couche pays `case_law_fr`
 
@@ -316,4 +316,4 @@ Le premier lot utile sans LLM va de LR1 à LR5, avec `verify_citation` sur la Co
 - **Q-LR7 — Sentences arbitrales** : trouver les institutions qui publient sous une licence réutilisable.
 - **Q-LR8 — Frontière d'org** : inscrire l'exception D500 au registre `security.md` §7 et la valider en revue avant LR7.
 - **Veille et règles** : D502 précède les règles D829 (`analysis.md`). Choix de Shan : la veille devient-elle une règle, ou reste-t-elle un flow ?
-- **Renvoi** : la référence vers un objet d'une autre org par clé naturelle s'appelle « Renvoi » (« Cross-reference », choix de Shan, 2026-12-03). C'est un concept distinct de l'identité externe de D369 (`ontology.md`), qui nomme un objet dans un outil hors de PneX. Le Renvoi n'est pas encore codé.
+- **Renvoi** : la référence vers un objet d'une autre org par clé naturelle s'appelle « Renvoi » (« Cross-reference », choix de Shan, 2026-12-03). C'est un concept distinct de l'identité externe de D369 (`ontology.md`), qui nomme un objet dans un outil hors de PNeX. Le Renvoi n'est pas encore codé.

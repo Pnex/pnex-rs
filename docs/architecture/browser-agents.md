@@ -4,7 +4,7 @@ Décisions D254–D270, D281–D284, D550. Liens : `edge.md` §2.3 (doctrine edg
 
 ## 1. Résumé
 
-Un agent navigateur est une extension Chrome ou Firefox appairée à une org PneX. Il lit le web dans la session déjà ouverte du navigateur, au rythme d'un humain. Il exécute des missions déclarées dans l'UI : lire une valeur, suivre le texte d'une page, suivre un compte de réseau social, enregistrer un live, parcourir un site. Il joue aussi les règles de navigation qui exigent une session (D782), par exemple la capture d'un profil. Le serveur garde tout l'état : missions, baux, registre des vidéos, plans de règle. L'extension n'a aucune configuration et n'exécute aucun code distant.
+Un agent navigateur est une extension Chrome ou Firefox appairée à une org PNeX. Il lit le web dans la session déjà ouverte du navigateur, au rythme d'un humain. Il exécute des missions déclarées dans l'UI : lire une valeur, suivre le texte d'une page, suivre un compte de réseau social, enregistrer un live, parcourir un site. Il joue aussi les règles de navigation qui exigent une session (D782), par exemple la capture d'un profil. Le serveur garde tout l'état : missions, baux, registre des vidéos, plans de règle. L'extension n'a aucune configuration et n'exécute aucun code distant.
 
 ## 2. Concepts
 
@@ -63,7 +63,7 @@ flowchart LR
     ISO["Content script<br/>isolé"]
     MAIN["Crochet MAIN<br/>hook.js"]
   end
-  subgraph PneX
+  subgraph PNeX
     T["ws-ticket"]
     WS["/ws/extension"]
     UP["uploads"]
@@ -91,7 +91,7 @@ La page d'options est en HTML simple. Ses textes passent par les `_locales` du n
 sequenceDiagram
   participant U as Utilisateur
   participant E as Extension
-  participant S as Serveur PneX
+  participant S as Serveur PNeX
   U->>E: se connecter (page d'options)
   E->>S: OIDC PKCE par le pont natif
   S-->>E: JWT utilisateur
@@ -106,7 +106,7 @@ sequenceDiagram
 
 La connexion passe par le pont natif du serveur (`/api/v1/oauth2/sso` → `/oauth2/native/{state}`). L'extension n'a donc aucune configuration propre dans l'IdP. À l'installation, l'extension crée une paire de clés WebCrypto ECDSA P-256 non extractible, gardée en IndexedDB (D266). Chaque appairage, ticket et upload est signé par cette clé. Un jeton copié sans la clé n'ouvre rien.
 
-L'appairage depuis la même installation remplace l'agent existant et fait tourner le jeton (D263). Une installation déjà appairée à une autre org est refusée (`extension-install-paired-elsewhere`). Le serveur propose un nom tiré de l'empreinte (« Chrome · Linux · Paris »). L'utilisateur peut le changer dans PneX.
+L'appairage depuis la même installation remplace l'agent existant et fait tourner le jeton (D263). Une installation déjà appairée à une autre org est refusée (`extension-install-paired-elsewhere`). Le serveur propose un nom tiré de l'empreinte (« Chrome · Linux · Paris »). L'utilisateur peut le changer dans PNeX.
 
 Le jeton d'agent ne vit pas dans `device_tokens`. Aucun autre lien device ne l'accepte. `/ws/extension` refuse tout autre device.
 
@@ -200,7 +200,7 @@ Une mission `follow_account` lit les posts récents et remonte tout l'historique
 
 Le registre `social_videos` est unique par org, plateforme et post (D259). Un post déjà connu n'est jamais repris, quel que soit l'agent. États d'un post : `seen` (relevé), `captioned` (sous-titres rangés), `captured` (fichier dans les médias).
 
-Par défaut, l'agent garde les métadonnées, le texte et les sous-titres de la plateforme quand ils existent (D284). Les sous-titres deviennent une passe de transcription d'origine `platform` (`media.md`, D281). La case « Forcer la collecte vidéo » (`force_video`) prend aussi le fichier de chaque vidéo, puis lance la transcription PneX.
+Par défaut, l'agent garde les métadonnées, le texte et les sous-titres de la plateforme quand ils existent (D284). Les sous-titres deviennent une passe de transcription d'origine `platform` (`media.md`, D281). La case « Forcer la collecte vidéo » (`force_video`) prend aussi le fichier de chaque vidéo, puis lance la transcription PNeX.
 
 ```mermaid
 ---
@@ -275,7 +275,7 @@ L'agent du demandeur exécute la capture, sinon un agent commun. Sans agent appa
 
 1. L'agent doit lire seulement des cibles déclarées par un utilisateur, une par une (D254).
 2. L'agent ne doit jamais contourner un mur de connexion, un captcha, une limite de débit ou un DRM.
-3. L'agent ne doit jamais remplir un formulaire de connexion. PneX et l'extension ne stockent aucun identifiant de plateforme (D265).
+3. L'agent ne doit jamais remplir un formulaire de connexion. PNeX et l'extension ne stockent aucun identifiant de plateforme (D265).
 4. L'agent doit attendre au moins 20 s entre deux navigations, avec une variation de ±15 % (planchers compilés, D258).
 5. L'intervalle d'une mission doit être d'au moins 60 s.
 6. L'org doit tenir au plus 20 agents et 200 missions (`AGENTS_MAX`, `MISSIONS_MAX`, `extension-limit-reached`).

@@ -8,7 +8,7 @@
 
 ## Résumé
 
-Une organisation a déjà ses journaux d'audit, ses logs applicatifs, son SIEM, sa supervision réseau et son inventaire. Chaque outil voit sa couche. Aucun ne dit « ce lien réseau est tombé, voici les applications et les services métier touchés ». Aucun ne dit non plus « cette faille tourne en production, mais seulement en test ailleurs ». PneX doit lire ces outils sur place, relier leurs objets dans une topologie datée (physique, réseau, plateforme, application, service), puis calculer l'impact, la cause probable et l'exposition. Les deux publics avancent en parallèle : l'exploitation et la sécurité partagent le même socle.
+Une organisation a déjà ses journaux d'audit, ses logs applicatifs, son SIEM, sa supervision réseau et son inventaire. Chaque outil voit sa couche. Aucun ne dit « ce lien réseau est tombé, voici les applications et les services métier touchés ». Aucun ne dit non plus « cette faille tourne en production, mais seulement en test ailleurs ». PNeX doit lire ces outils sur place, relier leurs objets dans une topologie datée (physique, réseau, plateforme, application, service), puis calculer l'impact, la cause probable et l'exposition. Les deux publics avancent en parallèle : l'exploitation et la sécurité partagent le même socle.
 
 ## Concepts
 
@@ -19,7 +19,7 @@ Une organisation a déjà ses journaux d'audit, ses logs applicatifs, son SIEM, 
 | **Topologie** | Ensemble des actifs et de leurs liens datés (D179), à un instant. |
 | **Lien d'impact** | Type de lien marqué `propagates_failure`, avec un sens : la panne va de la cible vers la source (`depends_on`, `runs_on`, `connected_to`…). |
 | **Environnement** | `production`, `staging`, `testing` ou `development`. Un actif y appartient par un lien daté. |
-| **Source externe** | Outil du client que PneX lit : store de logs, SIEM, supervision, API Kubernetes, forge, inventaire réseau. |
+| **Source externe** | Outil du client que PNeX lit : store de logs, SIEM, supervision, API Kubernetes, forge, inventaire réseau. |
 | **Lecteur** | Connecteur en lecture seule vers une source externe, avec un curseur par source. |
 | **Signal** | Alerte ou événement lu dans une source externe. Un signal reste une ligne de Table, jamais un objet. |
 | **Rattachement** | Règle qui donne l'actif d'un signal à partir de ses attributs (hôte, IP, pod, `service.name`). |
@@ -60,7 +60,7 @@ sequenceDiagram
   F->>O: rattachement, incident, impact
 ```
 
-PneX ne copie pas les logs. Le lecteur envoie à la source une requête que l'org écrit (SPL, DSL, LogQL, SQL), bornée dans le temps. Seuls les résultats entrent dans une Table. Le curseur de chaque source tient la reprise :
+PNeX ne copie pas les logs. Le lecteur envoie à la source une requête que l'org écrit (SPL, DSL, LogQL, SQL), bornée dans le temps. Seuls les résultats entrent dans une Table. Le curseur de chaque source tient la reprise :
 
 | Source | Lecture | Curseur et pièges |
 |---|---|---|
@@ -119,7 +119,7 @@ Un flow réagit à la création d'un incident (`ontology_trigger`). Il lance un 
 
 ## Exigences
 
-1. PneX ne doit jamais écrire vers une source externe, sauf par une action gouvernée D563.
+1. PNeX ne doit jamais écrire vers une source externe, sauf par une action gouvernée D563.
 2. Un lecteur doit être en lecture seule, avec un jeton du coffre (D113), derrière la politique de sortie R8.
 3. Un lecteur doit borner chaque requête dans le temps et en nombre de lignes, et reprendre depuis son curseur.
 4. Un signal doit rester une ligne de Table. Seuls les incidents et les actifs sont des objets (D855).
@@ -139,7 +139,7 @@ Toutes proposées le 2026-11-24, aucune n'est acceptée. Les questions tranchée
 
 ### D1001 — Lire sur place, jamais copier les logs (proposée)
 
-PneX interroge les stores de logs et le SIEM du client. Seuls les résultats des requêtes de l'org entrent dans une Table.
+PNeX interroge les stores de logs et le SIEM du client. Seuls les résultats des requêtes de l'org entrent dans une Table.
 
 ### D1002 — Des lecteurs par genre de source, avec curseur (proposée)
 
@@ -183,7 +183,7 @@ Une vue du graphe range les actifs par couche, de `physical` à `business`. Elle
 
 ### D1012 — Hors périmètre (proposée)
 
-PneX n'est pas un SIEM ni un store de logs. Il ne fait ni scan réseau actif ni sonde eBPF. Il ne remédie pas de façon autonome.
+PNeX n'est pas un SIEM ni un store de logs. Il ne fait ni scan réseau actif ni sonde eBPF. Il ne remédie pas de façon autonome.
 
 ### D1013 — Cycle de l'incident (proposée)
 
@@ -219,7 +219,7 @@ Modèle proposé du pack `it_topology` (D1003). Rien n'existe dans `crates/pnex-
 | `application` | `service`, `application`, `endpoint` | `service.name`, URL |
 | `business` | `business_service`, `team` | Nom |
 | Sécurité | `identity`, `exposure` | Compte, chemin |
-| Exploitation | `incident`, `signal_source` | Identifiant PneX, connecteur |
+| Exploitation | `incident`, `signal_source` | Identifiant PNeX, connecteur |
 
 Liens d'impact (`propagates_failure`) : `connected_to`, `hosted_on`, `runs_on`, `depends_on`, `served_by`, `stored_in`. Autres liens : `member_of_env`, `owned_by`, `exposes`, `has_access_to`, `caused_by` (inféré), `impacts` (inféré).
 
@@ -245,10 +245,10 @@ Questions pour Shan :
 
 - **Q-IT1** (tranchée par Shan le 2026-12-03) : Elasticsearch et OpenSearch d'abord, avec un seul lecteur. Splunk et Loki viennent ensuite.
 - **Q-IT2** (tranchée par Shan le 2026-11-24) : les deux. Lecteur NetBox et Nautobot, plus import CSV (D1015).
-- **Q-IT3** (tranchée par Shan le 2026-11-24) : plus tard, en lecture seule (LLDP, SNMP par l'agent edge). La comparaison du découvert avec le déclaré reste la valeur de PneX (D1004).
+- **Q-IT3** (tranchée par Shan le 2026-11-24) : plus tard, en lecture seule (LLDP, SNMP par l'agent edge). La comparaison du découvert avec le déclaré reste la valeur de PNeX (D1004).
 - **Q-IT4** (tranchée par Shan le 2026-12-03) : un pack commun porte les types partagés. `it_topology` et `software_delivery` en dépendent. Le nom du pack reste à fixer.
 - **Q-IT5** (tranchée par Shan le 2026-12-03) : les alertes entrent par webhook signé (D795) dès IT3.
 - **Q-IT6** : règles Sigma lues comme format de règle de signal, ou hors périmètre ?
 - **Q-IT7** (tranchée par Shan le 2026-12-03) : au choix de l'org. Par défaut, le LLM du run d'enquête ne reçoit aucun contenu de log. Si l'org active le réglage, il reçoit un extrait borné, avec les marquages appliqués (D188), et seulement le LLM de l'org (D119).
 - **Q-IT8** : premier format de trace LLM lu par IT8 ? L'API d'un outil d'observabilité LLM (Langfuse, traces LangGraph), ou OTLP avec les conventions `gen_ai` d'OpenTelemetry.
-- **Q-IT9** : le texte des prompts et des réponses entre-t-il dans PneX, ou seulement les métadonnées (jetons, coût, modèle) ? Le texte peut porter des données personnelles (`governance.md`, marquages).
+- **Q-IT9** : le texte des prompts et des réponses entre-t-il dans PNeX, ou seulement les métadonnées (jetons, coût, modèle) ? Le texte peut porter des données personnelles (`governance.md`, marquages).

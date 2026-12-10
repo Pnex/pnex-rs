@@ -22,14 +22,14 @@ Commit lu : `c94837ae`, plus l'arbre de travail non commité du même jour. La p
 | 6 | corrigé | `38310b2c` | `lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100`. |
 | 7 | corrigé | `38310b2c` | 6 textes en `gray-500`. Rejeté pour `media/preview.rs:284` et `poi_preview.rs:221` : ils sont sur une scène noire, où `gray-400` contraste mieux. |
 | 8 | corrigé | `38310b2c` | `transition-[width]`. |
-| 9 | à vérifier | | Au rendu, Tableaux de bord, Médias et Système montrent un seul bouton plein. Statut plateforme : ses boutons « Enregistrer » sont sous la ligne de flottaison, le tour ne les a pas vus. L'assistant d'ajout d'appareil montre un bouton plein par étape (lecture du code). |
+| 9 | rejeté | | Choix de Shan (2026-12-10) : accepté tel quel. Un bouton plein par étape d'assistant est conforme. Au rendu, Tableaux de bord, Médias et Système montrent un seul bouton plein. Statut plateforme : ses boutons « Enregistrer » sont sous la ligne de flottaison, le tour ne les a pas vus. L'assistant d'ajout d'appareil montre un bouton plein par étape (lecture du code). |
 | 10 | corrigé | `38310b2c` + suivant | 291 `rounded` nus → `rounded-md`. `design_guard` refuse `rounded` nu. Les marques de moins de 12 px gardent `rounded-sm`. Les 228 `rounded-full` sont hors de ce choix : la règle §2 les admet pour les états, avatars, interrupteurs et bouton flottant. |
 | 11 | corrigé | `38310b2c` | 12 libellés en « service de mesures », « serveur de connexion », « cache live ». Règles `lexicon_guard` (FR et EN), avec exception pour `system-`, `admin-`, `err-o2-` et `toast-system-`. |
 | 12 | corrigé | `38310b2c` | 67 libellés en « appareil », avec élision. Les routes, clés et variables `{ $device }` gardent `device`. Règle `lexicon_guard`, avec exception pour `pins-not-provisioned`, qui cite `/ws/device`. |
 | 13 | corrigé | `38310b2c` | Ligne au lexique. Définition dans l'aide du panneau Debug (`flows-debug-hint`) : l'éditeur n'a pas de panneau d'aide générale. |
 | 14 | corrigé | ce commit | Nouveau (rendu) : Organisation courante montre 4 boutons pleins (Renommer, Inviter, Ajouter un fournisseur, Ajouter un fournisseur géo). « Ajouter un membre » reste plein, les trois autres passent en `BTN_SECONDARY`. |
 | 15 | corrigé | ce commit | Nouveau (rendu) : « Pipelines ETL » en sous-titre de Flows, et « flux ETL » dans Mélanges |
-| 16 | à vérifier | | Nouveau (rendu) : 26 écrans vides disent seulement « Aucun … » sans geste proposé |
+| 16 | traité | | Choix (2026-12-10, laissé à Claude par Shan) : texte seul. Une phrase d'action dans chaque clé `*-empty` des deux `.ftl`, sans bouton dans `ListStates`. Fait pour 12 listes à bouton de création sur le même écran (flows, fonctions, tableaux de bord, secrets…). Les autres clés `*-empty` disent un résultat de recherche, une période ou un état sans geste possible. `orgs-empty` sert à plusieurs pages : elle reste telle quelle. Nouveau (rendu) : 26 écrans vides disent seulement « Aucun … » sans geste proposé |
 
 ## 1. Lecture du code
 

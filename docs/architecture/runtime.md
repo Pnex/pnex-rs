@@ -2,7 +2,7 @@
 
 ## 1. Résumé
 
-Ce document décrit comment PneX est construit, emballé, migré, mis à l'échelle et administré. Il s'adresse aux développeurs et aux exploitants d'une instance. Le cœur est un workspace Rust : un serveur Loco, un front Dioxus CSR et des crates partagées. Le serveur tourne dans des images Chainguard, sur une base PostgreSQL unique, en un ou plusieurs pods. Un admin plateforme règle la rétention des données et lit le statut de l'instance.
+Ce document décrit comment PNeX est construit, emballé, migré, mis à l'échelle et administré. Il s'adresse aux développeurs et aux exploitants d'une instance. Le cœur est un workspace Rust : un serveur Loco, un front Dioxus CSR et des crates partagées. Le serveur tourne dans des images Chainguard, sur une base PostgreSQL unique, en un ou plusieurs pods. Un admin plateforme règle la rétention des données et lit le statut de l'instance.
 
 ## 2. Concepts
 
@@ -54,7 +54,7 @@ Le workspace compte plus de 35 crates (`Cargo.toml`, `members`). Les crates prin
 | `pnex-backend` | API Loco/Axum, WebSocket, workers, serving du front. Binaire `pnex-server`. | natif |
 | `pnex-frontend` | UI Dioxus CSR. Elle appelle l'API en HTTP et WebSocket. | wasm32, Android, desktop |
 | `pnex-firmware-builder` | Orchestration des builds firmware. | natif |
-| `pnex-node-*` | Nœuds de flow PneX (`flow-engine.md` §3.7). | natif |
+| `pnex-node-*` | Nœuds de flow PNeX (`flow-engine.md` §3.7). | natif |
 | `pnex-flow-runtime` | Runtime de flows, supervisé par le serveur. | natif |
 | `pnex-pipeline-worker` | Transformations SQL des pipelines (DataFusion). | natif |
 
@@ -109,7 +109,7 @@ flowchart TD
   gate -->|GET /api/v1/meta/version| cmp{contrat égal ?}
   cmp -->|oui| router[routeur]
   cmp -->|non| block[écran bloquant]
-  gate -->|injoignable ou non PneX| retry[écran bloquant + réessai]
+  gate -->|injoignable ou non PNeX| retry[écran bloquant + réessai]
 ```
 
 - `api/config.rs` résout l'URL de base. Web : URL relative (même origine). Natif : variable d'environnement, puis préférence stockée `pnex.api_base`.
@@ -349,13 +349,13 @@ La première valeur présente gagne. O2 compte la rétention par stream, en jour
 
 Nettoyage O2 :
 
-| Action | Route PneX | Appel O2 |
+| Action | Route PNeX | Appel O2 |
 |---|---|---|
 | Supprimer un stream | `DELETE /api/v1/system/o2/streams/{name}` | `DELETE /api/{org}/streams/{name}?type=metrics` |
 | Supprimer une plage | `POST …/streams/{name}/delete-range` | `DELETE …/data_by_time_range` |
 | Purger l'org | `POST /api/v1/system/o2/purge` (nom de l'org retapé) | suppression de chaque stream |
 
-O2 exige un début de plage aligné sur l'heure. Le serveur arrondit donc le début vers le bas et la fin vers le haut. Le compacteur traite la suppression plus tard : la réponse veut dire « planifiée ». Les appels de gestion utilisent le compte root d'O2. À la suppression d'une org PneX, le serveur lit l'identifiant O2 avant la cascade, puis purge les streams en tâche de fond.
+O2 exige un début de plage aligné sur l'heure. Le serveur arrondit donc le début vers le bas et la fin vers le haut. Le compacteur traite la suppression plus tard : la réponse veut dire « planifiée ». Les appels de gestion utilisent le compte root d'O2. À la suppression d'une org PNeX, le serveur lit l'identifiant O2 avant la cascade, puis purge les streams en tâche de fond.
 
 **Statut plateforme.** `GET /api/v1/system/status` lance des sondes en parallèle, chacune bornée à 3 s. Chaque composant a un statut `ok`, `degraded`, `down` ou `not_configured`.
 
@@ -383,7 +383,7 @@ L'image de référence est `postgis/postgis:18-3.6-alpine` (`compose.yaml`, `.gi
 
 PostgreSQL 19 n'apporte pas de graphe natif : SQL/PGQ a été retiré avant la GA, au plus tôt en PG 20. `UPDATE … FOR PORTION OF` est absent. Les apports utiles sont :
 
-| Nouveauté PG 19 | Usage dans PneX |
+| Nouveauté PG 19 | Usage dans PNeX |
 |---|---|
 | `range_minus_multi()` | trous entre deux périodes d'un lien, vue Histoire des dossiers |
 | `INSERT … ON CONFLICT DO SELECT … RETURNING` | get-or-create d'objet `(org_id, type_key, native_id)` et imports, sans `DO UPDATE` factice |
@@ -431,7 +431,7 @@ M1 vérifie : pas d'index `btree_gist` sur `inet`/`cidr`, pas d'auth MD5, pas de
 - **D72** : admin plateforme, rétention O2 par mode de déploiement, nettoyage O2, statut plateforme.
 - **D108** : bail de présence device en Valkey. Valkey devient obligatoire. Révise D9.
 - **D120** : une migration de base remplace les migrations de développement. Une base antérieure doit être recréée (`task db:reset`).
-- **D1128** : Apache Iggy porte tous les messages entre processus (choix de Shan, 2026-12-08). Valkey garde seulement le rôle clé-valeur : baux, valeurs, compteurs, verrous et expirations. Iggy est un composant obligatoire, comme PostgreSQL, Valkey, Rauthy et OpenObserve. Une seule instance Iggy sert tous les pods, en mode seul, sans cluster. Iggy n'est pas intégré au binaire de PneX : son serveur n'est pas publié comme bibliothèque, et il doit être partagé entre les pods. Tout le pub/sub de Valkey passe sur Iggy. D1128 révise le pub/sub de D107 et lève Q-O7 (`operational-platform.md`).
+- **D1128** : Apache Iggy porte tous les messages entre processus (choix de Shan, 2026-12-08). Valkey garde seulement le rôle clé-valeur : baux, valeurs, compteurs, verrous et expirations. Iggy est un composant obligatoire, comme PostgreSQL, Valkey, Rauthy et OpenObserve. Une seule instance Iggy sert tous les pods, en mode seul, sans cluster. Iggy n'est pas intégré au binaire de PNeX : son serveur n'est pas publié comme bibliothèque, et il doit être partagé entre les pods. Tout le pub/sub de Valkey passe sur Iggy. D1128 révise le pub/sub de D107 et lève Q-O7 (`operational-platform.md`).
 - **D1123** : le serveur tourne seulement sur Linux 64 bits, arm64 ou amd64, à partir du serveur de référence. Le Raspberry Pi n'est plus pris en charge comme serveur. armv7 est retiré partout, agent compris. L'installeur garde un profil `small` à mémoire réduite.
 - **Décision #19** (`roadmap.md`) : PostgreSQL seul, SQLite retiré.
 - Renvois : D2 (org), D106 et D107 (`flow-engine.md`), D119 (pas de LLM plateforme, amendée par D565), D179 (historique des liens), D220 (lecteur temporel).
@@ -456,7 +456,7 @@ Tâches :
 |---|---|
 | `task build:frontend`, `build:frontend:android`, `build:frontend:android:release`, `build:frontend:linux` | builds du front |
 | `task docker:build [TAG=…]`, `task docker:publish` | images locales, ou push multi-arch amd64 + arm64 |
-| `task app:up [EDGE=1]`, `task app:down` | PneX en conteneurs, avec ou sans edge TLS |
+| `task app:up [EDGE=1]`, `task app:down` | PNeX en conteneurs, avec ou sans edge TLS |
 | `task db:reset`, `task db:entities` | recréer la base, régénérer les entités |
 
 Variables : `DATABASE_URL`, `TEST_DATABASE_URL`, `VALKEY_URL`, `IGGY_URL`, `PNEX_S3_*`, `PNEX_AUTO_MIGRATE`, `PNEX_AUTO_SEED`, `PNEX_FLOW_RUN_WORKER`, `PNEX_SERVES_API`, `PNEX_FLOW_CLUSTER_TOKEN`, `PNEX_FLOW_ADVERTISE_URL`, `DB_*`, `PNEX_QUEUE_MAX_CONNECTIONS`, `PNEX_STITCH_TIMEOUT_SECS`, `PNEX_PLATFORM_ADMIN_EMAILS`, `PNEX_DEPLOYMENT_MODE`, `PNEX_DEFAULT_RETENTION_DAYS`, `PNEX_SECRETS_KEYS`.

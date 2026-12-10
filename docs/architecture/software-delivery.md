@@ -8,7 +8,7 @@
 
 ## 1. Résumé
 
-Une organisation garde ses tickets, son code, ses builds, ses artefacts, ses déploiements et ses vulnérabilités dans une dizaine d'outils séparés. Savoir « quoi tourne où, issu de quoi, avec quel risque » demande une enquête. PneX doit lire ces outils sans les remplacer. Il recoupe leurs faits dans l'ontologie, avec leur historique. Une question comme « où est déployée cette CVE ? » devient une requête.
+Une organisation garde ses tickets, son code, ses builds, ses artefacts, ses déploiements et ses vulnérabilités dans une dizaine d'outils séparés. Savoir « quoi tourne où, issu de quoi, avec quel risque » demande une enquête. PNeX doit lire ces outils sans les remplacer. Il recoupe leurs faits dans l'ontologie, avec leur historique. Une question comme « où est déployée cette CVE ? » devient une requête.
 
 Aucun outil libre ne relie ticket, commit, artefact, déploiement, vulnérabilité et propriétaire avec l'historique. Les échecs connus sont les catalogues tenus à la main, les identités non résolues entre outils et les modèles en silos.
 
@@ -19,13 +19,13 @@ Aucun outil libre ne relie ticket, commit, artefact, déploiement, vulnérabilit
 | **Source** | Outil de la chaîne : gestionnaire de tickets, forge, CI, registre, outil GitOps, cluster, store, base de vulnérabilités. |
 | **Identité canonique** | Clé stable d'un fait : SHA + URL du dépôt, digest d'artefact, identifiant de build de CI, (cluster, namespace, charge), clé de ticket, CVE. |
 | **Alias daté** | Nom mobile qui pointe vers une identité pendant une période : tag git ou OCI, version, branche, nom de service. |
-| **Build de CI** | Un passage d'une CI sur un commit. Ce n'est pas une exécution de pipeline PneX. |
+| **Build de CI** | Un passage d'une CI sur un commit. Ce n'est pas une exécution de pipeline PNeX. |
 | **Artefact** | Produit d'un build : image OCI, paquet, binaire, build mobile. Son identité est son digest. |
 | **Déploiement** | Mise en place d'un artefact dans un environnement, à une date. |
 | **État déclaré** | Ce que GitOps ou l'IaC demande pour un environnement. |
 | **État observé** | Ce qui tourne réellement : pods, `imageID`, ressources du cloud. |
 | **Dérive** | Écart daté entre état déclaré et état observé. |
-| **Collecteur** | Programme installé dans le réseau du client, qui lit les sources internes et sort vers PneX. |
+| **Collecteur** | Programme installé dans le réseau du client, qui lit les sources internes et sort vers PNeX. |
 | **Baseline** | Contenu exact d'une release : exigences, code, tests, artefacts, SBOM. |
 
 ```mermaid
@@ -146,14 +146,14 @@ Chaque environnement garde ses deux états. Une dérive est un lien daté, avec 
 
 ## 4. Exigences
 
-1. PneX ne doit jamais écrire vers une source, sauf D388 (branche et demande de fusion des agents codeurs).
+1. PNeX ne doit jamais écrire vers une source, sauf D388 (branche et demande de fusion des agents codeurs).
 2. Un tag, une version, une branche ou un nom de service doit être un alias daté, jamais une identité.
 3. Un tag déplacé doit ouvrir une nouvelle période, sans fermer l'historique de l'ancienne.
 4. Services, propriétaires et dépendances doivent être déduits des sources, jamais saisis dans un catalogue.
 5. Un lien inféré doit porter sa règle et sa confiance.
 6. Une correction humaine doit passer par une proposition et primer sur la déduction.
 7. Chaque événement brut doit entrer dans une Table versionnée par source (OP1).
-8. Le collecteur doit seulement sortir vers PneX, avec des droits en lecture seule sur le cluster.
+8. Le collecteur doit seulement sortir vers PNeX, avec des droits en lecture seule sur le cluster.
 9. Les fichiers de preuve (SBOM, VEX, SARIF, attestations, JUnit, lcov) doivent être lus sans exécution, avec une taille bornée.
 10. Les métriques DORA et de traçabilité doivent être calculées depuis le graphe, à toute date.
 11. Les jetons de source doivent rester au coffre (D113), en lecture seule, jamais dans un objet ni une sortie d'outil (R4, R16).
@@ -168,7 +168,7 @@ Toutes proposées le 2026-11-08, aucune tranchée.
 
 ### D850 — Ingérer, jamais remplacer ni réécrire (proposée)
 
-PneX lit les sources par leurs API, webhooks et formats standard. Toute écriture vers elles reste une action gouvernée D563 (OP9).
+PNeX lit les sources par leurs API, webhooks et formats standard. Toute écriture vers elles reste une action gouvernée D563 (OP9).
 
 ### D851 — Des identités canoniques, tout le reste est un alias daté (proposée)
 
@@ -232,7 +232,7 @@ Une demande de fusion d'agent (D388, D775) devient un objet `change` relié à s
 
 ### D866 — Hors périmètre (proposée)
 
-Pas d'écriture vers les sources, pas de remplacement de forge, de CI ou d'outil GitOps, pas de catalogue manuel, pas d'objet par ligne de log. PneX prépare le dossier CRA ou NIS2, l'humain le dépose.
+Pas d'écriture vers les sources, pas de remplacement de forge, de CI ou d'outil GitOps, pas de catalogue manuel, pas d'objet par ligne de log. PNeX prépare le dossier CRA ou NIS2, l'humain le dépose.
 
 ## 6. Interfaces
 
@@ -279,8 +279,8 @@ Questions pour Shan, à trancher avant tout lot :
 - **Q-SD3** : pack `software_delivery` à part (proposé) ou extension de `software_supply` ? Les types partagés avec `it_topology` vont de toute façon dans le pack commun (Q-IT4).
 - **Q-SD4** : collecteur = rôle du runner (`pnex-runner collect`), de l'agent edge, ou binaire à part ?
 - **Q-SD5** : stores dès le début ou après les déploiements serveur ?
-- **Q-SD6** : exigences et risques saisis dans PneX, importés (ReqIF) ou lus dans les tickets ?
+- **Q-SD6** : exigences et risques saisis dans PNeX, importés (ReqIF) ou lus dans les tickets ?
 - **Q-SD7** : CDEvents interne seulement, ou exposé pour que les clients poussent leurs événements ?
-- **Q-SD8** : PneX s'ingère-t-il lui-même comme premier client (`pnex-rust`, `pnex-deploy`, images, chart, dev.pnex.io) ?
+- **Q-SD8** : PNeX s'ingère-t-il lui-même comme premier client (`pnex-rust`, `pnex-deploy`, images, chart, dev.pnex.io) ?
 
 Chiffres d'éditeurs et normes payantes de la recherche du 2026-11-08 : à vérifier avant toute citation publique. La liste des sources est dans l'historique git de ce fichier.

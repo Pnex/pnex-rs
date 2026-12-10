@@ -2,7 +2,7 @@
 
 ## 1. Résumé
 
-Ce document décrit la chaîne vision de PneX dans son état actuel. Une caméra envoie des images au serveur. Le serveur les montre en direct, les enregistre en segments et les passe aux flows. Des nœuds de flow détectent, suivent et décrivent les objets, puis écrivent des événements dans OpenObserve. Les calques d'annotations posent des repères vivants sur un média visuel. Le Vision Lab permet de créer un détecteur sans Python.
+Ce document décrit la chaîne vision de PNeX dans son état actuel. Une caméra envoie des images au serveur. Le serveur les montre en direct, les enregistre en segments et les passe aux flows. Des nœuds de flow détectent, suivent et décrivent les objets, puis écrivent des événements dans OpenObserve. Les calques d'annotations posent des repères vivants sur un média visuel. Le Vision Lab permet de créer un détecteur sans Python.
 
 La bibliothèque, l'ingestion, les flux, la transcription et la relecture d'un média sont dans `media.md`. Ce document y renvoie et ne les répète pas.
 
@@ -93,7 +93,7 @@ stateDiagram-v2
 
 `device_cameras` porte `framesize` (QVGA à UXGA), `quality` (10–63), `fps` (1–25), `capture_mode`, `vflip` et `hmirror`. `on_demand` est le défaut. Le serveur pousse `ServerMsg::CameraConfig` après l'announce, à chaque PATCH et à chaque changement de demande. Le device répond `Ack`. Un `camera_source` d'un flow déployé garde l'uplink ouvert (D102). Le serveur recalcule cette demande au boot et à chaque deploy, stop ou suppression.
 
-Le firmware `generic_esp32cam` utilise le module `pnex_camera` de la lib PneX, avec la table de partitions `min_spiffs.csv`. Le profil board expose seulement GPIO4 (LED flash) et GPIO33 (LED rouge). Le build est décrit dans `firmware.md` §3.3, ses variables dans `firmware.md` §3.4.
+Le firmware `generic_esp32cam` utilise le module `pnex_camera` de la lib PNeX, avec la table de partitions `min_spiffs.csv`. Le profil board expose seulement GPIO4 (LED flash) et GPIO33 (LED rouge). Le build est décrit dans `firmware.md` §3.3, ses variables dans `firmware.md` §3.4.
 
 ### 3.2 Enregistrement (D78, D79, D105)
 
@@ -192,7 +192,7 @@ flowchart LR
 
 `vision_zone` teste un point d'ancrage du cadre (bas-centre par défaut, ou centre). Un nœud porte 1 à 16 zones de 3 à 32 sommets. Une entrée est émise après `min_dwell_secs` de présence. Seule une entrée émise peut sortir. L'éditeur de zones utilise la vue live de la caméra et ne stocke aucune image.
 
-`vision_caption` et `media_fuse` appellent le fournisseur LLM par défaut de l'org (D119). La clé ne quitte jamais le backend (R6). L'appel sort par le client filtré (R8). Câbler `vision_caption` est le choix explicite d'envoyer l'image au fournisseur. Le prompt de `media_fuse` impose une hiérarchie : détections = faits, parole = fiable, légendes = indicatives. Les textes passent comme données délimitées, sans outil. Les deux nœuds partagent un plafond de 2000 appels par org et par jour UTC (`settings.ai.flow_daily_calls`), au-delà 429 `flow-ai-quota`. Toute sortie porte `ai_generated: true` et reste dans PneX (D194).
+`vision_caption` et `media_fuse` appellent le fournisseur LLM par défaut de l'org (D119). La clé ne quitte jamais le backend (R6). L'appel sort par le client filtré (R8). Câbler `vision_caption` est le choix explicite d'envoyer l'image au fournisseur. Le prompt de `media_fuse` impose une hiérarchie : détections = faits, parole = fiable, légendes = indicatives. Les textes passent comme données délimitées, sans outil. Les deux nœuds partagent un plafond de 2000 appels par org et par jour UTC (`settings.ai.flow_daily_calls`), au-delà 429 `flow-ai-quota`. Toute sortie porte `ai_generated: true` et reste dans PNeX (D194).
 
 `text_decide` exécute le checkpoint multilingue de Laya (mmBERT-base, révision épinglée `7b928d82`) par la crate `pnex-decide` (tract). Il ne génère aucun texte. L'admin installe le bundle (`task laya:bundle`, `PNEX_DECIDE_MODEL_DIR`). Sans bundle, la route répond 503 `decide-unavailable`. Le checkpoint n'est pas calibré, et l'UI le dit.
 
@@ -363,7 +363,7 @@ Ces nœuds de télémétrie viennent du même pilier ML (crate `pnex-node-predic
 10. Les appels LLM des nœuds doivent utiliser un fournisseur de l'org, par le client filtré R8.
 11. Un nœud LLM qui nomme un fournisseur (`provider_id`) doit appeler ce fournisseur seulement. Si le fournisseur n'existe plus dans l'org, l'appel doit échouer avec `llm-provider-not-found`, sans repli (D1070).
 12. Une phrase de `media_fuse` sans source de la fenêtre doit être rejetée.
-13. Une sortie IA doit porter `ai_generated: true` et ne doit pas sortir de PneX sans version approuvée, sauf choix explicite (D210).
+13. Une sortie IA doit porter `ai_generated: true` et ne doit pas sortir de PNeX sans version approuvée, sauf choix explicite (D210).
 14. Une annotation doit être ancrée sur un média visuel.
 15. Un viewer d'annotations doit lire seulement la version publiée.
 16. Le split du Lab doit se faire par source.
@@ -404,7 +404,7 @@ Ces nœuds de télémétrie viennent du même pilier ML (crate `pnex-node-predic
 | D147 | Mini-dashboards, splat, édition centralisée | Édition dans Data > Annotations, cartes ancrées, contextes de lecture séparés. |
 | D192 | `vision_track` | ByteTrack simplifié, glouton, en Rust. |
 | D193 | `vision_zone` | Polygones 0–1, ancrage bas-centre, `count`. |
-| D194 | Sorties IA en usage interne | Autorisées dans PneX, marquées IA, jamais publiées dehors. |
+| D194 | Sorties IA en usage interne | Autorisées dans PNeX, marquées IA, jamais publiées dehors. |
 | D195 | `vision_caption` | Référence d'image, LLM de l'org, `min_interval_secs`. |
 | D196 | `media_fuse` | Fenêtre sourcée, plafond commun de 2000 appels par jour. |
 | D197 | `text_decide` (Laya) | tract suffit ; checkpoint multilingue épinglé ; inférence dans le backend. |

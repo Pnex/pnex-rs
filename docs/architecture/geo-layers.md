@@ -4,7 +4,7 @@ Liens : `viz.md` (D27 carte, D37 regroupement des sites, D38 positions GPS), `me
 
 ## 1. Résumé
 
-Une org affiche sur la carte ses propres données vectorielles : zones, réseaux, parcelles, emprises. Ces données forment des couches géographiques, stockées dans PostGIS et servies en tuiles MVT par le backend, sans GeoServer. L'org branche aussi ses propres fournisseurs géo : fond de carte, géocodage, géocodage inverse et routage. PneX donne l'adaptateur, le coffre, le proxy et le cache, jamais le moteur. Les fournisseurs (phase F) et le socle des couches (phase A) sont codés. L'import de fichier, le cache des tuiles, la mise à jour partielle et l'éditeur de style (phases B à E) sont proposés.
+Une org affiche sur la carte ses propres données vectorielles : zones, réseaux, parcelles, emprises. Ces données forment des couches géographiques, stockées dans PostGIS et servies en tuiles MVT par le backend, sans GeoServer. L'org branche aussi ses propres fournisseurs géo : fond de carte, géocodage, géocodage inverse et routage. PNeX donne l'adaptateur, le coffre, le proxy et le cache, jamais le moteur. Les fournisseurs (phase F) et le socle des couches (phase A) sont codés. L'import de fichier, le cache des tuiles, la mise à jour partielle et l'éditeur de style (phases B à E) sont proposés.
 
 ## 2. Concepts
 
@@ -128,7 +128,7 @@ sequenceDiagram
   B-->>N: GeocodeResult normalisé
 ```
 
-L'org déclare ses fournisseurs dans sa page, comme ses fournisseurs LLM. Chaque capacité a un fournisseur par défaut. PneX ne livre aucun fond de carte. Sans fond, la carte montre un fond neutre et un message avec un lien vers la page de l'org. Les sites restent utilisables. Sans fournisseur de géocodage, la recherche s'affiche « non configurée ».
+L'org déclare ses fournisseurs dans sa page, comme ses fournisseurs LLM. Chaque capacité a un fournisseur par défaut. PNeX ne livre aucun fond de carte. Sans fond, la carte montre un fond neutre et un message avec un lien vers la page de l'org. Les sites restent utilisables. Sans fournisseur de géocodage, la recherche s'affiche « non configurée ».
 
 Le navigateur n'appelle jamais un fournisseur de géocodage ou de routage. Le backend relaie, avec la clé tirée du coffre et ajoutée sous `key_param`. Il garde une réponse de géocodage 7 jours et une route 10 minutes. Si `store_allowed` est faux, il garde tout 10 minutes au plus. Le débit par défaut est d'une requête par seconde (politique publique de Nominatim).
 
@@ -182,7 +182,7 @@ Les décisions de ce document gardent leurs numéros L1–L28. Elles ne sont pas
 | L23 | Bouton « Tester », statut visible | livrée (F) |
 | L24 | Fond de carte = fournisseur `basemap`, variante sombre facultative | livrée pour le style par URL |
 | L25 | Fond par défaut de l'org, sélecteur sur la carte, choix gardé par utilisateur | livrée (F) |
-| L26 | Aucun fond fourni par PneX : fond neutre et message | livrée (F) |
+| L26 | Aucun fond fourni par PNeX : fond neutre et message | livrée (F) |
 | L27 | Fond en mode `direct` : clé navigateur visible des membres | livrée (F) |
 | L28 | « Tester » un fond : style v8, sources, première tuile, WebGL1 | livrée pour le contrôle `version: 8` |
 

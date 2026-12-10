@@ -2,7 +2,7 @@
 
 ## 1. Résumé
 
-Un pipeline fait entrer des données externes dans PneX. Il lit une source (fichier, page web, API, base, appels poussés), transforme les lignes et les écrit dans une table versionnée, dans l'ontologie ou dans des propositions. Le moteur connaît des transports et des formats, jamais une source : une source nouvelle est un fichier YAML d'un pack, pas une release. Les pipelines servent à l'ingestion. Faire et défaire les liens déduits reste à un flow ou à un humain (D998, `operational-platform.md` §3). Ce document est pour les auteurs de packs, les développeurs du moteur et les relecteurs de sécurité.
+Un pipeline fait entrer des données externes dans PNeX. Il lit une source (fichier, page web, API, base, appels poussés), transforme les lignes et les écrit dans une table versionnée, dans l'ontologie ou dans des propositions. Le moteur connaît des transports et des formats, jamais une source : une source nouvelle est un fichier YAML d'un pack, pas une release. Les pipelines servent à l'ingestion. Faire et défaire les liens déduits reste à un flow ou à un humain (D998, `operational-platform.md` §3). Ce document est pour les auteurs de packs, les développeurs du moteur et les relecteurs de sécurité.
 
 ## 2. Concepts
 
@@ -871,10 +871,10 @@ Authentification, pagination et colonnes en YAML. Aucun connecteur par éditeur.
 Curseur avancé après le commit. `full_every` relance une lecture complète.
 
 ### D795 — Webhooks entrants vers une table
-HMAC-SHA256, boîte `connector_inbox`, `202` immédiat, lecture par l'import du connecteur. PneX génère le secret, ou l'utilisateur colle celui que le service impose (choix de Shan, 2026-11-20).
+HMAC-SHA256, boîte `connector_inbox`, `202` immédiat, lecture par l'import du connecteur. PNeX génère le secret, ou l'utilisateur colle celui que le service impose (choix de Shan, 2026-11-20).
 
 ### D796 — Pas de stockage cloud externe
-Seul le S3 de PneX. Aucun identifiant de compartiment tiers. Une écriture retour vers un S3 externe (un `PUT` d'objet après une acceptation) n'est pas un stockage : `ontology.md` D1069 la permet (choix de Shan, 2026-12-04).
+Seul le S3 de PNeX. Aucun identifiant de compartiment tiers. Une écriture retour vers un S3 externe (un `PUT` d'objet après une acceptation) n'est pas un stockage : `ontology.md` D1069 la permet (choix de Shan, 2026-12-04).
 
 ### D797 — Hors OP2
 Écriture retour (forme : `ontology.md` D1069), tables virtuelles, réplication logique, Elasticsearch, SFTP, OAuth2 avec consentement.
@@ -999,7 +999,7 @@ Un pack copie chaque import en pipeline d'org (choix de Shan, 2026-11-24) :
 - Les objets écrits par un pipeline d'org portent les marquages des Tables que lit son `sql` (D802).
 
 ### D1058 — Ballista pour les gros traitements
-Choix de Shan (2026-12-03). Certains traitements de plus d'un To demandent un échange de lignes entre machines : grosse jointure, `GROUP BY` à forte cardinalité, tri global. Ces traitements passent par Ballista, la forme répartie de DataFusion (Apache-2.0). Le SQL, la liste blanche et les règles de D572 restent les mêmes. Le worker seul (D573) garde les autres traitements, même au-delà d'un To : lecture, filtre et agrégat à peu de groupes. PneX n'utilise pas Spark (D553). La version de Ballista suit celle de DataFusion dans le worker. L'auteur du pipeline choisit le moteur réparti dans le document du pipeline. Le serveur ne bascule jamais seul (choix de Shan, 2026-12-03).
+Choix de Shan (2026-12-03). Certains traitements de plus d'un To demandent un échange de lignes entre machines : grosse jointure, `GROUP BY` à forte cardinalité, tri global. Ces traitements passent par Ballista, la forme répartie de DataFusion (Apache-2.0). Le SQL, la liste blanche et les règles de D572 restent les mêmes. Le worker seul (D573) garde les autres traitements, même au-delà d'un To : lecture, filtre et agrégat à peu de groupes. PNeX n'utilise pas Spark (D553). La version de Ballista suit celle de DataFusion dans le worker. L'auteur du pipeline choisit le moteur réparti dans le document du pipeline. Le serveur ne bascule jamais seul (choix de Shan, 2026-12-03).
 
 ### D1060 — Iceberg devient le catalogue des Tables
 Choix de Shan (2026-12-03), pas encore codé. Une Table devient une table Iceberg native. Son catalogue Iceberg vit dans PostgreSQL. Une transaction de Table devient un snapshot Iceberg. Un moteur externe lit alors les Tables sans copie. Le worker, Ballista et Arroyo lisent le même format. Cette décision remplace la partie « catalogue maison » de D569. Le reste de D569 tient : pas d'`update`, effacement, purge. La décision dépend de la mesure d'`iceberg-rust` (Q-O1).
@@ -1136,7 +1136,7 @@ Validée par Shan le 2026-12-08. Une compaction ne publie aucun événement, n'�
 Choix de Shan (2026-12-08). L'étape `write` d'un pipeline peut déclarer `compact_sort`, comme `retain_days`. Un pack donne ainsi le défaut de ses Tables, par exemple device puis temps pour la télémétrie. L'écriture pose la clé seulement si la Table n'en a pas. L'auteur peut la changer dans la page de la Table, et le pipeline ne l'écrase pas ensuite.
 
 ### D1126 — Télémétrie froide : un writer dans le serveur, rien à côté
-Choix de Shan (2026-12-08). La télémétrie des devices peut aller dans une Table dès l'arrivée, en plus d'OpenObserve (revoit D86). Cette écriture doit vivre dans le serveur pnex-rs. PneX ne déploie aucun composant à côté pour elle (ni Arroyo, ni autre service). La spécification reste à écrire.
+Choix de Shan (2026-12-08). La télémétrie des devices peut aller dans une Table dès l'arrivée, en plus d'OpenObserve (revoit D86). Cette écriture doit vivre dans le serveur pnex-rs. PNeX ne déploie aucun composant à côté pour elle (ni Arroyo, ni autre service). La spécification reste à écrire.
 
 ### D1127 — Catalogue Iceberg REST : dans un second lot
 Choix de Shan (2026-12-08). La migration vers Iceberg (D1060) garde le catalogue dans PostgreSQL, pour l'usage interne seulement. Un catalogue REST pour les moteurs externes vient ensuite, quand le mode d'accès externe respecte les droits, les marquages et l'effacement.
@@ -1454,7 +1454,7 @@ Droit des routes `/lineage` : `lineage:read`, tenu par le plus bas rôle géré 
 **Limites de structure (audit du 2026-12-04, choix de Shan : questions ouvertes) :**
 
 - Flux continu : le moteur lit par lots (D578, pas de streaming). Kafka, MQTT ou une capture de changements (CDC) entrent seulement par un webhook. Une source en flux a besoin d'une position `stream` (décalage lu, retard).
-- Dépôt de fichiers du client : seul le S3 de PneX est lu (D796). Un dépôt SFTP ou un compartiment du client n'est pas lu, alors que c'est un échange courant en entreprise.
+- Dépôt de fichiers du client : seul le S3 de PNeX est lu (D796). Un dépôt SFTP ou un compartiment du client n'est pas lu, alors que c'est un échange courant en entreprise.
 - Une seule énumération suivie, en première étape. Une liste, puis la fiche de chaque élément de la liste, ne se suit qu'à un niveau.
 
 **Connecteurs :**

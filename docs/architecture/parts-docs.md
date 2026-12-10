@@ -114,7 +114,7 @@ sequenceDiagram
   end
 ```
 
-Le scanner `/scan` (menu Opérer) utilise la caméra arrière et le `BarcodeDetector` du navigateur ou de la vue web de l'app. Un code qui n'est pas une étiquette QR PneX est signalé. Sans lecteur de codes, ou si la caméra est refusée, un message renvoie vers l'appareil photo du téléphone. Un jeton d'une autre org répond « inconnu » (404) : la réponse ne révèle jamais son existence (R1).
+Le scanner `/scan` (menu Opérer) utilise la caméra arrière et le `BarcodeDetector` du navigateur ou de la vue web de l'app. Un code qui n'est pas une étiquette QR PNeX est signalé. Sans lecteur de codes, ou si la caméra est refusée, un message renvoie vers l'appareil photo du téléphone. Un jeton d'une autre org répond « inconnu » (404) : la réponse ne révèle jamais son existence (R1).
 
 ### 3.4 Nomenclature d'un appareil et panier (codé, PD1b)
 
@@ -176,7 +176,7 @@ flowchart LR
   rel --> obj[Objets et liens, avec provenance]
 ```
 
-L'extraction passe par les pipelines et les flows de PneX (`pipelines.md`), jamais par un traitement à côté. Tout ce qui est extrait entre en proposition, jamais en fait. Chaque donnée garde sa provenance : document, page, date d'import, validateur (D184).
+L'extraction passe par les pipelines et les flows de PNeX (`pipelines.md`), jamais par un traitement à côté. Tout ce qui est extrait entre en proposition, jamais en fait. Chaque donnée garde sa provenance : document, page, date d'import, validateur (D184).
 
 ### 3.7 Validation et apprentissage (codé en PD1d, indicateurs en PD5)
 
@@ -249,7 +249,7 @@ La file d'envoi garde chaque note sur l'appareil, par org, avec ses photos. Elle
 | D962 | Jeton QR stable | Un QR porte une adresse courte vers un jeton de `qr_tags`, pour tout objet. | codé |
 | D963 | Planches vierges | Planches vierges associées sur place, planches liées pour une sélection (lot C-QR1 de l'annexe C). | codé |
 | D964 | Scan sans droit | Une page minimale, sans donnée client, hors de l'origine de l'app (R11–R13). Avant elle : connexion ou 403. | connexion ou 403 codés, page publique proposée |
-| D965 | Ingestion par PneX | Extraction par pipelines et flows, résultat en proposition. | proposé (PD3) |
+| D965 | Ingestion par PNeX | Extraction par pipelines et flows, résultat en proposition. | proposé (PD3) |
 | D966 | Provenance | Chaque donnée garde document, page, date d'import et validateur. | proposé |
 | D967 | Base privée par org | Pas de base commune entre orgs (Q-PD2). Une base commune demanderait son propre PRD. | règle |
 | D968 | Hors ligne | Synchroniser les appareils d'un site ou d'une tournée. File d'envoi en PD1d, consultation en PD5. | proposé |
@@ -302,7 +302,7 @@ Code d'erreur : `proposal-own`.
 | PD1a | Étiquettes QR, planches, liaison, `/q/:token` | — | codé |
 | PD1b, PD1c | Nomenclature filtrée, panier = OT, export CSV, scanner | Exigence 6 | codé |
 | PD1d | File d'envoi hors ligne (photos, notes), notes terrain en proposition, `maintenance:validate` | Exigences 19 et 20 | codé |
-| PD2 | Visualiseur PDF ancré, vue éclatée à repères saisis à la main, procédures en pages Pages, lien `documents` | Le technicien trouve la procédure sans quitter PneX | proposé |
+| PD2 | Visualiseur PDF ancré, vue éclatée à repères saisis à la main, procédures en pages Pages, lien `documents` | Le technicien trouve la procédure sans quitter PNeX | proposé |
 | PD3 | Extraction des nomenclatures et des repères, écran de relecture | 50 repères relus en moins de 10 min | proposé |
 | PD4 | OCR de plaque côté serveur, recherche par photo de pièce | Plaque reconnue dans plus de 80 % des cas d'un jeu de test | proposé |
 | PD5 | Corrections, consultation hors ligne | Une correction validée apparaît dans la recherche et les alertes | proposé |

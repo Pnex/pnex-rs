@@ -4,9 +4,9 @@ Décisions D300–D316, D402–D431. Liens : `ontology.md` (D176–D191, D190 pa
 
 ## 1. Résumé
 
-Un certificateur contrôle le réseau des organismes de formation qu'il habilite. PneX importe ce réseau, l'enrichit par des registres publics, parcourt les sites des partenaires et garde des preuves datées. Des règles comparent ce qui est publié à ce qui est déclaré et écrivent des écarts. Un dossier de veille par partenaire montre chaque vérification et son résultat. Le noyau donne seulement des primitives génériques. Le métier vit dans le pack `quali_watch` (D190, D316) et sert aussi d'autres veilles : usurpation de marque, faux RIB, appels d'offres.
+Un certificateur contrôle le réseau des organismes de formation qu'il habilite. PNeX importe ce réseau, l'enrichit par des registres publics, parcourt les sites des partenaires et garde des preuves datées. Des règles comparent ce qui est publié à ce qui est déclaré et écrivent des écarts. Un dossier de veille par partenaire montre chaque vérification et son résultat. Le noyau donne seulement des primitives génériques. Le métier vit dans le pack `quali_watch` (D190, D316) et sert aussi d'autres veilles : usurpation de marque, faux RIB, appels d'offres.
 
-PneX sert aussi de moteur à un SaaS tiers qui a sa propre interface (D300). Les opérateurs de ce SaaS enquêtent dans l'UI de PneX.
+PNeX sert aussi de moteur à un SaaS tiers qui a sa propre interface (D300). Les opérateurs de ce SaaS enquêtent dans l'UI de PNeX.
 
 ## 2. Concepts
 
@@ -420,7 +420,7 @@ Branchements (D431) :
 ```mermaid
 sequenceDiagram
   participant SaaS
-  participant API as API PneX
+  participant API as API PNeX
   participant Flow as Flows du pack
   SaaS->>API: clé de compte de service (org du client)
   API-->>SaaS: objets, écarts, preuves
@@ -429,7 +429,7 @@ sequenceDiagram
   Flow-->>SaaS: webhook signé hmac
 ```
 
-Un client du SaaS est une org PneX (D300). Le SaaS garde une clé de compte de service par org, côté serveur seulement. Il écrit par actions d'ontologie (D183), pour que la règle reste dans un flow PneX. Les opérateurs sont membres de chaque org client et leur accès est tracé (D294). Aujourd'hui, un compte de service lit seulement : l'écriture bornée aux types d'un pack n'est pas livrée (§7).
+Un client du SaaS est une org PNeX (D300). Le SaaS garde une clé de compte de service par org, côté serveur seulement. Il écrit par actions d'ontologie (D183), pour que la règle reste dans un flow PNeX. Les opérateurs sont membres de chaque org client et leur accès est tracé (D294). Aujourd'hui, un compte de service lit seulement : l'écriture bornée aux types d'un pack n'est pas livrée (§7).
 
 ## 4. Exigences
 
@@ -453,7 +453,7 @@ Un client du SaaS est une org PneX (D300). Le SaaS garde une clé de compte de s
 
 | # | Décision | Choix actuel |
 |---|---|---|
-| D300 | PneX moteur d'un SaaS tiers | une org par client, clé de compte de service côté serveur, écriture bornée aux types d'un pack (non livrée), gestes métier par actions |
+| D300 | PNeX moteur d'un SaaS tiers | une org par client, clé de compte de service côté serveur, écriture bornée aux types d'un pack (non livrée), gestes métier par actions |
 | D301 | Imports déclaratifs | mapping YAML sans code, `incremental` / `snapshot` ; depuis D1050, l'étape `write objects` d'un pipeline d'org, la sonde tient lieu d'aperçu |
 | D302 | Clé naturelle | `PropertyDef.unique`, contrôlée par le service ; 409 `ontology-unique-duplicates` sur des doublons existants |
 | D303 | Synchronisations planifiées | récurrence, rôle de l'auteur relu à chaque exécution, refus sans écriture ; journal des étapes de l'exécution depuis D1050 |

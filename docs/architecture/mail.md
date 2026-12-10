@@ -8,9 +8,9 @@
 
 ## 1. Résumé
 
-PneX relève des boîtes mail comme il relève des flux et des sites web. Chaque boîte mail est une source de l'org. Ses nouveaux messages entrent dans PneX. Les flows et les agents les lisent, y répondent sous contrôle et les relient aux objets de l'ontologie. Aucun usage n'a de code propre : commercial, boîte d'équipe, SAV, veille, agent IA, factures et alertes de machines emploient la même mécanique. Seuls changent le propriétaire de la boîte et les lecteurs de son contenu.
+PNeX relève des boîtes mail comme il relève des flux et des sites web. Chaque boîte mail est une source de l'org. Ses nouveaux messages entrent dans PNeX. Les flows et les agents les lisent, y répondent sous contrôle et les relient aux objets de l'ontologie. Aucun usage n'a de code propre : commercial, boîte d'équipe, SAV, veille, agent IA, factures et alertes de machines emploient la même mécanique. Seuls changent le propriétaire de la boîte et les lecteurs de son contenu.
 
-PneX n'est pas un client mail. Il ne gère ni dossiers, ni règles, ni signatures. Il n'envoie ni masse ni campagne. Il ne rend aucun HTML et n'ouvre aucune pièce jointe.
+PNeX n'est pas un client mail. Il ne gère ni dossiers, ni règles, ni signatures. Il n'envoie ni masse ni campagne. Il ne rend aucun HTML et n'ouvre aucune pièce jointe.
 
 ## 2. Concepts
 
@@ -22,7 +22,7 @@ PneX n'est pas un client mail. Il ne gère ni dossiers, ni règles, ni signature
 | **Message** | Ligne de `mail_messages` : un mail relevé ou envoyé, en texte seul. |
 | **Boîte d'envoi** | Table `mail_outbox` d'une boîte : brouillons, envois, échecs, mails écartés (D519). |
 | **Relève** | Lecture périodique des nouveaux messages d'une boîte. |
-| **Transfert** | Mail d'un membre qui fait suivre un mail reçu. PneX retrouve l'expéditeur d'origine (D463). |
+| **Transfert** | Mail d'un membre qui fait suivre un mail reçu. PNeX retrouve l'expéditeur d'origine (D463). |
 | **Correspondant** | `correspondent` : l'expéditeur d'origine d'un transfert cru, sinon l'expéditeur. |
 | **Invitation de réunion** | Partie `text/calendar` d'un mail (D466). À ne pas confondre avec l'invitation à entrer dans une org. |
 
@@ -57,7 +57,7 @@ stateDiagram-v2
   error --> active: modification de la boîte
 ```
 
-Une erreur d'authentification ou de TLS suspend la relève jusqu'à une modification de la boîte. PneX ne martèle pas un serveur qui refuse. Une erreur réseau relance la relève avec un délai croissant. `last_error` porte un code machine et ses `args`.
+Une erreur d'authentification ou de TLS suspend la relève jusqu'à une modification de la boîte. PNeX ne martèle pas un serveur qui refuse. Une erreur réseau relance la relève avec un délai croissant. `last_error` porte un code machine et ses `args`.
 
 ### 3.2 Relève
 
@@ -181,9 +181,9 @@ sequenceDiagram
   M-->>L: média (le même au second clic)
 ```
 
-Un média et le calendrier sont vus de toute l'org. Un mail est vu de ses seuls lecteurs. Copier d'office ferait fuir le contenu d'une boîte personnelle. Un lecteur partage donc une pièce jointe ou une invitation de réunion par un geste délibéré. PneX ne garde aucun octet de pièce jointe avant ce geste.
+Un média et le calendrier sont vus de toute l'org. Un mail est vu de ses seuls lecteurs. Copier d'office ferait fuir le contenu d'une boîte personnelle. Un lecteur partage donc une pièce jointe ou une invitation de réunion par un geste délibéré. PNeX ne garde aucun octet de pièce jointe avant ce geste.
 
-L'invitation de réunion suit le même geste, avec `time-ranges:write`. Elle devient une plage de l'org, catégorie `meeting`, de clé `UID`. Une mise à jour déplace la plage. Une annulation (`METHOD:CANCEL` ou `STATUS:CANCELLED`) la marque annulée. Les personnes de l'org qui emploient l'adresse d'un participant comme identifiant e-mail sont gardées dans `attrs.people`. PneX ne crée aucune personne et n'envoie aucune réponse à l'organisateur.
+L'invitation de réunion suit le même geste, avec `time-ranges:write`. Elle devient une plage de l'org, catégorie `meeting`, de clé `UID`. Une mise à jour déplace la plage. Une annulation (`METHOD:CANCEL` ou `STATUS:CANCELLED`) la marque annulée. Les personnes de l'org qui emploient l'adresse d'un participant comme identifiant e-mail sont gardées dans `attrs.people`. PNeX ne crée aucune personne et n'envoie aucune réponse à l'organisateur.
 
 ### 3.8 Rangement par le pack `crm` (D462, D467, D484)
 
@@ -215,8 +215,8 @@ Limites des réunions : une annulation envoyée à un seul participant retiré a
 3. Un admin ne doit pas lire le contenu de la boîte personnelle d'un membre. Il voit l'existence et l'état de la boîte, et peut la mettre en pause ou la supprimer.
 4. Une ligne `mail_messages` doit être visible seulement de ses lecteurs (D454).
 5. Un flow doit écouter seulement les boîtes que son déployeur lit. Le contrôle doit avoir lieu au déploiement.
-6. PneX ne doit rendre aucun HTML de mail. Il ne doit charger aucune image distante ni suivre aucun lien.
-7. PneX doit vérifier lui-même l'expéditeur. Il ne doit jamais croire l'en-tête `Authentication-Results` du message.
+6. PNeX ne doit rendre aucun HTML de mail. Il ne doit charger aucune image distante ni suivre aucun lien.
+7. PNeX doit vérifier lui-même l'expéditeur. Il ne doit jamais croire l'en-tête `Authentication-Results` du message.
 8. Un message dont l'authentification échoue ne doit jamais être rattaché automatiquement à une personne ou un compte.
 9. Le texte d'un mail doit passer aux modèles comme donnée, entre balises `<data>`. Aucun outil, aucune écriture ni aucun envoi ne doit dépendre du contenu.
 10. La connexion IMAP et SMTP doit exiger TLS et un certificat vérifié par les CA du système.

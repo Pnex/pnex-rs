@@ -255,7 +255,7 @@ Lots proposés, dans l'ordre :
 | Lot | Contenu | Sortie vérifiable |
 |---|---|---|
 | L3 | Mentions `@`, puces vivantes, lien `mentions`, rétroliens, onglet Pages sur chaque objet, blocs graphe et widget | renommer un device met à jour la page |
-| L4 | Médias par glisser-déposer, blocs image, vidéo, PDF et 360, bloc carte, import `.docx` et `.geojson`/`.gpx`/`.kml` | compte rendu d'incident complet dans PneX |
+| L4 | Médias par glisser-déposer, blocs image, vidéo, PDF et 360, bloc carte, import `.docx` et `.geojson`/`.gpx`/`.kml` | compte rendu d'incident complet dans PNeX |
 | L5 | Vues de collection (tableau, kanban), tableau local IronCalc, fonctions `PNEX.*`, import `.csv`/`.xlsx`, promotion en type | relevé de recette de 40 capteurs avec écarts |
 | L6 | Cycle de vie de page, relecture, bloc procédure, mesures avec tolérance, actions D183 | mesure hors tolérance bloquante sur tablette |
 | L7 | Outils de l'assistant, modèles du pack Maintenance | pack livré avec ses 3 modèles |

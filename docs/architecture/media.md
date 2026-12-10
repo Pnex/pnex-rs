@@ -2,7 +2,7 @@
 
 ## 1. Résumé
 
-Ce document décrit la chaîne média de PneX, du fichier déposé à la personne nommée dans une transcription. Il s'adresse aux développeurs et aux admins d'org. La bibliothèque garde les fichiers versionnés de l'org (D21). Les flux captent l'audio et la vidéo de sources réseau continues (D159–D175). La transcription, la diarisation et les empreintes vocales consenties tournent en local, sans LLM (D164–D167, V1–V10, D978–D985). L'écran de relecture rattache les passages d'un média aux personnes de l'ontologie (D271–D280). L'enregistreur PNeX verse les appels du poste de travail dans la même chaîne.
+Ce document décrit la chaîne média de PNeX, du fichier déposé à la personne nommée dans une transcription. Il s'adresse aux développeurs et aux admins d'org. La bibliothèque garde les fichiers versionnés de l'org (D21). Les flux captent l'audio et la vidéo de sources réseau continues (D159–D175). La transcription, la diarisation et les empreintes vocales consenties tournent en local, sans LLM (D164–D167, V1–V10, D978–D985). L'écran de relecture rattache les passages d'un média aux personnes de l'ontologie (D271–D280). L'enregistreur PNeX verse les appels du poste de travail dans la même chaîne.
 
 ## 2. Concepts
 
@@ -234,7 +234,7 @@ Pour RTSP, le client `retina` ouvre la session sur l'IP déjà validée. Il refu
 
 ffmpeg reçoit ses options avant `-i` : `-protocol_whitelist pipe`, `-format_whitelist`, `-codec_whitelist`, `-f` imposé par le `kind`. Le confinement par défaut (`PNEX_MEDIA_SANDBOX=kernel`) applique seccomp (aucun socket), Landlock (lecture seule, TCP refusé) et des rlimits (aucun fichier, 1 Gio). bwrap est une option, car Ubuntu 24.04 refuse les user namespaces.
 
-Le ffmpeg des images est compilé par PneX (`deploy/docker/build-ffmpeg.sh`). Il contient seulement le protocole `pipe` et les démuxeurs et décodeurs utiles. Il reste LGPL-2.1, sans `--enable-gpl`, distribué comme programme séparé.
+Le ffmpeg des images est compilé par PNeX (`deploy/docker/build-ffmpeg.sh`). Il contient seulement le protocole `pipe` et les démuxeurs et décodeurs utiles. Il reste LGPL-2.1, sans `--enable-gpl`, distribué comme programme séparé.
 
 #### Porteurs
 
@@ -560,9 +560,9 @@ Les options écartées restent valides : BTstack (non permissif), BlueZ (GPL), p
 
 ### 3.14 Cadre juridique et non-objectifs (D172–D174)
 
-- PneX capte une URL fournie par l'utilisateur, qui reste responsable de ses sources. PneX ne fournit aucun moyen de contourner une protection (DRM, géoblocage).
+- PNeX capte une URL fournie par l'utilisateur, qui reste responsable de ses sources. PNeX ne fournit aucun moyen de contourner une protection (DRM, géoblocage).
 - Le texte conservé sert l'analyse, sous l'exception de fouille de textes et de données (CPI L122-5-3). Un flux sans `tdm_check` affiche un avertissement persistant.
-- Rien ne sort de l'org (D173) : ni rapport, ni export, ni lien public. Les chiffres se lisent dans les dashboards PneX et sur `/streams`.
+- Rien ne sort de l'org (D173) : ni rapport, ni export, ni lien public. Les chiffres se lisent dans les dashboards PNeX et sur `/streams`.
 - Aucune synthèse LLM d'un flux n'existe (D174). Le LLM sert seulement à un classement fermé.
 - Un locuteur de flux n'est jamais nommé par sa voix. Seule l'étape `identify` d'un média nomme une voix, contre des profils consentis, par proposition.
 - Un futur studio de rapports devra échapper le contenu et rendre le PDF sans réseau. Il ne devra jamais publier une synthèse IA sans relecture.
@@ -605,7 +605,7 @@ Les options écartées restent valides : BTstack (non permissif), BlueZ (GPL), p
 | D170 | Métadonnées en bande par la capture, hors bande par les flows | 🟡 ICY seul, ID3 et EPG ⬜ |
 | D171 | Séries O2 à labels libres, `SourceRef` à labels | ✅ |
 | D172 | Garde-fous juridiques encodés dans le produit : vérification TDM, rien hors de l'org | ✅ |
-| D173 | Pas de publication : les chiffres restent dans PneX | en vigueur |
+| D173 | Pas de publication : les chiffres restent dans PNeX | en vigueur |
 | D174 | Synthèses IA reportées avec le studio de rapports | en vigueur |
 | D175 | Piste vidéo d'un flux sur le bus caméra, `stream_id` dans `video_segments` | ✅ |
 | D212 | Usages LLM par org (`assistant`, `extraction`, `vision`), repli sur le défaut | ✅ |

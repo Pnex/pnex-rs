@@ -113,7 +113,7 @@ L'UI gère les fournisseurs à un seul endroit : le détail de l'org (D119). Auc
 
 ### 3.1 Capacités et choix du modèle (D1107, D1108)
 
-L'humain déclare les capacités d'un fournisseur dans son formulaire. PneX n'a pas de liste de modèles. Une liste vieillit à chaque nouveau modèle. Un modèle local n'y est pas. Chaque capacité est optionnelle. Une capacité vide veut dire « non renseigné ».
+L'humain déclare les capacités d'un fournisseur dans son formulaire. PNeX n'a pas de liste de modèles. Une liste vieillit à chaque nouveau modèle. Un modèle local n'y est pas. Chaque capacité est optionnelle. Une capacité vide veut dire « non renseigné ».
 
 Le sélecteur « Fournisseur LLM » d'un nœud de flow affiche, pour chaque fournisseur, son modèle, son contexte et ses prix. Un nœud qui envoie une image (`vision_caption`) masque un fournisseur déclaré `images: false`. Un fournisseur non renseigné reste visible, avec la mention « images : non renseigné ». Le serveur refuse aussi l'appel d'image sur un fournisseur déclaré `images: false` : `llm-provider-no-images`. Ce refus vaut aussi pour le fournisseur de l'usage `vision` et pour le défaut de l'org.
 
@@ -264,7 +264,7 @@ Le test d'un fournisseur rend les mêmes codes, plus `llm-provider-no-key` et `l
 | D1108 | Un nœud d'image masque un fournisseur déclaré sans images. Le serveur refuse l'appel : `llm-provider-no-images` (Shan, 2026-12-06) |
 | D1109 | Consommation LLM : un événement par appel dans le stream O2 `llm_usage`, toutes sources, coût calculé à l'appel (Shan, 2026-12-06) |
 | D1110 | Consommation affichée dans l'inspecteur du nœud (7 j), la page du flow (7 j) et la liste des fournisseurs (30 j) (Shan, 2026-12-06) |
-| D1120 | Assistant vocal dans PneX, sans cloud extérieur, en trois lots : dictée d'abord, lecture ensuite, temps réel reporté (Shan, 2026-12-09) |
+| D1120 | Assistant vocal dans PNeX, sans cloud extérieur, en trois lots : dictée d'abord, lecture ensuite, temps réel reporté (Shan, 2026-12-09) |
 | D1121 | TTS = tâche `tts` du registre `ml_models`. Pocket TTS par défaut proposé, car sherpa-onnx 2.0 n'embarque plus espeak-ng pour Piper (2026-12-09) |
 | D1122 | Runtime TTS dans la famille de processus `pnex-asr`, par sherpa-onnx (2026-12-09) |
 
@@ -418,7 +418,7 @@ Lire, effacer et exporter restent permis kill-switch coupé.
 
 ## 11. Assistant vocal (D1120–D1122)
 
-L'assistant vocal permet de parler à l'assistant au lieu de taper, par exemple les mains occupées sur le terrain. Il sert tout client de l'API : l'UI web de PneX et toute application de métier. Tout tourne dans le déploiement PneX, sur CPU d'abord, sans service cloud extérieur. Le seul appel sortant reste le LLM de l'org (D119, D565). Il arrive en trois lots :
+L'assistant vocal permet de parler à l'assistant au lieu de taper, par exemple les mains occupées sur le terrain. Il sert tout client de l'API : l'UI web de PNeX et toute application de métier. Tout tourne dans le déploiement PNeX, sur CPU d'abord, sans service cloud extérieur. Le seul appel sortant reste le LLM de l'org (D119, D565). Il arrive en trois lots :
 
 | Lot | Contenu | État |
 |---|---|---|
@@ -439,7 +439,7 @@ L'assistant vocal permet de parler à l'assistant au lieu de taper, par exemple 
 sequenceDiagram
   participant U as Utilisateur
   participant C as Client
-  participant S as Serveur PneX
+  participant S as Serveur PNeX
   participant A as pnex-asr
   U->>C: parle
   C->>C: enregistre (file d'envoi si réseau faible)

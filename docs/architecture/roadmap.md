@@ -2,14 +2,14 @@
 
 | | |
 |---|---|
-| **Statut** | Vue de pilotage, revue le 2026-12-08. Les docs de domaine font foi pour le détail. |
-| **Numérotation** | Entrées **P0.1…P2.44** (§2), registre des décisions produit **#1…#27** (§4). Le code et les docs citent ces numéros. |
+| **Statut** | Vue de pilotage, revue le 2026-12-10. Les docs de domaine font foi pour le détail. |
+| **Numérotation** | Entrées **P0.1…P2.46** (§2), registre des décisions produit **#1…#29** (§4). Le code et les docs citent ces numéros. |
 
 ## Résumé
 
 Cette page dit ce qui vient ensuite, domaine par domaine. Elle ne raconte pas le livré : git le garde. Chaque domaine a son doc avec une section « Reste à faire ». La roadmap donne une ligne d'état par domaine, renvoie au doc et nomme les prochains lots. Elle s'adresse à Shan et aux sessions qui choisissent le travail suivant.
 
-PneX est une plateforme de données sur un socle IoT. La donnée reliée est le cœur : ontologie, séries, médias, documents, pages, géo, dossiers. Le socle IoT garde la même ambition : contrôle, M2M, firmware, OTA, identité device, sécurité. Depuis le 2026-11-03, le périmètre couvre toute capacité civile d'une plateforme opérationnelle ontologique (`operational-platform.md`, D551–D568).
+PNeX est une plateforme de données sur un socle IoT. La donnée reliée est le cœur : ontologie, séries, médias, documents, pages, géo, dossiers. Le socle IoT garde la même ambition : contrôle, M2M, firmware, OTA, identité device, sécurité. Depuis le 2026-11-03, le périmètre couvre toute capacité civile d'une plateforme opérationnelle ontologique (`operational-platform.md`, D551–D568).
 
 ## Concepts
 
@@ -49,6 +49,7 @@ flowchart LR
 
 - Une fonctionnalité est finie quand elle passe un E2E réel : navigateur headless pour le web, banc matériel pour le firmware. Livré ne veut pas dire fini.
 - Consolider passe avant étendre. Depuis le 2026-11-03, la robustesse et les tests passent avant toute nouvelle fonctionnalité.
+- Parmi les extensions, l'outillage commercial passe en tête depuis le 2026-12-10 : CRM, propositions, MCP pour les clients LLM du marché (#28).
 - À priorité égale, un chantier qui relie des données existantes passe avant un pilier isolé.
 - Le choix de l'ordre global revient à Shan (§5).
 
@@ -74,6 +75,18 @@ flowchart LR
     subgraph gmao[Pièces]
         pd2[PD2 visualiseur] --> pd3[PD3 → PD5]
     end
+    subgraph com[Outillage commercial]
+        set[D1156 jeux d'outils MCP] --> prm[D1157 compétences en prompts]
+        cb[D1158 retour claude.ai]
+    end
+    subgraph fus[Fusions]
+        c1[C1 appel d'API externe]
+        c5[C5 budget LLM commun]
+        c2[C2 C3 C6 rangement]
+    end
+    subgraph sec[Sécurité]
+        e5[SEC-E5 et SEC-E6]
+    end
 ```
 
 OP10 dépend aussi d'OP9, livré.
@@ -96,8 +109,8 @@ OP10 dépend aussi d'OP9, livré.
 | Pipelines, Tables, connecteurs | Moteur codé (D934–D953), lots PE0–PE9 livrés, connecteurs OP2 livrés. | `pipelines.md` §7 | Écarts connus du moteur, compaction (D1116–D1118, à valider) | — |
 | Gouvernance | G1–G7 livrés (D798–D806), D801 et marquages livrés. | `governance.md` §7 | SAML à la demande | — |
 | IAM | I0, I1, I3 livrés, I2, I6 et I7 partiels. | `iam.md` §16 | I4, I5, `allowed` dans les DTO (I2), simulateur d'accès (I7) | P2.25 |
-| Sécurité | Coffre (D110–D119), profil V1 (D153–D158), audit du 2026-11-06 corrigé. | `security.md` §11 | Clé APK release (SEC-10), V2 profil `industrial` | P0.2, P2.37 |
-| API, SDK, MCP, CLI | Contrat OpenAPI, MCP, CLI `pnex`, SDK d'applications livrés. | `api.md`, `external-apps.md` | Flux SSE des changements, D440 | — |
+| Sécurité | Coffre (D110–D119), profil V1 (D153–D158), audit du 2026-11-06 corrigé. | `security.md` §11 | SEC-E5 et SEC-E6 (choix de Shan du 2026-12-10 : maintenant), clé APK release (SEC-10), V2 profil `industrial` | P0.2, P2.37 |
+| API, SDK, MCP, CLI | Contrat OpenAPI, MCP, CLI `pnex`, SDK d'applications livrés. | `api.md`, `external-apps.md` | MCP pour les clients LLM du marché (D1156–D1158), flux SSE des changements, D440 | P2.45 |
 | Runtime, cluster | Cluster D106–D108 validé sur dev.pnex.io, PostgreSQL seul (#19), S3 seul (#25). | `runtime.md` | Digests d'images, purge O2 durable, histoire du graphe, PG 19 (M0–M5) | P0.3 |
 | Moteur de flows | Codé, palette par catégories (D109). | `flow-engine.md` §7 | Mise en sommeil des flows, `LAST_VALUES` en Valkey, suite de l'éditeur lisible, fin de la consommation par flow (D1100), fonctions VRL et Luau | P1.7, P2.11, P2.21 |
 | Edge, agent, M2M | Agent edge livré (D95–D99), TLS et OTA signée. | `edge.md` §7 | F3 `regulator`, agent Windows et macOS, POC M2M zenoh-pico | P1.3, P3 |
@@ -181,7 +194,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.31 | Suivi commercial (D442–D452) | Livré. | `crm.md` |
 | P2.32 | Due diligence | Rien de codé. | `due-diligence.md` §7 |
 | P2.33 | Recherche juridique | Rien de codé. | `legal-research.md` §7 |
-| P2.34 | Applications dans PneX (D506–D513) | Codé, en pause. | `app-builder.md` §7 |
+| P2.34 | Applications dans PNeX (D506–D513) | Codé, en pause. | `app-builder.md` §7 |
 | P2.35 | Recherche d'investissement | Codé en grande partie. | `markets-research.md` §7 |
 | P2.36 | Plateforme opérationnelle (OP1–OP15) | Voir §1. | `operational-platform.md` §11 |
 | P2.37 | Audit du 2026-11-06 | Constats corrigés le 2026-11-07 (SEC-67 à SEC-79). | `docs/journal/audit-2026-11-06.md` |
@@ -189,9 +202,11 @@ OP10 dépend aussi d'OP9, livré.
 | P2.39 | Pièces et documentation | PD0–PD1d codés. | `parts-docs.md` §7 |
 | P2.40 | Exploitation IT et sécurité : topologie, impact, exposition | PRD proposé. Q-IT1–Q-IT5 et Q-IT7 tranchées, Q-IT6, Q-IT8, Q-IT9 à trancher. | `it-operations.md` |
 | P2.41 | Agents : traces, évaluations, reprise, boucle, budget | Proposé (D1031–D1037). | `agents.md` §3.19 |
-| P2.42 | Supervision des applications LLM tierces : jetons, coûts, usages hors charte | Rien de codé. Lot IT8, Q-IT8 et Q-IT9 à trancher. Les appels LLM de PneX sont déjà journalisés (`agent_llm_calls`, `ai_audit`). | `it-operations.md` |
+| P2.42 | Supervision des applications LLM tierces : jetons, coûts, usages hors charte | Rien de codé. Lot IT8, Q-IT8 et Q-IT9 à trancher. Les appels LLM de PNeX sont déjà journalisés (`agent_llm_calls`, `ai_audit`). | `it-operations.md` |
 | P2.43 | Session de site, relais humain, identité (D1091–D1099) | Proposé, rien de codé. | `agents.md` §3.20 |
 | P2.44 | Assistant vocal (D1120–D1122) | Dictée codée (V1). Lecture audio proposée (V2). Temps réel reporté (V3). | `ai-assistant.md` §11 |
+| P2.45 | MCP pour les clients LLM du marché (D1156–D1158) | Décidé, rien de codé. | `api.md` §7 |
+| P2.46 | Fusion des mécanismes en double (C1–C6) | Décidé (#29), rien de codé. | `docs/journal/audit-2026-12-08-docs.md` §3 |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :
 
@@ -259,6 +274,8 @@ Le code et les docs citent ces numéros. Une ligne close garde son numéro.
 | 25 | Stockage `fs` à côté de S3 | Tranché : S3 seul (RustFS ou compatible). Seul `S3Store` implémente `MediaStore` |
 | 26 | Calendrier GMAO : vue, mode, horizon | Occurrence = plage D182. Reste : `ontology.md` annexe B11 |
 | 27 | Plateforme opérationnelle : moteur, bureautique, pilote | Moteur (DataFusion, D572) et format (Iceberg, D1060) tranchés. Bureautique et pilote ouverts : `operational-platform.md` §10 |
+| 28 | Ordre des extensions | Tranché le 2026-12-10 (audit A1, A2) : la roadmap reste, l'outillage commercial passe en tête |
+| 29 | Mécanismes en double | Tranché le 2026-12-10 (audit C1–C6) : un lot de fusion pour C1, C5, C2, C3, C6, plus le rangement des notions (exemple : les compétences LLM rangées sous les agents) |
 
 Outils externes retenus, sans code : anydoc (extraction de documents, avec P2.18) et fframes (export vidéo d'un replay, après validation du rendu SVG serveur). Sidecars possibles : Stirling-PDF (cœur MIT seulement), navigateurs headless. Écartés : Typst (remplacé par krilla, D209), OmniParse, Reticulum (licence non OSI).
 
@@ -266,12 +283,51 @@ Outils externes retenus, sans code : anydoc (extraction de documents, avec P2.18
 
 Choix de Shan :
 
-- Ordre global entre les prochains lots (§Fonctionnement) et les chantiers proposés : SD0, DD0, LR0, pages L3, doc-search P2.
-- Fabric de workers (P1.6, P2.7) : garder, réduire ou abandonner.
-- Axe G : écrire le PRD ou laisser en P3 (#6).
-- Catalogue de nœuds par descripteurs (P2.11) : écrire le PRD (#10).
-- Vue arbre dédiée de l'organisation (P1.1) : encore voulue, ou remplacée par `/sites` ?
-- Style de tuiles configurable (P2.6) : encore voulu ?
+Chaque choix dit le lot qu'il bloque. Il se tranche avant le démarrage de ce lot (audit D5, 2026-12-10).
+
+| Choix de Shan | Bloque | Trancher |
+|---|---|---|
+| Ordre global entre les prochains lots et les chantiers proposés : SD0, DD0, LR0, pages L3, doc-search P2 | le lot suivant après l'outillage commercial (#28) | à la fin du lot P2.45 |
+| Fabric de workers (P1.6, P2.7) : garder, réduire ou abandonner | P2.7, la fusion C2 | reporté le 2026-12-10, avant la fusion C2 |
+| Axe G : écrire le PRD ou laisser en P3 (#6) | P2.2 | reporté le 2026-12-10, à la première demande client de géofencing |
+| Catalogue de nœuds par descripteurs (P2.11) : écrire le PRD (#10) | P2.11 | avant tout nouveau type de nœud par pack |
+| Vue arbre dédiée de l'organisation (P1.1) : encore voulue, ou remplacée par `/sites` ? | clôture de P1.1 | à la prochaine revue de la roadmap |
+| Style de tuiles configurable (P2.6) : encore voulu ? | clôture de P2.6 | à la prochaine revue de la roadmap |
+
+### Questions ouvertes des docs
+
+Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. Le texte de chaque question reste dans son doc. Cette table donne seulement le compte, les ids et le lot bloqué. Une question sans lot nommé se tranche à la demande d'un client ou à la revue de son domaine.
+
+| Doc | Nombre | Ids | Lot bloqué |
+|---|---|---|---|
+| `software-delivery.md` §7 | 8 | Q-SD1 → Q-SD8 | tous les lots SD, dès SD0 |
+| `legal-research.md` §7 | 8 | Q-LR1 → Q-LR3, Q-LR5 → Q-LR8 | LR7 (Q-LR8), les autres sans lot |
+| `operational-platform.md` §10 | 3 | Q-O2, Q-O4, Q-O5 | OP6, OP10, OP1 (Q-O3 reportée) |
+| `it-operations.md` | 3 | Q-IT6, Q-IT8, Q-IT9 | IT8 (Q-IT8, Q-IT9) |
+| `mail.md` §7 | 4 | Q-M1, Q-M2, Q-M4, Q-M5 | M4 (Q-M4) ; trois défauts à confirmer |
+| `markets-research.md` §7 | 10 | Q-MK1 → Q-MK4, Q-IN1 → Q-IN4 | aucun ; deux licences (ACLED, HistData) |
+| `partners.md` §7 | 9 | Q-PW1, Q-PW2, Q-PW5, Q-N2, Q-N5, Q-N9 → Q-N12 | aucun ; défauts tenus |
+| `crm.md` §7 | 5 | Q-CC1, Q-CC2, Q-CC4, Q-CC6 | aucun |
+| `cases.md` §7 | 10 | Q-T1, Q-T2, Q-T4, Q-M4, Q-GS2 | aucun |
+| `analysis.md` §7 | 5 | Q-UI1 → Q-UI4 | poste d'analyse |
+| `pipelines.md` §7 | 5 | Q-BD2 | compaction (Q-BD2) |
+| `due-diligence.md` §7 | 6 | — | DD4 (n°5) |
+| `doc-search.md` §7 | 7 | — | P1 (n°5) |
+| `security.md` §11 | 6 | — | V2 (CRA), V4 |
+| `agents.md` §7 | 10 | — | sessions de site (§3.20), traces (§3.19) ; fabric au tableau ci-dessus |
+| `media.md` §7 | 11 | — | R2–R4 (appels matériels) |
+| `ontology.md` §9, annexe B11 | 10 | — | calendrier GMAO (B11) |
+| `viz.md` §7 | 5 | — | OP3 (n°13) |
+| `discourse-analysis.md` §7 | 5 | — | DA6 |
+| `geo-layers.md` §7 | 5 | — | phases B–E |
+| `labor-market.md` §7 | 4 | — | LM2 |
+| `hub.md` §7 | 4 | — | gelé jusqu'à OP12 |
+| `vision.md` §7 | 4 | — | aucun |
+| `firmware.md` §7 | 4 | — | aucun |
+| `edge.md` §7 | 3 | — | M2M (n°13) |
+| `design-system.md` §11 | 3 | — | aucun |
+| `runtime.md` §7 | 3 | — | aucun |
+| autres (`app-builder`, `iam`, `parts-docs`, `browser-agents`, `assisted-creation`, `ai-assistant`, `proposals`) | 7 | Q-B3 | V3 (`ai-assistant.md` D1072), lot 1 de la paire IA / humain (D1145) |
 
 À vérifier :
 
