@@ -101,21 +101,35 @@ pub fn record(
 pub const DAYS_MAX: u32 = 90;
 
 /// Group-by query of the stream: per provider and currency, or per node,
-/// provider and currency of one flow.
-fn summary_sql(flow_id: Option<i64>) -> String {
+/// provider and currency of one flow. `fields` = the stream's columns: a
+/// field never written non-null (no price declared yet) has no column and
+/// is left out of the query. `None` = a flow read on a stream without any
+/// flow call.
+fn summary_sql(flow_id: Option<i64>, fields: &[String]) -> Option<String> {
+    let has = |f: &str| fields.iter().any(|x| x == f);
     let (node, filter) = match flow_id {
+        Some(_) if !has("flow_id") => return None,
         Some(id) => (
             "node_id, ",
             format!(" WHERE source = 'flow' AND flow_id = {id}"),
         ),
         None => ("", String::new()),
     };
-    format!(
-        "SELECT {node}provider_id, max(provider) AS provider, currency, count(*) AS calls, \
-         sum(input_tokens) AS input_tokens, sum(output_tokens) AS output_tokens, \
-         sum(cost_micros) AS cost_micros FROM \"{STREAM}\"{filter} \
-         GROUP BY {node}provider_id, currency"
-    )
+    let (currency, by_currency) = if has("currency") {
+        ("currency, ", ", currency")
+    } else {
+        ("", "")
+    };
+    let cost = if has("cost_micros") {
+        ", sum(cost_micros) AS cost_micros"
+    } else {
+        ""
+    };
+    Some(format!(
+        "SELECT {node}provider_id, max(provider) AS provider, {currency}count(*) AS calls, \
+         sum(input_tokens) AS input_tokens, sum(output_tokens) AS output_tokens{cost} \
+         FROM \"{STREAM}\"{filter} GROUP BY {node}provider_id{by_currency}"
+    ))
 }
 
 fn row_of(h: &Value, flow: bool) -> Option<pnex_core::LlmUsageRow> {
@@ -154,22 +168,33 @@ pub async fn summary(
     let days = days.clamp(1, DAYS_MAX);
     let end = chrono::Utc::now().timestamp_micros();
     let start = end - i64::from(days) * 86_400 * 1_000_000;
-    let page = Client::new(&settings)
-        .search_logs(
-            &creds.o2_org,
-            &summary_sql(flow_id),
-            start,
-            end,
-            0,
-            1000,
-            &creds.email_passcode,
-        )
-        .await;
-    let hits = match page {
-        Ok(p) => p.hits,
+    let client = Client::new(&settings);
+    let fields = match client
+        .log_stream_fields(&creds.o2_org, STREAM, &creds.email_passcode)
+        .await
+    {
+        Ok(f) => f,
         // No call yet: the stream does not exist.
         Err(e) if e.contains("not found") => Vec::new(),
         Err(e) => return Err(e),
+    };
+    let sql = summary_sql(flow_id, &fields).filter(|_| !fields.is_empty());
+    let hits = match sql {
+        None => Vec::new(),
+        Some(sql) => {
+            client
+                .search_logs(
+                    &creds.o2_org,
+                    &sql,
+                    start,
+                    end,
+                    0,
+                    1000,
+                    &creds.email_passcode,
+                )
+                .await?
+                .hits
+        }
     };
     Ok(Some(pnex_core::LlmUsageSummary {
         days,
@@ -229,10 +254,18 @@ mod tests {
 
     #[test]
     fn summary_groups_by_node_only_for_a_flow() {
-        let org = summary_sql(None);
+        let all: Vec<String> = ["flow_id", "node_id", "currency", "cost_micros"]
+            .map(String::from)
+            .to_vec();
+        let org = summary_sql(None, &all).expect("sql");
         assert!(!org.contains("node_id") && !org.contains("WHERE"));
-        let flow = summary_sql(Some(42));
+        let flow = summary_sql(Some(42), &all).expect("sql");
         assert!(flow.contains("flow_id = 42") && flow.contains("GROUP BY node_id, provider_id"));
+        // No price ever declared: O2 has no currency nor cost column.
+        let free = summary_sql(Some(42), &all[..2]).expect("sql");
+        assert!(!free.contains("currency") && !free.contains("cost_micros"));
+        // Only assistant calls so far: no flow column, nothing to read.
+        assert!(summary_sql(Some(42), &[]).is_none());
         let row = row_of(
             &json!({"provider_id": uuid::Uuid::nil().to_string(), "provider": "p", "node_id": "n",
                     "calls": 2, "input_tokens": 10, "output_tokens": 5, "cost_micros": 1_500_000,

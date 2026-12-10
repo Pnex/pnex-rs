@@ -540,6 +540,37 @@ impl Client {
             .unwrap_or_default())
     }
 
+    /// Field names of a logs stream
+    /// (`GET /api/{org}/streams/{stream}/schema?type=logs`). O2 never
+    /// creates a column for a field that was only ever `null`, and a query
+    /// naming an absent column fails. Error contains "not found" when the
+    /// stream does not exist.
+    pub async fn log_stream_fields(
+        &self,
+        org_identifier: &str,
+        stream: &str,
+        email_passcode: &str,
+    ) -> Result<Vec<String>, String> {
+        let text = self
+            .get_with_auth_fallback(
+                &format!("{}/api/{org_identifier}/streams/{stream}/schema", self.base),
+                &[("type", "logs")],
+                email_passcode,
+                "stream schema",
+            )
+            .await?;
+        let v: serde_json::Value =
+            serde_json::from_str(&text).map_err(|e| format!("schema unreadable: {e}"))?;
+        Ok(v["schema"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|f| f["name"].as_str().map(str::to_string))
+                    .collect()
+            })
+            .unwrap_or_default())
+    }
+
     /// Authenticated GET with fallback: Basic `email:passcode` first, on
     /// 401/403 retry with Basic root — **this is the real path**: seen
     /// e2e on O2 v0.92.1, Basic email:passcode is refused on the
