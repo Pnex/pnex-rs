@@ -254,6 +254,15 @@ pub(crate) async fn run_loop<P: LoopPolicy>(
                 });
                 continue;
             }
+            // Qwen3 may stop with nothing to say (its reasoning spent the
+            // budget, or the lookups found nothing): ask for the answer.
+            if text.trim().is_empty() {
+                tracing::warn!("assistant answer empty, asked again");
+                messages.push(Msg::User {
+                    text: EMPTY_ANSWER.into(),
+                });
+                continue;
+            }
             return Ok(AgentReply {
                 answer: answer_of(Some(text)),
                 tool_trace: trace,
@@ -354,6 +363,8 @@ pub(crate) async fn run_loop<P: LoopPolicy>(
         usage: usage_total,
     })
 }
+
+const EMPTY_ANSWER: &str = "(your last answer was empty — answer the user now from what the tools returned; say plainly what was not found)";
 
 const MALFORMED_CALL: &str = "(your last tool call was not valid JSON and did not run — call the tool again with valid JSON arguments, or answer the user)";
 
