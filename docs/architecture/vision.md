@@ -489,4 +489,5 @@ Tests : `cargo test -p pnex-backend --test ws_camera --test ml_models --test eve
 - Rétention du stream `camera_detections` : elle suit O2 (D72), pas celle des segments. Choix à confirmer par Shan.
 - `vision_track` : l'appariement glouton peut échanger des identifiants dans une foule. Le hongrois reste à évaluer si le cas arrive.
 - Nœuds prédictifs : anomalie multi-séries (« quelle pompe sur 10 dérive »).
+- Modèle vidéo vers texte local (Qwen3-VL ou Molmo 2) et embeddings d'images clés : veille dans `docs/journal/video-to-text-2026-12-09.md`. Le choix entre poids ouverts et chaîne tout ouverte revient à Shan.
 - Hors périmètre : reconnaissance faciale, identification de personnes, pose humaine, segmentation d'instances, inférence sur l'ESP32.

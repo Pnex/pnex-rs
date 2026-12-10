@@ -709,6 +709,7 @@ Vérifications en conditions réelles (O81) :
 - Portée « tous les profils » de la reconnaissance dans l'UI.
 - Durée max de 4 h d'un fichier transcrit, progression en %.
 - Port `finished` de `media_source`, résumé d'un audio ou d'une vidéo, détection sur WebM.
+- Vidéo vers texte et recherche par moment avec des modèles ouverts : veille et mesures à faire dans `docs/journal/video-to-text-2026-12-09.md`. Voxtral contre Whisper sur du français en fait partie.
 - Contrat `GET /api/v1/timeline` (D216, D279).
 - Frise d'un flux en heure murale.
 - Affichage et nommage des « Inconnu N » (D981, D982).
