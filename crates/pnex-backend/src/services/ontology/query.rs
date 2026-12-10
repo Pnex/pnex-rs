@@ -95,7 +95,7 @@ fn known_link(alias: &str, at: &str, valid: &str) -> String {
     )
 }
 
-fn validity(alias: &str, at: &str, archived: bool) -> String {
+pub(super) fn validity(alias: &str, at: &str, archived: bool) -> String {
     if archived {
         format!("{alias}.valid_from <= {at}")
     } else {
@@ -197,7 +197,7 @@ pub(super) fn filter_sql(
 /// A filter on a link type: objects linked to the value, in either
 /// direction. `eq`/`in` an object id, `ne` not linked to it, `exists`/`missing`
 /// any such link; other operators mean nothing on a link and are refused.
-fn link_filter(
+pub(super) fn link_filter(
     sql: &mut Sql,
     f: &pnex_core::ontology::api::PropertyFilter,
     i: usize,

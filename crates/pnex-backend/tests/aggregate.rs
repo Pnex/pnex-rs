@@ -235,6 +235,14 @@ async fn each_metric_and_split_gives_the_exact_number() {
         assert_eq!(v["states"]["value"], 2.0);
         assert_eq!(r["truncated"], false);
 
+        // A `where` on a link type counts the objects linked to the value.
+        let r = ask(articles(json!({"metrics": [
+            {"key": "by_ann", "op": "count", "where": {"key": "written_by", "op": "eq", "value": &ann}},
+            {"key": "unsigned", "op": "count", "where": {"key": "written_by", "op": "missing"}}
+        ]}))).await;
+        let v = &r["groups"][0]["values"];
+        assert_eq!((&v["by_ann"]["value"], &v["unsigned"]["value"]), (&json!(2.0), &json!(1.0)), "{r}");
+
         // By enum: the largest first, the objects without a value in a null group.
         let r = ask(articles(json!({
             "group_by": [{"property": "state"}],

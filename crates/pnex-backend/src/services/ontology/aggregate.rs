@@ -14,7 +14,7 @@ use pnex_core::ontology::api::{Direction, Hop, OntologyQuery, PropertyFilter};
 use pnex_core::ontology::{ObjectTypeDef, PropertyKind, TypeSet};
 use sea_orm::{ConnectionTrait, DatabaseConnection, Statement, TransactionTrait};
 
-use super::query::{filter_sql, plan, Plan, Sql};
+use super::query::{filter_sql, link_filter, plan, validity, Plan, Sql};
 use super::redact::Redaction;
 use super::{invalid, OntologyError, OrgSchema, Result};
 
@@ -172,11 +172,25 @@ fn op_sql(op: MetricOp, operand: &str) -> String {
     }
 }
 
-fn filter_clause(sql: &mut Sql, f: &Option<PropertyFilter>, i: usize) -> Result<String> {
-    Ok(match f {
-        Some(f) => format!(" FILTER (WHERE {})", filter_sql(sql, f, i)?),
-        None => String::new(),
-    })
+/// A metric's `where`: a link type key (not a property of an end type)
+/// matches the objects linked to the value, as in `query_ontology`.
+fn filter_clause(
+    sql: &mut Sql,
+    f: &Option<PropertyFilter>,
+    i: usize,
+    link: Option<(i64, &str)>,
+) -> Result<String> {
+    let Some(f) = f else {
+        return Ok(String::new());
+    };
+    let cond = match link {
+        Some((org_id, at)) => {
+            let org = sql.bind(org_id);
+            link_filter(sql, f, i, &org, &validity("le", at, false))?
+        }
+        None => filter_sql(sql, f, i)?,
+    };
+    Ok(format!(" FILTER (WHERE {cond})"))
 }
 
 fn is_money(types: &[&ObjectTypeDef], key: &str) -> bool {
@@ -234,12 +248,16 @@ pub fn validate(s: &OrgSchema, req: &AggregateQuery, hide: Redaction) -> Result<
                 return Err(invalid(field, FIELD_INVALID));
             }
         }
-        // An external id (D369) is no property: nothing to read or mask.
-        if let Some(f) = m
-            .filter
-            .as_ref()
-            .filter(|f| pnex_core::ontology::external::external_system(&f.key).is_none())
-        {
+        // An external id (D369) or a link type is no property: nothing to read or mask.
+        let property = |k: &str| {
+            types
+                .iter()
+                .any(|t| t.properties.iter().any(|p| p.key == k))
+        };
+        if let Some(f) = m.filter.as_ref().filter(|f| {
+            pnex_core::ontology::external::external_system(&f.key).is_none()
+                && (property(&f.key) || s.link_type(&f.key).is_none())
+        }) {
             readable_kinds(
                 &types,
                 &f.key,
@@ -283,6 +301,13 @@ pub async fn run(
     } = plan(db, org_id, &q, hide.clone()).await?;
     validate(&s, req, hide)?;
     let types = end_types(&s, &q);
+    let link_of = |m: &Metric| {
+        let k = m.filter.as_ref()?.key.as_str();
+        let property = types
+            .iter()
+            .any(|t| t.properties.iter().any(|p| p.key == k));
+        (s.link_type(k).is_some() && !property).then_some((org_id, at.as_str()))
+    };
     // On one end type, a metric filter takes the stored form of its property.
     if let [t] = types.as_slice() {
         for f in metrics.iter_mut().filter_map(|m| m.filter.as_mut()) {
@@ -340,7 +365,7 @@ pub async fn run(
             (_, Some(k)) => weighted(number_of(k), m),
             (_, None) => String::new(),
         };
-        let filter = filter_clause(&mut main, &m.filter, i)?;
+        let filter = filter_clause(&mut main, &m.filter, i, link_of(m))?;
         select.push_str(&format!(
             "({}{filter})::double precision AS m{i}, ",
             op_sql(op, &operand)
@@ -437,7 +462,7 @@ pub async fn run(
              THEN (o.properties -> '{k}' ->> 'amount')::double precision END)"
         );
         let currency = format!("(o.properties -> '{k}' ->> 'currency')");
-        let filter = filter_clause(&mut one, &m.filter, i)?;
+        let filter = filter_clause(&mut one, &m.filter, i, link_of(m))?;
         let statement = format!(
             "WITH {with} SELECT {keys}{currency} AS cur, ({agg}{filter})::double precision AS v \
              FROM {last} o {joins} WHERE {currency} IS NOT NULL{group} LIMIT {lim}",
