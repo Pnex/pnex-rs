@@ -1,0 +1,14 @@
+extends: existence
+message: "Formule creuse : '%s'. Remplace par un fait concret."
+level: error
+ignorecase: true
+tokens:
+  - en effet
+  - il est important de noter
+  - véritable
+  - incontournable
+  - au cœur de
+  - de manière fluide
+  - robuste
+  - levier
+  - n'est pas seulement

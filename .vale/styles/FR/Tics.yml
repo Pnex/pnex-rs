@@ -1,0 +1,19 @@
+extends: existence
+message: "Tic IA : '%s'. Dis directement ce que c'est."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  # Parallélisme négatif : "ce n'est pas X, c'est Y" / "il ne s'agit pas de X, mais de Y"
+  - "(ce|ça|il|elle) n'est pas [^.;:!?]{1,60}[,;—–-]\\s*(c'est|mais)"
+  - "il ne s'agit pas (de|d'|seulement|juste)[^.]{1,60}(mais|il s'agit)"
+  - "pas (seulement|juste|uniquement) [^.]{1,60}mais (aussi|surtout|bien)"
+  - "moins [^.]{1,40} que [^.]{1,40}, plus"
+  # Révélation par question rhétorique : "Le résultat ? ..." / "Pourquoi ? Parce que"
+  - "\\b(le|la|les) (résultat|problème|vraie? (question|problème|raison)|clé|différence|piège)\\s*\\?"
+  - "\\?\\s*(parce que|simple|facile)\\b"
+  # Annonces creuses / formules d'ouverture
+  - "\\b(et c'est là que|c'est là tout|voici le (truc|point)|la bonne nouvelle|spoiler|concrètement\\s*:|honnêtement,|soyons clairs|en d'autres termes|point clé)"
+  # Conclusions qui récapitulent / offres de fin
+  - "^(bref|en (somme|résumé|bref)|au final|en définitive)[ ,:]"
+  - "(si tu veux|si vous voulez|n'h[ée]site[sz]? pas)[^.]{0,40}(je peux|à me)"

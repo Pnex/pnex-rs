@@ -70,3 +70,8 @@ __pycache__/
 
 # Registry credentials given for the acceptance tests: never in the repository (D745).
 scw-regsecert.yaml
+
+# Vale packages fetched by `vale sync` (third-party, never copied in the repo)
+.vale/styles/*
+!.vale/styles/FR/
+!.vale/styles/Human/
