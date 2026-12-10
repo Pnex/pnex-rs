@@ -7,10 +7,12 @@
 # (Jira, GitLab, GitHub): its runs, its merge requests and its comments link to it.
 # Since 1.3.0 (ontology.md D1056, Shan 2026-12-03) the account that opened a ticket is
 # the generic identifier of `investigation` (kind `account`, its profile address).
+# Since 1.4.0 `run_of_agent`, `file_produced_by`, `merge_request_of_run`, `comment_on_work_item` say which end gathers the other in the Story
+# view of a case (`bundle`, cases.md D1130).
 key: agent_ops
 name: Agent operations
 names: {fr: "Opérations des agents"}
-version: "1.3.0"
+version: "1.4.0"
 description: Environments, agents, their runs, the files those runs took and left, the tickets they work on and their merge requests.
 requires: [investigation]
 descriptions: {fr: "Les environnements, les agents, leurs exécutions, les fichiers que ces exécutions ont pris et laissés, les tickets qu'elles traitent et leurs demandes de fusion."}
@@ -110,6 +112,7 @@ types:
 link_types:
   - key: run_of_agent
     name: is a run of
+    bundle: target
     names: {fr: "est une exécution de"}
     inverse_name: ran
     inverse_names: {fr: "a exécuté"}
@@ -124,6 +127,7 @@ link_types:
     to_types: [agent_environment]
   - key: file_produced_by
     name: was produced by
+    bundle: target
     names: {fr: "a été produit par"}
     inverse_name: produced
     inverse_names: {fr: "a produit"}
@@ -138,6 +142,7 @@ link_types:
     to_types: [agent_file]
   - key: merge_request_of_run
     name: was opened by
+    bundle: target
     names: {fr: "a été ouverte par"}
     inverse_name: opened
     inverse_names: {fr: "a ouvert"}
@@ -169,6 +174,7 @@ link_types:
     one_target: true
   - key: comment_on_work_item
     name: comments
+    bundle: target
     names: {fr: "commente"}
     inverse_name: is commented by
     inverse_names: {fr: "est commenté par"}

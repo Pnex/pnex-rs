@@ -45,10 +45,12 @@
 # return) and their flow are gone (breaking).
 # Since 4.4.0 (ontology.md D1056) a lead's phone is stored in E.164: the form
 # asks the country of a national number. Values stored before stay as they are.
+# Since 4.5.0 `opportunity_with`, `activity_on`, `meeting_for`, `quote_for`, `invoice_for`, `lead_of` say which end gathers the other in the Story
+# view of a case (`bundle`, cases.md D1130).
 key: crm
 name: Sales follow-up
 names: {fr: "Suivi commercial"}
-version: "4.4.0"
+version: "4.5.0"
 requires: [prospecting_b2b, watch]
 description: "Opportunities of an account, their stages and qualification, the people involved, activities and follow-up plans, a morning digest. Questions: which opportunities had no activity for two weeks? What is due today? Which criteria are missing on this opportunity?"
 descriptions: {fr: "Les opportunités d'un compte, leurs étapes et leur qualification, les personnes impliquées, les activités et les plans de relance, un digest du matin. Questions : quelles opportunités n'ont eu aucune activité depuis deux semaines ? Qu'y a-t-il à faire aujourd'hui ? Quels critères manquent sur cette opportunité ?"}
@@ -68,6 +70,7 @@ extends:
 link_types:
   - key: opportunity_with
     name: is an opportunity with
+    bundle: target
     names: {fr: "est une opportunité avec"}
     inverse_name: has as opportunity
     inverse_names: {fr: "a pour opportunité"}
@@ -116,6 +119,7 @@ link_types:
     one_target: true
   - key: meeting_for
     name: is a meeting for
+    bundle: target
     names: {fr: "est un rendez-vous pour"}
     inverse_name: has as meeting
     inverse_names: {fr: "a pour rendez-vous"}
@@ -139,6 +143,7 @@ link_types:
       - { key: note, name: Note, names: {fr: "Note"}, kind: text, max_len: 2000 }
   - key: activity_on
     name: is an activity on
+    bundle: target
     names: {fr: "est une activité sur"}
     inverse_name: has as activity
     inverse_names: {fr: "a pour activité"}
@@ -156,6 +161,7 @@ link_types:
     to_types: [opportunity, quote]
   - key: lead_of
     name: is a lead of
+    bundle: target
     names: {fr: "est une piste de"}
     inverse_name: has as lead
     inverse_names: {fr: "a pour piste"}
@@ -172,6 +178,7 @@ link_types:
     one_target: true
   - key: quote_for
     name: is a quote for
+    bundle: target
     names: {fr: "est un devis pour"}
     inverse_name: has as quote
     inverse_names: {fr: "a pour devis"}
@@ -180,6 +187,7 @@ link_types:
     one_target: true
   - key: invoice_for
     name: is an invoice for
+    bundle: target
     names: {fr: "est une facture pour"}
     inverse_name: has as invoice
     inverse_names: {fr: "a pour facture"}

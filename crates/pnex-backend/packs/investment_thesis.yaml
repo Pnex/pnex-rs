@@ -3,10 +3,12 @@
 # prove it wrong, then a review at the end. Case snapshots freeze the thesis at
 # each decision, so it cannot be rewritten afterwards. Positions are fictitious:
 # nothing here ever reaches a broker, and no order can be placed from PNEX.
+# Since 1.1.0 `catalyst_of`, `position_of` say which end gathers the other in the Story
+# view of a case (`bundle`, cases.md D1130).
 key: investment_thesis
 name: Investment thesis
 names: {fr: "Thèse d'investissement"}
-version: "1.0.0"
+version: "1.1.0"
 requires: [markets, investigation]
 description: A case holding an investment thesis, its dated catalysts and fictitious positions measured on closing prices. An aid to analysis, not investment advice.
 descriptions: {fr: "Un dossier portant une thèse d'investissement, ses catalyseurs datés et des positions fictives mesurées sur les cours de clôture. Une aide à l'analyse, pas un conseil en investissement."}
@@ -58,6 +60,7 @@ link_types:
     to_types: [instrument]
   - key: catalyst_of
     name: is a catalyst of
+    bundle: target
     names: {fr: "est un catalyseur de"}
     inverse_name: has as catalyst
     inverse_names: {fr: "a pour catalyseur"}
@@ -73,6 +76,7 @@ link_types:
     one_target: true
   - key: position_of
     name: belongs to the thesis
+    bundle: target
     names: {fr: "appartient à la thèse"}
     inverse_name: holds
     inverse_names: {fr: "détient"}

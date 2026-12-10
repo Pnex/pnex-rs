@@ -74,10 +74,12 @@
 # Since 4.7.0 `recommended` declares its role (D441).
 # Since 4.11.0 the org describes what it sells as `offer` objects; a signal links to
 # the offer it fits (`fits_offer`, score and why) and keeps its best fit (`relevance`).
+# Since 4.12.0 `contact_of` say which end gathers the other in the Story
+# view of a case (`bundle`, cases.md D1130).
 key: prospecting_b2b
 name: B2B account mapping
 names: {fr: "Cartographie commerciale"}
-version: "4.11.0"
+version: "4.12.0"
 requires: [companies, web_presence, watch]
 description: "Accounts as a dated network: group and subsidiaries, sites with their commercial status, contacts by persona, who recommended whom. Questions: which subsidiaries of this group have no contact yet? Who follows this account? Which sites are customers?"
 descriptions: {fr: "Les comptes vus comme un réseau daté : groupe et filiales, sites avec leur statut commercial, contacts par persona, qui a recommandé qui. Questions : quelles filiales de ce groupe n'ont encore aucun contact ? Qui suit ce compte ? Quels sites sont clients ?"}
@@ -313,6 +315,7 @@ link_types:
       - { key: source, name: Source, names: {fr: "Source"}, kind: text, max_len: 1000 }
   - key: contact_of
     name: is a contact at
+    bundle: target
     names: {fr: "est un contact chez"}
     inverse_name: has as list contact
     inverse_names: {fr: "a pour contact de liste"}

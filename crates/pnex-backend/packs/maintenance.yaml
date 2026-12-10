@@ -27,10 +27,12 @@
 # to a work order.
 # Since 1.9.0 (PD1d) field notes: a technician proposes a note on any object,
 # with photos; another person with `maintenance:validate` accepts it.
+# Since 1.10.0 `work_order_on` say which end gathers the other in the Story
+# view of a case (`bundle`, cases.md D1130).
 key: maintenance
 name: Augmented maintenance
 names: {fr: "Maintenance augmentée"}
-version: "1.9.0"
+version: "1.10.0"
 description: Sites, lines, machines and pumps; sensors bound to equipment series survive sensor replacements.
 descriptions: {fr: "Sites, lignes, machines et pompes ; les capteurs liés aux séries des équipements survivent à leur remplacement."}
 types:
@@ -367,6 +369,7 @@ link_types:
     one_target: true
   - key: work_order_on
     name: concerns
+    bundle: target
     names: {fr: "porte sur"}
     inverse_name: has work order
     inverse_names: {fr: "a pour ordre de travail"}

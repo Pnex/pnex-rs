@@ -13,10 +13,12 @@
 # Probabilities and trades are rows of tables, never objects (D919, D923);
 # a wallet becomes an object only when a member adds it to a case or the
 # early bet detector proposes it.
+# Since 2.1.0 `resolution_of` say which end gathers the other in the Story
+# view of a case (`bundle`, cases.md D1130).
 key: prediction_markets
 name: Prediction markets
 names: {fr: "Marchés de prédiction"}
-version: "2.0.0"
+version: "2.1.0"
 history: true
 requires: [markets]
 description: Questions on real events priced by a public prediction market, their dated resolution, the instruments, countries and companies a member says they bear on, and the wallets that bet early. Read only; an aid to analysis, not investment advice.
@@ -158,6 +160,7 @@ link_types:
         labels: {up: {fr: "monte", en: "up"}, down: {fr: "baisse", en: "down"}, unknown: {fr: "inconnu", en: "unknown"}}
   - key: resolution_of
     name: resolves
+    bundle: target
     names: {fr: "résout"}
     inverse_name: is resolved by
     inverse_names: {fr: "est résolu par"}

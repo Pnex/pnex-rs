@@ -5,10 +5,12 @@
 # image that holds it, which is what answers "where does this package run?". An exposure
 # is a link: closed when a scan no longer finds it, so its history stays.
 # The whole SBOM document stays in OpenObserve; `document` says where to read it.
+# Since 1.1.0 `image_has_bom`, `bom_lists_component` say which end gathers the other in the Story
+# view of a case (`bundle`, cases.md D1130).
 key: software_supply
 name: Software supply
 names: {fr: "Chaîne logicielle"}
-version: "1.0.0"
+version: "1.1.0"
 description: Images, their software bill of materials, their components and the known vulnerabilities that touch them.
 descriptions: {fr: "Les images, leur nomenclature logicielle (SBOM), leurs composants et les vulnérabilités connues qui les touchent."}
 types:
@@ -57,6 +59,7 @@ types:
 link_types:
   - key: image_has_bom
     name: is described by
+    bundle: source
     names: {fr: "est décrite par"}
     inverse_name: describes
     inverse_names: {fr: "décrit"}
@@ -64,6 +67,7 @@ link_types:
     to_types: [software_bom]
   - key: bom_lists_component
     name: lists
+    bundle: source
     names: {fr: "liste"}
     inverse_name: is listed by
     inverse_names: {fr: "est listé par"}

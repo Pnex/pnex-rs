@@ -74,10 +74,12 @@
 # reading time, never stored as a cause (D742).
 # Since 1.11.0 (D914) the pack declares `history: true`: every state of its
 # objects is kept for point-in-time reads.
+# Since 1.23.0 `filed_by`, `issues` say which end gathers the other in the Story
+# view of a case (`bundle`, cases.md D1130).
 key: markets
 name: Markets
 names: {fr: "Marchés"}
-version: "1.22.0"
+version: "1.23.0"
 history: true
 requires: [companies]
 description: Companies followed by ticker with their filings and reported figures (SEC EDGAR), and macroeconomic series (FRED), each value dated by its publication. An aid to analysis, not investment advice.
@@ -455,6 +457,7 @@ link_types:
     one_target: true
   - key: issues
     name: issues
+    bundle: source
     names: {fr: "émet"}
     inverse_name: is issued by
     inverse_names: {fr: "est émis par"}
@@ -469,6 +472,7 @@ link_types:
     to_types: [organization]
   - key: filed_by
     name: is filed by
+    bundle: target
     names: {fr: "est déposé par"}
     inverse_name: filed
     inverse_names: {fr: "a déposé"}

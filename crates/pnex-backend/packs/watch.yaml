@@ -14,10 +14,12 @@
 # flow (`item_about`, proposed when the match is uncertain).
 # Since 1.2.0 `from_source` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
+# Since 1.3.0 `source_of`, `exhibits_at` say which end gathers the other in the Story
+# view of a case (`bundle`, cases.md D1130).
 key: watch
 name: Watch
 names: {fr: "Veille"}
-version: "1.2.0"
+version: "1.3.0"
 requires: [investigation]
 description: "News items about the objects followed, the sources they come from, and shows with their organizers and exhibitors. Questions: what is new about this company? Which shows are coming, and who exhibits?"
 descriptions: {fr: "Les actualités des objets suivis, les sources d'où elles viennent, et les salons avec leurs organisateurs et leurs exposants. Questions : quoi de neuf sur cette société ? Quels salons arrivent, et qui expose ?"}
@@ -88,6 +90,7 @@ link_types:
     one_target: true
   - key: source_of
     name: is a source of
+    bundle: target
     names: {fr: "est une source de"}
     inverse_name: has as source
     inverse_names: {fr: "a pour source"}
@@ -95,6 +98,7 @@ link_types:
     to_types: [organization]
   - key: exhibits_at
     name: exhibits at
+    bundle: target
     names: {fr: "expose à"}
     inverse_name: has as exhibitor
     inverse_names: {fr: "a pour exposant"}

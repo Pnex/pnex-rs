@@ -47,10 +47,12 @@
 # `to_validate` with its word-for-word excerpt and locator.
 # Since 3.11.0 `page_of`, `module_of` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
+# Since 3.12.0 `offer_of`, `concerns`, `procedure_of`, `reminder_of`, `skill_of`, `syllabus_of` say which end gathers the other in the Story
+# view of a case (`bundle`, cases.md D1130).
 key: quali_watch
 name: Partner network watch
 names: {fr: "Veille du réseau de partenaires"}
-version: "3.11.0"
+version: "3.12.0"
 requires: [companies_fr, web_presence]
 extends:
   - type: organization
@@ -376,6 +378,7 @@ link_types:
       - { key: sha256, name: SHA-256, names: {fr: "SHA-256"}, kind: text, max_len: 64 }
   - key: offer_of
     name: is an offer of
+    bundle: target
     names: {fr: "est une offre de"}
     inverse_name: offers
     inverse_names: {fr: "propose"}
@@ -393,6 +396,7 @@ link_types:
     to_types: [certification]
   - key: concerns
     name: concerns
+    bundle: target
     names: {fr: "concerne"}
     inverse_name: is concerned by
     inverse_names: {fr: "est concerné par"}
@@ -437,6 +441,7 @@ link_types:
     to_types: [procedure]
   - key: procedure_of
     name: is a procedure of
+    bundle: target
     names: {fr: "est une procédure de"}
     inverse_name: has as procedure
     inverse_names: {fr: "a pour procédure"}
@@ -445,6 +450,7 @@ link_types:
     one_target: true
   - key: reminder_of
     name: is a reminder of
+    bundle: target
     names: {fr: "est une relance de"}
     inverse_name: has as reminder
     inverse_names: {fr: "a pour relance"}
@@ -453,6 +459,7 @@ link_types:
     one_target: true
   - key: skill_of
     name: is a competency of
+    bundle: target
     names: {fr: "est une compétence de"}
     inverse_name: has as competency
     inverse_names: {fr: "a pour compétence"}
@@ -469,6 +476,7 @@ link_types:
     one_target: true
   - key: syllabus_of
     name: is a programme of
+    bundle: target
     names: {fr: "est un programme de"}
     inverse_name: has as programme
     inverse_names: {fr: "a pour programme"}
