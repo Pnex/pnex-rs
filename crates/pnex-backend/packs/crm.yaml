@@ -47,7 +47,7 @@
 # asks the country of a national number. Values stored before stay as they are.
 # Since 4.5.0 `opportunity_with`, `activity_on`, `meeting_for`, `quote_for`, `invoice_for`, `lead_of` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
-# Since 4.6.0 an activity's `content` holds 20,000 characters: a meeting report kept whole.
+# Since 4.6.0 an activity's `content` holds 50,000 characters: a meeting report kept whole.
 key: crm
 name: Sales follow-up
 names: {fr: "Suivi commercial"}
@@ -837,7 +837,7 @@ types:
         kind: enum
         values: [inbound, outbound]
         labels: {inbound: {fr: "Entrant", en: "Incoming"}, outbound: {fr: "Sortant", en: "Outgoing"}}
-      - { key: content, name: Content, names: {fr: "Contenu"}, kind: text, max_len: 20000, classification: personal }
+      - { key: content, name: Content, names: {fr: "Contenu"}, kind: text, max_len: 50000, classification: personal }
       - { key: context, name: Context, names: {fr: "Contexte"}, kind: text, max_len: 1000, classification: personal }
       - { key: draft, name: Draft, names: {fr: "Brouillon"}, kind: text, max_len: 4000, classification: personal }
       - { key: replied, name: Replied, names: {fr: "A obtenu une réponse"}, kind: bool, indexed: true }
