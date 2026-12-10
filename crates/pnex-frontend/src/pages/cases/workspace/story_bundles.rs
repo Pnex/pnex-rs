@@ -262,7 +262,7 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
                             x: "{x(c + 1) - COL_W / 2.0}",
                             y: "{TOP - 26.0}",
                             text_anchor: "middle",
-                            class: "fill-slate text-[10px] italic",
+                            class: "fill-slate text-xs italic",
                             {model::TimeBase::Wall { local }.span_text(*at - s.columns[c - 1].2)}
                         }
                     }
@@ -381,7 +381,7 @@ pub(super) fn BundledStory(workspace: CaseWorkspace, holds: Vec<Hold>, show_all:
                             x: "{x(m.k + 1) + m.at * COL_W - COL_W / 4.0}",
                             y: "{TOP + s.plan.ys[t][m.k + 1] - 7.0}",
                             text_anchor: "middle",
-                            class: "text-[10px] font-mono stroke-surface",
+                            class: "text-xs font-mono stroke-surface",
                             fill: actor_color(t),
                             stroke_width: "3",
                             paint_order: "stroke",
