@@ -29,10 +29,15 @@ fn skill_arg(args: &Value) -> Result<&str, ToolError> {
 async fn active(
     deps: &ToolDeps<'_>,
     reference: &str,
-) -> Result<ai_instructions::ActiveSkill, ToolError> {
-    match ai_instructions::active_by_ref(deps.db, deps.org_id, reference)
-        .await
-        .map_err(internal("reading the skill"))?
+) -> Result<ai_instructions::ActiveInstruction, ToolError> {
+    match ai_instructions::active_by_ref(
+        deps.db,
+        deps.org_id,
+        pnex_core::ai_instructions::InstructionKind::Skill,
+        reference,
+    )
+    .await
+    .map_err(internal("reading the skill"))?
     {
         Ok(s) => Ok(s),
         Err(code) => Err(ToolError {

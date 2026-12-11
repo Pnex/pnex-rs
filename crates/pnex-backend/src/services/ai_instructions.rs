@@ -892,30 +892,38 @@ pub async fn active_text<C: ConnectionTrait>(
     }
 }
 
-/// The active text of a skill, found by its uuid or its name.
+/// The active text of an instruction, found by its uuid or its name.
 #[derive(Debug, Clone)]
-pub struct ActiveSkill {
+pub struct ActiveInstruction {
     pub id: Uuid,
     pub name: String,
     pub number: i32,
     pub body: String,
+    /// Parameters of a prompt text; empty for a skill.
+    pub params: Vec<NamedParam>,
 }
 
-/// The active version of a skill of the org named by uuid or name (flow-engine.md
-/// D1137); `Err(code)`: not found, or never activated.
+/// The active version of an instruction of `kind` named by uuid or name (flow-engine.md
+/// D1137, ai-instructions.md D1174); `Err(code)`: not found, or never activated.
 pub async fn active_by_ref<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
+    kind: InstructionKind,
     reference: &str,
-) -> Result<Result<ActiveSkill, &'static str>, DbErr> {
+) -> Result<Result<ActiveInstruction, &'static str>, DbErr> {
     let by_id = Uuid::parse_str(reference).ok();
     let row = db
         .query_one_raw(stmt(
-            "SELECT s.id, s.name, s.active_number, v.body FROM ai_instructions s \
+            "SELECT s.id, s.name, s.active_number, v.body, v.params FROM ai_instructions s \
              LEFT JOIN ai_instruction_versions v ON v.instruction_id = s.id AND v.number = s.active_number \
-             WHERE s.org_id = $1 AND s.kind = 'skill' \
+             WHERE s.org_id = $1 AND s.kind = $4 \
                AND (s.id = $2::uuid OR ($2::uuid IS NULL AND s.name = $3))",
-            vec![org_id.into(), by_id.into(), reference.into()],
+            vec![
+                org_id.into(),
+                by_id.into(),
+                reference.into(),
+                kind.as_str().into(),
+            ],
         ))
         .await?;
     let Some(row) = row else {
@@ -925,11 +933,17 @@ pub async fn active_by_ref<C: ConnectionTrait>(
         row.try_get::<Option<i32>>("", "active_number")?,
         row.try_get::<Option<String>>("", "body")?,
     ) {
-        (Some(number), Some(body)) => Ok(Ok(ActiveSkill {
+        (Some(number), Some(body)) => Ok(Ok(ActiveInstruction {
             id: row.try_get("", "id")?,
             name: row.try_get("", "name")?,
             number,
             body,
+            params: row
+                .try_get::<Option<serde_json::Value>>("", "params")?
+                .map(serde_json::from_value)
+                .transpose()
+                .map_err(|e| DbErr::Custom(e.to_string()))?
+                .unwrap_or_default(),
         })),
         _ => Ok(Err(pnex_core::err_codes::INSTRUCTION_NOT_ACTIVE)),
     }

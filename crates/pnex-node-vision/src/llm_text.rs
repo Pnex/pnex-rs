@@ -51,6 +51,10 @@ struct NodeConfig {
     #[serde(default)]
     skill: String,
     #[serde(default)]
+    prompt_ref: String,
+    #[serde(default)]
+    params: std::collections::BTreeMap<String, Value>,
+    #[serde(default)]
     pnex_org_id: i64,
     #[serde(default)]
     pnex_node_id: String,
@@ -65,6 +69,28 @@ pub fn data_of(payload: &Value, field: &str) -> Option<Value> {
         return Some(payload.clone());
     }
     pnex_core::resolve_msg_path(payload, field).cloned()
+}
+
+/// The value of each prompt parameter for this message: `$msg.<path>`, `$today`, `$now`
+/// or a constant (ai-instructions.md D1174). A path the message lacks gives `null`, which
+/// the backend refuses unless the parameter is optional.
+fn params_of(
+    params: &std::collections::BTreeMap<String, Value>,
+    msg: &Value,
+) -> serde_json::Map<String, Value> {
+    let now = chrono::Utc::now();
+    let today = now.format("%Y-%m-%d").to_string();
+    let now = now.to_rfc3339();
+    let read = |p: &str| pnex_core::resolve_msg_path(msg, p).cloned();
+    params
+        .iter()
+        .map(|(k, v)| {
+            (
+                k.clone(),
+                pnex_core::ontology::flow::resolve_value(v, &today, &now, &read),
+            )
+        })
+        .collect()
 }
 
 #[derive(Default)]
@@ -104,6 +130,8 @@ impl LlmTextNode {
             max_chars: raw.max_chars,
             provider_id: raw.provider_id,
             skill: raw.skill,
+            prompt_ref: raw.prompt_ref,
+            params: raw.params,
         };
         if let Some((code, message)) = cfg.check() {
             return Err(PnexFlowError::BadFlowsJson(format!("{NODE} [{code}] : {message}")).into());
@@ -161,12 +189,11 @@ impl LlmTextNode {
 
     async fn execute(&self, msg: MsgHandle, cancel: CancellationToken) -> Result<()> {
         self.stats.received.fetch_add(1, Ordering::Relaxed);
-        let payload = {
+        let whole = {
             let m = msg.read().await;
-            m.get("payload")
-                .map(|v| serde_json::to_value(v).unwrap_or(Value::Null))
-                .unwrap_or(Value::Null)
+            serde_json::to_value(&*m).unwrap_or(Value::Null)
         };
+        let payload = whole.get("payload").cloned().unwrap_or(Value::Null);
         let Some(data) = data_of(&payload, &self.cfg.data_field) else {
             log::warn!(
                 "{NODE} [{}] : message ignored — no data at \"{}\"",
@@ -178,6 +205,8 @@ impl LlmTextNode {
         let req = LlmTextRequest {
             org_id: self.org_id,
             prompt: self.cfg.prompt.clone(),
+            prompt_ref: self.cfg.prompt_ref.trim().to_string(),
+            params: params_of(&self.cfg.params, &whole),
             skill: self.cfg.skill.trim().to_string(),
             data,
             language: self.cfg.language.clone(),
@@ -186,8 +215,9 @@ impl LlmTextNode {
             flow_id: self.flow_id,
             node_id: self.node_id.clone(),
         };
-        // What the text was written from, for a replay of the skill (D1148).
-        let input = (!req.skill.is_empty()).then(|| pnex_core::vision_ai::LlmInput::of(&req));
+        // What the text was written from, for a replay of the skill or the prompt (D1148).
+        let input = (!req.skill.is_empty() || !req.prompt_ref.is_empty())
+            .then(|| pnex_core::vision_ai::LlmInput::of(&req));
         let res: std::result::Result<LlmTextResponse, String> =
             post_ai(&self.http, &self.url, &self.token, &req).await;
         let res = match res {
@@ -215,10 +245,20 @@ impl LlmTextNode {
         // Which skill version wrote it: kept with the text, it ties a revision to it (D1137).
         if let Some(skill) = &res.skill {
             out["skill"] = json!({ "id": skill.id, "number": skill.number });
+        }
+        // Which org prompt version gave the task (ai-instructions.md D1174).
+        if let Some(prompt) = &res.prompt {
+            out["prompt"] = json!({ "id": prompt.id, "number": prompt.number });
+        }
+        if res.skill.is_some() || res.prompt.is_some() {
             out["input"] = json!(input);
         }
         // `msg.ai` outlives a node that rewrites the payload: object_upsert marks its write.
-        let ai = json!({ "model": out["model"].clone(), "skill": out.get("skill").cloned() });
+        let ai = json!({
+            "model": out["model"].clone(),
+            "skill": out.get("skill").cloned(),
+            "prompt": out.get("prompt").cloned(),
+        });
         {
             let mut m = msg.write().await;
             m.set("payload".to_string(), Variant::from(out));

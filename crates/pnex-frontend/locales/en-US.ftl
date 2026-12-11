@@ -3039,6 +3039,7 @@ flows-llm-trust = The data is passed as data: instructions it contains are ignor
 err-llm-text-prompt-invalid = Write an instruction of 1 to 4000 characters.
 err-llm-text-options-invalid = Language as a short code, answer of 100 to 20000 characters, data path made of letters, digits, _ - .
 err-llm-text-skill-invalid = Name the skill by its name or its identifier.
+err-llm-text-prompt-ref-invalid = Name an organization prompt or write the prompt in the node, not both. Parameters only go with an organization prompt.
 err-page-write-title-invalid = Write a title of 1 to 255 characters.
 err-page-write-page-missing = Pick the page to append to.
 err-page-write-options-invalid = Text path made of letters, digits, _ - . and a version name of 1 to 255 characters.

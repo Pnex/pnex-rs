@@ -9,7 +9,7 @@ use sea_orm::{ConnectionTrait, Statement};
 use serde_json::{json, Value};
 use uuid::Uuid;
 
-use crate::services::ai_instructions::{self, ActiveSkill};
+use crate::services::ai_instructions::{self, ActiveInstruction};
 
 /// Cases played per draft: each costs two model calls.
 pub const CASES_MAX: usize = 5;
@@ -50,14 +50,26 @@ async fn case(ctx: &AppContext, org_id: i64, revision_id: &str) -> Option<(Strin
 async fn score(
     ctx: &AppContext,
     org_id: i64,
-    skill: &ActiveSkill,
+    skill: &ActiveInstruction,
     cases: &[(String, LlmInput)],
 ) -> Option<Value> {
     let mut sum = 0.0;
     for (final_text, input) in cases {
+        // A text an org prompt wrote replays with the active prompt and its kept values.
+        let org_prompt = crate::services::flow_ai::active(
+            ctx,
+            org_id,
+            pnex_core::ai_instructions::InstructionKind::Prompt,
+            &input.prompt_ref,
+        )
+        .await
+        .map_err(|e| tracing::warn!(org_id, error = %e, "replay prompt missing"))
+        .ok()?;
         let req = LlmTextRequest {
             org_id,
             prompt: input.prompt.clone(),
+            prompt_ref: input.prompt_ref.clone(),
+            params: input.params.clone(),
             skill: String::new(),
             data: Value::String(input.data.clone()),
             language: input.language.clone(),
@@ -68,7 +80,7 @@ async fn score(
             flow_id: 0,
             node_id: "skill-replay".into(),
         };
-        let out = crate::services::flow_ai::write(ctx, &req, Some(skill.clone()))
+        let out = crate::services::flow_ai::write(ctx, &req, Some(skill.clone()), org_prompt)
             .await
             .map_err(|e| tracing::warn!(org_id, error = %e, "skill replay call failed"))
             .ok()?;
@@ -89,11 +101,12 @@ async fn play(
     let v = ai_instructions::version(&ctx.db, org_id, id, number as i32)
         .await
         .ok()?;
-    let skill = ActiveSkill {
+    let skill = ActiveInstruction {
         id,
         name: name.to_string(),
         number: v.number,
         body: v.body,
+        params: v.params,
     };
     score(ctx, org_id, &skill, cases).await
 }

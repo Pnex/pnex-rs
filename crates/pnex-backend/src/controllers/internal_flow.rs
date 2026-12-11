@@ -708,7 +708,8 @@ fn flow_ai_reply<T: serde::Serialize>(
                 FlowAiError::Invalid(_) => StatusCode::BAD_REQUEST,
                 FlowAiError::Ai(_) => StatusCode::BAD_GATEWAY,
                 FlowAiError::Unavailable(_) => StatusCode::SERVICE_UNAVAILABLE,
-                FlowAiError::Skill(_) => StatusCode::CONFLICT,
+                FlowAiError::Instruction(_) => StatusCode::CONFLICT,
+                FlowAiError::Param { .. } => StatusCode::BAD_REQUEST,
             };
             tracing::warn!(org_id, error = %e, "flow model call failed");
             (

@@ -3038,6 +3038,7 @@ flows-llm-trust = Les données sont transmises comme des données : les instruct
 err-llm-text-prompt-invalid = Écrivez une consigne de 1 à 4000 caractères.
 err-llm-text-options-invalid = Langue en code court, réponse de 100 à 20000 caractères, chemin de données en lettres, chiffres, _ - .
 err-llm-text-skill-invalid = Nommez la compétence par son nom ou son identifiant.
+err-llm-text-prompt-ref-invalid = Choisissez un prompt de l'organisation ou écrivez le prompt dans le nœud, pas les deux. Les paramètres vont seulement avec un prompt de l'organisation.
 err-page-write-title-invalid = Écrivez un titre de 1 à 255 caractères.
 err-page-write-page-missing = Choisissez la page à compléter.
 err-page-write-options-invalid = Chemin du texte en lettres, chiffres, _ - . et nom de version de 1 à 255 caractères.

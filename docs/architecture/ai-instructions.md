@@ -111,7 +111,7 @@ Un pack livre des instructions dans sa section `instructions:`. L'installation c
 
 ## 5. Décisions
 
-Choix de Shan du 2026-12-11 : un seul objet avec une sorte, et un groupe « IA » dans le menu. Les quatre usages et les packs entrent dans le premier lot. Statut : acceptées. D1171, D1172, D1173 (rendu) et D1177 sont codées le 2026-12-11, les autres restent à coder.
+Choix de Shan du 2026-12-11 : un seul objet avec une sorte, et un groupe « IA » dans le menu. Les quatre usages et les packs entrent dans le premier lot. Statut : acceptées. D1171, D1172, D1173 et D1177 sont codées le 2026-12-11. D1174 est codée pour `llm_text`. Les autres restent à coder.
 
 ### D1171 — Prompt et compétence sont deux sortes d'une même instruction
 
@@ -190,7 +190,7 @@ Nœud `llm_text` :
 }
 ```
 
-`prompt` et `prompt_ref` s'excluent. La sortie ajoute `payload.instructions = [{id, kind, number}]`.
+`prompt` et `prompt_ref` s'excluent. `params` va seulement avec `prompt_ref`. La sortie ajoute `payload.prompt = {id, number}` à côté de `payload.skill`, et `msg.ai` porte les deux. `payload.input` garde aussi `prompt_ref` et les valeurs des paramètres, pour le rejeu. Une configuration fautive donne `llm_text_prompt_ref_invalid`.
 
 Pack :
 
@@ -215,7 +215,9 @@ Lots, chacun avec le contrat OpenAPI, l'IAM, le MCP, les clés `.ftl`, la fiche 
 
 1. Codé le 2026-12-11 : table `ai_instructions` avec `kind` et des `params` par version. Routes `/instructions`, permissions `instructions:*`, marque `ai_instruction`, proposition `instruction_version`, pack `crm` 4.9.0. La migration 000214 renomme aussi les outils de l'agent qui apprend dans les fiches existantes.
 2. Codé le 2026-12-11 : `pnex_core::ai_instructions::render` et la consigne `PARAM_RULE`. Une valeur de texte fait 20 000 caractères au plus. Un paramètre facultatif absent donne une balise vide. Aucun usage n'appelle encore le rendu (lot 3).
-3. Usages : nœuds `llm_text` et `vision_caption` (prompt d'org, liaisons, « Extraire en prompt »), sélecteurs du chat, épingles d'agent, arguments des prompts MCP.
+3. Usages :
+   - Codé le 2026-12-11 : `llm_text` lit un prompt d'org (`prompt_ref`, `params`), côté runtime et serveur, avec sa fiche de nœud.
+   - À coder : `vision_caption`, champ de l'inspecteur et « Extraire en prompt » (lot 6), sélecteurs du chat, épingles d'agent, arguments des prompts MCP.
 4. Apprentissage : `ai_instruction`, proposition `instruction_version`, rejeu d'un prompt rendu.
 5. Packs : section `instructions:`, proposition à la montée, `blocked_by`.
 6. Écran : groupe « IA », listes Prompts et Compétences, « Utilisé par », bouton Tester, lignes du lexique.

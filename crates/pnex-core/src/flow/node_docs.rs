@@ -412,9 +412,11 @@ pub const NODE_DOCS: &[NodeDoc] = &[
     },
     NodeDoc {
         kind: "llm_text",
-        summary: "Writes a text with the organization's LLM from an instruction and the incoming data: a weekly report, a summary of events, a classification. payload = {text (Markdown), model, ai_generated: true, data_truncated, skill: {id, number} when a skill guided it} msg.ai = {model, skill} is set too, for object_upsert. With a skill, payload.input holds what the model was given (instruction and data, JSON of at most 20,000 characters): write it to the property that declares input_of, so a new version of the skill is replayed on it.",
+        summary: "Writes a text with the organization's LLM from an instruction and the incoming data: a weekly report, a summary of events, a classification. payload = {text (Markdown), model, ai_generated: true, data_truncated, skill: {id, number} when a skill guided it, prompt: {id, number} when an org prompt gave the task} msg.ai = {model, skill, prompt} is set too, for object_upsert. With a skill or an org prompt, payload.input holds what the model was given (instruction and data, JSON of at most 20,000 characters): write it to the property that declares input_of, so a new version of the skill is replayed on it.",
         config: &[
-            ("prompt", "the instruction, 1..4000 chars (e.g. \"Write a weekly report of these events: what happened, when, anything unusual\")"),
+            ("prompt", "the instruction, 1..4000 chars (e.g. \"Write a weekly report of these events: what happened, when, anything unusual\"); leave it empty when prompt_ref names an org prompt"),
+            ("prompt_ref", "name or uuid of a prompt of the organization (empty = use prompt): its ACTIVE version gives the task, so a person improves it by activating a new version without touching the flow (ai-instructions.md D1174). Set prompt or prompt_ref, never both. A prompt missing or never activated fails the call (instruction-not-found, instruction-not-active)"),
+            ("params", "with prompt_ref only: {param name: value} for each parameter the prompt declares; a value is \"$msg.<path>\" (e.g. \"$msg.payload.account.name\"), \"$today\", \"$now\" or a constant. Each value reaches the model inside <param> tags, as data, never as instruction. A missing or ill-typed value fails the call (instruction-param-missing, instruction-param-invalid)"),
             ("data_field", "dotted path of the data inside msg.payload (empty = the whole payload)"),
             ("language", "answer language code (fr, en…), empty = the language of the data"),
             ("max_chars", "longest answer, 100..20000, default 4000"),

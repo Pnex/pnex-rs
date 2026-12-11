@@ -163,6 +163,14 @@ pub struct LlmTextConfig {
     /// its name or uuid, empty = none. A person activates each version after its diff.
     #[serde(default)]
     pub skill: String,
+    /// Prompt of the org that gives the task in place of `prompt` (ai-instructions.md
+    /// D1174): its name or uuid, empty = the `prompt` written in the node.
+    #[serde(default)]
+    pub prompt_ref: String,
+    /// Value of each parameter of `prompt_ref`: `$msg.<path>`, `$today`, `$now` or a
+    /// constant, resolved on each message.
+    #[serde(default)]
+    pub params: std::collections::BTreeMap<String, serde_json::Value>,
 }
 
 fn default_llm_max_chars() -> u32 {
@@ -178,6 +186,8 @@ impl Default for LlmTextConfig {
             max_chars: default_llm_max_chars(),
             provider_id: None,
             skill: String::new(),
+            prompt_ref: String::new(),
+            params: std::collections::BTreeMap::new(),
         }
     }
 }
@@ -188,8 +198,22 @@ fn language_ok(l: &str) -> bool {
 
 impl LlmTextConfig {
     pub fn check(&self) -> Option<(&'static str, String)> {
+        let by_ref = !self.prompt_ref.trim().is_empty();
+        if by_ref
+            && (!self.prompt.trim().is_empty()
+                || self.prompt_ref.trim().chars().count()
+                    > crate::ai_instructions::NAME_MAX.max(36)
+                || self.params.len() > crate::named_query::PARAMS_MAX
+                || !self.params.keys().all(|k| crate::named_query::name_ok(k)))
+            || (!by_ref && !self.params.is_empty())
+        {
+            return Some((
+                "llm_text_prompt_ref_invalid",
+                "name an org prompt or write the prompt, not both; params only go with an org prompt".to_string(),
+            ));
+        }
         let n = self.prompt.trim().chars().count();
-        if n == 0 || n > LLM_PROMPT_MAX {
+        if !by_ref && (n == 0 || n > LLM_PROMPT_MAX) {
             return Some((
                 "llm_text_prompt_invalid",
                 format!("write an instruction of 1 to {LLM_PROMPT_MAX} characters"),
@@ -225,6 +249,12 @@ pub struct LlmTextRequest {
     /// Skill named by the node (D1137), empty = none.
     #[serde(default)]
     pub skill: String,
+    /// Org prompt named by the node (D1174), empty = `prompt` is the task.
+    #[serde(default)]
+    pub prompt_ref: String,
+    /// Values of the parameters of `prompt_ref`, resolved by the runtime.
+    #[serde(default)]
+    pub params: serde_json::Map<String, serde_json::Value>,
     /// Untrusted data the instruction works on.
     #[serde(default)]
     pub data: serde_json::Value,
@@ -253,6 +283,9 @@ pub struct LlmTextResponse {
     /// The skill version that guided the text (D1137): the provenance of a revision.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub skill: Option<SkillUsed>,
+    /// The org prompt version that gave the task (D1174).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prompt: Option<SkillUsed>,
 }
 
 /// Longest stored input of an AI text (proposals.md D1148), in characters.
@@ -263,6 +296,12 @@ pub const LLM_INPUT_MAX: usize = 20_000;
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct LlmInput {
     pub prompt: String,
+    /// Org prompt of the call and its parameter values: a replay renders a draft of the
+    /// prompt with them (D1175).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub prompt_ref: String,
+    #[serde(default, skip_serializing_if = "serde_json::Map::is_empty")]
+    pub params: serde_json::Map<String, serde_json::Value>,
     pub data: String,
     pub language: String,
     pub max_chars: u32,
@@ -279,6 +318,8 @@ impl LlmInput {
         };
         let mut input = Self {
             prompt: req.prompt.clone(),
+            prompt_ref: req.prompt_ref.clone(),
+            params: req.params.clone(),
             data,
             language: req.language.clone(),
             max_chars: req.max_chars,
@@ -299,7 +340,7 @@ impl LlmInput {
     }
 }
 
-/// A skill and the version of it a text was written with.
+/// An instruction (skill or prompt) and the version of it a text was written with.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SkillUsed {
     pub id: uuid::Uuid,
@@ -424,10 +465,34 @@ pub fn clip(text: &str, max: usize) -> String {
 mod tests {
 
     #[test]
+    fn a_node_writes_its_prompt_or_names_an_org_prompt() {
+        let cfg = |prompt: &str, prompt_ref: &str, params: serde_json::Value| LlmTextConfig {
+            prompt: prompt.into(),
+            prompt_ref: prompt_ref.into(),
+            params: serde_json::from_value(params).unwrap(),
+            ..LlmTextConfig::default()
+        };
+        let none = serde_json::json!({});
+        let bound = serde_json::json!({"client": "$msg.payload.name"});
+        assert_eq!(cfg("Write", "", none.clone()).check(), None);
+        assert_eq!(cfg("", "follow-up-mail", bound.clone()).check(), None);
+        for bad in [
+            cfg("Write", "follow-up-mail", none.clone()),
+            cfg("Write", "", bound),
+            cfg("", "follow-up-mail", serde_json::json!({"Bad Name": 1})),
+            cfg("", "", none),
+        ] {
+            assert!(bad.check().is_some(), "{bad:?}");
+        }
+    }
+
+    #[test]
     fn an_input_is_kept_whole_or_cut_to_its_bound() {
         let req = |data: serde_json::Value| LlmTextRequest {
             org_id: 1,
             prompt: "Write the mail".into(),
+            prompt_ref: String::new(),
+            params: serde_json::Map::new(),
             skill: String::new(),
             data,
             language: "fr".into(),

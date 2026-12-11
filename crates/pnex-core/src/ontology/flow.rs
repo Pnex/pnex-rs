@@ -498,6 +498,9 @@ pub struct FlowAiMark {
     pub model: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub skill: Option<crate::vision_ai::SkillUsed>,
+    /// The org prompt version that gave the task (ai-instructions.md D1174).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prompt: Option<crate::vision_ai::SkillUsed>,
 }
 
 /// One link a proposed object gets on acceptance: from it to `target_id`.
