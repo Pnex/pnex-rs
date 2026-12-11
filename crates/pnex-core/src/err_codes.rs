@@ -966,6 +966,10 @@ pub const INSTRUCTION_VERSION_STALE: &str = "instruction-version-stale";
 pub const INSTRUCTION_EVIDENCE_SHORT: &str = "instruction-evidence-short";
 /// The skill an `llm_text` node names has no active version yet (D1137).
 pub const INSTRUCTION_NOT_ACTIVE: &str = "instruction-not-active";
+/// A parameter of the prompt has no value (args `name`, ai-instructions.md D1173).
+pub const INSTRUCTION_PARAM_MISSING: &str = "instruction-param-missing";
+/// A parameter value does not fit its type, or no parameter has this name (args `name`).
+pub const INSTRUCTION_PARAM_INVALID: &str = "instruction-param-invalid";
 /// The image is over the scan threshold and the org refuses such images (D748).
 pub const ENVIRONMENT_SCAN_REFUSED: &str = "environment-scan-refused";
 /// The journal of builds cannot be read on this deployment (D759).
@@ -1571,6 +1575,8 @@ pub const ALL: &[&str] = &[
     INSTRUCTION_VERSION_STALE,
     INSTRUCTION_EVIDENCE_SHORT,
     INSTRUCTION_NOT_ACTIVE,
+    INSTRUCTION_PARAM_MISSING,
+    INSTRUCTION_PARAM_INVALID,
     AGENT_ARTIFACT_NOT_FOUND,
     AGENT_ARTIFACT_NOT_DECLARED,
     AGENT_ARTIFACT_ALREADY_SENT,

@@ -111,7 +111,7 @@ Un pack livre des instructions dans sa section `instructions:`. L'installation c
 
 ## 5. Décisions
 
-Choix de Shan du 2026-12-11 : un seul objet avec une sorte, et un groupe « IA » dans le menu. Les quatre usages et les packs entrent dans le premier lot. Statut : acceptées. D1171, D1172 (déclaration) et D1177 sont codées le 2026-12-11, les autres restent à coder.
+Choix de Shan du 2026-12-11 : un seul objet avec une sorte, et un groupe « IA » dans le menu. Les quatre usages et les packs entrent dans le premier lot. Statut : acceptées. D1171, D1172, D1173 (rendu) et D1177 sont codées le 2026-12-11, les autres restent à coder.
 
 ### D1171 — Prompt et compétence sont deux sortes d'une même instruction
 
@@ -205,7 +205,7 @@ instructions:
       Write the follow-up mail for {{client}}.
 ```
 
-Codes d'erreur : `instruction-not-found`, `instruction-version-not-found`, `instruction-name-taken`, `instruction-version-conflict`, `instruction-secret`, `instruction-not-active`, `instruction-version-rejected`, `instruction-version-stale`, `instruction-evidence-short`. Ils remplacent les codes `agent-skill-*` et `skill-*`. À coder : `instruction-param-missing`, `instruction-param-invalid`, `instruction-params-changed`. Un texte et des paramètres qui ne concordent pas donnent `field-invalid` (`body` : `unknown_param:<nom>`, `params` : `unused:<nom>`, `invalid:<nom>`, `duplicate:<nom>`, `not_allowed`).
+Codes d'erreur : `instruction-not-found`, `instruction-version-not-found`, `instruction-name-taken`, `instruction-version-conflict`, `instruction-secret`, `instruction-not-active`, `instruction-version-rejected`, `instruction-version-stale`, `instruction-evidence-short`. Ils remplacent les codes `agent-skill-*` et `skill-*`. Le rendu donne `instruction-param-missing` et `instruction-param-invalid` (`args.name`). À coder : `instruction-params-changed`. Un texte et des paramètres qui ne concordent pas donnent `field-invalid` (`body` : `unknown_param:<nom>`, `params` : `unused:<nom>`, `invalid:<nom>`, `duplicate:<nom>`, `not_allowed`).
 
 Code : `pnex_core::ai_instructions`, `services/ai_instructions.rs`, `controllers/ai_instructions.rs`, migration 000214, tests `tests/ai_instructions.rs` et `tests/skill_learning.rs`. La CLI dit `pnex instructions <action>`.
 
@@ -214,7 +214,7 @@ Code : `pnex_core::ai_instructions`, `services/ai_instructions.rs`, `controllers
 Lots, chacun avec le contrat OpenAPI, l'IAM, le MCP, les clés `.ftl`, la fiche de l'assistant, la page du guide et ses tests :
 
 1. Codé le 2026-12-11 : table `ai_instructions` avec `kind` et des `params` par version. Routes `/instructions`, permissions `instructions:*`, marque `ai_instruction`, proposition `instruction_version`, pack `crm` 4.9.0. La migration 000214 renomme aussi les outils de l'agent qui apprend dans les fiches existantes.
-2. Rendu : paramètres, balises de donnée, codes d'erreur. Tests : une valeur qui porte une consigne reste une donnée, un paramètre absent arrête l'appel.
+2. Codé le 2026-12-11 : `pnex_core::ai_instructions::render` et la consigne `PARAM_RULE`. Une valeur de texte fait 20 000 caractères au plus. Un paramètre facultatif absent donne une balise vide. Aucun usage n'appelle encore le rendu (lot 3).
 3. Usages : nœuds `llm_text` et `vision_caption` (prompt d'org, liaisons, « Extraire en prompt »), sélecteurs du chat, épingles d'agent, arguments des prompts MCP.
 4. Apprentissage : `ai_instruction`, proposition `instruction_version`, rejeu d'un prompt rendu.
 5. Packs : section `instructions:`, proposition à la montée, `blocked_by`.
