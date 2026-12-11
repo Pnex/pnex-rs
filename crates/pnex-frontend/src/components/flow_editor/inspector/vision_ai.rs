@@ -118,10 +118,18 @@ fn ProviderField(
 #[component]
 fn SkillField(current: String, can_write: bool, on_pick: EventHandler<String>) -> Element {
     let skills = use_resource(|| async {
-        if !crate::state::access::can("skills:read") {
+        if !crate::state::access::can("instructions:read") {
             return None;
         }
-        crate::api::agent_skills::list(200, 0, "", "").await.ok()
+        crate::api::ai_instructions::list(
+            pnex_core::ai_instructions::InstructionKind::Skill,
+            200,
+            0,
+            "",
+            "",
+        )
+        .await
+        .ok()
     });
     let list = skills
         .value()

@@ -287,13 +287,13 @@ async fn replay(
 const SKILLS_PAGE: i64 = 100;
 
 /// `prompts/list` (D1157): the skills of the caller's org that have an active text, read
-/// through the skills' own routes, so with the caller's rights (`skills:read`).
+/// through the skills' own routes, so with the caller's rights (`instructions:read`).
 pub async fn prompt_list(router: &axum::Router, headers: &HeaderMap) -> Result<Value, CallError> {
     let mut prompts = Vec::new();
     let mut offset = 0;
     loop {
         let args = json!({ "limit": SKILLS_PAGE, "offset": offset });
-        let page = replay(router, headers, "agent_skills_list", args).await?;
+        let page = replay(router, headers, "instructions_list", args).await?;
         let results = page["results"].as_array().cloned().unwrap_or_default();
         for skill in results.iter().filter(|s| !s["active_number"].is_null()) {
             prompts.push(json!({
@@ -320,7 +320,7 @@ pub async fn prompt_get(
     let found = replay(
         router,
         headers,
-        "agent_skills_list",
+        "instructions_list",
         json!({ "search": name }),
     )
     .await?;
@@ -331,7 +331,7 @@ pub async fn prompt_get(
         .find(|s| s["name"] == name && !s["active_number"].is_null())
         .ok_or((-32602, format!("unknown prompt `{name}`")))?;
     let args = json!({ "id": skill["id"], "number": skill["active_number"] });
-    let version = replay(router, headers, "agent_skills_versions_get", args).await?;
+    let version = replay(router, headers, "instructions_versions_get", args).await?;
     Ok(json!({
         "description": skill["description"],
         "messages": [{ "role": "user", "content": { "type": "text", "text": version["body"] } }],

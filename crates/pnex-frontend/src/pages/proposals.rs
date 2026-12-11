@@ -79,7 +79,7 @@ impl Group {
                 ProposalKind::LinkUpdate,
                 ProposalKind::LinkClose,
             ],
-            Self::Agent => &[ProposalKind::ToolCall, ProposalKind::SkillVersion],
+            Self::Agent => &[ProposalKind::ToolCall, ProposalKind::InstructionVersion],
             Self::Cases => &[ProposalKind::CaseEvent, ProposalKind::VoiceSpan],
             Self::Personal => &[ProposalKind::ObjectErase, ProposalKind::DatasetMark],
         }
@@ -626,7 +626,7 @@ fn Detail(
                 }
             }
             div { class: "space-y-5 px-5 py-4",
-                if p.kind == ProposalKind::SkillVersion {
+                if p.kind == ProposalKind::InstructionVersion {
                     SkillDraft { values: p.values.clone() }
                 } else {
                     section { class: "space-y-2",

@@ -55,10 +55,12 @@
 # `draft` (the `input` of llm_text), so a new version of its skill is replayed on it.
 # 4.8.0 also ships the internal agent « skill-learner » and its weekly flow model
 # (agents.md D1149): it reads what people changed and files skill drafts to validate.
+# Since 4.9.0 (ai-instructions.md D1171) its tools are `instruction_revisions` and
+# `propose_instruction_version`: prompts and skills learn the same way.
 key: crm
 name: Sales follow-up
 names: {fr: "Suivi commercial"}
-version: "4.8.0"
+version: "4.9.0"
 requires: [prospecting_b2b, watch]
 description: "Opportunities of an account, their stages and qualification, the people involved, activities and follow-up plans, a morning digest. Questions: which opportunities had no activity for two weeks? What is due today? Which criteria are missing on this opportunity?"
 descriptions: {fr: "Les opportunités d'un compte, leurs étapes et leur qualification, les personnes impliquées, les activités et les plans de relance, un digest du matin. Questions : quelles opportunités n'ont eu aucune activité depuis deux semaines ? Qu'y a-t-il à faire aujourd'hui ? Quels critères manquent sur cette opportunité ?"}
@@ -1579,7 +1581,7 @@ agents:
   - name: skill-learner
     description: "Reads what people changed in the texts a skill wrote and files a new version of the skill, each rule citing its revisions. A person activates or rejects it on the To validate page."
     role: member
-    tools: [skill_revisions, propose_skill_version]
+    tools: [instruction_revisions, propose_instruction_version]
     inputs: [task]
     max_steps: 12
 flows:
@@ -1609,7 +1611,7 @@ flows:
           kind: inject
           config:
             cron: "0 6 * * 1"
-            payload: { task: "Skill: follow-up-mail. Read it with skill_revisions. Find the changes people made again and again, by several authors. If a rule has enough evidence, propose the whole new text with propose_skill_version, each rule citing the revision ids you read. Else propose nothing and say why." }
+            payload: { task: "Skill: follow-up-mail. Read it with instruction_revisions. Find the changes people made again and again, by several authors. If a rule has enough evidence, propose the whole new text with propose_instruction_version, each rule citing the revision ids you read. Else propose nothing and say why." }
           outputs: [{ port: 0, targets: [run] }]
         - { id: run, kind: agent_run, config: { agent_name: skill-learner, texts: { task: payload.task } } }
   - name: "CRM · follow-up plan"

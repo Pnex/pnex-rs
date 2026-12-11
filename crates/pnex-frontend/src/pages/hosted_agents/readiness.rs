@@ -212,7 +212,7 @@ fn AssignEnvironment(agent: Agent, reload: Callback<()>) -> Element {
         let id = agent.id.clone();
         busy.set(true);
         spawn(async move {
-            let result = api::agent_skills::update_agent(&id, &input).await;
+            let result = api::ai_instructions::update_agent(&id, &input).await;
             busy.set(false);
             match result {
                 Ok(_) => reload.call(()),

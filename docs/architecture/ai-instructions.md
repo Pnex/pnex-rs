@@ -43,7 +43,7 @@ stateDiagram-v2
 
 Toute écriture crée un brouillon. Une personne lit le diff, puis active la version. Une activation n'est jamais un outil MCP ni un geste de l'assistant. Un usage lit seulement une version active. Une version rejetée garde son motif, et l'agent qui apprend relit ce motif (D1139).
 
-La recherche de secrets tourne à l'écriture et à l'activation (`instruction-secret`, 422). Le texte d'un prompt et ses paramètres doivent concorder. Un jeton `{{nom}}` sans paramètre est refusé. Un paramètre sans jeton est aussi refusé (`instruction-template-invalid`).
+La recherche de secrets tourne à l'écriture et à l'activation (`instruction-secret`, 422). Le texte d'un prompt et ses paramètres doivent concorder. Un jeton `{{nom}}` sans paramètre est refusé (`body` : `unknown_param:<nom>`). Un paramètre sans jeton est aussi refusé (`params` : `unused:<nom>`). Les paramètres font partie de la version : un nouveau brouillon garde ceux de la version la plus récente, sauf si la personne en donne d'autres.
 
 ### 3.2 Rendu d'un prompt
 
@@ -99,7 +99,7 @@ Un pack livre des instructions dans sa section `instructions:`. L'installation c
 
 1. Une instruction ne doit changer que par une version qu'une personne active.
 2. Un usage doit lire la version active au moment de l'appel, jamais un brouillon, sauf le rejeu et le bouton Tester.
-3. Le service doit refuser un prompt dont les jetons et les paramètres déclarés diffèrent.
+3. Le service doit refuser un prompt dont les jetons et les paramètres déclarés diffèrent. Une compétence ne doit avoir aucun paramètre.
 4. Une valeur de paramètre doit entrer dans le texte rendu entre balises de donnée, avec `<` et `>` échappés.
 5. Un paramètre absent ou mal typé doit arrêter l'appel avec un code machine, jamais produire un texte.
 6. L'agent qui apprend ne doit pas changer les paramètres d'un prompt.
@@ -111,7 +111,7 @@ Un pack livre des instructions dans sa section `instructions:`. L'installation c
 
 ## 5. Décisions
 
-Choix de Shan du 2026-12-11 : un seul objet avec une sorte, et un groupe « IA » dans le menu. Les quatre usages et les packs entrent dans le premier lot. Statut : acceptées, rien n'est codé.
+Choix de Shan du 2026-12-11 : un seul objet avec une sorte, et un groupe « IA » dans le menu. Les quatre usages et les packs entrent dans le premier lot. Statut : acceptées. D1171, D1172 (déclaration) et D1177 sont codées le 2026-12-11, les autres restent à coder.
 
 ### D1171 — Prompt et compétence sont deux sortes d'une même instruction
 
@@ -151,27 +151,32 @@ Décisions reprises de `agents.md` : D711, D770–D774 (compétences V1), D1139 
 
 | Route | Effet | Permission | MCP |
 |---|---|---|---|
-| `GET /api/v1/instructions` | liste, filtre `kind`, `q` | `instructions:read` | exposé |
+| `GET /api/v1/instructions` | liste, filtres `kind`, `label`, `search` | `instructions:read` | exposé |
 | `POST /api/v1/instructions` | crée, premier texte en brouillon | `instructions:write` | exposé |
-| `GET /api/v1/instructions/{id}` | une instruction, ses paramètres, « Utilisé par » | `instructions:read` | exposé |
-| `PATCH /api/v1/instructions/{id}` | nouveau texte en brouillon, `expected_version` | `instructions:write` | exposé |
+| `GET /api/v1/instructions/{id}` | une instruction ; « Utilisé par » reste à coder | `instructions:read` | exposé |
+| `PATCH /api/v1/instructions/{id}` | `body` ou `params` font un nouveau brouillon, `expected_version` | `instructions:write` | exposé |
 | `POST /api/v1/instructions/{id}/activate` | `number`, `expected_version` | `instructions:write` | exclu (sign-off) |
 | `POST /api/v1/instructions/{id}/versions/{number}/reject` | `{reason}` | `instructions:write` | exclu (sign-off) |
-| `POST /api/v1/instructions/{id}/test` | joue une version avec `params` et `data` | `instructions:write` | exclu (sortant) |
-| `GET /api/v1/instructions/{id}/versions`, `…/diff`, `…/stats` | comme les routes `/agent-skills` actuelles | `instructions:read` | exposé |
+| `POST /api/v1/instructions/{id}/test` (à coder) | joue une version avec `params` et `data` | `instructions:write` | exclu (sortant) |
+| `GET /api/v1/instructions/{id}/versions`, `…/versions/{number}`, `…/diff`, `…/stats` | versions avec leurs `params`, diff, taux de retouche (D1142) | `instructions:read` | exposé |
 | `DELETE /api/v1/instructions/{id}` | supprime | `agents:delete` | exclu (destructif) |
 
-Voici un prompt lu par l'API :
+Voici un prompt et une de ses versions, lus par l'API :
 
 ```json
 {
   "id": "uuid", "kind": "prompt", "name": "follow-up-mail", "description": "…",
-  "params": [{"name": "client", "type": "text", "max_chars": 200},
+  "version": 4, "latest_number": 3, "active_number": 2
+}
+{
+  "number": 2, "body": "Write the follow-up mail for {{client}}, {{tone}}.",
+  "params": [{"name": "client", "type": "text"},
              {"name": "tone", "type": "choice", "values": ["formal", "friendly"]}],
-  "version": 4, "latest_number": 3, "active_number": 2,
-  "pack": "crm", "used_by": [{"kind": "flow", "id": 63, "name": "CRM · follow-up"}]
+  "activated": true
 }
 ```
+
+Un paramètre a la forme de D948 : `name`, `type`, `values` (pour `choice`), `optional`, `description`. Un prompt a 12 paramètres au plus.
 
 Nœud `llm_text` :
 
@@ -195,18 +200,20 @@ instructions:
     kind: prompt
     description: Follow-up mail after a meeting
     params:
-      - { name: client, type: text, max_chars: 200 }
+      - { name: client, type: text }
     body: |
       Write the follow-up mail for {{client}}.
 ```
 
-Codes d'erreur : `instruction-not-found`, `instruction-name-taken`, `instruction-version-conflict`, `instruction-secret`, `instruction-template-invalid`, `instruction-param-missing`, `instruction-param-invalid`, `instruction-params-changed`, `instruction-not-active`, `instruction-version-rejected`, `instruction-version-stale`, `instruction-evidence-short`. Ils remplacent les codes `agent-skill-*` et `skill-*`.
+Codes d'erreur : `instruction-not-found`, `instruction-version-not-found`, `instruction-name-taken`, `instruction-version-conflict`, `instruction-secret`, `instruction-not-active`, `instruction-version-rejected`, `instruction-version-stale`, `instruction-evidence-short`. Ils remplacent les codes `agent-skill-*` et `skill-*`. À coder : `instruction-param-missing`, `instruction-param-invalid`, `instruction-params-changed`. Un texte et des paramètres qui ne concordent pas donnent `field-invalid` (`body` : `unknown_param:<nom>`, `params` : `unused:<nom>`, `invalid:<nom>`, `duplicate:<nom>`, `not_allowed`).
+
+Code : `pnex_core::ai_instructions`, `services/ai_instructions.rs`, `controllers/ai_instructions.rs`, migration 000214, tests `tests/ai_instructions.rs` et `tests/skill_learning.rs`. La CLI dit `pnex instructions <action>`.
 
 ## 7. Reste à faire
 
 Lots, chacun avec le contrat OpenAPI, l'IAM, le MCP, les clés `.ftl`, la fiche de l'assistant, la page du guide et ses tests :
 
-1. Modèle : renommer `agent_skills` en `ai_instructions`, `kind`, `params`, routes `/instructions`, permissions `instructions:*`. Renommer `ai_skill` en `ai_instruction` et `skill_version` en `instruction_version`. Mettre à jour la règle « Paire IA / humain » de `CLAUDE.md`.
+1. Codé le 2026-12-11 : table `ai_instructions` avec `kind` et des `params` par version. Routes `/instructions`, permissions `instructions:*`, marque `ai_instruction`, proposition `instruction_version`, pack `crm` 4.9.0. La migration 000214 renomme aussi les outils de l'agent qui apprend dans les fiches existantes.
 2. Rendu : paramètres, balises de donnée, codes d'erreur. Tests : une valeur qui porte une consigne reste une donnée, un paramètre absent arrête l'appel.
 3. Usages : nœuds `llm_text` et `vision_caption` (prompt d'org, liaisons, « Extraire en prompt »), sélecteurs du chat, épingles d'agent, arguments des prompts MCP.
 4. Apprentissage : `ai_instruction`, proposition `instruction_version`, rejeu d'un prompt rendu.

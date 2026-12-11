@@ -9,7 +9,7 @@ use sea_orm::{ConnectionTrait, Statement};
 use serde_json::{json, Value};
 use uuid::Uuid;
 
-use crate::services::agent_skills::{self, ActiveSkill};
+use crate::services::ai_instructions::{self, ActiveSkill};
 
 /// Cases played per draft: each costs two model calls.
 pub const CASES_MAX: usize = 5;
@@ -86,7 +86,7 @@ async fn play(
     number: i64,
     cases: &[(String, LlmInput)],
 ) -> Option<Value> {
-    let v = agent_skills::version(&ctx.db, org_id, id, number as i32)
+    let v = ai_instructions::version(&ctx.db, org_id, id, number as i32)
         .await
         .ok()?;
     let skill = ActiveSkill {
@@ -106,7 +106,7 @@ pub async fn run(ctx: &AppContext, org_id: i64, pid: Uuid) -> Result<(), sea_orm
         .db
         .query_one_raw(Statement::from_sql_and_values(
             pg,
-            "SELECT vals FROM proposals WHERE org_id = $1 AND id = $2 AND kind = 'skill_version'",
+            "SELECT vals FROM proposals WHERE org_id = $1 AND id = $2 AND kind = 'instruction_version'",
             vec![org_id.into(), pid.into()],
         ))
         .await?
@@ -115,7 +115,7 @@ pub async fn run(ctx: &AppContext, org_id: i64, pid: Uuid) -> Result<(), sea_orm
     };
     let vals: Value = row.try_get("", "vals")?;
     let (Some(id), Some(number)) = (
-        vals["skill_id"]
+        vals["instruction_id"]
             .as_str()
             .and_then(|s| Uuid::parse_str(s).ok()),
         vals["number"].as_i64(),
@@ -142,7 +142,7 @@ pub async fn run(ctx: &AppContext, org_id: i64, pid: Uuid) -> Result<(), sea_orm
     if cases.is_empty() {
         return Ok(());
     }
-    let name = vals["skill_name"].as_str().unwrap_or_default();
+    let name = vals["instruction_name"].as_str().unwrap_or_default();
     let draft = play(ctx, org_id, id, name, number, &cases).await;
     let base = match vals["base_number"].as_i64() {
         Some(n) => play(ctx, org_id, id, name, n, &cases).await,

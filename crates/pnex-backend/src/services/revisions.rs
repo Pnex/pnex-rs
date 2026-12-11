@@ -3,7 +3,7 @@
 //! is computed at read time: nothing is stored but the two texts and their marks.
 
 use pnex_core::ontology::schema::PropertyKind;
-use pnex_core::revisions::{self, Revision, SkillVersionStats};
+use pnex_core::revisions::{self, InstructionVersionStats, Revision};
 use sea_orm::{ConnectionTrait, DatabaseConnection, DbErr, Statement};
 use uuid::Uuid;
 
@@ -12,7 +12,7 @@ use crate::services::ontology::redact::Redaction;
 /// Filters of `GET /revisions`.
 #[derive(Debug, Default, Clone)]
 pub struct Filter {
-    pub skill_id: Option<Uuid>,
+    pub instruction_id: Option<Uuid>,
     pub author_id: Option<i64>,
     pub since: Option<chrono::DateTime<chrono::Utc>>,
     /// Only these revisions (the evidence of a skill rule, D1140).
@@ -74,7 +74,7 @@ async fn rows_sql(
                 "SELECT o.id::text || ':' || {fin} AS id, o.id::text AS object_id, {ty} AS type_key,
                    {ai} AS ai_key, {fin} AS final_key,
                    o.properties->>{ai} AS ai_text, o.properties->>{fin} AS final_text,
-                   o.property_marks->{ai}->>'ai_skill' AS skill_ref,
+                   o.property_marks->{ai}->>'ai_instruction' AS skill_ref,
                    o.property_marks->{ai}->>'ai_model' AS ai_model,
                    COALESCE((o.property_marks->{ai}->>'at')::timestamptz, o.created_at) AS ai_at,
                    COALESCE((o.property_marks->{fin}->>'at')::timestamptz, o.updated_at) AS final_at,
@@ -110,7 +110,7 @@ async fn rows_sql(
            AND (x.type_key || '.' || k) = ANY({texts})"
     ));
     let mut wh = Vec::new();
-    if let Some(id) = f.skill_id {
+    if let Some(id) = f.instruction_id {
         wh.push(format!("r.skill_ref LIKE {}", p.bind(format!("{id}@%"))));
     }
     if let Some(since) = f.since {
@@ -207,8 +207,8 @@ pub async fn list(
             ai_text,
             final_text,
             author_id: r.try_get("", "author_id")?,
-            skill_id: skill.as_ref().map(|s| s.0.clone()),
-            skill_number: skill.map(|s| s.1),
+            instruction_id: skill.as_ref().map(|s| s.0.clone()),
+            instruction_number: skill.map(|s| s.1),
             ai_model: r
                 .try_get::<Option<String>>("", "ai_model")?
                 .filter(|m| !m.is_empty()),
@@ -224,26 +224,26 @@ pub async fn list(
 pub async fn skill_stats(
     db: &DatabaseConnection,
     org_id: i64,
-    skill_id: Uuid,
-) -> Result<Vec<SkillVersionStats>, DbErr> {
+    instruction_id: Uuid,
+) -> Result<Vec<InstructionVersionStats>, DbErr> {
     let s = crate::services::ontology::schema(db, org_id)
         .await
         .map_err(|e| DbErr::Custom(e.to_string()))?;
     let mut by: std::collections::BTreeMap<i32, (i64, i64, i64, f64)> = Default::default();
-    let prefix = format!("{skill_id}@");
+    let prefix = format!("{instruction_id}@");
     for (t, ..) in &s.types {
         for d in &t.properties {
             let Some(ai) = &d.final_of else { continue };
             let rows = db
                 .query_all_raw(Statement::from_sql_and_values(
                     sea_orm::DatabaseBackend::Postgres,
-                    "SELECT o.property_marks->$3->>'ai_skill' AS skill_ref,
+                    "SELECT o.property_marks->$3->>'ai_instruction' AS skill_ref,
                        o.properties->>$3 AS ai_text,
                        CASE WHEN NOT (o.property_marks->$4 ? 'ai_model')
                          THEN o.properties->>$4 END AS final_text
                      FROM objects o
                      WHERE o.org_id = $1 AND o.type_key = $2 AND o.valid_to IS NULL
-                       AND o.property_marks->$3->>'ai_skill' LIKE $5",
+                       AND o.property_marks->$3->>'ai_instruction' LIKE $5",
                     vec![
                         org_id.into(),
                         t.key.clone().into(),
@@ -280,7 +280,7 @@ pub async fn skill_stats(
     Ok(by
         .into_iter()
         .map(
-            |(number, (uses, revised, changed, dist))| SkillVersionStats {
+            |(number, (uses, revised, changed, dist))| InstructionVersionStats {
                 number,
                 uses,
                 revised,

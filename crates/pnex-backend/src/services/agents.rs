@@ -194,7 +194,7 @@ async fn check_spec<C: ConnectionTrait>(
         }
     }
     if let Some((field, token)) =
-        crate::services::agent_skills::check_pins(db, org_id, &spec.skills).await?
+        crate::services::ai_instructions::check_pins(db, org_id, &spec.skills).await?
     {
         return Err(invalid(field, token));
     }
@@ -507,7 +507,8 @@ pub async fn readiness(
     let review =
         crate::services::provenance::needs_review(db, "agent", &agent.id, i64::from(agent.version))
             .await?;
-    let skills = crate::services::agent_skills::check_pins(db, org_id, &agent.spec.skills).await?;
+    let skills =
+        crate::services::ai_instructions::check_pins(db, org_id, &agent.spec.skills).await?;
     let mut items = vec![
         item(ReadinessCheck::Review, !review, &[]),
         item(ReadinessCheck::Skills, skills.is_none(), &[]),
@@ -643,7 +644,7 @@ async fn start_agent(
     }
     // A skill removed since the record was saved: said now, not missing from the sandbox.
     if let Some((field, token)) =
-        crate::services::agent_skills::check_pins(db, org_id, &agent.spec.skills).await?
+        crate::services::ai_instructions::check_pins(db, org_id, &agent.spec.skills).await?
     {
         return Err(invalid(field, token));
     }

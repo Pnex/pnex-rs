@@ -1,5 +1,5 @@
 //! Skills tab of the Agents page (agents.md D711): texts the agents read at each
-//! run. Every save is a draft; a person holding `skills:write` activates a version after
+//! run. Every save is a draft; a person holding `instructions:write` activates a version after
 //! comparing it in the common versions drawer (D221, D222). The editor is the common shell.
 
 use dioxus::prelude::*;
@@ -19,10 +19,11 @@ use crate::components::labels_editor::{use_row_labels, LabelChips, LabelsButton}
 use crate::components::ui::{BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_LABEL, INPUT};
 use crate::components::versions_drawer::{VersionRow, VersionsDrawer};
 use crate::state::access;
-use pnex_core::agent_skills::{
-    AgentSkill, AgentSkillActivate, AgentSkillCreate, AgentSkillUpdate, SkillPin,
-};
 use pnex_core::agents::{Agent, AgentUpdate};
+use pnex_core::ai_instructions::{
+    Instruction, InstructionActivate, InstructionCreate, InstructionKind, InstructionUpdate,
+    SkillPin,
+};
 
 #[component]
 pub fn SkillsTab(reload: Signal<u32>) -> Element {
@@ -31,7 +32,7 @@ pub fn SkillsTab(reload: Signal<u32>) -> Element {
     let mut open = use_signal(|| Option::<String>::None);
     let mut error = use_signal(|| Option::<ApiError>::None);
     let mut confirm_delete = use_signal(|| Option::<String>::None);
-    let can_write = access::can("skills:write");
+    let can_write = access::can("instructions:write");
     let can_delete = access::can("agents:delete");
     // D218: label filter ("name" or "name:value"), applied server-side.
     let filter_label = use_signal(String::new);
@@ -41,11 +42,12 @@ pub fn SkillsTab(reload: Signal<u32>) -> Element {
         let (label, term) = (filter_label(), search());
         async move {
             let _ = reload();
-            api::agent_skills::list(PAGE_SIZE, offset, &label, &term).await
+            api::ai_instructions::list(InstructionKind::Skill, PAGE_SIZE, offset, &label, &term)
+                .await
         }
     });
     // D218: own labels of the page rows.
-    let row_labels = use_row_labels(pnex_core::resources::KIND_AGENT_SKILL, move || match &*list
+    let row_labels = use_row_labels(pnex_core::resources::KIND_INSTRUCTION, move || match &*list
         .value()
         .read()
     {
@@ -60,7 +62,7 @@ pub fn SkillsTab(reload: Signal<u32>) -> Element {
     let columns = vec![
         Column::new(
             t!("agents-skill-col-name").to_string(),
-            move |s: &AgentSkill| {
+            move |s: &Instruction| {
                 let description = s.description.clone();
                 let labels = row_labels.get(&s.id).cloned().unwrap_or_default();
                 rsx! {
@@ -74,7 +76,7 @@ pub fn SkillsTab(reload: Signal<u32>) -> Element {
         ),
         Column::new(
             t!("agents-skill-col-active").to_string(),
-            |s: &AgentSkill| {
+            |s: &Instruction| {
                 let label = match s.active_number {
                     Some(n) => format!("v{n}"),
                     None => t!("agents-skill-status-draft").to_string(),
@@ -86,14 +88,14 @@ pub fn SkillsTab(reload: Signal<u32>) -> Element {
         ),
         Column::new(
             t!("agents-skill-col-latest").to_string(),
-            |s: &AgentSkill| {
+            |s: &Instruction| {
                 rsx! {
                     span { class: "text-sm text-slate", "v{s.latest_number}" }
                 }
             },
         )
         .secondary(),
-        Column::new(t!("common-actions").to_string(), move |s: &AgentSkill| {
+        Column::new(t!("common-actions").to_string(), move |s: &Instruction| {
             let id = s.id.clone();
             let confirm_id = id.clone();
             let label_id = id.clone();
@@ -103,7 +105,7 @@ pub fn SkillsTab(reload: Signal<u32>) -> Element {
                     class: "flex items-center justify-end gap-2",
                     onclick: move |e| e.stop_propagation(),
                     LabelsButton {
-                        kind: pnex_core::resources::KIND_AGENT_SKILL.to_string(),
+                        kind: pnex_core::resources::KIND_INSTRUCTION.to_string(),
                         id: label_id,
                         can_write,
                         on_changed: move |_| reload.with_mut(|r| *r += 1),
@@ -115,7 +117,7 @@ pub fn SkillsTab(reload: Signal<u32>) -> Element {
                                 onclick: move |_| {
                                     let id = id.clone();
                                     spawn(async move {
-                                        match api::agent_skills::delete(&id).await {
+                                        match api::ai_instructions::delete(&id).await {
                                             Ok(()) => {
                                                 error.set(None);
                                                 reload.with_mut(|r| *r += 1);
@@ -194,7 +196,7 @@ pub fn SkillsTab(reload: Signal<u32>) -> Element {
                 DataTable {
                     columns,
                     rows,
-                    row_key: RowKey::new(|s: &AgentSkill| s.id.clone()),
+                    row_key: RowKey::new(|s: &Instruction| s.id.clone()),
                     on_row_click: move |id: String| open.set(Some(id)),
                 }
                 ListPager { count, page }
@@ -218,14 +220,16 @@ fn NewSkill(adding: Signal<bool>, open: Signal<Option<String>>, reload: Signal<u
     let mut form_error = use_signal(|| Option::<ApiError>::None);
     let valid = !name().trim().is_empty() && !body().trim().is_empty();
     let submit = move |_| {
-        let input = AgentSkillCreate {
+        let input = InstructionCreate {
+            kind: InstructionKind::Skill,
             name: name().trim().to_string(),
             description: description().trim().to_string(),
             body: body(),
+            params: Vec::new(),
         };
         busy.set(true);
         spawn(async move {
-            let result = api::agent_skills::create(&input).await;
+            let result = api::ai_instructions::create(&input).await;
             busy.set(false);
             match result {
                 Ok(s) => {
@@ -302,7 +306,7 @@ fn NewSkill(adding: Signal<bool>, open: Signal<Option<String>>, reload: Signal<u
 
 #[component]
 fn SkillEditor(id: String, open: Signal<Option<String>>, reload: Signal<u32>) -> Element {
-    let can_write = access::can("skills:write");
+    let can_write = access::can("instructions:write");
     let mut tick = use_signal(|| 0u32);
     let mut text = use_signal(String::new);
     let mut dirty = use_signal(|| false);
@@ -315,7 +319,7 @@ fn SkillEditor(id: String, open: Signal<Option<String>>, reload: Signal<u32>) ->
         let id = skill_id.clone();
         async move {
             let _ = tick();
-            api::agent_skills::get(&id).await
+            api::ai_instructions::get(&id).await
         }
     });
     let versions_id = id.clone();
@@ -323,7 +327,7 @@ fn SkillEditor(id: String, open: Signal<Option<String>>, reload: Signal<u32>) ->
         let id = versions_id.clone();
         async move {
             let _ = tick();
-            api::agent_skills::versions(&id).await
+            api::ai_instructions::versions(&id).await
         }
     });
     // The newest text fills the editor, unless a change is being made.
@@ -338,7 +342,7 @@ fn SkillEditor(id: String, open: Signal<Option<String>>, reload: Signal<u32>) ->
             }
         }
     });
-    let current: Option<AgentSkill> = skill.read().as_ref().and_then(|r| r.as_ref().ok()).cloned();
+    let current: Option<Instruction> = skill.read().as_ref().and_then(|r| r.as_ref().ok()).cloned();
     let rows: Option<Result<Vec<VersionRow>, ApiError>> = versions.read().as_ref().map(|r| {
         r.as_ref()
             .map(|p| {
@@ -377,13 +381,14 @@ fn SkillEditor(id: String, open: Signal<Option<String>>, reload: Signal<u32>) ->
             return;
         };
         let id = save_id.clone();
-        let input = AgentSkillUpdate {
+        let input = InstructionUpdate {
             expected_version,
             description: None,
             body: Some(text()),
+            params: None,
         };
         spawn(async move {
-            match api::agent_skills::update(&id, &input).await {
+            match api::ai_instructions::update(&id, &input).await {
                 Ok(_) => {
                     dirty.set(false);
                     message.set(None);
@@ -401,11 +406,11 @@ fn SkillEditor(id: String, open: Signal<Option<String>>, reload: Signal<u32>) ->
         };
         let id = activate_id.clone();
         spawn(async move {
-            let input = AgentSkillActivate {
+            let input = InstructionActivate {
                 number,
                 expected_version,
             };
-            match api::agent_skills::activate(&id, &input).await {
+            match api::ai_instructions::activate(&id, &input).await {
                 Ok(_) => {
                     restore_error.set(None);
                     versions_open.set(false);
@@ -490,7 +495,7 @@ fn SkillEditor(id: String, open: Signal<Option<String>>, reload: Signal<u32>) ->
                 can_write,
                 error: restore_error(),
                 restore_label: Some(t!("agents-skill-activate").to_string()),
-                approve: Some(("agent_skill", id.clone())),
+                approve: Some(("ai_instruction", id.clone())),
                 on_close: move |_| versions_open.set(false),
                 on_open,
                 on_restore: on_activate,
@@ -535,7 +540,7 @@ fn PinDialog(skill_id: String, version: i32, pinning: Signal<bool>) -> Element {
         };
         busy.set(true);
         spawn(async move {
-            let result = api::agent_skills::update_agent(&agent.id, &input).await;
+            let result = api::ai_instructions::update_agent(&agent.id, &input).await;
             busy.set(false);
             match result {
                 Ok(_) => pinning.set(false),

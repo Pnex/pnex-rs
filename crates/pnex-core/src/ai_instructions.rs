@@ -1,9 +1,41 @@
-//! Skills of hosted agents (agents.md D396, D711): versioned
-//! text of an org. Every new text is a draft; only a person activates a version, after
-//! reading its diff. An agent pins skills at an activated version, and its runs find them as
-//! read-only files under `/artifacts/in/skills/` (D770).
+//! AI instructions of an org (ai-instructions.md D1171): prompts and skills, versioned
+//! text. Every new text is a draft; only a person activates a version, after reading its
+//! diff. A prompt declares typed parameters, written `{{name}}` in its text (D1172). An
+//! agent pins skills at an activated version, and its runs find them as read-only files
+//! under `/artifacts/in/skills/` (D770).
 
 use serde::{Deserialize, Serialize};
+
+use crate::named_query::NamedParam;
+
+/// What an instruction is for (D1171).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum InstructionKind {
+    /// The task of one call, with typed parameters.
+    Prompt,
+    /// How to work, added to the guidance of a call; no parameter.
+    #[default]
+    Skill,
+}
+
+impl InstructionKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Prompt => "prompt",
+            Self::Skill => "skill",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<Self> {
+        match s {
+            "prompt" => Some(Self::Prompt),
+            "skill" => Some(Self::Skill),
+            _ => None,
+        }
+    }
+}
 
 /// A name is also the file name in the sandbox: `<name>.md`.
 pub const NAME_MAX: usize = 60;
@@ -18,9 +50,10 @@ pub const SKILLS_INPUT: &str = "skills";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
-pub struct AgentSkill {
+pub struct Instruction {
     #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
     pub id: String,
+    pub kind: InstructionKind,
     pub name: String,
     pub description: String,
     /// Version of the record, for `expected_version`: any change raises it.
@@ -35,14 +68,16 @@ pub struct AgentSkill {
     pub updated_at: String,
 }
 
-/// One text of a skill. A draft until a person activates it.
+/// One text of an instruction. A draft until a person activates it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
-pub struct AgentSkillVersion {
+pub struct InstructionVersion {
     pub number: i32,
     pub body: String,
     /// `sha256:<hex>` of the body.
     pub sha256: String,
+    /// Parameters of a prompt text (D1172); always empty for a skill.
+    pub params: Vec<NamedParam>,
     /// It was activated once: agents may pin it.
     pub activated: bool,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
@@ -61,7 +96,7 @@ pub struct AgentSkillVersion {
 /// Rejects a draft, with the reason a person gives (D1139).
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
-pub struct AgentSkillReject {
+pub struct InstructionReject {
     /// Why, 1..500 characters.
     pub reason: String,
 }
@@ -69,37 +104,44 @@ pub struct AgentSkillReject {
 /// One rule of a draft an agent proposes, with the revisions it comes from (D1140).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
-pub struct SkillRule {
+pub struct InstructionRule {
     pub text: String,
     /// Ids of the revisions that show the rule.
     pub revision_ids: Vec<String>,
 }
 
-/// A new skill, its text as a first draft.
+/// A new instruction, its text as a first draft. The kind never changes afterwards.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
-pub struct AgentSkillCreate {
+pub struct InstructionCreate {
+    pub kind: InstructionKind,
     pub name: String,
     #[serde(default)]
     pub description: String,
     pub body: String,
+    /// Parameters of a prompt text; a skill has none.
+    #[serde(default)]
+    pub params: Vec<NamedParam>,
 }
 
 /// A change on the version that was read; a new text is a new draft.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
-pub struct AgentSkillUpdate {
+pub struct InstructionUpdate {
     pub expected_version: i32,
     #[serde(default)]
     pub description: Option<String>,
     #[serde(default)]
     pub body: Option<String>,
+    /// New parameters of a prompt: with or without a new text, they make the next draft.
+    #[serde(default)]
+    pub params: Option<Vec<NamedParam>>,
 }
 
 /// Activates the text `number`, on the version of the skill that was read.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
-pub struct AgentSkillActivate {
+pub struct InstructionActivate {
     pub number: i32,
     pub expected_version: i32,
 }
@@ -144,6 +186,40 @@ pub fn body_error(body: &str) -> Option<&'static str> {
     (body.len() > BODY_MAX).then_some("max_length:65536")
 }
 
+/// `(field, token)` of the first mismatch between a text and its parameters (D1172). A
+/// skill has none. Every `{{name}}` of a prompt is a declared parameter, and every
+/// parameter appears in the text.
+pub fn template_error(
+    kind: InstructionKind,
+    body: &str,
+    params: &[NamedParam],
+) -> Option<(&'static str, String)> {
+    use crate::named_query::{name_ok, placeholders, ParamKind, PARAMS_MAX};
+    if kind == InstructionKind::Skill {
+        return (!params.is_empty()).then(|| ("params", "not_allowed".to_string()));
+    }
+    if params.len() > PARAMS_MAX {
+        return Some(("params", format!("max_items:{PARAMS_MAX}")));
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    for p in params {
+        if !name_ok(&p.name) || (p.kind == ParamKind::Choice) == p.values.is_empty() {
+            return Some(("params", format!("invalid:{}", p.name)));
+        }
+        if !seen.insert(p.name.as_str()) {
+            return Some(("params", format!("duplicate:{}", p.name)));
+        }
+    }
+    let used = placeholders(body);
+    if let Some(n) = used.iter().find(|n| !seen.contains(*n)) {
+        return Some(("body", format!("unknown_param:{n}")));
+    }
+    params
+        .iter()
+        .find(|p| !used.contains(&p.name.as_str()))
+        .map(|p| ("params", format!("unused:{}", p.name)))
+}
+
 /// `(field, token)` of the first problem of the pins of an agent record.
 pub fn pins_error(pins: &[SkillPin]) -> Option<(&'static str, &'static str)> {
     if pins.len() > PINS_MAX {
@@ -171,6 +247,44 @@ mod tests {
         for bad in ["", "-x", "Code", "a/b", "a.md", "a b"] {
             assert!(name_error(bad).is_some(), "{bad}");
         }
+    }
+
+    #[test]
+    fn a_prompt_text_and_its_params_agree() {
+        let param = |name: &str| -> NamedParam {
+            serde_json::from_value(serde_json::json!({"name": name, "type": "text"})).unwrap()
+        };
+        let p = InstructionKind::Prompt;
+        assert_eq!(
+            template_error(
+                p,
+                "Mail {{ client }} on {{day}}",
+                &[param("client"), param("day")]
+            ),
+            None
+        );
+        assert_eq!(
+            template_error(p, "Mail {{client}}", &[]),
+            Some(("body", "unknown_param:client".into()))
+        );
+        assert_eq!(
+            template_error(p, "Mail", &[param("client")]),
+            Some(("params", "unused:client".into()))
+        );
+        assert_eq!(
+            template_error(p, "{{a}}", &[param("a"), param("a")]),
+            Some(("params", "duplicate:a".into()))
+        );
+        assert_eq!(
+            template_error(p, "{{A}}", &[param("A")]),
+            Some(("params", "invalid:A".into()))
+        );
+        let s = InstructionKind::Skill;
+        assert_eq!(template_error(s, "Use {{braces}} freely", &[]), None);
+        assert_eq!(
+            template_error(s, "x", &[param("a")]),
+            Some(("params", "not_allowed".into()))
+        );
     }
 
     #[test]

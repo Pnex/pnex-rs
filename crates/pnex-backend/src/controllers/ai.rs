@@ -727,7 +727,7 @@ async fn conversation_send(
     let conv = owned_or_404(&ctx, &org, id).await?;
     let skill = match body.skill_id {
         Some(skill_id) => {
-            match crate::services::agent_skills::active_text(&ctx.db, org.org.id, skill_id)
+            match crate::services::ai_instructions::active_text(&ctx.db, org.org.id, skill_id)
                 .await
                 .map_err(crate::controllers::db_error)?
             {

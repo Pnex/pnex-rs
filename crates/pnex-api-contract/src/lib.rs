@@ -92,7 +92,11 @@ pub mod as_of;
 /// (`DefaultHost`) replaces `GET /edge/hosts/locked` (`LockedHost`). The
 /// deployment host is only the default: the host referential stays writable
 /// and a build keeps the host it is sent.
-pub const CONTRACT: u32 = 20;
+/// 21 (2026-12-11, ai-instructions.md D1171): `/agent-skills` becomes
+/// `/instructions` (`Instruction` with `kind`, versions with `params`),
+/// `skills:*` becomes `instructions:*`, the proposal kind `skill_version`
+/// becomes `instruction_version`, revisions name `instruction_id`.
+pub const CONTRACT: u32 = 21;
 
 /// Routes under this prefix act on the org of their `{id}`, which must also be
 /// the `X-Org-Id` (SEC-75): generated clients send the path org there instead

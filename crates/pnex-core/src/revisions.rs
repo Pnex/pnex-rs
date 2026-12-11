@@ -44,8 +44,8 @@ pub struct Revision {
     #[cfg_attr(feature = "openapi", schema(format = Int64))]
     pub author_id: Option<i64>,
     #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
-    pub skill_id: Option<String>,
-    pub skill_number: Option<i32>,
+    pub instruction_id: Option<String>,
+    pub instruction_number: Option<i32>,
     pub ai_model: Option<String>,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub ai_at: String,
@@ -56,7 +56,7 @@ pub struct Revision {
 /// Use of one version of a skill (D1142).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
-pub struct SkillVersionStats {
+pub struct InstructionVersionStats {
     pub number: i32,
     /// Texts it wrote that a pair holds.
     pub uses: i64,
@@ -69,11 +69,11 @@ pub struct SkillVersionStats {
     pub mean_distance: Option<f64>,
 }
 
-/// `GET /agent-skills/{id}/stats`: one row per version that wrote a text.
+/// `GET /instructions/{id}/stats`: one row per version that wrote a text.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct SkillStats {
-    pub versions: Vec<SkillVersionStats>,
+    pub versions: Vec<InstructionVersionStats>,
 }
 
 /// `<uuid>@<number>` as a flow writes it next to an AI text.

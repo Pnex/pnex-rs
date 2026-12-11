@@ -14,10 +14,10 @@ use crate::components::versions_drawer::{VersionRow, VersionsDrawer};
 use crate::state::access;
 use crate::state::toasts;
 use pnex_core::agent_runs::{ArtifactOutput, RunCache, RunRepo, RunService};
-use pnex_core::agent_skills::SkillPin;
 use pnex_core::agents::{
     Agent, AgentLevel, AgentRole, AgentSpec, AgentToolInfo, AgentUpdate, AgentVersion, GateMode,
 };
+use pnex_core::ai_instructions::SkillPin;
 
 pub(super) mod sections;
 
@@ -316,7 +316,7 @@ pub(super) fn AgentEditor(
         };
         busy.set(true);
         spawn(async move {
-            let result = api::agent_skills::update_agent(&a.id, &input).await;
+            let result = api::ai_instructions::update_agent(&a.id, &input).await;
             busy.set(false);
             match result {
                 Ok(saved) => {

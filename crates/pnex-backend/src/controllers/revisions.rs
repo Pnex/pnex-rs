@@ -29,7 +29,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
 struct RevisionQuery {
     /// Only the texts written by a version of this skill.
     #[param(value_type = Option<String>, format = "uuid")]
-    skill_id: Option<String>,
+    instruction_id: Option<String>,
     /// Only the final texts of this member.
     #[param(value_type = Option<i64>)]
     author_id: Option<String>,
@@ -53,7 +53,7 @@ struct RevisionQuery {
     params(RevisionQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<Revision>),
-        (status = 400, description = "`field-invalid` (`skill_id`, `author_id`, `since`)", body = crate::openapi::ErrorDetail),
+        (status = 400, description = "`field-invalid` (`instruction_id`, `author_id`, `since`)", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -67,12 +67,12 @@ async fn list(
     let invalid = |f: &str| Ok(super::field_error(f, pnex_core::err_codes::FIELD_INVALID));
     let mut f = Filter::default();
     let mut filters = Vec::new();
-    if let Some(v) = q.skill_id.as_deref().filter(|v| !v.is_empty()) {
+    if let Some(v) = q.instruction_id.as_deref().filter(|v| !v.is_empty()) {
         let Ok(id) = Uuid::parse_str(v) else {
-            return invalid("skill_id");
+            return invalid("instruction_id");
         };
-        f.skill_id = Some(id);
-        filters.push(("skill_id".to_string(), v.to_string()));
+        f.instruction_id = Some(id);
+        filters.push(("instruction_id".to_string(), v.to_string()));
     }
     if let Some(v) = q.author_id.as_deref().filter(|v| !v.is_empty()) {
         let Ok(id) = v.parse() else {

@@ -99,8 +99,8 @@ fn agent_wrote() -> pnex_core::provenance::Provenance {
     }
 }
 
-fn rules(revision_ids: &[String]) -> Vec<pnex_core::agent_skills::SkillRule> {
-    vec![pnex_core::agent_skills::SkillRule {
+fn rules(revision_ids: &[String]) -> Vec<pnex_core::ai_instructions::InstructionRule> {
+    vec![pnex_core::ai_instructions::InstructionRule {
         text: "Open with the customer's own words.".into(),
         revision_ids: revision_ids.to_vec(),
     }]
@@ -156,8 +156,8 @@ async fn skill(server: &axum_test::TestServer, token: &str, org: i64, body: &str
         token,
         org,
         "POST",
-        "/api/v1/agent-skills",
-        Some(json!({ "name": "follow-up-mail", "body": body })),
+        "/api/v1/instructions",
+        Some(json!({ "kind": "skill", "name": "follow-up-mail", "body": body })),
     )
     .await;
     assert_eq!(s, 201, "{v}");
@@ -167,7 +167,7 @@ async fn skill(server: &axum_test::TestServer, token: &str, org: i64, body: &str
         token,
         org,
         "POST",
-        &format!("/api/v1/agent-skills/{id}/activate"),
+        &format!("/api/v1/instructions/{id}/activate"),
         Some(json!({ "number": 1, "expected_version": 1 })),
     )
     .await;
@@ -181,7 +181,7 @@ async fn proposal_of(server: &axum_test::TestServer, token: &str, org: i64) -> V
         token,
         org,
         "GET",
-        "/api/v1/proposals?status=proposed&kind=skill_version",
+        "/api/v1/proposals?status=proposed&kind=instruction_version",
         None,
     )
     .await;
@@ -205,8 +205,8 @@ async fn a_member_writes_a_skill_and_a_rejected_draft_never_activates() {
             "member",
         )
         .await;
-        let one = format!("/api/v1/agent-skills/{id}");
-        // A member writes a draft (skills:write, D1143)…
+        let one = format!("/api/v1/instructions/{id}");
+        // A member writes a draft (instructions:write, D1143)…
         let (s, v) = call(
             &server,
             &env.bob,
@@ -254,7 +254,7 @@ async fn a_member_writes_a_skill_and_a_rejected_draft_never_activates() {
         )
         .await;
         assert_eq!(s, 409, "{e}");
-        assert_eq!(e["error"], "agent-skill-version-rejected");
+        assert_eq!(e["error"], "instruction-version-rejected");
         // The active text cannot be rejected.
         let (s, _) = call(
             &server,
@@ -281,7 +281,7 @@ async fn an_agent_draft_waits_in_the_inbox_until_a_person_activates_it() {
         let id = skill(&server, &env.alice, org, "Be short.").await;
         let sid = uuid::Uuid::parse_str(&id).unwrap();
         let cited = revisions(&server, &env, &db, org).await;
-        pnex_backend::services::agent_skills::propose(
+        pnex_backend::services::ai_instructions::propose(
             &db,
             org,
             &agent_wrote(),
@@ -298,16 +298,16 @@ async fn an_agent_draft_waits_in_the_inbox_until_a_person_activates_it() {
             &env.alice,
             org,
             "GET",
-            &format!("/api/v1/agent-skills/{id}"),
+            &format!("/api/v1/instructions/{id}"),
             None,
         )
         .await;
         assert_eq!(s0["active_number"], 1, "{s0}");
         let p = proposal_of(&server, &env.alice, org).await;
-        assert_eq!(p["kind"], "skill_version");
+        assert_eq!(p["kind"], "instruction_version");
         let values = &p["values"];
-        assert_eq!(values["skill_id"], id.as_str());
-        assert_eq!(values["skill_name"], "follow-up-mail");
+        assert_eq!(values["instruction_id"], id.as_str());
+        assert_eq!(values["instruction_name"], "follow-up-mail");
         assert_eq!(values["number"], 2);
         assert_eq!(values["base_number"], 1);
         assert_eq!(
@@ -346,7 +346,7 @@ async fn an_agent_draft_waits_in_the_inbox_until_a_person_activates_it() {
             &env.alice,
             org,
             "GET",
-            &format!("/api/v1/agent-skills/{id}"),
+            &format!("/api/v1/instructions/{id}"),
             None,
         )
         .await;
@@ -356,7 +356,7 @@ async fn an_agent_draft_waits_in_the_inbox_until_a_person_activates_it() {
             &env.alice,
             org,
             "GET",
-            &format!("/api/v1/agent-skills/{id}/versions/2"),
+            &format!("/api/v1/instructions/{id}/versions/2"),
             None,
         )
         .await;
@@ -377,7 +377,7 @@ async fn a_draft_is_rejected_with_a_reason_or_corrected_before_activation() {
         let propose = |body: &'static str| {
             let (db, cited) = (db.clone(), cited.clone());
             async move {
-                pnex_backend::services::agent_skills::propose(&db, org, &agent_wrote(),
+                pnex_backend::services::ai_instructions::propose(&db, org, &agent_wrote(),
                     "agent:learner", sid, body, &rules(&cited)).await.unwrap()
             }
         };
@@ -391,7 +391,7 @@ async fn a_draft_is_rejected_with_a_reason_or_corrected_before_activation() {
             Some(json!({ "decision": "reject", "reason": "We never promise discounts by mail." }))).await;
         assert_eq!(s, 200, "{v}");
         assert_eq!(v["status"], "rejected");
-        let (_, v2) = call(&server, &env.alice, org, "GET", &format!("/api/v1/agent-skills/{id}/versions/2"), None).await;
+        let (_, v2) = call(&server, &env.alice, org, "GET", &format!("/api/v1/instructions/{id}/versions/2"), None).await;
         assert_eq!(v2["rejected_reason"], "We never promise discounts by mail.");
 
         // A corrected text becomes the decider's version, activated; the correction is kept.
@@ -403,24 +403,24 @@ async fn a_draft_is_rejected_with_a_reason_or_corrected_before_activation() {
             Some(json!({ "decision": "accept", "values": { "body": "Be short. Quote the customer once." } }))).await;
         assert_eq!(s, 200, "{v}");
         assert_eq!(v["status"], "accepted");
-        let (_, s1) = call(&server, &env.alice, org, "GET", &format!("/api/v1/agent-skills/{id}"), None).await;
+        let (_, s1) = call(&server, &env.alice, org, "GET", &format!("/api/v1/instructions/{id}"), None).await;
         assert_eq!(s1["active_number"], 4, "{s1}");
-        let (_, v4) = call(&server, &env.alice, org, "GET", &format!("/api/v1/agent-skills/{id}/versions/4"), None).await;
+        let (_, v4) = call(&server, &env.alice, org, "GET", &format!("/api/v1/instructions/{id}/versions/4"), None).await;
         assert_eq!(v4["body"], "Be short. Quote the customer once.");
         assert_eq!(v4["ai_generated"], false);
 
         // A person activating another text settles the open draft: it no longer applies.
         propose("Be short. Sign with the first name.").await;
-        let (_, s2) = call(&server, &env.alice, org, "GET", &format!("/api/v1/agent-skills/{id}"), None).await;
-        let (s, _) = call(&server, &env.alice, org, "PATCH", &format!("/api/v1/agent-skills/{id}"),
+        let (_, s2) = call(&server, &env.alice, org, "GET", &format!("/api/v1/instructions/{id}"), None).await;
+        let (s, _) = call(&server, &env.alice, org, "PATCH", &format!("/api/v1/instructions/{id}"),
             Some(json!({ "expected_version": s2["version"], "body": "Be short, always." }))).await;
         assert_eq!(s, 200);
-        let (_, s3) = call(&server, &env.alice, org, "GET", &format!("/api/v1/agent-skills/{id}"), None).await;
-        let (s, v) = call(&server, &env.alice, org, "POST", &format!("/api/v1/agent-skills/{id}/activate"),
+        let (_, s3) = call(&server, &env.alice, org, "GET", &format!("/api/v1/instructions/{id}"), None).await;
+        let (s, v) = call(&server, &env.alice, org, "POST", &format!("/api/v1/instructions/{id}/activate"),
             Some(json!({ "number": 6, "expected_version": s3["version"] }))).await;
         assert_eq!(s, 200, "{v}");
         let (_, open) = call(&server, &env.alice, org, "GET",
-            "/api/v1/proposals?status=proposed&kind=skill_version", None).await;
+            "/api/v1/proposals?status=proposed&kind=instruction_version", None).await;
         assert_eq!(open["results"].as_array().unwrap().len(), 0, "{open}");
     })
     .await;
@@ -572,7 +572,7 @@ async fn an_llm_text_node_writes_with_the_active_version_of_its_skill() {
                 &alice,
                 org,
                 "GET",
-                &format!("/api/v1/agent-skills/{id}"),
+                &format!("/api/v1/instructions/{id}"),
                 None,
             )
             .await;
@@ -581,7 +581,7 @@ async fn an_llm_text_node_writes_with_the_active_version_of_its_skill() {
                 &alice,
                 org,
                 "PATCH",
-                &format!("/api/v1/agent-skills/{id}"),
+                &format!("/api/v1/instructions/{id}"),
                 Some(json!({ "expected_version": s["version"], "body": "DRAFT TEXT" })),
             )
             .await;
@@ -594,14 +594,14 @@ async fn an_llm_text_node_writes_with_the_active_version_of_its_skill() {
                 &alice,
                 org,
                 "POST",
-                "/api/v1/agent-skills",
-                Some(json!({ "name": "never-active", "body": "x" })),
+                "/api/v1/instructions",
+                Some(json!({ "kind": "skill", "name": "never-active", "body": "x" })),
             )
             .await;
             assert!(other["id"].is_string());
             for (reference, code) in [
-                ("nope", "agent-skill-not-found"),
-                ("never-active", "agent-skill-not-active"),
+                ("nope", "instruction-not-found"),
+                ("never-active", "instruction-not-active"),
             ] {
                 ASKED.lock().unwrap().clear();
                 let res = text(reference).await;
@@ -684,18 +684,18 @@ async fn a_draft_and_the_text_a_person_sent_make_a_revision_tied_to_its_skill() 
         assert_eq!(v["count"], 2, "{v}");
         let r = v["results"].as_array().unwrap().iter().find(|r| r["object_id"] == a1.id.as_str()).unwrap().clone();
         assert_eq!(r["author_id"], bob, "{r}");
-        assert_eq!(r["skill_id"], id.as_str());
-        assert_eq!(r["skill_number"], 1);
+        assert_eq!(r["instruction_id"], id.as_str());
+        assert_eq!(r["instruction_number"], 1);
         assert_eq!(r["ai_model"], "m");
         assert_eq!((r["ai_key"].as_str(), r["final_key"].as_str()), (Some("draft"), Some("content")));
         assert!(r["diff"].as_array().unwrap().iter().any(|o| o["op"] == "insert" && o["text"] == "many thanks"), "{r}");
         assert!(r["distance"].as_f64().unwrap() > 0.0);
         // Filters.
         assert_eq!(get(&format!("?author_id={alice}")).await.1["results"][0]["object_id"], a2.id.as_str());
-        assert_eq!(get(&format!("?skill_id={id}")).await.1["count"], 2);
-        assert_eq!(get(&format!("?skill_id={}", uuid::Uuid::new_v4())).await.1["count"], 0);
+        assert_eq!(get(&format!("?instruction_id={id}")).await.1["count"], 2);
+        assert_eq!(get(&format!("?instruction_id={}", uuid::Uuid::new_v4())).await.1["count"], 0);
         assert_eq!(get("?since=2999-01-01T00:00:00Z").await.1["count"], 0);
-        for bad in ["?skill_id=nope", "?author_id=x", "?since=yesterday"] {
+        for bad in ["?instruction_id=nope", "?author_id=x", "?since=yesterday"] {
             assert_eq!(get(bad).await.0, 400, "{bad}");
         }
         // An object proposal accepted with a corrected text is a revision too, by the decider.
@@ -741,7 +741,7 @@ async fn a_draft_and_the_text_a_person_sent_make_a_revision_tied_to_its_skill() 
         assert_eq!((mine[0]["author_id"].as_i64(), mine[0]["final_text"].as_str()), (Some(alice), Some("Hi Anne!")));
         // The rate of version 1: a2's draft was rewritten by the accepted proposal, so a1, a3
         // and a4 remain; a1 and a4 have a person's final text, both changed.
-        let (s, v) = call(&server, &env.alice, org, "GET", &format!("/api/v1/agent-skills/{id}/stats"), None).await;
+        let (s, v) = call(&server, &env.alice, org, "GET", &format!("/api/v1/instructions/{id}/stats"), None).await;
         assert_eq!(s, 200, "{v}");
         let v = &v["versions"];
         assert_eq!(v[0]["number"], 1);
@@ -761,7 +761,7 @@ async fn a_rule_without_enough_revisions_or_authors_is_refused() {
         let propose = |ids: Vec<String>| {
             let db = db.clone();
             async move {
-                pnex_backend::services::agent_skills::propose(
+                pnex_backend::services::ai_instructions::propose(
                     &db,
                     org,
                     &agent_wrote(),
@@ -773,9 +773,9 @@ async fn a_rule_without_enough_revisions_or_authors_is_refused() {
                 .await
             }
         };
-        use pnex_backend::services::agent_skills::SkillError;
-        let short = |r: Result<uuid::Uuid, SkillError>| match r {
-            Err(SkillError::EvidenceShort {
+        use pnex_backend::services::ai_instructions::InstructionError;
+        let short = |r: Result<uuid::Uuid, InstructionError>| match r {
+            Err(InstructionError::EvidenceShort {
                 revisions, authors, ..
             }) => (revisions, authors),
             other => panic!("{other:?}"),
@@ -792,13 +792,13 @@ async fn a_rule_without_enough_revisions_or_authors_is_refused() {
         );
         use sea_orm::ConnectionTrait;
         db.execute_unprepared(&format!(
-            "UPDATE agent_skills SET min_authors = 3 WHERE id = '{sid}'"
+            "UPDATE ai_instructions SET min_authors = 3 WHERE id = '{sid}'"
         ))
         .await
         .unwrap();
         assert_eq!(short(propose(cited.clone()).await), (3, 2));
         db.execute_unprepared(&format!(
-            "UPDATE agent_skills SET min_authors = 2 WHERE id = '{sid}'"
+            "UPDATE ai_instructions SET min_authors = 2 WHERE id = '{sid}'"
         ))
         .await
         .unwrap();
@@ -904,7 +904,7 @@ async fn the_learning_tools_read_changed_words_and_file_a_draft_with_evidence() 
         };
         let read = execute(
             &deps(R::Member),
-            "skill_revisions",
+            "instruction_revisions",
             &json!({"skill": "follow-up-mail"}),
         )
         .await
@@ -938,25 +938,29 @@ async fn the_learning_tools_read_changed_words_and_file_a_draft_with_evidence() 
         };
         let short = execute(
             &deps(R::Member),
-            "propose_skill_version",
+            "propose_instruction_version",
             &propose(ids[..1].to_vec()),
         )
         .await
         .unwrap_err();
-        assert_eq!(short.code, Some("skill-evidence-short"));
+        assert_eq!(short.code, Some("instruction-evidence-short"));
         let viewer = execute(
             &deps(R::Viewer),
-            "propose_skill_version",
+            "propose_instruction_version",
             &propose(ids.clone()),
         )
         .await
         .unwrap_err();
         assert_eq!(viewer.code, Some("access-denied"), "{}", viewer.message);
-        execute(&deps(R::Member), "propose_skill_version", &propose(ids))
-            .await
-            .unwrap();
+        execute(
+            &deps(R::Member),
+            "propose_instruction_version",
+            &propose(ids),
+        )
+        .await
+        .unwrap();
         let p = proposal_of(&server, &env.alice, org).await;
-        assert_eq!(p["kind"], "skill_version");
+        assert_eq!(p["kind"], "instruction_version");
         assert_eq!(p["origin"], "agent:learner");
     })
     .await;
@@ -1053,7 +1057,7 @@ async fn a_draft_is_replayed_on_the_kept_inputs_and_scored_against_the_sent_text
                 .unwrap();
                 cited.push(format!("{}:content", o.id));
             }
-            let pid = pnex_backend::services::agent_skills::propose(
+            let pid = pnex_backend::services::ai_instructions::propose(
                 &db,
                 org,
                 &agent_wrote(),
@@ -1075,7 +1079,7 @@ async fn a_draft_is_replayed_on_the_kept_inputs_and_scored_against_the_sent_text
                 "Regards".into(),
                 "Regards".into(),
             ];
-            pnex_backend::services::skill_replay::run(&ctx, org, pid)
+            pnex_backend::services::instruction_replay::run(&ctx, org, pid)
                 .await
                 .unwrap();
             let asked = ASKED.lock().unwrap().clone();
@@ -1129,7 +1133,7 @@ async fn the_crm_pack_ships_the_learning_agent_and_its_flow_model_names_it() {
                 .await.unwrap().expect("agent created");
             let id: String = agent.try_get("", "id").unwrap();
             let spec: serde_json::Value = agent.try_get("", "spec").unwrap();
-            assert_eq!((spec["level"].as_str(), &spec["tools"]), (Some("internal"), &json!(["skill_revisions", "propose_skill_version"])));
+            assert_eq!((spec["level"].as_str(), &spec["tools"]), (Some("internal"), &json!(["instruction_revisions", "propose_instruction_version"])));
             let flow = ctx.db.query_one_raw(q("SELECT v.graph FROM flows f JOIN flow_versions v ON v.flow_id = f.id \
                 WHERE f.org_id = $1 AND f.name = 'CRM · skill learning' ORDER BY v.version_number DESC LIMIT 1"))
                 .await.unwrap().expect("flow model created");

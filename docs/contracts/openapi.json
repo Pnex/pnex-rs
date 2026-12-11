@@ -1136,191 +1136,6 @@
         ],
         "type": "object"
       },
-      "AgentSkill": {
-        "properties": {
-          "active_number": {
-            "description": "Number of the text activated last; `None` while every text is a draft.",
-            "format": "int32",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "latest_number": {
-            "description": "Number of the newest text.",
-            "format": "int32",
-            "type": "integer"
-          },
-          "name": {
-            "type": "string"
-          },
-          "updated_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "version": {
-            "description": "Version of the record, for `expected_version`: any change raises it.",
-            "format": "int32",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "description",
-          "version",
-          "latest_number",
-          "created_at",
-          "updated_at"
-        ],
-        "type": "object"
-      },
-      "AgentSkillActivate": {
-        "description": "Activates the text `number`, on the version of the skill that was read.",
-        "properties": {
-          "expected_version": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "number": {
-            "format": "int32",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "number",
-          "expected_version"
-        ],
-        "type": "object"
-      },
-      "AgentSkillCreate": {
-        "description": "A new skill, its text as a first draft.",
-        "properties": {
-          "body": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "name",
-          "body"
-        ],
-        "type": "object"
-      },
-      "AgentSkillReject": {
-        "description": "Rejects a draft, with the reason a person gives (D1139).",
-        "properties": {
-          "reason": {
-            "description": "Why, 1..500 characters.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "reason"
-        ],
-        "type": "object"
-      },
-      "AgentSkillUpdate": {
-        "description": "A change on the version that was read; a new text is a new draft.",
-        "properties": {
-          "body": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "description": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "expected_version": {
-            "format": "int32",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "expected_version"
-        ],
-        "type": "object"
-      },
-      "AgentSkillVersion": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/Provenance"
-          },
-          {
-            "properties": {
-              "activated": {
-                "description": "It was activated once: agents may pin it.",
-                "type": "boolean"
-              },
-              "activated_at": {
-                "format": "date-time",
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "body": {
-                "type": "string"
-              },
-              "created_at": {
-                "format": "date-time",
-                "type": "string"
-              },
-              "number": {
-                "format": "int32",
-                "type": "integer"
-              },
-              "rejected_at": {
-                "description": "A person rejected it (D1139): it never activates. The agent that learns reads the\nreason, so it does not propose the same rule again.",
-                "format": "date-time",
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "rejected_reason": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "sha256": {
-                "description": "`sha256:<hex>` of the body.",
-                "type": "string"
-              }
-            },
-            "required": [
-              "number",
-              "body",
-              "sha256",
-              "activated",
-              "created_at"
-            ],
-            "type": "object"
-          }
-        ],
-        "description": "One text of a skill. A draft until a person activates it."
-      },
       "AgentSpec": {
         "description": "What an agent runs, versioned: every change is a new version.",
         "properties": {
@@ -2096,7 +1911,7 @@
             "$ref": "#/components/schemas/AiPageContext"
           },
           "skill_id": {
-            "description": "Skill of the org (`/agent-skills`) whose active text guides this\nturn (D1071).",
+            "description": "Skill of the org (`/instructions`) whose active text guides this\nturn (D1071).",
             "format": "uuid",
             "type": [
               "string",
@@ -13709,6 +13524,278 @@
         ],
         "type": "object"
       },
+      "Instruction": {
+        "properties": {
+          "active_number": {
+            "description": "Number of the text activated last; `None` while every text is a draft.",
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/InstructionKind"
+          },
+          "latest_number": {
+            "description": "Number of the newest text.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "description": "Version of the record, for `expected_version`: any change raises it.",
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "description",
+          "version",
+          "latest_number",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "InstructionActivate": {
+        "description": "Activates the text `number`, on the version of the skill that was read.",
+        "properties": {
+          "expected_version": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "number": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "number",
+          "expected_version"
+        ],
+        "type": "object"
+      },
+      "InstructionCreate": {
+        "description": "A new instruction, its text as a first draft. The kind never changes afterwards.",
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/InstructionKind"
+          },
+          "name": {
+            "type": "string"
+          },
+          "params": {
+            "description": "Parameters of a prompt text; a skill has none.",
+            "items": {
+              "$ref": "#/components/schemas/NamedParam"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "body"
+        ],
+        "type": "object"
+      },
+      "InstructionKind": {
+        "description": "What an instruction is for (D1171).",
+        "enum": [
+          "prompt",
+          "skill"
+        ],
+        "type": "string"
+      },
+      "InstructionReject": {
+        "description": "Rejects a draft, with the reason a person gives (D1139).",
+        "properties": {
+          "reason": {
+            "description": "Why, 1..500 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
+      "InstructionUpdate": {
+        "description": "A change on the version that was read; a new text is a new draft.",
+        "properties": {
+          "body": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expected_version": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "params": {
+            "description": "New parameters of a prompt: with or without a new text, they make the next draft.",
+            "items": {
+              "$ref": "#/components/schemas/NamedParam"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "expected_version"
+        ],
+        "type": "object"
+      },
+      "InstructionVersion": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          {
+            "properties": {
+              "activated": {
+                "description": "It was activated once: agents may pin it.",
+                "type": "boolean"
+              },
+              "activated_at": {
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "body": {
+                "type": "string"
+              },
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "number": {
+                "format": "int32",
+                "type": "integer"
+              },
+              "params": {
+                "description": "Parameters of a prompt text (D1172); always empty for a skill.",
+                "items": {
+                  "$ref": "#/components/schemas/NamedParam"
+                },
+                "type": "array"
+              },
+              "rejected_at": {
+                "description": "A person rejected it (D1139): it never activates. The agent that learns reads the\nreason, so it does not propose the same rule again.",
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "rejected_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "sha256": {
+                "description": "`sha256:<hex>` of the body.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "number",
+              "body",
+              "sha256",
+              "params",
+              "activated",
+              "created_at"
+            ],
+            "type": "object"
+          }
+        ],
+        "description": "One text of an instruction. A draft until a person activates it."
+      },
+      "InstructionVersionStats": {
+        "description": "Use of one version of a skill (D1142).",
+        "properties": {
+          "changed": {
+            "description": "Of those, the ones a person changed.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "mean_distance": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "number": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "rate": {
+            "description": "`changed / revised`, `None` before any final text.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "revised": {
+            "description": "Of those, the ones with a final text.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "uses": {
+            "description": "Texts it wrote that a pair holds.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "number",
+          "uses",
+          "revised",
+          "changed"
+        ],
+        "type": "object"
+      },
       "InviteMember": {
         "description": "Body of `POST /api/v1/orgs/{id}/invitations`.",
         "properties": {
@@ -21418,78 +21505,6 @@
         ],
         "type": "object"
       },
-      "Paginated_AgentSkill": {
-        "description": "Envelope of a paginated list.",
-        "properties": {
-          "count": {
-            "description": "Total before slicing (filters apply to the count).",
-            "format": "int64",
-            "type": "integer"
-          },
-          "next": {
-            "description": "Link to the next page — `null` on the last page.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "previous": {
-            "description": "Link to the previous page — `null` on the first page.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "results": {
-            "description": "Items of this page.",
-            "items": {
-              "$ref": "#/components/schemas/AgentSkill"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "count",
-          "results"
-        ],
-        "type": "object"
-      },
-      "Paginated_AgentSkillVersion": {
-        "description": "Envelope of a paginated list.",
-        "properties": {
-          "count": {
-            "description": "Total before slicing (filters apply to the count).",
-            "format": "int64",
-            "type": "integer"
-          },
-          "next": {
-            "description": "Link to the next page — `null` on the last page.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "previous": {
-            "description": "Link to the previous page — `null` on the first page.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "results": {
-            "description": "Items of this page.",
-            "items": {
-              "$ref": "#/components/schemas/AgentSkillVersion"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "count",
-          "results"
-        ],
-        "type": "object"
-      },
       "Paginated_AgentToolInfo": {
         "description": "Envelope of a paginated list.",
         "properties": {
@@ -23460,6 +23475,78 @@
             "description": "Items of this page.",
             "items": {
               "$ref": "#/components/schemas/ImageRegistry"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
+      "Paginated_Instruction": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/Instruction"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
+      "Paginated_InstructionVersion": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/InstructionVersion"
             },
             "type": "array"
           }
@@ -29475,7 +29562,7 @@
           "object_erase",
           "tool_call",
           "dataset_mark",
-          "skill_version"
+          "instruction_version"
         ],
         "type": "string"
       },
@@ -30727,22 +30814,22 @@
             "description": "`<object id>:<final property>` for a declared pair, `proposal:<id>` for a\ncorrected proposal: what a learned rule cites.",
             "type": "string"
           },
-          "object_id": {
-            "type": "string"
-          },
-          "skill_id": {
+          "instruction_id": {
             "format": "uuid",
             "type": [
               "string",
               "null"
             ]
           },
-          "skill_number": {
+          "instruction_number": {
             "format": "int32",
             "type": [
               "integer",
               "null"
             ]
+          },
+          "object_id": {
+            "type": "string"
           },
           "type_key": {
             "type": "string"
@@ -33784,63 +33871,17 @@
         "type": "object"
       },
       "SkillStats": {
-        "description": "`GET /agent-skills/{id}/stats`: one row per version that wrote a text.",
+        "description": "`GET /instructions/{id}/stats`: one row per version that wrote a text.",
         "properties": {
           "versions": {
             "items": {
-              "$ref": "#/components/schemas/SkillVersionStats"
+              "$ref": "#/components/schemas/InstructionVersionStats"
             },
             "type": "array"
           }
         },
         "required": [
           "versions"
-        ],
-        "type": "object"
-      },
-      "SkillVersionStats": {
-        "description": "Use of one version of a skill (D1142).",
-        "properties": {
-          "changed": {
-            "description": "Of those, the ones a person changed.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "mean_distance": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "number": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "rate": {
-            "description": "`changed / revised`, `None` before any final text.",
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "revised": {
-            "description": "Of those, the ones with a final text.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "uses": {
-            "description": "Texts it wrote that a pair holds.",
-            "format": "int64",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "number",
-          "uses",
-          "revised",
-          "changed"
         ],
         "type": "object"
       },
@@ -39935,1062 +39976,6 @@
         "summary": "Stop a run",
         "tags": [
           "agent-runs"
-        ]
-      }
-    },
-    "/api/v1/agent-skills": {
-      "get": {
-        "description": "Each skill with the number of its newest text and of its active one. Requires `skills:read`. Paginated (`limit`/`offset`), filtered by `label` (D218).",
-        "operationId": "agent_skills_list",
-        "parameters": [
-          {
-            "description": "Id of the selected organisation; the caller must be a member.",
-            "in": "header",
-            "name": "X-Org-Id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "offset",
-            "required": false,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Label filter `name` / `name:value` (D218), several comma-separated terms all required.",
-            "in": "query",
-            "name": "label",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Part of the name (case-insensitive).",
-            "in": "query",
-            "name": "search",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Paginated_AgentSkill"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "Invalid `label` filter"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "Missing, invalid or expired bearer token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `skills:read`): the caller's role does not grant it"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "List the skills of the org",
-        "tags": [
-          "agents"
-        ],
-        "x-pnex-as-of": "current_only"
-      },
-      "post": {
-        "description": "Creates a skill whose text is its first draft; no agent can use it before a person activates a version. A text shaped like a credential is refused. Requires `skills:write`.",
-        "operationId": "agent_skills_create",
-        "parameters": [
-          {
-            "description": "Id of the selected organisation; the caller must be a member.",
-            "in": "header",
-            "name": "X-Org-Id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AgentSkillCreate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentSkill"
-                }
-              }
-            },
-            "description": "Created"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`field-invalid` (`errors.fields`)"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "Missing, invalid or expired bearer token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `skills:write`): the caller's role does not grant it"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`agent-skill-name-taken`"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`agent-skill-secret`"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Create a skill",
-        "tags": [
-          "agents"
-        ]
-      }
-    },
-    "/api/v1/agent-skills/{id}": {
-      "delete": {
-        "description": "Removes the skill and all its versions. An agent that still pins it can no longer start a run until its record drops it. Requires `agents:delete` (Admin).",
-        "operationId": "agent_skills_delete",
-        "parameters": [
-          {
-            "description": "Id of the selected organisation; the caller must be a member.",
-            "in": "header",
-            "name": "X-Org-Id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Skill id (UUID)",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Deleted"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "Missing, invalid or expired bearer token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `agents:delete`): the caller's role does not grant it"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`agent-skill-not-found`"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Delete a skill",
-        "tags": [
-          "agents"
-        ]
-      },
-      "get": {
-        "description": "Requires `skills:read`.",
-        "operationId": "agent_skills_get",
-        "parameters": [
-          {
-            "description": "Id of the selected organisation; the caller must be a member.",
-            "in": "header",
-            "name": "X-Org-Id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Skill id (UUID)",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentSkill"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "Missing, invalid or expired bearer token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `skills:read`): the caller's role does not grant it"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`agent-skill-not-found`"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Get a skill",
-        "tags": [
-          "agents"
-        ],
-        "x-pnex-as-of": "current_only"
-      },
-      "patch": {
-        "description": "On the version that was read (`expected_version`). A new `body` becomes the next draft; the active version stays until a person activates another. Requires `skills:write`.",
-        "operationId": "agent_skills_update",
-        "parameters": [
-          {
-            "description": "Id of the selected organisation; the caller must be a member.",
-            "in": "header",
-            "name": "X-Org-Id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Skill id (UUID)",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AgentSkillUpdate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentSkill"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`field-invalid` (`errors.fields`)"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "Missing, invalid or expired bearer token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `skills:write`): the caller's role does not grant it"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`agent-skill-not-found`"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`agent-skill-version-conflict` (args `current`)"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`agent-skill-secret`"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Change a skill, a new text being a new draft",
-        "tags": [
-          "agents"
-        ]
-      }
-    },
-    "/api/v1/agent-skills/{id}/activate": {
-      "post": {
-        "description": "A person's decision, after reading its diff: from then on agents may pin this version. Never automatic, whoever wrote the text. On the version of the skill that was read (`expected_version`); a text shaped like a credential is refused. Requires `skills:write`.",
-        "operationId": "agent_skills_activate",
-        "parameters": [
-          {
-            "description": "Id of the selected organisation; the caller must be a member.",
-            "in": "header",
-            "name": "X-Org-Id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Skill id (UUID)",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AgentSkillActivate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentSkill"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "Missing, invalid or expired bearer token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `skills:write`): the caller's role does not grant it"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`agent-skill-not-found`, `agent-skill-version-not-found`"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`agent-skill-version-conflict` (args `current`); `version-needs-review`: an AI text not yet approved"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`agent-skill-secret`"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Activate a version of a skill",
-        "tags": [
-          "agents"
-        ]
-      }
-    },
-    "/api/v1/agent-skills/{id}/diff": {
-      "get": {
-        "description": "Paragraph by paragraph, from `from` to `to`: what a person reads before activating a version. Requires `skills:read`.",
-        "operationId": "agent_skills_diff",
-        "parameters": [
-          {
-            "description": "Id of the selected organisation; the caller must be a member.",
-            "in": "header",
-            "name": "X-Org-Id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Skill id (UUID)",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Number of the older text.",
-            "in": "query",
-            "name": "from",
-            "required": true,
-            "schema": {
-              "format": "int32",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Number of the newer text.",
-            "in": "query",
-            "name": "to",
-            "required": true,
-            "schema": {
-              "format": "int32",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TextDiff"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "Missing, invalid or expired bearer token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `skills:read`): the caller's role does not grant it"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`agent-skill-not-found`, `agent-skill-version-not-found`"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Compare two texts of a skill",
-        "tags": [
-          "agents"
-        ],
-        "x-pnex-as-of": "current_only"
-      }
-    },
-    "/api/v1/agent-skills/{id}/stats": {
-      "get": {
-        "description": "For each version: the AI texts it wrote that a declared pair holds, how many got a final text, how many a person changed, the rate and the mean word distance (agents.md D1142). Requires `skills:read`.",
-        "operationId": "agent_skills_stats",
-        "parameters": [
-          {
-            "description": "Id of the selected organisation; the caller must be a member.",
-            "in": "header",
-            "name": "X-Org-Id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Skill id (UUID)",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SkillStats"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "Missing, invalid or expired bearer token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `skills:read`): the caller's role does not grant it"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`agent-skill-not-found`"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Retouche rate of each version of a skill",
-        "tags": [
-          "agents"
-        ],
-        "x-pnex-as-of": "current_only"
-      }
-    },
-    "/api/v1/agent-skills/{id}/versions": {
-      "get": {
-        "description": "Newest first, each with its text and whether it was ever activated. Requires `skills:read`. Paginated (`limit`/`offset`).",
-        "operationId": "agent_skills_versions_list",
-        "parameters": [
-          {
-            "description": "Id of the selected organisation; the caller must be a member.",
-            "in": "header",
-            "name": "X-Org-Id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Skill id (UUID)",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "offset",
-            "required": false,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Paginated_AgentSkillVersion"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "Missing, invalid or expired bearer token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `skills:read`): the caller's role does not grant it"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`agent-skill-not-found`"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "List the texts of a skill",
-        "tags": [
-          "agents"
-        ],
-        "x-pnex-as-of": "current_only"
-      }
-    },
-    "/api/v1/agent-skills/{id}/versions/{number}": {
-      "get": {
-        "description": "Requires `skills:read`.",
-        "operationId": "agent_skills_versions_get",
-        "parameters": [
-          {
-            "description": "Id of the selected organisation; the caller must be a member.",
-            "in": "header",
-            "name": "X-Org-Id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Skill id (UUID)",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Version number",
-            "in": "path",
-            "name": "number",
-            "required": true,
-            "schema": {
-              "format": "int32",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentSkillVersion"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "Missing, invalid or expired bearer token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `skills:read`): the caller's role does not grant it"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`agent-skill-not-found`, `agent-skill-version-not-found`"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Get one text of a skill",
-        "tags": [
-          "agents"
-        ],
-        "x-pnex-as-of": "current_only"
-      }
-    },
-    "/api/v1/agent-skills/{id}/versions/{number}/reject": {
-      "post": {
-        "description": "A person's decision, with a reason: the draft never activates, and the agent that learns from revisions reads the reason so it does not propose the same rule again (proposals.md D1139). An open proposal of this draft is rejected with it. An activated version cannot be rejected. Requires `skills:write`.",
-        "operationId": "agent_skills_versions_reject",
-        "parameters": [
-          {
-            "description": "Id of the selected organisation; the caller must be a member.",
-            "in": "header",
-            "name": "X-Org-Id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Skill id (UUID)",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Version number",
-            "in": "path",
-            "name": "number",
-            "required": true,
-            "schema": {
-              "format": "int32",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AgentSkillReject"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AgentSkillVersion"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`field-invalid`: `reason` missing or longer than 500 characters, `number` already activated"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "Missing, invalid or expired bearer token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `skills:write`): the caller's role does not grant it"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                }
-              }
-            },
-            "description": "`agent-skill-not-found`, `agent-skill-version-not-found`"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Reject a draft of a skill",
-        "tags": [
-          "agents"
         ]
       }
     },
@@ -74589,6 +73574,1071 @@
         ]
       }
     },
+    "/api/v1/instructions": {
+      "get": {
+        "description": "Each prompt or skill with the number of its newest text and of its active one. Requires `instructions:read`. Paginated (`limit`/`offset`), filtered by `kind` and `label` (D218).",
+        "operationId": "instructions_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Label filter `name` / `name:value` (D218), several comma-separated terms all required.",
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Part of the name (case-insensitive).",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only the prompts or only the skills.",
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/InstructionKind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_Instruction"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `label` filter"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `instructions:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the AI instructions of the org",
+        "tags": [
+          "instructions"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "post": {
+        "description": "Creates a skill whose text is its first draft; no agent can use it before a person activates a version. A text shaped like a credential is refused. Requires `instructions:write`.",
+        "operationId": "instructions_create",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstructionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Instruction"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid` (`errors.fields`)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `instructions:write`): the caller's role does not grant it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`instruction-name-taken`"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`instruction-secret`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a skill",
+        "tags": [
+          "instructions"
+        ]
+      }
+    },
+    "/api/v1/instructions/{id}": {
+      "delete": {
+        "description": "Removes the skill and all its versions. An agent that still pins it can no longer start a run until its record drops it. Requires `agents:delete` (Admin).",
+        "operationId": "instructions_delete",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Skill id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `agents:delete`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`instruction-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a skill",
+        "tags": [
+          "instructions"
+        ]
+      },
+      "get": {
+        "description": "Requires `instructions:read`.",
+        "operationId": "instructions_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Skill id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Instruction"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `instructions:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`instruction-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a skill",
+        "tags": [
+          "instructions"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "patch": {
+        "description": "On the version that was read (`expected_version`). A new `body` becomes the next draft; the active version stays until a person activates another. Requires `instructions:write`.",
+        "operationId": "instructions_update",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Skill id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstructionUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Instruction"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid` (`errors.fields`)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `instructions:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`instruction-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`instruction-version-conflict` (args `current`)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`instruction-secret`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a skill, a new text being a new draft",
+        "tags": [
+          "instructions"
+        ]
+      }
+    },
+    "/api/v1/instructions/{id}/activate": {
+      "post": {
+        "description": "A person's decision, after reading its diff: from then on agents may pin this version. Never automatic, whoever wrote the text. On the version of the skill that was read (`expected_version`); a text shaped like a credential is refused. Requires `instructions:write`.",
+        "operationId": "instructions_activate",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Skill id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstructionActivate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Instruction"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `instructions:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`instruction-not-found`, `instruction-version-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`instruction-version-conflict` (args `current`); `version-needs-review`: an AI text not yet approved"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`instruction-secret`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Activate a version of a skill",
+        "tags": [
+          "instructions"
+        ]
+      }
+    },
+    "/api/v1/instructions/{id}/diff": {
+      "get": {
+        "description": "Paragraph by paragraph, from `from` to `to`: what a person reads before activating a version. Requires `instructions:read`.",
+        "operationId": "instructions_diff",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Skill id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Number of the older text.",
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Number of the newer text.",
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TextDiff"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `instructions:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`instruction-not-found`, `instruction-version-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Compare two texts of a skill",
+        "tags": [
+          "instructions"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/instructions/{id}/stats": {
+      "get": {
+        "description": "For each version: the AI texts it wrote that a declared pair holds, how many got a final text, how many a person changed, the rate and the mean word distance (agents.md D1142). Requires `instructions:read`.",
+        "operationId": "instructions_stats",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Skill id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillStats"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `instructions:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`instruction-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Retouche rate of each version of a skill",
+        "tags": [
+          "instructions"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/instructions/{id}/versions": {
+      "get": {
+        "description": "Newest first, each with its text and whether it was ever activated. Requires `instructions:read`. Paginated (`limit`/`offset`).",
+        "operationId": "instructions_versions_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Skill id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_InstructionVersion"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `instructions:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`instruction-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the texts of a skill",
+        "tags": [
+          "instructions"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/instructions/{id}/versions/{number}": {
+      "get": {
+        "description": "Requires `instructions:read`.",
+        "operationId": "instructions_versions_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Skill id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Version number",
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstructionVersion"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `instructions:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`instruction-not-found`, `instruction-version-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get one text of a skill",
+        "tags": [
+          "instructions"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/instructions/{id}/versions/{number}/reject": {
+      "post": {
+        "description": "A person's decision, with a reason: the draft never activates, and the agent that learns from revisions reads the reason so it does not propose the same rule again (proposals.md D1139). An open proposal of this draft is rejected with it. An activated version cannot be rejected. Requires `instructions:write`.",
+        "operationId": "instructions_versions_reject",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Skill id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Version number",
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstructionReject"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstructionVersion"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid`: `reason` missing or longer than 500 characters, `number` already activated"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `instructions:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`instruction-not-found`, `instruction-version-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reject a draft of a skill",
+        "tags": [
+          "instructions"
+        ]
+      }
+    },
     "/api/v1/invitations": {
       "get": {
         "description": "Invitations addressed to the caller's email, not expired, for orgs the caller is not a member of yet, newest first, paginated. Empty while the identity provider has not verified the email. Not scoped by X-Org-Id.",
@@ -99748,7 +99798,7 @@
     },
     "/api/v1/proposals/{id}/decision": {
       "post": {
-        "description": "`accept` writes what the proposal says through the same checks as the ontology pages (optionally with corrected `values`), provenance `proposal:<id>`; `reject` keeps it with its reason so the same values are never proposed again. Accepting an erasure (`object_erase`, from the retention queue) erases the object's personal data (`POST /ontology/objects/{id}/erase`) and needs a person: never an org rule. Accepting a `tool_call` (a write of an internal agent, D785) runs its exact arguments with the decider's rights; a refusal of the tool keeps it open (409 with the tool's code, or `proposal-tool-failed`). Accepting a `dataset_mark` (personal data detected in a table) marks the table and needs `governance:write`. Accepting a `skill_version` (a skill draft of an agent) activates it, or with `values.body` activates a corrected version, and needs `skills:write`; it fails with `skill-version-stale` once another version became active. Rejecting it needs a `reason`. With approval steps (`approval`), an `accept` short of the last approval is recorded and the proposal stays open, handed to the next step's approvers. Repeating the same decision is harmless. Needs the right to decide proposals and to write the type concerned.",
+        "description": "`accept` writes what the proposal says through the same checks as the ontology pages (optionally with corrected `values`), provenance `proposal:<id>`; `reject` keeps it with its reason so the same values are never proposed again. Accepting an erasure (`object_erase`, from the retention queue) erases the object's personal data (`POST /ontology/objects/{id}/erase`) and needs a person: never an org rule. Accepting a `tool_call` (a write of an internal agent, D785) runs its exact arguments with the decider's rights; a refusal of the tool keeps it open (409 with the tool's code, or `proposal-tool-failed`). Accepting a `dataset_mark` (personal data detected in a table) marks the table and needs `governance:write`. Accepting a `instruction_version` (a skill draft of an agent) activates it, or with `values.body` activates a corrected version, and needs `instructions:write`; it fails with `instruction-version-stale` once another version became active. Rejecting it needs a `reason`. With approval steps (`approval`), an `accept` short of the last approval is recorded and the proposal stays open, handed to the next step's approvers. Repeating the same decision is harmless. Needs the right to decide proposals and to write the type concerned.",
         "operationId": "proposals_decide",
         "parameters": [
           {
@@ -102310,7 +102360,7 @@
             }
           },
           {
-            "description": "Versioned kind: `flow`, `function`, `dashboard`, `tour`, `annotation_layer`, `media_asset`, `doc`, `object_type`, `taxonomy`, `lab_project`, `agent_skill`, `agent`, `environment`, `pipeline`, `ml_model`",
+            "description": "Versioned kind: `flow`, `function`, `dashboard`, `tour`, `annotation_layer`, `media_asset`, `doc`, `object_type`, `taxonomy`, `lab_project`, `ai_instruction`, `agent`, `environment`, `pipeline`, `ml_model`",
             "in": "path",
             "name": "kind",
             "required": true,
@@ -102419,7 +102469,7 @@
           {
             "description": "Only the texts written by a version of this skill.",
             "in": "query",
-            "name": "skill_id",
+            "name": "instruction_id",
             "required": false,
             "schema": {
               "format": "uuid",
@@ -102484,7 +102534,7 @@
                 }
               }
             },
-            "description": "`field-invalid` (`skill_id`, `author_id`, `since`)"
+            "description": "`field-invalid` (`instruction_id`, `author_id`, `since`)"
           },
           "401": {
             "content": {

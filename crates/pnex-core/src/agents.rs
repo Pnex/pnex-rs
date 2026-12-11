@@ -73,7 +73,7 @@ pub struct AgentSpec {
     pub provider_id: Option<String>,
     /// Skills its runs get under `/artifacts/in/skills/`, each at an activated version (D711).
     #[serde(default)]
-    pub skills: Vec<crate::agent_skills::SkillPin>,
+    pub skills: Vec<crate::ai_instructions::SkillPin>,
     /// Internal only: the assistant tools it may call, by name (a closed subset).
     #[serde(default)]
     pub tools: Vec<String>,
@@ -331,7 +331,7 @@ pub fn spec_error(spec: &AgentSpec) -> Option<(&'static str, &'static str)> {
             return Some(("provider_id", "invalid"));
         }
     }
-    if let Some(found) = crate::agent_skills::pins_error(&spec.skills) {
+    if let Some(found) = crate::ai_instructions::pins_error(&spec.skills) {
         return Some(found);
     }
     // The skills arrive under this input name.
@@ -339,7 +339,7 @@ pub fn spec_error(spec: &AgentSpec) -> Option<(&'static str, &'static str)> {
         && spec
             .inputs
             .iter()
-            .any(|i| i == crate::agent_skills::SKILLS_INPUT)
+            .any(|i| i == crate::ai_instructions::SKILLS_INPUT)
     {
         return Some(("inputs", "reserved"));
     }

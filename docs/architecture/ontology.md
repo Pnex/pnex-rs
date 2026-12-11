@@ -814,7 +814,7 @@ Choix de Shan, 2026-12-03. Constats : `docs/journal/audit-2026-12-03-traceabilit
   déployé et de la bonne sorte. Une analyse de média écrit `analysis:<id>`.
 - Une version écrite par un LLM porte `ai_generated` et son modèle (`ai_model`). Un objet et un
   lien gardent la marque de leur dernière écriture, et leur version la recopie.
-- Une écriture IA guidée par une compétence porte aussi `ai_skill` (`<uuid>@<version>`, D1136).
+- Une écriture IA guidée par une compétence porte aussi `ai_instruction` (`<uuid>@<version>`, D1136).
   Un objet garde la marque de chaque propriété dans `property_marks` : date, `source_ref`, modèle et
   compétence. Un trigger la tient à jour. Une écriture sur une autre propriété ne l'efface donc pas.
 - Une version porte son statut de revue, sur le modèle des Pages : `approved_by`, `approved_at`. La

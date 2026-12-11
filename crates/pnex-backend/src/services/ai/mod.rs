@@ -21,6 +21,7 @@ pub mod diagnose;
 pub mod doc_tools;
 pub mod error;
 pub mod frozen;
+pub mod instruction_tools;
 pub mod knowledge;
 pub mod mail_tools;
 pub mod market_tools;
@@ -29,7 +30,6 @@ pub mod ontology_tools;
 pub mod provider;
 pub mod providers;
 pub mod site_tools;
-pub mod skill_tools;
 pub mod tools;
 pub mod usage;
 

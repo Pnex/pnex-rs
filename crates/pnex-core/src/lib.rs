@@ -12,10 +12,10 @@ pub mod agent;
 pub mod agent_chains;
 /// Runs of hosted agents and their LLM gateway (agents.md D731, D732).
 pub mod agent_runs;
-/// Skills of hosted agents: versioned text, activated by a person (D396, D711).
-pub mod agent_skills;
 /// Agents of an org: service accounts with a versioned record of what they run (D757).
 pub mod agents;
+/// Skills of hosted agents: versioned text, activated by a person (D396, D711).
+pub mod ai_instructions;
 /// Edge agent contract (D95).
 /// Applications declared in an org (external-apps.md D433).
 pub mod apps;

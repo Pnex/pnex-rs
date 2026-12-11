@@ -1213,7 +1213,7 @@ pub fn routes() -> Routes {
     summary = "Approve a version",
     description = "Records the caller as approver of a version of a versioned object (an AI version is deployed, activated or run once approved). Idempotent: the first approval is kept. The person who launched an AI write never approves it. Requires the write permission of the kind.",
     params(
-        ("kind" = String, Path, description = "Versioned kind: `flow`, `function`, `dashboard`, `tour`, `annotation_layer`, `media_asset`, `doc`, `object_type`, `taxonomy`, `lab_project`, `agent_skill`, `agent`, `environment`, `pipeline`, `ml_model`"),
+        ("kind" = String, Path, description = "Versioned kind: `flow`, `function`, `dashboard`, `tour`, `annotation_layer`, `media_asset`, `doc`, `object_type`, `taxonomy`, `lab_project`, `ai_instruction`, `agent`, `environment`, `pipeline`, `ml_model`"),
         ("id" = String, Path, description = "Object id within its kind"),
         ("n" = i64, Path, description = "Version number")
     ),

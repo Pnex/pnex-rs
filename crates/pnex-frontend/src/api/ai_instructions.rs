@@ -1,9 +1,11 @@
-//! Skills of hosted agents (`controllers/agent_skills.rs`, agents.md D711).
+//! AI instructions of the org: prompts and skills (`controllers/ai_instructions.rs`,
+//! ai-instructions.md D1171).
 
-use pnex_core::agent_skills::{
-    AgentSkill, AgentSkillActivate, AgentSkillCreate, AgentSkillUpdate, AgentSkillVersion,
-};
 use pnex_core::agents::{Agent, AgentUpdate};
+use pnex_core::ai_instructions::{
+    Instruction, InstructionActivate, InstructionCreate, InstructionKind, InstructionUpdate,
+    InstructionVersion,
+};
 use pnex_core::Paginated;
 
 use crate::api::client;
@@ -15,43 +17,48 @@ fn body<T: serde::Serialize>(input: &T) -> Result<serde_json::Value, ApiError> {
 
 /// `label`: D218 filter (`name` or `name:value`), empty = all.
 pub async fn list(
+    kind: InstructionKind,
     limit: i64,
     offset: i64,
     label: &str,
     search: &str,
-) -> Result<Paginated<AgentSkill>, ApiError> {
-    let query = client::filter_query(&[("label", Some(label)), ("search", Some(search))]);
+) -> Result<Paginated<Instruction>, ApiError> {
+    let query = client::filter_query(&[
+        ("kind", Some(kind.as_str())),
+        ("label", Some(label)),
+        ("search", Some(search)),
+    ]);
     let sep = if query.is_empty() { '?' } else { '&' };
     client::request(
         reqwest::Method::GET,
-        &format!("/api/v1/agent-skills{query}{sep}limit={limit}&offset={offset}"),
+        &format!("/api/v1/instructions{query}{sep}limit={limit}&offset={offset}"),
         None,
     )
     .await
 }
 
-pub async fn create(input: &AgentSkillCreate) -> Result<AgentSkill, ApiError> {
+pub async fn create(input: &InstructionCreate) -> Result<Instruction, ApiError> {
     client::request(
         reqwest::Method::POST,
-        "/api/v1/agent-skills",
+        "/api/v1/instructions",
         Some(body(input)?),
     )
     .await
 }
 
-pub async fn get(id: &str) -> Result<AgentSkill, ApiError> {
+pub async fn get(id: &str) -> Result<Instruction, ApiError> {
     client::request(
         reqwest::Method::GET,
-        &format!("/api/v1/agent-skills/{id}"),
+        &format!("/api/v1/instructions/{id}"),
         None,
     )
     .await
 }
 
-pub async fn update(id: &str, input: &AgentSkillUpdate) -> Result<AgentSkill, ApiError> {
+pub async fn update(id: &str, input: &InstructionUpdate) -> Result<Instruction, ApiError> {
     client::request(
         reqwest::Method::PATCH,
-        &format!("/api/v1/agent-skills/{id}"),
+        &format!("/api/v1/instructions/{id}"),
         Some(body(input)?),
     )
     .await
@@ -60,26 +67,26 @@ pub async fn update(id: &str, input: &AgentSkillUpdate) -> Result<AgentSkill, Ap
 pub async fn delete(id: &str) -> Result<(), ApiError> {
     client::request_opt::<()>(
         reqwest::Method::DELETE,
-        &format!("/api/v1/agent-skills/{id}"),
+        &format!("/api/v1/instructions/{id}"),
         None,
     )
     .await?;
     Ok(())
 }
 
-pub async fn versions(id: &str) -> Result<Paginated<AgentSkillVersion>, ApiError> {
+pub async fn versions(id: &str) -> Result<Paginated<InstructionVersion>, ApiError> {
     client::request(
         reqwest::Method::GET,
-        &format!("/api/v1/agent-skills/{id}/versions?limit=100&offset=0"),
+        &format!("/api/v1/instructions/{id}/versions?limit=100&offset=0"),
         None,
     )
     .await
 }
 
-pub async fn activate(id: &str, input: &AgentSkillActivate) -> Result<AgentSkill, ApiError> {
+pub async fn activate(id: &str, input: &InstructionActivate) -> Result<Instruction, ApiError> {
     client::request(
         reqwest::Method::POST,
-        &format!("/api/v1/agent-skills/{id}/activate"),
+        &format!("/api/v1/instructions/{id}/activate"),
         Some(body(input)?),
     )
     .await

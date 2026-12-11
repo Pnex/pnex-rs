@@ -476,9 +476,9 @@ stateDiagram-v2
   epinglee --> run : entrée skills au claim
 ```
 
-Une compétence est du texte stocké et versionné en base (`agent_skills`, `agent_skill_versions`). V1 couvre la saisie et l'import d'un fichier dans l'UI. Le navigateur lit le `.md` et l'envoie comme nouveau texte. Le format `SKILL.md` n'est pas analysé.
+Une compétence est du texte stocké et versionné en base (`ai_instructions` de sorte `skill`, `ai_instruction_versions`, D1171). V1 couvre la saisie et l'import d'un fichier dans l'UI. Le navigateur lit le `.md` et l'envoie comme nouveau texte. Le format `SKILL.md` n'est pas analysé.
 
-- Toute écriture crée un brouillon. `POST /agent-skills/{id}/activate` prend `number` et `expected_version` et exige `skills:write` (D1143, à coder ; aujourd'hui `agents:write`). L'activation n'est jamais un outil MCP.
+- Toute écriture crée un brouillon. `POST /instructions/{id}/activate` prend `number` et `expected_version` et exige `instructions:write` (D1177). L'activation n'est jamais un outil MCP.
 - La recherche de secrets tourne à l'écriture et à l'activation (`agent-skill-secret`, 422).
 - Une épingle `{ skill_id, version }` vit dans la fiche (`spec.skills`, 20 au plus). Le départ d'un run revérifie l'épingle.
 - Le run reçoit les compétences épinglées comme entrée `skills`, forme tar : `/artifacts/in/skills/<nom>.md`, mode 0444. L'archive est relue en base, rien ne passe par S3. Cette entrée remplace le conteneur `bundle` prévu par D714.
@@ -1021,7 +1021,7 @@ Décisions liées, définies ailleurs : D123, D144 (`ai-assistant.md`, `security
 | Runs | `GET/POST /agent-runs`, `GET /agent-runs/{id}`, `…/logs`, `…/artifacts`, `POST …/stop` | `agents:read`, `agents:run`, `agents:stop` |
 | Chaînes | `GET /agent-chains/{id}`, `POST /agent-chains/{id}/close` | `agents:read`, `agents:stop` |
 | Artefacts | `POST /agent-artifacts?name=`, `GET /agent-artifacts/{id}`, `GET …/content` | `agents:run`, `agents:read`, `agent-artifacts:read` |
-| Compétences | `/agent-skills`, `…/{id}`, `…/activate`, `…/diff`, `…/versions`, `…/versions/{number}`, `…/versions/{number}/reject` (`{reason}`), `…/stats` (D1142, `{versions: [{number, uses, revised, changed, rate, mean_distance}]}`) | `skills:read`, `skills:write`, `agents:delete` (D1143) |
+| Compétences | `/instructions`, `…/{id}`, `…/activate`, `…/diff`, `…/versions`, `…/versions/{number}`, `…/versions/{number}/reject` (`{reason}`), `…/stats` (D1142, `{versions: [{number, uses, revised, changed, rate, mean_distance}]}`) | `instructions:read`, `instructions:write`, `agents:delete` (D1177) |
 | Environnements | `/environments`, `…/versions`, `…/versions/{number}/builds`, `…/builds/{build}` (`activate`, `logs`, `sbom`, `scan`), `…/scans`, `…/isolation`, `/environments/scan-policy` | `environments:read`, `environments:write`, `environments:build`, `environments:delete` |
 | Registres | `/image-registries`, `…/{id}`, `…/{id}/test` | `image-registries:*` |
 | Runners (org) | `GET /runners`, `DELETE /runners/{id}`, `POST /runners/join-tokens`, `GET/POST /runner-jobs` | `runners:*` |

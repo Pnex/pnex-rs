@@ -310,10 +310,10 @@ async fn mcp_serves_tools_with_the_callers_rights() {
             }
         };
         let created = server
-            .post("/api/v1/agent-skills")
+            .post("/api/v1/instructions")
             .add_header("Authorization", format!("Bearer {}", env.alice))
             .add_header("X-Org-Id", org.to_string())
-            .json(&json!({"name": "company-card", "description": "Shape of a company card",
+            .json(&json!({"kind": "skill", "name": "company-card", "description": "Shape of a company card",
                           "body": "Search the company before you create it."}))
             .await;
         assert_eq!(created.status_code(), 201, "{}", created.text());
@@ -321,7 +321,7 @@ async fn mcp_serves_tools_with_the_callers_rights() {
         assert_eq!(prompts(&env.alice).await["result"]["prompts"], json!([]), "a draft is no prompt");
         let id = skill["id"].as_str().unwrap();
         let activated = server
-            .post(&format!("/api/v1/agent-skills/{id}/activate"))
+            .post(&format!("/api/v1/instructions/{id}/activate"))
             .add_header("Authorization", format!("Bearer {}", env.alice))
             .add_header("X-Org-Id", org.to_string())
             .json(&json!({"number": 1, "expected_version": skill["version"]}))

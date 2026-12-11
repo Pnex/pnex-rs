@@ -23,7 +23,7 @@ ADN de PneX : l'IA propose, une personne valide, corrige ou réécrit, et l'éca
 
 - **Garder les deux textes** : toute écriture de l'IA garde son pendant humain (décision, correction, texte final envoyé). Ne jamais écraser l'un par l'autre.
 - **Déclarer la paire** : une fonctionnalité où l'IA écrit déclare sa paire, soit `final_of` sur la propriété finale d'un pack, soit une proposition que la personne peut corriger. Pas de paire = travail non fini.
-- **Apprendre seulement par une compétence versionnée** : l'écart nourrit une compétence (`agent_skills`), par une proposition `skill_version` qu'une personne active après lecture du diff. Jamais de fine-tuning, de mémoire libre, de réglage caché ni d'activation automatique.
+- **Apprendre seulement par une compétence versionnée** : l'écart nourrit une compétence (`ai_instructions`), par une proposition `instruction_version` qu'une personne active après lecture du diff. Jamais de fine-tuning, de mémoire libre, de réglage caché ni d'activation automatique.
 - **Preuves, pas d'impression** : une règle apprise cite ses retouches (3 au moins, de 2 auteurs au moins, vérifié par le serveur). Un rejet garde son motif.
 - **Injection** : l'agent qui apprend lit les diffs humains, jamais le texte complet d'un tiers (mail reçu, document).
 

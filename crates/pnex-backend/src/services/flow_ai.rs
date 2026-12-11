@@ -276,7 +276,7 @@ pub async fn text(ctx: &AppContext, req: &LlmTextRequest) -> Result<LlmTextRespo
     let skill = match req.skill.trim() {
         "" => None,
         r => Some(
-            crate::services::agent_skills::active_by_ref(&ctx.db, req.org_id, r)
+            crate::services::ai_instructions::active_by_ref(&ctx.db, req.org_id, r)
                 .await
                 .map_err(|e| FlowAiError::Invalid(e.to_string()))?
                 .map_err(FlowAiError::Skill)?,
@@ -289,7 +289,7 @@ pub async fn text(ctx: &AppContext, req: &LlmTextRequest) -> Result<LlmTextRespo
 pub async fn write(
     ctx: &AppContext,
     req: &LlmTextRequest,
-    skill: Option<crate::services::agent_skills::ActiveSkill>,
+    skill: Option<crate::services::ai_instructions::ActiveSkill>,
 ) -> Result<LlmTextResponse, FlowAiError> {
     let prompt = req.prompt.trim();
     let data = match &req.data {

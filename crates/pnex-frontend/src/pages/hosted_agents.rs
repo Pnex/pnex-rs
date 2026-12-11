@@ -144,7 +144,7 @@ pub fn HostedAgents() -> Element {
                     RunnersTab { reload }
                 },
                 Tab::Skills => rsx! {
-                    crate::pages::agent_skills::SkillsTab { reload }
+                    crate::pages::ai_instructions::SkillsTab { reload }
                 },
             }
         }

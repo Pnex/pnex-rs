@@ -378,7 +378,7 @@ async fn play(ctx: &AppContext, c: Claimed, journal: &mut Journal) -> Result<End
         return Ok(End::failed(err_codes::AGENT_GATEWAY_NOT_CONFIGURED));
     };
     let task = task_of(db, &store, c.org_id, &plan.inputs).await?;
-    let skills = crate::services::agent_skills::texts_of(db, c.org_id, plan.run)
+    let skills = crate::services::ai_instructions::texts_of(db, c.org_id, plan.run)
         .await
         .map_err(|e| e.to_string())?;
     let grants = crate::services::iam::store::grants(db, c.org_id, plan.account_user, None)

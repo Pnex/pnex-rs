@@ -172,7 +172,7 @@ fn registry() -> &'static [ToolDef] {
             super::market_tools::tools(),
             super::doc_tools::tools(),
             super::site_tools::tools(),
-            super::skill_tools::tools(),
+            super::instruction_tools::tools(),
             super::mail_tools::tools(),
             flow_write_tools(),
         ]
@@ -666,8 +666,12 @@ async fn dispatch(deps: &ToolDeps<'_>, name: &str, args: &Value) -> Result<ToolO
         "try_site_recipe" => super::site_tools::try_site_recipe(deps, args).await,
         "get_site_recipe_run" => super::site_tools::get_site_recipe_run(deps, args).await,
         "propose_site_recipe" => super::site_tools::propose_site_recipe(deps, args).await,
-        "skill_revisions" => super::skill_tools::skill_revisions(deps, args).await,
-        "propose_skill_version" => super::skill_tools::propose_skill_version(deps, args).await,
+        "instruction_revisions" => {
+            super::instruction_tools::instruction_revisions(deps, args).await
+        }
+        "propose_instruction_version" => {
+            super::instruction_tools::propose_instruction_version(deps, args).await
+        }
         "list_mailboxes" => super::mail_tools::list_mailboxes(deps, args).await,
         "list_mails" => super::mail_tools::list_mails(deps, args).await,
         "read_mail" => super::mail_tools::read_mail(deps, args).await,
@@ -1275,8 +1279,8 @@ mod tests {
                 "try_site_recipe",
                 "get_site_recipe_run",
                 "propose_site_recipe",
-                "skill_revisions",
-                "propose_skill_version",
+                "instruction_revisions",
+                "propose_instruction_version",
                 "list_mailboxes",
                 "list_mails",
                 "read_mail",

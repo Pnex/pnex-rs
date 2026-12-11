@@ -1,6 +1,6 @@
 //! Skills of hosted agents (agents.md D711, D396). The org
 //! comes from the principal (R1), permissions are applied by `OrgContext` (R2):
-//! `skills:read` to read, `skills:write` (member, D1143) to write a draft, activate or reject a version,
+//! `instructions:read` to read, `instructions:write` (member, D1143) to write a draft, activate or reject a version,
 //! `agents:delete` to remove. Every text lands as a draft; only a person activates one.
 
 use axum::extract::{Path, Query, State};
@@ -9,9 +9,9 @@ use axum::routing::{get, post};
 use axum::Json;
 use loco_rs::controller::format;
 use loco_rs::prelude::*;
-use pnex_core::agent_skills::{
-    AgentSkill, AgentSkillActivate, AgentSkillCreate, AgentSkillReject, AgentSkillUpdate,
-    AgentSkillVersion,
+use pnex_core::ai_instructions::{
+    Instruction, InstructionActivate, InstructionCreate, InstructionReject, InstructionUpdate,
+    InstructionVersion,
 };
 use pnex_core::err_codes;
 use pnex_core::text_diff::TextDiff;
@@ -19,19 +19,19 @@ use uuid::Uuid;
 
 use crate::auth::OrgContext;
 use crate::controllers::pagination::{self, PageParams};
-use crate::services::agent_skills::{self, SkillError};
+use crate::services::ai_instructions::{self, InstructionError};
 
 pub fn routes() -> Routes {
     Routes::new()
         .prefix("/api/v1")
-        .add("/agent-skills", get(list).post(create))
-        .add("/agent-skills/{id}", get(one).patch(update).delete(remove))
-        .add("/agent-skills/{id}/versions", get(versions))
-        .add("/agent-skills/{id}/versions/{number}", get(version))
-        .add("/agent-skills/{id}/diff", get(diff))
-        .add("/agent-skills/{id}/stats", get(stats))
-        .add("/agent-skills/{id}/activate", post(activate))
-        .add("/agent-skills/{id}/versions/{number}/reject", post(reject))
+        .add("/instructions", get(list).post(create))
+        .add("/instructions/{id}", get(one).patch(update).delete(remove))
+        .add("/instructions/{id}/versions", get(versions))
+        .add("/instructions/{id}/versions/{number}", get(version))
+        .add("/instructions/{id}/diff", get(diff))
+        .add("/instructions/{id}/stats", get(stats))
+        .add("/instructions/{id}/activate", post(activate))
+        .add("/instructions/{id}/versions/{number}/reject", post(reject))
 }
 
 pub fn openapi() -> utoipa::openapi::OpenApi {
@@ -41,14 +41,14 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             list, create, one, update, remove, versions, version, diff, activate, reject, stats
         ),
         components(schemas(
-            AgentSkill,
-            AgentSkillCreate,
-            AgentSkillUpdate,
-            AgentSkillVersion,
-            AgentSkillActivate,
-            AgentSkillReject,
-            pnex_core::agent_skills::SkillPin,
-            pnex_core::revisions::SkillVersionStats,
+            Instruction,
+            InstructionCreate,
+            InstructionUpdate,
+            InstructionVersion,
+            InstructionActivate,
+            InstructionReject,
+            pnex_core::ai_instructions::SkillPin,
+            pnex_core::revisions::InstructionVersionStats,
             pnex_core::revisions::SkillStats
         ))
     )]
@@ -56,60 +56,62 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
     <Doc as utoipa::OpenApi>::openapi()
 }
 
-pub(crate) fn skill_error(e: SkillError) -> Result<Response> {
+pub(crate) fn skill_error(e: InstructionError) -> Result<Response> {
     Err(match e {
-        SkillError::Invalid { field, token } => return Ok(super::field_error(&field, &token)),
-        SkillError::NotFound => super::coded_error(
+        InstructionError::Invalid { field, token } => {
+            return Ok(super::field_error(&field, &token))
+        }
+        InstructionError::NotFound => super::coded_error(
             StatusCode::NOT_FOUND,
-            err_codes::AGENT_SKILL_NOT_FOUND,
+            err_codes::INSTRUCTION_NOT_FOUND,
             "Skill not found.",
             None,
         ),
-        SkillError::VersionNotFound => super::coded_error(
+        InstructionError::VersionNotFound => super::coded_error(
             StatusCode::NOT_FOUND,
-            err_codes::AGENT_SKILL_VERSION_NOT_FOUND,
+            err_codes::INSTRUCTION_VERSION_NOT_FOUND,
             "The skill has no version with this number.",
             None,
         ),
-        SkillError::NameTaken => super::coded_error(
+        InstructionError::NameTaken => super::coded_error(
             StatusCode::CONFLICT,
-            err_codes::AGENT_SKILL_NAME_TAKEN,
+            err_codes::INSTRUCTION_NAME_TAKEN,
             "A skill of the org already has this name.",
             None,
         ),
-        SkillError::VersionConflict { current } => super::coded_error(
+        InstructionError::VersionConflict { current } => super::coded_error(
             StatusCode::CONFLICT,
-            err_codes::AGENT_SKILL_VERSION_CONFLICT,
+            err_codes::INSTRUCTION_VERSION_CONFLICT,
             "The skill changed since it was read; reload it.",
             Some(serde_json::json!({ "current": current.to_string() })),
         ),
-        SkillError::Secret => super::coded_error(
+        InstructionError::Secret => super::coded_error(
             StatusCode::UNPROCESSABLE_ENTITY,
-            err_codes::AGENT_SKILL_SECRET,
+            err_codes::INSTRUCTION_SECRET,
             "The text holds what looks like a credential; a skill never carries a secret.",
             None,
         ),
-        SkillError::NeedsReview => super::coded_error(
+        InstructionError::NeedsReview => super::coded_error(
             StatusCode::CONFLICT,
             err_codes::VERSION_NEEDS_REVIEW,
             "an AI text is activated once a person approved it",
             None,
         ),
-        SkillError::Rejected => super::coded_error(
+        InstructionError::Rejected => super::coded_error(
             StatusCode::CONFLICT,
-            err_codes::AGENT_SKILL_VERSION_REJECTED,
+            err_codes::INSTRUCTION_VERSION_REJECTED,
             "A rejected version never activates; write a new draft.",
             None,
         ),
-        SkillError::Stale { active } => super::coded_error(
+        InstructionError::Stale { active } => super::coded_error(
             StatusCode::CONFLICT,
-            err_codes::SKILL_VERSION_STALE,
+            err_codes::INSTRUCTION_VERSION_STALE,
             "The active version changed since this draft was proposed.",
             Some(serde_json::json!({
                 "active": active.map_or_else(String::new, |n| n.to_string())
             })),
         ),
-        SkillError::EvidenceShort {
+        InstructionError::EvidenceShort {
             rule,
             revisions,
             authors,
@@ -117,7 +119,7 @@ pub(crate) fn skill_error(e: SkillError) -> Result<Response> {
             min_authors,
         } => super::coded_error(
             StatusCode::UNPROCESSABLE_ENTITY,
-            err_codes::SKILL_EVIDENCE_SHORT,
+            err_codes::INSTRUCTION_EVIDENCE_SHORT,
             "A rule cites fewer revisions or authors than the skill asks.",
             Some(serde_json::json!({
                 "rule": rule.to_string(), "revisions": revisions.to_string(),
@@ -125,8 +127,8 @@ pub(crate) fn skill_error(e: SkillError) -> Result<Response> {
                 "min_authors": min_authors.to_string(),
             })),
         ),
-        SkillError::Proposal(e) => return super::ontology::onto_error(e),
-        SkillError::Db(e) => {
+        InstructionError::Proposal(e) => return super::ontology::onto_error(e),
+        InstructionError::Db(e) => {
             tracing::error!(error = %e, "agent skill database error");
             Error::InternalServerError
         }
@@ -144,6 +146,13 @@ struct PageQuery {
 
 #[derive(serde::Deserialize, utoipa::IntoParams)]
 #[into_params(parameter_in = Query)]
+struct KindQuery {
+    /// Only the prompts or only the skills.
+    kind: Option<pnex_core::ai_instructions::InstructionKind>,
+}
+
+#[derive(serde::Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
 struct DiffQuery {
     /// Number of the older text.
     from: i32,
@@ -151,17 +160,17 @@ struct DiffQuery {
     to: i32,
 }
 
-/// `GET /api/v1/agent-skills`
+/// `GET /api/v1/instructions`
 #[utoipa::path(
     get,
-    path = "/api/v1/agent-skills",
-    tag = "agents",
-    operation_id = "agent_skills_list",
-    summary = "List the skills of the org",
-    description = "Each skill with the number of its newest text and of its active one. Requires `skills:read`. Paginated (`limit`/`offset`), filtered by `label` (D218).",
-    params(pagination::LabeledPageQuery),
+    path = "/api/v1/instructions",
+    tag = "instructions",
+    operation_id = "instructions_list",
+    summary = "List the AI instructions of the org",
+    description = "Each prompt or skill with the number of its newest text and of its active one. Requires `instructions:read`. Paginated (`limit`/`offset`), filtered by `kind` and `label` (D218).",
+    params(pagination::LabeledPageQuery, KindQuery),
     responses(
-        (status = 200, body = pnex_core::Paginated<AgentSkill>),
+        (status = 200, body = pnex_core::Paginated<Instruction>),
         (status = 400, description = "Invalid `label` filter", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
     ),
@@ -171,69 +180,75 @@ async fn list(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Query(q): Query<pagination::LabeledPageQuery>,
+    Query(k): Query<KindQuery>,
 ) -> Result<Response> {
     let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
     let only = match q
-        .uuids(&ctx.db, org.org.id, pnex_core::resources::KIND_AGENT_SKILL)
+        .uuids(&ctx.db, org.org.id, pnex_core::resources::KIND_INSTRUCTION)
         .await
     {
         Ok(only) => only,
         Err(resp) => return Ok(resp),
     };
-    let (count, rows) = agent_skills::list(&ctx.db, org.org.id, only, page.limit, page.offset)
-        .await
-        .map_err(Error::DB)?;
+    let (count, rows) =
+        ai_instructions::list(&ctx.db, org.org.id, k.kind, only, page.limit, page.offset)
+            .await
+            .map_err(Error::DB)?;
+    let mut filters = q.filters();
+    if let Some(kind) = k.kind {
+        filters.push(("kind".into(), kind.as_str().into()));
+    }
     format::json(pagination::envelope(
-        "/api/v1/agent-skills",
-        &q.filters(),
+        "/api/v1/instructions",
+        &filters,
         page,
         count,
         rows,
     ))
 }
 
-/// `POST /api/v1/agent-skills`
+/// `POST /api/v1/instructions`
 #[utoipa::path(
     post,
-    path = "/api/v1/agent-skills",
-    tag = "agents",
-    operation_id = "agent_skills_create",
+    path = "/api/v1/instructions",
+    tag = "instructions",
+    operation_id = "instructions_create",
     summary = "Create a skill",
-    description = "Creates a skill whose text is its first draft; no agent can use it before a person activates a version. A text shaped like a credential is refused. Requires `skills:write`.",
-    request_body = AgentSkillCreate,
+    description = "Creates a skill whose text is its first draft; no agent can use it before a person activates a version. A text shaped like a credential is refused. Requires `instructions:write`.",
+    request_body = InstructionCreate,
     responses(
-        (status = 201, body = AgentSkill),
+        (status = 201, body = Instruction),
         (status = 400, description = "`field-invalid` (`errors.fields`)", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`agent-skill-name-taken`", body = crate::openapi::ErrorDetail),
-        (status = 422, description = "`agent-skill-secret`", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`instruction-name-taken`", body = crate::openapi::ErrorDetail),
+        (status = 422, description = "`instruction-secret`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
 async fn create(
     State(ctx): State<AppContext>,
     org: OrgContext,
-    Json(body): Json<AgentSkillCreate>,
+    Json(body): Json<InstructionCreate>,
 ) -> Result<Response> {
-    match agent_skills::create(&ctx.db, org.org.id, org.auth.user.id, &body).await {
+    match ai_instructions::create(&ctx.db, org.org.id, org.auth.user.id, &body).await {
         Ok(s) => Ok((StatusCode::CREATED, Json(s)).into_response()),
         Err(e) => skill_error(e),
     }
 }
 
-/// `GET /api/v1/agent-skills/{id}`
+/// `GET /api/v1/instructions/{id}`
 #[utoipa::path(
     get,
-    path = "/api/v1/agent-skills/{id}",
-    tag = "agents",
-    operation_id = "agent_skills_get",
+    path = "/api/v1/instructions/{id}",
+    tag = "instructions",
+    operation_id = "instructions_get",
     summary = "Get a skill",
-    description = "Requires `skills:read`.",
+    description = "Requires `instructions:read`.",
     params(("id" = String, Path, format = "uuid", description = "Skill id (UUID)")),
     responses(
-        (status = 200, body = AgentSkill),
+        (status = 200, body = Instruction),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "`agent-skill-not-found`", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "`instruction-not-found`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -242,29 +257,29 @@ async fn one(
     org: OrgContext,
     Path(id): Path<Uuid>,
 ) -> Result<Response> {
-    match agent_skills::get(&ctx.db, org.org.id, id).await {
+    match ai_instructions::get(&ctx.db, org.org.id, id).await {
         Ok(s) => format::json(s),
         Err(e) => skill_error(e),
     }
 }
 
-/// `PATCH /api/v1/agent-skills/{id}`
+/// `PATCH /api/v1/instructions/{id}`
 #[utoipa::path(
     patch,
-    path = "/api/v1/agent-skills/{id}",
-    tag = "agents",
-    operation_id = "agent_skills_update",
+    path = "/api/v1/instructions/{id}",
+    tag = "instructions",
+    operation_id = "instructions_update",
     summary = "Change a skill, a new text being a new draft",
-    description = "On the version that was read (`expected_version`). A new `body` becomes the next draft; the active version stays until a person activates another. Requires `skills:write`.",
+    description = "On the version that was read (`expected_version`). A new `body` becomes the next draft; the active version stays until a person activates another. Requires `instructions:write`.",
     params(("id" = String, Path, format = "uuid", description = "Skill id (UUID)")),
-    request_body = AgentSkillUpdate,
+    request_body = InstructionUpdate,
     responses(
-        (status = 200, body = AgentSkill),
+        (status = 200, body = Instruction),
         (status = 400, description = "`field-invalid` (`errors.fields`)", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "`agent-skill-not-found`", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`agent-skill-version-conflict` (args `current`)", body = crate::openapi::ErrorDetail),
-        (status = 422, description = "`agent-skill-secret`", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "`instruction-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`instruction-version-conflict` (args `current`)", body = crate::openapi::ErrorDetail),
+        (status = 422, description = "`instruction-secret`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -272,27 +287,27 @@ async fn update(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<Uuid>,
-    Json(body): Json<AgentSkillUpdate>,
+    Json(body): Json<InstructionUpdate>,
 ) -> Result<Response> {
-    match agent_skills::update(&ctx.db, org.org.id, org.auth.user.id, id, &body).await {
+    match ai_instructions::update(&ctx.db, org.org.id, org.auth.user.id, id, &body).await {
         Ok(s) => format::json(s),
         Err(e) => skill_error(e),
     }
 }
 
-/// `DELETE /api/v1/agent-skills/{id}`
+/// `DELETE /api/v1/instructions/{id}`
 #[utoipa::path(
     delete,
-    path = "/api/v1/agent-skills/{id}",
-    tag = "agents",
-    operation_id = "agent_skills_delete",
+    path = "/api/v1/instructions/{id}",
+    tag = "instructions",
+    operation_id = "instructions_delete",
     summary = "Delete a skill",
     description = "Removes the skill and all its versions. An agent that still pins it can no longer start a run until its record drops it. Requires `agents:delete` (Admin).",
     params(("id" = String, Path, format = "uuid", description = "Skill id (UUID)")),
     responses(
         (status = 204, description = "Deleted"),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "`agent-skill-not-found`", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "`instruction-not-found`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -301,25 +316,25 @@ async fn remove(
     org: OrgContext,
     Path(id): Path<Uuid>,
 ) -> Result<Response> {
-    match agent_skills::delete(&ctx.db, org.org.id, id).await {
+    match ai_instructions::delete(&ctx.db, org.org.id, id).await {
         Ok(()) => Ok(StatusCode::NO_CONTENT.into_response()),
         Err(e) => skill_error(e),
     }
 }
 
-/// `GET /api/v1/agent-skills/{id}/versions`
+/// `GET /api/v1/instructions/{id}/versions`
 #[utoipa::path(
     get,
-    path = "/api/v1/agent-skills/{id}/versions",
-    tag = "agents",
-    operation_id = "agent_skills_versions_list",
+    path = "/api/v1/instructions/{id}/versions",
+    tag = "instructions",
+    operation_id = "instructions_versions_list",
     summary = "List the texts of a skill",
-    description = "Newest first, each with its text and whether it was ever activated. Requires `skills:read`. Paginated (`limit`/`offset`).",
+    description = "Newest first, each with its text and whether it was ever activated. Requires `instructions:read`. Paginated (`limit`/`offset`).",
     params(("id" = String, Path, format = "uuid", description = "Skill id (UUID)"), PageQuery),
     responses(
-        (status = 200, body = pnex_core::Paginated<AgentSkillVersion>),
+        (status = 200, body = pnex_core::Paginated<InstructionVersion>),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "`agent-skill-not-found`", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "`instruction-not-found`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -330,9 +345,9 @@ async fn versions(
     Query(q): Query<PageQuery>,
 ) -> Result<Response> {
     let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
-    match agent_skills::versions(&ctx.db, org.org.id, id, page.limit, page.offset).await {
+    match ai_instructions::versions(&ctx.db, org.org.id, id, page.limit, page.offset).await {
         Ok((count, rows)) => format::json(pagination::envelope(
-            &format!("/api/v1/agent-skills/{id}/versions"),
+            &format!("/api/v1/instructions/{id}/versions"),
             &[],
             page,
             count,
@@ -342,22 +357,22 @@ async fn versions(
     }
 }
 
-/// `GET /api/v1/agent-skills/{id}/versions/{number}`
+/// `GET /api/v1/instructions/{id}/versions/{number}`
 #[utoipa::path(
     get,
-    path = "/api/v1/agent-skills/{id}/versions/{number}",
-    tag = "agents",
-    operation_id = "agent_skills_versions_get",
+    path = "/api/v1/instructions/{id}/versions/{number}",
+    tag = "instructions",
+    operation_id = "instructions_versions_get",
     summary = "Get one text of a skill",
-    description = "Requires `skills:read`.",
+    description = "Requires `instructions:read`.",
     params(
         ("id" = String, Path, format = "uuid", description = "Skill id (UUID)"),
         ("number" = i32, Path, description = "Version number")
     ),
     responses(
-        (status = 200, body = AgentSkillVersion),
+        (status = 200, body = InstructionVersion),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "`agent-skill-not-found`, `agent-skill-version-not-found`", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "`instruction-not-found`, `instruction-version-not-found`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -366,25 +381,25 @@ async fn version(
     org: OrgContext,
     Path((id, number)): Path<(Uuid, i32)>,
 ) -> Result<Response> {
-    match agent_skills::version(&ctx.db, org.org.id, id, number).await {
+    match ai_instructions::version(&ctx.db, org.org.id, id, number).await {
         Ok(v) => format::json(v),
         Err(e) => skill_error(e),
     }
 }
 
-/// `GET /api/v1/agent-skills/{id}/diff`
+/// `GET /api/v1/instructions/{id}/diff`
 #[utoipa::path(
     get,
-    path = "/api/v1/agent-skills/{id}/diff",
-    tag = "agents",
-    operation_id = "agent_skills_diff",
+    path = "/api/v1/instructions/{id}/diff",
+    tag = "instructions",
+    operation_id = "instructions_diff",
     summary = "Compare two texts of a skill",
-    description = "Paragraph by paragraph, from `from` to `to`: what a person reads before activating a version. Requires `skills:read`.",
+    description = "Paragraph by paragraph, from `from` to `to`: what a person reads before activating a version. Requires `instructions:read`.",
     params(("id" = String, Path, format = "uuid", description = "Skill id (UUID)"), DiffQuery),
     responses(
         (status = 200, body = TextDiff),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "`agent-skill-not-found`, `agent-skill-version-not-found`", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "`instruction-not-found`, `instruction-version-not-found`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -394,28 +409,28 @@ async fn diff(
     Path(id): Path<Uuid>,
     Query(q): Query<DiffQuery>,
 ) -> Result<Response> {
-    match agent_skills::diff(&ctx.db, org.org.id, id, q.from, q.to).await {
+    match ai_instructions::diff(&ctx.db, org.org.id, id, q.from, q.to).await {
         Ok(d) => format::json(d),
         Err(e) => skill_error(e),
     }
 }
 
-/// `POST /api/v1/agent-skills/{id}/activate`
+/// `POST /api/v1/instructions/{id}/activate`
 #[utoipa::path(
     post,
-    path = "/api/v1/agent-skills/{id}/activate",
-    tag = "agents",
-    operation_id = "agent_skills_activate",
+    path = "/api/v1/instructions/{id}/activate",
+    tag = "instructions",
+    operation_id = "instructions_activate",
     summary = "Activate a version of a skill",
-    description = "A person's decision, after reading its diff: from then on agents may pin this version. Never automatic, whoever wrote the text. On the version of the skill that was read (`expected_version`); a text shaped like a credential is refused. Requires `skills:write`.",
+    description = "A person's decision, after reading its diff: from then on agents may pin this version. Never automatic, whoever wrote the text. On the version of the skill that was read (`expected_version`); a text shaped like a credential is refused. Requires `instructions:write`.",
     params(("id" = String, Path, format = "uuid", description = "Skill id (UUID)")),
-    request_body = AgentSkillActivate,
+    request_body = InstructionActivate,
     responses(
-        (status = 200, body = AgentSkill),
+        (status = 200, body = Instruction),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "`agent-skill-not-found`, `agent-skill-version-not-found`", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`agent-skill-version-conflict` (args `current`); `version-needs-review`: an AI text not yet approved", body = crate::openapi::ErrorDetail),
-        (status = 422, description = "`agent-skill-secret`", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "`instruction-not-found`, `instruction-version-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`instruction-version-conflict` (args `current`); `version-needs-review`: an AI text not yet approved", body = crate::openapi::ErrorDetail),
+        (status = 422, description = "`instruction-secret`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -423,31 +438,31 @@ async fn activate(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<Uuid>,
-    Json(body): Json<AgentSkillActivate>,
+    Json(body): Json<InstructionActivate>,
 ) -> Result<Response> {
-    match agent_skills::activate(&ctx.db, org.org.id, org.auth.user.id, id, &body).await {
+    match ai_instructions::activate(&ctx.db, org.org.id, org.auth.user.id, id, &body).await {
         Ok(s) => format::json(s),
         Err(e) => skill_error(e),
     }
 }
 
-/// `POST /api/v1/agent-skills/{id}/versions/{number}/reject`
+/// `POST /api/v1/instructions/{id}/versions/{number}/reject`
 #[utoipa::path(
     post,
-    path = "/api/v1/agent-skills/{id}/versions/{number}/reject",
-    tag = "agents",
-    operation_id = "agent_skills_versions_reject",
+    path = "/api/v1/instructions/{id}/versions/{number}/reject",
+    tag = "instructions",
+    operation_id = "instructions_versions_reject",
     summary = "Reject a draft of a skill",
-    description = "A person's decision, with a reason: the draft never activates, and the agent that learns from revisions reads the reason so it does not propose the same rule again (proposals.md D1139). An open proposal of this draft is rejected with it. An activated version cannot be rejected. Requires `skills:write`.",
+    description = "A person's decision, with a reason: the draft never activates, and the agent that learns from revisions reads the reason so it does not propose the same rule again (proposals.md D1139). An open proposal of this draft is rejected with it. An activated version cannot be rejected. Requires `instructions:write`.",
     params(
         ("id" = String, Path, format = "uuid", description = "Skill id (UUID)"),
         ("number" = i32, Path, description = "Version number")
     ),
-    request_body = AgentSkillReject,
+    request_body = InstructionReject,
     responses(
-        (status = 200, body = AgentSkillVersion),
+        (status = 200, body = InstructionVersion),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "`agent-skill-not-found`, `agent-skill-version-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`instruction-not-found`, `instruction-version-not-found`", body = crate::openapi::ErrorDetail),
         (status = 400, description = "`field-invalid`: `reason` missing or longer than 500 characters, `number` already activated", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -456,9 +471,9 @@ async fn reject(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path((id, number)): Path<(Uuid, i32)>,
-    Json(body): Json<AgentSkillReject>,
+    Json(body): Json<InstructionReject>,
 ) -> Result<Response> {
-    match agent_skills::reject(
+    match ai_instructions::reject(
         &ctx.db,
         org.org.id,
         org.auth.user.id,
@@ -473,19 +488,19 @@ async fn reject(
     }
 }
 
-/// `GET /api/v1/agent-skills/{id}/stats`
+/// `GET /api/v1/instructions/{id}/stats`
 #[utoipa::path(
     get,
-    path = "/api/v1/agent-skills/{id}/stats",
-    tag = "agents",
-    operation_id = "agent_skills_stats",
+    path = "/api/v1/instructions/{id}/stats",
+    tag = "instructions",
+    operation_id = "instructions_stats",
     summary = "Retouche rate of each version of a skill",
-    description = "For each version: the AI texts it wrote that a declared pair holds, how many got a final text, how many a person changed, the rate and the mean word distance (agents.md D1142). Requires `skills:read`.",
+    description = "For each version: the AI texts it wrote that a declared pair holds, how many got a final text, how many a person changed, the rate and the mean word distance (agents.md D1142). Requires `instructions:read`.",
     params(("id" = String, Path, format = "uuid", description = "Skill id (UUID)")),
     responses(
         (status = 200, body = pnex_core::revisions::SkillStats),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "`agent-skill-not-found`", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "`instruction-not-found`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -494,7 +509,7 @@ async fn stats(
     org: OrgContext,
     Path(id): Path<Uuid>,
 ) -> Result<Response> {
-    if let Err(e) = agent_skills::get(&ctx.db, org.org.id, id).await {
+    if let Err(e) = ai_instructions::get(&ctx.db, org.org.id, id).await {
         return skill_error(e);
     }
     let versions = crate::services::revisions::skill_stats(&ctx.db, org.org.id, id)

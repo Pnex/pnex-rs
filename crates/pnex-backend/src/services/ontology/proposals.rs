@@ -136,7 +136,7 @@ pub async fn propose_by<C: ConnectionTrait>(
         | ProposalKind::LinkClose
         | ProposalKind::ObjectErase
         | ProposalKind::DatasetMark
-        | ProposalKind::SkillVersion => needs("target_id", &p.target_id)?,
+        | ProposalKind::InstructionVersion => needs("target_id", &p.target_id)?,
         ProposalKind::VoiceSpan => return Err(invalid("kind", FIELD_INVALID)),
         ProposalKind::ToolCall => {
             if p.values
@@ -853,8 +853,8 @@ async fn apply<C: ConnectionTrait>(
         | ProposalKind::ObjectErase
         | ProposalKind::ToolCall
         | ProposalKind::DatasetMark
-        // A draft of a skill is activated through `agent_skills::decide_proposal` (D1138).
-        | ProposalKind::SkillVersion => return Err(invalid("kind", FIELD_INVALID)),
+        // A draft of a skill is activated through `ai_instructions::decide_proposal` (D1138).
+        | ProposalKind::InstructionVersion => return Err(invalid("kind", FIELD_INVALID)),
         ProposalKind::CaseEvent => {
             let case_id = text("target_id")
                 .and_then(|t| Uuid::parse_str(&t).ok())

@@ -7,7 +7,7 @@
 pub mod access;
 pub mod admin_status;
 /// Skills tab of the Agents page (D711).
-pub mod agent_skills;
+pub mod ai_instructions;
 pub mod annotations;
 pub mod apps;
 pub mod auth_callback;

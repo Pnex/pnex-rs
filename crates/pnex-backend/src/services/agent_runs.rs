@@ -545,7 +545,7 @@ pub async fn sandbox_input(
     let caches: Vec<pnex_core::agent_runs::RunCache> =
         serde_json::from_value(row.try_get("", "caches").ok()?).ok()?;
     // The skills pinned by its agent come as one more input (D711).
-    let skills = crate::services::agent_skills::bundle_of(db, org_id, job)
+    let skills = crate::services::ai_instructions::bundle_of(db, org_id, job)
         .await
         .ok()?;
     let nothing = inputs.is_empty() && outputs.is_empty() && caches.is_empty() && skills.is_none();
@@ -570,7 +570,7 @@ pub async fn sandbox_input(
         ins.extend(
             skills
                 .as_deref()
-                .map(crate::services::agent_skills::sandbox_entry),
+                .map(crate::services::ai_instructions::sandbox_entry),
         );
         Some(SandboxArtifacts {
             url: format!("{gateway}/api/v1/agent-transfer"),

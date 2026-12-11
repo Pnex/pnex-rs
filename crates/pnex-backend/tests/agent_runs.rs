@@ -1477,8 +1477,8 @@ async fn a_run_gets_the_pinned_skills_of_its_agent_never_a_draft() {
                 &env.alice,
                 org,
                 "POST",
-                "/api/v1/agent-skills",
-                Some(json!({ "name": name, "body": body })),
+                "/api/v1/instructions",
+                Some(json!({ "kind": "skill", "name": name, "body": body })),
             )
             .await;
             assert_eq!(s, 201, "{skill}");
@@ -1490,19 +1490,41 @@ async fn a_run_gets_the_pinned_skills_of_its_agent_never_a_draft() {
             &env.alice,
             org,
             "POST",
-            &format!("/api/v1/agent-skills/{review}/activate"),
+            &format!("/api/v1/instructions/{review}/activate"),
             Some(json!({ "number": 1, "expected_version": 1 })),
         )
         .await;
         assert_eq!(s, 200, "{a}");
         // A newer draft of the same skill, never activated.
         let res = server
-            .patch(&format!("/api/v1/agent-skills/{review}"))
+            .patch(&format!("/api/v1/instructions/{review}"))
             .add_header("Authorization", format!("Bearer {}", env.alice))
             .add_header("X-Org-Id", org.to_string())
             .json(&json!({ "expected_version": 2, "body": "Newer draft." }))
             .await;
         assert_eq!(res.status_code().as_u16(), 200, "{}", res.text());
+
+        // An active prompt is never pinned as a skill (ai-instructions.md D1171).
+        let (_, prompt) = call(
+            &server,
+            &env.alice,
+            org,
+            "POST",
+            "/api/v1/instructions",
+            Some(json!({ "kind": "prompt", "name": "mail", "body": "Write it." })),
+        )
+        .await;
+        let prompt = prompt["id"].as_str().unwrap().to_string();
+        let (s, _) = call(
+            &server,
+            &env.alice,
+            org,
+            "POST",
+            &format!("/api/v1/instructions/{prompt}/activate"),
+            Some(json!({ "number": 1, "expected_version": 1 })),
+        )
+        .await;
+        assert_eq!(s, 200);
 
         let agent = |skills: Value, inputs: Value| {
             json!({ "name": "reviewer", "spec": {
@@ -1524,6 +1546,11 @@ async fn a_run_gets_the_pinned_skills_of_its_agent_never_a_draft() {
                 json!([{ "skill_id": review, "version": 1 }]),
                 json!(["skills"]),
                 "reserved input",
+            ),
+            (
+                json!([{ "skill_id": prompt, "version": 1 }]),
+                json!([]),
+                "a prompt is not a skill",
             ),
         ] {
             let (s, e) = call(

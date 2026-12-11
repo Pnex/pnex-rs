@@ -1,11 +1,11 @@
 ---
-id: agent-skills
+id: instructions
 title: Skills of hosted agents (texts read at each run)
 kind: feature
 pages: /agents
 nodes: llm_text
-err_codes: agent-skill-not-found, agent-skill-version-not-found, agent-skill-name-taken, agent-skill-version-conflict, agent-skill-secret, agent-skill-version-rejected, skill-version-stale, agent-skill-not-active
-tools: skill_revisions, propose_skill_version
+err_codes: instruction-not-found, instruction-version-not-found, instruction-name-taken, instruction-version-conflict, instruction-secret, instruction-version-rejected, instruction-version-stale, instruction-not-active
+tools: instruction_revisions, propose_instruction_version
 tags: agent, skill, instructions, prompt, draft, version, activate, pin, diff, import, revision, retouche, reject, learning
 ---
 A skill is a text of the organization that an agent reads at each run: how to review code, how the team writes a report, the rules of a project. It lives in PneX, versioned, and works without any outside service.
@@ -17,21 +17,21 @@ The Skills tab of the Agents page lists them. Opening one shows its text in the 
 ## Drafts and activation
 - Every save is a new draft, and so is an imported file. No agent ever reads a draft.
 - A member who can write skills activates a version from Versions, after comparing it with the active one. Nothing is activated automatically, not even a text an agent wrote: a skill is read by every run, so a bad text would act on all of them.
-- A text that looks like it holds a key or a password is refused (`agent-skill-secret`). A skill never carries a secret: the agent gets its secrets from the vault.
-- `agent-skill-version-conflict`: someone else changed the skill meanwhile. Reload it and check the newest text before saving or activating.
+- A text that looks like it holds a key or a password is refused (`instruction-secret`). A skill never carries a secret: the agent gets its secrets from the vault.
+- `instruction-version-conflict`: someone else changed the skill meanwhile. Reload it and check the newest text before saving or activating.
 
-- **Reject** a draft from Versions with a reason. A rejected version never activates (`agent-skill-version-rejected`); the reason stays on it, and the agent that learns reads it so it does not propose the same rule again.
+- **Reject** a draft from Versions with a reason. A rejected version never activates (`instruction-version-rejected`); the reason stays on it, and the agent that learns reads it so it does not propose the same rule again.
 
 ## Learning from what people change
 - Where an AI writes a text, PneX keeps the text a person finally kept next to it: a mail activity keeps the AI draft in Draft and the text really sent in Content. The pair is a revision, with the words added and removed.
 - An agent that learns reads the changed words only, never a whole mail. It proposes a new version of the skill on the To validate page (a skill draft), each rule citing the revisions behind it.
-- On To validate, accepting the skill draft activates it; editing its text first activates the corrected text. `skill-version-stale`: another version became active since the draft was written; read the new active text, then decide again. Rejecting asks for a reason.
+- On To validate, accepting the skill draft activates it; editing its text first activates the corrected text. `instruction-version-stale`: another version became active since the draft was written; read the new active text, then decide again. Rejecting asks for a reason.
 - The retouche rate of each version (how often people changed what it wrote) shows whether a new version writes closer to what people send.
 
 ## Using a skill
 - An agent pins a skill at one activated version: "Pin to an agent" in the editor saves a new version of the agent's record. A newer draft or a newer activation changes nothing for that agent until it is pinned again.
 - At each run, the pinned texts are placed as read-only files in the sandbox, `/artifacts/in/skills/<name>.md`. The command of the agent reads them from there.
-- A flow's "AI text" node (llm_text) may name a skill: every text it writes follows the active version, and activating a new version changes the writing without touching the flow. `agent-skill-not-active`: the skill has no active version yet; activate one. The node never writes without it.
+- A flow's "AI text" node (llm_text) may name a skill: every text it writes follows the active version, and activating a new version changes the writing without touching the flow. `instruction-not-active`: the skill has no active version yet; activate one. The node never writes without it.
 - Deleting a skill that an agent still pins stops that agent from starting runs until its record drops it.
 
 ## What you can do

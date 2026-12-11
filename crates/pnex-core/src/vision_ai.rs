@@ -207,7 +207,7 @@ impl LlmTextConfig {
                 format!("language as a short code, answer of {lo} to {hi} characters, data path made of letters, digits, _ - ."),
             ));
         }
-        if self.skill.trim().chars().count() > crate::agent_skills::NAME_MAX.max(36) {
+        if self.skill.trim().chars().count() > crate::ai_instructions::NAME_MAX.max(36) {
             return Some((
                 "llm_text_skill_invalid",
                 "name the skill by its name or its uuid".to_string(),

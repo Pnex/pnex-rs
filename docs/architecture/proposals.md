@@ -161,7 +161,7 @@ flowchart LR
   fin --> ret
   ret --> diff[Diff des mots changés]
   diff --> ag[Agent hebdomadaire]
-  ag --> sv[Proposition skill_version]
+  ag --> sv[Proposition instruction_version]
   sv --> rej[Rejeu sur les cas]
   rej --> box[Boîte « À valider »]
   box -->|accepter| act[Nouvelle version active]
@@ -176,9 +176,9 @@ Une retouche a trois sources :
 
 Le moteur calcule le diff au niveau des mots. Le producteur du texte final retire d'abord le fil cité et la signature. Ce nettoyage dépend de la source, donc il reste dans le pipeline ou le flow de l'org, jamais dans le moteur. L'auteur d'une retouche est le membre dont un identifiant e-mail correspond à l'auteur du texte final. Une retouche sans membre reste en base, mais elle ne compte pas comme auteur (D1140).
 
-Un agent interne apprend chaque semaine. Un flow le lance par un `inject` périodique et le nœud `agent_run`. Il reçoit les diffs seulement, avec l'id et l'auteur de chaque retouche, et les motifs des rejets passés (D1144). Il écrit un brouillon de compétence par `agent_skills_update`. Le serveur dépose ce brouillon dans la boîte comme une proposition `skill_version` (D1138). Chaque règle du brouillon cite ses retouches, et le serveur vérifie le seuil (D1140). Avant la décision, un rejeu compare la version active et le brouillon sur les retouches passées (D1141). La boîte montre le diff, les règles avec leurs preuves et le score du rejeu.
+Un agent interne apprend chaque semaine. Un flow le lance par un `inject` périodique et le nœud `agent_run`. Il reçoit les diffs seulement, avec l'id et l'auteur de chaque retouche, et les motifs des rejets passés (D1144). Il écrit un brouillon de compétence par `instructions_update`. Le serveur dépose ce brouillon dans la boîte comme une proposition `instruction_version` (D1138). Chaque règle du brouillon cite ses retouches, et le serveur vérifie le seuil (D1140). Avant la décision, un rejeu compare la version active et le brouillon sur les retouches passées (D1141). La boîte montre le diff, les règles avec leurs preuves et le score du rejeu.
 
-- **Accepter** active la version. Il faut `proposals:decide` et `skills:write`. L'auteur n'accepte jamais, et une règle d'org non plus.
+- **Accepter** active la version. Il faut `proposals:decide` et `instructions:write`. L'auteur n'accepte jamais, et une règle d'org non plus.
 - **Corriger et accepter** crée une version au texte corrigé et l'active. Cette correction est elle-même une retouche.
 - **Rejeter** exige un motif. La version garde le motif, et l'agent ne repropose pas la même règle (D1139).
 
@@ -201,8 +201,8 @@ Un agent interne apprend chaque semaine. Un flow le lance par un `inject` pério
 13. Le balayage de l'échéance et de l'expiration doit rester idempotent, même avec plusieurs serveurs.
 14. Une écriture de l'IA ne doit jamais effacer son pendant humain, ni l'inverse : les deux textes d'une retouche restent lisibles (D1135).
 15. Une compétence ne doit changer que par une version qu'une personne active. Aucun fine-tuning, aucune mémoire libre, aucune activation automatique.
-16. Le serveur doit refuser une proposition `skill_version` dont une règle cite moins de retouches ou moins d'auteurs que le seuil de la compétence (`skill-evidence-short`).
-17. Un rejet d'une proposition `skill_version` doit porter un motif. Sinon, le serveur répond 400 (`reason`).
+16. Le serveur doit refuser une proposition `instruction_version` dont une règle cite moins de retouches ou moins d'auteurs que le seuil de la compétence (`skill-evidence-short`).
+17. Un rejet d'une proposition `instruction_version` doit porter un motif. Sinon, le serveur répond 400 (`reason`).
 18. L'agent qui apprend ne doit recevoir que des diffs, jamais un texte complet venu d'un tiers.
 
 ## 5. Décisions
@@ -378,7 +378,7 @@ Choix de Shan, 2026-12-10. Le rejeu (D1141) rejoue l'entrée qui a servi au text
 
 Les autres décisions de la boucle vivent dans leur domaine :
 - **D1137** (`flow-engine.md`) : `llm_text` lit une compétence active.
-- **D1175** (`ai-instructions.md`) : un prompt apprend comme une compétence. `skill_version` devient `instruction_version` (à coder).
+- **D1175** (`ai-instructions.md`) : un prompt apprend comme une compétence. `skill_version` devient `instruction_version` (codé le 2026-12-11).
 - **D1139, D1141, D1142** (`agents.md`) : rejet avec motif, rejeu, taux de retouche.
 - **D1143** (`iam.md`) : permissions `skills:read` et `skills:write`.
 - **D1145** (`ontology.md`) : la provenance nomme l'auteur et le relecteur.
@@ -414,15 +414,15 @@ Choix de Shan, 2026-12-10. « Corriger et accepter » remplace les valeurs de pr
 - **Retouche** (`Revision`) : `{id, object_id, type_key, ai_key, final_key, ai_text, final_text, diff: [{op: equal|insert|delete, text}], distance, author_id | null, skill_id | null, skill_number | null, ai_model | null, ai_at, final_at}`. `id` vaut `<objet>:<propriété finale>`, ou `proposal:<id>:<clé>` pour une proposition corrigée. Une proposition corrigée donne `object_id` = sa cible et `ai_key` = `final_key` = la clé corrigée. `distance` va de 0 (même texte) à 1 (aucun mot commun). Un texte final écrit par l'IA ne fait pas de retouche. Une paire dont une propriété est masquée à l'appelant (D443) n'apparaît pas.
 - **Auteur** : le membre dont l'e-mail égale `final_by`, sinon le membre de la provenance `manual:<id>` du texte final, sinon le décideur de la proposition qui a écrit le texte final ou qui a été corrigée.
 - **Proposition corrigée** : elle compte seulement si ses valeurs viennent d'une IA (origine `llm:`, `agent:` ou `assistant`). Une proposition d'un flow ou d'un import qui écrit le texte final d'une paire fait une seule retouche, celle de la paire.
-- **Outils de l'agent qui apprend** : `skill_revisions` (`skills:read`) donne le texte actif, les passages changés (`[+ajout]`, `[-retrait]`, avec quelques mots de contexte), l'id et l'auteur de chaque retouche, et les motifs des rejets. `propose_skill_version` (`skills:write`) dépose le brouillon. Code : `services/ai/skill_tools.rs`.
-- **Code** : `pnex_core::revisions` (diff, distance), `services/revisions.rs`, `controllers/revisions.rs`, migration 000212 (`ai_skill`, `property_marks`), test `tests/skill_learning.rs`.
-- **Proposition `skill_version`** (à coder) : `values` = `{skill_id, skill_name, number, base_number, diff: TextDiff, rules: [{text, revision_ids, authors}], replay: {base: {score, cases}, draft: {score, cases}} | null}`. Le score est une distance moyenne au texte final, de 0 (identique) à 1. Accepter demande aussi `skills:write`. `values.body` corrige le texte.
+- **Outils de l'agent qui apprend** : `instruction_revisions` (`instructions:read`) donne le texte actif, les passages changés (`[+ajout]`, `[-retrait]`, avec quelques mots de contexte), l'id et l'auteur de chaque retouche, et les motifs des rejets. `propose_instruction_version` (`instructions:write`) dépose le brouillon. Code : `services/ai/instruction_tools.rs`.
+- **Code** : `pnex_core::revisions` (diff, distance), `services/revisions.rs`, `controllers/revisions.rs`, migrations 000212 (`property_marks`) et 000214 (`ai_instruction`), test `tests/skill_learning.rs`.
+- **Proposition `instruction_version`** (D1138, renommée par D1175) : `values` = `{instruction_id, instruction_name, number, base_number, diff: TextDiff, rules: [{text, revision_ids, authors}], replay: {base: {score, cases}, draft: {score, cases}} | null}`. Le score est une distance moyenne au texte final, de 0 (identique) à 1. Accepter demande aussi `instructions:write`. `values.body` corrige le texte.
 
 - **Filtre `assigned`** : `me` (au membre appelant), `my_teams` (aussi à ses équipes et à ses rôles).
 - **Routage d'un producteur** : `routing` = `{assignee, due_in_s, remind_in_s, expires_in_s, escalate_to, approval}`, dans `ProposalInput` et dans la configuration des nœuds `object_upsert` et `link_upsert` (avec `propose`). Le service `proposal_routing` balaie la relance, l'échéance et l'expiration chaque minute. Chaque étape, l'envoi et une réassignation mettent un avis dans la cloche du destinataire (`notifications.md` D1067). Un avis à une équipe ou à un rôle part à chaque membre.
 
 - **Écriture retour (`ontology.md` D1069)** : une proposition `object_update` garde à sa création les valeurs qu'elle remplace (colonne `before`). `changes` donne, pour une création ou une modification d'objet, chaque clé avec sa valeur avant et après. `writes_to` nomme les systèmes externes où une proposition ouverte sera écrite. `write_backs` donne l'état de chaque écriture d'une proposition acceptée : `waiting`, `sending`, `written`, `conflict` ou `failed`, avec un code de motif.
-- **Kinds** : `object_create`, `object_update`, `link_create`, `link_update`, `link_close`, `case_event`, `voice_span` (lu, jamais stocké), `object_erase`, `tool_call`, `dataset_mark`, `skill_version` (à coder, D1138).
+- **Kinds** : `object_create`, `object_update`, `link_create`, `link_update`, `link_close`, `case_event`, `voice_span` (lu, jamais stocké), `object_erase`, `tool_call`, `dataset_mark`, `instruction_version` (D1138, D1175).
 - **Statuts** : `proposed`, `accepted`, `rejected`, `superseded`, `expired`.
 - **Origines** : `import:<id>@<run>`, `flow:<id>@<version>:<node>`, `detector:<clé>`, `llm:<modèle>`, `agent:<id>`, `assistant`, `manual:<membre>` et `assistant:<membre>` (une transition à approbation, D1062).
 - **Codes d'erreur** : `proposal-decided`, `proposal-own`, `proposal-not-approver`,
@@ -439,10 +439,10 @@ Choix de Shan, 2026-12-10. « Corriger et accepter » remplace les valeurs de pr
 ## 7. Reste à faire
 
 - **Paire IA / humain (D1135–D1146)**, en cinq lots. Chaque lot livre le contrat OpenAPI, l'IAM, le MCP, les clés `.ftl`, la fiche de l'assistant, la page du guide et ses tests :
-  1. Codé : docs, permissions `skills:*` (D1143), rejet avec motif (D1139), proposition `skill_version` (D1138). Reste : auteur nommé dans la provenance (D1145, à confirmer par Shan).
+  1. Codé : docs, permissions `instructions:*` (D1143), rejet avec motif (D1139), proposition `instruction_version` (D1138). Reste : auteur nommé dans la provenance (D1145, à confirmer par Shan).
   2. Codé : `llm_text` avec une compétence, et sa provenance (D1137).
   3. Codé : paires déclarées (`final_of`, `final_by`), pack `crm` 4.7.0 (D1146), route `/revisions`, diff, taux (D1142). Le panneau de « À valider » montre les règles d'un brouillon avec leurs preuves, le rejeu et le changement du texte. Le flow modèle « CRM · revision watch » crée une activité à faire quand aucun mail IA n'a été retouché en 28 jours (D1142). Reste : la page du guide.
-  4. Codé : vérification des preuves (D1140), outils `skill_revisions` et `propose_skill_version`. Reste : le modèle d'agent hebdomadaire (D1144).
+  4. Codé : vérification des preuves (D1140), outils `instruction_revisions` et `propose_instruction_version`. Reste : le modèle d'agent hebdomadaire (D1144).
   5. Codé : rejeu sur 5 cas au plus, ceux dont l'entrée est gardée (`input_of`, D1148), lancé après le dépôt du brouillon par l'outil (D1141).
 - **Même propriété réécrite** : troisième source de retouche, par l'historique d'un pack (`history: true`). À coder quand un pack en a besoin.
 - **D1145** : à confirmer par Shan. Elle change la règle de D1066 « l'UI résout le nom à la lecture ».

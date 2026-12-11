@@ -11,7 +11,7 @@ use crate::components::secret_field::{SecretDraft, SecretField};
 use crate::components::ui::{BTN_GHOST, BTN_SECONDARY_SM, FIELD_LABEL, INPUT};
 use crate::state::access;
 use pnex_core::agent_runs::{ArtifactOutput, RunRepo, GENERATED};
-use pnex_core::agent_skills::SkillPin;
+use pnex_core::ai_instructions::SkillPin;
 use pnex_core::SecretFieldView;
 
 const ROW: &str = "rounded-lg border border-line p-3 space-y-3";
@@ -457,10 +457,16 @@ pub(super) fn CachesSection(draft: Signal<Draft>) -> Element {
 #[component]
 pub(super) fn SkillsSection(pins: Vec<SkillPin>, on_skills: Callback<()>) -> Element {
     let skills = use_resource(move || async move {
-        api::agent_skills::list(100, 0, "", "")
-            .await
-            .map(|p| p.results)
-            .unwrap_or_default()
+        api::ai_instructions::list(
+            pnex_core::ai_instructions::InstructionKind::Skill,
+            100,
+            0,
+            "",
+            "",
+        )
+        .await
+        .map(|p| p.results)
+        .unwrap_or_default()
     });
     let shown: Vec<(String, i32)> = pins
         .iter()

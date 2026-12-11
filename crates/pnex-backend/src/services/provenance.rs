@@ -146,11 +146,11 @@ const VERSIONED: [Versioned; 15] = [
         write: "lab:write",
     },
     Versioned {
-        kind: "agent_skill",
-        versions: "agent_skill_versions",
-        parent: "skill_id",
+        kind: "ai_instruction",
+        versions: "ai_instruction_versions",
+        parent: "instruction_id",
         number: "number",
-        parents: "agent_skills",
+        parents: "ai_instructions",
         write: "agents:write",
     },
     Versioned {

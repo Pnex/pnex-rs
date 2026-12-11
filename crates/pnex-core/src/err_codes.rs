@@ -949,23 +949,23 @@ pub const AGENT_QUOTA: &str = "agent-quota";
 /// The agent names no LLM provider of the org.
 pub const AGENT_PROVIDER_NOT_FOUND: &str = "agent-provider-not-found";
 /// No skill of the org has this id (D711).
-pub const AGENT_SKILL_NOT_FOUND: &str = "agent-skill-not-found";
+pub const INSTRUCTION_NOT_FOUND: &str = "instruction-not-found";
 /// The skill has no text with this number.
-pub const AGENT_SKILL_VERSION_NOT_FOUND: &str = "agent-skill-version-not-found";
+pub const INSTRUCTION_VERSION_NOT_FOUND: &str = "instruction-version-not-found";
 /// A skill of the org already has this name.
-pub const AGENT_SKILL_NAME_TAKEN: &str = "agent-skill-name-taken";
+pub const INSTRUCTION_NAME_TAKEN: &str = "instruction-name-taken";
 /// The skill changed since it was read (args `current`).
-pub const AGENT_SKILL_VERSION_CONFLICT: &str = "agent-skill-version-conflict";
+pub const INSTRUCTION_VERSION_CONFLICT: &str = "instruction-version-conflict";
 /// The text holds what looks like a credential: a skill never carries a secret (D396).
-pub const AGENT_SKILL_SECRET: &str = "agent-skill-secret";
+pub const INSTRUCTION_SECRET: &str = "instruction-secret";
 /// A rejected version never activates (proposals.md D1139).
-pub const AGENT_SKILL_VERSION_REJECTED: &str = "agent-skill-version-rejected";
+pub const INSTRUCTION_VERSION_REJECTED: &str = "instruction-version-rejected";
 /// The active version changed since the draft was proposed (D1138); args `active`.
-pub const SKILL_VERSION_STALE: &str = "skill-version-stale";
+pub const INSTRUCTION_VERSION_STALE: &str = "instruction-version-stale";
 /// A rule of a skill draft cites fewer revisions or authors than the skill asks (D1140).
-pub const SKILL_EVIDENCE_SHORT: &str = "skill-evidence-short";
+pub const INSTRUCTION_EVIDENCE_SHORT: &str = "instruction-evidence-short";
 /// The skill an `llm_text` node names has no active version yet (D1137).
-pub const AGENT_SKILL_NOT_ACTIVE: &str = "agent-skill-not-active";
+pub const INSTRUCTION_NOT_ACTIVE: &str = "instruction-not-active";
 /// The image is over the scan threshold and the org refuses such images (D748).
 pub const ENVIRONMENT_SCAN_REFUSED: &str = "environment-scan-refused";
 /// The journal of builds cannot be read on this deployment (D759).
@@ -1562,15 +1562,15 @@ pub const ALL: &[&str] = &[
     AGENT_VERSION_CONFLICT,
     AGENT_QUOTA,
     AGENT_PROVIDER_NOT_FOUND,
-    AGENT_SKILL_NOT_FOUND,
-    AGENT_SKILL_VERSION_NOT_FOUND,
-    AGENT_SKILL_NAME_TAKEN,
-    AGENT_SKILL_VERSION_CONFLICT,
-    AGENT_SKILL_SECRET,
-    AGENT_SKILL_VERSION_REJECTED,
-    SKILL_VERSION_STALE,
-    SKILL_EVIDENCE_SHORT,
-    AGENT_SKILL_NOT_ACTIVE,
+    INSTRUCTION_NOT_FOUND,
+    INSTRUCTION_VERSION_NOT_FOUND,
+    INSTRUCTION_NAME_TAKEN,
+    INSTRUCTION_VERSION_CONFLICT,
+    INSTRUCTION_SECRET,
+    INSTRUCTION_VERSION_REJECTED,
+    INSTRUCTION_VERSION_STALE,
+    INSTRUCTION_EVIDENCE_SHORT,
+    INSTRUCTION_NOT_ACTIVE,
     AGENT_ARTIFACT_NOT_FOUND,
     AGENT_ARTIFACT_NOT_DECLARED,
     AGENT_ARTIFACT_ALREADY_SENT,

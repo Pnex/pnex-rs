@@ -205,6 +205,7 @@ mod m20261209_000210_case_story_layout;
 mod m20261210_000211_skill_learning;
 mod m20261210_000212_property_marks;
 mod m20261210_000213_changed_keys_marks;
+mod m20261211_000214_ai_instructions;
 
 pub struct Migrator;
 
@@ -406,6 +407,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261210_000211_skill_learning::Migration),
             Box::new(m20261210_000212_property_marks::Migration),
             Box::new(m20261210_000213_changed_keys_marks::Migration),
+            Box::new(m20261211_000214_ai_instructions::Migration),
         ]
     }
 }

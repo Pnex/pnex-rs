@@ -1124,7 +1124,7 @@ fn open_hit(
                 k if k == r::KIND_PIPELINE => {
                     navigator.push(crate::pages::pipelines::pipeline_route(&hit.id));
                 }
-                k if k == r::KIND_AGENT || k == r::KIND_AGENT_SKILL || k == r::KIND_ENVIRONMENT => {
+                k if k == r::KIND_AGENT || k == r::KIND_INSTRUCTION || k == r::KIND_ENVIRONMENT => {
                     navigator.push(Route::HostedAgents {});
                 }
                 k if k == r::KIND_APP => {

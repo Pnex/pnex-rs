@@ -391,8 +391,8 @@ async fn transfer_input(
 ) -> Result<Response> {
     let run = transfer_of(&ctx, &headers).await?;
     // The skills of its agent are read from PneX, not from the store (D711).
-    if name == pnex_core::agent_skills::SKILLS_INPUT {
-        let bundle = crate::services::agent_skills::bundle_of(&ctx.db, run.org_id, run.run_id)
+    if name == pnex_core::ai_instructions::SKILLS_INPUT {
+        let bundle = crate::services::ai_instructions::bundle_of(&ctx.db, run.org_id, run.run_id)
             .await
             .map_err(|e| {
                 tracing::error!(error = %e, "skills of a run unreadable");

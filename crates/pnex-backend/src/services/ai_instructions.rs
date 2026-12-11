@@ -1,6 +1,6 @@
-//! Skills of hosted agents (agents.md D711, D396). A skill
-//! is text of an org, versioned: every new text is a draft, and only a person holding
-//! `agents:write` activates a version, after its diff. Nothing activates by itself, not even
+//! AI instructions of an org (ai-instructions.md D1171): prompts and skills. An
+//! instruction is text of an org, versioned: every new text is a draft, and only a person
+//! holding `instructions:write` activates a version, after its diff. Nothing activates by itself, not even
 //! a text an agent wrote: a skill is read by every run, a trapped one is a permanent
 //! injection. A text shaped like a credential is refused, written or activated.
 //!
@@ -8,11 +8,13 @@
 //! `<name>.md` read from here at the claim and at the transfer (D770): no copy in S3, no env
 //! variable, nothing through the LLM gateway.
 
-use pnex_core::agent_skills::{
-    body_error, name_error, reason_error, AgentSkill, AgentSkillActivate, AgentSkillCreate,
-    AgentSkillUpdate, AgentSkillVersion, SkillPin, SkillRule, DESCRIPTION_MAX, SKILLS_INPUT,
+use pnex_core::ai_instructions::{
+    body_error, name_error, reason_error, template_error, Instruction, InstructionActivate,
+    InstructionCreate, InstructionKind, InstructionRule, InstructionUpdate, InstructionVersion,
+    SkillPin, DESCRIPTION_MAX, SKILLS_INPUT,
 };
 use pnex_core::environments::holds_a_secret;
+use pnex_core::named_query::NamedParam;
 use pnex_core::runners::SandboxArtifact;
 use pnex_core::text_diff::{self, TextDiff};
 use sea_orm::{
@@ -23,7 +25,7 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
 #[derive(Debug)]
-pub enum SkillError {
+pub enum InstructionError {
     Invalid {
         field: String,
         token: String,
@@ -56,14 +58,14 @@ pub enum SkillError {
     Db(DbErr),
 }
 
-impl From<DbErr> for SkillError {
+impl From<DbErr> for InstructionError {
     fn from(e: DbErr) -> Self {
         Self::Db(e)
     }
 }
 
-fn invalid(field: &str, token: &str) -> SkillError {
-    SkillError::Invalid {
+fn invalid(field: &str, token: &str) -> InstructionError {
+    InstructionError::Invalid {
         field: field.into(),
         token: token.into(),
     }
@@ -81,16 +83,18 @@ const ISO: &str = "'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"'";
 
 fn select() -> String {
     format!(
-        "SELECT id, name, description, version, latest_number, active_number, \
+        "SELECT id, kind, name, description, version, latest_number, active_number, \
            to_char(created_at AT TIME ZONE 'UTC', {ISO}) AS created_at, \
            to_char(updated_at AT TIME ZONE 'UTC', {ISO}) AS updated_at \
-         FROM agent_skills"
+         FROM ai_instructions"
     )
 }
 
-fn view(r: &QueryResult) -> Result<AgentSkill, DbErr> {
-    Ok(AgentSkill {
+fn view(r: &QueryResult) -> Result<Instruction, DbErr> {
+    Ok(Instruction {
         id: r.try_get::<Uuid>("", "id")?.to_string(),
+        kind: InstructionKind::parse(&r.try_get::<String>("", "kind")?)
+            .ok_or_else(|| DbErr::Custom("unknown instruction kind".into()))?,
         name: r.try_get("", "name")?,
         description: r.try_get("", "description")?,
         version: r.try_get("", "version")?,
@@ -103,21 +107,23 @@ fn view(r: &QueryResult) -> Result<AgentSkill, DbErr> {
 
 fn version_select() -> String {
     format!(
-        "SELECT number, body, sha256, {cols}, \
+        "SELECT number, body, sha256, params, {cols}, \
            to_char(created_at AT TIME ZONE 'UTC', {ISO}) AS created_at, \
            to_char(activated_at AT TIME ZONE 'UTC', {ISO}) AS activated_at, \
            to_char(rejected_at AT TIME ZONE 'UTC', {ISO}) AS rejected_at, rejected_reason \
-         FROM agent_skill_versions",
+         FROM ai_instruction_versions",
         cols = crate::services::provenance::COLUMNS
     )
 }
 
-fn version_view(r: &QueryResult) -> Result<AgentSkillVersion, DbErr> {
+fn version_view(r: &QueryResult) -> Result<InstructionVersion, DbErr> {
     let activated_at: Option<String> = r.try_get("", "activated_at")?;
-    Ok(AgentSkillVersion {
+    Ok(InstructionVersion {
         number: r.try_get("", "number")?,
         body: r.try_get("", "body")?,
         sha256: r.try_get("", "sha256")?,
+        params: serde_json::from_value(r.try_get("", "params")?)
+            .map_err(|e| DbErr::Custom(e.to_string()))?,
         activated: activated_at.is_some(),
         created_at: r.try_get("", "created_at")?,
         activated_at,
@@ -127,17 +133,34 @@ fn version_view(r: &QueryResult) -> Result<AgentSkillVersion, DbErr> {
     })
 }
 
-fn check_body(body: &str) -> Result<(), SkillError> {
+fn check_body(body: &str) -> Result<(), InstructionError> {
     if let Some(token) = body_error(body) {
         return Err(invalid("body", token));
     }
     if holds_a_secret(body) {
-        return Err(SkillError::Secret);
+        return Err(InstructionError::Secret);
     }
     Ok(())
 }
 
-fn check_description(d: &str) -> Result<(), SkillError> {
+fn check_template(
+    kind: InstructionKind,
+    body: &str,
+    params: &[NamedParam],
+) -> Result<(), InstructionError> {
+    match template_error(kind, body, params) {
+        Some((field, token)) => Err(invalid(field, &token)),
+        None => Ok(()),
+    }
+}
+
+fn params_value(params: &[NamedParam]) -> Result<sea_orm::Value, DbErr> {
+    serde_json::to_value(params)
+        .map(Into::into)
+        .map_err(|e| DbErr::Custom(e.to_string()))
+}
+
+fn check_description(d: &str) -> Result<(), InstructionError> {
     if d.chars().count() > DESCRIPTION_MAX {
         return Err(invalid("description", "max_length:1000"));
     }
@@ -148,28 +171,31 @@ pub async fn get<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
     id: Uuid,
-) -> Result<AgentSkill, SkillError> {
+) -> Result<Instruction, InstructionError> {
     let row = db
         .query_one_raw(stmt(
             &format!("{} WHERE org_id = $1 AND id = $2", select()),
             vec![org_id.into(), id.into()],
         ))
         .await?
-        .ok_or(SkillError::NotFound)?;
+        .ok_or(InstructionError::NotFound)?;
     Ok(view(&row)?)
 }
 
 pub async fn list(
     db: &DatabaseConnection,
     org_id: i64,
+    kind: Option<InstructionKind>,
     only: Option<Vec<Uuid>>,
     limit: i64,
     offset: i64,
-) -> Result<(i64, Vec<AgentSkill>), DbErr> {
+) -> Result<(i64, Vec<Instruction>), DbErr> {
+    let kind = kind.map(InstructionKind::as_str);
     let total: i64 = db
         .query_one_raw(stmt(
-            "SELECT count(*) AS n FROM agent_skills WHERE org_id = $1 AND ($2::uuid[] IS NULL OR id = ANY($2))",
-            vec![org_id.into(), only.clone().into()],
+            "SELECT count(*) AS n FROM ai_instructions WHERE org_id = $1 \
+               AND ($2::uuid[] IS NULL OR id = ANY($2)) AND ($3::text IS NULL OR kind = $3)",
+            vec![org_id.into(), only.clone().into(), kind.into()],
         ))
         .await?
         .map(|r| r.try_get("", "n"))
@@ -178,10 +204,17 @@ pub async fn list(
     let rows = db
         .query_all_raw(stmt(
             &format!(
-                "{} WHERE org_id = $1 AND ($4::uuid[] IS NULL OR id = ANY($4)) ORDER BY name LIMIT $2 OFFSET $3",
+                "{} WHERE org_id = $1 AND ($4::uuid[] IS NULL OR id = ANY($4)) \
+                   AND ($5::text IS NULL OR kind = $5) ORDER BY name LIMIT $2 OFFSET $3",
                 select()
             ),
-            vec![org_id.into(), limit.into(), offset.into(), only.into()],
+            vec![
+                org_id.into(),
+                limit.into(),
+                offset.into(),
+                only.into(),
+                kind.into(),
+            ],
         ))
         .await?;
     Ok((total, rows.iter().map(view).collect::<Result<_, _>>()?))
@@ -192,22 +225,24 @@ pub async fn create(
     db: &DatabaseConnection,
     org_id: i64,
     caller_id: i64,
-    body: &AgentSkillCreate,
-) -> Result<AgentSkill, SkillError> {
+    body: &InstructionCreate,
+) -> Result<Instruction, InstructionError> {
     let name = body.name.trim();
     if let Some(token) = name_error(name) {
         return Err(invalid("name", token));
     }
     check_description(&body.description)?;
     check_body(&body.body)?;
+    check_template(body.kind, &body.body, &body.params)?;
     let id = Uuid::new_v4();
     let txn = db.begin().await?;
     txn.execute_raw(stmt(
-        "INSERT INTO agent_skills (id, org_id, name, description, created_by) \
-         VALUES ($1, $2, $3, $4, $5)",
+        "INSERT INTO ai_instructions (id, org_id, kind, name, description, created_by) \
+         VALUES ($1, $2, $3, $4, $5, $6)",
         vec![
             id.into(),
             org_id.into(),
+            body.kind.as_str().into(),
             name.into(),
             body.description.trim().into(),
             caller_id.into(),
@@ -216,19 +251,20 @@ pub async fn create(
     .await
     .map_err(|e| {
         if e.to_string().contains("duplicate key") {
-            SkillError::NameTaken
+            InstructionError::NameTaken
         } else {
             e.into()
         }
     })?;
     txn.execute_raw(stmt(
-        "INSERT INTO agent_skill_versions (skill_id, number, body, sha256, source_ref, \
-           ai_generated, ai_model, approved_by, approved_at) \
-         VALUES ($1, 1, $2, $3, $4, $5, $6, $7, $8)",
+        "INSERT INTO ai_instruction_versions (instruction_id, number, body, sha256, params, \
+           source_ref, ai_generated, ai_model, approved_by, approved_at) \
+         VALUES ($1, 1, $2, $3, $4, $5, $6, $7, $8, $9)",
         [
             id.into(),
             body.body.clone().into(),
             sha256(&body.body).into(),
+            params_value(&body.params)?,
         ]
         .into_iter()
         .chain(crate::services::provenance::values(
@@ -247,20 +283,30 @@ pub async fn update(
     org_id: i64,
     caller_id: i64,
     id: Uuid,
-    body: &AgentSkillUpdate,
-) -> Result<AgentSkill, SkillError> {
+    body: &InstructionUpdate,
+) -> Result<Instruction, InstructionError> {
     let current = get(db, org_id, id).await?;
     if let Some(d) = &body.description {
         check_description(d)?;
     }
-    if let Some(text) = &body.body {
-        check_body(text)?;
-    }
-    let next = current.latest_number + i32::from(body.body.is_some());
+    // A new text or new parameters make the next draft; what is not given comes from the
+    // newest version.
+    let draft = match (&body.body, &body.params) {
+        (None, None) => None,
+        (text, params) => {
+            let latest = version(db, org_id, id, current.latest_number).await?;
+            let text = text.clone().unwrap_or(latest.body);
+            let params = params.clone().unwrap_or(latest.params);
+            check_body(&text)?;
+            check_template(current.kind, &text, &params)?;
+            Some((text, params))
+        }
+    };
+    let next = current.latest_number + i32::from(draft.is_some());
     let txn = db.begin().await?;
     let done = txn
         .execute_raw(stmt(
-            "UPDATE agent_skills SET version = version + 1, latest_number = $3, \
+            "UPDATE ai_instructions SET version = version + 1, latest_number = $3, \
                description = coalesce($4, description), updated_at = now() \
              WHERE org_id = $1 AND id = $2 AND version = $5",
             vec![
@@ -273,20 +319,21 @@ pub async fn update(
         ))
         .await?;
     if done.rows_affected() == 0 {
-        return Err(SkillError::VersionConflict {
+        return Err(InstructionError::VersionConflict {
             current: current.version,
         });
     }
-    if let Some(text) = &body.body {
+    if let Some((text, params)) = &draft {
         txn.execute_raw(stmt(
-            "INSERT INTO agent_skill_versions (skill_id, number, body, sha256, source_ref, \
-               ai_generated, ai_model, approved_by, approved_at) \
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+            "INSERT INTO ai_instruction_versions (instruction_id, number, body, sha256, params, \
+               source_ref, ai_generated, ai_model, approved_by, approved_at) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
             [
                 id.into(),
                 next.into(),
                 text.clone().into(),
                 sha256(text).into(),
+                params_value(params)?,
             ]
             .into_iter()
             .chain(crate::services::provenance::values(
@@ -300,15 +347,19 @@ pub async fn update(
     get(db, org_id, id).await
 }
 
-pub async fn delete(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<(), SkillError> {
+pub async fn delete(
+    db: &DatabaseConnection,
+    org_id: i64,
+    id: Uuid,
+) -> Result<(), InstructionError> {
     let done = db
         .execute_raw(stmt(
-            "DELETE FROM agent_skills WHERE org_id = $1 AND id = $2",
+            "DELETE FROM ai_instructions WHERE org_id = $1 AND id = $2",
             vec![org_id.into(), id.into()],
         ))
         .await?;
     if done.rows_affected() == 0 {
-        return Err(SkillError::NotFound);
+        return Err(InstructionError::NotFound);
     }
     Ok(())
 }
@@ -320,12 +371,12 @@ pub async fn versions(
     id: Uuid,
     limit: i64,
     offset: i64,
-) -> Result<(i64, Vec<AgentSkillVersion>), SkillError> {
+) -> Result<(i64, Vec<InstructionVersion>), InstructionError> {
     let skill = get(db, org_id, id).await?;
     let rows = db
         .query_all_raw(stmt(
             &format!(
-                "{} WHERE skill_id = $1 ORDER BY number DESC LIMIT $2 OFFSET $3",
+                "{} WHERE instruction_id = $1 ORDER BY number DESC LIMIT $2 OFFSET $3",
                 version_select()
             ),
             vec![id.into(), limit.into(), offset.into()],
@@ -342,15 +393,18 @@ pub async fn version(
     org_id: i64,
     id: Uuid,
     number: i32,
-) -> Result<AgentSkillVersion, SkillError> {
+) -> Result<InstructionVersion, InstructionError> {
     get(db, org_id, id).await?;
     let row = db
         .query_one_raw(stmt(
-            &format!("{} WHERE skill_id = $1 AND number = $2", version_select()),
+            &format!(
+                "{} WHERE instruction_id = $1 AND number = $2",
+                version_select()
+            ),
             vec![id.into(), number.into()],
         ))
         .await?
-        .ok_or(SkillError::VersionNotFound)?;
+        .ok_or(InstructionError::VersionNotFound)?;
     Ok(version_view(&row)?)
 }
 
@@ -361,7 +415,7 @@ pub async fn diff(
     id: Uuid,
     from: i32,
     to: i32,
-) -> Result<TextDiff, SkillError> {
+) -> Result<TextDiff, InstructionError> {
     let old = version(db, org_id, id, from).await?;
     let new = version(db, org_id, id, to).await?;
     let mut d = text_diff::diff(&old.body, &new.body);
@@ -377,23 +431,23 @@ pub async fn activate(
     org_id: i64,
     caller_id: i64,
     id: Uuid,
-    body: &AgentSkillActivate,
-) -> Result<AgentSkill, SkillError> {
+    body: &InstructionActivate,
+) -> Result<Instruction, InstructionError> {
     let current = get(db, org_id, id).await?;
     let text = version(db, org_id, id, body.number).await?;
     if holds_a_secret(&text.body) {
-        return Err(SkillError::Secret);
+        return Err(InstructionError::Secret);
     }
     if text.provenance.needs_review() {
-        return Err(SkillError::NeedsReview);
+        return Err(InstructionError::NeedsReview);
     }
     if text.rejected_at.is_some() {
-        return Err(SkillError::Rejected);
+        return Err(InstructionError::Rejected);
     }
     let txn = db.begin().await?;
     let done = txn
         .execute_raw(stmt(
-            "UPDATE agent_skills SET version = version + 1, active_number = $3, updated_at = now() \
+            "UPDATE ai_instructions SET version = version + 1, active_number = $3, updated_at = now() \
              WHERE org_id = $1 AND id = $2 AND version = $4",
             vec![
                 org_id.into(),
@@ -404,13 +458,13 @@ pub async fn activate(
         ))
         .await?;
     if done.rows_affected() == 0 {
-        return Err(SkillError::VersionConflict {
+        return Err(InstructionError::VersionConflict {
             current: current.version,
         });
     }
     txn.execute_raw(stmt(
-        "UPDATE agent_skill_versions SET activated_at = coalesce(activated_at, now()), \
-           activated_by = coalesce(activated_by, $3) WHERE skill_id = $1 AND number = $2",
+        "UPDATE ai_instruction_versions SET activated_at = coalesce(activated_at, now()), \
+           activated_by = coalesce(activated_by, $3) WHERE instruction_id = $1 AND number = $2",
         vec![id.into(), body.number.into(), caller_id.into()],
     ))
     .await?;
@@ -434,7 +488,7 @@ async fn settle_proposals<C: ConnectionTrait>(
              THEN 'accepted' ELSE 'superseded' END, \
            applied = CASE WHEN (vals->>'number')::int = $3 THEN $2::text END, \
            decided_by = $4, decided_at = now() \
-         WHERE org_id = $1 AND kind = 'skill_version' AND target_id = $2::text \
+         WHERE org_id = $1 AND kind = 'instruction_version' AND target_id = $2::text \
            AND status = 'proposed'",
         vec![org_id.into(), id.into(), number.into(), caller_id.into()],
     ))
@@ -451,7 +505,7 @@ pub async fn reject(
     id: Uuid,
     number: i32,
     reason: &str,
-) -> Result<AgentSkillVersion, SkillError> {
+) -> Result<InstructionVersion, InstructionError> {
     if let Some(token) = reason_error(reason) {
         return Err(invalid("reason", token));
     }
@@ -463,15 +517,15 @@ pub async fn reject(
     let reason = reason.trim();
     let txn = db.begin().await?;
     txn.execute_raw(stmt(
-        "UPDATE agent_skill_versions SET rejected_at = coalesce(rejected_at, now()), \
+        "UPDATE ai_instruction_versions SET rejected_at = coalesce(rejected_at, now()), \
            rejected_by = coalesce(rejected_by, $3), rejected_reason = coalesce(rejected_reason, $4) \
-         WHERE skill_id = $1 AND number = $2",
+         WHERE instruction_id = $1 AND number = $2",
         vec![id.into(), number.into(), caller_id.into(), reason.into()],
     ))
     .await?;
     txn.execute_raw(stmt(
         "UPDATE proposals SET status = 'rejected', reason = $4, decided_by = $5, decided_at = now() \
-         WHERE org_id = $1 AND kind = 'skill_version' AND target_id = $2::text \
+         WHERE org_id = $1 AND kind = 'instruction_version' AND target_id = $2::text \
            AND (vals->>'number')::int = $3 AND status = 'proposed'",
         vec![
             org_id.into(),
@@ -487,7 +541,7 @@ pub async fn reject(
 }
 
 /// An agent proposes a new text of a skill (D1138): the text lands as a draft marked as
-/// written by the agent, and a `skill_version` proposal asks a person to activate it. The
+/// written by the agent, and a `instruction_version` proposal asks a person to activate it. The
 /// draft starts from the active version, whose number the proposal keeps.
 pub async fn propose(
     db: &DatabaseConnection,
@@ -496,14 +550,18 @@ pub async fn propose(
     origin: &str,
     id: Uuid,
     body: &str,
-    rules: &[SkillRule],
-) -> Result<Uuid, SkillError> {
+    rules: &[InstructionRule],
+) -> Result<Uuid, InstructionError> {
     use pnex_core::ontology::proposal::{ProposalInput, ProposalKind};
     check_body(body)?;
     if rules.is_empty() {
         return Err(invalid("rules", "required"));
     }
     let skill = get(db, org_id, id).await?;
+    // The agent that learns never changes the parameters of a prompt (D1175): the draft
+    // keeps those of the newest version, and its text must still use them all.
+    let params = version(db, org_id, id, skill.latest_number).await?.params;
+    check_template(skill.kind, body, &params)?;
     let rules = evidence(db, org_id, id, rules).await?;
     let base = match skill.active_number {
         Some(n) => Some(version(db, org_id, id, n).await?),
@@ -513,7 +571,7 @@ pub async fn propose(
     let txn = db.begin().await?;
     let done = txn
         .execute_raw(stmt(
-            "UPDATE agent_skills SET version = version + 1, latest_number = $3, updated_at = now() \
+            "UPDATE ai_instructions SET version = version + 1, latest_number = $3, updated_at = now() \
              WHERE org_id = $1 AND id = $2 AND latest_number = $4",
             vec![
                 org_id.into(),
@@ -524,19 +582,20 @@ pub async fn propose(
         ))
         .await?;
     if done.rows_affected() == 0 {
-        return Err(SkillError::VersionConflict {
+        return Err(InstructionError::VersionConflict {
             current: skill.version,
         });
     }
     txn.execute_raw(stmt(
-        "INSERT INTO agent_skill_versions (skill_id, number, body, sha256, source_ref, \
-           ai_generated, ai_model, approved_by, approved_at) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+        "INSERT INTO ai_instruction_versions (instruction_id, number, body, sha256, params, \
+           source_ref, ai_generated, ai_model, approved_by, approved_at) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
         [
             id.into(),
             number.into(),
             body.to_string().into(),
             sha256(body).into(),
+            params_value(&params)?,
         ]
         .into_iter()
         .chain(crate::services::provenance::values(prov))
@@ -547,8 +606,8 @@ pub async fn propose(
     d.from_version = base.as_ref().map_or(0, |b| i64::from(b.number));
     d.to_version = i64::from(number);
     let mut values = serde_json::Map::new();
-    values.insert("skill_id".into(), id.to_string().into());
-    values.insert("skill_name".into(), skill.name.clone().into());
+    values.insert("instruction_id".into(), id.to_string().into());
+    values.insert("instruction_name".into(), skill.name.clone().into());
     values.insert("number".into(), number.into());
     values.insert("base_number".into(), skill.active_number.into());
     values.insert(
@@ -558,7 +617,7 @@ pub async fn propose(
     values.insert("rules".into(), serde_json::Value::Array(rules));
     values.insert("replay".into(), serde_json::Value::Null);
     let input = ProposalInput {
-        kind: Some(ProposalKind::SkillVersion),
+        kind: Some(ProposalKind::InstructionVersion),
         type_key: "skill".into(),
         target_id: Some(id.to_string()),
         title: Some(format!("{} v{number}", skill.name)),
@@ -568,8 +627,8 @@ pub async fn propose(
     };
     let filed = crate::services::ontology::proposals::propose(&txn, org_id, &input)
         .await
-        .map_err(SkillError::Proposal)?
-        .ok_or(SkillError::Proposal(
+        .map_err(InstructionError::Proposal)?
+        .ok_or(InstructionError::Proposal(
             crate::services::ontology::OntologyError::ProposalDecided,
         ))?;
     txn.commit().await?;
@@ -581,14 +640,14 @@ pub async fn thresholds(
     db: &DatabaseConnection,
     org_id: i64,
     id: Uuid,
-) -> Result<(i32, i32), SkillError> {
+) -> Result<(i32, i32), InstructionError> {
     let row = db
         .query_one_raw(stmt(
-            "SELECT min_revisions, min_authors FROM agent_skills WHERE org_id = $1 AND id = $2",
+            "SELECT min_revisions, min_authors FROM ai_instructions WHERE org_id = $1 AND id = $2",
             vec![org_id.into(), id.into()],
         ))
         .await?
-        .ok_or(SkillError::NotFound)?;
+        .ok_or(InstructionError::NotFound)?;
     Ok((
         row.try_get("", "min_revisions")?,
         row.try_get("", "min_authors")?,
@@ -604,8 +663,8 @@ pub async fn rejections(
 ) -> Result<Vec<(i32, String)>, DbErr> {
     let rows = db
         .query_all_raw(stmt(
-            "SELECT v.number, v.rejected_reason FROM agent_skill_versions v \
-             JOIN agent_skills s ON s.id = v.skill_id \
+            "SELECT v.number, v.rejected_reason FROM ai_instruction_versions v \
+             JOIN ai_instructions s ON s.id = v.instruction_id \
              WHERE s.org_id = $1 AND s.id = $2 AND v.rejected_reason IS NOT NULL \
              ORDER BY v.number DESC LIMIT 20",
             vec![org_id.into(), id.into()],
@@ -625,8 +684,8 @@ async fn evidence(
     db: &DatabaseConnection,
     org_id: i64,
     id: Uuid,
-    rules: &[SkillRule],
-) -> Result<Vec<serde_json::Value>, SkillError> {
+    rules: &[InstructionRule],
+) -> Result<Vec<serde_json::Value>, InstructionError> {
     let (min_revisions, min_authors) = thresholds(db, org_id, id).await?;
     let mut out = Vec::new();
     for (i, rule) in rules.iter().enumerate() {
@@ -657,7 +716,7 @@ async fn evidence(
         let authors: std::collections::BTreeSet<i64> =
             found.iter().filter_map(|r| r.author_id).collect();
         if found.len() < min_revisions as usize || authors.len() < min_authors as usize {
-            return Err(SkillError::EvidenceShort {
+            return Err(InstructionError::EvidenceShort {
                 rule: i + 1,
                 revisions: found.len(),
                 authors: authors.len(),
@@ -674,7 +733,7 @@ async fn evidence(
     Ok(out)
 }
 
-/// Accepts or rejects a `skill_version` proposal (D1138). Accepting reviews the draft and
+/// Accepts or rejects a `instruction_version` proposal (D1138). Accepting reviews the draft and
 /// activates it; corrected `values.body` becomes a new text of the decider, activated in
 /// its place (the correction is kept, it is itself a revision). Rejecting needs a reason.
 pub async fn decide_proposal(
@@ -683,14 +742,14 @@ pub async fn decide_proposal(
     user_id: i64,
     pid: Uuid,
     d: &pnex_core::ontology::proposal::ProposalDecision,
-) -> Result<pnex_core::ontology::proposal::ProposalView, SkillError> {
+) -> Result<pnex_core::ontology::proposal::ProposalView, InstructionError> {
     use crate::services::ontology::{proposals, OntologyError};
     use pnex_core::ontology::proposal::{DecisionKind, ProposalKind, ProposalStatus};
     let p = proposals::get(db, org_id, pid)
         .await
-        .map_err(SkillError::Proposal)?;
-    if p.kind != ProposalKind::SkillVersion {
-        return Err(SkillError::Proposal(OntologyError::NotFound));
+        .map_err(InstructionError::Proposal)?;
+    if p.kind != ProposalKind::InstructionVersion {
+        return Err(InstructionError::Proposal(OntologyError::NotFound));
     }
     let wanted = match d.decision {
         DecisionKind::Accept => ProposalStatus::Accepted,
@@ -700,20 +759,20 @@ pub async fn decide_proposal(
         return Ok(p);
     }
     if p.status != ProposalStatus::Proposed {
-        return Err(SkillError::Proposal(OntologyError::ProposalDecided));
+        return Err(InstructionError::Proposal(OntologyError::ProposalDecided));
     }
     let id = p
         .values
-        .get("skill_id")
+        .get("instruction_id")
         .and_then(serde_json::Value::as_str)
         .and_then(|s| Uuid::parse_str(s).ok())
-        .ok_or(SkillError::NotFound)?;
+        .ok_or(InstructionError::NotFound)?;
     let number = p
         .values
         .get("number")
         .and_then(serde_json::Value::as_i64)
         .and_then(|n| i32::try_from(n).ok())
-        .ok_or(SkillError::VersionNotFound)?;
+        .ok_or(InstructionError::VersionNotFound)?;
     if d.decision == DecisionKind::Reject {
         reject(
             db,
@@ -726,7 +785,7 @@ pub async fn decide_proposal(
         .await?;
         return proposals::get(db, org_id, pid)
             .await
-            .map_err(SkillError::Proposal);
+            .map_err(InstructionError::Proposal);
     }
     let skill = get(db, org_id, id).await?;
     let base = p
@@ -735,7 +794,7 @@ pub async fn decide_proposal(
         .and_then(serde_json::Value::as_i64)
         .and_then(|n| i32::try_from(n).ok());
     if skill.active_number != base {
-        return Err(SkillError::Stale {
+        return Err(InstructionError::Stale {
             active: skill.active_number,
         });
     }
@@ -751,10 +810,11 @@ pub async fn decide_proposal(
                 org_id,
                 user_id,
                 id,
-                &AgentSkillUpdate {
+                &InstructionUpdate {
                     expected_version: skill.version,
                     description: None,
                     body: Some(text.to_string()),
+                    params: None,
                 },
             )
             .await?;
@@ -763,8 +823,8 @@ pub async fn decide_proposal(
         None => {
             // The person who accepts the agent's text reviews it (D1066).
             db.execute_raw(stmt(
-                "UPDATE agent_skill_versions SET approved_by = $3, approved_at = now() \
-                 WHERE skill_id = $1 AND number = $2 AND approved_by IS NULL",
+                "UPDATE ai_instruction_versions SET approved_by = $3, approved_at = now() \
+                 WHERE instruction_id = $1 AND number = $2 AND approved_by IS NULL",
                 vec![id.into(), number.into(), user_id.into()],
             ))
             .await?;
@@ -777,7 +837,7 @@ pub async fn decide_proposal(
         org_id,
         user_id,
         id,
-        &AgentSkillActivate {
+        &InstructionActivate {
             number: activated,
             expected_version: current.version,
         },
@@ -805,7 +865,7 @@ pub async fn decide_proposal(
     .await?;
     proposals::get(db, org_id, pid)
         .await
-        .map_err(SkillError::Proposal)
+        .map_err(InstructionError::Proposal)
 }
 
 /// `(name, text)` of the active text of a skill of the org, for one assistant turn
@@ -817,9 +877,9 @@ pub async fn active_text<C: ConnectionTrait>(
 ) -> Result<Result<(String, String), &'static str>, DbErr> {
     let row = db
         .query_one_raw(stmt(
-            "SELECT s.name, v.body FROM agent_skills s \
-             LEFT JOIN agent_skill_versions v ON v.skill_id = s.id AND v.number = s.active_number \
-             WHERE s.org_id = $1 AND s.id = $2",
+            "SELECT s.name, v.body FROM ai_instructions s \
+             LEFT JOIN ai_instruction_versions v ON v.instruction_id = s.id AND v.number = s.active_number \
+             WHERE s.org_id = $1 AND s.id = $2 AND s.kind = 'skill'",
             vec![org_id.into(), id.into()],
         ))
         .await?;
@@ -851,14 +911,15 @@ pub async fn active_by_ref<C: ConnectionTrait>(
     let by_id = Uuid::parse_str(reference).ok();
     let row = db
         .query_one_raw(stmt(
-            "SELECT s.id, s.name, s.active_number, v.body FROM agent_skills s \
-             LEFT JOIN agent_skill_versions v ON v.skill_id = s.id AND v.number = s.active_number \
-             WHERE s.org_id = $1 AND (s.id = $2::uuid OR ($2::uuid IS NULL AND s.name = $3))",
+            "SELECT s.id, s.name, s.active_number, v.body FROM ai_instructions s \
+             LEFT JOIN ai_instruction_versions v ON v.instruction_id = s.id AND v.number = s.active_number \
+             WHERE s.org_id = $1 AND s.kind = 'skill' \
+               AND (s.id = $2::uuid OR ($2::uuid IS NULL AND s.name = $3))",
             vec![org_id.into(), by_id.into(), reference.into()],
         ))
         .await?;
     let Some(row) = row else {
-        return Ok(Err(pnex_core::err_codes::AGENT_SKILL_NOT_FOUND));
+        return Ok(Err(pnex_core::err_codes::INSTRUCTION_NOT_FOUND));
     };
     match (
         row.try_get::<Option<i32>>("", "active_number")?,
@@ -870,7 +931,7 @@ pub async fn active_by_ref<C: ConnectionTrait>(
             number,
             body,
         })),
-        _ => Ok(Err(pnex_core::err_codes::AGENT_SKILL_NOT_ACTIVE)),
+        _ => Ok(Err(pnex_core::err_codes::INSTRUCTION_NOT_ACTIVE)),
     }
 }
 
@@ -886,9 +947,9 @@ pub async fn check_pins<C: ConnectionTrait>(
         };
         let row = db
             .query_one_raw(stmt(
-                "SELECT v.activated_at IS NOT NULL AS activated FROM agent_skills s \
-                 LEFT JOIN agent_skill_versions v ON v.skill_id = s.id AND v.number = $3 \
-                 WHERE s.org_id = $1 AND s.id = $2",
+                "SELECT v.activated_at IS NOT NULL AS activated FROM ai_instructions s \
+                 LEFT JOIN ai_instruction_versions v ON v.instruction_id = s.id AND v.number = $3 \
+                 WHERE s.org_id = $1 AND s.id = $2 AND s.kind = 'skill'",
                 vec![org_id.into(), skill.into(), pin.version.into()],
             ))
             .await?;
@@ -914,8 +975,9 @@ pub async fn texts_of<C: ConnectionTrait>(
             "SELECT s.name, v.body FROM agent_runs a \
              JOIN agent_versions av ON av.agent_id = a.agent_id AND av.number = a.agent_version \
              CROSS JOIN LATERAL jsonb_array_elements(coalesce(av.spec->'skills', '[]'::jsonb)) p \
-             JOIN agent_skills s ON s.org_id = a.org_id AND s.id::text = p->>'skill_id' \
-             JOIN agent_skill_versions v ON v.skill_id = s.id \
+             JOIN ai_instructions s ON s.org_id = a.org_id AND s.id::text = p->>'skill_id' \
+               AND s.kind = 'skill' \
+             JOIN ai_instruction_versions v ON v.instruction_id = s.id \
                AND v.number = (p->>'version')::int AND v.activated_at IS NOT NULL \
              WHERE a.org_id = $1 AND $2 IN (a.id, a.job_id) ORDER BY s.name",
             vec![org_id.into(), run.into()],

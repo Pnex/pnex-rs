@@ -163,7 +163,7 @@ Une commande est `pnex <tag> <action>`. Le tag vient du spec. L'action est l'`op
 | D252 | La CLI se connecte une fois, sur toute instance, avec le retour en boucle locale du MCP. |
 | D253 | `--yes` est obligatoire pour une opération dangereuse, sans invite interactive. |
 | D1156 | Un jeu d'outils nommé, choisi par `?set=` dans l'URL du MCP, limite `tools/list` à une liste fixée dans `exposure.rs`. Premier jeu : `records`. Choix de Shan du 2026-12-10, codé. |
-| D1157 | Les compétences actives de l'org (`agent_skills`) se servent en prompts MCP (`prompts/list`, `prompts/get`). La recette d'un usage vit dans l'org, pas dans le client. Choix de Shan du 2026-12-10, codé. |
+| D1157 | Les compétences actives de l'org (`ai_instructions`) se servent en prompts MCP (`prompts/list`, `prompts/get`). La recette d'un usage vit dans l'org, pas dans le client. Choix de Shan du 2026-12-10, codé. |
 | D1174 | Les prompts de l'org se servent aussi en prompts MCP, leurs paramètres en arguments (`ai-instructions.md`). Choix de Shan du 2026-12-11, à coder. |
 | D1158 | Le client public `pnex` admet le retour `https://claude.ai/api/mcp/auth_callback`. Pas d'enregistrement dynamique de client. Choix de Shan du 2026-12-10, codé. |
 
@@ -187,7 +187,7 @@ Une commande est `pnex <tag> <action>`. Le tag vient du spec. L'action est l'`op
 - Une réponse est plafonnée à 4 Mio. Au-delà, l'outil demande de restreindre la requête.
 - `tools/list` envoie environ 340 Ko. Un client peut limiter la liste aux tags du spec : `?tags=devices,flows` dans l'URL du serveur. `tools/call` accepte toujours tout outil exposé.
 - Jeu d'outils (D1156) : `?set=records` limite `tools/list` à 26 outils (trouver, lire et écrire objets, liens et POI, géocoder, déposer une proposition, lire le mail). La liste vit dans `SETS` de `exposure.rs`. Un nom inconnu répond l'erreur -32602.
-- Prompts (D1157) : une compétence de l'org avec un texte actif devient un prompt du même nom. `prompts/get` rend ce texte en un message. Le serveur lit les compétences par leurs routes, avec les droits de l'appelant (`skills:read`).
+- Prompts (D1157) : une compétence de l'org avec un texte actif devient un prompt du même nom. `prompts/get` rend ce texte en un message. Le serveur lit les compétences par leurs routes, avec les droits de l'appelant (`instructions:read`).
 - claude.ai et Claude Desktop (D1158) : ajouter un connecteur personnalisé avec l'URL `https://<hôte>/api/v1/mcp?set=records` et l'id de client OAuth `pnex`, sans secret.
 - Motifs d'`EXCLUDED` : `destructive`, `physical`, `runtime`, `firmware`, `credential`, `access`, `outward`, `sign-off`, `assistant`, `platform`, `bulk`, `binary`, `auth`, `mcp`.
 

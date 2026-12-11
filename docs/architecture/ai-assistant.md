@@ -256,7 +256,7 @@ Le test d'un fournisseur rend les mêmes codes, plus `llm-provider-no-key` et `l
 | D143 | Édition de flow seulement à l'arrêt. Jamais de deploy, d'arrêt, de suppression ni d'action physique |
 | D144 | Outils dashboards par le service de l'UI, concurrence optimiste. Règle d'extension du registre (§9.3) |
 | D145 | Conversations privées utilisateur × org en base, audit sans contenu dans O2 |
-| D1071 | Compétences de l'assistant = compétences de l'org (`agent_skills`), choisies par message avec `skill_id` (Shan, 2026-12-04) |
+| D1071 | Compétences de l'assistant = compétences de l'org (`ai_instructions`), choisies par message avec `skill_id` (Shan, 2026-12-04) |
 | D1174 | Le chat choisit un prompt et une compétence de l'org, un champ par paramètre du prompt (`ai-instructions.md`, Shan, 2026-12-11, à coder) |
 | D1072 | Suivi d'un tour par lecture de `pending`, sans SSE (Shan, 2026-12-04) |
 | D1073 | Règle de comptage dans le prompt, avec test (Shan, 2026-12-04) |

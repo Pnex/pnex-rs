@@ -160,7 +160,7 @@ fn label_only_table(kind: &str) -> Option<(&'static str, &'static str, &'static 
             ("annotation_layers", "name", "annotation-layers:read")
         }
         k if k == r::KIND_PIPELINE => ("pipelines", "name", "pipelines:read"),
-        k if k == r::KIND_AGENT_SKILL => ("agent_skills", "name", "agents:read"),
+        k if k == r::KIND_INSTRUCTION => ("ai_instructions", "name", "instructions:read"),
         k if k == r::KIND_AGENT => ("agents", "name", "agents:read"),
         k if k == r::KIND_ENVIRONMENT => ("environments", "name", "environments:read"),
         k if k == r::KIND_APP => ("apps", "name", "apps:read"),

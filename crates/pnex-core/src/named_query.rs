@@ -29,7 +29,7 @@ pub enum ParamKind {
     Choice,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct NamedParam {
@@ -84,7 +84,7 @@ pub struct NamedQueryView {
     pub query: NamedQuery,
 }
 
-fn name_ok(s: &str) -> bool {
+pub(crate) fn name_ok(s: &str) -> bool {
     !s.is_empty()
         && s.len() <= 64
         && s.starts_with(|c: char| c.is_ascii_lowercase())
@@ -93,7 +93,7 @@ fn name_ok(s: &str) -> bool {
 }
 
 /// The names written `{{name}}` in a text.
-fn placeholders(sql: &str) -> Vec<&str> {
+pub(crate) fn placeholders(sql: &str) -> Vec<&str> {
     let mut out = Vec::new();
     let mut rest = sql;
     while let Some(i) = rest.find("{{") {

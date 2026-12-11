@@ -743,7 +743,7 @@ pub struct AiSendMessage {
     /// LLM call; `content` is the user's confirmation text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub confirm: Option<u32>,
-    /// Skill of the org (`/agent-skills`) whose active text guides this
+    /// Skill of the org (`/instructions`) whose active text guides this
     /// turn (D1071).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "openapi", schema(value_type = Option<String>, format = "uuid"))]

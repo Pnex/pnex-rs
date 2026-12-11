@@ -131,11 +131,11 @@ async fn a_remote_client_follows_a_turn_with_a_skill_and_an_object() {
 
             // A skill: a draft first, then the text a person activated.
             let skill = server
-                .post("/api/v1/agent-skills")
+                .post("/api/v1/instructions")
                 .add_header("Authorization", auth.clone())
                 .add_header("X-Org-Id", org_h.clone())
                 .json(&serde_json::json!({
-                    "name": "my-day",
+                    "kind": "skill", "name": "my-day",
                     "description": "Plan the day",
                     "body": "List the overdue activities first."
                 }))
@@ -178,7 +178,7 @@ async fn a_remote_client_follows_a_turn_with_a_skill_and_an_object() {
             );
 
             server
-                .post(&format!("/api/v1/agent-skills/{skill_id}/activate"))
+                .post(&format!("/api/v1/instructions/{skill_id}/activate"))
                 .add_header("Authorization", auth.clone())
                 .add_header("X-Org-Id", org_h.clone())
                 .json(&serde_json::json!({

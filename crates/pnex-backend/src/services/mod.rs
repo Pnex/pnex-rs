@@ -7,9 +7,9 @@ pub mod agent_gate;
 pub mod agent_gateway;
 pub mod agent_ops;
 pub mod agent_runs;
-pub mod agent_skills;
 pub mod agents;
 pub mod ai;
+pub mod ai_instructions;
 pub mod analysis;
 /// Media annotations (D55–D60) — writes of the versioned layers.
 pub mod annotation_layer;
@@ -63,6 +63,7 @@ pub mod hooks;
 pub mod iam;
 pub mod image_registries;
 pub mod ingest;
+pub mod instruction_replay;
 pub mod internal_agents;
 pub mod job_logs;
 /// Live last-value telemetry cache (Valkey) — write side (pnex-device-read
@@ -132,7 +133,6 @@ pub mod singleton;
 pub mod site_crawl;
 /// Site navigation rules and the server browser (agents.md D323–D326).
 pub mod site_recipes;
-pub mod skill_replay;
 pub mod software_supply;
 pub mod stitch;
 pub mod stop;

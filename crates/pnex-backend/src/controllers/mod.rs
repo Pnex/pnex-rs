@@ -1,8 +1,8 @@
 pub mod agent_artifacts;
 pub mod agent_runs;
-pub mod agent_skills;
 pub mod agents;
 pub mod ai;
+pub mod ai_instructions;
 pub mod analysis;
 pub mod annotation_layers;
 pub mod apps;

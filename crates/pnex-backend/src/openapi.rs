@@ -128,7 +128,7 @@ pub fn spec() -> utoipa::openapi::OpenApi {
         controllers::agent_runs::openapi(),
         controllers::agent_artifacts::openapi(),
         controllers::agents::openapi(),
-        controllers::agent_skills::openapi(),
+        controllers::ai_instructions::openapi(),
         controllers::revisions::openapi(),
         controllers::extension::openapi(),
         controllers::pois::openapi(),

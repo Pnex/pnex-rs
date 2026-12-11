@@ -1,5 +1,5 @@
-//! Skills of hosted agents (agents.md D711, D396): drafts,
-//! activation by a person after the diff, secret refusal, pinning on agents.
+//! AI instructions (ai-instructions.md D1171, agents.md D711): drafts, activation by a
+//! person after the diff, secret refusal, pinning on agents, prompt parameters.
 //!
 //! Needs PostgreSQL (TEST_DATABASE_URL).
 
@@ -97,8 +97,8 @@ async fn every_text_is_a_draft_until_a_person_activates_it() {
             &env.alice,
             org,
             "POST",
-            "/api/v1/agent-skills",
-            Some(json!({ "name": "code-review", "description": "How we review",
+            "/api/v1/instructions",
+            Some(json!({ "kind": "skill", "name": "code-review", "description": "How we review",
                          "body": "Read the diff first.\n\nThen run the tests." })),
         )
         .await;
@@ -106,11 +106,11 @@ async fn every_text_is_a_draft_until_a_person_activates_it() {
         assert_eq!(skill["latest_number"], 1);
         assert_eq!(skill["active_number"], Value::Null, "born a draft");
         let id = skill["id"].as_str().unwrap().to_string();
-        let one = format!("/api/v1/agent-skills/{id}");
+        let one = format!("/api/v1/instructions/{id}");
         // The list searches the name, case-insensitively; `%` is a letter.
         for (term, n) in [("REVIEW", 1), ("deploy", 0), ("%", 0)] {
             let (_, found) = call(&server, &env.alice, org, "GET",
-                &format!("/api/v1/agent-skills?search={term}"), None).await;
+                &format!("/api/v1/instructions?search={term}"), None).await;
             assert_eq!(found["count"], n, "{term}: {found}");
         }
 
@@ -121,8 +121,8 @@ async fn every_text_is_a_draft_until_a_person_activates_it() {
                 &env.alice,
                 org,
                 "POST",
-                "/api/v1/agent-skills",
-                Some(json!({ "name": name, "body": "x" })),
+                "/api/v1/instructions",
+                Some(json!({ "kind": "skill", "name": name, "body": "x" })),
             )
             .await;
             assert_eq!(s, status, "{name}");
@@ -140,7 +140,7 @@ async fn every_text_is_a_draft_until_a_person_activates_it() {
         )
         .await;
         assert_eq!(s, 422, "{e}");
-        assert_eq!(e["error"], "agent-skill-secret");
+        assert_eq!(e["error"], "instruction-secret");
 
         // A new text is the next draft, on the version that was read.
         let (s, v2) = call(
@@ -165,7 +165,7 @@ async fn every_text_is_a_draft_until_a_person_activates_it() {
         )
         .await;
         assert_eq!(s, 409);
-        assert_eq!(e["error"], "agent-skill-version-conflict");
+        assert_eq!(e["error"], "instruction-version-conflict");
 
         let (_, list) = call(&server, &env.alice, org, "GET", &format!("{one}/versions"), None).await;
         assert_eq!(list["count"], 2, "{list}");
@@ -177,7 +177,7 @@ async fn every_text_is_a_draft_until_a_person_activates_it() {
         assert_eq!(d["to_version"], 2);
         let (s, e) = call(&server, &env.alice, org, "GET", &format!("{one}/versions/9"), None).await;
         assert_eq!(s, 404);
-        assert_eq!(e["error"], "agent-skill-version-not-found");
+        assert_eq!(e["error"], "instruction-version-not-found");
 
         // Activation: on the version read, by a person.
         let (s, _) = call(
@@ -209,14 +209,14 @@ async fn every_text_is_a_draft_until_a_person_activates_it() {
         let other = personal_org(&server, &env.bob).await;
         let (s, _) = call(&server, &env.bob, other, "GET", &one, None).await;
         assert_eq!(s, 404);
-        let (_, theirs) = call(&server, &env.bob, other, "GET", "/api/v1/agent-skills", None).await;
+        let (_, theirs) = call(&server, &env.bob, other, "GET", "/api/v1/instructions", None).await;
         assert_eq!(theirs["count"], 0);
 
         let (s, _) = call(&server, &env.alice, org, "DELETE", &one, None).await;
         assert_eq!(s, 204);
         let (s, e) = call(&server, &env.alice, org, "GET", &one, None).await;
         assert_eq!(s, 404);
-        assert_eq!(e["error"], "agent-skill-not-found");
+        assert_eq!(e["error"], "instruction-not-found");
     })
     .await;
 }
@@ -231,8 +231,8 @@ async fn only_skills_write_drafts_or_activates_them() {
             &env.alice,
             org,
             "POST",
-            "/api/v1/agent-skills",
-            Some(json!({ "name": "triage", "body": "Sort by impact." })),
+            "/api/v1/instructions",
+            Some(json!({ "kind": "skill", "name": "triage", "body": "Sort by impact." })),
         )
         .await;
         let id = skill["id"].as_str().unwrap().to_string();
@@ -245,13 +245,13 @@ async fn only_skills_write_drafts_or_activates_them() {
             "viewer",
         )
         .await;
-        // A viewer reads, never writes nor activates (skills:write is Member, D1143).
+        // A viewer reads, never writes nor activates (instructions:write is Member, D1143).
         let (s, _) = call(
             &server,
             &env.bob,
             org,
             "GET",
-            &format!("/api/v1/agent-skills/{id}"),
+            &format!("/api/v1/instructions/{id}"),
             None,
         )
         .await;
@@ -259,17 +259,17 @@ async fn only_skills_write_drafts_or_activates_them() {
         for (method, path, body) in [
             (
                 "POST",
-                "/api/v1/agent-skills".to_string(),
+                "/api/v1/instructions".to_string(),
                 json!({ "name": "x", "body": "y" }),
             ),
             (
                 "PATCH",
-                format!("/api/v1/agent-skills/{id}"),
+                format!("/api/v1/instructions/{id}"),
                 json!({ "expected_version": 1, "body": "z" }),
             ),
             (
                 "POST",
-                format!("/api/v1/agent-skills/{id}/activate"),
+                format!("/api/v1/instructions/{id}/activate"),
                 json!({ "number": 1, "expected_version": 1 }),
             ),
         ] {
@@ -282,11 +282,143 @@ async fn only_skills_write_drafts_or_activates_them() {
             &env.bob,
             org,
             "DELETE",
-            &format!("/api/v1/agent-skills/{id}"),
+            &format!("/api/v1/instructions/{id}"),
             None,
         )
         .await;
         assert_eq!(s, 403);
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
+async fn a_prompt_declares_typed_params_its_text_uses() {
+    with_db(|server, env, _db| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let post = |body: Value| {
+            call(
+                &server,
+                &env.alice,
+                org,
+                "POST",
+                "/api/v1/instructions",
+                Some(body),
+            )
+        };
+        let client = json!({ "name": "client", "type": "text" });
+        let tone = json!({ "name": "tone", "type": "choice", "values": ["formal", "friendly"] });
+
+        // The text and its parameters agree (D1172).
+        for (body, field, token) in [
+            (
+                json!({ "kind": "prompt", "name": "p", "body": "Mail {{client}}" }),
+                "body",
+                "unknown_param:client",
+            ),
+            (
+                json!({ "kind": "prompt", "name": "p", "body": "Mail", "params": [client] }),
+                "params",
+                "unused:client",
+            ),
+            (
+                json!({ "kind": "prompt", "name": "p", "body": "{{tone}}",
+                     "params": [{ "name": "tone", "type": "choice" }] }),
+                "params",
+                "invalid:tone",
+            ),
+            (
+                json!({ "kind": "skill", "name": "s", "body": "x", "params": [client] }),
+                "params",
+                "not_allowed",
+            ),
+        ] {
+            let (s, e) = post(body.clone()).await;
+            assert_eq!(s, 400, "{body}: {e}");
+            assert_eq!(e["errors"]["fields"][field], token, "{body}: {e}");
+        }
+
+        let (s, prompt) = post(json!({
+            "kind": "prompt", "name": "follow-up-mail",
+            "body": "Write the follow-up mail for {{client}}, {{ tone }}.",
+            "params": [client, tone],
+        }))
+        .await;
+        assert_eq!(s, 201, "{prompt}");
+        assert_eq!(prompt["kind"], "prompt");
+        let id = prompt["id"].as_str().unwrap().to_string();
+        let (_, v1) = call(
+            &server,
+            &env.alice,
+            org,
+            "GET",
+            &format!("/api/v1/instructions/{id}/versions/1"),
+            None,
+        )
+        .await;
+        assert_eq!(
+            v1["params"][1]["values"],
+            json!(["formal", "friendly"]),
+            "{v1}"
+        );
+
+        // A new text keeps the parameters of the newest version; it must still use them.
+        let (s, e) = call(
+            &server,
+            &env.alice,
+            org,
+            "PATCH",
+            &format!("/api/v1/instructions/{id}"),
+            Some(json!({ "expected_version": 1, "body": "Write it for {{client}}." })),
+        )
+        .await;
+        assert_eq!(
+            (s, &e["errors"]["fields"]["params"]),
+            (400, &json!("unused:tone")),
+            "{e}"
+        );
+        let (s, e) = call(
+            &server,
+            &env.alice,
+            org,
+            "PATCH",
+            &format!("/api/v1/instructions/{id}"),
+            Some(
+                json!({ "expected_version": 1, "body": "Write it for {{client}}.",
+                         "params": [{ "name": "client", "type": "text" }] }),
+            ),
+        )
+        .await;
+        assert_eq!((s, e["latest_number"].as_i64()), (200, Some(2)), "{e}");
+        let (_, v2) = call(
+            &server,
+            &env.alice,
+            org,
+            "GET",
+            &format!("/api/v1/instructions/{id}/versions/2"),
+            None,
+        )
+        .await;
+        assert_eq!(v2["params"].as_array().map(Vec::len), Some(1), "{v2}");
+
+        // The kind filter splits the two lists.
+        let (_, skill) =
+            post(json!({ "kind": "skill", "name": "house-style", "body": "Short." })).await;
+        for (kind, name) in [("prompt", "follow-up-mail"), ("skill", "house-style")] {
+            let (_, list) = call(
+                &server,
+                &env.alice,
+                org,
+                "GET",
+                &format!("/api/v1/instructions?kind={kind}"),
+                None,
+            )
+            .await;
+            assert_eq!(list["count"], 1, "{kind}: {list}");
+            assert_eq!(list["results"][0]["name"], name, "{kind}: {list}");
+        }
+
+        assert!(skill["id"].is_string());
     })
     .await;
 }
