@@ -530,7 +530,8 @@ impl ObjectUpsertNode {
                 evidence: to_json(m.get("evidence")),
                 about: to_json(m.get("about")).as_str().map(str::to_string),
                 links: match to_json(m.get("links")) {
-                    Value::Null => Vec::new(),
+                    // A map is the links ontology_query read ({} without with_links): nothing to write.
+                    Value::Null | Value::Object(_) => Vec::new(),
                     v => match serde_json::from_value(v) {
                         Ok(l) => l,
                         Err(_) => {
