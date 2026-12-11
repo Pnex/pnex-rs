@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Statut** | Vue de pilotage, revue le 2026-12-10. Les docs de domaine font foi pour le détail. |
-| **Numérotation** | Entrées **P0.1…P2.47** (§2), registre des décisions produit **#1…#29** (§4). Le code et les docs citent ces numéros. |
+| **Numérotation** | Entrées **P0.1…P2.48** (§2), registre des décisions produit **#1…#29** (§4). Le code et les docs citent ces numéros. |
 
 ## Résumé
 
@@ -208,6 +208,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.45 | MCP pour les clients LLM du marché (D1156–D1158) | Codé le 2026-12-10. Reste l'essai avec un vrai client. | `api.md` §7 |
 | P2.46 | Fusion des mécanismes en double (C1–C6) | Décidé (#29), rien de codé. | `docs/journal/audit-2026-12-08-docs.md` §3 |
 | P2.47 | Requêtes nommées sur un connecteur : SQL, HTTP, GraphQL, versionnées, bouton Tester (D1160–D1170) | Décidé le 2026-12-11, maquettes validées, rien de codé. | `pipelines.md` §3.10 |
+| P2.48 | Prompts et compétences : une instruction IA versionnée, à paramètres, qui apprend (D1171–D1178) | Décidé le 2026-12-11, rien de codé. | `ai-instructions.md` §7 |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :
 
@@ -276,7 +277,7 @@ Le code et les docs citent ces numéros. Une ligne close garde son numéro.
 | 26 | Calendrier GMAO : vue, mode, horizon | Occurrence = plage D182. Reste : `ontology.md` annexe B11 |
 | 27 | Plateforme opérationnelle : moteur, bureautique, pilote | Moteur (DataFusion, D572) et format (Iceberg, D1060) tranchés. Bureautique et pilote ouverts : `operational-platform.md` §10 |
 | 28 | Ordre des extensions | Tranché le 2026-12-10 (audit A1, A2) : la roadmap reste, l'outillage commercial passe en tête |
-| 29 | Mécanismes en double | Tranché le 2026-12-10 (audit C1–C6) : un lot de fusion pour C1, C5, C2, C3, C6, plus le rangement des notions (exemple : les compétences LLM rangées sous les agents) |
+| 29 | Mécanismes en double | Tranché le 2026-12-10 (audit C1–C6) : un lot de fusion pour C1, C5, C2, C3, C6, plus le rangement des notions. Modifié le 2026-12-11 (D1178) : prompts et compétences vont dans un groupe « IA », plus sous les agents |
 
 Outils externes retenus, sans code : anydoc (extraction de documents, avec P2.18) et fframes (export vidéo d'un replay, après validation du rendu SVG serveur). Sidecars possibles : Stirling-PDF (cœur MIT seulement), navigateurs headless. Écartés : Typst (remplacé par krilla, D209), OmniParse, Reticulum (licence non OSI).
 

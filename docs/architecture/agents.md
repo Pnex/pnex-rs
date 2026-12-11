@@ -465,6 +465,8 @@ Une personne peut toujours décider avant le validateur. Une demande en attente 
 
 ### 3.13 Compétences (D711, D770–D774, D1139–D1143)
 
+Cette section décrit le code actuel. D1171–D1178 font des compétences et des prompts une seule instruction IA, hors des agents (`ai-instructions.md`, rien n'est codé).
+
 ```mermaid
 stateDiagram-v2
   [*] --> brouillon : création, texte, import

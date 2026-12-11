@@ -164,6 +164,7 @@ Une commande est `pnex <tag> <action>`. Le tag vient du spec. L'action est l'`op
 | D253 | `--yes` est obligatoire pour une opération dangereuse, sans invite interactive. |
 | D1156 | Un jeu d'outils nommé, choisi par `?set=` dans l'URL du MCP, limite `tools/list` à une liste fixée dans `exposure.rs`. Premier jeu : `records`. Choix de Shan du 2026-12-10, codé. |
 | D1157 | Les compétences actives de l'org (`agent_skills`) se servent en prompts MCP (`prompts/list`, `prompts/get`). La recette d'un usage vit dans l'org, pas dans le client. Choix de Shan du 2026-12-10, codé. |
+| D1174 | Les prompts de l'org se servent aussi en prompts MCP, leurs paramètres en arguments (`ai-instructions.md`). Choix de Shan du 2026-12-11, à coder. |
 | D1158 | Le client public `pnex` admet le retour `https://claude.ai/api/mcp/auth_callback`. Pas d'enregistrement dynamique de client. Choix de Shan du 2026-12-10, codé. |
 
 ## 6. Interfaces

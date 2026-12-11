@@ -184,7 +184,7 @@ Cause réelle, 5ᵉ fois : un build Rust lancé depuis un terminal vit dans le c
 
 ## Organisation de `docs/` (passe STE terminée le 2026-11-20)
 
-- `docs/architecture/` : 42 docs de domaine, tous au gabarit STE ci-dessus. Un sujet = un doc. Un nouveau sujet va d'abord dans le doc de son domaine ; un nouveau doc seulement pour un domaine nouveau.
+- `docs/architecture/` : 43 docs de domaine, tous au gabarit STE ci-dessus. Un sujet = un doc. Un nouveau sujet va d'abord dans le doc de son domaine ; un nouveau doc seulement pour un domaine nouveau.
 - `docs/journal/` : constats datés (audits, tests grandeur nature, observations, inventaire de migration D1–D72, benchmarks). On ne les réécrit pas ; on ajoute.
 - `roadmap.md` ne dit que ce qui vient ensuite : une ligne par domaine, renvoi au « Reste à faire » du doc qui le porte.
 - Retouche d'un doc : il reste à l'état actuel (le périmé se supprime, git le garde) ; les renvois `§n` cités par le code ou d'autres docs se mettent à jour dans le même commit.
