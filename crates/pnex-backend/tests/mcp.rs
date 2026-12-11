@@ -338,6 +338,35 @@ async fn mcp_serves_tools_with_the_callers_rights() {
         let missing = rpc(&server, &env.alice, Some(org), json!({"jsonrpc": "2.0", "id": 7,
             "method": "prompts/get", "params": {"name": "nope"}})).await;
         assert_eq!(missing["error"]["code"], -32602);
+
+        // An org prompt lists its parameters as arguments and renders them as tagged data (D1174).
+        let created = server
+            .post("/api/v1/instructions")
+            .add_header("Authorization", format!("Bearer {}", env.alice))
+            .add_header("X-Org-Id", org.to_string())
+            .json(&json!({"kind": "prompt", "name": "intro-mail", "body": "Introduce us to {{company}}.",
+                          "params": [{"name": "company", "type": "text", "description": "Who to write to"}]}))
+            .await;
+        assert_eq!(created.status_code(), 201, "{}", created.text());
+        let prompt: Value = created.json();
+        let activated = server
+            .post(&format!("/api/v1/instructions/{}/activate", prompt["id"].as_str().unwrap()))
+            .add_header("Authorization", format!("Bearer {}", env.alice))
+            .add_header("X-Org-Id", org.to_string())
+            .json(&json!({"number": 1, "expected_version": prompt["version"]}))
+            .await;
+        assert!(activated.status_code().is_success(), "{}", activated.text());
+        let listed = prompts(&env.alice).await;
+        let intro = listed["result"]["prompts"].as_array().unwrap().iter()
+            .find(|p| p["name"] == "intro-mail").cloned().expect("listed");
+        assert_eq!(intro["arguments"], json!([{"name": "company", "description": "Who to write to", "required": true}]));
+        let got = rpc(&server, &env.alice, Some(org), json!({"jsonrpc": "2.0", "id": 8,
+            "method": "prompts/get", "params": {"name": "intro-mail", "arguments": {"company": "<b>ACME</b>"}}})).await;
+        let text = got["result"]["messages"][0]["content"]["text"].as_str().unwrap_or_default().to_string();
+        assert!(text.ends_with("Introduce us to <param name=\"company\">&lt;b&gt;ACME&lt;/b&gt;</param>."), "{got}");
+        let no_arg = rpc(&server, &env.alice, Some(org), json!({"jsonrpc": "2.0", "id": 9,
+            "method": "prompts/get", "params": {"name": "intro-mail"}})).await;
+        assert_eq!(no_arg["error"]["code"], -32602, "{no_arg}");
         let theirs = prompts(&env.bob).await;
         assert!(theirs["error"]["message"].as_str().unwrap().contains("HTTP 403"), "{theirs}");
     })

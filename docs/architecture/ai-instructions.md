@@ -217,7 +217,9 @@ Lots, chacun avec le contrat OpenAPI, l'IAM, le MCP, les clés `.ftl`, la fiche 
 2. Codé le 2026-12-11 : `pnex_core::ai_instructions::render` et la consigne `PARAM_RULE`. Une valeur de texte fait 20 000 caractères au plus. Un paramètre facultatif absent donne une balise vide. Aucun usage n'appelle encore le rendu (lot 3).
 3. Usages :
    - Codé le 2026-12-11 : `llm_text` lit un prompt d'org (`prompt_ref`, `params`), côté runtime et serveur, avec sa fiche de nœud.
-   - À coder : `vision_caption`, champ de l'inspecteur et « Extraire en prompt » (lot 6), sélecteurs du chat, épingles d'agent, arguments des prompts MCP.
+   - Codé le 2026-12-11 : un message de l'assistant porte `prompt_id` et `params` (route du chat). Un refus donne `field-invalid` sur `prompt_id` (`not_found`, `not_active`) ou `params` (`required:<nom>`, `invalid:<nom>`, `not_allowed`).
+   - Codé le 2026-12-11 : `prompts/list` donne les paramètres d'un prompt comme `arguments`. `prompts/get` rend leurs valeurs, avec `PARAM_RULE` en tête.
+   - À coder : `vision_caption`, épingles d'agent, puis les sélecteurs du chat, le champ de l'inspecteur et « Extraire en prompt » (lot 6).
 4. Apprentissage : `ai_instruction`, proposition `instruction_version`, rejeu d'un prompt rendu.
 5. Packs : section `instructions:`, proposition à la montée, `blocked_by`.
 6. Écran : groupe « IA », listes Prompts et Compétences, « Utilisé par », bouton Tester, lignes du lexique.

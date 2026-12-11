@@ -216,6 +216,8 @@ fn AssistantDrawer(on_close: Callback, start_turn: Callback<AiSendMessage>) -> E
             page: Some(page),
             confirm,
             skill_id: None,
+            prompt_id: None,
+            params: serde_json::Map::new(),
         });
     };
 

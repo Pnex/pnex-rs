@@ -748,6 +748,15 @@ pub struct AiSendMessage {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "openapi", schema(value_type = Option<String>, format = "uuid"))]
     pub skill_id: Option<uuid::Uuid>,
+    /// Prompt of the org (`/instructions`, ai-instructions.md D1174) whose active text,
+    /// rendered with `params`, is this message; `content` then adds to it and may be empty.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "openapi", schema(value_type = Option<String>, format = "uuid"))]
+    pub prompt_id: Option<uuid::Uuid>,
+    /// Values of the parameters of `prompt_id`.
+    #[serde(default, skip_serializing_if = "serde_json::Map::is_empty")]
+    #[cfg_attr(feature = "openapi", schema(value_type = Object))]
+    pub params: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Answer of one agent turn.

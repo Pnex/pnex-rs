@@ -283,11 +283,22 @@ async fn replay(
     serde_json::from_slice(&bytes).map_err(|e| (-32603, e.to_string()))
 }
 
-/// Skills read per page by the prompts.
+/// Instructions read per page by the prompts.
 const SKILLS_PAGE: i64 = 100;
 
-/// `prompts/list` (D1157): the skills of the caller's org that have an active text, read
-/// through the skills' own routes, so with the caller's rights (`instructions:read`).
+/// The active version of an instruction listed by `instructions_list`.
+async fn active_version(
+    router: &axum::Router,
+    headers: &HeaderMap,
+    item: &Value,
+) -> Result<Value, CallError> {
+    let args = json!({ "id": item["id"], "number": item["active_number"] });
+    replay(router, headers, "instructions_versions_get", args).await
+}
+
+/// `prompts/list` (D1157, D1174): the skills and prompts of the caller's org that have an
+/// active text, read through their own routes, so with the caller's rights
+/// (`instructions:read`). A prompt lists its parameters as arguments.
 pub async fn prompt_list(router: &axum::Router, headers: &HeaderMap) -> Result<Value, CallError> {
     let mut prompts = Vec::new();
     let mut offset = 0;
@@ -295,12 +306,29 @@ pub async fn prompt_list(router: &axum::Router, headers: &HeaderMap) -> Result<V
         let args = json!({ "limit": SKILLS_PAGE, "offset": offset });
         let page = replay(router, headers, "instructions_list", args).await?;
         let results = page["results"].as_array().cloned().unwrap_or_default();
-        for skill in results.iter().filter(|s| !s["active_number"].is_null()) {
-            prompts.push(json!({
-                "name": skill["name"],
-                "title": skill["name"],
-                "description": skill["description"],
-            }));
+        for item in results.iter().filter(|s| !s["active_number"].is_null()) {
+            let mut prompt = json!({
+                "name": item["name"],
+                "title": item["name"],
+                "description": item["description"],
+            });
+            if item["kind"] == "prompt" {
+                let version = active_version(router, headers, item).await?;
+                let arguments: Vec<Value> = version["params"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .map(|p| {
+                        json!({
+                            "name": p["name"],
+                            "description": p["description"],
+                            "required": !p["optional"].as_bool().unwrap_or(false),
+                        })
+                    })
+                    .collect();
+                prompt["arguments"] = Value::Array(arguments);
+            }
+            prompts.push(prompt);
         }
         offset += SKILLS_PAGE;
         if results.is_empty() || offset >= page["count"].as_i64().unwrap_or(0) {
@@ -310,7 +338,8 @@ pub async fn prompt_list(router: &axum::Router, headers: &HeaderMap) -> Result<V
     Ok(json!({ "prompts": prompts }))
 }
 
-/// `prompts/get` (D1157): the active text of the skill named `name`, as one user message.
+/// `prompts/get` (D1157, D1174): the active text of the instruction named `name`, as one
+/// user message. A prompt renders its `arguments` as tagged data (D1173).
 pub async fn prompt_get(
     router: &axum::Router,
     headers: &HeaderMap,
@@ -324,17 +353,29 @@ pub async fn prompt_get(
         json!({ "search": name }),
     )
     .await?;
-    let skill = found["results"]
+    let item = found["results"]
         .as_array()
         .into_iter()
         .flatten()
         .find(|s| s["name"] == name && !s["active_number"].is_null())
         .ok_or((-32602, format!("unknown prompt `{name}`")))?;
-    let args = json!({ "id": skill["id"], "number": skill["active_number"] });
-    let version = replay(router, headers, "instructions_versions_get", args).await?;
+    let version = active_version(router, headers, item).await?;
+    let body = version["body"].as_str().unwrap_or_default();
+    let text = if item["kind"] == "prompt" {
+        let declared: Vec<pnex_core::named_query::NamedParam> =
+            serde_json::from_value(version["params"].clone())
+                .map_err(|e| (-32603, e.to_string()))?;
+        let empty = Map::new();
+        let given = params["arguments"].as_object().unwrap_or(&empty);
+        let rendered = pnex_core::ai_instructions::render(body, &declared, given)
+            .map_err(|e| (-32602, format!("{}: argument `{}`", e.code, e.name)))?;
+        format!("{}\n\n{rendered}", pnex_core::ai_instructions::PARAM_RULE)
+    } else {
+        body.to_string()
+    };
     Ok(json!({
-        "description": skill["description"],
-        "messages": [{ "role": "user", "content": { "type": "text", "text": version["body"] } }],
+        "description": item["description"],
+        "messages": [{ "role": "user", "content": { "type": "text", "text": text } }],
     }))
 }
 

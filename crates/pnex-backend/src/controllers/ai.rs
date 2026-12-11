@@ -693,12 +693,12 @@ async fn conversation_export(org: OrgContext, State(ctx): State<AppContext>) -> 
     tag = "ai",
     operation_id = "ai_conversations_send",
     summary = "Send a message to the assistant",
-    description = "Runs one agent turn: the server rebuilds the history, calls the org LLM, may run assistant tools (write tools re-check the caller's write role and never deploy, stop or delete) and stores the turn. Once a turn read outside content (mail, web page, document), its write tools are held (`ai-confirm-required` in the trace); `confirm` runs one held action as stored, without an LLM call. `skill_id` adds the active text of an org skill to this turn. One turn at a time per conversation. Any member.",
+    description = "Runs one agent turn: the server rebuilds the history, calls the org LLM, may run assistant tools (write tools re-check the caller's write role and never deploy, stop or delete) and stores the turn. Once a turn read outside content (mail, web page, document), its write tools are held (`ai-confirm-required` in the trace); `confirm` runs one held action as stored, without an LLM call. `skill_id` adds the active text of an org skill to this turn. `prompt_id` makes the active text of an org prompt, its `params` rendered as tagged data, the message; `content` then adds to it. One turn at a time per conversation. Any member.",
     params(("id" = String, Path, format = "uuid", description = "Conversation id")),
     request_body = pnex_core::AiSendMessage,
     responses(
         (status = 200, body = pnex_core::AiTurnResponse),
-        (status = 400, description = "`field-invalid` on `content` (`required`, `max_length:<n>`) or `skill_id` (`not_found`, `not_active`), or `ai-not-configured`", body = crate::openapi::ErrorDetail),
+        (status = 400, description = "`field-invalid` on `content` (`required`, `max_length:<n>`) `skill_id` or `prompt_id` (`not_found`, `not_active`), `params` (`required:<name>`, `invalid:<name>`), or `ai-not-configured`", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`ai-disabled`: assistant switched off on this server", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ai-conversation-not-found`: not one of the caller's conversations in this org", body = crate::openapi::ErrorDetail),
         (status = 409, description = "`ai-conversation-busy`, or `ai-confirm-stale` (`confirm` names no held action of the latest answer)", body = crate::openapi::ErrorDetail),
@@ -716,7 +716,51 @@ async fn conversation_send(
     if !AiSettings::from_config(&ctx.config).enabled {
         return Err(crate::services::ai::AiError::Disabled.into());
     }
-    let content = body.content.trim();
+    let typed = body.content.trim();
+    // An org prompt is the message, its values as tagged data (ai-instructions.md D1174).
+    let content = match body.prompt_id {
+        Some(prompt_id) => {
+            let found = crate::services::ai_instructions::active_by_ref(
+                &ctx.db,
+                org.org.id,
+                pnex_core::ai_instructions::InstructionKind::Prompt,
+                &prompt_id.to_string(),
+            )
+            .await
+            .map_err(crate::controllers::db_error)?;
+            let prompt = match found {
+                Ok(p) => p,
+                Err(code) if code == err_codes::INSTRUCTION_NOT_ACTIVE => {
+                    return Ok(super::field_error("prompt_id", "not_active"))
+                }
+                Err(_) => return Ok(super::field_error("prompt_id", "not_found")),
+            };
+            let rendered = match pnex_core::ai_instructions::render(
+                &prompt.body,
+                &prompt.params,
+                &body.params,
+            ) {
+                Ok(text) => text,
+                Err(e) if e.code == err_codes::INSTRUCTION_PARAM_MISSING => {
+                    return Ok(super::field_error(
+                        "params",
+                        &format!("required:{}", e.name),
+                    ))
+                }
+                Err(e) => return Ok(super::field_error("params", &format!("invalid:{}", e.name))),
+            };
+            let rule = pnex_core::ai_instructions::PARAM_RULE;
+            match typed {
+                "" => format!("{rule}\n\n{rendered}"),
+                more => format!("{rule}\n\n{rendered}\n\n{more}"),
+            }
+        }
+        None if !body.params.is_empty() => {
+            return Ok(super::field_error("params", "not_allowed"));
+        }
+        None => typed.to_string(),
+    };
+    let content = content.as_str();
     if content.is_empty() {
         return Ok(super::field_error("content", err_codes::FIELD_REQUIRED));
     }

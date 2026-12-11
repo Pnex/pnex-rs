@@ -1910,6 +1910,18 @@
           "page": {
             "$ref": "#/components/schemas/AiPageContext"
           },
+          "params": {
+            "description": "Values of the parameters of `prompt_id`.",
+            "type": "object"
+          },
+          "prompt_id": {
+            "description": "Prompt of the org (`/instructions`, ai-instructions.md D1174) whose active text,\nrendered with `params`, is this message; `content` then adds to it and may be empty.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "skill_id": {
             "description": "Skill of the org (`/instructions`) whose active text guides this\nturn (D1071).",
             "format": "uuid",
@@ -41914,7 +41926,7 @@
     },
     "/api/v1/ai/conversations/{id}/messages": {
       "post": {
-        "description": "Runs one agent turn: the server rebuilds the history, calls the org LLM, may run assistant tools (write tools re-check the caller's write role and never deploy, stop or delete) and stores the turn. Once a turn read outside content (mail, web page, document), its write tools are held (`ai-confirm-required` in the trace); `confirm` runs one held action as stored, without an LLM call. `skill_id` adds the active text of an org skill to this turn. One turn at a time per conversation. Any member.",
+        "description": "Runs one agent turn: the server rebuilds the history, calls the org LLM, may run assistant tools (write tools re-check the caller's write role and never deploy, stop or delete) and stores the turn. Once a turn read outside content (mail, web page, document), its write tools are held (`ai-confirm-required` in the trace); `confirm` runs one held action as stored, without an LLM call. `skill_id` adds the active text of an org skill to this turn. `prompt_id` makes the active text of an org prompt, its `params` rendered as tagged data, the message; `content` then adds to it. One turn at a time per conversation. Any member.",
         "operationId": "ai_conversations_send",
         "parameters": [
           {
@@ -41967,7 +41979,7 @@
                 }
               }
             },
-            "description": "`field-invalid` on `content` (`required`, `max_length:<n>`) or `skill_id` (`not_found`, `not_active`), or `ai-not-configured`"
+            "description": "`field-invalid` on `content` (`required`, `max_length:<n>`) `skill_id` or `prompt_id` (`not_found`, `not_active`), `params` (`required:<name>`, `invalid:<name>`), or `ai-not-configured`"
           },
           "401": {
             "content": {

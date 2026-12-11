@@ -172,6 +172,45 @@ async fn a_remote_client_follows_a_turn_with_a_skill_and_an_object() {
                     token
                 );
             }
+            // An org prompt is the message: a draft, a missing value or values without a
+            // prompt are refused before any LLM call (ai-instructions.md D1174).
+            let prompt = server
+                .post("/api/v1/instructions")
+                .add_header("Authorization", auth.clone())
+                .add_header("X-Org-Id", org_h.clone())
+                .json(&serde_json::json!({
+                    "kind": "prompt", "name": "day-of",
+                    "body": "Plan the day of {{who}}.",
+                    "params": [{"name": "who", "type": "text"}]
+                }))
+                .await
+                .json::<serde_json::Value>();
+            let prompt_id = prompt["id"].as_str().expect("prompt id").to_string();
+            let refuse = |body: serde_json::Value, field: &'static str, token: &'static str| {
+                let (server, auth, org_h, send_url) = (&server, auth.clone(), org_h.clone(), send_url.clone());
+                async move {
+                    let refused = server
+                        .post(&send_url)
+                        .add_header("Authorization", auth)
+                        .add_header("X-Org-Id", org_h)
+                        .json(&body)
+                        .await;
+                    refused.assert_status_bad_request();
+                    assert_eq!(refused.json::<serde_json::Value>()["errors"]["fields"][field], token);
+                }
+            };
+            refuse(serde_json::json!({"content": "", "prompt_id": prompt_id, "params": {"who": "Ann"}}), "prompt_id", "not_active").await;
+            refuse(serde_json::json!({"content": "", "prompt_id": skill_id, "params": {}}), "prompt_id", "not_found").await;
+            refuse(serde_json::json!({"content": "hi", "params": {"who": "Ann"}}), "params", "not_allowed").await;
+            server
+                .post(&format!("/api/v1/instructions/{prompt_id}/activate"))
+                .add_header("Authorization", auth.clone())
+                .add_header("X-Org-Id", org_h.clone())
+                .json(&serde_json::json!({"number": 1, "expected_version": prompt["version"]}))
+                .await
+                .assert_status_ok();
+            refuse(serde_json::json!({"content": "", "prompt_id": prompt_id}), "params", "required:who").await;
+            refuse(serde_json::json!({"content": "", "prompt_id": prompt_id, "params": {"who": [1]}}), "params", "invalid:who").await;
             assert!(
                 seen.lock().expect("seen").is_empty(),
                 "no LLM call on a refusal"
