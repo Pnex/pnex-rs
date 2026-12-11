@@ -17,3 +17,10 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
+
+# Test threads get 8 MB of stack instead of 2 MB. In-process API tests run the
+# server on the test thread, and an unoptimized nested YAML parse (pipeline
+# mapping) overflowed 2 MB once the workspace build turned on
+# serde_json/preserve_order through vendor/pnex-flow (2026-12-11).
+[env]
+RUST_MIN_STACK = "8388608"
