@@ -82,10 +82,11 @@ pub fn VersionsDrawer(
     let marks: Vec<f64> = (0..n).map(pos).collect();
     let shown = cursor().unwrap_or(active_version);
     let cursor_at = ordered.iter().position(|v| *v == shown).map(pos);
-    let ticks: Vec<(f64, String)> = ordered
-        .iter()
-        .enumerate()
-        .map(|(k, v)| (pos(k), format!("v{v}")))
+    // At most 6 evenly spaced labels (first and last included): more would overlap.
+    let labels = n.min(6);
+    let ticks: Vec<(f64, String)> = (0..labels)
+        .map(|i| (i * (n - 1) + (labels - 1) / 2) / (labels - 1).max(1))
+        .map(|k| (pos(k), format!("v{}", ordered[k])))
         .collect();
     let on_seek = {
         let ordered = ordered.clone();
@@ -154,7 +155,11 @@ pub fn VersionsDrawer(
                                 }
                             }
                             if let Some(note) = v.note.clone() {
-                                p { class: "text-xs text-slate", "{note}" }
+                                p {
+                                    class: "line-clamp-2 text-xs text-slate",
+                                    title: "{note}",
+                                    "{note}"
+                                }
                             }
                             if let Some(p) = v.provenance.clone() {
                                 p { class: "text-xs text-slate",
