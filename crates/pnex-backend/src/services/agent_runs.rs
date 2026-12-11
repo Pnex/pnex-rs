@@ -3,6 +3,7 @@
 //! opens the LLM gateway only while that job runs: a stop, the end of the job or a
 //! takeover by another runner closes it at once.
 
+use pnex_core::ai_instructions::InstructionKind;
 use std::collections::BTreeMap;
 
 use pnex_core::agent_runs::{
@@ -544,11 +545,19 @@ pub async fn sandbox_input(
         serde_json::from_value(row.try_get("", "outputs").ok()?).ok()?;
     let caches: Vec<pnex_core::agent_runs::RunCache> =
         serde_json::from_value(row.try_get("", "caches").ok()?).ok()?;
-    // The skills pinned by its agent come as one more input (D711).
-    let skills = crate::services::ai_instructions::bundle_of(db, org_id, job)
-        .await
-        .ok()?;
-    let nothing = inputs.is_empty() && outputs.is_empty() && caches.is_empty() && skills.is_none();
+    // The skills and the prompts pinned by its agent come as more inputs (D711, D1174).
+    let mut pinned = Vec::new();
+    for kind in [InstructionKind::Skill, InstructionKind::Prompt] {
+        if let Some(bundle) = crate::services::ai_instructions::bundle_of(db, org_id, job, kind)
+            .await
+            .ok()?
+        {
+            pinned.push(crate::services::ai_instructions::sandbox_entry(
+                kind, &bundle,
+            ));
+        }
+    }
+    let nothing = inputs.is_empty() && outputs.is_empty() && caches.is_empty() && pinned.is_empty();
     let artifacts = if nothing {
         None
     } else {
@@ -567,11 +576,7 @@ pub async fn sandbox_input(
         let (mut ins, outs) = agent_artifacts::sandbox_lists(db, org_id, &inputs, &outputs)
             .await
             .ok()?;
-        ins.extend(
-            skills
-                .as_deref()
-                .map(crate::services::ai_instructions::sandbox_entry),
-        );
+        ins.extend(pinned);
         Some(SandboxArtifacts {
             url: format!("{gateway}/api/v1/agent-transfer"),
             token: transfer,

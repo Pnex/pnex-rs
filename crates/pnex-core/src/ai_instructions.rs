@@ -47,6 +47,8 @@ pub const BODY_MAX: usize = 64 * 1024;
 pub const PINS_MAX: usize = 20;
 /// Input name under which a run gets the skills of its agent: a folder of `<name>.md`.
 pub const SKILLS_INPUT: &str = "skills";
+/// Input name under which a run gets the prompts of its agent, rendered (D1174).
+pub const PROMPTS_INPUT: &str = "prompts";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -153,6 +155,19 @@ pub struct SkillPin {
     #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
     pub skill_id: String,
     pub version: i32,
+}
+
+/// A prompt an agent runs with, at an activated version, with the value of each of its
+/// parameters (ai-instructions.md D1174).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct PromptPin {
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub prompt_id: String,
+    pub version: i32,
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(value_type = Object))]
+    pub params: serde_json::Map<String, serde_json::Value>,
 }
 
 /// `[a-z0-9-]`, not starting with `-`: a safe file name in the sandbox.
@@ -313,17 +328,29 @@ pub fn template_error(
 }
 
 /// `(field, token)` of the first problem of the pins of an agent record.
-pub fn pins_error(pins: &[SkillPin]) -> Option<(&'static str, &'static str)> {
+pub fn pins_error(
+    skills: &[SkillPin],
+    prompts: &[PromptPin],
+) -> Option<(&'static str, &'static str)> {
+    let skills = skills.iter().map(|p| (p.skill_id.as_str(), p.version));
+    let prompts = prompts.iter().map(|p| (p.prompt_id.as_str(), p.version));
+    ids_error("skills", skills).or_else(|| ids_error("prompts", prompts))
+}
+
+fn ids_error<'a>(
+    field: &'static str,
+    pins: impl ExactSizeIterator<Item = (&'a str, i32)>,
+) -> Option<(&'static str, &'static str)> {
     if pins.len() > PINS_MAX {
-        return Some(("skills", "max_items:20"));
+        return Some((field, "max_items:20"));
     }
     let mut seen = std::collections::BTreeSet::new();
-    for p in pins {
-        if uuid::Uuid::parse_str(&p.skill_id).is_err() || p.version < 1 {
-            return Some(("skills", "invalid"));
+    for (id, version) in pins {
+        if uuid::Uuid::parse_str(id).is_err() || version < 1 {
+            return Some((field, "invalid"));
         }
-        if !seen.insert(p.skill_id.as_str()) {
-            return Some(("skills", "duplicate"));
+        if !seen.insert(id) {
+            return Some((field, "duplicate"));
         }
     }
     None
@@ -440,8 +467,21 @@ mod tests {
             skill_id: uuid::Uuid::nil().to_string(),
             version: v,
         };
-        assert_eq!(pins_error(&[pin(1)]), None);
-        assert_eq!(pins_error(&[pin(1), pin(2)]), Some(("skills", "duplicate")));
-        assert_eq!(pins_error(&[pin(0)]), Some(("skills", "invalid")));
+        assert_eq!(pins_error(&[pin(1)], &[]), None);
+        assert_eq!(
+            pins_error(&[pin(1), pin(2)], &[]),
+            Some(("skills", "duplicate"))
+        );
+        assert_eq!(pins_error(&[pin(0)], &[]), Some(("skills", "invalid")));
+        let prompt = PromptPin {
+            prompt_id: uuid::Uuid::nil().to_string(),
+            version: 1,
+            params: serde_json::Map::new(),
+        };
+        assert_eq!(pins_error(&[pin(1)], &[prompt.clone()]), None);
+        assert_eq!(
+            pins_error(&[], &[prompt.clone(), prompt]),
+            Some(("prompts", "duplicate"))
+        );
     }
 }

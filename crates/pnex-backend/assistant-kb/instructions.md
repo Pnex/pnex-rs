@@ -38,6 +38,7 @@ The Skills tab of the Agents page lists them. Opening one shows its text in the 
 - A prompt is a task text of the organization with parameters written `{{name}}`: one prompt, many uses. It has drafts, versions and activation like a skill.
 - A flow's "AI text" node may name a prompt instead of writing its own instruction, and give each parameter a value from the message. Activating a new version of the prompt changes the task without touching the flow.
 - The assistant chat and the AI tools of a member (MCP prompts) use the same prompts, the values given as arguments.
+- An agent's record may pin a prompt at an activated version, with a value for each parameter. A hosted agent reads it rendered in `/artifacts/in/prompts/<name>.md`; an internal agent reads it in its guidance.
 - Each value reaches the model as data inside a tag, never as an instruction. `instruction-param-missing`: a required parameter got no value; `instruction-param-invalid`: a value has the wrong type or names no parameter of the prompt.
 
 ## What you can do

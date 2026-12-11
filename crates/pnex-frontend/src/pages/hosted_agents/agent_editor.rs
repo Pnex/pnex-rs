@@ -17,7 +17,7 @@ use pnex_core::agent_runs::{ArtifactOutput, RunCache, RunRepo, RunService};
 use pnex_core::agents::{
     Agent, AgentLevel, AgentRole, AgentSpec, AgentToolInfo, AgentUpdate, AgentVersion, GateMode,
 };
-use pnex_core::ai_instructions::SkillPin;
+use pnex_core::ai_instructions::{PromptPin, SkillPin};
 
 pub(super) mod sections;
 
@@ -65,6 +65,8 @@ pub(super) struct Draft {
     /// Empty: the org's provider for hosted agents.
     pub provider_id: String,
     pub skills: Vec<SkillPin>,
+    /// Kept as read: the form does not edit prompt pins yet (ai-instructions.md lot 6).
+    pub prompts: Vec<PromptPin>,
     /// Internal only (D785): the assistant tools it may call.
     pub tools: Vec<String>,
     /// Internal only; empty: the default.
@@ -135,6 +137,7 @@ impl Draft {
                 .collect(),
             provider_id: s.provider_id.clone().unwrap_or_default(),
             skills: s.skills.clone(),
+            prompts: s.prompts.clone(),
             tools: s.tools.clone(),
             max_steps: s.max_steps.map(|n| n.to_string()).unwrap_or_default(),
             gate: s.gate.clone(),
@@ -161,6 +164,7 @@ impl Draft {
             inputs: names(&self.inputs),
             provider_id: (!self.provider_id.is_empty()).then(|| self.provider_id.clone()),
             skills: self.skills.clone(),
+            prompts: self.prompts.clone(),
             ..Default::default()
         };
         // Only the fields of the level go: the others stay in the form, not in the record.
@@ -925,6 +929,13 @@ mod tests {
             skills: vec![SkillPin {
                 skill_id: "k1".into(),
                 version: 2,
+            }],
+            prompts: vec![PromptPin {
+                prompt_id: "p2".into(),
+                version: 1,
+                params: [("who".to_string(), serde_json::json!("Ann"))]
+                    .into_iter()
+                    .collect(),
             }],
             ..Default::default()
         };

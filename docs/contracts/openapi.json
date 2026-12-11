@@ -1211,6 +1211,13 @@
             },
             "type": "array"
           },
+          "prompts": {
+            "description": "Prompts its runs get rendered under `/artifacts/in/prompts/` (an internal agent:\nin its guidance), each at an activated version (ai-instructions.md D1174).",
+            "items": {
+              "$ref": "#/components/schemas/PromptPin"
+            },
+            "type": "array"
+          },
           "provider_id": {
             "description": "Provider of its own, with its own key (D710); else the org's `agent` usage.",
             "format": "uuid",
@@ -28959,6 +28966,27 @@
             ]
           }
         },
+        "type": "object"
+      },
+      "PromptPin": {
+        "description": "A prompt an agent runs with, at an activated version, with the value of each of its\nparameters (ai-instructions.md D1174).",
+        "properties": {
+          "params": {
+            "type": "object"
+          },
+          "prompt_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "version": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "prompt_id",
+          "version"
+        ],
         "type": "object"
       },
       "ProofChainCheck": {

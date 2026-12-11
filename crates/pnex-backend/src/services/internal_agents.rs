@@ -331,7 +331,7 @@ async fn task_of(
     Ok(parts.join("\n\n"))
 }
 
-fn system_prompt(plan: &Plan, skills: &[(String, String)]) -> String {
+fn system_prompt(plan: &Plan, skills: &[(String, String)], prompts: &[(String, String)]) -> String {
     let mut out = format!(
         "You are `{}`, an internal agent of a PneX organization. You work alone: no person \
          reads you while you run. Use the tools to do the task, then answer with your final \
@@ -347,6 +347,10 @@ fn system_prompt(plan: &Plan, skills: &[(String, String)]) -> String {
     );
     for (name, body) in skills {
         out.push_str(&format!("\n## Skill `{name}`\n{body}\n"));
+    }
+    // Rendered prompts of the organization (ai-instructions.md D1174).
+    for (name, body) in prompts {
+        out.push_str(&format!("\n## Prompt `{name}`\n{body}\n"));
     }
     out
 }
@@ -378,9 +382,15 @@ async fn play(ctx: &AppContext, c: Claimed, journal: &mut Journal) -> Result<End
         return Ok(End::failed(err_codes::AGENT_GATEWAY_NOT_CONFIGURED));
     };
     let task = task_of(db, &store, c.org_id, &plan.inputs).await?;
-    let skills = crate::services::ai_instructions::texts_of(db, c.org_id, plan.run)
-        .await
-        .map_err(|e| e.to_string())?;
+    use pnex_core::ai_instructions::InstructionKind;
+    let skills =
+        crate::services::ai_instructions::texts_of(db, c.org_id, plan.run, InstructionKind::Skill)
+            .await
+            .map_err(|e| e.to_string())?;
+    let prompts =
+        crate::services::ai_instructions::texts_of(db, c.org_id, plan.run, InstructionKind::Prompt)
+            .await
+            .map_err(|e| e.to_string())?;
     let grants = crate::services::iam::store::grants(db, c.org_id, plan.account_user, None)
         .await
         .map_err(|e| e.to_string())?;
@@ -443,7 +453,7 @@ async fn play(ctx: &AppContext, c: Claimed, journal: &mut Journal) -> Result<End
     let validates = gate::validating(db, c.org_id, plan.run)
         .await
         .map_err(|e| e.to_string())?;
-    let mut system = system_prompt(&plan, &skills);
+    let mut system = system_prompt(&plan, &skills, &prompts);
     if validates.is_some() {
         system.push_str(gate::VALIDATOR_RULES);
     }

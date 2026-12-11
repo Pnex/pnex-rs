@@ -198,6 +198,11 @@ async fn check_spec<C: ConnectionTrait>(
     {
         return Err(invalid(field, token));
     }
+    if let Some((field, token)) =
+        crate::services::ai_instructions::check_prompt_pins(db, org_id, &spec.prompts).await?
+    {
+        return Err(invalid(field, &token));
+    }
     Ok(())
 }
 
@@ -509,9 +514,16 @@ pub async fn readiness(
             .await?;
     let skills =
         crate::services::ai_instructions::check_pins(db, org_id, &agent.spec.skills).await?;
+    let prompts =
+        crate::services::ai_instructions::check_prompt_pins(db, org_id, &agent.spec.prompts)
+            .await?;
     let mut items = vec![
         item(ReadinessCheck::Review, !review, &[]),
-        item(ReadinessCheck::Skills, skills.is_none(), &[]),
+        item(
+            ReadinessCheck::Skills,
+            skills.is_none() && prompts.is_none(),
+            &[],
+        ),
     ];
     if agent.spec.level == AgentLevel::Internal {
         let llm = match &agent.spec.provider_id {
@@ -642,11 +654,17 @@ async fn start_agent(
     {
         return Err(AgentError::NeedsReview);
     }
-    // A skill removed since the record was saved: said now, not missing from the sandbox.
+    // A skill or a prompt removed since the record was saved: said now, not missing from
+    // the sandbox.
     if let Some((field, token)) =
         crate::services::ai_instructions::check_pins(db, org_id, &agent.spec.skills).await?
     {
         return Err(invalid(field, token));
+    }
+    if let Some((field, token)) =
+        crate::services::ai_instructions::check_prompt_pins(db, org_id, &agent.spec.prompts).await?
+    {
+        return Err(invalid(field, &token));
     }
     let body = run_of(&agent.spec, start).map_err(|(f, t)| invalid(f, t))?;
     let chain = chain_of(start)?;

@@ -74,6 +74,10 @@ pub struct AgentSpec {
     /// Skills its runs get under `/artifacts/in/skills/`, each at an activated version (D711).
     #[serde(default)]
     pub skills: Vec<crate::ai_instructions::SkillPin>,
+    /// Prompts its runs get rendered under `/artifacts/in/prompts/` (an internal agent:
+    /// in its guidance), each at an activated version (ai-instructions.md D1174).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub prompts: Vec<crate::ai_instructions::PromptPin>,
     /// Internal only: the assistant tools it may call, by name (a closed subset).
     #[serde(default)]
     pub tools: Vec<String>,
@@ -331,15 +335,13 @@ pub fn spec_error(spec: &AgentSpec) -> Option<(&'static str, &'static str)> {
             return Some(("provider_id", "invalid"));
         }
     }
-    if let Some(found) = crate::ai_instructions::pins_error(&spec.skills) {
+    if let Some(found) = crate::ai_instructions::pins_error(&spec.skills, &spec.prompts) {
         return Some(found);
     }
-    // The skills arrive under this input name.
-    if !spec.skills.is_empty()
-        && spec
-            .inputs
-            .iter()
-            .any(|i| i == crate::ai_instructions::SKILLS_INPUT)
+    // The skills and the prompts arrive under these input names.
+    let taken = |name: &str| spec.inputs.iter().any(|i| i == name);
+    if (!spec.skills.is_empty() && taken(crate::ai_instructions::SKILLS_INPUT))
+        || (!spec.prompts.is_empty() && taken(crate::ai_instructions::PROMPTS_INPUT))
     {
         return Some(("inputs", "reserved"));
     }

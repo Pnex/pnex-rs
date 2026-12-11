@@ -1511,7 +1511,10 @@ async fn a_run_gets_the_pinned_skills_of_its_agent_never_a_draft() {
             org,
             "POST",
             "/api/v1/instructions",
-            Some(json!({ "kind": "prompt", "name": "mail", "body": "Write it." })),
+            Some(
+                json!({ "kind": "prompt", "name": "mail", "body": "Write it to {{who}}.",
+                         "params": [{ "name": "who", "type": "text" }] }),
+            ),
         )
         .await;
         let prompt = prompt["id"].as_str().unwrap().to_string();
@@ -1526,11 +1529,48 @@ async fn a_run_gets_the_pinned_skills_of_its_agent_never_a_draft() {
         .await;
         assert_eq!(s, 200);
 
-        let agent = |skills: Value, inputs: Value| {
+        let agent_with = |skills: Value, inputs: Value, prompts: Value| {
             json!({ "name": "reviewer", "spec": {
                 "environment_id": environment, "timeout_secs": 60,
-                "inputs": inputs, "skills": skills } })
+                "inputs": inputs, "skills": skills, "prompts": prompts } })
         };
+        let agent = |skills: Value, inputs: Value| agent_with(skills, inputs, json!([]));
+        // A prompt pin names an active prompt with a value for each parameter (D1174).
+        let ok_skill = json!([{ "skill_id": review, "version": 1 }]);
+        for (prompts, inputs, token) in [
+            (
+                json!([{ "prompt_id": prompt, "version": 1 }]),
+                json!([]),
+                "required:who",
+            ),
+            (
+                json!([{ "prompt_id": prompt, "version": 1, "params": { "who": { "x": 1 } } }]),
+                json!([]),
+                "invalid:who",
+            ),
+            (
+                json!([{ "prompt_id": review, "version": 1, "params": {} }]),
+                json!([]),
+                "not_found",
+            ),
+            (
+                json!([{ "prompt_id": prompt, "version": 1, "params": { "who": "Ann" } }]),
+                json!(["prompts"]),
+                "reserved",
+            ),
+        ] {
+            let (s, e) = call(
+                &server,
+                &env.alice,
+                org,
+                "POST",
+                "/api/v1/agents",
+                Some(agent_with(ok_skill.clone(), inputs, prompts)),
+            )
+            .await;
+            assert_eq!(s, 400, "{token}: {e}");
+            assert!(e.to_string().contains(token), "{token}: {e}");
+        }
         for (skills, inputs, why) in [
             (
                 json!([{ "skill_id": notes, "version": 1 }]),
@@ -1570,9 +1610,10 @@ async fn a_run_gets_the_pinned_skills_of_its_agent_never_a_draft() {
             org,
             "POST",
             "/api/v1/agents",
-            Some(agent(
+            Some(agent_with(
                 json!([{ "skill_id": review, "version": 1 }]),
                 json!([]),
+                json!([{ "prompt_id": prompt, "version": 1, "params": { "who": "<b>Ann</b>" } }]),
             )),
         )
         .await;
@@ -1636,6 +1677,34 @@ async fn a_run_gets_the_pinned_skills_of_its_agent_never_a_draft() {
         assert_eq!(
             files,
             vec![("review.md".to_string(), "Activated text.".to_string())]
+        );
+
+        // The prompts come rendered, their values as tagged data.
+        assert!(artifacts["inputs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|i| i["name"] == "prompts"));
+        let res = raw(
+            &server,
+            "GET",
+            "/api/v1/agent-transfer/inputs/prompts",
+            artifacts["token"].as_str().unwrap(),
+            None,
+            &[],
+            b"",
+        )
+        .await;
+        assert_eq!(res.status_code().as_u16(), 200, "{}", res.text());
+        let bytes = res.as_bytes().to_vec();
+        let mut entry = tar::Archive::new(bytes.as_slice());
+        let mut entry = entry.entries().unwrap().next().unwrap().unwrap();
+        let mut text = String::new();
+        std::io::Read::read_to_string(&mut entry, &mut text).unwrap();
+        assert_eq!(entry.path().unwrap().to_string_lossy(), "mail.md");
+        assert!(
+            text.ends_with("Write it to <param name=\"who\">&lt;b&gt;Ann&lt;/b&gt;</param>."),
+            "{text}"
         );
     })
     .await;

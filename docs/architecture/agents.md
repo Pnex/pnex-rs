@@ -482,6 +482,7 @@ Une compétence est du texte stocké et versionné en base (`ai_instructions` de
 - La recherche de secrets tourne à l'écriture et à l'activation (`agent-skill-secret`, 422).
 - Une épingle `{ skill_id, version }` vit dans la fiche (`spec.skills`, 20 au plus). Le départ d'un run revérifie l'épingle.
 - Le run reçoit les compétences épinglées comme entrée `skills`, forme tar : `/artifacts/in/skills/<nom>.md`, mode 0444. L'archive est relue en base, rien ne passe par S3. Cette entrée remplace le conteneur `bundle` prévu par D714.
+- De même, le run reçoit les prompts épinglés (`spec.prompts`) comme entrée `prompts` : `/artifacts/in/prompts/<nom>.md`, rendus avec les valeurs de l'épingle (`ai-instructions.md` D1174).
 - Un agent interne lit les compétences comme consignes, sans script.
 - L'assistant lit le texte actif d'une compétence quand un message la nomme (`skill_id`, `ai-assistant.md` D1071).
 - Un nœud `llm_text` lit la version active d'une compétence nommée (`flow-engine.md` D1137).

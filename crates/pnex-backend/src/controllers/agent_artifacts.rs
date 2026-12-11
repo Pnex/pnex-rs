@@ -13,6 +13,7 @@ use loco_rs::prelude::*;
 use pnex_core::agent_runs::{
     artifact_name_is_valid, AgentArtifact, ArtifactForm, ARTIFACT_FORM_HEADER,
 };
+use pnex_core::ai_instructions::InstructionKind;
 use pnex_core::err_codes;
 use uuid::Uuid;
 
@@ -390,14 +391,18 @@ async fn transfer_input(
     Path(name): Path<String>,
 ) -> Result<Response> {
     let run = transfer_of(&ctx, &headers).await?;
-    // The skills of its agent are read from PneX, not from the store (D711).
-    if name == pnex_core::ai_instructions::SKILLS_INPUT {
-        let bundle = crate::services::ai_instructions::bundle_of(&ctx.db, run.org_id, run.run_id)
-            .await
-            .map_err(|e| {
-                tracing::error!(error = %e, "skills of a run unreadable");
-                Error::InternalServerError
-            })?;
+    // The skills and prompts of its agent are read from PneX, not from the store (D711).
+    let pinned = [InstructionKind::Skill, InstructionKind::Prompt]
+        .into_iter()
+        .find(|k| name == crate::services::ai_instructions::input_name(*k));
+    if let Some(kind) = pinned {
+        let bundle =
+            crate::services::ai_instructions::bundle_of(&ctx.db, run.org_id, run.run_id, kind)
+                .await
+                .map_err(|e| {
+                    tracing::error!(error = %e, "skills of a run unreadable");
+                    Error::InternalServerError
+                })?;
         if let Some(bytes) = bundle {
             let kind = (header::CONTENT_TYPE, "application/octet-stream");
             return Ok(([kind, (header::X_CONTENT_TYPE_OPTIONS, "nosniff")], bytes).into_response());

@@ -48,6 +48,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             InstructionActivate,
             InstructionReject,
             pnex_core::ai_instructions::SkillPin,
+            pnex_core::ai_instructions::PromptPin,
             pnex_core::revisions::InstructionVersionStats,
             pnex_core::revisions::SkillStats
         ))

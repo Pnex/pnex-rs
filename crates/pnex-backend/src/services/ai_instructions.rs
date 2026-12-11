@@ -11,7 +11,7 @@
 use pnex_core::ai_instructions::{
     body_error, name_error, reason_error, template_error, Instruction, InstructionActivate,
     InstructionCreate, InstructionKind, InstructionRule, InstructionUpdate, InstructionVersion,
-    SkillPin, DESCRIPTION_MAX, SKILLS_INPUT,
+    PromptPin, SkillPin, DESCRIPTION_MAX,
 };
 use pnex_core::environments::holds_a_secret;
 use pnex_core::named_query::NamedParam;
@@ -977,28 +977,106 @@ pub async fn check_pins<C: ConnectionTrait>(
     Ok(None)
 }
 
-/// The skills of a run, `(name, text)`, from the version of the agent it was started from:
-/// pinned texts that were activated, drafts never. `run` is the run or its job.
+/// `(field, token)` when a prompt pin names no prompt of the org, a text never activated,
+/// or values its text cannot render with (ai-instructions.md D1174).
+pub async fn check_prompt_pins<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    pins: &[PromptPin],
+) -> Result<Option<(&'static str, String)>, DbErr> {
+    const FIELD: &str = "spec.prompts";
+    for pin in pins {
+        let Ok(id) = Uuid::parse_str(&pin.prompt_id) else {
+            return Ok(Some((FIELD, "invalid".into())));
+        };
+        let row = db
+            .query_one_raw(stmt(
+                "SELECT v.activated_at IS NOT NULL AS activated, v.body, v.params \
+                 FROM ai_instructions s \
+                 LEFT JOIN ai_instruction_versions v ON v.instruction_id = s.id AND v.number = $3 \
+                 WHERE s.org_id = $1 AND s.id = $2 AND s.kind = 'prompt'",
+                vec![org_id.into(), id.into(), pin.version.into()],
+            ))
+            .await?;
+        let Some(row) = row else {
+            return Ok(Some((FIELD, "not_found".into())));
+        };
+        if row.try_get::<Option<bool>>("", "activated")? != Some(true) {
+            return Ok(Some((FIELD, "not_active".into())));
+        }
+        if let Err(e) = rendered(&row, &pin.params) {
+            let token = match e.code {
+                pnex_core::err_codes::INSTRUCTION_PARAM_MISSING => "required",
+                _ => "invalid",
+            };
+            return Ok(Some((FIELD, format!("{token}:{}", e.name))));
+        }
+    }
+    Ok(None)
+}
+
+/// The text of a prompt version row (`body`, `params`) with the given values.
+fn rendered(
+    row: &sea_orm::QueryResult,
+    given: &serde_json::Map<String, serde_json::Value>,
+) -> Result<String, pnex_core::ai_instructions::RenderError> {
+    let body: String = row.try_get("", "body").unwrap_or_default();
+    let params: Vec<NamedParam> = row
+        .try_get::<serde_json::Value>("", "params")
+        .ok()
+        .and_then(|v| serde_json::from_value(v).ok())
+        .unwrap_or_default();
+    pnex_core::ai_instructions::render(&body, &params, given)
+}
+
+/// The skills or the prompts of a run, `(name, text)`, from the version of the agent it was
+/// started from: pinned texts that were activated, drafts never; a prompt rendered with the
+/// values of its pin. `run` is the run or its job.
 pub async fn texts_of<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
     run: Uuid,
+    kind: InstructionKind,
 ) -> Result<Vec<(String, String)>, DbErr> {
+    let (list, id) = match kind {
+        InstructionKind::Skill => ("skills", "skill_id"),
+        InstructionKind::Prompt => ("prompts", "prompt_id"),
+    };
     let rows = db
         .query_all_raw(stmt(
-            "SELECT s.name, v.body FROM agent_runs a \
-             JOIN agent_versions av ON av.agent_id = a.agent_id AND av.number = a.agent_version \
-             CROSS JOIN LATERAL jsonb_array_elements(coalesce(av.spec->'skills', '[]'::jsonb)) p \
-             JOIN ai_instructions s ON s.org_id = a.org_id AND s.id::text = p->>'skill_id' \
-               AND s.kind = 'skill' \
-             JOIN ai_instruction_versions v ON v.instruction_id = s.id \
-               AND v.number = (p->>'version')::int AND v.activated_at IS NOT NULL \
-             WHERE a.org_id = $1 AND $2 IN (a.id, a.job_id) ORDER BY s.name",
-            vec![org_id.into(), run.into()],
+            &format!(
+                "SELECT s.name, v.body, v.params, coalesce(p->'params', '{{}}'::jsonb) AS given \
+                 FROM agent_runs a \
+                 JOIN agent_versions av ON av.agent_id = a.agent_id AND av.number = a.agent_version \
+                 CROSS JOIN LATERAL jsonb_array_elements(coalesce(av.spec->'{list}', '[]'::jsonb)) p \
+                 JOIN ai_instructions s ON s.org_id = a.org_id AND s.id::text = p->>'{id}' \
+                   AND s.kind = $3 \
+                 JOIN ai_instruction_versions v ON v.instruction_id = s.id \
+                   AND v.number = (p->>'version')::int AND v.activated_at IS NOT NULL \
+                 WHERE a.org_id = $1 AND $2 IN (a.id, a.job_id) ORDER BY s.name"
+            ),
+            vec![org_id.into(), run.into(), kind.as_str().into()],
         ))
         .await?;
     rows.iter()
-        .map(|r| Ok((r.try_get("", "name")?, r.try_get("", "body")?)))
+        .map(|r| {
+            let name: String = r.try_get("", "name")?;
+            let text = match kind {
+                InstructionKind::Skill => r.try_get("", "body")?,
+                InstructionKind::Prompt => {
+                    let given = match r.try_get::<serde_json::Value>("", "given")? {
+                        serde_json::Value::Object(m) => m,
+                        _ => serde_json::Map::new(),
+                    };
+                    // The pin was checked at save and at start: a failure here is a bug.
+                    let text = rendered(r, &given).map_err(|e| {
+                        DbErr::Custom(format!("prompt {name}: {} {}", e.code, e.name))
+                    })?;
+                    format!("{}\n\n{text}", pnex_core::ai_instructions::PARAM_RULE)
+                }
+            };
+            Ok((name, text))
+        })
         .collect()
 }
 
@@ -1020,13 +1098,22 @@ fn tar_of(texts: &[(String, String)]) -> std::io::Result<Vec<u8>> {
     tar.into_inner()
 }
 
-/// The `skills` input of a run, `None` when its agent pins none.
+/// The input name of the pinned instructions of `kind`.
+pub fn input_name(kind: InstructionKind) -> &'static str {
+    match kind {
+        InstructionKind::Skill => pnex_core::ai_instructions::SKILLS_INPUT,
+        InstructionKind::Prompt => pnex_core::ai_instructions::PROMPTS_INPUT,
+    }
+}
+
+/// The `skills` or `prompts` input of a run, `None` when its agent pins none.
 pub async fn bundle_of<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
     run: Uuid,
+    kind: InstructionKind,
 ) -> Result<Option<Vec<u8>>, DbErr> {
-    let texts = texts_of(db, org_id, run).await?;
+    let texts = texts_of(db, org_id, run, kind).await?;
     if texts.is_empty() {
         return Ok(None);
     }
@@ -1035,10 +1122,10 @@ pub async fn bundle_of<C: ConnectionTrait>(
         .map_err(|e| DbErr::Custom(e.to_string()))
 }
 
-/// The entry of the `skills` input the transfer containers get with the claim.
-pub fn sandbox_entry(bundle: &[u8]) -> SandboxArtifact {
+/// The entry of the `skills` or `prompts` input the transfer containers get with the claim.
+pub fn sandbox_entry(kind: InstructionKind, bundle: &[u8]) -> SandboxArtifact {
     SandboxArtifact {
-        name: SKILLS_INPUT.into(),
+        name: input_name(kind).into(),
         sha256: Some(format!("sha256:{}", hex::encode(Sha256::digest(bundle)))),
         form: Some(pnex_core::agent_runs::ArtifactForm::Tar),
     }

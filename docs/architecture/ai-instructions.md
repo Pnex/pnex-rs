@@ -219,7 +219,8 @@ Lots, chacun avec le contrat OpenAPI, l'IAM, le MCP, les clés `.ftl`, la fiche 
    - Codé le 2026-12-11 : `llm_text` lit un prompt d'org (`prompt_ref`, `params`), côté runtime et serveur, avec sa fiche de nœud.
    - Codé le 2026-12-11 : un message de l'assistant porte `prompt_id` et `params` (route du chat). Un refus donne `field-invalid` sur `prompt_id` (`not_found`, `not_active`) ou `params` (`required:<nom>`, `invalid:<nom>`, `not_allowed`).
    - Codé le 2026-12-11 : `prompts/list` donne les paramètres d'un prompt comme `arguments`. `prompts/get` rend leurs valeurs, avec `PARAM_RULE` en tête.
-   - À coder : `vision_caption`, épingles d'agent, puis les sélecteurs du chat, le champ de l'inspecteur et « Extraire en prompt » (lot 6).
+   - Codé le 2026-12-11 : la fiche d'un agent épingle des prompts (`spec.prompts`, avec `params`). Le serveur vérifie l'épingle à l'enregistrement, au lancement et dans l'état de préparation. Un refus donne `field-invalid` sur `spec.prompts`. Un agent hébergé reçoit l'entrée `prompts`, et un agent interne lit les prompts dans ses consignes.
+   - À coder : `vision_caption`, une valeur donnée au lancement d'un run, puis les sélecteurs du chat, le champ de l'inspecteur et « Extraire en prompt » (lot 6).
 4. Apprentissage : `ai_instruction`, proposition `instruction_version`, rejeu d'un prompt rendu.
 5. Packs : section `instructions:`, proposition à la montée, `blocked_by`.
 6. Écran : groupe « IA », listes Prompts et Compétences, « Utilisé par », bouton Tester, lignes du lexique.
