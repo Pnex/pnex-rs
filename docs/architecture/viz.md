@@ -2,7 +2,7 @@
 
 ## 1. Résumé
 
-Ce document décrit les surfaces de visualisation de PNeX dans leur état actuel. La carte montre les sites (POI) de l'org, leurs devices et leurs positions GPS. Les tableaux de bord composent des widgets au format PC ou mobile. Les contrôles d'org portent les commandes posées sur une surface. Les calculs sur des objets donnent des nombres et des répartitions à ces widgets. Le Studio crée des parcours de visite en panoramas 360.
+Ce document décrit les surfaces de visualisation de PNeX dans leur état actuel. La carte montre les sites (POI) de l'org, leurs devices et leurs positions GPS. Les tableaux de bord composent des widgets au format PC ou mobile. Les contrôles d'org portent les commandes posées sur une surface. Les calculs sur des objets donnent des nombres et des répartitions à ces widgets. Un graphique décrit en YAML sa requête et son rendu ECharts ou Perspective. Le Studio crée des parcours de visite en panoramas 360.
 
 Règle de frontière (D123, D128) : **une surface lit, un flow agit.** Une surface n'envoie jamais de commande à un device. Seul un flow déployé par un humain agit sur un device. L'assistant n'agit jamais physiquement : il n'écrit aucune valeur de contrôle (D143).
 
@@ -26,6 +26,8 @@ Documents liés, non répétés ici :
 - **Carte maison** (`home_card`) : un widget composé de plusieurs contrôles et sources nommés par rôle.
 - **Modèle de widget** (`viz_widget_library`) : un widget enregistré dans la bibliothèque de l'org, copié quand on le pose.
 - **Calcul sur des objets** : un compte, une somme ou une répartition sur les objets d'une requête d'ontologie (D579).
+- **Graphique** (`charts`) : document YAML versionné. Il porte une partie `data` (quelles lignes lire) et un moteur de rendu (comment les dessiner).
+- **Moteur de rendu** : Apache ECharts (`echarts`) ou Perspective (`perspective`), chargé par la glue JS du front.
 - **Parcours** (`tours`) : une visite faite d'étages, de scènes panoramiques et de liens entre scènes.
 - **Scène** : un panorama 360 posé sur le plan d'un étage du parcours.
 
@@ -268,6 +270,70 @@ sequenceDiagram
 
 La route publique n'a pas d'authentification (S10). Elle sert un média seulement s'il figure dans le document publié et dans l'org du parcours. Un jeton inconnu donne un 404 uniforme. Le document n'est jamais en cache, les octets versionnés le sont (S11). Le viewer étend `viewers.js` et monte une seule scène pannellum à la fois (S12, S13).
 
+### 3.7 Graphiques as code (D1179–D1188, à coder)
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  PK[pack : charts/clé.yaml] --> G[graphique YAML]
+  ED[éditeur de l'org] --> G
+  G --> D[data]
+  G --> R[echarts ou perspective]
+  D --> Q[requête D948]
+  D --> S[SourceRef]
+  Q --> T[(Tables, objets, connecteur)]
+  S --> L[télémétrie, mémoire, calcul]
+  W[widget chart] --> G
+  W --> M[moteur de rendu]
+```
+
+Un graphique est un document YAML versionné (D1179). Il dit quelles lignes lire et comment les dessiner. Le YAML est la seule source. L'éditeur de l'UI et la vue texte modifient le même document. L'éditeur réécrit seulement la valeur du champ touché, avec la fonction d'édition YAML de D1088. Les commentaires restent. Une org écrit ses graphiques. Un pack les livre dans `packs/<pack>/charts/<clé>.yaml`. Un graphique de pack s'ouvre en lecture seule. Les versions sont en ajout seul, et une version périmée donne 409 (D24).
+
+La partie `data` dit quelles lignes lire (D1182). Elle porte une seule forme :
+
+- `query` contient une requête à la forme de D948 : `params`, puis `sql`, ou `connector` avec `kind` et `request`. Le SQL cite une Table de l'org par son nom, ou les objets d'un type par `objects.<type>`. Les mêmes règles et le même worker s'appliquent, comme pour un bloc vivant (D831). Ce n'est pas un second objet « requête » (D1160).
+- `query` peut aussi nommer une requête existante : `<pack>/<clé>` ou la clé d'une requête de l'org.
+- `source` contient une `SourceRef` (D129, D583) : série de télémétrie, clé de mémoire ou calcul sur des objets. Cette forme sert au live.
+
+`data.params` donne la valeur de chaque paramètre de la requête. Le worker exécute la requête sous les droits du lecteur (D825). D585 reste vrai : le widget ne calcule rien sur une Table, il lit le résultat d'une requête. Une réponse de moins de 5 min sert encore (D831). `data.refresh_s` fixe le délai de relecture, 60 s au plus court pour une requête. Une `SourceRef` garde son minuteur (D31, D586).
+
+Le document porte un seul moteur de rendu (D1180). `echarts` contient une option Apache ECharts telle quelle. `perspective` contient la configuration d'une vue Perspective : `plugin`, `group_by`, `split_by`, `columns`, `aggregates`, `filter`, `sort`. Le front passe l'option au moteur par la glue JS, comme la carte (D27). Le serveur ne traduit rien. Les graphiques SVG maison de D30 restent pour les instruments : jauge, tuile de valeur, sparkline, indicateur.
+
+Le YAML ne porte jamais de lignes (D1181). Le `dataset` d'ECharts reste vide. À chaque lecture, PNeX le remplit avec les lignes de `data`, et `encode` relie les colonnes aux axes. Pour Perspective, PNeX charge les lignes dans la table du viewer. Le serveur refuse `dataset.source` et `series[].data` (`chart-inline-data`). Une donnée statique va dans une Table.
+
+**Danger :** une option ECharts peut charger une image externe ou rendre du HTML. Le serveur refuse donc toute chaîne `image://`, `http://` ou `https://` dans une option (`chart-external-url`, R8). Le front pose `renderMode: richText` sur les infobulles, donc un libellé ne s'affiche jamais en HTML (R11, D1183). Le YAML ne peut pas porter de fonction JS.
+
+Un widget `chart` vise un graphique par `<clé>` ou `<pack>/<clé>`, et suit sa version courante (D1184). Il ne porte que sa position et sa taille. Un même graphique sert donc dans plusieurs tableaux de bord.
+
+Cinq types ECharts ne lisent pas le `dataset` : `sankey`, `graph`, `tree`, `treemap` et `sunburst` (D1185). Leur série porte `rows`, qui nomme des colonnes :
+
+- `sankey` et `graph` : `source`, `target` et `value`. PNeX crée un nœud par nom distinct, puis un lien par ligne.
+- `tree`, `treemap` et `sunburst` : `path`, une liste de colonnes de la plus large à la plus fine, et `value`.
+
+PNeX retire `rows` et écrit `series[].data` avant de passer l'option au moteur. Le serveur refuse `rows` sur un autre type (`chart-rows-type`).
+
+```mermaid
+sequenceDiagram
+  participant P as Personne
+  participant T as Tableau de bord
+  participant A as Graphique A
+  participant B as Graphique B
+  P->>T: choisit region = Nord
+  T->>A: params relus avec $region
+  T->>B: params relus avec $region
+  P->>A: clique sur la barre « Sud »
+  A->>T: region = Sud (emits)
+  T->>B: params relus
+  P->>T: efface le filtre
+```
+
+Un tableau de bord déclare des filtres (D1186). Un filtre a un nom, un type de D948 et une valeur par défaut. Un paramètre de graphique se lie à un filtre par `$<nom>`. Un graphique peut aussi émettre : `emits` relie une colonne à un filtre. Un clic sur une marque donne au filtre la valeur de cette colonne. Les autres graphiques liés relisent alors leurs lignes. Le graphique qui émet ne se filtre pas lui-même. Une pastille montre chaque filtre actif, avec un bouton pour l'effacer. Au save, le serveur refuse un `$<nom>` sans filtre du même nom (`chart-filter-missing`). Si une nouvelle version d'un graphique cite un filtre absent, le widget passe en gris avec cette raison.
+
+L'export d'un graphique passe par le navigateur du serveur (D1187, D325). Le serveur lit d'abord les lignes, sous les droits de la personne qui exporte. Il ouvre ensuite une page de rendu, sans session, dans un contexte de navigation neuf. La page reçoit l'option et les lignes, et rend le SVG par `renderToSVGString`. Le PDF (D209, D832) intègre ce SVG. Sans navigateur, l'export montre les lignes en tableau, avec « Valeur au … UTC ».
+
 ## 4. Exigences
 
 1. Une surface ne doit jamais appeler l'API de commande device, d'OTA ou de flash.
@@ -286,6 +352,12 @@ La route publique n'a pas d'authentification (S10). Elle sert un média seulemen
 14. Un calcul ne doit jamais additionner deux devises.
 15. Le partage public d'un parcours ne doit servir que les médias du document publié.
 16. Les règles d'état et les libellés doivent s'afficher en texte, jamais en HTML (R11).
+17. Un graphique doit porter un seul moteur de rendu et une seule forme de `data`.
+18. Le serveur doit refuser un graphique qui porte des lignes (`chart-inline-data`).
+19. Le serveur doit refuser une URL ou une image dans une option (`chart-external-url`).
+20. Un graphique doit lire ses lignes sous les droits du lecteur.
+21. Le save d'un tableau de bord doit refuser un `$<nom>` sans filtre déclaré (`chart-filter-missing`).
+22. La page de rendu d'un export ne doit porter aucune session.
 
 ## 5. Décisions
 
@@ -349,6 +421,19 @@ Calculs sur des objets :
 - **D587** : MCP, assistant, flows et SDK par la même route.
 - **D588** : le pack `crm` ne livre que des données d'écran.
 
+Graphiques (D1179–D1184 : choix délégué par Shan, D1185–D1188 : choix de Shan, 2026-12-11) :
+
+- **D1179** : un graphique est un document YAML versionné, écrit par l'org ou livré par un pack.
+- **D1180** : un seul moteur de rendu, ECharts ou Perspective, avec son option telle quelle.
+- **D1181** : le YAML ne porte jamais de lignes. PNeX remplit le `dataset` à chaque lecture.
+- **D1182** : `data` porte une requête à la forme de D948 ou une `SourceRef`. Le lot AG5 passe par la requête.
+- **D1183** : ni URL, ni image, ni HTML dans une option.
+- **D1184** : le widget `chart` vise un graphique par sa clé et suit sa version courante.
+- **D1185** : sankey, graph, tree, treemap et sunburst lisent leurs lignes par `rows`, des colonnes nommées.
+- **D1186** : filtres déclarés par le tableau de bord, liés par `$<nom>`, avec filtre croisé par `emits`.
+- **D1187** : export SVG par le navigateur du serveur (D325), tableau de lignes en repli.
+- **D1188** : le tableau de bord passe en YAML après les lots C1 à C6 des graphiques.
+
 Studio :
 
 - **S1** : domaine autonome, étages dans le document.
@@ -380,6 +465,7 @@ Studio :
 | Bibliothèque | `GET\|POST /api/v1/viz/widgets`, `GET\|PATCH\|DELETE /{id}` | `viz:*` |
 | Télémétrie | `POST /api/v1/telemetry/series/query`, `POST /api/v1/telemetry/aggregate/query` | `telemetry:read` |
 | Contrôles | `GET\|POST /api/v1/controls`, `GET\|PATCH\|DELETE /{id}`, `GET /values?ids=`, `POST /{id}/value` | `controls:*`, `controls:operate` |
+| Graphiques (à coder) | `GET\|POST /api/v1/charts`, `GET\|PATCH\|DELETE /{id}`, `GET /{id}/versions[/{n}]` | `viz:*` |
 | Calculs | `POST /api/v1/ontology/aggregate/query`, `POST /api/v1/apps/{id}/object-sets/{name}/aggregate/query` | `ontology:read` |
 | Parcours | `GET\|POST /api/v1/tours`, `GET\|PATCH\|DELETE /{id}`, `GET /{id}/versions[/{n}]`, `POST /{id}/publish`, `POST /{id}/unpublish`, `POST\|DELETE /{id}/share` | `tours:*` |
 | Public | `GET /api/v1/public/tours/{token}`, `GET /{token}/assets/{asset_id}?v=n` | aucune |
@@ -405,6 +491,7 @@ Contrats manuels : `docs/contracts/viz.http`, `docs/contracts/tours.http`. Le co
 | `device_positions` | dernière position, `source` = `telemetry\|manual` |
 | `dashboards`, `dashboard_versions` | `layout` JSON (`DashboardLayout`), `current_version_number` |
 | `viz_widget_library` | modèles de widgets de l'org |
+| `charts`, `chart_versions` (à coder) | `key`, `doc` (texte YAML), `current_version_number` |
 | `controls` | `key`, `label`, `kind`, `spec`, `origin` |
 | `tours`, `tour_versions` | `mode`, `share_token`, `published_version_id`, `doc` (`TourDoc`) |
 
@@ -416,6 +503,61 @@ Forme d'une source de calcul (D583) :
 {"metric": "", "device_id": "", "window": "1h",
  "objects": {"object_set": "open_opportunities", "group_by": [{"property": "stage"}],
              "metrics": [{"key": "total", "op": "sum", "property": "amount"}], "show": "total"}}
+```
+
+Forme d'un graphique (D1179–D1184) :
+
+```yaml
+key: revenue_by_region
+name: Revenue by region
+names: {fr: "Chiffre d'affaires par région"}
+data:
+  query:                      # D948 form: same fields, same rules, same worker
+    params:
+      - { name: since, type: date }
+    sql: >-
+      SELECT region, SUM(amount) AS revenue
+      FROM sales_orders
+      WHERE ordered_at >= {{since}}
+      GROUP BY region ORDER BY revenue DESC
+  params: { since: "2026-01-01" }
+  refresh_s: 300
+echarts:                      # raw ECharts option
+  dataset: {}                 # filled by PNeX with the rows, never written here
+  tooltip: { trigger: axis }
+  xAxis: { type: category }
+  yAxis: { name: EUR }
+  series:
+    - { type: bar, encode: { x: region, y: revenue } }
+```
+
+Autres formes de `data` et de rendu :
+
+```yaml
+data: { query: markets/market_moves, params: { from: "2026-11-01", to: "2026-11-30" } }
+---
+data: { source: { metric: temperature, device_id: "…", window: 24h } }
+---
+perspective: { plugin: Datagrid, group_by: [region], split_by: [year], columns: [revenue], aggregates: { revenue: sum } }
+```
+
+Filtre, filtre croisé et `rows` (D1185, D1186) :
+
+```yaml
+# dashboard: filters (JSON document until D1188)
+filters:
+  - { name: region, type: text }
+  - { name: since, type: date, default: "2026-01-01" }
+---
+# chart
+data:
+  query: sales/revenue_flows
+  params: { region: $region, since: $since }
+emits: { region: region }       # click on a mark: filter region = the row's region
+echarts:
+  series:
+    - { type: sankey, rows: { source: from_site, target: to_site, value: amount } }
+    # tree, treemap, sunburst: rows: { path: [region, city, store], value: amount }
 ```
 
 ## 7. Reste à faire
@@ -447,3 +589,12 @@ Forme d'une source de calcul (D583) :
     - **A** : un contrôle d'un device hors ligne affiche « Hors ligne ». Il montre le niveau rapporté par la broche, quel que soit le câblage.
     - **B** : une option par broche, « À la perte du lien » : « Revenir à l'état sûr » (défaut) ou « Garder l'état ». Le firmware garde le niveau en flash (NVS, LittleFS) et le reprend au reboot. Le serveur n'écrit rien, donc D123 reste intact.
     - **C**, déconseillé : le flow reçoit « device revenu » et réécrit la valeur.
+20. **Graphiques as code (D1179–D1188)** : rien n'est codé. Lots :
+    - C1 : document, versions, routes, validation, chargement des `charts/` d'un pack.
+    - C2 : widget `chart`, glue ECharts (build réduite aux types utilisés), remplissage du `dataset` et des `rows` (D1185).
+    - C3 : filtres du tableau de bord et filtre croisé (D1186).
+    - C4 : glue Perspective.
+    - C5 : export SVG par le navigateur du serveur (D1187).
+    - C6 : outil de l'assistant, fiche de connaissance, MCP, IAM, codes d'erreur dans les deux `.ftl`, page du guide utilisateur. L'assistant écrit sur la version lue. La version humaine suivante forme la paire (D1135).
+21. Bloc vivant de page qui affiche un graphique (D831).
+22. Tableau de bord en YAML (D1188) : après les lots C1 à C6. Les filtres de D1186 vivent d'abord dans le document JSON.
