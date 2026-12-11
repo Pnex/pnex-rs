@@ -16,7 +16,7 @@ page, calculée avec les droits du lecteur. Tout se fait en lecture seule (D557)
 
 - **Requête** : une instruction `SELECT` d'une personne, exécutée par le worker de pipelines.
 - **Objet figé** : copie Parquet des objets d'un type, tels que l'auteur de la requête les voit.
-- **Requête nommée** : requête d'un pack installé, avec des paramètres typés (D948, `pipelines.md`).
+- **Requête nommée** : requête à paramètres typés, d'un pack installé ou d'une org (D948, `pipelines.md`). Décidé, non codé : elle peut viser un connecteur (D1160, `pipelines.md` §3.10).
 - **Règle** : condition sur les objets d'un type ou sur une série, avec son auteur.
 - **Action** : ce que fait une règle qui se déclenche. `notify` envoie un avis. `session_summary`
   envoie la synthèse quotidienne d'une séance de marché (D814).

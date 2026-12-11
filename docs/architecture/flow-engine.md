@@ -560,3 +560,7 @@ pub usage_7d: Option<FlowUsageTotals>,
     - Emplacements : colonne de la liste `/flows` (triable par CPU), et une seule pastille « Consommation » dans l'en-tête de l'éditeur, avec deux courbes horaires (choix de Shan du 2026-12-06). Cette pastille réunit le CPU, la mémoire des fonctions, les jetons et le coût LLM, et remplace `FlowLlmUsageChip`. Option : repère « flow gourmand ».
     - États : flow avec données, flow `draft` ou jamais déployé (« — »), déployé depuis moins d'une heure, flow sans fonction (mémoire « non mesurée »), mode sombre.
     - Contraintes : textes par `t!`, « Consommation » au lexique (`design-system.md` §7) et dans `lexicon_guard.rs`, secondes CPU et Mio en format localisé, le chip relit `/usage` au plus toutes les 60 s.
+13. **Nœud `named_query`** (décidé, à coder, `pipelines.md` §3.10 et §6.5, D1165–D1168) : il joue une requête nommée, enregistrée ou en direct, par `/internal/flow/named-query`. Il remplace `http_fetch` (D1168). Au même lot :
+    - Convertir chaque nœud `http_fetch` en `named_query` en direct : flows du dépôt et flows des orgs de démo du cluster de dev.
+    - Reprendre les secrets de `http_fetch` (lot S5) dans un connecteur `rest` de l'org.
+    - Retirer `crates/pnex-node-http-fetch`, son `NodeDoc`, et refuser le kind au deploy (`flow-node-retired`).

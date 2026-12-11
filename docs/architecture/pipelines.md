@@ -16,7 +16,7 @@ Un pipeline fait entrer des données externes dans PNeX. Il lit une source (fich
 - **Exécution enchaînée** : une cible et ce dont elle dépend, exécutés dans l'ordre (`data_builds`, D575).
 - **Connecteur** : accès enregistré à une base, une API REST ou un point d'arrivée d'appels signés. Ses identifiants restent au coffre (D791).
 - **Webhook** : connecteur qui reçoit les appels signés d'un autre système (D795).
-- **Requête nommée** : un `SELECT` à paramètres typés, livré par un pack et joué par `/analysis` (D948).
+- **Requête nommée** : une requête à paramètres typés, livrée par un pack et jouée par `/analysis` (D948). Décidé, non codé : elle vise aussi un connecteur, et une org peut l'écrire (D1160, §3.10).
 - **Sonde** : lecture d'un pipeline jusqu'à une étape, sur un élément, sans écriture (D944).
 - **Journal des exécutions** : une ligne par exécution d'un pipeline, des deux sortes, dans `pipeline_runs` (D1077).
 - **Position** : ce qu'un pipeline a déjà lu de sa source. Sa forme suit la sorte de la source : éléments suivis, curseur d'un connecteur, boîte d'un webhook (D1078).
@@ -375,6 +375,48 @@ Un appel inconnu, sans secret, mal signé ou périmé reçoit le même `401 hook
 
 Une adresse privée reste refusée, même sous la politique `lan`, sauf hôte listé pour l'org par l'admin plateforme. La boucle locale et les métadonnées cloud restent refusées même listées (Q-P2). Aucun stockage cloud externe : un fichier entre par l'envoi en parties, `pnex dataset load` ou une URL (D796).
 
+#### Requêtes nommées sur un connecteur (D1160–D1170, rien n'est codé)
+
+Aujourd'hui, une requête vers un système externe n'est pas un objet. Une étape `connector` porte sa requête en dur. Un nœud `http_fetch` porte son URL et son authentification. Aucun flow ne lit un connecteur SQL. La même requête se recopie donc de flow en flow.
+
+La requête nommée (D948) s'étend à une cible externe. Le connecteur donne la connexion et ses identifiants. La requête nommée donne ce qu'on demande au connecteur.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  pack[Pack] --> nq[Requête nommée]
+  org[Org] --> nq
+  nq --> ver[Versions]
+  nq -->|cible| tab[(Tables PNeX)]
+  nq -->|cible| cx[Connecteur]
+  ver -->|épinglée au deploy| node[Nœud named_query]
+  ver -->|read seulement| step[Étape connector]
+  ver --> test[Tester]
+```
+
+- **Sortes** : `sql` sur un connecteur `postgres` ou `mysql`. `http` et `graphql` sur un connecteur `rest` (D1160).
+- **Paramètres** : les types de D948 (`text`, `integer`, `number`, `date`, `timestamp`, `uuid`, `choice`). Un paramètre s'écrit `{{nom}}`. Le modèle n'a ni boucle, ni condition, ni filtre (D1161).
+- **Encodage par place** (D1162) :
+  - SQL externe : le pilote lie la valeur (`$1`, `?`). Une valeur ne devient jamais du texte SQL.
+  - URL : la valeur est encodée en pourcentage. Elle ne change jamais l'hôte.
+  - Corps JSON et variables GraphQL : la valeur typée remplace le jeton entier. Un jeton au milieu d'une chaîne est refusé à l'enregistrement.
+- **Versions** : chaque enregistrement crée une version, comme une fonction (D497). Un flow épingle sa version au deploy. Une requête d'un pack suit la version du pack (D1163).
+- **Écriture** : la requête déclare `mode: read` ou `mode: write`. Le compte ou le jeton du connecteur porte les droits chez le tiers, pas PNeX. `read` ouvre une session SQL en lecture seule, un `GET` ou une `query` GraphQL. `write` ouvre une session en écriture, un `POST`, `PUT`, `PATCH` ou `DELETE`, ou une `mutation` GraphQL. Un pipeline joue seulement `read` (D791, D1164).
+- **Dans un flow** : le nœud `named_query` joue une requête enregistrée, ou une requête en direct de même forme, gardée dans la version du flow. Les valeurs viennent du message (`$msg.<chemin>`, comme `ontology_query`). La sortie fait 500 lignes et 1 Mio au plus. Une grosse lecture reste un pipeline (D998, D1165).
+- **Droits** : `connectors:use` (admin) écrit ou modifie une requête sur un connecteur. La permission `queries:run` (membre) joue une requête déjà enregistrée, depuis un flow ou par Tester (D1167).
+- **Un seul nœud HTTP** : le mode en direct de `named_query` remplace `http_fetch`. Les flows existants sont convertis, sans compatibilité (D1168).
+- **Requête d'un pack** : elle reste en lecture et suit la version du pack. Une org peut la copier en requête d'org, puis modifier sa copie (D1169).
+- **Pipeline** : une étape `connector` cite une requête nommée `read` à version épinglée, ou garde sa requête en dur (D1170).
+- **Écran** : l'entrée « Requêtes nommées » du groupe Automatisation, à côté de Fonctions, car les flows et les pipelines s'en servent. Les connecteurs restent dans Pipelines (choix de Shan, 2026-12-11). Maquettes : https://claude.ai/artifact/21p7mGzW1i4oS9jTgh411a.
+- **Tester** : un bouton de l'éditeur de requête joue la requête par le même chemin que le nœud, avec les mêmes plafonds. Il montre le résultat, le statut et la durée. Une requête `write` SQL tourne dans une transaction annulée et montre les lignes touchées. Une requête `write` HTTP demande une confirmation, car l'appel part chez le tiers (D1166).
+
+**Danger :** donnez au connecteur un compte qui a seulement les droits utiles. Une requête `write` agit avec tous les droits de ce compte chez le tiers.
+
+**Attention :** l'annulation d'un test SQL n'annule pas l'effet externe d'un trigger ni l'avance d'une séquence chez le tiers.
+
 ### 3.11 Effacement dans les tables
 
 ```mermaid
@@ -706,7 +748,7 @@ Au passage à Iceberg (D1060), seule la validation change. Elle devient un snaps
 ### 4.2 Sécurité (grille `security.md` §6)
 
 1. L'org doit venir du principal, du pipeline, du job ou du connecteur. Jamais d'une ligne ni d'un paramètre (R1).
-2. Chaque route doit avoir sa permission au registre IAM et son test 403 : `pipelines:read|write|run`, `datasets:read|write`, `connectors:read|write|use|test|delete` (R2).
+2. Chaque route doit avoir sa permission au registre IAM et son test 403 : `pipelines:read|write|run`, `datasets:read|write`, `connectors:read|write|use|test|delete`, et `queries:run` à la livraison de D1167 (R2).
 3. Un run doit écrire avec le rôle de l'auteur, revérifié au début de chaque run (D303). `connectors:use` est revérifié sur l'auteur de la version.
 4. Un secret ne doit jamais apparaître dans un document, une table de travail, un journal, une sonde, une réponse ni une erreur (R4, R16). Un document d'org nomme un connecteur, jamais une clé du coffre. Un connecteur déplacé (hôte ou port) doit redemander son mot de passe.
 5. Chaque adresse appelée doit passer l'egress (R8). Une redirection ne doit jamais sortir des hôtes déclarés. Un proxy (`fetch.proxy`) refusé par l'egress fait échouer l'appel, sans repli direct.
@@ -717,6 +759,9 @@ Au passage à Iceberg (D1060), seule la validation change. Elle devient un snaps
 10. Une table doit se protéger en entier, par permission d'org, tant qu'OP3 (droits par ligne) n'est pas livré. Une synchro vers un type à colonnes sensibles (D442) exige le même niveau d'accès sur la table.
 11. Le MCP doit garder `EXCLUDED` le lancement, l'écriture en masse, tout connecteur (motif secret) et la route webhook (entrant machine).
 12. L'assistant peut proposer un mapping ou un SQL sur la version lue. Il ne doit jamais lancer un run ni toucher un connecteur.
+13. Une valeur de paramètre ne doit jamais devenir du texte SQL envoyé à un connecteur : le pilote la lie (D1162).
+14. Un pipeline ne doit jouer qu'une requête nommée `read`. Le MCP et l'assistant ne doivent jamais jouer une requête `write` (D1164, D144).
+15. Le bouton Tester doit passer par le même egress et les mêmes plafonds que le nœud `named_query` (D1166).
 
 ### 4.3 Observation, parallélisme et graphes (D1076–D1089)
 
@@ -1141,6 +1186,39 @@ Choix de Shan (2026-12-08). La télémétrie des devices peut aller dans une Tab
 ### D1127 — Catalogue Iceberg REST : dans un second lot
 Choix de Shan (2026-12-08). La migration vers Iceberg (D1060) garde le catalogue dans PostgreSQL, pour l'usage interne seulement. Un catalogue REST pour les moteurs externes vient ensuite, quand le mode d'accès externe respecte les droits, les marquages et l'effacement.
 
+### D1160 — Une requête nommée peut viser un connecteur
+Choix de Shan (2026-12-11). La requête nommée (D948) garde sa forme et gagne une cible : les Tables PNeX ou un connecteur. Sortes `sql`, `http`, `graphql`. Une org peut écrire ses requêtes, un pack peut en livrer. Pas de second objet « requête » à côté de D948 (audit C1–C6).
+
+### D1161 — Paramètres typés, modèle sans logique
+Choix de Shan (2026-12-11). Les types de D948. Un jeton `{{nom}}` par valeur. Pas de boucle, de condition ni de filtre minijinja : une requête reste lisible et testable.
+
+### D1162 — Une valeur est encodée selon sa place
+Choix de Shan (2026-12-11). SQL externe : paramètre lié par le pilote, jamais un littéral (la règle de D948 vaut pour DataFusion seulement). URL : encodage en pourcentage. JSON : la valeur typée remplace le jeton entier.
+
+### D1163 — Requête versionnée, épinglée au deploy
+Choix de Shan (2026-12-11). Même cycle qu'une fonction (D497) : une version par enregistrement, la version épinglée au deploy, `named_query_unresolved` si elle manque.
+
+### D1164 — Les droits d'écriture viennent du compte du connecteur
+Choix de Shan (2026-12-11). Une requête déclare `read` ou `write`. PNeX ne filtre pas les méthodes : le compte ou le jeton du connecteur porte les droits chez le tiers. Un pipeline joue seulement `read` (D791). L'écriture retour d'une proposition acceptée reste D1069.
+
+### D1165 — Nœud `named_query` : enregistrée ou en direct
+Choix de Shan (2026-12-11). Un flow joue une version enregistrée, ou une requête en direct gardée dans sa version. Plafonds de petite donnée (D998).
+
+### D1166 — Tester, visible et gardé
+Choix de Shan (2026-12-11) : un bouton visible, pas un banc caché. Même chemin, même egress et mêmes plafonds que le nœud. Un test `write` SQL est annulé. Un test `write` HTTP demande une confirmation.
+
+### D1167 — Jouer une requête : `queries:run`, niveau membre
+Choix de Shan (2026-12-11). Un membre joue une requête nommée déjà enregistrée. Écrire ou modifier une requête sur un connecteur demande `connectors:use` (admin). Le connecteur et son compte restent sous le contrôle de l'admin.
+
+### D1168 — `named_query` en direct remplace `http_fetch`
+Choix de Shan (2026-12-11) : casser pour harmoniser. Un seul nœud HTTP, un seul chemin d'egress. Les flows existants sont convertis, sans compatibilité.
+
+### D1169 — Requête d'un pack : lecture, puis copie
+Choix de Shan (2026-12-11). La requête d'un pack suit la version du pack et reste en lecture. Une org la copie en requête d'org pour la modifier.
+
+### D1170 — Étape `connector` : requête citée ou en dur
+Choix de Shan (2026-12-11). Une étape `connector` cite une requête nommée `read` à version épinglée, ou garde sa requête en dur, comme le nœud de flow.
+
 ## 6. Interfaces
 
 ### 6.1 Document d'un pipeline du moteur
@@ -1380,6 +1458,88 @@ Le `write` d'un pipeline accepte `table.compact_sort` (D1125). Une compaction ou
 
 La purge des Tables supprime aussi, une fois par jour, les fichiers orphelins de plus de 7 jours. Un fichier est orphelin si sa Table ou sa transaction n'existe plus, si sa transaction est purgée, ou si sa transaction est validée sans lui. `storage_reconcile` reste en lecture seule pour les autres domaines.
 
+
+### 6.5 Requêtes nommées sur un connecteur (D1160–D1170, à coder)
+
+Forme d'une requête, dans un pack (`queries:`) ou dans le corps d'une route d'org. Les champs de D948 restent. `connector`, `kind`, `mode` et `request` sont nouveaux. Sans `connector`, la requête vise les Tables PNeX, comme aujourd'hui.
+
+```yaml
+queries:
+  - key: open_orders
+    name: Open orders of a customer
+    names: {fr: "Commandes ouvertes d'un client"}
+    connector: erp            # connector name, never a vault key
+    kind: sql                 # sql | http | graphql
+    mode: read                # read | write (D1164)
+    params:
+      - { name: customer, type: text }
+      - { name: since, type: date, optional: true }
+    sql: >-
+      SELECT id, total, status FROM orders
+      WHERE customer_ref = {{customer}} AND created_at >= {{since}}
+  - key: ticket_create
+    name: Create a ticket
+    connector: helpdesk
+    kind: http
+    mode: write
+    params:
+      - { name: title, type: text }
+      - { name: priority, type: choice, values: [low, high] }
+    request:
+      method: post            # get | post | put | patch | delete
+      path: /api/tickets      # appended to the connector base URL
+      query: {}
+      headers: {}             # non-secret headers only
+      body: {title: "{{title}}", priority: "{{priority}}"}
+  - key: repo_issues
+    name: Open issues of a repository
+    connector: forge
+    kind: graphql
+    mode: read
+    params:
+      - { name: repo, type: text }
+    graphql:
+      query: "query($repo: String!) { repository(name: $repo) { issues(states: OPEN, first: 50) { nodes { title } } } }"
+      variables: {repo: "{{repo}}"}
+```
+
+Règles de forme :
+
+- `sql` sert la sorte `sql`, `request` la sorte `http`, `graphql` la sorte `graphql`. Un autre champ est refusé.
+- La méthode `get` et une `query` GraphQL exigent `mode: read`. Une autre méthode et une `mutation` exigent `mode: write`.
+- `path` commence par `/`. Il ne contient ni schéma ni hôte (§4.2, exigence 4).
+- Dans `body` et `variables`, une valeur JSON qui vaut exactement `"{{nom}}"` reçoit la valeur typée. Un jeton dans une chaîne plus longue est refusé (`query-token-in-string`).
+
+Routes (même cycle que `/functions`, D497) :
+
+| Route | Effet | Permission |
+|---|---|---|
+| `GET /api/v1/queries` | Requêtes de l'org et des packs installés (`Paginated<QueryView>`) | `queries:run` |
+| `POST /api/v1/queries` | Crée une requête d'org, version 1 | `connectors:use` |
+| `GET /api/v1/queries/{id}` | Une requête, sa dernière version | `queries:run` |
+| `PUT /api/v1/queries/{id}` | Nouvelle version (`expected_version`) | `connectors:use` |
+| `DELETE /api/v1/queries/{id}` | Supprime une requête qu'aucun flow déployé n'épingle (409 `query-in-use`) | `connectors:use` |
+| `GET /api/v1/queries/{id}/versions` | Versions | `queries:run` |
+| `POST /api/v1/queries/copy` | Copie une requête de pack en requête d'org (D1169) | `connectors:use` |
+| `POST /api/v1/queries/{id}/test` | Tester : joue une version avec des valeurs, rend lignes, statut, durée (D1166) | `queries:run` |
+| `POST /internal/flow/named-query` | Appel du nœud `named_query` par le runtime, jeton machine | `Machine` |
+
+- Le runtime des flows ne reçoit jamais un identifiant de connecteur. Le nœud appelle le backend, qui joue la requête et rend le résultat.
+- Le backend revérifie `queries:run` sur l'auteur de la version du flow à chaque appel.
+- MCP : `GET` exposés. `POST /queries/{id}/test` est `EXCLUDED` (sortant). Les écritures sont `EXCLUDED`.
+- Codes nouveaux : `query-not-found`, `query-in-use`, `query-token-in-string`, `query-mode-mismatch`, `query-param-invalid`, `named_query_unresolved` (deploy).
+
+Configuration du nœud `named_query` :
+
+```json
+{"query": {"id": "…", "version": 3},
+ "params": {"customer": "$msg.payload.customer", "since": "$today-30"},
+ "output": "array",
+ "on_error": "reject"}
+```
+
+En direct, `query` est remplacé par `inline`, un objet de la forme YAML ci-dessus sans `key` ni `name`. Les valeurs suivent la syntaxe de `ontology_query` (`$msg.<chemin>`, `$today`, `$now`).
+
 ## 7. Reste à faire
 
 **Lots du moteur non finis :**
@@ -1398,6 +1558,16 @@ La purge des Tables supprime aussi, une fois par jour, les fichiers orphelins de
 - Marchés de prédiction : formes des réponses non vérifiées en réel (hôtes bloqués depuis la France).
 - LinkedIn : lecture du titre par heuristique, relations plafonnées à 1 000 personnes, état « je suis en relation » (D977) non posé par la collecte.
 - Non vérifié : `read` + `sql` sans `call` pour un JSON très imbriqué, coût de `browse` depuis l'ordonnanceur, débit de `write objects` face à `PLANNED_MAX`, graine stable du tirage d'instants.
+
+**Requêtes nommées sur un connecteur (§3.10, D1160–D1170, décidé, à coder) :**
+
+- Q-NQ1 à Q-NQ4 : tranchées par Shan le 2026-12-11 (D1167–D1170). Interfaces : §6.5.
+- Conversion des flows qui utilisent `http_fetch` (D1168) : dans le dépôt et dans les orgs de démo du cluster de dev, dans le même lot.
+- Avec le code, dans le même lot :
+  - `NodeDoc` de `named_query`, retrait de celui de `http_fetch` et `FLOW_AUTHORING_RULES` (`flow-engine.md` §7).
+  - Fiche `assistant-kb` des requêtes nommées.
+  - Lignes `iam.rs` (`queries:run`, `Level::Member`), `exposure.rs` et clés `err-<code>` des deux `.ftl`.
+  - Page du guide utilisateur : écrire, tester et jouer une requête, par l'interface et par la CLI.
 
 **Imports et tables :**
 

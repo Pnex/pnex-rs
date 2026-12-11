@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Statut** | Vue de pilotage, revue le 2026-12-10. Les docs de domaine font foi pour le détail. |
-| **Numérotation** | Entrées **P0.1…P2.46** (§2), registre des décisions produit **#1…#29** (§4). Le code et les docs citent ces numéros. |
+| **Numérotation** | Entrées **P0.1…P2.47** (§2), registre des décisions produit **#1…#29** (§4). Le code et les docs citent ces numéros. |
 
 ## Résumé
 
@@ -207,6 +207,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.44 | Assistant vocal (D1120–D1122) | Dictée codée (V1). Lecture audio proposée (V2). Temps réel reporté (V3). | `ai-assistant.md` §11 |
 | P2.45 | MCP pour les clients LLM du marché (D1156–D1158) | Codé le 2026-12-10. Reste l'essai avec un vrai client. | `api.md` §7 |
 | P2.46 | Fusion des mécanismes en double (C1–C6) | Décidé (#29), rien de codé. | `docs/journal/audit-2026-12-08-docs.md` §3 |
+| P2.47 | Requêtes nommées sur un connecteur : SQL, HTTP, GraphQL, versionnées, bouton Tester (D1160–D1170) | Décidé le 2026-12-11, maquettes validées, rien de codé. | `pipelines.md` §3.10 |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :
 

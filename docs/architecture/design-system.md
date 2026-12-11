@@ -279,7 +279,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Réécriture des petits fichiers d'une Table en gros fichiers, mêmes lignes (D1116) | Compaction | Compaction | pas « compactage », pas « optimisation » |
 | Ce qui alimente un objet de données et ce qu'il alimente : sources, pipelines, Tables, types d'objets, flows (D1089) | Lignage | Lineage | pas « filiation », pas « provenance » (= origine d'une version, D184, D1066) |
 | Lecture qui montre ce qui passe en un point, sans rien écrire : nœud d'affichage d'un flow, ou pipeline lu jusqu'à une étape (D944) | Sonde | Probe | — |
-| `SELECT` à paramètres typés livré par un pack, joué depuis Analyse (D948) | Requête nommée | Named query | pas « ensemble d'objets » (= application, D434) |
+| Requête à paramètres typés livrée par un pack ou écrite par une org, sur les Tables ou un connecteur (D948, D1160) | Requête nommée | Named query | pas « ensemble d'objets » (= application, D434) |
 | Un passage d'un pipeline (D358) | Exécution | Run | pas « passage » (= règle de navigation), pas « job » |
 | Fiche d'un travail exécuté dans un bac à sable, identité de service de l'org (D757) | Agent | Agent | seul dans le menu Agents ; ailleurs « agent navigateur » et « agent edge » restent qualifiés |
 | Un passage d'un agent dans son bac (D731) | Exécution | Run | pas « run » en français, pas « job » (= travail du runner) |
