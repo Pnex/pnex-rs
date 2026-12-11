@@ -9537,6 +9537,7 @@ dependencies = [
  "anyhow",
  "arrayvec",
  "async-trait",
+ "aws-lc-rs",
  "axum",
  "base64 0.22.1",
  "bincode",
