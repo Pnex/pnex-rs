@@ -7,7 +7,6 @@
 //! the flow reads them back. No replay: a frame missed while the flow is stopped
 //! is gone.
 
-use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -75,8 +74,8 @@ struct OntologyTriggerNode {
 }
 
 /// Message body of one event.
-fn body_of(ev: &OntologyEvent) -> BTreeMap<String, Variant> {
-    let mut body = BTreeMap::new();
+fn body_of(ev: &OntologyEvent) -> VariantObjectMap {
+    let mut body = VariantObjectMap::new();
     body.insert(
         "payload".to_string(),
         Variant::from(serde_json::to_value(ev).unwrap_or_default()),

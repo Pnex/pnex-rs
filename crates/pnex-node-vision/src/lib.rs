@@ -675,7 +675,7 @@ impl VisionDetectNode {
             "threshold": threshold,
             "best_below": best_below,
         });
-        let mut body = std::collections::BTreeMap::new();
+        let mut body = VariantObjectMap::new();
         body.insert("payload".to_string(), Variant::from(out));
         body.insert("topic".to_string(), Variant::from(device_id));
         self.fan_out_one(

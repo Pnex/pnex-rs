@@ -232,7 +232,7 @@ impl FlowNodeBehavior for VisionZoneNode {
                             .unwrap_or(Value::Null)
                     };
                     for (event, topic) in node.on_tracks(&payload) {
-                        let mut body = std::collections::BTreeMap::new();
+                        let mut body = VariantObjectMap::new();
                         body.insert("payload".to_string(), Variant::from(event));
                         body.insert("topic".to_string(), Variant::from(topic));
                         node.fan_out_one(

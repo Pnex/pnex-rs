@@ -166,7 +166,7 @@ impl CameraSourceNode {
                 "size": meta.size,
                 "frame_key": meta.key,
             });
-            let mut body = std::collections::BTreeMap::new();
+            let mut body = VariantObjectMap::new();
             body.insert("payload".to_string(), crate::variant_of(payload));
             body.insert(
                 "topic".to_string(),

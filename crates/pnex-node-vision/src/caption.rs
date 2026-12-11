@@ -268,7 +268,7 @@ impl VisionCaptionNode {
         if let Some((_, label)) = crop {
             out["label"] = Value::from(label);
         }
-        let mut body = std::collections::BTreeMap::new();
+        let mut body = VariantObjectMap::new();
         body.insert("payload".to_string(), Variant::from(out));
         body.insert("topic".to_string(), Variant::from(id));
         self.fan_out_one(

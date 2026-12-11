@@ -240,7 +240,7 @@ impl MediaSourceNode {
                 continue;
             };
             for payload in payloads_of(slug, &raw, self.config.emit, self.config.min_confidence) {
-                let mut body = BTreeMap::new();
+                let mut body = VariantObjectMap::new();
                 body.insert("payload".to_string(), crate::variant_of(payload));
                 body.insert("topic".to_string(), Variant::from(slug.clone()));
                 let envelope = Envelope {

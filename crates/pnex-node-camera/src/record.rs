@@ -387,7 +387,7 @@ impl VideoRecordNode {
                 "size_bytes": size,
             })
         });
-        let mut body = std::collections::BTreeMap::new();
+        let mut body = VariantObjectMap::new();
         body.insert("payload".to_string(), crate::variant_of(payload));
         body.insert(
             "topic".to_string(),

@@ -303,7 +303,7 @@ fn tracks_payload(field: &str, id: &str, ts_ms: i64, st: &SourceState, frame: &V
 }
 
 fn message(payload: Value, topic: &str) -> MsgHandle {
-    let mut body = std::collections::BTreeMap::new();
+    let mut body = VariantObjectMap::new();
     body.insert("payload".to_string(), Variant::from(payload));
     body.insert("topic".to_string(), Variant::from(topic));
     MsgHandle::with_properties(body)

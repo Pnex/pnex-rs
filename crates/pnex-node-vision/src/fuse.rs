@@ -290,7 +290,7 @@ impl MediaFuseNode {
             "model": res.model,
             "ai_generated": true,
         });
-        let mut body = std::collections::BTreeMap::new();
+        let mut body = VariantObjectMap::new();
         body.insert("payload".to_string(), Variant::from(out));
         body.insert("topic".to_string(), Variant::from("media-fuse"));
         self.fan_out_one(

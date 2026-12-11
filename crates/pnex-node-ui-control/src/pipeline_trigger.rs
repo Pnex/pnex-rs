@@ -5,7 +5,6 @@
 //! channel and emits one message per event of its pipeline. No replay: a frame
 //! missed while the flow is stopped is gone.
 
-use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -57,14 +56,14 @@ struct PipelineTriggerNode {
 }
 
 /// Message body of one event.
-fn body_of(ev: &PipelineEvent) -> BTreeMap<String, Variant> {
+fn body_of(ev: &PipelineEvent) -> VariantObjectMap {
     let mut payload = match &ev.payload {
         serde_json::Value::Object(m) => m.clone(),
         _ => serde_json::Map::new(),
     };
     payload.insert("pipeline".into(), ev.pipeline.clone().into());
     payload.insert("ts_ms".into(), ev.ts_ms.into());
-    let mut body = BTreeMap::new();
+    let mut body = VariantObjectMap::new();
     body.insert(
         "payload".to_string(),
         Variant::from(serde_json::Value::Object(payload)),

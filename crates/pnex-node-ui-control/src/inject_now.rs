@@ -6,7 +6,6 @@
 //! emits one message per event naming its flow and Inject node. No replay:
 //! a click is an event, not a state.
 
-use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -53,8 +52,8 @@ struct InjectNowNode {
 }
 
 /// Message body of one run-now event: the Inject's own message.
-fn body_of(cfg: &NodeConfig, ev: &RunNowEvent) -> BTreeMap<String, Variant> {
-    let mut body = BTreeMap::new();
+fn body_of(cfg: &NodeConfig, ev: &RunNowEvent) -> VariantObjectMap {
+    let mut body = VariantObjectMap::new();
     let payload = match &cfg.payload {
         serde_json::Value::Null => serde_json::json!(ev.ts_ms),
         p => p.clone(),

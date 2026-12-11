@@ -10,7 +10,6 @@
 //! Wire them to `memory-write` (live, Valkey) or `pnex-metric` (series,
 //! O2: one series per numeric field) to reuse the weather everywhere.
 
-use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -74,7 +73,7 @@ struct WeatherNode {
 }
 
 /// The three messages of one fetch, in port order.
-fn messages(p: WeatherPayloads) -> Vec<(usize, BTreeMap<String, Variant>)> {
+fn messages(p: WeatherPayloads) -> Vec<(usize, VariantObjectMap)> {
     [
         (0, "weather.current", p.current),
         (1, "weather.daily", p.daily),
@@ -82,7 +81,7 @@ fn messages(p: WeatherPayloads) -> Vec<(usize, BTreeMap<String, Variant>)> {
     ]
     .into_iter()
     .map(|(port, topic, payload)| {
-        let mut body = BTreeMap::new();
+        let mut body = VariantObjectMap::new();
         body.insert("payload".to_string(), Variant::from(payload));
         body.insert("topic".to_string(), Variant::from(topic));
         (port, body)

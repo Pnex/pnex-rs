@@ -7,7 +7,6 @@
 //! `topic` = action key, `msg.object`, `msg.action`). No replay: an
 //! invocation is an event, not a state.
 
-use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -59,8 +58,8 @@ impl NodeConfig {
 }
 
 /// Message body of one invocation.
-fn body_of(ev: &ActionEvent) -> BTreeMap<String, Variant> {
-    let mut body = BTreeMap::new();
+fn body_of(ev: &ActionEvent) -> VariantObjectMap {
+    let mut body = VariantObjectMap::new();
     body.insert(
         "payload".to_string(),
         Variant::from(serde_json::Value::Object(ev.params.clone())),

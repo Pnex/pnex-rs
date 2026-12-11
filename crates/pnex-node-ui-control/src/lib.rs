@@ -107,8 +107,8 @@ fn port_of(ports: &BTreeMap<Uuid, usize>, ev: &ControlEvent) -> Option<usize> {
 }
 
 /// Message body of one control event.
-fn body_of(ev: &ControlEvent) -> BTreeMap<String, Variant> {
-    let mut body = BTreeMap::new();
+fn body_of(ev: &ControlEvent) -> VariantObjectMap {
+    let mut body = VariantObjectMap::new();
     body.insert(
         "payload".to_string(),
         Variant::from(serde_json::json!(ev.value.v)),

@@ -10,7 +10,7 @@
 //! subscribes, then replays from the backend the stored mails emitted
 //! after the node's cursor (D464), and acknowledges every mail it emits.
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::HashSet;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -151,8 +151,8 @@ impl Backend {
 }
 
 /// Message body of one mail.
-fn body_of(ev: &MailEvent) -> BTreeMap<String, Variant> {
-    let mut body = BTreeMap::new();
+fn body_of(ev: &MailEvent) -> VariantObjectMap {
+    let mut body = VariantObjectMap::new();
     body.insert(
         "payload".to_string(),
         Variant::from(serde_json::to_value(&ev.message).unwrap_or_default()),

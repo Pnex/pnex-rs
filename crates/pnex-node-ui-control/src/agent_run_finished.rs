@@ -6,7 +6,6 @@
 //! its filter (`payload` = `msg.run` = summary, `msg.chain_id`, `topic` = job state). No
 //! replay: a run that ends while the flow is stopped is not emitted.
 
-use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -64,9 +63,9 @@ impl NodeConfig {
 }
 
 /// Message body of one ended run.
-fn body_of(ev: &AgentRunFinishedEvent) -> BTreeMap<String, Variant> {
+fn body_of(ev: &AgentRunFinishedEvent) -> VariantObjectMap {
     let run = serde_json::to_value(ev).unwrap_or_default();
-    let mut body = BTreeMap::new();
+    let mut body = VariantObjectMap::new();
     body.insert("payload".to_string(), Variant::from(run.clone()));
     body.insert("run".to_string(), Variant::from(run));
     body.insert("topic".to_string(), Variant::from(ev.state.clone()));
@@ -196,10 +195,13 @@ mod tests {
             exit_code: Some(0),
             error: None,
             llm_calls: 2,
-            outputs: BTreeMap::from([("patch".into(), "art1".into())]),
+            outputs: std::collections::BTreeMap::from([("patch".into(), "art1".into())]),
             recipe_id: None,
-            extracts: BTreeMap::new(),
-            texts: BTreeMap::from([("questions".into(), "Which status code?".into())]),
+            extracts: std::collections::BTreeMap::new(),
+            texts: std::collections::BTreeMap::from([(
+                "questions".into(),
+                "Which status code?".into(),
+            )]),
             merge_requests: Vec::new(),
             ts_ms: 1,
         };
