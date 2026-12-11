@@ -67,6 +67,8 @@ pub fn spec_json() -> String {
     let mut json = serde_json::to_value(spec()).expect("spec serializes");
     plain_optional_refs(&mut json);
     as_of_semantics(&mut json);
+    // Same bytes whether or not feature unification turns on serde_json's preserve_order.
+    json.sort_all_objects();
     serde_json::to_string_pretty(&json).expect("spec serializes") + "\n"
 }
 
