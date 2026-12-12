@@ -3823,3 +3823,37 @@ groups:
     assert!(g.groups[1].collapsed && g.groups[1].tone.is_none());
     assert!(validate_graph(&g).is_empty(), "{:?}", validate_graph(&g));
 }
+
+/// Every option of an AI text node reaches the runtime: a key left out of the projection
+/// drops the choice of the author without an error.
+#[test]
+fn red_llm_text_carries_every_option() {
+    let config = serde_json::json!({
+        "prompt": "", "data_field": "body", "language": "fr", "max_chars": 500,
+        "provider_id": "00000000-0000-0000-0000-000000000001",
+        "skill": "house-tone", "prompt_ref": "follow-up", "params": { "client": "$msg.payload.name" },
+    });
+    let g: FlowGraph = serde_json::from_value(serde_json::json!({
+        "nodes": [{ "id": "ai", "kind": "llm_text", "config": config }]
+    }))
+    .unwrap();
+    let meta = FlowArtifactMeta {
+        flow_id: 8,
+        version_number: 3,
+        org_id: 5,
+        o2_org: String::new(),
+    };
+    let entries = to_red_flows_json(&g, &meta);
+    let entry = entries
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["type"] == "pnex-llm-text")
+        .unwrap();
+    let FlowNodeKind::LlmText { config } = &g.nodes[0].kind else {
+        panic!("llm_text");
+    };
+    for (key, value) in serde_json::to_value(config).unwrap().as_object().unwrap() {
+        assert_eq!(&entry[key], value, "{key}");
+    }
+}
