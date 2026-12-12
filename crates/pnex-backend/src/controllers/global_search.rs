@@ -8,7 +8,7 @@
 //! lowercased in Rust (shared with the paginated lists).
 //!
 //! Each searchable entity contributes one org-scoped containment query; the
-//! 10 groups (11 SQL queries, edge refs merge two tables) run concurrently
+//! 13 groups (14 SQL queries, edge refs merge two tables) run concurrently
 //! (`tokio::join!`, school `controllers/dashboard.rs`). Merging + light
 //! ranking happen in Rust: prefix matches beat substring matches, recency
 //! order preserved within each class.
@@ -30,6 +30,8 @@ use crate::models::_entities::{
     annotation_layers, dashboards, device_registries, flows, functions, map_pins, media_assets,
     objects, pnex_hosts, tours, wifi_credentials,
 };
+use crate::services::ontology::redact::Redaction;
+use crate::services::ontology::OntologyError;
 use crate::services::pois::PIN_MODE_GEO;
 
 /// Per-group cap — typeahead sanity bound (limit silently clamps here).
@@ -85,6 +87,7 @@ enum SearchEntityType {
     Flow,
     Dashboard,
     EdgeRef,
+    Table,
     Object,
 }
 
@@ -181,6 +184,37 @@ macro_rules! match_tokens {
 }
 
 type Fetched = Result<Vec<Candidate>, DbErr>;
+
+/// What the caller may not read of the ontology: a title found by a search would
+/// tell it (D443, governance.md D801).
+struct Mask {
+    /// Types whose title is classified above the caller's permissions.
+    types: Vec<String>,
+    /// Marked objects the caller is not cleared for.
+    objects: Vec<uuid::Uuid>,
+}
+
+impl Mask {
+    async fn of(db: &DatabaseConnection, org: &OrgContext) -> Result<Self, OntologyError> {
+        let org_id = org.org.id;
+        let hidden = crate::services::governance::hidden_objects(db, org_id, org.auth.user.id);
+        let schema = crate::services::ontology::schema(db, org_id).await?;
+        Ok(Self {
+            types: Redaction::of(|p| org.can(p)).title_hidden_types(&schema),
+            objects: hidden
+                .await?
+                .iter()
+                .filter_map(|id| id.parse().ok())
+                .collect(),
+        })
+    }
+
+    fn readable(&self) -> Condition {
+        Condition::all()
+            .add(objects::Column::TypeKey.is_not_in(self.types.clone()))
+            .add(objects::Column::Id.is_not_in(self.objects.clone()))
+    }
+}
 
 /// Devices — matched on `device_id` (registries carry no name column).
 async fn fetch_devices(
@@ -484,6 +518,7 @@ async fn fetch_edge_refs(
 async fn fetch_objects(
     db: &DatabaseConnection,
     org_id: i64,
+    mask: &Mask,
     patterns: &[String],
     prefix_token: &str,
     candidate_limit: u64,
@@ -497,6 +532,7 @@ async fn fetch_objects(
         .filter(objects::Column::OrgId.eq(org_id))
         .filter(objects::Column::ValidTo.is_null())
         .filter(objects::Column::TypeKey.is_not_in(system))
+        .filter(mask.readable())
         .filter(match_tokens!(patterns, objects, [Title]))
         .order_by_desc(objects::Column::UpdatedAt)
         .limit(candidate_limit)
@@ -510,6 +546,44 @@ async fn fetch_objects(
                 id: r.id.to_string(),
                 title: r.title,
                 subtitle: Some(r.type_key),
+                updated_at: Some(r.updated_at.to_rfc3339()),
+                kind: None,
+            },
+        })
+        .collect())
+}
+
+/// Tables (catalog.md D1189): matched on the name; subtitle = the description
+/// written by the `data_catalog` pack. Needs `datasets:read`, as the Tables do.
+async fn fetch_tables(
+    db: &DatabaseConnection,
+    org: &OrgContext,
+    mask: &Mask,
+    patterns: &[String],
+    prefix_token: &str,
+    candidate_limit: u64,
+) -> Fetched {
+    if !org.can("datasets:read") {
+        return Ok(Vec::new());
+    }
+    let rows = objects::Entity::find()
+        .filter(objects::Column::OrgId.eq(org.org.id))
+        .filter(objects::Column::ValidTo.is_null())
+        .filter(objects::Column::TypeKey.eq(pnex_core::resources::KIND_DATASET))
+        .filter(mask.readable())
+        .filter(match_tokens!(patterns, objects, [Title]))
+        .order_by_desc(objects::Column::UpdatedAt)
+        .limit(candidate_limit)
+        .all(db)
+        .await?;
+    Ok(rows
+        .into_iter()
+        .map(|r| Candidate {
+            prefix: fold(&r.title).starts_with(prefix_token),
+            hit: SearchHit {
+                id: r.native_id,
+                title: r.title,
+                subtitle: r.properties["description"].as_str().map(str::to_string),
                 updated_at: Some(r.updated_at.to_rfc3339()),
                 kind: None,
             },
@@ -550,6 +624,7 @@ async fn fetch_documents(
 async fn fetch_labels(
     db: &DatabaseConnection,
     org: &OrgContext,
+    mask: &Mask,
     term: &str,
     candidate_limit: u64,
 ) -> Fetched {
@@ -573,6 +648,13 @@ async fn fetch_labels(
     for (kind, id, set) in hits {
         // A kind the caller cannot read stays hidden, name and labels (R2).
         if labels::label_only_read_permission(&kind).is_some_and(|p| !org.can(p)) {
+            continue;
+        }
+        if mask
+            .types
+            .iter()
+            .any(|t| pnex_core::ontology::object_label_kind(t) == kind)
+        {
             continue;
         }
         // So does a row under a marking the caller is not cleared for (D801).
@@ -623,14 +705,14 @@ fn rank_and_cap(mut candidates: Vec<Candidate>, take: i64) -> Vec<SearchHit> {
 }
 
 /// Handler: empty `q` → empty 200 (silent default, never 400); otherwise
-/// the 11 groups run concurrently and reassemble in canonical order.
+/// the 13 groups run concurrently and reassemble in canonical order.
 #[utoipa::path(
     get,
     path = "/api/v1/search",
     tag = "search",
     operation_id = "search_global",
     summary = "Global typeahead search",
-    description = "Searches the org objects (labels, devices, POIs, tours, media, documents, annotation layers, functions, flows, dashboards, edge references, ontology objects) by name. Results are grouped by entity type in a fixed order, empty groups omitted; within a group prefix matches come first, then most recently updated. Not paginated: `limit` caps each group (max 20). An empty `q` returns an empty 200. Read-only, any org member.",
+    description = "Searches the org objects (labels, devices, POIs, tours, media, documents, annotation layers, functions, flows, dashboards, edge references, Tables, ontology objects) by name. Results are grouped by entity type in a fixed order, empty groups omitted; within a group prefix matches come first, then most recently updated. Not paginated: `limit` caps each group (max 20). An empty `q` returns an empty 200. Read-only, any org member.",
     params(SearchQuery),
     responses(
         (status = 200, body = SearchResponse)
@@ -661,9 +743,12 @@ async fn search(
         .collect();
     let candidate_limit = (take as u64 * OVERSHOOT).clamp(6, 30);
     let org_id = org.org.id;
+    let mask = Mask::of(&ctx.db, &org)
+        .await
+        .map_err(|_| Error::InternalServerError)?;
 
-    let (labels, dev, poi, tour, media, docs, layer, func, flow, dash, refs, objs) = tokio::join!(
-        fetch_labels(&ctx.db, &org, term, candidate_limit),
+    let (labels, dev, poi, tour, media, docs, layer, func, flow, dash, refs, tables, objs) = tokio::join!(
+        fetch_labels(&ctx.db, &org, &mask, term, candidate_limit),
         fetch_devices(&ctx.db, org_id, &patterns, prefix_token, candidate_limit),
         fetch_pois(&ctx.db, org_id, &patterns, prefix_token, candidate_limit),
         fetch_tours(&ctx.db, org_id, &patterns, prefix_token, candidate_limit),
@@ -674,7 +759,22 @@ async fn search(
         fetch_flows(&ctx.db, org_id, &patterns, prefix_token, candidate_limit),
         fetch_dashboards(&ctx.db, org_id, &patterns, prefix_token, candidate_limit),
         fetch_edge_refs(&ctx.db, org_id, &patterns, prefix_token, candidate_limit),
-        fetch_objects(&ctx.db, org_id, &patterns, prefix_token, candidate_limit),
+        fetch_tables(
+            &ctx.db,
+            &org,
+            &mask,
+            &patterns,
+            prefix_token,
+            candidate_limit
+        ),
+        fetch_objects(
+            &ctx.db,
+            org_id,
+            &mask,
+            &patterns,
+            prefix_token,
+            candidate_limit
+        ),
     );
 
     let mut groups = Vec::new();
@@ -690,6 +790,7 @@ async fn search(
         (SearchEntityType::Flow, flow),
         (SearchEntityType::Dashboard, dash),
         (SearchEntityType::EdgeRef, refs),
+        (SearchEntityType::Table, tables),
         (SearchEntityType::Object, objs),
     ] {
         let hits = rank_and_cap(fetched.map_err(|_| Error::InternalServerError)?, take);

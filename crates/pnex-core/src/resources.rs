@@ -49,9 +49,12 @@ pub const KIND_FLOW: &str = "flow";
 pub const KIND_DOC: &str = "doc";
 /// Pure organization container (name + emoji), contains all kinds.
 pub const KIND_FOLDER: &str = "folder";
+/// A Table (catalog.md D1189). Reading it needs its markings cleared
+/// (governance.md D801), as an ontology object too.
+pub const KIND_DATASET: &str = "dataset";
 
 /// Live kinds, for `valid_kind` and the registry enumeration.
-pub const KINDS: [&str; 8] = [
+pub const KINDS: [&str; 9] = [
     KIND_DEVICE,
     KIND_MEDIA_ASSET,
     KIND_DASHBOARD,
@@ -60,6 +63,7 @@ pub const KINDS: [&str; 8] = [
     KIND_FLOW,
     KIND_DOC,
     KIND_FOLDER,
+    KIND_DATASET,
 ];
 
 pub fn valid_kind(kind: &str) -> bool {
@@ -85,14 +89,12 @@ pub const KIND_ENVIRONMENT: &str = "environment";
 pub const KIND_APP: &str = "app";
 pub const KIND_RULE: &str = "rule";
 /// Labels need the object's own access first: a mailbox is labelled by
-/// whoever manages it (mail.md D454), a Table read needs its markings
-/// cleared (governance.md D801).
+/// whoever manages it (mail.md D454).
 pub const KIND_MAILBOX: &str = "mailbox";
-pub const KIND_DATASET: &str = "dataset";
 
 /// Label-only kinds (the ontology types — [`KINDS`] and org types — are
 /// labelable too, through the registry).
-pub const LABEL_ONLY_KINDS: [&str; 16] = [
+pub const LABEL_ONLY_KINDS: [&str; 15] = [
     KIND_FUNCTION,
     KIND_FIRMWARE_PROJECT,
     KIND_CONTROL,
@@ -108,7 +110,6 @@ pub const LABEL_ONLY_KINDS: [&str; 16] = [
     KIND_APP,
     KIND_RULE,
     KIND_MAILBOX,
-    KIND_DATASET,
 ];
 
 // ─────────────────────────── relations ───────────────────────────

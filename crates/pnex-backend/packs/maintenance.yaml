@@ -29,16 +29,19 @@
 # with photos; another person with `maintenance:validate` accepts it.
 # Since 1.10.0 `work_order_on` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
+# Since 1.11.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
 key: maintenance
 name: Augmented maintenance
 names: {fr: "Maintenance augmentée"}
-version: "1.10.0"
+version: "1.11.0"
 description: Sites, lines, machines and pumps; sensors bound to equipment series survive sensor replacements.
 descriptions: {fr: "Sites, lignes, machines et pompes ; les capteurs liés aux séries des équipements survivent à leur remplacement."}
 types:
   - key: site
     name: Site
     names: {fr: "Site"}
+    description: "A place the organization maintains, holding lines, equipment and stock."
+    descriptions: {fr: "Un lieu entretenu par l'organisation, qui contient des lignes, des équipements et du stock."}
     icon: map-pin
     may_contain: [line, controller, compressor, stock_location]
     may_be_contained_in: [folder]
@@ -48,6 +51,8 @@ types:
   - key: line
     name: Production line
     names: {fr: "Ligne de production"}
+    description: "A group of machines that work in sequence on one site."
+    descriptions: {fr: "Un groupe de machines qui travaillent à la suite sur un site."}
     icon: workflow
     may_contain: [machine, pump, controller, compressor]
     may_be_contained_in: [site, folder]
@@ -62,6 +67,8 @@ types:
   - key: machine
     name: Machine
     names: {fr: "Machine"}
+    description: "One installed machine, with its own serial number. Its model and parts list are on the equipment model."
+    descriptions: {fr: "Une machine installée, avec son numéro de série. Son modèle et sa nomenclature sont sur le modèle d'équipement."}
     icon: cog
     may_be_contained_in: [line, folder]
     properties:
@@ -72,6 +79,8 @@ types:
       - key: status
         name: Status
         names: {fr: "Statut"}
+        description: "State of the machine as recorded. Live measures are in its series."
+        descriptions: {fr: "État de la machine tel qu'enregistré. Les mesures en direct sont dans ses séries."}
         kind: enum
         values: [running, stopped, maintenance, retired]
         labels: {running: {fr: "En marche", en: "Running"}, stopped: {fr: "À l'arrêt", en: "Stopped"}, maintenance: {fr: "En maintenance", en: "Maintenance"}, retired: {fr: "Retiré", en: "Retired"}}
@@ -89,13 +98,15 @@ types:
   - key: pump
     name: Pump
     names: {fr: "Pompe"}
+    description: "One installed pump, with its own serial number and sensors."
+    descriptions: {fr: "Une pompe installée, avec son numéro de série et ses capteurs."}
     icon: droplet
     may_be_contained_in: [line, folder]
     properties:
       - { key: serial, name: Serial number, names: {fr: "Numéro de série"}, kind: text, max_len: 64, required: true, indexed: true }
       - { key: manufactured_on, name: Manufactured on, names: {fr: "Fabriqué le"}, description: "Filters the parts list of its model (series and date ranges).", descriptions: {fr: "Filtre la nomenclature de son modèle (plages de séries et de dates)."}, kind: date }
       - { key: variant, name: Variant, names: {fr: "Variante"}, description: "Market, voltage or option of this unit: parts list lines of another variant are left out.", descriptions: {fr: "Marché, tension ou option de cet exemplaire : les lignes de nomenclature d'une autre variante sont écartées."}, kind: text, max_len: 64 }
-      - { key: rated_flow, name: Rated flow, names: {fr: "Débit nominal"}, kind: number, unit: m3/h, min: 0 }
+      - { key: rated_flow, name: Rated flow, names: {fr: "Débit nominal"}, description: "Flow the pump is built for, not the flow measured now.", descriptions: {fr: "Débit pour lequel la pompe est conçue, pas le débit mesuré maintenant."}, kind: number, unit: m3/h, min: 0 }
       - key: status
         name: Status
         names: {fr: "Statut"}
@@ -118,6 +129,8 @@ types:
   - key: controller
     name: Controller
     names: {fr: "Régulateur"}
+    description: "A device that regulates other equipment. Its failure spreads to what it regulates."
+    descriptions: {fr: "Un automate qui régule d'autres équipements. Sa panne se propage à ce qu'il régule."}
     icon: cpu
     may_be_contained_in: [line, site, folder]
     properties:
@@ -127,6 +140,8 @@ types:
   - key: compressor
     name: Compressor
     names: {fr: "Compresseur"}
+    description: "One installed compressor. Its failure spreads to what it cools or feeds."
+    descriptions: {fr: "Un compresseur installé. Sa panne se propage à ce qu'il refroidit ou alimente."}
     icon: cog
     may_be_contained_in: [line, site, folder]
     properties:
@@ -139,6 +154,8 @@ types:
   - key: maintenance_plan
     name: Maintenance plan
     names: {fr: "Plan de maintenance"}
+    description: "Recurring maintenance to do on an equipment. Its occurrences are planned dates, not proof of work done: a work order is."
+    descriptions: {fr: "Maintenance récurrente à faire sur un équipement. Ses occurrences sont des dates prévues, pas la preuve du travail : c'est l'ordre de travail."}
     icon: cog
     may_be_contained_in: [folder]
     properties:
@@ -147,6 +164,8 @@ types:
   - key: work_order
     name: Work order
     names: {fr: "Ordre de travail"}
+    description: "One job to do or done on an equipment. Its state says how far it is."
+    descriptions: {fr: "Un travail à faire ou fait sur un équipement. Son état dit où il en est."}
     icon: file-text
     may_be_contained_in: [folder]
     properties:
@@ -154,6 +173,8 @@ types:
       - key: kind
         name: Kind
         names: {fr: "Nature"}
+        description: "Preventive is planned before a failure, corrective repairs one."
+        descriptions: {fr: "Préventif est prévu avant une panne, correctif en répare une."}
         kind: enum
         values: [preventive, corrective, inspection, improvement]
         labels: {preventive: {fr: "Préventif", en: "Preventive"}, corrective: {fr: "Correctif", en: "Corrective"}, inspection: {fr: "Inspection", en: "Inspection"}, improvement: {fr: "Amélioration", en: "Improvement"}}
@@ -177,17 +198,19 @@ types:
         colors: {high: amber, urgent: red}
         indexed: true
       - { key: requested_on, name: Requested on, names: {fr: "Demandé le"}, kind: date, indexed: true }
-      - { key: due_on, name: Due on, names: {fr: "Échéance"}, kind: date, indexed: true }
+      - { key: due_on, name: Due on, names: {fr: "Échéance"}, description: "Day the job must be finished. The real end is in done on.", descriptions: {fr: "Jour où le travail doit être fini. La fin réelle est dans fait le."}, kind: date, indexed: true }
       - { key: done_on, name: Done on, names: {fr: "Terminé le"}, kind: date, indexed: true }
-      - { key: description, name: Description, names: {fr: "Description"}, kind: text, max_len: 4000 }
+      - { key: description, name: Description, names: {fr: "Description"}, description: "What was asked. What was done is in the report.", descriptions: {fr: "Ce qui a été demandé. Ce qui a été fait est dans le compte rendu."}, kind: text, max_len: 4000 }
       - { key: report, name: Report, names: {fr: "Compte rendu"}, kind: text, max_len: 4000 }
-      - { key: labor_hours, name: Labor (hours), names: {fr: "Main-d'œuvre (heures)"}, kind: number, min: 0 }
+      - { key: labor_hours, name: Labor (hours), names: {fr: "Main-d'œuvre (heures)"}, description: "Hours worked in total. It is not the time the equipment was stopped.", descriptions: {fr: "Heures travaillées au total. Ce n'est pas la durée d'arrêt de l'équipement."}, kind: number, min: 0 }
       - { key: stock_location, name: Parts taken from, names: {fr: "Pièces prises dans"}, kind: ref, to_type: stock_location }
       # Written by the flow "Maintenance · parts issued on closure".
-      - { key: stock_issued_on, name: Parts issued on, names: {fr: "Pièces sorties le"}, kind: date }
+      - { key: stock_issued_on, name: Parts issued on, names: {fr: "Pièces sorties le"}, description: "Day a flow took the parts of the closed order out of stock. Empty means they are still counted in stock.", descriptions: {fr: "Jour où un flow a sorti du stock les pièces de l'ordre clos. Vide : elles sont encore comptées en stock."}, kind: date }
   - key: spare_part
     name: Spare part
     names: {fr: "Pièce détachée"}
+    description: "A part as a catalogue entry. How many are in stock is in the stock levels."
+    descriptions: {fr: "Une pièce en tant que fiche de catalogue. La quantité en stock est dans les niveaux de stock."}
     icon: cog
     may_be_contained_in: [folder]
     properties:
@@ -195,13 +218,15 @@ types:
       - { key: family, name: Family, names: {fr: "Famille"}, kind: text, max_len: 120, indexed: true }
       - { key: characteristics, name: Characteristics, names: {fr: "Caractéristiques"}, kind: text, max_len: 2000 }
       - { key: unit, name: Unit, names: {fr: "Unité"}, kind: text, max_len: 16 }
-      - { key: unit_cost, name: Unit cost, names: {fr: "Coût unitaire"}, kind: money }
+      - { key: unit_cost, name: Unit cost, names: {fr: "Coût unitaire"}, description: "Cost the organization uses for one unit. The price of each supplier is on its link.", descriptions: {fr: "Coût retenu par l'organisation pour une unité. Le prix de chaque fournisseur est sur son lien."}, kind: money }
       - { key: datasheet, name: Datasheet, names: {fr: "Fiche technique"}, kind: url }
   # PD0 (parts-docs.md §2): the model of an installed equipment carries its
   # parts list; the equipment itself stays where it is, linked by instance_of.
   - key: equipment_model
     name: Equipment model
     names: {fr: "Modèle d'appareil"}
+    description: "A model sold by a maker, shared by every unit of it. It carries the parts list."
+    descriptions: {fr: "Un modèle vendu par un fabricant, commun à tous ses exemplaires. Il porte la nomenclature."}
     icon: cube
     may_be_contained_in: [folder]
     properties:
@@ -214,6 +239,8 @@ types:
   - key: part_reference
     name: Part reference
     names: {fr: "Référence de pièce"}
+    description: "A way a part is written somewhere: by its maker, by a distributor, or formerly. Several lead to the same part."
+    descriptions: {fr: "Une façon d'écrire une pièce quelque part : chez le fabricant, chez un distributeur, ou autrefois. Plusieurs mènent à la même pièce."}
     icon: tag
     may_be_contained_in: [folder]
     properties:
@@ -231,6 +258,8 @@ types:
   - key: part_correction
     name: Part correction
     names: {fr: "Correction de pièce"}
+    description: "A wrong reference found in the field, with the right one. Use it only once validated."
+    descriptions: {fr: "Une référence fausse trouvée sur le terrain, avec la bonne. À utiliser seulement une fois validée."}
     icon: flag
     may_be_contained_in: [folder]
     properties:
@@ -251,6 +280,8 @@ types:
   - key: field_note
     name: Field note
     names: {fr: "Note terrain"}
+    description: "A remark of a technician on an object, accepted by another person."
+    descriptions: {fr: "Une remarque d'un technicien sur un objet, acceptée par une autre personne."}
     icon: file-text
     may_be_contained_in: [folder]
     properties:
@@ -258,6 +289,8 @@ types:
   - key: stock_location
     name: Stock location
     names: {fr: "Emplacement de stock"}
+    description: "A place that holds parts: a warehouse, a site or a vehicle."
+    descriptions: {fr: "Un endroit qui contient des pièces : un magasin, un site ou un véhicule."}
     icon: map-pin
     may_be_contained_in: [site, folder]
     properties:
@@ -274,13 +307,15 @@ types:
   - key: stock_movement
     name: Stock movement
     names: {fr: "Mouvement de stock"}
+    description: "Parts coming in or going out, never edited. A mistake is corrected by a new adjustment."
+    descriptions: {fr: "Des pièces qui entrent ou sortent, jamais modifié. Une erreur se corrige par un nouvel ajustement."}
     icon: workflow
     may_be_contained_in: [folder]
     properties:
       - { key: ref, name: Reference, names: {fr: "Référence"}, kind: text, max_len: 128, required: true, unique: true }
       - { key: part, name: Part, names: {fr: "Pièce"}, kind: ref, to_type: spare_part, required: true, indexed: true }
       - { key: location, name: Location, names: {fr: "Emplacement"}, kind: ref, to_type: stock_location, required: true, indexed: true }
-      - { key: quantity, name: Quantity (+ in, − out), names: {fr: "Quantité (+ entrée, − sortie)"}, kind: number, required: true }
+      - { key: quantity, name: Quantity (+ in, − out), names: {fr: "Quantité (+ entrée, − sortie)"}, description: "Positive when parts come in, negative when they go out, in the unit of the part.", descriptions: {fr: "Positive quand des pièces entrent, négative quand elles sortent, dans l'unité de la pièce."}, kind: number, required: true }
       - key: reason
         name: Reason
         names: {fr: "Motif"}
@@ -296,14 +331,16 @@ types:
   - key: stock_level
     name: Stock level
     names: {fr: "Niveau de stock"}
+    description: "The count of one part in one location, computed from the movements."
+    descriptions: {fr: "Le compte d'une pièce dans un endroit, calculé à partir des mouvements."}
     icon: layers
     may_be_contained_in: [folder]
     properties:
       - { key: ref, name: Reference, names: {fr: "Référence"}, kind: text, max_len: 128, required: true, unique: true }
       - { key: part, name: Part, names: {fr: "Pièce"}, kind: ref, to_type: spare_part, required: true, indexed: true }
       - { key: location, name: Location, names: {fr: "Emplacement"}, kind: ref, to_type: stock_location, required: true, indexed: true }
-      - { key: on_hand, name: On hand, names: {fr: "En stock"}, kind: number }
-      - { key: min_quantity, name: Reorder point, names: {fr: "Seuil de réappro"}, kind: number, min: 0 }
+      - { key: on_hand, name: On hand, names: {fr: "En stock"}, description: "Sum of the movements, written by a flow. Never edit it: add a movement.", descriptions: {fr: "Somme des mouvements, écrite par un flow. Ne jamais la modifier : ajouter un mouvement."}, kind: number }
+      - { key: min_quantity, name: Reorder point, names: {fr: "Seuil de réappro"}, description: "Quantity under which the organization wants to order again. Set by a person.", descriptions: {fr: "Quantité sous laquelle l'organisation veut recommander. Fixée par une personne."}, kind: number, min: 0 }
       - { key: below_min, name: Below reorder point, names: {fr: "Sous le seuil"}, kind: bool, indexed: true }
 link_types:
   - key: maintains
@@ -330,6 +367,8 @@ link_types:
   - key: feeds
     name: feeds
     names: {fr: "alimente"}
+    description: "The source supplies the target: if the source fails, the target may fail."
+    descriptions: {fr: "La source alimente la cible : si la source tombe en panne, la cible peut suivre."}
     inverse_name: is fed by
     inverse_names: {fr: "est alimenté par"}
     from_types: [pump, machine, compressor]
@@ -362,6 +401,8 @@ link_types:
   - key: backup_of
     name: is the backup of
     names: {fr: "est le secours de"}
+    description: "The source can take over from the target. It does not say that it is running."
+    descriptions: {fr: "La source peut remplacer la cible. Cela ne dit pas qu'elle tourne."}
     inverse_name: is backed up by
     inverse_names: {fr: "est secouru par"}
     from_types: [pump, machine]
@@ -386,6 +427,8 @@ link_types:
   - key: uses_part
     name: uses part
     names: {fr: "utilise la pièce"}
+    description: "Parts the order uses, with the quantity. They leave the stock only when the order is closed."
+    descriptions: {fr: "Pièces utilisées par l'ordre, avec la quantité. Elles sortent du stock seulement à la clôture."}
     inverse_name: is used by
     inverse_names: {fr: "est utilisée par"}
     from_types: [work_order]
@@ -395,6 +438,8 @@ link_types:
   - key: fits
     name: fits
     names: {fr: "se monte sur"}
+    description: "The part can be mounted on the target."
+    descriptions: {fr: "La pièce se monte sur la cible."}
     inverse_name: takes part
     inverse_names: {fr: "reçoit la pièce"}
     from_types: [spare_part]
@@ -428,6 +473,8 @@ link_types:
   - key: equivalent_to
     name: is equivalent to
     names: {fr: "est équivalente à"}
+    description: "Either part can replace the other."
+    descriptions: {fr: "Chaque pièce peut remplacer l'autre."}
     inverse_name: is equivalent to
     inverse_names: {fr: "est équivalente à"}
     from_types: [spare_part]
@@ -435,6 +482,8 @@ link_types:
   - key: compatible_with
     name: is compatible with
     names: {fr: "est compatible avec"}
+    description: "The part works with the other only under the conditions of the link: read them first."
+    descriptions: {fr: "La pièce va avec l'autre seulement dans les conditions du lien : les lire d'abord."}
     inverse_name: is compatible with
     inverse_names: {fr: "est compatible avec"}
     from_types: [spare_part]
@@ -445,6 +494,8 @@ link_types:
   - key: bom_line
     name: lists part
     names: {fr: "comporte la pièce"}
+    description: "The model uses this part, within the serials, dates and variant of the link. Outside them, it does not apply."
+    descriptions: {fr: "Le modèle utilise cette pièce, dans les séries, dates et variante du lien. En dehors, la ligne ne s'applique pas."}
     inverse_name: is listed in
     inverse_names: {fr: "figure dans la nomenclature de"}
     from_types: [equipment_model]

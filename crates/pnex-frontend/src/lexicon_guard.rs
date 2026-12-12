@@ -59,6 +59,20 @@ const RULES: &[Rule] = &[
         use_instead: "faisceau",
         allowed_keys: &[],
     },
+    // catalog.md D1190: who answers for a Table is its steward (« Responsable »); « owner »
+    // and « propriétaire » are a role of the org.
+    Rule {
+        scope: Scope::Fr,
+        term: "propriétaire de la table",
+        use_instead: "responsable",
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "data owner",
+        use_instead: "steward",
+        allowed_keys: &[],
+    },
     // pipelines.md D1116: the small files of a Table rewritten as big ones
     // with the same rows are a « Compaction » in both languages.
     Rule {

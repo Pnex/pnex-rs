@@ -76,10 +76,11 @@
 # objects is kept for point-in-time reads.
 # Since 1.23.0 `filed_by`, `issues` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
+# Since 1.24.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
 key: markets
 name: Markets
 names: {fr: "Marchés"}
-version: "1.23.0"
+version: "1.24.0"
 history: true
 requires: [companies]
 description: Companies followed by ticker with their filings and reported figures (SEC EDGAR), and macroeconomic series (FRED), each value dated by its publication. An aid to analysis, not investment advice.
@@ -307,6 +308,8 @@ types:
   - key: instrument
     name: Instrument
     names: {fr: "Instrument"}
+    description: "Something that is quoted: a share, an index, a currency pair. The company behind a share is an organization."
+    descriptions: {fr: "Une chose cotée : une action, un indice, une paire de devises. La société derrière une action est une organisation."}
     icon: chart
     properties:
       - { key: ticker, name: Ticker, names: {fr: "Ticker"}, kind: text, max_len: 16, unique: true, required: true }
@@ -314,25 +317,31 @@ types:
   - key: nation
     name: Country
     names: {fr: "Pays"}
+    description: "A country, as a source of shocks on instruments."
+    descriptions: {fr: "Un pays, comme source de chocs sur des instruments."}
     icon: globe
     properties:
       - { key: code, name: Code (ISO), names: {fr: "Code (ISO)"}, kind: text, max_len: 8, unique: true, required: true }
   - key: filing
     name: Filing
     names: {fr: "Dépôt réglementaire"}
+    description: "An official document a company filed with the US regulator."
+    descriptions: {fr: "Un document officiel déposé par une société auprès du régulateur américain."}
     icon: file-text
     properties:
       - { key: accession, name: Accession number, names: {fr: "Numéro de dépôt"}, kind: text, max_len: 64, unique: true, required: true }
       - { key: form, name: Form, names: {fr: "Formulaire"}, kind: text, max_len: 16, indexed: true }
-      - { key: filed_on, name: Filed on, names: {fr: "Déposé le"}, kind: date, indexed: true }
+      - { key: filed_on, name: Filed on, names: {fr: "Déposé le"}, description: "Day the document became public. A past-dated test reads this date, not the period reported.", descriptions: {fr: "Jour où le document est devenu public. Un test daté du passé lit cette date, pas la période couverte."}, kind: date, indexed: true }
       - { key: accepted_at, name: Accepted at, names: {fr: "Accepté à"}, kind: text, max_len: 32 }
-      - { key: report_on, name: Period reported, names: {fr: "Période couverte"}, kind: date }
+      - { key: report_on, name: Period reported, names: {fr: "Période couverte"}, description: "End of the period the document speaks of. The figures were not known on that day.", descriptions: {fr: "Fin de la période dont parle le document. Les chiffres n'étaient pas connus ce jour-là."}, kind: date }
       - { key: items, name: Items, names: {fr: "Rubriques"}, kind: text, max_len: 255 }
       - { key: url, name: Document, names: {fr: "Document"}, kind: url }
   # What the press says (D540): a lead to check, never an input of a figure.
   - key: market_news
     name: Press article
     names: {fr: "Article de presse"}
+    description: "What the press says about a company: a lead to check, never the source of a figure."
+    descriptions: {fr: "Ce que dit la presse d'une société : une piste à vérifier, jamais la source d'un chiffre."}
     icon: newspaper
     properties:
       - { key: ref, name: Reference, names: {fr: "Référence"}, kind: text, max_len: 300, unique: true, required: true }
@@ -352,6 +361,8 @@ types:
   - key: macro_series
     name: Macroeconomic series
     names: {fr: "Série macroéconomique"}
+    description: "A statistic published over time, such as a rate or a price index. Its values are in its series."
+    descriptions: {fr: "Une statistique publiée dans le temps, comme un taux ou un indice de prix. Ses valeurs sont dans sa série."}
     icon: chart
     properties:
       - { key: code, name: Code, names: {fr: "Code"}, kind: text, max_len: 64, unique: true, required: true }
@@ -361,6 +372,8 @@ types:
   - key: market_event
     name: Market event
     names: {fr: "Événement de marché"}
+    description: "A dated fact on a market: an abnormal move found in a series, or an event read in a press release."
+    descriptions: {fr: "Un fait de marché daté : un mouvement anormal trouvé dans une série, ou un événement lu dans un communiqué."}
     icon: activity
     properties:
       - { key: ref, name: Reference, names: {fr: "Référence"}, kind: text, max_len: 200, unique: true, required: true }
@@ -382,8 +395,8 @@ types:
           market_move: {fr: "Mouvement de série", en: "Series move"}
           other: {fr: "Autre", en: "Other"}
         indexed: true
-      - { key: event_at, name: Session, names: {fr: "Séance"}, kind: date, indexed: true }
-      - { key: known_at, name: Known at, names: {fr: "Connu le"}, kind: date_time, indexed: true }
+      - { key: event_at, name: Session, names: {fr: "Séance"}, description: "Session the event belongs to. It may have been known later: see known at.", descriptions: {fr: "Séance à laquelle l'événement se rattache. Il a pu être connu plus tard : voir connu le."}, kind: date, indexed: true }
+      - { key: known_at, name: Known at, names: {fr: "Connu le"}, description: "When the event could be known. A past-dated test leaves out what came later.", descriptions: {fr: "Moment où l'événement pouvait être connu. Un test daté du passé écarte ce qui vient après."}, kind: date_time, indexed: true }
       - { key: backfilled, name: Caught up from history, names: {fr: "Rattrapé sur l'historique"}, description: "Found on a history read at once: its real publication date is lost, a past-dated test leaves it out.", descriptions: {fr: "Trouvé sur un historique lu d'un coup : sa vraie date de publication est perdue, un test daté le laisse de côté."}, kind: bool }
       - { key: series_code, name: Series, names: {fr: "Série"}, kind: text, max_len: 64, indexed: true }
       - key: asset_class
@@ -413,10 +426,10 @@ types:
         kind: enum
         values: [log_return, diff, volume]
         labels: {log_return: {fr: "Rendement logarithmique", en: "Log return"}, diff: {fr: "Écart", en: "Difference"}, volume: {fr: "Volume échangé", en: "Traded volume"}}
-      - { key: measure, name: Change, names: {fr: "Variation"}, kind: number }
+      - { key: measure, name: Change, names: {fr: "Variation"}, description: "Size of the move, in the unit the mode says: log return, plain difference or volume.", descriptions: {fr: "Taille du mouvement, dans l'unité dite par le mode : rendement logarithmique, simple écart ou volume."}, kind: number }
       - { key: sigma, name: Usual volatility (sigma), names: {fr: "Volatilité habituelle (sigma)"}, kind: number }
       - { key: threshold, name: Threshold crossed, names: {fr: "Seuil franchi"}, kind: number }
-      - { key: score, name: Change in sigmas, names: {fr: "Variation en sigmas"}, kind: number }
+      - { key: score, name: Change in sigmas, names: {fr: "Variation en sigmas"}, description: "The move divided by the usual volatility. A large score is rare, not good or bad.", descriptions: {fr: "Le mouvement divisé par la volatilité habituelle. Un grand score est rare, ni bon ni mauvais."}, kind: number }
       - { key: metric, name: Source metric, names: {fr: "Mesure source"}, description: "The stored values the event was computed from: this metric of the series, at this session, as known at the time above.", descriptions: {fr: "Les valeurs stockées dont l'événement est calculé : cette mesure de la série, à cette séance, telle que connue à l'heure ci-dessus."}, kind: text, max_len: 64 }
       # D841–D844: an event read from a press release by the org's AI and
       # accepted by a member; every value quotes the release.
@@ -459,6 +472,8 @@ link_types:
     name: issues
     bundle: source
     names: {fr: "émet"}
+    description: "The organization is the issuer of the instrument."
+    descriptions: {fr: "L'organisation est l'émetteur de l'instrument."}
     inverse_name: is issued by
     inverse_names: {fr: "est émis par"}
     from_types: [organization]

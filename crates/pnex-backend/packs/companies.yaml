@@ -31,52 +31,59 @@
 # view of a case (`bundle`, cases.md D1130).
 # Since 2.6.0 `manages` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
+# Since 2.7.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
 key: companies
 name: Companies
 names: {fr: "Entreprises"}
-version: "2.6.0"
+version: "2.7.0"
 requires: [investigation]
 description: Legal units of any country, their establishments on the map and their officers by mandate; country packs add the local registers.
 descriptions: {fr: "Unités légales de tout pays, leurs établissements sur la carte et leurs dirigeants par mandat ; les packs par pays ajoutent les registres locaux."}
 extends:
   - type: organization
     properties:
-      - { key: country, name: Country (ISO 3166-1), names: {fr: "Pays (ISO 3166-1)"}, kind: text, max_len: 2, indexed: true }
-      - { key: lei, name: LEI, names: {fr: "LEI"}, kind: text, max_len: 20, unique: true }
-      - { key: activity_code, name: Activity (NACE Rev.2), names: {fr: "Activité (NACE rév. 2)"}, kind: text, max_len: 8, indexed: true }
+      - { key: country, name: Country (ISO 3166-1), names: {fr: "Pays (ISO 3166-1)"}, description: "Country of the legal unit, as an ISO 3166-1 code.", descriptions: {fr: "Pays de l'unité légale, en code ISO 3166-1."}, kind: text, max_len: 2, indexed: true }
+      - { key: lei, name: LEI, names: {fr: "LEI"}, description: "Worldwide legal entity identifier (20 characters). One per legal unit.", descriptions: {fr: "Identifiant mondial d'entité juridique (20 caractères). Un par unité légale."}, kind: text, max_len: 20, unique: true }
+      - { key: activity_code, name: Activity (NACE Rev.2), names: {fr: "Activité (NACE rév. 2)"}, description: "Main activity as a NACE Rev.2 class such as 62.01, comparable between countries.", descriptions: {fr: "Activité principale en classe NACE Rév. 2, comme 62.01, comparable entre pays."}, kind: text, max_len: 8, indexed: true }
       - key: administrative_state
         name: Administrative status
         names: {fr: "État administratif"}
+        description: "Whether the legal unit still exists in its register. It says nothing of its health nor of the commercial relation."
+        descriptions: {fr: "Indique si l'unité légale existe encore au registre. Cela ne dit rien de sa santé ni de la relation commerciale."}
         kind: enum
         values: [active, ceased]
         labels: {active: {fr: "Actif", en: "Active"}, ceased: {fr: "Cessé", en: "Ceased"}}
         indexed: true
-      - { key: created_on, name: Created on, names: {fr: "Créée le"}, kind: date }
+      - { key: created_on, name: Created on, names: {fr: "Créée le"}, description: "Day the legal unit was created, per its register. Not the day the object was created here.", descriptions: {fr: "Jour de création de l'unité légale, selon son registre. Pas le jour de création de l'objet ici."}, kind: date }
       - { key: ceased_on, name: Ceased on, names: {fr: "Cessée le"}, kind: date }
-      - { key: headcount_min, name: Headcount from, names: {fr: "Effectif à partir de"}, kind: number, min: 0 }
-      - { key: headcount_max, name: Headcount up to, names: {fr: "Effectif jusqu'à"}, kind: number, min: 0 }
+      - { key: headcount_min, name: Headcount from, names: {fr: "Effectif à partir de"}, description: "Lower end of the published headcount range of the legal unit. Never an exact headcount.", descriptions: {fr: "Bas de la tranche d'effectif publiée de l'unité légale. Jamais un effectif exact."}, kind: number, min: 0 }
+      - { key: headcount_max, name: Headcount up to, names: {fr: "Effectif jusqu'à"}, description: "Upper end of the published headcount range of the legal unit. Never an exact headcount.", descriptions: {fr: "Haut de la tranche d'effectif publiée de l'unité légale. Jamais un effectif exact."}, kind: number, min: 0 }
   - type: person
     properties:
-      - { key: registry_id, name: Register key, names: {fr: "Clé au registre"}, kind: text, max_len: 300, unique: true }
+      - { key: registry_id, name: Register key, names: {fr: "Clé au registre"}, description: "Key that finds the same officer again across companies. Not an official number.", descriptions: {fr: "Clé qui retrouve le même dirigeant d'une société à l'autre. Pas un numéro officiel."}, kind: text, max_len: 300, unique: true }
   - type: map_pin
     properties:
       - { key: head_office, name: Head office, names: {fr: "Siège"}, kind: bool }
       - key: administrative_state
         name: Administrative status
         names: {fr: "État administratif"}
+        description: "Whether the establishment is open in the register. The legal unit may go on after a site closes."
+        descriptions: {fr: "Indique si l'établissement est ouvert au registre. L'unité légale peut continuer après la fermeture d'un site."}
         kind: enum
         values: [active, closed]
         labels: {active: {fr: "Actif", en: "Active"}, closed: {fr: "Fermé", en: "Closed"}}
         indexed: true
       - { key: trade_name, name: Trade name, names: {fr: "Enseigne"}, kind: text, max_len: 255 }
       - { key: address, name: Address, names: {fr: "Adresse"}, kind: text, max_len: 512 }
-      - { key: headcount_min, name: Headcount from, names: {fr: "Effectif à partir de"}, kind: number, min: 0 }
-      - { key: headcount_max, name: Headcount up to, names: {fr: "Effectif jusqu'à"}, kind: number, min: 0 }
+      - { key: headcount_min, name: Headcount from, names: {fr: "Effectif à partir de"}, description: "Lower end of the headcount range of this site only, not of the whole company.", descriptions: {fr: "Bas de la tranche d'effectif de ce site seulement, pas de toute la société."}, kind: number, min: 0 }
+      - { key: headcount_max, name: Headcount up to, names: {fr: "Effectif jusqu'à"}, description: "Upper end of the headcount range of this site only, not of the whole company.", descriptions: {fr: "Haut de la tranche d'effectif de ce site seulement, pas de toute la société."}, kind: number, min: 0 }
 link_types:
   - key: establishment_of
     name: is an establishment of
     bundle: target
     names: {fr: "est un établissement de"}
+    description: "The site belongs to this legal unit. A site is a place, the legal unit is the company."
+    descriptions: {fr: "Le site appartient à cette unité légale. Un site est un lieu, l'unité légale est la société."}
     inverse_name: has as establishment
     inverse_names: {fr: "a pour établissement"}
     from_types: [map_pin]
@@ -87,6 +94,8 @@ link_types:
     name: directs
     bundle: target
     names: {fr: "dirige"}
+    description: "An officer of the company by mandate. The dates of the mandate are the dates of the link."
+    descriptions: {fr: "Un dirigeant de la société par mandat. Les dates du mandat sont celles du lien."}
     inverse_name: is directed by
     inverse_names: {fr: "est dirigée par"}
     from_types: [person, organization]
@@ -105,6 +114,8 @@ link_types:
     name: is a subsidiary of
     bundle: target
     names: {fr: "est une filiale de"}
+    description: "Control or consolidation as a source gives it, without a share. Several parents may stand side by side: a direct one and an ultimate one, or two sources that disagree."
+    descriptions: {fr: "Contrôle ou consolidation tel qu'une source le donne, sans pourcentage. Plusieurs mères peuvent coexister : directe et ultime, ou deux sources en désaccord."}
     inverse_name: has as subsidiary
     inverse_names: {fr: "a pour filiale"}
     from_types: [organization]

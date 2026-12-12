@@ -1,0 +1,63 @@
+# Pack "Organizational structure" (catalog.md D1190): who works where in a company, as the
+# company sees itself: divisions, departments, teams, and the people in them, with or without
+# a PNeX account. It is not the access teams of PNeX (iam.md D286): nothing here gives a
+# right, and no membership is copied from one to the other. An access team may name the
+# unit it stands for, on the Access page.
+key: org_structure
+name: Organizational structure
+names: {fr: "Structure organisationnelle"}
+version: "1.0.0"
+description: "The divisions, departments and teams of a company and the people in them. Questions: who leads this department? Which unit answers for this Table?"
+descriptions: {fr: "Les directions, les services et les équipes d'une société, et leurs membres. Questions : qui dirige ce service ? Quelle unité répond de cette Table ?"}
+requires: [investigation]
+types:
+  - key: org_unit
+    role: org_unit
+    name: Organizational unit
+    names: {fr: "Unité organisationnelle"}
+    description: "A division, a department or a team of a company. It says who works where and gives no access: the teams that give access are in PNeX, on the Access page."
+    descriptions: {fr: "Une direction, un service ou une équipe d'une société. Elle dit qui travaille où et ne donne aucun accès : les équipes qui donnent des accès sont dans PNeX, page Accès."}
+    icon: user
+    may_be_contained_in: [folder]
+    properties:
+      - key: kind
+        name: Kind
+        names: {fr: "Nature"}
+        kind: enum
+        values: [division, department, team, other]
+        labels: {division: {fr: "Direction", en: "Division"}, department: {fr: "Service", en: "Department"}, team: {fr: "Équipe", en: "Team"}, other: {fr: "Autre", en: "Other"}}
+        indexed: true
+      - { key: purpose, name: Purpose, names: {fr: "Mission"}, description: "What the unit is in charge of, in a few words.", descriptions: {fr: "Ce dont l'unité est chargée, en quelques mots."}, kind: text, max_len: 2000 }
+link_types:
+  - key: unit_of
+    name: is a unit of
+    names: {fr: "est une unité de"}
+    description: "The unit belongs to this company, or to a wider unit."
+    descriptions: {fr: "L'unité appartient à cette société, ou à une unité plus large."}
+    inverse_name: is made of
+    inverse_names: {fr: "est composée de"}
+    from_types: [org_unit]
+    to_types: [organization, org_unit]
+    one_target: true
+  - key: works_in_unit
+    name: works in
+    names: {fr: "travaille dans"}
+    description: "The person works in the unit during the dates of the link. It gives no access to PNeX."
+    descriptions: {fr: "La personne travaille dans l'unité pendant les dates du lien. Cela ne donne aucun accès à PNeX."}
+    inverse_name: has as member
+    inverse_names: {fr: "a pour membre"}
+    from_types: [person]
+    to_types: [org_unit]
+    attributes:
+      - key: role
+        name: Role
+        names: {fr: "Rôle"}
+        kind: enum
+        values: [lead, deputy, member]
+        labels: {lead: {fr: "Responsable", en: "Lead"}, deputy: {fr: "Adjoint", en: "Deputy"}, member: {fr: "Membre", en: "Member"}}
+hierarchies:
+  - key: org_chart
+    name: Organization chart
+    names: {fr: "Organigramme"}
+    steps:
+      - { link: unit_of, inverse: true }

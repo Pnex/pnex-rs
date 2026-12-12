@@ -9,10 +9,11 @@
 # the generic identifier of `investigation` (kind `account`, its profile address).
 # Since 1.4.0 `run_of_agent`, `file_produced_by`, `merge_request_of_run`, `comment_on_work_item` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
+# Since 1.5.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
 key: agent_ops
 name: Agent operations
 names: {fr: "Opérations des agents"}
-version: "1.4.0"
+version: "1.5.0"
 description: Environments, agents, their runs, the files those runs took and left, the tickets they work on and their merge requests.
 requires: [investigation]
 descriptions: {fr: "Les environnements, les agents, leurs exécutions, les fichiers que ces exécutions ont pris et laissés, les tickets qu'elles traitent et leurs demandes de fusion."}
@@ -20,6 +21,8 @@ types:
   - key: agent_environment
     name: Agent environment
     names: {fr: "Environnement d'agent"}
+    description: "The place where agents run: its image, tools and settings. Runs link to it."
+    descriptions: {fr: "Le lieu où tournent les agents : son image, ses outils et ses réglages. Les exécutions y sont liées."}
     icon: box
     properties:
       - { key: environment_id, name: Environment id, names: {fr: "Identifiant de l'environnement"}, kind: text, max_len: 64, required: true, unique: true, indexed: true }
@@ -27,6 +30,8 @@ types:
   - key: hosted_agent
     name: Agent
     names: {fr: "Agent"}
+    description: "An AI agent the organization set up. It is the worker, not one of its runs."
+    descriptions: {fr: "Un agent IA mis en place par l'organisation. C'est l'exécutant, pas une de ses exécutions."}
     icon: sparkles
     properties:
       - { key: agent_id, name: Agent id, names: {fr: "Identifiant de l'agent"}, kind: text, max_len: 64, required: true, unique: true, indexed: true }
@@ -34,12 +39,14 @@ types:
   - key: agent_run
     name: Run
     names: {fr: "Exécution"}
+    description: "One execution of an agent that has ended. A run still going is not here."
+    descriptions: {fr: "Une exécution d'agent terminée. Une exécution en cours n'est pas ici."}
     icon: play
     properties:
       - { key: run_id, name: Run id, names: {fr: "Identifiant de l'exécution"}, kind: text, max_len: 64, required: true, unique: true, indexed: true }
       - { key: outcome, name: Outcome, names: {fr: "Issue"}, kind: text, max_len: 32, indexed: true }
       - { key: image, name: Image, names: {fr: "Image"}, kind: text, max_len: 600 }
-      - { key: agent_version, name: Agent version, names: {fr: "Version de l'agent"}, kind: number }
+      - { key: agent_version, name: Agent version, names: {fr: "Version de l'agent"}, description: "Version of the agent used by this run, not its current version.", descriptions: {fr: "Version de l'agent utilisée par cette exécution, pas sa version actuelle."}, kind: number }
       - { key: llm_calls, name: Model calls, names: {fr: "Appels au modèle"}, kind: number }
       - { key: input_tokens, name: Input tokens, names: {fr: "Jetons d'entrée"}, kind: number }
       - { key: output_tokens, name: Output tokens, names: {fr: "Jetons de sortie"}, kind: number }
@@ -50,6 +57,8 @@ types:
   - key: agent_file
     name: Run file
     names: {fr: "Fichier d'exécution"}
+    description: "A file a run took or left. The links say which run produced it and which ones read it."
+    descriptions: {fr: "Un fichier pris ou laissé par une exécution. Les liens disent laquelle l'a produit et lesquelles l'ont lu."}
     icon: file
     properties:
       - { key: artifact_id, name: File id, names: {fr: "Identifiant du fichier"}, kind: text, max_len: 64, required: true, unique: true, indexed: true }
@@ -60,6 +69,8 @@ types:
   - key: agent_merge_request
     name: Merge request
     names: {fr: "Demande de fusion"}
+    description: "A proposed code change opened by a run. Being here does not mean it was merged."
+    descriptions: {fr: "Une proposition de changement de code ouverte par une exécution. Être ici ne veut pas dire qu'elle est fusionnée."}
     icon: workflow
     properties:
       - { key: url, name: URL, names: {fr: "URL"}, kind: text, max_len: 600, required: true, unique: true, indexed: true }
@@ -69,6 +80,8 @@ types:
   - key: work_item
     name: Ticket
     names: {fr: "Ticket"}
+    description: "A ticket of any tracker, recognized by its page address. The tracker stays the reference; a flow copies its state here."
+    descriptions: {fr: "Un ticket d'un outil de suivi, reconnu par l'adresse de sa page. L'outil reste la référence ; un flow recopie son état ici."}
     icon: flag
     times: {event_property: opened_at}
     properties:
@@ -77,6 +90,8 @@ types:
       - key: state
         name: State
         names: {fr: "État"}
+        description: "State in the tracker: opened or closed. The progress of the agents is in the agent step."
+        descriptions: {fr: "État dans l'outil de suivi : ouvert ou fermé. L'avancement des agents est dans l'étape agent."}
         kind: enum
         values: [opened, closed]
         labels: {opened: {fr: "Ouvert", en: "Open"}, closed: {fr: "Fermé", en: "Closed"}}
@@ -89,6 +104,8 @@ types:
       - key: workflow
         name: Agent step
         names: {fr: "Étape agent"}
+        description: "Where the agents stand on the ticket. It is not the state of the ticket in the tracker."
+        descriptions: {fr: "Où en sont les agents sur le ticket. Ce n'est pas l'état du ticket dans l'outil de suivi."}
         kind: enum
         values: [none, dev, needs_info, doing, review, rework]
         labels: {none: {fr: "Aucune", en: "None"}, dev: {fr: "À développer", en: "To develop"}, needs_info: {fr: "Infos à compléter", en: "Needs information"}, doing: {fr: "En cours", en: "In progress"}, review: {fr: "À relire", en: "To review"}, rework: {fr: "À reprendre", en: "To rework"}}
@@ -97,10 +114,12 @@ types:
           funnel: [dev, doing, review]
       - { key: workflow_since, name: Step since, names: {fr: "Étape depuis"}, kind: date }
       - { key: labels_text, name: Labels, names: {fr: "Étiquettes"}, kind: text, max_len: 1000 }
-      - { key: opened_at, name: Opened at, names: {fr: "Ouvert le"}, kind: date_time, indexed: true }
+      - { key: opened_at, name: Opened at, names: {fr: "Ouvert le"}, description: "When the ticket was opened in the tracker, not when PneX first read it.", descriptions: {fr: "Moment d'ouverture du ticket dans l'outil de suivi, pas celui de sa première lecture par PneX."}, kind: date_time, indexed: true }
   - key: work_item_comment
     name: Ticket comment
     names: {fr: "Commentaire de ticket"}
+    description: "One comment written on a ticket, by a person or by an agent."
+    descriptions: {fr: "Un commentaire écrit sur un ticket, par une personne ou par un agent."}
     icon: file-text
     times: {event_property: commented_at}
     properties:
@@ -136,6 +155,8 @@ link_types:
   - key: run_read_file
     name: read
     names: {fr: "a lu"}
+    description: "The run took this file as an input. It did not produce it."
+    descriptions: {fr: "L'exécution a pris ce fichier en entrée. Elle ne l'a pas produit."}
     inverse_name: was read by
     inverse_names: {fr: "a été lu par"}
     from_types: [agent_run]

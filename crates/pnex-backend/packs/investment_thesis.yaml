@@ -5,10 +5,11 @@
 # nothing here ever reaches a broker, and no order can be placed from PNEX.
 # Since 1.1.0 `catalyst_of`, `position_of` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
+# Since 1.2.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
 key: investment_thesis
 name: Investment thesis
 names: {fr: "Thèse d'investissement"}
-version: "1.1.0"
+version: "1.2.0"
 requires: [markets, investigation]
 description: A case holding an investment thesis, its dated catalysts and fictitious positions measured on closing prices. An aid to analysis, not investment advice.
 descriptions: {fr: "Un dossier portant une thèse d'investissement, ses catalyseurs datés et des positions fictives mesurées sur les cours de clôture. Une aide à l'analyse, pas un conseil en investissement."}
@@ -23,21 +24,25 @@ extends:
         labels: {long: {fr: "Achat", en: "Long"}, short: {fr: "Vente", en: "Short"}, watch: {fr: "Surveillance", en: "Watch"}}
       - { key: thesis_opened_on, name: Opened on, names: {fr: "Ouverte le"}, kind: date }
       - { key: thesis_horizon, name: Horizon, names: {fr: "Horizon"}, kind: text, max_len: 255 }
-      - { key: thesis_invalidation, name: What would prove it wrong, names: {fr: "Ce qui l'invaliderait"}, kind: text, max_len: 4000 }
-      - { key: thesis_size, name: Planned size, names: {fr: "Taille prévue"}, kind: text, max_len: 255 }
+      - { key: thesis_invalidation, name: What would prove it wrong, names: {fr: "Ce qui l'invaliderait"}, description: "What would prove the thesis wrong, written before deciding.", descriptions: {fr: "Ce qui prouverait que la thèse est fausse, écrit avant de décider."}, kind: text, max_len: 4000 }
+      - { key: thesis_size, name: Planned size, names: {fr: "Taille prévue"}, description: "Size planned in words. No order is ever placed from PneX.", descriptions: {fr: "Taille prévue, en toutes lettres. Aucun ordre n'est jamais passé depuis PneX."}, kind: text, max_len: 255 }
       - { key: thesis_review, name: Closing review, names: {fr: "Revue de clôture"}, kind: text, max_len: 8000 }
 types:
   - key: catalyst
     name: Catalyst
     names: {fr: "Catalyseur"}
+    description: "A dated event expected to move the thesis. What was expected and what happened are two fields."
+    descriptions: {fr: "Un événement daté qui doit faire bouger la thèse. L'attendu et le réel sont deux champs."}
     icon: calendar
     properties:
       - { key: due_on, name: Due on, names: {fr: "Échéance"}, kind: date, indexed: true }
       - { key: expected, name: Expected, names: {fr: "Attendu"}, kind: text, max_len: 2000 }
-      - { key: outcome, name: Outcome, names: {fr: "Résultat"}, kind: text, max_len: 2000 }
+      - { key: outcome, name: Outcome, names: {fr: "Résultat"}, description: "What really happened, written after the date. Empty before it.", descriptions: {fr: "Ce qui s'est vraiment passé, écrit après la date. Vide avant."}, kind: text, max_len: 2000 }
   - key: paper_position
     name: Fictitious position
     names: {fr: "Position fictive"}
+    description: "A fictitious position, measured on closing prices. No money and no broker are involved."
+    descriptions: {fr: "Une position fictive, mesurée sur les cours de clôture. Ni argent ni courtier."}
     icon: chart
     properties:
       - key: side

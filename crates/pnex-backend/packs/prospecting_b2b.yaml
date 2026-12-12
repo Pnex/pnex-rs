@@ -83,10 +83,11 @@
 # advice for the next meeting. A model proposes the scores, a person validates
 # or corrects them; the function cr_labels computes the dominant labels.
 # The readings of a person, meeting after meeting, are the trend.
+# Since 4.14.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
 key: prospecting_b2b
 name: B2B account mapping
 names: {fr: "Cartographie commerciale"}
-version: "4.13.0"
+version: "4.14.0"
 requires: [companies, web_presence, watch]
 description: "Accounts as a dated network: group and subsidiaries, sites with their commercial status, contacts by persona, who recommended whom. Questions: which subsidiaries of this group have no contact yet? Who follows this account? Which sites are customers?"
 descriptions: {fr: "Les comptes vus comme un réseau daté : groupe et filiales, sites avec leur statut commercial, contacts par persona, qui a recommandé qui. Questions : quelles filiales de ce groupe n'ont encore aucun contact ? Qui suit ce compte ? Quels sites sont clients ?"}
@@ -147,16 +148,18 @@ extends:
       - key: account_status
         name: Account status
         names: {fr: "Statut du compte"}
+        description: "The commercial relation with us. Customers, prospects and targets are the accounts followed; a target comes from a list of companies to approach."
+        descriptions: {fr: "La relation commerciale avec nous. Clients, prospects et cibles sont les comptes suivis ; une cible vient d'une liste de sociétés à approcher."}
         kind: enum
         values: [customer, prospect, target, former_customer, competitor, partner, excluded]
         labels: {customer: {fr: "Client", en: "Customer"}, prospect: {fr: "Prospect", en: "Prospect"}, target: {fr: "Cible", en: "Target"}, former_customer: {fr: "Ancien client", en: "Former customer"}, competitor: {fr: "Concurrent", en: "Competitor"}, partner: {fr: "Partenaire", en: "Partner"}, excluded: {fr: "Exclu", en: "Excluded"}}
         colors: { customer: green, prospect: amber, target: blue, former_customer: gray, competitor: red, partner: violet, excluded: gray }
         indexed: true
-      - { key: current_users, name: Current users, names: {fr: "Utilisateurs actuels"}, kind: number, min: 0 }
-      - { key: potential_users, name: Potential users, names: {fr: "Utilisateurs potentiels"}, kind: number, min: 0 }
-      - { key: last_revenue, name: Latest revenue, names: {fr: "Dernier chiffre d'affaires"}, kind: money }
-      - { key: revenue_year, name: Revenue fiscal year, names: {fr: "Exercice du chiffre d'affaires"}, kind: number, min: 1900, max: 2100 }
-      - { key: target_score, name: Target score, names: {fr: "Score de ciblage"}, kind: number, indexed: true }
+      - { key: current_users, name: Current users, names: {fr: "Utilisateurs actuels"}, description: "People of this organization who use the solution today, without its subsidiaries: the group total is computed when read.", descriptions: {fr: "Personnes de cette organisation qui utilisent la solution aujourd'hui, sans ses filiales : le total du groupe est calculé à la lecture."}, kind: number, min: 0 }
+      - { key: potential_users, name: Potential users, names: {fr: "Utilisateurs potentiels"}, description: "People who could use the solution, as estimated by the organization. Not a headcount.", descriptions: {fr: "Personnes qui pourraient utiliser la solution, selon l'estimation de l'organisation. Pas un effectif."}, kind: number, min: 0 }
+      - { key: last_revenue, name: Latest revenue, names: {fr: "Dernier chiffre d'affaires"}, description: "Latest published revenue of the company itself. It is not what it buys from us.", descriptions: {fr: "Dernier chiffre d'affaires publié de la société elle-même. Ce n'est pas ce qu'elle nous achète."}, kind: money }
+      - { key: revenue_year, name: Revenue fiscal year, names: {fr: "Exercice du chiffre d'affaires"}, description: "Fiscal year of the latest revenue. Always quote it with the amount.", descriptions: {fr: "Exercice du dernier chiffre d'affaires. Toujours le citer avec le montant."}, kind: number, min: 1900, max: 2100 }
+      - { key: target_score, name: Target score, names: {fr: "Score de ciblage"}, description: "Sum of the points of the targeting criteria the organization chose. Not a probability, and not out of 100.", descriptions: {fr: "Somme des points des critères de ciblage choisis par l'organisation. Pas une probabilité, et pas sur 100."}, kind: number, indexed: true }
       - { key: score_detail, name: Score detail, names: {fr: "Détail du score"}, kind: text, max_len: 4000 }
       - { key: scored_on, name: Scored on, names: {fr: "Score calculé le"}, kind: date }
       - { key: press_names, name: Other names in the press, names: {fr: "Autres noms dans la presse"}, kind: text, max_len: 500 }
@@ -181,8 +184,8 @@ extends:
       # What a captured profile says (D538), read by a flow: a person's
       # own page, kept as what it said, never a verified fact.
       - { key: profile_to_read, name: Captured text to read, names: {fr: "Texte capturé à lire"}, kind: text, max_len: 64 }
-      - { key: profile_position, name: Position on the profile, names: {fr: "Poste sur le profil"}, kind: text, max_len: 255, classification: personal }
-      - { key: profile_company, name: Company on the profile, names: {fr: "Société sur le profil"}, kind: text, max_len: 255, classification: personal }
+      - { key: profile_position, name: Position on the profile, names: {fr: "Poste sur le profil"}, description: "Position the person states on their own profile on the reading day. Not checked.", descriptions: {fr: "Poste que la personne indique sur son profil au jour de la lecture. Non vérifié."}, kind: text, max_len: 255, classification: personal }
+      - { key: profile_company, name: Company on the profile, names: {fr: "Société sur le profil"}, description: "Employer the person states on their own profile. The confirmed employer is the link employs.", descriptions: {fr: "Employeur que la personne indique sur son profil. L'employeur confirmé est le lien emploie."}, kind: text, max_len: 255, classification: personal }
       - { key: profile_read_on, name: Profile read on, names: {fr: "Profil lu le"}, kind: date }
       # One person per network profile: the key of the export import.
       - { key: profile_url, name: Profile URL, names: {fr: "URL du profil"}, kind: text, max_len: 2048, unique: true, normalize: profile_url, classification: personal, contact_point: true }
@@ -192,17 +195,21 @@ extends:
       - key: persona
         name: Persona
         names: {fr: "Persona"}
+        description: "Role in the buying decision, not the job title."
+        descriptions: {fr: "Rôle dans la décision d'achat, pas l'intitulé du poste."}
         kind: enum
         values: [decision_maker, champion, sponsor, influencer, buyer, user, technical, other]
         labels: {decision_maker: {fr: "Décideur", en: "Decision maker"}, champion: {fr: "Champion", en: "Champion"}, sponsor: {fr: "Sponsor", en: "Sponsor"}, influencer: {fr: "Prescripteur", en: "Influencer"}, buyer: {fr: "Acheteur", en: "Buyer"}, user: {fr: "Utilisateur", en: "User"}, technical: {fr: "Technique", en: "Technical"}, other: {fr: "Autre", en: "Other"}}
         indexed: true
         classification: personal
-      - { key: review_on, name: Review on, names: {fr: "À revoir le"}, kind: date }
-      - { key: opposed_on, name: Objected on, names: {fr: "Opposition le"}, kind: date, indexed: true }
+      - { key: review_on, name: Review on, names: {fr: "À revoir le"}, description: "Day to check whether the data of this person should still be kept.", descriptions: {fr: "Jour où vérifier s'il faut encore garder les données de cette personne."}, kind: date }
+      - { key: opposed_on, name: Objected on, names: {fr: "Opposition le"}, description: "Day the person objected to prospecting. Once filled, never contact them for prospecting.", descriptions: {fr: "Jour où la personne s'est opposée à la prospection. Une fois rempli, ne plus jamais la démarcher."}, kind: date, indexed: true }
       # Profile search (D788, D999): written by the pack's flows only.
       - key: match_state
         name: Profile search
         names: {fr: "Recherche de profil"}
+        description: "State of the search of the person's profile, written by the flows. It says nothing of the commercial relation."
+        descriptions: {fr: "État de la recherche du profil de la personne, écrit par les flows. Il ne dit rien de la relation commerciale."}
         kind: enum
         values: [searching, proposed, found, not_found, no_company]
         labels: {searching: {fr: "En cours", en: "Searching"}, proposed: {fr: "À valider", en: "To validate"}, found: {fr: "Trouvé", en: "Found"}, not_found: {fr: "Introuvable", en: "Not found"}, no_company: {fr: "Sans société", en: "No company"}}
@@ -230,6 +237,8 @@ link_types:
     role: recommended
     name: recommends
     names: {fr: "recommande"}
+    description: "The first person spoke for the second, in the context of the link. It is not a sale."
+    descriptions: {fr: "La première personne a parlé en faveur de la seconde, dans le contexte du lien. Ce n'est pas une vente."}
     inverse_name: is recommended by
     inverse_names: {fr: "est recommandé par"}
     from_types: [person]
@@ -241,6 +250,8 @@ link_types:
   - key: follows_account
     name: follows the account
     names: {fr: "suit le compte"}
+    description: "A person of our organization in charge of the account, with their role. Several may follow one account."
+    descriptions: {fr: "Une personne de notre organisation chargée du compte, avec son rôle. Plusieurs peuvent suivre un compte."}
     inverse_name: is followed by
     inverse_names: {fr: "est suivi par"}
     from_types: [person]
@@ -274,6 +285,8 @@ link_types:
   - key: takes_part_in
     name: takes part in
     names: {fr: "participe à"}
+    description: "The person is invited to or present at the meeting; the side says whether they are ours or the customer's."
+    descriptions: {fr: "La personne est invitée ou présente au rendez-vous ; le côté dit si elle est des nôtres ou du client."}
     inverse_name: has as participant
     inverse_names: {fr: "a pour participant"}
     from_types: [person]
@@ -330,6 +343,8 @@ link_types:
   - key: uses_solution
     name: uses the solution of
     names: {fr: "utilise la solution de"}
+    description: "The organization uses the product of the target, often a competitor, according to the source."
+    descriptions: {fr: "L'organisation utilise le produit de la cible, souvent un concurrent, selon la source."}
     inverse_name: is the solution of
     inverse_names: {fr: "équipe"}
     from_types: [organization, map_pin]
@@ -376,16 +391,20 @@ types:
   - key: watched_page
     name: Watched page
     names: {fr: "Page suivie"}
+    description: "A web page whose changes the organization follows."
+    descriptions: {fr: "Une page web dont l'organisation suit les changements."}
     icon: newspaper
     properties:
       - { key: url, name: URL, names: {fr: "URL"}, kind: text, max_len: 2048, required: true, unique: true }
       - { key: text, name: Text, names: {fr: "Texte"}, kind: text, max_len: 20000 }
-      - { key: changed, name: Changed, names: {fr: "Modifiée"}, kind: bool, indexed: true }
+      - { key: changed, name: Changed, names: {fr: "Modifiée"}, description: "The text changed at the last reading. It does not say that the change matters.", descriptions: {fr: "Le texte a changé à la dernière lecture. Cela ne dit pas que le changement compte."}, kind: bool, indexed: true }
       - { key: account, name: Account (id), names: {fr: "Compte (id)"}, kind: text, max_len: 36 }
       - { key: last_seen, name: Last seen, names: {fr: "Vue la dernière fois"}, kind: date_time }
   - key: meeting
     name: Meeting
     names: {fr: "Rendez-vous"}
+    description: "A meeting with an account, planned, held or cancelled: its status says which. What was said is in its recording and its notes."
+    descriptions: {fr: "Un rendez-vous avec un compte, prévu, tenu ou annulé : son statut le dit. Ce qui s'est dit est dans son enregistrement et ses notes."}
     icon: user
     # The title and purpose come from an invitation and may name people (D610).
     title_classification: personal
@@ -417,13 +436,15 @@ types:
   - key: communication_reading
     name: Communication reading
     names: {fr: "Lecture de communication"}
+    description: "How one person communicated in one meeting, read by an AI then checked by a person. It is a reading of a moment, not a diagnosis."
+    descriptions: {fr: "Comment une personne a communiqué dans un rendez-vous, lu par une IA puis vérifié par une personne. C'est la lecture d'un moment, pas un diagnostic."}
     icon: user
     # Names the person and quotes them: personal, erased with them.
     title_classification: personal
     properties:
       # `<meeting id>:<person id>`: one reading per person and meeting.
       - { key: ref, name: Key, names: {fr: "Clé"}, kind: text, max_len: 80, required: true, unique: true }
-      - { key: confidence, name: Confidence, names: {fr: "Confiance"}, kind: number, unit: "%", min: 0, max: 100 }
+      - { key: confidence, name: Confidence, names: {fr: "Confiance"}, description: "How sure the reading is, given the material of the meeting. Below a low value, do not rely on the labels.", descriptions: {fr: "Sûreté de la lecture, selon la matière du rendez-vous. Si elle est faible, ne pas se fier aux libellés."}, kind: number, unit: "%", min: 0, max: 100 }
       # Six communication types (Kahler model): the share of each, summing to about 100.
       - { key: harmonizer, name: Harmonizer, names: {fr: "Empathique"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
       - { key: thinker, name: Thinker, names: {fr: "Travaillomane"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
@@ -450,10 +471,10 @@ types:
         indexed: true
         classification: personal
       # 16 types (Jung's dichotomies): each score leans to the first pole (100) or the second (0).
-      - { key: jung_e, name: Extraversion vs introversion, names: {fr: "Extraversion ou introversion"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
-      - { key: jung_s, name: Sensing vs intuition, names: {fr: "Sensation ou intuition"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
-      - { key: jung_t, name: Thinking vs feeling, names: {fr: "Pensée ou sentiment"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
-      - { key: jung_j, name: Judging vs perceiving, names: {fr: "Jugement ou perception"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - { key: jung_e, name: Extraversion vs introversion, names: {fr: "Extraversion ou introversion"}, description: "100 is fully extraverted, 0 fully introverted. 50 says nothing.", descriptions: {fr: "100 est tout à fait extraverti, 0 tout à fait introverti. 50 ne dit rien."}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - { key: jung_s, name: Sensing vs intuition, names: {fr: "Sensation ou intuition"}, description: "100 is fully sensing, 0 fully intuitive. 50 says nothing.", descriptions: {fr: "100 est tout à fait sensation, 0 tout à fait intuition. 50 ne dit rien."}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - { key: jung_t, name: Thinking vs feeling, names: {fr: "Pensée ou sentiment"}, description: "100 is fully thinking, 0 fully feeling. 50 says nothing.", descriptions: {fr: "100 est tout à fait pensée, 0 tout à fait sentiment. 50 ne dit rien."}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
+      - { key: jung_j, name: Judging vs perceiving, names: {fr: "Jugement ou perception"}, description: "100 is fully judging, 0 fully perceiving. 50 says nothing.", descriptions: {fr: "100 est tout à fait jugement, 0 tout à fait perception. 50 ne dit rien."}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
       # Four letters from the four scores (50 or more = first pole), computed by cr_labels.
       - key: jung_type
         name: 16 types
@@ -497,6 +518,8 @@ types:
   - key: coaching_criterion
     name: Playbook criterion
     names: {fr: "Critère du playbook"}
+    description: "A point of the sales playbook a meeting should cover. It measures the practice of the team, never a person."
+    descriptions: {fr: "Un point de la méthode de vente qu'un rendez-vous doit aborder. Il mesure la pratique de l'équipe, jamais une personne."}
     icon: tag
     properties:
       - { key: description, name: Description, names: {fr: "Description"}, kind: text, max_len: 2000 }
@@ -510,6 +533,8 @@ types:
   - key: sales_signal
     name: Commercial signal
     names: {fr: "Signal commercial"}
+    description: "Something that moved on an account and may open a sale. It is a lead until a person retains it."
+    descriptions: {fr: "Un changement chez un compte qui peut ouvrir une vente. C'est une piste tant qu'une personne ne l'a pas retenu."}
     icon: flag
     properties:
       - { key: ref, name: Key, names: {fr: "Clé"}, kind: text, max_len: 255, required: true, unique: true }
@@ -530,11 +555,13 @@ types:
       - { key: credit, name: Collected through, names: {fr: "Collecté via"}, kind: text, max_len: 255 }
       - { key: tone, name: Tone of the article, names: {fr: "Tonalité de l'article"}, kind: number }
       # The best fit among its fits_offer links (0-100) and why, kept here to sort and show signals.
-      - { key: relevance, name: Fit with our offers, names: {fr: "Adéquation à nos offres"}, kind: number, min: 0, max: 100, indexed: true }
+      - { key: relevance, name: Fit with our offers, names: {fr: "Adéquation à nos offres"}, description: "Best fit with the active offers, from 0 to 100, given by an AI. It does not rate the importance of the news.", descriptions: {fr: "Meilleure adéquation avec les offres actives, de 0 à 100, donnée par une IA. Elle ne note pas l'importance de la nouvelle."}, kind: number, min: 0, max: 100, indexed: true }
       - { key: relevance_reason, name: Why it fits, names: {fr: "Raison de l'adéquation"}, kind: text, max_len: 1000 }
       - key: state
         name: State
         names: {fr: "État"}
+        description: "Retained is the choice of a person. What a model finds stays to validate."
+        descriptions: {fr: "Retenu est le choix d'une personne. Ce qu'un modèle trouve reste à valider."}
         kind: enum
         values: [to_validate, retained, dismissed]
         labels: {to_validate: {fr: "À valider", en: "To validate"}, retained: {fr: "Retenu", en: "Kept"}, dismissed: {fr: "Écarté", en: "Dismissed"}}
@@ -545,6 +572,8 @@ types:
   - key: offer
     name: Offer
     names: {fr: "Offre"}
+    description: "Something the organization sells, described so that a signal can be matched to it. It is not a priced quote."
+    descriptions: {fr: "Une chose que l'organisation vend, décrite pour qu'on puisse y rattacher un signal. Ce n'est pas un devis chiffré."}
     icon: tag
     properties:
       - { key: pitch, name: What it does, names: {fr: "Ce qu'elle apporte"}, kind: text, max_len: 4000 }
@@ -554,6 +583,8 @@ types:
   - key: targeting_criterion
     name: Targeting criterion
     names: {fr: "Critère de ciblage"}
+    description: "One rule of the ideal customer: when an organization meets it, its target score gains the points."
+    descriptions: {fr: "Une règle du client idéal : quand une organisation la remplit, son score de ciblage gagne les points."}
     icon: tag
     properties:
       - key: property
@@ -575,6 +606,8 @@ types:
   - key: list_contact
     name: List contact
     names: {fr: "Contact de liste"}
+    description: "A line of a list of participants. It is not a person of the graph, and being on a list is not having been met."
+    descriptions: {fr: "Une ligne d'une liste de participants. Ce n'est pas une personne du graphe, et être sur une liste n'est pas avoir été rencontré."}
     icon: user
     # The title is a person's name (D442).
     title_classification: personal
@@ -582,7 +615,7 @@ types:
       - { key: ref, name: Key, names: {fr: "Clé"}, kind: text, max_len: 600, required: true, unique: true, classification: personal }
       - { key: list, name: List, names: {fr: "Liste"}, kind: text, max_len: 255, indexed: true }
       - { key: job_title, name: Position, names: {fr: "Poste"}, kind: text, max_len: 255, classification: personal }
-      - { key: company, name: Company as written, names: {fr: "Société (telle qu'écrite)"}, kind: text, max_len: 255 }
+      - { key: company, name: Company as written, names: {fr: "Société (telle qu'écrite)"}, description: "Company name as written in the list. The company found is the link contact of.", descriptions: {fr: "Nom de société tel qu'écrit dans la liste. La société trouvée est le lien contact chez."}, kind: text, max_len: 255 }
       - { key: city, name: City, names: {fr: "Ville"}, kind: text, max_len: 255 }
       - { key: postal_code, name: Postcode, names: {fr: "Code postal"}, kind: text, max_len: 10 }
       - { key: email, name: E-mail, names: {fr: "E-mail"}, kind: text, max_len: 254, normalize: email, classification: personal, contact_point: true }

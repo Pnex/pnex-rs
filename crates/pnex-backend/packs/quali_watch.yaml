@@ -49,18 +49,19 @@
 # view of a case (`bundle`, cases.md D1130).
 # Since 3.12.0 `offer_of`, `concerns`, `procedure_of`, `reminder_of`, `skill_of`, `syllabus_of` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
+# Since 3.13.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
 key: quali_watch
 name: Partner network watch
 names: {fr: "Veille du réseau de partenaires"}
-version: "3.12.0"
+version: "3.13.0"
 requires: [companies_fr, web_presence]
 extends:
   - type: organization
     properties:
-      - { key: compliance_contact_email, name: Compliance contact e-mail, names: {fr: "E-mail du contact conformité"}, kind: text, max_len: 254, normalize: email, classification: personal, contact_point: true }
+      - { key: compliance_contact_email, name: Compliance contact e-mail, names: {fr: "E-mail du contact conformité"}, description: "Where the reminders about non-compliance are sent. It is not a commercial contact.", descriptions: {fr: "Où partent les relances de conformité. Ce n'est pas un contact commercial."}, kind: text, max_len: 254, normalize: email, classification: personal, contact_point: true }
       - { key: compliance_contact_name, name: Compliance contact, names: {fr: "Contact conformité"}, kind: text, max_len: 255, classification: personal }
       - { key: contact_phone, name: Phone, names: {fr: "Téléphone"}, kind: text, max_len: 64, normalize: phone, contact_point: true }
-      - { key: network_manager_email, name: Network officer e-mail, names: {fr: "E-mail du chargé de réseau"}, kind: text, max_len: 254, normalize: email, classification: personal, contact_point: true }
+      - { key: network_manager_email, name: Network officer e-mail, names: {fr: "E-mail du chargé de réseau"}, description: "Person of the certifier in charge of this partner, not a person of the partner.", descriptions: {fr: "Personne du certificateur chargée de ce partenaire, pas une personne du partenaire."}, kind: text, max_len: 254, normalize: email, classification: personal, contact_point: true }
       # Qualiopi categories other than training actions (DGEFP list), for
       # the rule on a Qualiopi mention out of its category.
       - { key: qualiopi_assessments, name: Qualiopi skills assessments, names: {fr: "Qualiopi bilans de compétences"}, kind: bool }
@@ -108,18 +109,20 @@ types:
   - key: certification
     name: Certification
     names: {fr: "Certification"}
+    description: "A professional certification of the French registers. Partners are accredited to prepare for it."
+    descriptions: {fr: "Une certification professionnelle des registres français. Des partenaires sont habilités à y préparer."}
     icon: book
     may_be_contained_in: [folder]
     properties:
       - { key: code, name: Code, names: {fr: "Code"}, kind: text, max_len: 16, required: true, unique: true }
-      - { key: register, name: Register, names: {fr: "Répertoire"}, kind: enum, values: [rncp, rs], labels: {rncp: {fr: "RNCP", en: "RNCP"}, rs: {fr: "RS", en: "RS"}}, indexed: true }
+      - { key: register, name: Register, names: {fr: "Répertoire"}, description: "RNCP is the register of full professional qualifications, RS the one of specific skills.", descriptions: {fr: "Le RNCP est le registre des certifications professionnelles complètes, le RS celui des compétences spécifiques."}, kind: enum, values: [rncp, rs], labels: {rncp: {fr: "RNCP", en: "RNCP"}, rs: {fr: "RS", en: "RS"}}, indexed: true }
       # The register holds titles over 500 characters (2026-10-24 export).
       - { key: official_title, name: Exact title, names: {fr: "Intitulé exact"}, kind: text, max_len: 2000 }
       # Digits of the code (0101): the value the CPF catalogue is queried by.
       - { key: number, name: Number, names: {fr: "Numéro"}, kind: text, max_len: 12 }
       - { key: level, name: Level, names: {fr: "Niveau"}, kind: text, max_len: 32 }
       - { key: registered_on, name: Registered on, names: {fr: "Enregistrée le"}, kind: date }
-      - { key: expires_on, name: Expires on, names: {fr: "Échéance"}, kind: date }
+      - { key: expires_on, name: Expires on, names: {fr: "Échéance"}, description: "End of the registration in the register. After it, the certification can no longer be sold as registered.", descriptions: {fr: "Fin de l'enregistrement au registre. Après cette date, la certification ne peut plus être vendue comme enregistrée."}, kind: date }
       - { key: status, name: Status, names: {fr: "Statut"}, kind: enum, values: [active, inactive, expired], labels: {active: {fr: "Actif", en: "Active"}, inactive: {fr: "Inactif", en: "Inactive"}, expired: {fr: "Échu", en: "Expired"}}, indexed: true }
       - { key: sheet_url, name: Register page, names: {fr: "Fiche du répertoire"}, kind: url }
       - { key: objectives, name: Objectives and context, names: {fr: "Objectifs et contexte"}, kind: text, max_len: 50000 }
@@ -131,6 +134,8 @@ types:
   - key: observed_page
     name: Observed page
     names: {fr: "Page observée"}
+    description: "A page of a partner's website followed by the watch. It is what was seen, not a finding."
+    descriptions: {fr: "Une page du site d'un partenaire suivie par la veille. C'est ce qui a été vu, pas un constat."}
     icon: file-text
     may_be_contained_in: [folder]
     properties:
@@ -142,10 +147,12 @@ types:
       - { key: relevant, name: Relevant, names: {fr: "Pertinente"}, kind: bool }
       - { key: cited_codes, name: Codes quoted, names: {fr: "Codes cités"}, kind: text, max_len: 1000 }
       # The registry states (D309), written by the crawl's `record`.
-      - { key: state, name: State, names: {fr: "État"}, kind: enum, values: [listed, relevant, captured, gone], labels: {listed: {fr: "Listée", en: "Listed"}, relevant: {fr: "Pertinente", en: "Relevant"}, captured: {fr: "Capturée", en: "Captured"}, gone: {fr: "Disparue", en: "Gone"}}, indexed: true }
+      - { key: state, name: State, names: {fr: "État"}, description: "Gone means the page was no longer found. Captured means a dated proof was kept.", descriptions: {fr: "Disparue : la page n'a plus été trouvée. Capturée : une preuve datée a été gardée."}, kind: enum, values: [listed, relevant, captured, gone], labels: {listed: {fr: "Listée", en: "Listed"}, relevant: {fr: "Pertinente", en: "Relevant"}, captured: {fr: "Capturée", en: "Captured"}, gone: {fr: "Disparue", en: "Gone"}}, indexed: true }
   - key: cpf_offer
     name: CPF offer
     names: {fr: "Offre CPF"}
+    description: "A training offer seen in the public catalogue on the day given. It may have changed since."
+    descriptions: {fr: "Une offre de formation vue dans le catalogue public au jour donné. Elle a pu changer depuis."}
     icon: tag
     may_be_contained_in: [folder]
     properties:
@@ -161,13 +168,15 @@ types:
   - key: compliance_rule
     name: Rule
     names: {fr: "Règle"}
+    description: "What a partner must respect, checked by code or by an AI."
+    descriptions: {fr: "Ce qu'un partenaire doit respecter, vérifié par du code ou par une IA."}
     icon: landmark
     may_be_contained_in: [folder]
     write_role: admin
     properties:
       - { key: code, name: Code, names: {fr: "Code"}, kind: text, max_len: 16, required: true, unique: true }
       - { key: label, name: Label, names: {fr: "Libellé"}, kind: text, max_len: 500 }
-      - { key: type, name: Kind, names: {fr: "Nature"}, kind: enum, values: [deterministic, llm], labels: {deterministic: {fr: "Déterministe", en: "Deterministic"}, llm: {fr: "LLM", en: "LLM"}} }
+      - { key: type, name: Kind, names: {fr: "Nature"}, description: "Deterministic is checked by code. LLM is read by an AI, so a person must validate each finding.", descriptions: {fr: "Déterministe est vérifié par du code. LLM est lu par une IA : une personne doit valider chaque constat."}, kind: enum, values: [deterministic, llm], labels: {deterministic: {fr: "Déterministe", en: "Deterministic"}, llm: {fr: "LLM", en: "LLM"}} }
       - { key: default_severity, name: Default severity, names: {fr: "Gravité par défaut"}, kind: enum, values: [info, minor, major, critical], labels: {info: {fr: "Info", en: "Info"}, minor: {fr: "Mineur", en: "Minor"}, major: {fr: "Majeur", en: "Major"}, critical: {fr: "Critique", en: "Critical"}} }
       - { key: reference, name: Legal or contractual reference, names: {fr: "Référence légale ou contractuelle"}, kind: text, max_len: 2000 }
       - { key: version, name: Version, names: {fr: "Version"}, kind: number, min: 1 }
@@ -175,6 +184,8 @@ types:
   - key: finding
     name: Finding
     names: {fr: "Écart"}
+    description: "A gap between what a rule expects and what was observed at a partner. It is a suspicion until it is confirmed."
+    descriptions: {fr: "Un écart entre ce qu'une règle attend et ce qui a été observé chez un partenaire. C'est un soupçon tant qu'il n'est pas confirmé."}
     icon: flag
     may_be_contained_in: [folder]
     properties:
@@ -187,6 +198,8 @@ types:
       - key: state
         name: State
         names: {fr: "État"}
+        description: "Only a confirmed finding may be held against a partner. Proposed and to validate await a person."
+        descriptions: {fr: "Seul un constat confirmé est opposable à un partenaire. Proposé et à valider attendent une personne."}
         kind: enum
         values: [proposed, to_validate, confirmed, reminding, fixed, closed, rejected]
         labels: {proposed: {fr: "Proposé", en: "Proposed"}, to_validate: {fr: "À valider", en: "To validate"}, confirmed: {fr: "Confirmé", en: "Confirmed"}, reminding: {fr: "En relance", en: "Being chased"}, fixed: {fr: "Corrigé", en: "Fixed"}, closed: {fr: "Clos", en: "Closed"}, rejected: {fr: "Rejeté", en: "Rejected"}}
@@ -194,7 +207,7 @@ types:
         indexed: true
       - { key: detected_on, name: Detected on, names: {fr: "Détecté le"}, kind: date_time }
       - { key: rule_version, name: Rule version, names: {fr: "Version de la règle"}, kind: number, min: 1 }
-      - { key: confidence, name: Confidence, names: {fr: "Confiance"}, kind: number, min: 0, max: 1 }
+      - { key: confidence, name: Confidence, names: {fr: "Confiance"}, description: "How sure the detection is, from 0 to 1. The severity says how serious the gap is.", descriptions: {fr: "Sûreté de la détection, de 0 à 1. La gravité dit si l'écart est sérieux."}, kind: number, min: 0, max: 1 }
     actions:
       - key: validate
         name: Confirm
@@ -215,10 +228,12 @@ types:
   - key: procedure
     name: Procedure
     names: {fr: "Procédure"}
+    description: "The follow-up of a partner until its findings are fixed, reminder after reminder."
+    descriptions: {fr: "Le suivi d'un partenaire jusqu'à la correction de ses constats, relance après relance."}
     icon: workflow
     may_be_contained_in: [folder]
     properties:
-      - { key: level, name: Level, names: {fr: "Niveau"}, kind: enum, values: [none, r1, r2, r3, r4, removal_proposed], labels: {none: {fr: "Aucun", en: "None"}, r1: {fr: "R1", en: "R1"}, r2: {fr: "R2", en: "R2"}, r3: {fr: "R3", en: "R3"}, r4: {fr: "R4", en: "R4"}, removal_proposed: {fr: "Retrait proposé", en: "Withdrawal proposed"}}, indexed: true }
+      - { key: level, name: Level, names: {fr: "Niveau"}, description: "Last step reached: none, reminders 1 to 4, then removal proposed. Removal is decided by a person.", descriptions: {fr: "Dernier palier atteint : aucun, relances 1 à 4, puis retrait proposé. Une personne décide du retrait."}, kind: enum, values: [none, r1, r2, r3, r4, removal_proposed], labels: {none: {fr: "Aucun", en: "None"}, r1: {fr: "R1", en: "R1"}, r2: {fr: "R2", en: "R2"}, r3: {fr: "R3", en: "R3"}, r4: {fr: "R4", en: "R4"}, removal_proposed: {fr: "Retrait proposé", en: "Withdrawal proposed"}}, indexed: true }
       - { key: state, name: State, names: {fr: "État"}, kind: enum, values: [open, awaiting_validation, suspended, closed], labels: {open: {fr: "Ouverte", en: "Open"}, awaiting_validation: {fr: "En attente de validation", en: "Awaiting validation"}, suspended: {fr: "Suspendue", en: "Suspended"}, closed: {fr: "Close", en: "Closed"}}, required: true, indexed: true }
       - { key: next_due, name: Next due date, names: {fr: "Prochaine échéance"}, kind: date, indexed: true }
       - { key: opened_on, name: Opened on, names: {fr: "Ouverte le"}, kind: date }
@@ -265,6 +280,8 @@ types:
   - key: reminder
     name: Reminder
     names: {fr: "Relance"}
+    description: "One message of a procedure. To validate means it was not sent."
+    descriptions: {fr: "Un message d'une procédure. À valider : il n'est pas parti."}
     icon: newspaper
     may_be_contained_in: [folder]
     properties:
@@ -279,6 +296,8 @@ types:
   - key: skill
     name: Competency
     names: {fr: "Compétence"}
+    description: "A competency in the official wording of the certification."
+    descriptions: {fr: "Une compétence dans les mots officiels de la certification."}
     icon: cube
     may_be_contained_in: [folder]
     properties:
@@ -289,6 +308,8 @@ types:
   - key: syllabus
     name: Programme
     names: {fr: "Programme"}
+    description: "A training programme: the reference of the certifier, or the one of a partner. The role says which."
+    descriptions: {fr: "Un programme de formation : la référence du certificateur, ou celui d'un partenaire. Le rôle le dit."}
     icon: layers
     may_be_contained_in: [folder]
     properties:
@@ -297,7 +318,7 @@ types:
       - { key: version, name: Version, names: {fr: "Version"}, kind: number, min: 1 }
       - { key: source_url, name: Source, names: {fr: "Source"}, kind: url }
       - { key: format, name: Delivery, names: {fr: "Modalité"}, kind: enum, values: [on_site, remote, blended], labels: {on_site: {fr: "Présentiel", en: "On site"}, remote: {fr: "Distanciel", en: "Remote"}, blended: {fr: "Mixte", en: "Blended"}} }
-      - { key: live_hours, name: Live hours, names: {fr: "Heures synchrones"}, kind: number, unit: h, min: 0 }
+      - { key: live_hours, name: Live hours, names: {fr: "Heures synchrones"}, description: "Hours with a trainer. Preparation hours are counted apart.", descriptions: {fr: "Heures avec un formateur. Les heures de préparation sont comptées à part."}, kind: number, unit: h, min: 0 }
       - { key: prep_hours, name: Preparation hours, names: {fr: "Heures de préparation"}, kind: number, unit: h, min: 0 }
       - { key: total_hours, name: Total hours, names: {fr: "Heures au total"}, kind: number, unit: h, min: 0 }
       - { key: received_on, name: Received on, names: {fr: "Reçu le"}, kind: date }
@@ -309,6 +330,8 @@ types:
   - key: module
     name: Module
     names: {fr: "Module"}
+    description: "A part of a programme, with its hours and content."
+    descriptions: {fr: "Une partie d'un programme, avec ses heures et son contenu."}
     icon: file-text
     may_be_contained_in: [folder]
     properties:
@@ -323,6 +346,8 @@ link_types:
   - key: holds
     name: holds
     names: {fr: "porte"}
+    description: "The organization owns the certification: it is the certifier, not a partner."
+    descriptions: {fr: "L'organisation possède la certification : c'est le certificateur, pas un partenaire."}
     inverse_name: is held by
     inverse_names: {fr: "est portée par"}
     from_types: [organization]
@@ -330,6 +355,8 @@ link_types:
   - key: accredited_for
     name: is accredited for
     names: {fr: "est habilité pour"}
+    description: "The partner may prepare for or assess the certification, as the scope says. The link is closed when the right ends."
+    descriptions: {fr: "Le partenaire peut préparer à la certification ou l'évaluer, selon la portée. Le lien est fermé quand le droit prend fin."}
     inverse_name: accredits
     inverse_names: {fr: "habilite"}
     from_types: [organization]
@@ -495,6 +522,8 @@ link_types:
   - key: covers
     name: covers
     names: {fr: "couvre"}
+    description: "The module teaches the competency. A match found by an AI counts only once validated."
+    descriptions: {fr: "Le module enseigne la compétence. Un rapprochement fait par une IA compte seulement une fois validé."}
     inverse_name: is covered by
     inverse_names: {fr: "est couverte par"}
     from_types: [module]

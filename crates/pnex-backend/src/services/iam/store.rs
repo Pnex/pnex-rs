@@ -468,6 +468,10 @@ pub struct Team {
     /// The notify channel its shared notices go to (proposals.md D1063).
     #[schema(value_type = Option<String>, format = "uuid")]
     pub channel_id: Option<Uuid>,
+    /// The organizational unit the team stands for, an ontology object (catalog.md D1190).
+    /// It gives no right and copies no member.
+    #[schema(value_type = Option<String>, format = "uuid")]
+    pub unit_id: Option<Uuid>,
     #[schema(value_type = String, format = DateTime)]
     pub created_at: DateTime<FixedOffset>,
 }
@@ -479,6 +483,7 @@ struct TeamRow {
     description: String,
     members: Value,
     channel_id: Option<Uuid>,
+    unit_id: Option<Uuid>,
     created_at: DateTime<FixedOffset>,
 }
 
@@ -490,12 +495,13 @@ impl From<TeamRow> for Team {
             description: t.description,
             members: serde_json::from_value(t.members).unwrap_or_default(),
             channel_id: t.channel_id,
+            unit_id: t.unit_id,
             created_at: t.created_at,
         }
     }
 }
 
-const TEAM_SELECT: &str = "SELECT t.id, t.name, t.description, t.channel_id, t.created_at, \
+const TEAM_SELECT: &str = "SELECT t.id, t.name, t.description, t.channel_id, t.unit_id, t.created_at, \
      coalesce(jsonb_agg(tm.user_id ORDER BY tm.user_id) FILTER (WHERE tm.user_id IS NOT NULL), '[]'::jsonb) AS members \
      FROM iam_teams t LEFT JOIN iam_team_members tm ON tm.team_id = t.id";
 
@@ -560,6 +566,7 @@ pub async fn update_team(
     name: Option<&str>,
     description: Option<&str>,
     channel_id: Option<Option<Uuid>>,
+    unit_id: Option<Option<Uuid>>,
 ) -> Result<Team> {
     let current = get_team(db, org_id, id).await?;
     let channel_id = match channel_id {
@@ -582,6 +589,32 @@ pub async fn update_team(
             Some(c)
         }
     };
+    let unit_id = match unit_id {
+        None => current.unit_id,
+        Some(None) => None,
+        // Kept as it is, even archived since.
+        Some(u) if u == current.unit_id => u,
+        Some(Some(u)) => {
+            let schema = crate::services::ontology::schema(db, org_id)
+                .await
+                .map_err(|e| DbErr::Custom(e.to_string()))?;
+            let unit = schema.type_key(pnex_core::ontology::roles::ORG_UNIT);
+            let found = db
+                .query_one_raw(sql(
+                    "SELECT 1 FROM objects WHERE org_id = $1 AND id = $2 AND type_key = $3 \
+                     AND valid_to IS NULL",
+                    vec![org_id.into(), u.into(), unit.into()],
+                ))
+                .await?;
+            if found.is_none() {
+                return Err(IamError::Invalid {
+                    field: "unit_id".into(),
+                    token: "invalid".into(),
+                });
+            }
+            Some(u)
+        }
+    };
     let name = match name {
         Some(n) => check_text("name", n, NAME_MAX, true)?,
         None => current.name,
@@ -591,7 +624,7 @@ pub async fn update_team(
         None => current.description,
     };
     db.execute_raw(sql(
-        "UPDATE iam_teams SET name = $3, description = $4, channel_id = $5 \
+        "UPDATE iam_teams SET name = $3, description = $4, channel_id = $5, unit_id = $6 \
          WHERE org_id = $1 AND id = $2",
         vec![
             org_id.into(),
@@ -599,6 +632,7 @@ pub async fn update_team(
             name.into(),
             description.into(),
             channel_id.into(),
+            unit_id.into(),
         ],
     ))
     .await

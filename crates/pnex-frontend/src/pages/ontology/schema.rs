@@ -284,6 +284,7 @@ fn LinkTypeForm(
     let mut key = use_signal(String::new);
     let mut name = use_signal(String::new);
     let mut inverse = use_signal(String::new);
+    let mut description = use_signal(String::new);
     let mut from = use_signal(String::new);
     let mut to = use_signal(String::new);
     let mut one_target = use_signal(|| false);
@@ -310,6 +311,8 @@ fn LinkTypeForm(
             role: None,
             inverse_names: Default::default(),
             names: Default::default(),
+            description: description().trim().to_string(),
+            descriptions: Default::default(),
             key: key().trim().to_string(),
             name: name().trim().to_string(),
             inverse_name: inverse().trim().to_string(),
@@ -382,6 +385,18 @@ fn LinkTypeForm(
                         value: "{inverse}",
                         oninput: move |e| inverse.set(e.value()),
                     }
+                }
+                div {
+                    label { class: LABEL, r#for: "onto-link-description", {t!("onto-description")} }
+                    textarea {
+                        id: "onto-link-description",
+                        class: INPUT,
+                        rows: "2",
+                        maxlength: pnex_core::ontology::schema::DESCRIPTION_MAX as i64,
+                        value: "{description}",
+                        oninput: move |e| description.set(e.value()),
+                    }
+                    p { class: "mt-1 text-xs text-gray-500", {t!("onto-link-description-help")} }
                 }
                 div { class: "grid grid-cols-2 gap-3",
                     div {

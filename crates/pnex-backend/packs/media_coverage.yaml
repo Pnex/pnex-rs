@@ -12,10 +12,11 @@
 # Since 1.3.0 `party` declares its role (D441).
 # Since 1.4.0 `broadcasts`, `staffs`, `appears_on`, `presents`, `columnist_of`, `party_member` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
+# Since 1.5.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
 key: media_coverage
 name: Media coverage
 names: {fr: "Couverture médiatique"}
-version: "1.4.0"
+version: "1.5.0"
 requires: [investigation]
 description: Media outlets, programmes, parties and mandates — ownership, funding, hosts and office holders, every link sourced.
 descriptions: {fr: "Médias, émissions, partis et mandats — propriété, financement, présentateurs et élus, chaque lien sourcé."}
@@ -23,6 +24,8 @@ types:
   - key: media
     name: Media outlet
     names: {fr: "Média"}
+    description: "A news outlet or channel as a title. The company that publishes it is an organization, linked by controls."
+    descriptions: {fr: "Un titre ou une chaîne. La société qui l'édite est une organisation, liée par contrôle."}
     icon: newspaper
     may_be_contained_in: [folder]
     properties:
@@ -42,6 +45,8 @@ types:
   - key: program
     name: Programme
     names: {fr: "Émission"}
+    description: "A programme broadcast by an outlet, not one of its episodes."
+    descriptions: {fr: "Une émission diffusée par un média, pas un de ses numéros."}
     icon: radio
     may_be_contained_in: [folder]
     properties:
@@ -54,18 +59,22 @@ types:
     role: party
     name: Political party
     names: {fr: "Parti politique"}
+    description: "A political party or movement."
+    descriptions: {fr: "Un parti ou mouvement politique."}
     icon: flag
     may_be_contained_in: [folder]
     properties:
       - { key: acronym, name: Acronym, names: {fr: "Sigle"}, kind: text, max_len: 64, indexed: true }
       - { key: founded, name: Founded, names: {fr: "Création"}, kind: text, max_len: 64 }
-      - { key: declared_orientation, name: Declared orientation, names: {fr: "Orientation déclarée"}, kind: text, max_len: 2000 }
+      - { key: declared_orientation, name: Declared orientation, names: {fr: "Orientation déclarée"}, description: "Orientation the party claims for itself, never a judgement of the organization.", descriptions: {fr: "Orientation que le parti se donne, jamais un jugement de l'organisation."}, kind: text, max_len: 2000 }
       - { key: website, name: Website, names: {fr: "Site"}, kind: text, max_len: 500 }
       - { key: wikidata, name: Wikidata, names: {fr: "Wikidata"}, kind: text, max_len: 32, indexed: true }
       - { key: notes, name: Notes, names: {fr: "Notes"}, kind: text, max_len: 2000 }
   - key: mandate
     name: Mandate
     names: {fr: "Mandat"}
+    description: "A public office that can be held, such as a seat. Who holds it, and when, is on the link."
+    descriptions: {fr: "Une fonction publique qui peut être occupée, comme un siège. Qui l'occupe, et quand, est sur le lien."}
     icon: landmark
     may_be_contained_in: [folder]
     properties:
@@ -76,6 +85,8 @@ link_types:
   - key: controls
     name: controls
     names: {fr: "contrôle"}
+    description: "Power over the outlet or the company, by the mode given. It is not a share: a holding is said by owns."
+    descriptions: {fr: "Pouvoir sur le média ou la société, selon le mode donné. Ce n'est pas une part : une détention se dit par possède."}
     inverse_name: is controlled by
     inverse_names: {fr: "est contrôlé par"}
     from_types: [person, organization]
@@ -90,6 +101,8 @@ link_types:
   - key: finances
     name: finances
     names: {fr: "finance"}
+    description: "Money given to the outlet, for the year and in the currency of the link. Never add two currencies."
+    descriptions: {fr: "Argent versé au média, pour l'année et dans la devise du lien. Ne jamais additionner deux devises."}
     inverse_name: is financed by
     inverse_names: {fr: "est financé par"}
     from_types: [person, organization]
@@ -196,6 +209,8 @@ link_types:
     name: appears on
     bundle: target
     names: {fr: "intervient dans"}
+    description: "The person was on the programme. It does not mean they work for it."
+    descriptions: {fr: "La personne est passée dans l'émission. Cela ne veut pas dire qu'elle y travaille."}
     inverse_name: has as guest
     inverse_names: {fr: "a pour invité"}
     from_types: [person]

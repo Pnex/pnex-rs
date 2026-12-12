@@ -1093,6 +1093,7 @@ fn search_group_key(entity_type: &str) -> &'static str {
         "flow" => "search-group-flow",
         "dashboard" => "search-group-dashboard",
         "edge_ref" => "search-group-edge_ref",
+        "table" => "search-group-table",
         "object" => "search-group-object",
         _ => "search-group-device",
     }
@@ -1121,6 +1122,7 @@ fn open_hit(
                 k if k == r::KIND_FUNCTION => Some("function"),
                 k if k == r::KIND_FLOW => Some("flow"),
                 k if k == r::KIND_DASHBOARD => Some("dashboard"),
+                k if k == r::KIND_DATASET => Some("table"),
                 _ => None,
             };
             if let Some(group) = same_as {
@@ -1167,9 +1169,6 @@ fn open_hit(
                 }
                 k if k == r::KIND_MAILBOX => {
                     navigator.push(Route::Mailboxes {});
-                }
-                k if k == r::KIND_DATASET => {
-                    navigator.push(Route::PipelineTable { id: hit.id.clone() });
                 }
                 k if k == pnex_core::ontology::LABEL_KIND_CASE => {
                     navigator.push(Route::CaseWorkspace { id: hit.id.clone() });
@@ -1219,6 +1218,9 @@ fn open_hit(
         }
         "edge_ref" => {
             navigator.push(Route::EdgeRefs {});
+        }
+        "table" => {
+            navigator.push(Route::PipelineTable { id: hit.id.clone() });
         }
         "object" => {
             navigator.push(Route::OntologyObject { id: hit.id.clone() });
@@ -1302,7 +1304,7 @@ fn HitIcon(entity_type: String) -> Element {
                 "dashboard" => rsx! {
                     crate::components::icons::Gauge { class: "h-4 w-4" }
                 },
-                "edge_ref" => rsx! {
+                "edge_ref" | "table" => rsx! {
                     crate::components::icons::Database { class: "h-4 w-4" }
                 },
                 "object" => rsx! {

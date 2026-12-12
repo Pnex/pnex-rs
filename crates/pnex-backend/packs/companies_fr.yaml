@@ -24,30 +24,31 @@
 # Since 3.0.0 every identifier is English (breaking).
 # Since 4.0.0 the import aliases are English too (breaking).
 # Since 4.3.0 the register import fills the establishment address.
+# Since 4.5.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
 key: companies_fr
 name: French companies
 names: {fr: "Entreprises françaises"}
-version: "4.4.0"
+version: "4.5.0"
 requires: [companies]
 description: SIRENE legal units, establishments on the map and officers by mandate, synchronized from the public company registers.
 descriptions: {fr: "Unités légales SIRENE, établissements sur la carte et dirigeants par mandat, synchronisés depuis les registres publics des entreprises."}
 extends:
   - type: organization
     properties:
-      - { key: siren, name: SIREN, names: {fr: "SIREN"}, kind: text, max_len: 9, unique: true }
+      - { key: siren, name: SIREN, names: {fr: "SIREN"}, description: "French number of the legal unit, 9 digits. Its sites carry a SIRET.", descriptions: {fr: "Numéro français de l'unité légale, 9 chiffres. Ses sites portent un SIRET."}, kind: text, max_len: 9, unique: true }
       - { key: legal_form, name: Legal form, names: {fr: "Forme juridique"}, kind: text, max_len: 255 }
-      - { key: naf, name: NAF code, names: {fr: "Code NAF"}, kind: text, max_len: 8, indexed: true }
-      - { key: headcount_band, name: Headcount band, names: {fr: "Tranche d'effectif"}, kind: text, max_len: 8 }
-      - { key: open_sites, name: Open sites (register), names: {fr: "Établissements ouverts (registre)"}, kind: number }
-      - { key: nda, name: Training declaration number, names: {fr: "Numéro de déclaration d'activité"}, kind: text, max_len: 11, indexed: true }
+      - { key: naf, name: NAF code, names: {fr: "Code NAF"}, description: "French activity code such as 62.01Z. To compare countries, use the NACE activity.", descriptions: {fr: "Code d'activité français, comme 62.01Z. Pour comparer des pays, utiliser l'activité NACE."}, kind: text, max_len: 8, indexed: true }
+      - { key: headcount_band, name: Headcount band, names: {fr: "Tranche d'effectif"}, description: "Band code of the INSEE, not a number of people. NN means not published.", descriptions: {fr: "Code de tranche de l'INSEE, pas un nombre de personnes. NN veut dire non publié."}, kind: text, max_len: 8 }
+      - { key: open_sites, name: Open sites (register), names: {fr: "Établissements ouverts (registre)"}, description: "Number of open establishments in the register. All of them may not be on the map.", descriptions: {fr: "Nombre d'établissements ouverts au registre. Ils ne sont pas forcément tous sur la carte."}, kind: number }
+      - { key: nda, name: Training declaration number, names: {fr: "Numéro de déclaration d'activité"}, description: "Number of the declaration of activity of a training organization.", descriptions: {fr: "Numéro de déclaration d'activité d'un organisme de formation."}, kind: text, max_len: 11, indexed: true }
       - { key: qualiopi, name: Qualiopi, names: {fr: "Qualiopi"}, kind: bool }
       - { key: qualiopi_categories, name: Qualiopi categories, names: {fr: "Catégories Qualiopi"}, kind: text, max_len: 255 }
       - { key: qualiopi_updated, name: Qualiopi data of, names: {fr: "Donnée Qualiopi du"}, kind: date }
   - type: map_pin
     properties:
-      - { key: siret, name: SIRET, names: {fr: "SIRET"}, kind: text, max_len: 14, unique: true }
+      - { key: siret, name: SIRET, names: {fr: "SIRET"}, description: "French number of the establishment, 14 digits: the SIREN of its legal unit, then the site.", descriptions: {fr: "Numéro français de l'établissement, 14 chiffres : le SIREN de son unité légale, puis le site."}, kind: text, max_len: 14, unique: true }
       - { key: created_on, name: Created on, names: {fr: "Créé le"}, kind: date, indexed: true }
-      - { key: headcount_band, name: Headcount band, names: {fr: "Tranche d'effectif"}, kind: text, max_len: 8 }
+      - { key: headcount_band, name: Headcount band, names: {fr: "Tranche d'effectif"}, description: "Band code of the INSEE for this site, not a number of people. NN means not published.", descriptions: {fr: "Code de tranche de l'INSEE pour ce site, pas un nombre de personnes. NN veut dire non publié."}, kind: text, max_len: 8 }
 imports:
   - name: Company register (SIRENE)
     source: file

@@ -4,10 +4,11 @@
 # stores such a link by itself: the same window is computed at reading time
 # and shown as such, never as a cause. Neither the assistant nor an import
 # writes this link.
+# Since 1.1.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
 key: market_attribution
 name: Market attribution
 names: {fr: "Attribution des mouvements de marché"}
-version: "1.0.0"
+version: "1.1.0"
 requires: [markets, world_events]
 description: Lets a member attribute a market move to a world event or an article, in a case, with a justification and a source. Never automatic.
 descriptions: {fr: "Permet à un membre d'attribuer un mouvement de marché à un événement du monde ou à un article, dans un dossier, avec une justification et une source. Jamais automatique."}
@@ -15,6 +16,8 @@ link_types:
   - key: attributed_to
     name: is attributed to
     names: {fr: "est attribué à"}
+    description: "A member's written judgement that the event explains the move, with a source. Never computed, and not a proof of cause."
+    descriptions: {fr: "Le jugement écrit d'un membre : l'événement explique le mouvement, avec une source. Jamais calculé, et pas une preuve de cause."}
     inverse_name: is given as the cause of
     inverse_names: {fr: "est donné comme cause de"}
     from_types: [market_event]

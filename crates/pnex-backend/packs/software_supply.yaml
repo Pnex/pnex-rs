@@ -7,16 +7,19 @@
 # The whole SBOM document stays in OpenObserve; `document` says where to read it.
 # Since 1.1.0 `image_has_bom`, `bom_lists_component` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
+# Since 1.2.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
 key: software_supply
 name: Software supply
 names: {fr: "Chaîne logicielle"}
-version: "1.1.0"
+version: "1.2.0"
 description: Images, their software bill of materials, their components and the known vulnerabilities that touch them.
 descriptions: {fr: "Les images, leur nomenclature logicielle (SBOM), leurs composants et les vulnérabilités connues qui les touchent."}
 types:
   - key: software_image
     name: Image
     names: {fr: "Image"}
+    description: "A container image, identified by its digest. The same name may later point to another image."
+    descriptions: {fr: "Une image de conteneur, identifiée par son empreinte. Le même nom peut désigner plus tard une autre image."}
     icon: box
     properties:
       - { key: reference, name: Reference, names: {fr: "Référence"}, kind: text, max_len: 600, required: true, unique: true, indexed: true }
@@ -27,6 +30,8 @@ types:
   - key: software_bom
     name: SBOM
     names: {fr: "SBOM"}
+    description: "The list of components found in an image by a tool. Only its summary is here; the whole document is stored elsewhere."
+    descriptions: {fr: "La liste des composants trouvés dans une image par un outil. Seul son résumé est ici ; le document entier est rangé ailleurs."}
     icon: list
     properties:
       - { key: image_reference, name: Image reference, names: {fr: "Référence de l'image"}, kind: text, max_len: 600, required: true, unique: true, indexed: true }
@@ -38,6 +43,8 @@ types:
   - key: software_component
     name: Component
     names: {fr: "Composant"}
+    description: "One version of one package. Every image that holds it links to the same object."
+    descriptions: {fr: "Une version d'un paquet. Toutes les images qui le contiennent sont liées au même objet."}
     icon: package
     properties:
       - { key: purl, name: Package URL, names: {fr: "Package URL"}, kind: text, max_len: 1024, required: true, unique: true, indexed: true }
@@ -46,6 +53,8 @@ types:
   - key: software_vulnerability
     name: Vulnerability
     names: {fr: "Vulnérabilité"}
+    description: "A published flaw. Being listed does not mean that an image of the organization is touched: the links say it."
+    descriptions: {fr: "Une faille publiée. Sa présence ne veut pas dire qu'une image de l'organisation est touchée : les liens le disent."}
     icon: shield-alert
     properties:
       - { key: advisory, name: Advisory, names: {fr: "Avis"}, kind: text, max_len: 256, required: true, unique: true, indexed: true }
@@ -76,6 +85,8 @@ link_types:
   - key: image_exposed_to
     name: is exposed to
     names: {fr: "est exposée à"}
+    description: "The last scan found the flaw in the image. Closed when a scan no longer finds it."
+    descriptions: {fr: "Le dernier scan a trouvé la faille dans l'image. Fermé quand un scan ne la trouve plus."}
     inverse_name: exposes
     inverse_names: {fr: "expose"}
     from_types: [software_image]

@@ -255,8 +255,15 @@ pub async fn update(
         .find(|(d, _, _)| d.key == key)
         .and_then(|(_, _, p)| p.clone());
     let scope = format!("type:{key}");
-    super::packs::record_display(db, org_id, &scope, owner.as_deref(), &input.def.properties)
-        .await?;
+    super::packs::record_display(
+        db,
+        org_id,
+        &scope,
+        owner.as_deref(),
+        (&input.def.description, &input.def.descriptions),
+        &input.def.properties,
+    )
+    .await?;
     get(db, org_id, key).await
 }
 
@@ -311,7 +318,15 @@ async fn extend_system(
     }
     txn.commit().await?;
     let scope = format!("type:{}", def.key);
-    super::packs::record_display(db, org_id, &scope, None, &def.properties).await?;
+    super::packs::record_display(
+        db,
+        org_id,
+        &scope,
+        None,
+        (&def.description, &def.descriptions),
+        &def.properties,
+    )
+    .await?;
     get(db, org_id, &def.key).await
 }
 

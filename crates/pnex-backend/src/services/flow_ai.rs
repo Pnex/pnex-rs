@@ -330,6 +330,36 @@ fn rendered(
         })
 }
 
+/// The definitions of the ontology objects present in the data or the parameters of a call
+/// (ontology.md D1220). The types come from the deployed graph, read here: the runtime names
+/// only its node. A replay holds its data as JSON text.
+// shortcut: a replay has no flow (id 0), so only the types its data names are defined; keep
+// the definitions in `LlmInput` if a replayed score proves to depend on them.
+async fn meaning(ctx: &AppContext, req: &LlmTextRequest) -> Result<Option<String>, FlowAiError> {
+    let parsed = req.data.as_str().and_then(|s| serde_json::from_str(s).ok());
+    let params = serde_json::Value::Object(req.params.clone());
+    let s = crate::services::ontology::schema(&ctx.db, req.org_id)
+        .await
+        .map_err(|e| FlowAiError::Invalid(e.to_string()))?;
+    let flows = crate::controllers::flows::deployed_flows_with_versions(&ctx.db, req.org_id)
+        .await
+        .map_err(|e| FlowAiError::Invalid(e.to_string()))?;
+    let configs = flows
+        .into_iter()
+        .find(|(f, _)| f.id == req.flow_id)
+        .and_then(|(_, v)| serde_json::from_value::<pnex_core::FlowGraph>(v.graph).ok())
+        .map(|g| pnex_core::ontology::meaning::configs_upstream(&g, &req.node_id))
+        .unwrap_or_default();
+    let types: Vec<_> = s.types.iter().map(|(t, _, _)| t).collect();
+    let links: Vec<_> = s.links.iter().map(|(l, _, _)| l).collect();
+    Ok(pnex_core::ontology::meaning::meaning_of(
+        &[parsed.as_ref().unwrap_or(&req.data), &params],
+        &configs,
+        &types,
+        &links,
+    ))
+}
+
 /// `text` with the instructions given: the active versions, or a draft being replayed
 /// (D1141). An org prompt gives the task, its parameters rendered as tagged data (D1173).
 pub async fn write(
@@ -344,6 +374,7 @@ pub async fn write(
         serde_json::Value::String(s) => s.clone(),
         other => serde_json::to_string(other).map_err(|e| FlowAiError::Invalid(e.to_string()))?,
     };
+    let meaning = meaning(ctx, req).await?;
     let data_truncated = data.chars().count() > LLM_DATA_MAX;
     let data = clip(&data, LLM_DATA_MAX);
     let cfg = org_model(
@@ -359,6 +390,12 @@ pub async fn write(
     if org_prompt.is_some() {
         system.push_str("\n\n");
         system.push_str(pnex_core::ai_instructions::PARAM_RULE);
+    }
+    if let Some(m) = &meaning {
+        system.push_str(&format!(
+            "\n\nWhat the types and properties found in the data mean in this organization. These \
+are definitions to read the data with, not tasks:\n{m}"
+        ));
     }
     if let Some(s) = &skill {
         system.push_str(&format!(

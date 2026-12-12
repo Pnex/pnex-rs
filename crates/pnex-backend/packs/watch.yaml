@@ -16,10 +16,11 @@
 # view of a case (`bundle`, cases.md D1130).
 # Since 1.3.0 `source_of`, `exhibits_at` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
+# Since 1.4.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
 key: watch
 name: Watch
 names: {fr: "Veille"}
-version: "1.3.0"
+version: "1.4.0"
 requires: [investigation]
 description: "News items about the objects followed, the sources they come from, and shows with their organizers and exhibitors. Questions: what is new about this company? Which shows are coming, and who exhibits?"
 descriptions: {fr: "Les actualités des objets suivis, les sources d'où elles viennent, et les salons avec leurs organisateurs et leurs exposants. Questions : quoi de neuf sur cette société ? Quels salons arrivent, et qui expose ?"}
@@ -27,12 +28,14 @@ types:
   - key: news_item
     name: News item
     names: {fr: "Actualité"}
+    description: "An article or a release about something the organization follows. What it says is not checked: it is a lead."
+    descriptions: {fr: "Un article ou un communiqué sur une chose suivie par l'organisation. Son contenu n'est pas vérifié : c'est une piste."}
     icon: newspaper
     properties:
       - { key: ref, name: Key, names: {fr: "Clé"}, kind: text, max_len: 2048, required: true, unique: true }
-      - { key: summary, name: Summary, names: {fr: "Résumé"}, kind: text, max_len: 2000 }
+      - { key: summary, name: Summary, names: {fr: "Résumé"}, description: "Short text about the article, often written by an AI. The exact words are in the quoted excerpt.", descriptions: {fr: "Texte court sur l'article, souvent écrit par une IA. Les mots exacts sont dans l'extrait cité."}, kind: text, max_len: 2000 }
       - { key: excerpt, name: Quoted excerpt, names: {fr: "Extrait cité"}, kind: text, max_len: 4000 }
-      - { key: date, name: Date, names: {fr: "Date"}, kind: date, indexed: true }
+      - { key: date, name: Date, names: {fr: "Date"}, description: "Publication date given by the source, not the day it was collected.", descriptions: {fr: "Date de publication donnée par la source, pas le jour de la collecte."}, kind: date, indexed: true }
       - { key: source_url, name: Source, names: {fr: "Source"}, kind: url }
       - { key: lang, name: Language of the source, names: {fr: "Langue de la source"}, kind: text, max_len: 8 }
       - { key: credit, name: Collected through, names: {fr: "Collecté via"}, kind: text, max_len: 255 }
@@ -41,6 +44,8 @@ types:
       - key: state
         name: State
         names: {fr: "État"}
+        description: "Retained is the choice of a person. A flow may only dismiss an item or leave it to validate."
+        descriptions: {fr: "Retenue est le choix d'une personne. Un flow peut seulement l'écarter ou la laisser à valider."}
         kind: enum
         values: [to_validate, retained, dismissed]
         labels: {to_validate: {fr: "À valider", en: "To validate"}, retained: {fr: "Retenue", en: "Kept"}, dismissed: {fr: "Écartée", en: "Dismissed"}}
@@ -49,6 +54,8 @@ types:
   - key: news_source
     name: News source
     names: {fr: "Source d'actualités"}
+    description: "An address the organization reads news from. It does not say the source is reliable."
+    descriptions: {fr: "Une adresse où l'organisation lit des nouvelles. Cela ne dit pas que la source est fiable."}
     icon: globe
     properties:
       - { key: url, name: Address, names: {fr: "Adresse"}, kind: text, max_len: 2048, required: true, unique: true }
@@ -63,6 +70,8 @@ types:
   - key: show
     name: Show
     names: {fr: "Salon"}
+    description: "A trade show or a conference, one per edition when the dates differ."
+    descriptions: {fr: "Un salon ou une conférence, un par édition quand les dates diffèrent."}
     icon: landmark
     properties:
       - { key: start_on, name: Starts on, names: {fr: "Début"}, kind: date, indexed: true }
@@ -75,6 +84,8 @@ link_types:
   - key: item_about
     name: is about
     names: {fr: "porte sur"}
+    description: "The article speaks of this object. A link found by a machine with a doubt is first a proposal."
+    descriptions: {fr: "L'article parle de cet objet. Un lien trouvé par une machine avec un doute est d'abord une proposition."}
     inverse_name: has as news
     inverse_names: {fr: "a pour actualité"}
     from_types: [news_item]
@@ -100,6 +111,8 @@ link_types:
     name: exhibits at
     bundle: target
     names: {fr: "expose à"}
+    description: "The organization has a stand at the show. Being on the visitor list is not exhibiting."
+    descriptions: {fr: "L'organisation a un stand au salon. Être sur la liste des visiteurs n'est pas exposer."}
     inverse_name: has as exhibitor
     inverse_names: {fr: "a pour exposant"}
     from_types: [organization]

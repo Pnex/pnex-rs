@@ -60,7 +60,7 @@
 key: crm
 name: Sales follow-up
 names: {fr: "Suivi commercial"}
-version: "4.9.0"
+version: "4.10.0"
 requires: [prospecting_b2b, watch]
 description: "Opportunities of an account, their stages and qualification, the people involved, activities and follow-up plans, a morning digest. Questions: which opportunities had no activity for two weeks? What is due today? Which criteria are missing on this opportunity?"
 descriptions: {fr: "Les opportunités d'un compte, leurs étapes et leur qualification, les personnes impliquées, les activités et les plans de relance, un digest du matin. Questions : quelles opportunités n'ont eu aucune activité depuis deux semaines ? Qu'y a-t-il à faire aujourd'hui ? Quels critères manquent sur cette opportunité ?"}
@@ -82,6 +82,8 @@ link_types:
     name: is an opportunity with
     bundle: target
     names: {fr: "est une opportunité avec"}
+    description: "The account the sale is made with: one organization per opportunity."
+    descriptions: {fr: "Le compte avec qui la vente se fait : une seule organisation par opportunité."}
     inverse_name: has as opportunity
     inverse_names: {fr: "a pour opportunité"}
     from_types: [opportunity]
@@ -90,6 +92,8 @@ link_types:
   - key: involved_in
     name: is involved in
     names: {fr: "est impliqué dans"}
+    description: "A person of the customer who takes part in the decision, with the role they play in it."
+    descriptions: {fr: "Une personne du client qui prend part à la décision, avec le rôle qu'elle y joue."}
     inverse_name: involves
     inverse_names: {fr: "implique"}
     from_types: [person]
@@ -105,6 +109,8 @@ link_types:
   - key: owned_by
     name: is carried by
     names: {fr: "est portée par"}
+    description: "The seller who answers for the opportunity or the lead, inside the organization. It is not the contact of the customer."
+    descriptions: {fr: "Le vendeur qui répond de l'opportunité ou de la piste, dans l'organisation. Ce n'est pas le contact du client."}
     inverse_name: carries
     inverse_names: {fr: "porte"}
     from_types: [opportunity, lead]
@@ -113,6 +119,8 @@ link_types:
   - key: comes_from
     name: comes from
     names: {fr: "est issue de"}
+    description: "What the opportunity started from: a lead, a meeting or a sales signal."
+    descriptions: {fr: "Ce dont l'opportunité est partie : une piste, un rendez-vous ou un signal d'affaires."}
     inverse_name: led to
     inverse_names: {fr: "a donné"}
     from_types: [opportunity]
@@ -641,11 +649,15 @@ types:
   - key: opportunity
     name: Opportunity
     names: {fr: "Opportunité"}
+    description: "One possible sale followed with one account, from the first talk to won or lost. A contact nobody has talked to yet is a lead, not an opportunity."
+    descriptions: {fr: "Une vente possible suivie avec un compte, du premier échange jusqu'à gagnée ou perdue. Un contact à qui personne n'a encore parlé est une piste, pas une opportunité."}
     icon: flag
     properties:
       - key: stage
         name: Stage
         names: {fr: "Étape"}
+        description: "Where the sale stands. Won and lost are final; the other stages are open. A person moves it, never a flow."
+        descriptions: {fr: "Où en est la vente. Gagnée et perdue sont finales ; les autres étapes sont ouvertes. Une personne la change, jamais un flow."}
         kind: enum
         values: [discovery, qualification, proposal, negotiation, won, lost]
         labels: {discovery: {fr: "Découverte", en: "Discovery"}, qualification: {fr: "Qualification", en: "Qualification"}, proposal: {fr: "Proposition", en: "Proposal"}, negotiation: {fr: "Négociation", en: "Negotiation"}, won: {fr: "Gagnée", en: "Won"}, lost: {fr: "Perdue", en: "Lost"}}
@@ -658,11 +670,11 @@ types:
           closed_values: [won, lost]
           funnel: [discovery, qualification, proposal, negotiation, won]
       # Written by the server from the stage (crm.md D723).
-      - { key: stage_entered_on, name: In this stage since, names: {fr: "Dans cette étape depuis"}, kind: date, indexed: true }
-      - { key: closed_on, name: Closed on, names: {fr: "Clôturée le"}, kind: date, indexed: true }
-      - { key: amount, name: Amount, names: {fr: "Montant"}, kind: money }
-      - { key: probability, name: Probability (%), names: {fr: "Probabilité (%)"}, kind: number, min: 0, max: 100 }
-      - { key: expected_close, name: Expected close, names: {fr: "Clôture prévue"}, kind: date, indexed: true }
+      - { key: stage_entered_on, name: In this stage since, names: {fr: "Dans cette étape depuis"}, description: "Day the opportunity entered its current stage, written by the server. It is not the creation date.", descriptions: {fr: "Jour d'entrée dans l'étape actuelle, écrit par le serveur. Ce n'est pas la date de création."}, kind: date, indexed: true }
+      - { key: closed_on, name: Closed on, names: {fr: "Clôturée le"}, description: "Day the opportunity was won or lost, written by the server. Empty while it is open. It dates the revenue won.", descriptions: {fr: "Jour où l'opportunité a été gagnée ou perdue, écrit par le serveur. Vide tant qu'elle est ouverte. Elle date le CA gagné."}, kind: date, indexed: true }
+      - { key: amount, name: Amount, names: {fr: "Montant"}, description: "Value of the sale as estimated by the seller, then as agreed. The field does not say whether tax is included. It is not an invoiced amount.", descriptions: {fr: "Valeur de la vente estimée par le vendeur, puis convenue. Le champ ne dit pas si la taxe est comprise. Ce n'est pas un montant facturé."}, kind: money }
+      - { key: probability, name: Probability (%), names: {fr: "Probabilité (%)"}, description: "Chance of winning given by the seller, from 0 to 100. The forecast multiplies the amount by it. Empty means nobody gave one: never assume a value from the stage.", descriptions: {fr: "Chance de gagner donnée par le vendeur, de 0 à 100. La prévision multiplie le montant par elle. Vide : personne ne l'a donnée, ne jamais la déduire de l'étape."}, kind: number, min: 0, max: 100 }
+      - { key: expected_close, name: Expected close, names: {fr: "Clôture prévue"}, description: "Day the seller expects the decision. A forecast, not the real closing day.", descriptions: {fr: "Jour où le vendeur attend la décision. Une prévision, pas le jour réel de clôture."}, kind: date, indexed: true }
       - key: source
         name: Source
         names: {fr: "Source"}
@@ -674,32 +686,38 @@ types:
       - key: loss_category
         name: Kind of loss
         names: {fr: "Type de perte"}
+        description: "Why the sale was lost, for the statistics. The reason in words is in the reason lost."
+        descriptions: {fr: "Pourquoi la vente est perdue, pour les statistiques. La raison en toutes lettres est dans le motif de perte."}
         kind: enum
         values: [price, competitor, no_budget, no_decision, timing, other]
         labels: {price: {fr: "Prix", en: "Price"}, competitor: {fr: "Concurrent", en: "Competitor"}, no_budget: {fr: "Pas de budget", en: "No budget"}, no_decision: {fr: "Pas de décision", en: "No decision"}, timing: {fr: "Calendrier", en: "Timing"}, other: {fr: "Autre", en: "Other"}}
         indexed: true
       - { key: loss_reason, name: Reason lost, names: {fr: "Motif de perte"}, kind: text, max_len: 1000 }
-      - { key: last_activity, name: Last activity, names: {fr: "Dernière activité"}, kind: date_time, indexed: true }
-      - { key: missing_criteria, name: Missing criteria, names: {fr: "Critères manquants"}, kind: text, max_len: 2000 }
-      - { key: follow_up_started_on, name: Follow-up started on, names: {fr: "Relances lancées le"}, kind: date, indexed: true }
+      - { key: last_activity, name: Last activity, names: {fr: "Dernière activité"}, description: "Time of the latest activity done on the opportunity, written by a flow. An opportunity with no activity yet starts from the day the flow first saw it.", descriptions: {fr: "Heure de la dernière activité faite sur l'opportunité, écrite par un flow. Une opportunité sans activité part du jour où le flow l'a vue."}, kind: date_time, indexed: true }
+      - { key: missing_criteria, name: Missing criteria, names: {fr: "Critères manquants"}, description: "Active criteria required up to the current stage and not valid yet, one per line, written by a flow. Empty means nothing is missing.", descriptions: {fr: "Critères actifs exigés jusqu'à l'étape actuelle et pas encore valides, un par ligne, écrits par un flow. Vide : rien ne manque."}, kind: text, max_len: 2000 }
+      - { key: follow_up_started_on, name: Follow-up started on, names: {fr: "Relances lancées le"}, description: "Day the follow-up plan started for the opportunity, written by a flow. Empty means the plan has not started.", descriptions: {fr: "Jour où le plan de relance a démarré pour l'opportunité, écrit par un flow. Vide : le plan n'a pas démarré."}, kind: date, indexed: true }
       # Written by the convert flow (`lead:<lead id>`): a second convert finds it.
-      - { key: ref, name: Key, names: {fr: "Clé"}, kind: text, max_len: 255, unique: true }
+      - { key: ref, name: Key, names: {fr: "Clé"}, description: "Technical key written by the conversion of a lead (lead:<id>). Not a number to show a customer.", descriptions: {fr: "Clé technique écrite par la conversion d'une piste (lead:<id>). Pas un numéro à montrer à un client."}, kind: text, max_len: 255, unique: true }
   # A target of the organization over a period; the figures are written by the
   # flow "CRM · target progress" (crm.md D725).
   - key: sales_target
     name: Sales target
     names: {fr: "Objectif commercial"}
+    description: "The amount the organization wants to win over a period. It is compared with the opportunities won in that period."
+    descriptions: {fr: "Le montant que l'organisation veut gagner sur une période. Il se compare aux opportunités gagnées dans cette période."}
     icon: flag
     properties:
       - { key: start_on, name: From, names: {fr: "Du"}, kind: date, required: true, indexed: true }
       - { key: end_on, name: To, names: {fr: "Au"}, kind: date, required: true, indexed: true }
       - { key: amount, name: Target amount, names: {fr: "Montant visé"}, kind: money, required: true }
-      - { key: won_amount, name: Won amount, names: {fr: "CA gagné"}, kind: money }
-      - { key: reached, name: Reached (%), names: {fr: "Atteint (%)"}, kind: number }
-      - { key: other_currency_wins, name: Wins in another currency, names: {fr: "Gains en autre devise"}, kind: number }
+      - { key: won_amount, name: Won amount, names: {fr: "CA gagné"}, description: "Total of the opportunities won in the period, in the currency of the target only, written by a flow.", descriptions: {fr: "Total des opportunités gagnées dans la période, dans la devise de l'objectif seulement, écrit par un flow."}, kind: money }
+      - { key: reached, name: Reached (%), names: {fr: "Atteint (%)"}, description: "Won amount divided by target amount, in percent. It can pass 100.", descriptions: {fr: "CA gagné divisé par le montant visé, en pourcentage. Il peut dépasser 100."}, kind: number }
+      - { key: other_currency_wins, name: Wins in another currency, names: {fr: "Gains en autre devise"}, description: "How many other currencies have wins in the period. These wins are never converted nor added to the won amount.", descriptions: {fr: "Nombre d'autres devises qui ont des gains dans la période. Ces gains ne sont jamais convertis ni ajoutés au CA gagné."}, kind: number }
   - key: lead
     name: Lead
     names: {fr: "Piste"}
+    description: "A contact or a request not worked yet, before any opportunity. Converting it creates the opportunity; the lead stays as its origin."
+    descriptions: {fr: "Un contact ou une demande pas encore travaillé, avant toute opportunité. La conversion crée l'opportunité ; la piste reste comme son origine."}
     icon: user
     # The title usually names the contact.
     title_classification: personal
@@ -746,6 +764,8 @@ types:
   - key: quote
     name: Quote
     names: {fr: "Devis"}
+    description: "A priced offer sent to a customer, followed here. It is not a sale: only an accepted quote was agreed."
+    descriptions: {fr: "Une offre chiffrée envoyée à un client, suivie ici. Ce n'est pas une vente : seul un devis accepté a été convenu."}
     icon: file-text
     properties:
       - { key: ref, name: Number, names: {fr: "Numéro"}, kind: text, max_len: 64, required: true, unique: true }
@@ -758,13 +778,15 @@ types:
         colors: { draft: gray, sent: blue, accepted: green, refused: red, expired: amber }
         required: true
         indexed: true
-      - { key: amount, name: Amount excl. tax, names: {fr: "Montant HT"}, kind: money }
+      - { key: amount, name: Amount excl. tax, names: {fr: "Montant HT"}, description: "Amount without tax. Never compare it with the amount of an invoice, which includes tax.", descriptions: {fr: "Montant hors taxes. Ne jamais le comparer au montant d'une facture, qui est taxes comprises."}, kind: money }
       - { key: issued_on, name: Issued on, names: {fr: "Émis le"}, kind: date }
       - { key: valid_until, name: Valid until, names: {fr: "Valable jusqu'au"}, kind: date, indexed: true }
       - { key: content, name: Content, names: {fr: "Contenu"}, kind: text, max_len: 4000 }
   - key: invoice
     name: Invoice
     names: {fr: "Facture"}
+    description: "The follow-up of an invoice issued by the organization's billing tool, which holds the legal document."
+    descriptions: {fr: "Le suivi d'une facture émise par l'outil de facturation de l'organisation, qui détient le document légal."}
     icon: landmark
     properties:
       - { key: ref, name: Number, names: {fr: "Numéro"}, kind: text, max_len: 64, required: true, unique: true }
@@ -777,8 +799,8 @@ types:
         colors: { issued: blue, partially_paid: amber, paid: green, overdue: red, cancelled: gray }
         required: true
         indexed: true
-      - { key: amount, name: Amount incl. tax, names: {fr: "Montant TTC"}, kind: money }
-      - { key: paid_amount, name: Paid, names: {fr: "Payé"}, kind: money }
+      - { key: amount, name: Amount incl. tax, names: {fr: "Montant TTC"}, description: "Amount to pay, tax included. Never compare it with the amount of a quote, which is without tax.", descriptions: {fr: "Montant à payer, taxes comprises. Ne jamais le comparer au montant d'un devis, qui est hors taxes."}, kind: money }
+      - { key: paid_amount, name: Paid, names: {fr: "Payé"}, description: "Part of the amount already paid. The rest due is the amount minus this one.", descriptions: {fr: "Part du montant déjà payée. Le reste dû est le montant moins celui-ci."}, kind: money }
       - { key: issued_on, name: Issued on, names: {fr: "Émise le"}, kind: date }
       - { key: due_on, name: Due on, names: {fr: "Échéance"}, kind: date, indexed: true }
       - { key: paid_on, name: Paid on, names: {fr: "Payée le"}, kind: date }
@@ -786,12 +808,16 @@ types:
   - key: qualification_criterion
     name: Qualification criterion
     names: {fr: "Critère de qualification"}
+    description: "One question the organization must have answered about an opportunity from a given stage."
+    descriptions: {fr: "Une question dont l'organisation doit avoir la réponse sur une opportunité à partir d'une étape donnée."}
     icon: tag
     properties:
       - { key: description, name: Description, names: {fr: "Description"}, kind: text, max_len: 2000 }
       - key: stage
         name: Required from stage
         names: {fr: "Exigé à partir de l'étape"}
+        description: "First stage that requires the criterion. It stays required in the later stages."
+        descriptions: {fr: "Première étape qui exige le critère. Il reste exigé aux étapes suivantes."}
         kind: enum
         values: [discovery, qualification, proposal, negotiation]
         labels: {discovery: {fr: "Découverte", en: "Discovery"}, qualification: {fr: "Qualification", en: "Qualification"}, proposal: {fr: "Proposition", en: "Proposal"}, negotiation: {fr: "Négociation", en: "Negotiation"}}
@@ -801,9 +827,11 @@ types:
   - key: follow_up_step
     name: Follow-up step
     names: {fr: "Étape de relance"}
+    description: "One step of the organization's follow-up plan, a model. The activity to do for an opportunity is created from it."
+    descriptions: {fr: "Une étape du plan de relance de l'organisation, un modèle. L'activité à faire pour une opportunité est créée à partir d'elle."}
     icon: workflow
     properties:
-      - { key: day, name: Day, names: {fr: "Jour"}, kind: number, min: 0, max: 365, required: true }
+      - { key: day, name: Day, names: {fr: "Jour"}, description: "Number of days after the start of the plan when the activity is due.", descriptions: {fr: "Nombre de jours après le démarrage du plan où l'activité est à faire."}, kind: number, min: 0, max: 365, required: true }
       - key: kind
         name: Activity
         names: {fr: "Activité"}
@@ -816,6 +844,8 @@ types:
   - key: activity
     name: Activity
     names: {fr: "Activité"}
+    description: "One action with a contact or for an opportunity, done or still to do: its state says which."
+    descriptions: {fr: "Une action avec un contact ou pour une opportunité, faite ou encore à faire : son état le dit."}
     icon: book
     # The title and text of a mail activity are the correspondent's words.
     title_classification: personal
@@ -838,7 +868,7 @@ types:
         colors: { to_do: amber, done: green, cancelled: gray }
         required: true
         indexed: true
-      - { key: due_on, name: Due on, names: {fr: "Échéance"}, kind: date, indexed: true }
+      - { key: due_on, name: Due on, names: {fr: "Échéance"}, description: "Day the activity must be done. It says nothing of whether it was done.", descriptions: {fr: "Jour où l'activité doit être faite. Il ne dit pas si elle l'a été."}, kind: date, indexed: true }
       - { key: done_at, name: Done at, names: {fr: "Faite le"}, kind: date_time }
       - key: direction
         name: Direction
@@ -846,14 +876,14 @@ types:
         kind: enum
         values: [inbound, outbound]
         labels: {inbound: {fr: "Entrant", en: "Incoming"}, outbound: {fr: "Sortant", en: "Outgoing"}}
-      - { key: content, name: Content, names: {fr: "Contenu"}, kind: text, max_len: 50000, classification: personal, final_of: draft, final_by: author_email }
+      - { key: content, name: Content, names: {fr: "Contenu"}, description: "The final words: the mail as sent, the notes of the meeting. For an activity to do, the instruction to follow.", descriptions: {fr: "Le texte final : le mail tel qu'envoyé, les notes du rendez-vous. Pour une activité à faire, la consigne à suivre."}, kind: text, max_len: 50000, classification: personal, final_of: draft, final_by: author_email }
       - { key: author_email, name: Author e-mail, names: {fr: "E-mail de l'auteur"}, kind: text, max_len: 255, classification: personal }
       - { key: ai_input, name: AI input, names: {fr: "Entrée de l'IA"}, kind: text, max_len: 20000, classification: personal, input_of: draft }
       - { key: context, name: Context, names: {fr: "Contexte"}, kind: text, max_len: 1000, classification: personal }
-      - { key: draft, name: Draft, names: {fr: "Brouillon"}, kind: text, max_len: 4000, classification: personal }
-      - { key: replied, name: Replied, names: {fr: "A obtenu une réponse"}, kind: bool, indexed: true }
+      - { key: draft, name: Draft, names: {fr: "Brouillon"}, description: "Text proposed by an AI, never what was sent. The final text is the content.", descriptions: {fr: "Texte proposé par une IA, jamais ce qui a été envoyé. Le texte final est le contenu."}, kind: text, max_len: 4000, classification: personal }
+      - { key: replied, name: Replied, names: {fr: "A obtenu une réponse"}, description: "Whether the contact answered after the activity was done, written by a flow.", descriptions: {fr: "Indique si le contact a répondu après l'activité, écrit par un flow."}, kind: bool, indexed: true }
       - { key: outbox_mail, name: Outbox mail, names: {fr: "Mail en boîte d'envoi"}, kind: text, max_len: 64 }
-      - { key: reported, name: Reported, names: {fr: "Reportée"}, kind: bool, indexed: true }
+      - { key: reported, name: Reported, names: {fr: "Reportée"}, description: "Technical mark of the flow that moves the last activity of the opportunity. It says nothing of the customer.", descriptions: {fr: "Marque technique du flow qui avance la dernière activité de l'opportunité. Elle ne dit rien du client."}, kind: bool, indexed: true }
 functions:
   - name: crm_cadence_start
     language: starlark

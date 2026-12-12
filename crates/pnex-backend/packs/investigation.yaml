@@ -35,10 +35,11 @@
 # finds people, identities, statements, evidence and links by role.
 # Since 3.2.0 `member_of`, `employs`, `published_by`, `appears_in`, `located_at` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
+# Since 3.3.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
 key: investigation
 name: Investigation
 names: {fr: "Enquête"}
-version: "3.2.0"
+version: "3.3.0"
 description: People, organizations, events with approximate dates, sourced claims and hypotheses — for cases, newsrooms and root-cause analyses.
 descriptions: {fr: "Personnes, organisations, événements datés au plus juste, affirmations sourcées et hypothèses — pour les enquêtes, les rédactions et les analyses de cause racine."}
 types:
@@ -46,12 +47,14 @@ types:
     role: person
     name: Person
     names: {fr: "Personne"}
+    description: "A human being known to the organization. A contact read in a file or a list is not a person until somebody works it."
+    descriptions: {fr: "Un être humain connu de l'organisation. Un contact lu dans un fichier ou une liste n'est pas une personne tant que personne ne le travaille."}
     icon: user
     may_be_contained_in: [folder]
     title_classification: personal
     properties:
       - { key: aliases, name: Aliases, names: {fr: "Alias"}, kind: text, max_len: 1000, classification: personal }
-      - { key: role_label, name: Role, names: {fr: "Rôle"}, kind: text, max_len: 255, classification: personal }
+      - { key: role_label, name: Role, names: {fr: "Rôle"}, description: "Role in words, as the organization describes the person. It never states a legal qualification or a guilt.", descriptions: {fr: "Rôle en toutes lettres, tel que l'organisation décrit la personne. Il n'affirme jamais une qualification juridique ni une culpabilité."}, kind: text, max_len: 255, classification: personal }
       - { key: wikidata, name: Wikidata, names: {fr: "Wikidata"}, kind: text, max_len: 32, indexed: true }
       - { key: location, name: Location, names: {fr: "Position"}, kind: geo_point, classification: personal }
       - { key: notes, name: Notes, names: {fr: "Notes"}, kind: text, max_len: 2000, classification: personal }
@@ -59,6 +62,8 @@ types:
     role: organization
     name: Organization
     names: {fr: "Organisation"}
+    description: "A company, a public body, an association or any other group. Customers, suppliers and competitors are all this type: links and statuses tell them apart."
+    descriptions: {fr: "Une société, un organisme public, une association ou tout autre groupe. Clients, fournisseurs et concurrents sont tous de ce type : les liens et statuts les distinguent."}
     icon: building
     may_be_contained_in: [folder]
     properties:
@@ -75,6 +80,8 @@ types:
     role: place
     name: Place
     names: {fr: "Lieu"}
+    description: "A place that matters by itself, with an address or a zone. A company site is a point on the map instead."
+    descriptions: {fr: "Un lieu qui compte en lui-même, avec une adresse ou une zone. Un site de société est plutôt un point sur la carte."}
     icon: map-pin
     may_be_contained_in: [folder]
     properties:
@@ -86,17 +93,21 @@ types:
     role: piece
     name: Piece
     names: {fr: "Pièce"}
+    description: "An exhibit: it wraps a source (a file, a page) so claims can cite it. It proves where something was read, not that it is true."
+    descriptions: {fr: "Une pièce : elle enveloppe une source (fichier, page) pour que des affirmations la citent. Elle prouve où une chose a été lue, pas qu'elle est vraie."}
     icon: book
     may_be_contained_in: [folder]
     properties:
       - { key: source_url, name: Source URL, names: {fr: "URL de la source"}, kind: url }
-      - { key: captured_at, name: Captured at, names: {fr: "Capturée le"}, kind: date_time }
+      - { key: captured_at, name: Captured at, names: {fr: "Capturée le"}, description: "When the source was captured, not when it was published.", descriptions: {fr: "Moment de la capture de la source, pas de sa publication."}, kind: date_time }
       - { key: sha256, name: SHA-256, names: {fr: "SHA-256"}, kind: text, max_len: 64 }
       - { key: notes, name: Notes, names: {fr: "Notes"}, kind: text, max_len: 2000 }
   - key: claim
     role: claim
     name: Claim
     names: {fr: "Affirmation"}
+    description: "Something a source asserts, with its degree of confirmation. It is not a fact: read its status first."
+    descriptions: {fr: "Ce qu'une source affirme, avec son degré de confirmation. Ce n'est pas un fait : lire d'abord son statut."}
     icon: tag
     may_be_contained_in: [folder]
     properties:
@@ -104,6 +115,8 @@ types:
       - key: status
         name: Status
         names: {fr: "Statut"}
+        description: "Corroborated needs two origins, or one with a written justification. Unverified means nobody confirmed it."
+        descriptions: {fr: "Corroborée exige deux origines, ou une seule avec une justification écrite. Non vérifiée : personne ne l'a confirmée."}
         kind: enum
         values: [unverified, corroborated, contested, refuted]
         labels: {unverified: {fr: "Non vérifiée", en: "Unverified"}, corroborated: {fr: "Corroborée", en: "Corroborated"}, contested: {fr: "Contestée", en: "Contested"}, refuted: {fr: "Réfutée", en: "Refuted"}}
@@ -112,12 +125,16 @@ types:
       - key: source_reliability
         name: Source reliability
         names: {fr: "Fiabilité de la source"}
+        description: "Grade of the source, from A (reliable) to E (unreliable). F means it cannot be judged, not that it is the worst."
+        descriptions: {fr: "Note de la source, de A (fiable) à E (non fiable). F veut dire impossible à juger, pas la pire note."}
         kind: enum
         values: [A, B, C, D, E, F]
         labels: {A: {fr: "A — fiable", en: "A — reliable"}, B: {fr: "B — plutôt fiable", en: "B — usually reliable"}, C: {fr: "C — assez fiable", en: "C — fairly reliable"}, D: {fr: "D — peu fiable", en: "D — not usually reliable"}, E: {fr: "E — non fiable", en: "E — unreliable"}, F: {fr: "F — inconnue", en: "F — cannot be judged"}}
       - key: information_credibility
         name: Information credibility
         names: {fr: "Crédibilité de l'information"}
+        description: "Grade of the information, from 1 (confirmed) to 5 (improbable). 6 means it cannot be judged, not that it is the worst."
+        descriptions: {fr: "Note de l'information, de 1 (confirmée) à 5 (improbable). 6 veut dire impossible à juger, pas la pire note."}
         kind: enum
         values: ["1", "2", "3", "4", "5", "6"]
         labels: {"1": {fr: "1 — confirmée", en: "1 — confirmed"}, "2": {fr: "2 — probable", en: "2 — probably true"}, "3": {fr: "3 — possible", en: "3 — possibly true"}, "4": {fr: "4 — douteuse", en: "4 — doubtful"}, "5": {fr: "5 — improbable", en: "5 — improbable"}, "6": {fr: "6 — invérifiable", en: "6 — cannot be judged"}}
@@ -126,6 +143,8 @@ types:
     role: hypothesis
     name: Hypothesis
     names: {fr: "Hypothèse"}
+    description: "An explanation under test. Claims support or contradict it; retained is the choice of a person."
+    descriptions: {fr: "Une explication à l'épreuve. Des affirmations la soutiennent ou la contredisent ; retenue est le choix d'une personne."}
     icon: globe
     may_be_contained_in: [folder]
     properties:
@@ -142,6 +161,8 @@ types:
     role: statement
     name: Statement
     names: {fr: "Déclaration"}
+    description: "Words quoted exactly from a media, said by a person. It is proof that they were said, not that they are true."
+    descriptions: {fr: "Des mots cités exactement depuis un média, dits par une personne. C'est la preuve qu'ils ont été dits, pas qu'ils sont vrais."}
     icon: radio
     may_be_contained_in: [folder]
     properties:
@@ -153,6 +174,8 @@ types:
       - key: stance
         name: Stance
         names: {fr: "Position"}
+        description: "Position taken in the quote on its subject. None means the quote takes no side."
+        descriptions: {fr: "Position prise dans la citation sur son sujet. Aucune : la citation ne prend pas parti."}
         kind: enum
         values: [for, against, nuanced, none]
         labels: {for: {fr: "Pour", en: "For"}, against: {fr: "Contre", en: "Against"}, nuanced: {fr: "Nuancé", en: "Nuanced"}, none: {fr: "Aucune", en: "None"}}
@@ -160,6 +183,8 @@ types:
     role: identifier
     name: Identifier
     names: {fr: "Identifiant"}
+    description: "A phone number, an e-mail, a plate or an account. Several people may use the same one: sharing it does not make them the same person."
+    descriptions: {fr: "Un téléphone, un e-mail, une plaque ou un compte. Plusieurs personnes peuvent l'utiliser : le partager n'en fait pas la même personne."}
     icon: tag
     may_be_contained_in: [folder]
     title_classification: personal
@@ -197,6 +222,8 @@ link_types:
     name: is located at
     bundle: target
     names: {fr: "se trouve à"}
+    description: "Where the thing was during the dates of the link. The kind says whether it was seen, lives or is registered there."
+    descriptions: {fr: "Où la chose se trouvait pendant les dates du lien. La nature dit si elle y a été vue, y vit ou y est enregistrée."}
     inverse_name: is the location of
     inverse_names: {fr: "est l'emplacement de"}
     from_types: "*"
@@ -211,6 +238,8 @@ link_types:
   - key: before
     name: happened before
     names: {fr: "a eu lieu avant"}
+    description: "The order of two events, when their dates do not give it. It does not say that one caused the other."
+    descriptions: {fr: "L'ordre de deux événements, quand leurs dates ne le donnent pas. Il ne dit pas que l'un a causé l'autre."}
     inverse_name: happened after
     inverse_names: {fr: "a eu lieu après"}
     from_types: [event]
@@ -247,6 +276,8 @@ link_types:
     role: owns
     name: owns
     names: {fr: "possède"}
+    description: "A holding with its share, when known. An empty share is unknown, not zero."
+    descriptions: {fr: "Une détention avec sa part, si elle est connue. Une part vide est inconnue, pas nulle."}
     inverse_name: is owned by
     inverse_names: {fr: "appartient à"}
     from_types: [person, organization]
@@ -261,6 +292,8 @@ link_types:
     role: knows
     name: knows
     names: {fr: "connaît"}
+    description: "The two people are in contact according to the source. It says nothing of how close they are."
+    descriptions: {fr: "Les deux personnes sont en relation selon la source. Cela ne dit rien de leur proximité."}
     inverse_name: is known by
     inverse_names: {fr: "est connu de"}
     from_types: [person]
@@ -319,6 +352,8 @@ link_types:
     name: is published by
     bundle: target
     names: {fr: "publié par"}
+    description: "Who made the piece or the media public. It is not who speaks in it."
+    descriptions: {fr: "Qui a rendu public la pièce ou le média. Ce n'est pas qui y parle."}
     inverse_name: published
     inverse_names: {fr: "a publié"}
     from_types: [piece, media_asset]
@@ -346,6 +381,8 @@ link_types:
     role: supports
     name: supports
     names: {fr: "étaye"}
+    description: "The claim makes the hypothesis more likely. It does not prove it."
+    descriptions: {fr: "L'affirmation rend l'hypothèse plus probable. Elle ne la prouve pas."}
     inverse_name: is supported by
     inverse_names: {fr: "est étayé par"}
     from_types: [claim]

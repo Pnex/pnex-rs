@@ -98,6 +98,7 @@ Rules:
 | `notifications` | `@notifications` | SMTP channel tested from its form: the mail lands in mailcrab |
 | `settings` | `@settings` | secrets (value never shown back), organizations create/delete |
 | `search` | `@search @i18n` | sidebar search finds a function and deep-links to its editor |
+| `data-catalog` | `@ontology @i18n` | data_catalog pack; sheet of a Table with its longest texts, desktop and phone; global search opens the Table; an access team names its organizational unit; definitions written in the type editor, shown on the object and in its form |
 | `ontology` | `@ontology @i18n` | maintenance pack; pump created from the typed form (required field refused locally), `feeds` link opened, graph, link closed then found in the history; type editor saves a new version; packs tab; global search opens an object page; type dashboard drawn for a picked object |
 | `pages` | `@pages` | page written with Markdown shortcuts, live sync with a second tab, reload, named versions (diff, restore), anchored comment + reply + resolve, Markdown export, delete |
 | `map` | `@map` | POI placed by clicking the map, drawer, delete |

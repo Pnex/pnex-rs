@@ -20,10 +20,11 @@
 # Since 3.0.0 the model answers YES, NO or MAYBE (breaking).
 # Since 3.1.0 `has_website` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
+# Since 3.2.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
 key: web_presence
 name: Web presence
 names: {fr: "Présence web"}
-version: "3.1.0"
+version: "3.2.0"
 requires: [companies]
 description: "The website of each organization: candidates found by search or from e-mail domains, checked on the site itself, confirmed by a human before any crawl."
 descriptions: {fr: "Le site web de chaque organisation : candidats trouvés par recherche ou par le domaine des e-mails, vérifiés sur le site lui-même, confirmés par un humain avant tout parcours."}
@@ -57,6 +58,8 @@ types:
   - key: website
     name: Website
     names: {fr: "Site web"}
+    description: "A website found for an organization. Whether it is the right one is said by the link."
+    descriptions: {fr: "Un site web trouvé pour une organisation. Le lien dit si c'est le bon."}
     icon: globe
     may_be_contained_in: [folder]
     properties:
@@ -64,7 +67,7 @@ types:
       - { key: domain, name: Domain, names: {fr: "Domaine"}, kind: text, max_len: 255, unique: true }
       - { key: last_crawl, name: Last crawl, names: {fr: "Dernier parcours"}, kind: date_time }
       - { key: listed_pages, name: Listed pages, names: {fr: "Pages listées"}, kind: number, min: 0 }
-      - { key: relevant_pages, name: Relevant pages, names: {fr: "Pages pertinentes"}, kind: number, min: 0 }
+      - { key: relevant_pages, name: Relevant pages, names: {fr: "Pages pertinentes"}, description: "Number of pages kept by the filter of the crawl, among the listed ones.", descriptions: {fr: "Nombre de pages gardées par le filtre de la collecte, parmi les pages listées."}, kind: number, min: 0 }
       - { key: crawl_state, name: Collection status, names: {fr: "État de la collecte"}, kind: enum, values: [ok, blocked, unreachable, empty], labels: {ok: {fr: "OK", en: "OK"}, blocked: {fr: "Bloqué", en: "Blocked"}, unreachable: {fr: "Inaccessible", en: "Unreachable"}, empty: {fr: "Vide", en: "Empty"}}, indexed: true }
       - { key: capture, name: Capture (media id), names: {fr: "Capture (id média)"}, kind: text, max_len: 36 }
 link_types:
@@ -72,16 +75,18 @@ link_types:
     name: has as website
     bundle: source
     names: {fr: "a pour site"}
+    description: "The site belongs to the organization. The link keeps the proofs found on the site and its score."
+    descriptions: {fr: "Le site est celui de l'organisation. Le lien garde les preuves trouvées sur le site et son score."}
     inverse_name: is the website of
     inverse_names: {fr: "est le site de"}
     from_types: [organization]
     to_types: [website]
     attributes:
-      - { key: score, name: Score, names: {fr: "Score"}, kind: number, min: 0, max: 100 }
+      - { key: score, name: Score, names: {fr: "Score"}, description: "Certainty computed from the proofs, from 0 to 100. It does not rate the quality of the site.", descriptions: {fr: "Certitude calculée à partir des preuves, de 0 à 100. Ce n'est pas une note de qualité du site."}, kind: number, min: 0, max: 100 }
       - { key: siren_proof, name: SIREN found on the site, names: {fr: "SIREN trouvé sur le site"}, kind: bool }
       - { key: nda_proof, name: Declaration number found, names: {fr: "NDA trouvé sur le site"}, kind: bool }
       - { key: address_proof, name: Address found, names: {fr: "Adresse trouvée sur le site"}, kind: bool }
-      - { key: llm_opinion, name: Model opinion, names: {fr: "Avis du modèle"}, kind: text, max_len: 2000 }
+      - { key: llm_opinion, name: Model opinion, names: {fr: "Avis du modèle"}, description: "Opinion of an AI (YES, NO or MAYBE). It is never a proof by itself.", descriptions: {fr: "Avis d'une IA (YES, NO ou MAYBE). Ce n'est jamais une preuve à lui seul."}, kind: text, max_len: 2000 }
       - { key: query, name: Query, names: {fr: "Requête"}, kind: text, max_len: 400 }
       - { key: rank, name: Rank, names: {fr: "Rang"}, kind: number, min: 1 }
       - { key: provider, name: Provider, names: {fr: "Fournisseur"}, kind: text, max_len: 255 }

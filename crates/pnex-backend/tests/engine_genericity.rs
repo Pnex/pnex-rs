@@ -50,6 +50,7 @@ const COUPLED: &[(&str, &[&str], &str)] = &[
         &[
             "person",
             "organization",
+            "org_unit",
             "place",
             "identifier",
             "statement",

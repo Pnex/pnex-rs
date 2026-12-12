@@ -125,6 +125,7 @@ pub async fn update(
         org_id,
         &scope,
         row.pack_key.as_deref(),
+        (&input.def.description, &input.def.descriptions),
         &input.def.attributes,
     )
     .await?;

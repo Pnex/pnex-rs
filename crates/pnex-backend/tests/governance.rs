@@ -73,6 +73,7 @@ async fn call(
         "POST" => server.post(path),
         "DELETE" => server.delete(path),
         "PUT" => server.put(path),
+        "PATCH" => server.patch(path),
         _ => unreachable!(),
     }
     .add_header("Authorization", format!("Bearer {token}"))
@@ -640,6 +641,117 @@ async fn a_pipeline_run_needs_a_cleared_starter() {
         .await;
         let (s, r) = call(&server, a, org, "POST", &runs, None).await;
         assert_eq!(s, 202, "{r}");
+    })
+    .await;
+}
+
+/// A Table is an ontology object (catalog.md D1189): described, answered for by a unit of
+/// the company, which is not an access team, put in a domain and tied to a term; search finds it. Marked, it is hidden with its
+/// Table, and the global search tells no title of a marked object (SEC-109).
+#[tokio::test]
+#[serial]
+async fn a_table_is_described_in_the_catalog_and_hidden_when_marked() {
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        common::join_org(&server, &env.alice, &env.bob, org, "bob@example.com", "member").await;
+        let (a, b) = (env.alice.as_str(), env.bob.as_str());
+        for pack in ["investigation", "data_catalog"] {
+            let (s, r) = call(&server, a, org, "POST", &format!("/api/v1/ontology/packs/{pack}/install"), None).await;
+            assert!(s < 300, "{pack}: {r}");
+        }
+        let id = table(&server, a, org, "Customer orders").await;
+        let (s, obj) = call(&server, b, org, "GET", &format!("/api/v1/ontology/resolve/dataset/{id}"), None).await;
+        assert_eq!((s, obj["title"].as_str()), (200, Some("Customer orders")), "{obj}");
+        let obj_id = obj["id"].as_str().unwrap().to_string();
+        let one = format!("/api/v1/ontology/objects/{obj_id}");
+
+        let (s, o) = call(&server, a, org, "PUT", &one, Some(json!({
+            "type_key": "dataset", "title": "Customer orders",
+            "properties": { "description": "One row per order" }, "expected_version": obj["version"] }))).await;
+        assert_eq!(s, 200, "{o}");
+        assert_eq!(o["properties"]["description"], "One row per order", "{o}");
+
+        let mk = |type_key: &str, title: &str, properties: Value| json!({ "type_key": type_key, "title": title, "properties": properties });
+        let (s, domain) = call(&server, a, org, "POST", "/api/v1/ontology/objects", Some(mk("data_domain", "Sales", json!({})))).await;
+        assert_eq!(s, 201, "{domain}");
+        let (s, unit) = call(&server, a, org, "POST", "/api/v1/ontology/objects",
+            Some(mk("org_unit", "Finance data", json!({ "kind": "department" })))).await;
+        assert_eq!(s, 201, "{unit}");
+        // The access team stays out of the ontology; it may name the unit it stands for.
+        let (s, team) = call(&server, a, org, "POST", "/api/v1/iam/teams",
+            Some(json!({ "name": "Finance data", "description": "" }))).await;
+        assert!(s < 300, "{team}");
+        let team_path = format!("/api/v1/iam/teams/{}", team["id"].as_str().unwrap());
+        let (s, e) = call(&server, a, org, "PATCH", &team_path, Some(json!({ "unit_id": domain["id"] }))).await;
+        assert_eq!((s, e["errors"]["fields"]["unit_id"].as_str()), (400, Some("invalid")), "{e}");
+        let (s, t) = call(&server, a, org, "PATCH", &team_path, Some(json!({ "unit_id": unit["id"] }))).await;
+        assert_eq!((s, &t["unit_id"]), (200, &unit["id"]), "{t}");
+        let (_, found) = call(&server, a, org, "GET", "/api/v1/search?q=finance", None).await;
+        assert_eq!(found["count"], 1, "the unit only: {found}");
+        // A term is born a draft: nobody creates it approved.
+        let (s, e) = call(&server, a, org, "POST", "/api/v1/ontology/objects",
+            Some(mk("glossary_term", "Order", json!({ "definition": "A purchase", "status": "approved" })))).await;
+        assert!((400..500).contains(&s), "{e}");
+        let (s, term) = call(&server, a, org, "POST", "/api/v1/ontology/objects",
+            Some(mk("glossary_term", "Order", json!({ "definition": "A purchase", "status": "draft" })))).await;
+        assert_eq!(s, 201, "{term}");
+        for (link, target, attributes) in [
+            ("stewarded_by", &unit, json!({ "role": "business" })),
+            ("in_domain", &domain, json!({})),
+            ("defined_by", &term, json!({})),
+        ] {
+            let (s, l) = call(&server, a, org, "POST", "/api/v1/ontology/links", Some(json!({
+                "link_type": link, "source_id": obj_id, "target_id": target["id"], "attributes": attributes }))).await;
+            assert_eq!(s, 201, "{link}: {l}");
+        }
+        let (_, found) = call(&server, b, org, "GET", "/api/v1/search?q=customer", None).await;
+        assert_eq!(found["groups"][0]["entity_type"], "table", "{found}");
+        assert_eq!(found["groups"][0]["results"][0]["id"], id.as_str(), "{found}");
+        assert_eq!(found["groups"][0]["results"][0]["subtitle"], "One row per order", "{found}");
+
+        // Marked from its object: the Table carries the marking, and both are hidden.
+        call(&server, a, org, "POST", "/api/v1/governance/markings", Some(json!({ "key": "hr", "name": "HR" }))).await;
+        let (s, m) = call(&server, a, org, "POST", &format!("{one}/markings"), Some(json!({ "markings": ["hr"] }))).await;
+        assert_eq!((s, m["markings"].clone()), (200, json!(["hr"])), "{m}");
+        let (s, e) = call(&server, b, org, "GET", &format!("/api/v1/datasets/{id}/sample"), None).await;
+        assert_eq!((s, e["error"].as_str()), (403, Some("marking-required")), "{e}");
+        let (_, o) = call(&server, b, org, "GET", &one, None).await;
+        assert!(o["title"].as_str().unwrap().starts_with("••••"), "{o}");
+        assert!(o["properties"].as_object().unwrap().is_empty(), "{o}");
+        let (_, found) = call(&server, b, org, "GET", "/api/v1/search?q=customer", None).await;
+        assert_eq!(found["count"], 0, "{found}");
+        // Erasing answers with the object: refused too (SEC-111).
+        let (s, e) = call(&server, b, org, "POST", &format!("{one}/erase"), None).await;
+        assert_eq!((s, e["error"].as_str()), (403, Some("marking-required")), "{e}");
+        // So is any marked object.
+        let domain_id = domain["id"].as_str().unwrap();
+        let (_, found) = call(&server, b, org, "GET", "/api/v1/search?q=sales", None).await;
+        assert_eq!(found["count"], 1, "{found}");
+        call(&server, a, org, "POST", &format!("/api/v1/ontology/objects/{domain_id}/markings"), Some(json!({ "markings": ["hr"] }))).await;
+        let (_, found) = call(&server, b, org, "GET", "/api/v1/search?q=sales", None).await;
+        assert_eq!(found["count"], 0, "{found}");
+        let (s, m) = call(&server, a, org, "POST", &format!("{one}/declassify"),
+            Some(json!({ "marking": "hr", "justification": "no personal data in it" }))).await;
+        assert_eq!((s, m["markings"].clone()), (200, json!([])), "{m}");
+
+        // Deleted, the Table closes its object and its links.
+        let (s, e) = call(&server, a, org, "DELETE", &format!("/api/v1/datasets/{id}"), None).await;
+        assert!(s < 300, "{e}");
+        let open = sql(&ctx.db, &format!(
+            "SELECT count(*) AS n FROM resource_edges WHERE source_id = '{id}' AND valid_to IS NULL")).await;
+        assert_eq!(open[0].try_get::<i64>("", "n").unwrap(), 0);
+        let closed = sql(&ctx.db, &format!("SELECT valid_to IS NOT NULL AS c FROM objects WHERE id = '{obj_id}'")).await;
+        assert!(closed[0].try_get::<bool>("", "c").unwrap());
+
+        // A marked Table deleted leaves its object hidden (SEC-110).
+        let id = table(&server, a, org, "Salaries").await;
+        let (_, obj) = call(&server, a, org, "GET", &format!("/api/v1/ontology/resolve/dataset/{id}"), None).await;
+        call(&server, a, org, "POST", &format!("/api/v1/datasets/{id}/markings"), Some(json!({ "markings": ["hr"] }))).await;
+        let (s, e) = call(&server, a, org, "DELETE", &format!("/api/v1/datasets/{id}"), None).await;
+        assert!(s < 300, "{e}");
+        let path = format!("/api/v1/ontology/objects/{}", obj["id"].as_str().unwrap());
+        let (_, o) = call(&server, b, org, "GET", &path, None).await;
+        assert!(o["title"].as_str().unwrap().starts_with("••••"), "{o}");
     })
     .await;
 }

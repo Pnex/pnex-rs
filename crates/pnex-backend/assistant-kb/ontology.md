@@ -30,6 +30,13 @@ Every object except a media has a **Gallery** tab: the pictures, 3D model and vo
 ## Property kinds
 Text, number (unit, min, max), yes/no, date, date and time, list of values, position, web link, reference to another object, **recurrence** (every N days/weeks/months/years: its occurrences show in the Calendar), **time series** and **events**. A time series holds no value in the object: it is fed by a sensor bound to it.
 
+## Definitions
+A type, each of its properties and a link type may carry a **Definition**: what it stands for, its unit, its scope, who writes it. Packs bring some; anyone who may edit the schema writes or corrects them (Schema tab › the type › *Definition*, and the line under each property), 600 characters at most.
+- The definition shows under the property in the forms and on the object page.
+- The assistant, the agents, the MCP clients and the *AI text* node of the flows receive it with the data, nothing to configure: "amount" is then read as *without tax* when the definition says so. In a flow, keep the property keys: a function that renames a key loses its definition.
+- A pack upgrade never replaces a definition somebody of the organization wrote.
+- An answer that misreads a field is often a field without a definition: write one, then ask again.
+
 ## Binding and replacing a sensor
 On the object page, *Time* › **Bind a sensor**: choose the device and the metric it publishes. When the sensor is replaced, **Replace the sensor**: the old binding is closed and a new one opens from the new device. The object's curve stays continuous across both sensors, and a type dashboard follows the new sensor without any change.
 

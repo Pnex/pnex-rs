@@ -19,6 +19,12 @@ pub fn prop_label(d: &PropertyDef) -> String {
     }
 }
 
+/// What a property means (ontology.md D1220), in the language of the reader; empty when
+/// nobody wrote it.
+pub fn prop_meaning(d: &PropertyDef) -> String {
+    super::tr(&d.description, &d.descriptions)
+}
+
 fn set(mut doc: Signal<Map<String, Value>>, key: &str, v: Value) {
     let key = key.to_string();
     doc.with_mut(|m| {
@@ -55,14 +61,18 @@ pub fn PropertyInput(
         _ => String::new(),
     };
     let required = if def.required { " *" } else { "" };
+    let meaning = prop_meaning(&def);
     rsx! {
-        div { "data-prop": "{key}",
+        div { class: "min-w-0 wrap-anywhere", "data-prop": "{key}",
             label { class: "block text-xs font-medium text-gray-500 mb-1", "{label}{unit}{required}" }
             PropertyField {
                 def: def.clone(),
                 doc,
                 current,
                 refs,
+            }
+            if !meaning.is_empty() {
+                p { class: "mt-1 text-xs text-gray-500", "{meaning}" }
             }
             if let Some(e) = error {
                 p { class: "mt-1 text-xs text-red-600", "{e}" }

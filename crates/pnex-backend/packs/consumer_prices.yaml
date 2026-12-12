@@ -7,10 +7,11 @@
 # Terms: Open Prices data is under the Open Database License (ODbL): cite
 # Open Food Facts and share a derived database under the same licence.
 # Coverage depends on contributors: mostly France and Europe, uneven.
+# Since 1.1.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
 key: consumer_prices
 name: Consumer prices
 names: {fr: "Prix à la consommation"}
-version: "1.0.0"
+version: "1.1.0"
 requires: []
 description: Shelf prices of the products followed, shop by shop, from Open Prices (Open Food Facts, ODbL).
 descriptions: {fr: "Prix en rayon des produits suivis, magasin par magasin, issus d'Open Prices (Open Food Facts, ODbL)."}
@@ -33,6 +34,8 @@ types:
   - key: consumer_product
     name: Consumer product
     names: {fr: "Produit de consommation"}
+    description: "A product followed by its barcode. Its prices are series, one per shop, recorded by contributors: coverage is uneven."
+    descriptions: {fr: "Un produit suivi par son code-barres. Ses prix sont des séries, une par magasin, relevées par des contributeurs : la couverture est inégale."}
     icon: package
     properties:
       - { key: ean, name: Barcode, names: {fr: "Code-barres"}, kind: text, max_len: 14, unique: true, required: true }

@@ -9,6 +9,8 @@
 // Object type roles.
 pub const PERSON: &str = "person";
 pub const ORGANIZATION: &str = "organization";
+/// A part of a company (catalog.md D1190), never an access team of PNeX.
+pub const ORG_UNIT: &str = "org_unit";
 pub const PLACE: &str = "place";
 pub const IDENTIFIER: &str = "identifier";
 pub const STATEMENT: &str = "statement";
@@ -36,6 +38,7 @@ pub const OWNS: &str = "owns";
 pub const OBJECT: &[&str] = &[
     PERSON,
     ORGANIZATION,
+    ORG_UNIT,
     PLACE,
     IDENTIFIER,
     STATEMENT,

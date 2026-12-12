@@ -144,6 +144,8 @@ pub fn label_only_read_permission(kind: &str) -> Option<&'static str> {
 
 /// (table, title column, read permission) of a label-only kind (D218);
 /// `None` for any other kind. Static map: names never come from the request.
+/// A Table is an ontology type too (catalog.md D1189), but its labels and its
+/// name keep the read permission of the Table itself.
 fn label_only_table(kind: &str) -> Option<(&'static str, &'static str, &'static str)> {
     use pnex_core::resources as r;
     Some(match kind {
@@ -484,6 +486,10 @@ mod tests {
             assert!(label_only_table(kind).is_some(), "{kind}");
         }
         assert!(label_only_table(pnex_core::resources::KIND_DEVICE).is_none());
+        assert_eq!(
+            super::label_only_read_permission(pnex_core::resources::KIND_DATASET),
+            Some("datasets:read")
+        );
     }
 
     #[test]

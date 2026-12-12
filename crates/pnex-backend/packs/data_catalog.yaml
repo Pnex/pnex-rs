@@ -1,0 +1,130 @@
+# Pack "Data catalog" (catalog.md D1189, D1190): what a Table means, who answers for it, and
+# the words of the organization. A Table and a team are native types: the pack only adds the
+# description of a Table and its links. Reading the rows of a Table stays under its own rights;
+# nothing here grants an access.
+# A term moves through declared statuses (D1062): it is born a draft, and an administrator
+# approves it.
+key: data_catalog
+name: Data catalog
+names: {fr: "Catalogue de données"}
+version: "1.0.0"
+description: The description, steward, domain and terms of the organization's Tables, and its glossary.
+descriptions: {fr: "La description, le responsable, le domaine et les termes des Tables de l'organisation, et son glossaire."}
+requires: [org_structure]
+extends:
+  - type: dataset
+    properties:
+      - { key: description, name: Description, names: {fr: "Description"}, kind: text, max_len: 4000 }
+types:
+  - key: glossary_term
+    name: Term
+    names: {fr: "Terme"}
+    description: "One word of the organization with its definition. Only an approved term is the official meaning."
+    descriptions: {fr: "Un mot de l'organisation avec sa définition. Seul un terme approuvé donne le sens officiel."}
+    icon: book
+    properties:
+      - { key: definition, name: Definition, names: {fr: "Définition"}, kind: text, max_len: 4000, required: true }
+      - { key: synonyms, name: Synonyms, names: {fr: "Synonymes"}, description: "Other words used for the same thing. Search them too.", descriptions: {fr: "Autres mots employés pour la même chose. Les chercher aussi."}, kind: text, max_len: 1000 }
+      - key: status
+        name: Status
+        names: {fr: "Statut"}
+        description: "Approved is the only official state. A draft or a term in review is a proposal; a deprecated term must not be used any more."
+        descriptions: {fr: "Approuvé est le seul état officiel. Un brouillon ou un terme en revue est une proposition ; un terme déprécié ne doit plus servir."}
+        kind: enum
+        values: [draft, in_review, approved, deprecated]
+        labels: {draft: {fr: "Brouillon", en: "Draft"}, in_review: {fr: "En revue", en: "In review"}, approved: {fr: "Approuvé", en: "Approved"}, deprecated: {fr: "Déprécié", en: "Deprecated"}}
+        required: true
+        indexed: true
+        transitions:
+          - { to: draft }
+          - { from: draft, to: in_review }
+          - { from: in_review, to: draft }
+          - { from: in_review, to: approved, role: admin }
+          - { from: approved, to: draft, role: admin }
+          - { from: approved, to: deprecated, role: admin }
+          - { from: deprecated, to: draft, role: admin }
+  - key: data_domain
+    name: Data domain
+    names: {fr: "Domaine de données"}
+    description: "A subject under which Tables and terms are grouped. It sorts them, it gives no access."
+    descriptions: {fr: "Un sujet qui regroupe des Tables et des termes. Il les classe, il ne donne aucun accès."}
+    icon: layers
+    properties:
+      - { key: description, name: Description, names: {fr: "Description"}, kind: text, max_len: 4000 }
+link_types:
+  - key: stewarded_by
+    name: is answered for by
+    names: {fr: "a pour responsable"}
+    description: "Who answers for the Table, the term or the domain. It names a contact, it gives no right on the data."
+    descriptions: {fr: "Qui répond de la Table, du terme ou du domaine. Il nomme un contact, il ne donne aucun droit sur la donnée."}
+    inverse_name: answers for
+    inverse_names: {fr: "est responsable de"}
+    from_types: [dataset, glossary_term, data_domain]
+    to_types: [person, org_unit]
+    attributes:
+      - key: role
+        name: Role
+        names: {fr: "Rôle"}
+        kind: enum
+        values: [business, technical, steward]
+        labels: {business: {fr: "Métier", en: "Business"}, technical: {fr: "Technique", en: "Technical"}, steward: {fr: "Référent", en: "Steward"}}
+  - key: in_domain
+    name: is in the domain
+    names: {fr: "est dans le domaine"}
+    inverse_name: holds
+    inverse_names: {fr: "regroupe"}
+    from_types: [dataset, glossary_term]
+    to_types: [data_domain]
+    one_target: true
+  - key: part_of_domain
+    name: is part of
+    names: {fr: "fait partie de"}
+    inverse_name: is made of
+    inverse_names: {fr: "est composé de"}
+    from_types: [data_domain]
+    to_types: [data_domain]
+    one_target: true
+  - key: defined_by
+    name: is defined by
+    names: {fr: "est défini par"}
+    description: "The Table holds what the term defines."
+    descriptions: {fr: "La Table contient ce que le terme définit."}
+    inverse_name: defines
+    inverse_names: {fr: "définit"}
+    from_types: [dataset]
+    to_types: [glossary_term]
+  - key: broader_term
+    name: is narrower than
+    names: {fr: "est plus précis que"}
+    inverse_name: is broader than
+    inverse_names: {fr: "est plus large que"}
+    from_types: [glossary_term]
+    to_types: [glossary_term]
+    one_target: true
+  - key: related_term
+    name: is related to
+    names: {fr: "est lié à"}
+    inverse_name: is related to
+    inverse_names: {fr: "est lié à"}
+    from_types: [glossary_term]
+    to_types: [glossary_term]
+  - key: replaced_by
+    name: is replaced by
+    names: {fr: "est remplacé par"}
+    inverse_name: replaces
+    inverse_names: {fr: "remplace"}
+    from_types: [glossary_term]
+    to_types: [glossary_term]
+    one_target: true
+hierarchies:
+  - key: glossary
+    name: Glossary
+    names: {fr: "Glossaire"}
+    steps:
+      - { link: broader_term, inverse: true }
+  - key: data_domains
+    name: Data domains
+    names: {fr: "Domaines de données"}
+    steps:
+      - { link: part_of_domain, inverse: true }
+      - { link: in_domain, inverse: true }

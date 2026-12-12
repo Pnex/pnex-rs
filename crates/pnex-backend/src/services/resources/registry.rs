@@ -22,8 +22,8 @@ use crate::models::_entities::{
 
 use pnex_core::ontology::{LinkTypeDef, ObjectTypeDef};
 use pnex_core::resources::{
-    KIND_DASHBOARD, KIND_DEVICE, KIND_DOC, KIND_FLOW, KIND_FOLDER, KIND_MAP_PIN, KIND_MEDIA_ASSET,
-    KIND_TOUR,
+    KIND_DASHBOARD, KIND_DATASET, KIND_DEVICE, KIND_DOC, KIND_FLOW, KIND_FOLDER, KIND_MAP_PIN,
+    KIND_MEDIA_ASSET, KIND_TOUR,
 };
 
 // ─────────────────────────── resolvers ───────────────────────────
@@ -162,7 +162,8 @@ impl KindResolver for FlowKind {
     }
 }
 
-/// Resolver of org-type objects: identity rows of `objects` (D177).
+/// Resolver through the identity rows of `objects` (D177): org types, and native
+/// types without a sea-orm entity (Tables).
 struct ObjectKind(String);
 #[async_trait]
 impl KindResolver for ObjectKind {
@@ -325,6 +326,7 @@ fn system_resolvers() -> HashMap<&'static str, Arc<dyn KindResolver>> {
         (KIND_FLOW, Arc::new(FlowKind)),
         (KIND_DOC, Arc::new(DocKind)),
         (KIND_FOLDER, Arc::new(FolderKind)),
+        (KIND_DATASET, Arc::new(ObjectKind(KIND_DATASET.into()))),
     ])
 }
 

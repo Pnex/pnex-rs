@@ -15,10 +15,11 @@
 # early bet detector proposes it.
 # Since 2.1.0 `resolution_of` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
+# Since 2.2.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
 key: prediction_markets
 name: Prediction markets
 names: {fr: "Marchés de prédiction"}
-version: "2.1.0"
+version: "2.2.0"
 history: true
 requires: [markets]
 description: Questions on real events priced by a public prediction market, their dated resolution, the instruments, countries and companies a member says they bear on, and the wallets that bet early. Read only; an aid to analysis, not investment advice.
@@ -83,6 +84,8 @@ types:
   - key: prediction_market
     name: Prediction market
     names: {fr: "Marché de prédiction"}
+    description: "A question on a real event, priced by the bets of a public platform. A price is a probability given by the crowd, not a forecast of PneX."
+    descriptions: {fr: "Une question sur un événement réel, dont les paris d'une plateforme publique fixent le prix. Un prix est une probabilité donnée par la foule, pas une prévision de PneX."}
     icon: flag
     times: {event_property: end_at, known_property: known_at}
     properties:
@@ -103,6 +106,8 @@ types:
       - key: status
         name: Status
         names: {fr: "Statut"}
+        description: "Closed means betting is over, resolved means the answer is final. A closed market may still have no answer."
+        descriptions: {fr: "Fermé : les paris sont finis. Résolu : la réponse est finale. Un marché fermé peut encore être sans réponse."}
         kind: enum
         values: [open, closed, resolved]
         labels: {open: {fr: "Ouvert", en: "Open"}, closed: {fr: "Clos", en: "Closed"}, resolved: {fr: "Résolu", en: "Resolved"}}
@@ -111,6 +116,8 @@ types:
   - key: prediction_resolution
     name: Market resolution
     names: {fr: "Résolution de marché"}
+    description: "One step of the answer of a market: proposed, disputed or final."
+    descriptions: {fr: "Une étape de la réponse d'un marché : proposée, en litige ou finale."}
     icon: file-text
     times: {known_property: known_at}
     properties:
@@ -135,6 +142,8 @@ types:
   - key: wallet
     name: Wallet
     names: {fr: "Wallet"}
+    description: "An anonymous address that bet. It is never a person: do not name its owner."
+    descriptions: {fr: "Une adresse anonyme qui a parié. Ce n'est jamais une personne : ne pas nommer son propriétaire."}
     icon: tag
     properties:
       - { key: address, name: Address, names: {fr: "Adresse"}, kind: text, max_len: 42, unique: true, required: true, indexed: true }
@@ -178,6 +187,8 @@ link_types:
   - key: funded_by
     name: funded by
     names: {fr: "financé par"}
+    description: "Money came from this other wallet. It does not prove that both have the same owner."
+    descriptions: {fr: "De l'argent est venu de cet autre portefeuille. Cela ne prouve pas que les deux ont le même propriétaire."}
     inverse_name: funded
     inverse_names: {fr: "a financé"}
     from_types: [wallet]

@@ -463,8 +463,20 @@ pub async fn delete(
         return Err(DatasetError::TransactionOpen);
     }
     remove_prefix(store, &dataset_prefix(org_id, id)).await?;
+    crate::services::resources::purge_for(
+        db,
+        org_id,
+        pnex_core::resources::KIND_DATASET,
+        &id.to_string(),
+    )
+    .await?;
+    // Its object stays in the history: it keeps the markings of the Table (SEC-110).
     db.execute_raw(stmt(
-        "DELETE FROM datasets WHERE org_id = $1 AND id = $2",
+        "WITH kept AS (INSERT INTO object_markings (object_id, marking_id) \
+           SELECT d.object_id, m.marking_id FROM dataset_markings m \
+             JOIN datasets d ON d.id = m.dataset_id WHERE d.org_id = $1 AND d.id = $2 \
+           ON CONFLICT DO NOTHING) \
+         DELETE FROM datasets WHERE org_id = $1 AND id = $2",
         vec![org_id.into(), id.into()],
     ))
     .await?;

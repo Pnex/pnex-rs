@@ -13,7 +13,7 @@ use pnex_core::ontology::api::{
     LinkTypeInput, ObjectTypeInput, Pack, PackSettingView, PackSettingsInput, PackView,
     PageTemplate,
 };
-use pnex_core::ontology::{LinkTypeDef, ObjectTypeDef, PropertyDef, TypeSet};
+use pnex_core::ontology::{LinkTypeDef, Names, ObjectTypeDef, PropertyDef, TypeSet};
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, ConnectionTrait, DatabaseConnection, EntityTrait, QueryFilter,
     QueryOrder, Set,
@@ -54,6 +54,8 @@ const SHIPPED: &[&str] = &[
     include_str!("../../../packs/market_attribution.yaml"),
     include_str!("../../../packs/software_supply.yaml"),
     include_str!("../../../packs/agent_ops.yaml"),
+    include_str!("../../../packs/org_structure.yaml"),
+    include_str!("../../../packs/data_catalog.yaml"),
 ];
 
 /// Parsed once per process: an install reads them for every type and link
@@ -473,8 +475,47 @@ fn shipped_property(pack: &Pack, scope: &str, prop: &str) -> Option<PropertyDef>
     }
 }
 
-/// What the org changed of a shipped enum property's labels and colours
-/// (D370): the entries that differ from the pack's, `null` for one the org
+/// The description and its translations `pack` ships for the type or link type `scope`.
+fn shipped_meaning<'a>(pack: &'a Pack, scope: &str) -> Option<(&'a str, &'a Names)> {
+    if let Some(t) = scope.strip_prefix("type:") {
+        let d = pack.types.iter().find(|d| d.key == t)?;
+        return Some((&d.description, &d.descriptions));
+    }
+    let l = scope.strip_prefix("link:")?;
+    let d = pack.link_types.iter().find(|d| d.key == l)?;
+    Some((&d.description, &d.descriptions))
+}
+
+/// The description the org wrote in place of the pack's (D1220). An empty one is no
+/// override: it is mostly a type saved before its pack described it.
+fn meaning_diff(org: (&str, &Names), pack: (&str, &Names)) -> Option<Map<String, Value>> {
+    (!org.0.trim().is_empty() && org != pack).then(|| {
+        Map::from_iter([
+            ("description".to_string(), Value::from(org.0)),
+            (
+                "descriptions".to_string(),
+                serde_json::to_value(org.1).unwrap_or_default(),
+            ),
+        ])
+    })
+}
+
+/// The org's description laid over the pack's (D1220).
+fn apply_meaning(entry: Option<&Value>, description: &mut String, descriptions: &mut Names) {
+    let Some(text) = entry
+        .and_then(|e| e.get("description"))
+        .and_then(Value::as_str)
+    else {
+        return;
+    };
+    *description = text.to_string();
+    *descriptions = entry
+        .and_then(|e| serde_json::from_value(e.get("descriptions")?.clone()).ok())
+        .unwrap_or_default();
+}
+
+/// What the org changed of a shipped property: its description, and the labels and
+/// colours of an enum (D370) that differ from the pack's, `null` for one the org
 /// removed; `None` when nothing.
 fn display_diff(org: &PropertyDef, pack: &PropertyDef) -> Option<Value> {
     let mut labels: Map<String, Value> = org
@@ -501,22 +542,34 @@ fn display_diff(org: &PropertyDef, pack: &PropertyDef) -> Option<Value> {
             .filter(|v| !org.colors.contains_key(*v))
             .map(|v| (v.clone(), Value::Null)),
     );
-    (!labels.is_empty() || !colors.is_empty())
-        .then(|| serde_json::json!({ "labels": labels, "colors": colors }))
+    let mut diff = meaning_diff(
+        (&org.description, &org.descriptions),
+        (&pack.description, &pack.descriptions),
+    )
+    .unwrap_or_default();
+    if !labels.is_empty() || !colors.is_empty() {
+        diff.insert("labels".into(), Value::Object(labels));
+        diff.insert("colors".into(), Value::Object(colors));
+    }
+    (!diff.is_empty()).then_some(Value::Object(diff))
 }
 
-/// Records in the owning pack's org layer the labels and colours the org
-/// set on the enum properties of `scope` (D370), so that an upgrade of the
-/// pack keeps them. Called by every write of a type or link type; a
+/// Records in the owning pack's org layer the descriptions the org wrote for `scope`
+/// and its properties (D1220; `meaning` is the one of `scope`), and the labels and colours
+/// it set on the enum properties (D370), so that an upgrade of the pack keeps them. Called by every write of a type or link type; a
 /// property no installed pack ships is the org's own and needs nothing.
 pub async fn record_display(
     db: &DatabaseConnection,
     org_id: i64,
     scope: &str,
     owner: Option<&str>,
+    meaning: (&str, &Names),
     props: &[PropertyDef],
 ) -> Result<()> {
     let mut by_pack: std::collections::BTreeMap<String, Vec<&PropertyDef>> = Default::default();
+    if let Some(o) = owner {
+        by_pack.entry(o.to_string()).or_default();
+    }
     for p in props {
         if let Some(k) = p.pack.as_deref().or(owner) {
             by_pack.entry(k.to_string()).or_default().push(p);
@@ -540,6 +593,12 @@ pub async fn record_display(
             continue;
         };
         let before = layer.clone();
+        if owner == Some(key.as_str()) {
+            match shipped_meaning(&pack, scope).and_then(|s| meaning_diff(meaning, s)) {
+                Some(d) => layer.insert(scope.to_string(), Value::Object(d)),
+                None => layer.remove(scope),
+            };
+        }
         for p in props {
             let Some(shipped) = shipped_property(&pack, scope, &p.key) else {
                 continue;
@@ -562,13 +621,14 @@ pub async fn record_display(
     Ok(())
 }
 
-/// The org's labels and colours laid over the pack's (D370), `null`
-/// removing the pack's; a value the pack no longer has is dropped.
+/// The org's descriptions (D1220), labels and colours (D370) laid over the pack's, `null`
+/// removing a label or a colour of the pack; a value the pack no longer has is dropped.
 fn apply_display(layer: &Value, scope: &str, props: &mut [PropertyDef]) {
     for p in props.iter_mut() {
         let Some(d) = layer.get(format!("{scope}/{}", p.key)) else {
             continue;
         };
+        apply_meaning(Some(d), &mut p.description, &mut p.descriptions);
         let pnex_core::ontology::PropertyKind::Enum { values } = &p.kind else {
             continue;
         };
@@ -895,7 +955,12 @@ async fn install_locked(
             &mut retired,
         )
         .await?;
-        apply_display(&display, &format!("type:{}", t.key), &mut def.properties);
+        apply_display(&display, &scope, &mut def.properties);
+        apply_meaning(
+            display.get(&scope),
+            &mut def.description,
+            &mut def.descriptions,
+        );
         types::update(
             db,
             org_id,
@@ -1572,7 +1637,12 @@ async fn install_link(
             )
             .await?;
             let display = display_layer(db, org_id, pack_key).await?;
-            apply_display(&display, &format!("link:{}", l.key), &mut def.attributes);
+            apply_display(&display, &scope, &mut def.attributes);
+            apply_meaning(
+                display.get(&scope),
+                &mut def.description,
+                &mut def.descriptions,
+            );
             link_types::update(
                 db,
                 org_id,
@@ -1729,6 +1799,25 @@ mod tests {
     }
 
     #[test]
+    fn a_description_the_org_wrote_survives_the_upgrade() {
+        let def = |text: &str, fr: &str| -> PropertyDef {
+            serde_json::from_value(serde_json::json!({"key": "amount", "kind": "number",
+                "description": text, "descriptions": {"fr": fr}}))
+            .unwrap()
+        };
+        let pack = def("Without tax.", "Hors taxes.");
+        let org = def("Tax included, in our books.", "Taxes comprises, chez nous.");
+        let layer = serde_json::json!({ "type:t/amount": display_diff(&org, &pack).unwrap() });
+        let mut props = vec![def("Without tax, new wording.", "Hors taxes, reformulé.")];
+        apply_display(&layer, "type:t", &mut props);
+        assert_eq!(props[0], org);
+        // A type saved before its pack described it is no override.
+        let blank: PropertyDef =
+            serde_json::from_value(serde_json::json!({"key": "amount", "kind": "number"})).unwrap();
+        assert_eq!(display_diff(&blank, &pack), None);
+    }
+
+    #[test]
     fn shipped_packs_are_valid() {
         let all = shipped();
         for p in &all {
@@ -1739,6 +1828,17 @@ mod tests {
             for e in &p.extractors {
                 let v = e.violations();
                 assert!(v.is_empty(), "{}/{}: {v:?}", p.key, e.key);
+            }
+        }
+        // An object says what it is to whoever reads it, an AI first (D1220).
+        for p in &all {
+            for t in &p.types {
+                assert!(
+                    !t.description.is_empty() && t.descriptions.contains_key("fr"),
+                    "{}/{}: no description",
+                    p.key,
+                    t.key
+                );
             }
         }
         // A key belongs to one pack: two packs defining it cannot both install.

@@ -133,6 +133,9 @@ pub fn TypeIcon(icon: String, class: Option<String>) -> Element {
         "workflow" => rsx! {
             icons::Workflow { class: c }
         },
+        "database" => rsx! {
+            icons::Database { class: c }
+        },
         "cog" | "wrench" => rsx! {
             icons::Wrench { class: c }
         },
@@ -253,6 +256,7 @@ pub const ICON_NAMES: &[&str] = &[
     "list",
     "calendar",
     "activity",
+    "database",
 ];
 
 /// Icon of a system type key.
@@ -266,6 +270,7 @@ pub fn system_icon(key: &str) -> &'static str {
         "flow" => "workflow",
         "doc" => "book",
         "folder" => "folder",
+        "dataset" => "database",
         _ => "cube",
     }
 }

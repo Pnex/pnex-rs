@@ -7,7 +7,9 @@ use pnex_core::datasets::{
     Dataset, DatasetTransaction, DatasetTransactionKind, DatasetTransactionState,
     FRESHNESS_HOURS_MAX,
 };
+use pnex_core::ontology::api::ObjectRef;
 use pnex_core::pipelines::DatasetLineage;
+use pnex_core::resources::KIND_DATASET;
 
 use super::graph::{GraphNode, TableGraph};
 use super::{code_label, tone, BADGE};
@@ -17,7 +19,7 @@ use crate::app::Route;
 use crate::components::confirm::ConfirmDialog;
 use crate::components::crud::layout::ListLayout;
 use crate::components::markings::MarkingsPanel;
-use crate::components::ontology::short_time;
+use crate::components::ontology::{link_label, short_time};
 use crate::components::ui::{
     BTN_DANGER, BTN_SECONDARY_SM, FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT, PANEL,
 };
@@ -106,6 +108,89 @@ pub(super) fn SamplePanel(
         },
     };
     shown
+}
+
+/// What the Table means and who answers for it (catalog.md D1190): the sheet of its
+/// ontology object, read here and written there.
+#[component]
+fn CatalogPanel(dataset_id: String) -> Element {
+    let sheet = use_resource(use_reactive!(|dataset_id| async move {
+        let object = api::ontology::resolve(KIND_DATASET, &dataset_id).await?;
+        let links = api::ontology::object_links(&object.id, None, None, false).await?;
+        Ok::<_, api::error::ApiError>((object, links))
+    }));
+    let link_types = use_resource(|| async { api::ontology::link_types().await });
+    let (object, links) = match &*sheet.read() {
+        Some(Ok(s)) => s.clone(),
+        Some(Err(e)) => {
+            let text = localize(e);
+            return rsx! {
+                p { class: FIELD_ERROR, "{text}" }
+            };
+        }
+        None => return rsx! {},
+    };
+    let description = object
+        .properties
+        .get("description")
+        .and_then(|v| v.as_str())
+        .unwrap_or_default()
+        .to_string();
+    // One line per kind of link, its targets in order: "steward: Ada, Finance data".
+    let mut rows: Vec<(String, Vec<ObjectRef>)> = Vec::new();
+    if let Some(Ok(types)) = &*link_types.read() {
+        for l in links.iter().filter(|l| l.source.id == object.id) {
+            let def = types.iter().find(|t| t.def.key == l.link_type);
+            let label = link_label(def.map(|t| &t.def), &l.link_type, false);
+            match rows.iter_mut().find(|(k, _)| *k == label) {
+                Some((_, targets)) => targets.push(l.target.clone()),
+                None => rows.push((label, vec![l.target.clone()])),
+            }
+        }
+    }
+    let empty = description.is_empty() && rows.is_empty();
+    rsx! {
+        section { class: "{PANEL} space-y-3 p-3", "data-testid": "table-catalog",
+            div { class: "flex items-center justify-between gap-2",
+                h2 { class: "text-sm font-semibold text-ink", {t!("pipe-table-catalog")} }
+                Link {
+                    class: BTN_SECONDARY_SM,
+                    to: Route::OntologyObject {
+                        id: object.id.clone(),
+                    },
+                    {t!("pipe-table-catalog-open")}
+                }
+            }
+            if empty {
+                p { class: FIELD_HELP, {t!("pipe-table-catalog-empty")} }
+            }
+            if !description.is_empty() {
+                p { class: "whitespace-pre-line break-words text-sm text-ink", "{description}" }
+            }
+            if !rows.is_empty() {
+                dl { class: "space-y-1 text-sm",
+                    for (label, targets) in rows {
+                        div { key: "{label}", class: "flex flex-wrap gap-x-2",
+                            dt { class: "text-slate", "{label}" }
+                            for target in targets {
+                                dd {
+                                    key: "{target.id}",
+                                    class: "min-w-0 break-words",
+                                    Link {
+                                        class: "font-medium text-signal-600 hover:underline",
+                                        to: Route::OntologyObject {
+                                            id: target.id.clone(),
+                                        },
+                                        "{target.title}"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 fn lineage_graph(table: &Dataset, l: &DatasetLineage) -> (Vec<GraphNode>, Vec<(String, String)>) {
@@ -294,6 +379,9 @@ pub fn PipelineTable(id: String) -> Element {
                 }
                 if let Some(m) = message() {
                     p { class: FIELD_ERROR, "{m}" }
+                }
+                if can("ontology:read") {
+                    CatalogPanel { dataset_id: id() }
                 }
                 section { class: PANEL,
                     h2 { class: "border-b border-line px-3 py-2 text-sm font-semibold text-ink",

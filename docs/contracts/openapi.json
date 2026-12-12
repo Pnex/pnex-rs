@@ -15311,6 +15311,14 @@
             "$ref": "#/components/schemas/BundleEnd",
             "description": "The end that gathers the other in the Story view of a case\n(cases.md D1130): an organization its staff, a website its pages."
           },
+          "description": {
+            "description": "What an open link of this type asserts (ontology.md D1220), in English: shown under its\nname and given to every AI that reads the object.",
+            "type": "string"
+          },
+          "descriptions": {
+            "$ref": "#/components/schemas/BTreeMap",
+            "description": "The description by language."
+          },
           "erase_sources": {
             "description": "Erasing a target whose title is personal also erases the sources of\nthese links, open or closed: they hold what that person said or did\n(crm.md D610).",
             "type": "boolean"
@@ -19729,6 +19737,14 @@
               "$ref": "#/components/schemas/ActionDef"
             },
             "type": "array"
+          },
+          "description": {
+            "description": "What an object of this type stands for (ontology.md D1220), in English: shown under its\nname and given to every AI that reads the object.",
+            "type": "string"
+          },
+          "descriptions": {
+            "$ref": "#/components/schemas/BTreeMap",
+            "description": "The description by language."
           },
           "icon": {
             "description": "Icon name of the UI icon set.",
@@ -29226,6 +29242,14 @@
                 "description": "The value reaches a person (an address, a phone number; crm.md D610):\nan erasure or an objection keeps a hash of it, flows no longer create\nan object carrying it, and other objects holding it are proposed for\nerasure.",
                 "type": "boolean"
               },
+              "description": {
+                "description": "What the value means: its unit, its scope, who writes it (ontology.md D1220), in English: shown under its\nname and given to every AI that reads the object.",
+                "type": "string"
+              },
+              "descriptions": {
+                "$ref": "#/components/schemas/BTreeMap",
+                "description": "The description by language."
+              },
               "final_by": {
                 "description": "With `final_of`: the sibling text property holding the e-mail of the person who\nwrote the final text; empty, the member who wrote it in PneX.",
                 "type": [
@@ -32965,6 +32989,7 @@
           "flow",
           "dashboard",
           "edge_ref",
+          "table",
           "object"
         ],
         "type": "string"
@@ -35240,6 +35265,14 @@
           },
           "name": {
             "type": "string"
+          },
+          "unit_id": {
+            "description": "The organizational unit the team stands for, an ontology object (catalog.md D1190).\nIt gives no right and copies no member.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -35301,6 +35334,14 @@
             ]
           },
           "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit_id": {
+            "description": "The organizational unit the team stands for (an object id); `null` removes it.",
+            "format": "uuid",
             "type": [
               "string",
               "null"
@@ -72940,7 +72981,7 @@
         "x-pnex-as-of": "current_only"
       },
       "patch": {
-        "description": "Renames a team, changes its description or the notify channel of its shared notices (`channel_id`, a channel of the org; `null` removes it). Owner or admin.",
+        "description": "Renames a team, changes its description or the notify channel of its shared notices (`channel_id`, a channel of the org; `null` removes it), or names the organizational unit it stands for (`unit_id`, an ontology object; `null` removes it). That unit gives no right and copies no member. Owner or admin.",
         "operationId": "iam_teams_update",
         "parameters": [
           {
@@ -91669,7 +91710,7 @@
                 }
               }
             },
-            "description": "`ontology-write-forbidden` · `access-denied` (`args.permission` = `ontology:delete`): the caller's role does not grant it"
+            "description": "`ontology-write-forbidden`, or `marking-required`: a clearance is missing for a marking of the object · `access-denied` (`args.permission` = `ontology:delete`): the caller's role does not grant it"
           },
           "404": {
             "content": {
@@ -104318,7 +104359,7 @@
     },
     "/api/v1/search": {
       "get": {
-        "description": "Searches the org objects (labels, devices, POIs, tours, media, documents, annotation layers, functions, flows, dashboards, edge references, ontology objects) by name. Results are grouped by entity type in a fixed order, empty groups omitted; within a group prefix matches come first, then most recently updated. Not paginated: `limit` caps each group (max 20). An empty `q` returns an empty 200. Read-only, any org member.",
+        "description": "Searches the org objects (labels, devices, POIs, tours, media, documents, annotation layers, functions, flows, dashboards, edge references, Tables, ontology objects) by name. Results are grouped by entity type in a fixed order, empty groups omitted; within a group prefix matches come first, then most recently updated. Not paginated: `limit` caps each group (max 20). An empty `q` returns an empty 200. Read-only, any org member.",
         "operationId": "search_global",
         "parameters": [
           {

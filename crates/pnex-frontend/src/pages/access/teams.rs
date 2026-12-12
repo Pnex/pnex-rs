@@ -132,6 +132,22 @@ pub(crate) fn TeamsTab(reload: Signal<u32>, add: Signal<AddRequest>, can_write: 
     }
 }
 
+/// The type of the organizational units, none when no pack brings it, and the title of the
+/// unit the team already names.
+async fn unit_field(unit_id: Option<String>) -> Option<(String, Option<String>)> {
+    let types = api::ontology::types().await.ok()?;
+    let key = types
+        .into_iter()
+        .find(|t| t.def.role.as_deref() == Some(pnex_core::ontology::roles::ORG_UNIT))?
+        .def
+        .key;
+    let title = match unit_id {
+        Some(id) => api::ontology::object(&id).await.ok().map(|o| o.title),
+        None => None,
+    };
+    Some((key, title))
+}
+
 #[component]
 fn TeamDialog(
     team: Option<Team>,
@@ -150,6 +166,14 @@ fn TeamDialog(
             .unwrap_or_default()
     });
     let channels = use_resource(api::notify::list_channels);
+    let unit_id = team.as_ref().and_then(|t| t.unit_id.clone());
+    let unit = use_signal(|| {
+        unit_id
+            .iter()
+            .map(|id| ("unit_id".to_string(), id.clone().into()))
+            .collect::<serde_json::Map<_, _>>()
+    });
+    let units = use_resource(move || unit_field(unit_id.clone()));
     let mut busy = use_signal(|| false);
     let title = if team.is_some() {
         t!("access-edit-team")
@@ -158,15 +182,20 @@ fn TeamDialog(
     };
     let save = move |_| {
         let (n, d, target, c) = (name(), description(), team.clone(), channel());
+        let u = unit
+            .read()
+            .get("unit_id")
+            .and_then(|v| v.as_str().map(str::to_string));
         busy.set(true);
         spawn(async move {
             let c = (!c.is_empty()).then_some(c.as_str());
+            let u = u.as_deref();
             let res = match &target {
                 None => match api::iam::create_team(&n, &d).await {
-                    Ok(t) if c.is_some() => api::iam::update_team(&t.id, &n, &d, c).await,
+                    Ok(t) if c.or(u).is_some() => api::iam::update_team(&t.id, &n, &d, c, u).await,
                     other => other,
                 },
-                Some(t) => api::iam::update_team(&t.id, &n, &d, c).await,
+                Some(t) => api::iam::update_team(&t.id, &n, &d, c, u).await,
             };
             busy.set(false);
             match res {
@@ -229,6 +258,18 @@ fn TeamDialog(
                     }
                 }
                 p { class: "mt-1.5 text-xs text-slate", {t!("access-team-channel-help")} }
+            }
+            if let Some(Some((unit_type, chosen))) = units.read().clone() {
+                div {
+                    crate::components::ontology::ref_search::RefSearch {
+                        field: "unit_id",
+                        label: t!("access-field-team-unit").to_string(),
+                        to_type: unit_type,
+                        doc: unit,
+                        chosen,
+                    }
+                    p { class: "mt-1.5 text-xs text-slate", {t!("access-team-unit-help")} }
+                }
             }
         }
     }

@@ -205,6 +205,7 @@ pub async fn describe_ontology(deps: &ToolDeps<'_>) -> Result<ToolOutcome, ToolE
         "types": t.iter().map(|t| json!({
             "key": t.def.key,
             "name": t.def.name,
+            "description": t.def.description,
             "system": t.def.system,
             "version": t.version,
             "object_count": t.object_count,
@@ -560,7 +561,7 @@ pub(super) fn tools() -> Vec<ToolDef> {
         ToolDef {
             spec: ToolSpec {
                 name: "describe_ontology",
-                description: "The organization's ontology schema: object types (key, name, typed properties, containment, write role, object count; system types are devices, media, dashboards, tours, POIs, flows, folders) and link types (key, from/to types, attributes, cardinality). Read it before any ontology query or write. Read-only.",
+                description: "The organization's ontology schema: object types (key, name, description, typed properties, containment, write role, object count; system types are devices, media, dashboards, tours, POIs, flows, folders) and link types (key, from/to types, attributes, cardinality). A description says what the type, property or link means here (unit, scope, who writes it): follow it rather than the name. Read it before any ontology query or write. Read-only.",
                 input_schema: json!({"type": "object", "properties": {}}),
             },
             summary: |v| {
@@ -727,7 +728,7 @@ pub(super) fn tools() -> Vec<ToolDef> {
         ToolDef {
             spec: ToolSpec {
                 name: "save_object_type",
-                description: "Creates an organization object type (no expected_version) or saves a new version of one on top of expected_version (from describe_ontology). def = {key [a-z][a-z0-9_]*, name, icon, properties: [{key, name, kind: text|number|bool|date|date_time|enum|geo_point|url|ref|series|events|fuzzy_time|recurrence, required, indexed, unit, min, max, values, to_type, stream, max_len}], may_contain / may_be_contained_in: '*' or a list of type keys or null, write_role: member|admin|owner}. For a system type only properties are taken. Organization owners and admins only.",
+                description: "Creates an organization object type (no expected_version) or saves a new version of one on top of expected_version (from describe_ontology). def = {key [a-z][a-z0-9_]*, name, description (what one object stands for, ≤ 600 chars), icon, properties: [{key, name, description (what the value means: unit, scope, who writes it), kind: text|number|bool|date|date_time|enum|geo_point|url|ref|series|events|fuzzy_time|recurrence, required, indexed, unit, min, max, values, to_type, stream, max_len}], may_contain / may_be_contained_in: '*' or a list of type keys or null, write_role: member|admin|owner}. For a system type only properties are taken. Organization owners and admins only.",
                 input_schema: serde_json::from_str(r#"{"type":"object","properties":{"def":{"type":"object"},"expected_version":{"type":"integer"}},"required":["def"]}"#).expect("static schema"),
             },
             summary: |v| {

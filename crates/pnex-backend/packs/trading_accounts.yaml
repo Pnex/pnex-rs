@@ -11,10 +11,11 @@
 # retains a proposal of the detector. A display name is a platform
 # pseudonym, never tied to a person (D933): the type refuses any link with
 # a `person`, whatever the link type.
+# Since 2.1.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
 key: trading_accounts
 name: Trading accounts
 names: {fr: "Comptes de trading"}
-version: "2.0.0"
+version: "2.1.0"
 history: true
 requires: [markets]
 description: Public trading accounts of a tracking platform, their declared figures and the instruments they trade; their trades are a dataset read at a date. Read only; an aid to analysis, not investment advice.
@@ -69,6 +70,8 @@ types:
   - key: trading_account
     name: Trading account
     names: {fr: "Compte de trading"}
+    description: "A public account read on a tracking platform. Its author is a pseudonym: never tie it to a person."
+    descriptions: {fr: "Un compte public lu sur une plateforme de suivi. Son auteur est un pseudonyme : ne jamais le rattacher à une personne."}
     icon: chart
     times: {known_property: known_at}
     never_linked_to: [person]
@@ -88,13 +91,15 @@ types:
       - key: declared_kind
         name: Declared account
         names: {fr: "Compte déclaré"}
+        description: "What the platform declares, not a checked fact. A demo account moves no real money."
+        descriptions: {fr: "Ce que déclare la plateforme, pas un fait vérifié. Un compte de démonstration ne bouge pas d'argent réel."}
         kind: enum
         values: [real, demo, unknown]
         labels: {real: {fr: "Réel", en: "Real"}, demo: {fr: "Démo", en: "Demo"}, unknown: {fr: "Inconnu", en: "Unknown"}}
       - { key: declared_strategy, name: Declared strategy, names: {fr: "Stratégie déclarée"}, kind: text, max_len: 2000 }
       - { key: live_updates, name: Live updates, names: {fr: "Mise à jour en direct"}, description: "Declared by the platform; without proof a trade is known at its import, not at its opening (D928).", descriptions: {fr: "Déclarée par la plateforme ; sans preuve, une transaction est connue à son import, pas à son ouverture (D928)."}, kind: bool }
-      - { key: gain_pct, name: Published gain, names: {fr: "Gain publié"}, kind: number, unit: "%" }
-      - { key: drawdown_pct, name: Published drawdown, names: {fr: "Drawdown publié"}, kind: number, unit: "%" }
+      - { key: gain_pct, name: Published gain, names: {fr: "Gain publié"}, description: "Gain published by the platform on the date of the figures. PneX did not recompute it.", descriptions: {fr: "Gain publié par la plateforme à la date des chiffres. PneX ne l'a pas recalculé."}, kind: number, unit: "%" }
+      - { key: drawdown_pct, name: Published drawdown, names: {fr: "Drawdown publié"}, description: "Largest fall published by the platform. PneX did not recompute it.", descriptions: {fr: "Plus forte baisse publiée par la plateforme. PneX ne l'a pas recalculée."}, kind: number, unit: "%" }
       - { key: stats_at, name: Figures published on, names: {fr: "Chiffres publiés le"}, kind: date_time }
       - { key: known_at, name: Known at, names: {fr: "Connu le"}, description: "When PNeX first read the account.", descriptions: {fr: "Moment où PNeX a lu le compte pour la première fois."}, kind: date_time, indexed: true }
 link_types:

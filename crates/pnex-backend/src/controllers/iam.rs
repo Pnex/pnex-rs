@@ -157,6 +157,10 @@ struct TeamUpdate {
     #[serde(default, deserialize_with = "some_uuid")]
     #[schema(value_type = Option<String>, format = "uuid")]
     channel_id: Option<Option<Uuid>>,
+    /// The organizational unit the team stands for (an object id); `null` removes it.
+    #[serde(default, deserialize_with = "some_uuid")]
+    #[schema(value_type = Option<String>, format = "uuid")]
+    unit_id: Option<Option<Uuid>>,
 }
 
 /// Absent (`None`) apart from an explicit `null` (`Some(None)`).
@@ -611,7 +615,7 @@ async fn teams_create(
     tag = "iam",
     operation_id = "iam_teams_update",
     summary = "Update a team",
-    description = "Renames a team, changes its description or the notify channel of its shared notices (`channel_id`, a channel of the org; `null` removes it). Owner or admin.",
+    description = "Renames a team, changes its description or the notify channel of its shared notices (`channel_id`, a channel of the org; `null` removes it), or names the organizational unit it stands for (`unit_id`, an ontology object; `null` removes it). That unit gives no right and copies no member. Owner or admin.",
     params(("id" = String, Path, format = "uuid", description = "Team id")),
     request_body = TeamUpdate,
     responses(
@@ -635,6 +639,7 @@ async fn teams_update(
         input.name.as_deref(),
         input.description.as_deref(),
         input.channel_id,
+        input.unit_id,
     )
     .await
     {

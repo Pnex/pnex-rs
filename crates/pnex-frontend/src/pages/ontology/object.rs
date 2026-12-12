@@ -17,7 +17,9 @@ use crate::components::confirm::ConfirmDialog;
 use crate::components::crud::form::FormDialog;
 use crate::components::crud::layout::{ListLayout, DANGER_BTN};
 use crate::components::ontology::graph_view::GraphView;
-use crate::components::ontology::property_input::{prop_label, PropertyInput, PropertyValue};
+use crate::components::ontology::property_input::{
+    prop_label, prop_meaning, PropertyInput, PropertyValue,
+};
 use crate::components::ontology::{
     field_errors, icon_of, key_label, link_label, short_time, type_label, TypeIcon,
 };
@@ -178,6 +180,16 @@ pub fn OntologyObject(id: String) -> Element {
             },
             on_refresh: move |_| reload.with_mut(|r| *r += 1),
             actions: rsx! {
+                if o.type_key == pnex_core::resources::KIND_DATASET && !closed {
+                    Link {
+                        class: BTN,
+                        "data-testid": "onto-open-table",
+                        to: Route::PipelineTable {
+                            id: o.native_id.clone(),
+                        },
+                        {t!("onto-open-table")}
+                    }
+                }
                 if can_write && !closed && (!tv.def.native() || !tv.def.properties.is_empty()) {
                     button {
                         class: BTN,
@@ -518,7 +530,11 @@ fn PropertiesPanel(object: ObjectView, type_view: ObjectTypeView) -> Element {
                 dl { class: "grid grid-cols-1 gap-3 sm:grid-cols-2",
                     for p in group {
                         div { key: "{p.key}", "data-prop": "{p.key}",
-                            dt { class: "text-xs font-medium text-gray-500", {prop_label(&p)} }
+                            dt {
+                                class: "text-xs font-medium text-gray-500",
+                                title: prop_meaning(&p),
+                                {prop_label(&p)}
+                            }
                             dd { class: "text-sm text-gray-900",
                                 if object.redacted.contains(&p.key) {
                                     span { class: "text-gray-500", {t!("onto-masked")} }

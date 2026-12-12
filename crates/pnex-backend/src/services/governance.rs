@@ -484,6 +484,7 @@ pub async fn hidden_datasets(
 }
 
 /// Ids of the objects of the org that carry a marking `user` is not cleared for.
+/// The object of a Table carries the markings of its Table (catalog.md D1189).
 // shortcut: loaded whole once per request; fine for thousands of marked objects,
 // look up only the ids of a response when an org marks far more.
 pub async fn hidden_objects(
@@ -493,7 +494,10 @@ pub async fn hidden_objects(
 ) -> Result<std::collections::HashSet<String>, DbErr> {
     let rows = db
         .query_all_raw(stmt(
-            "SELECT DISTINCT om.object_id FROM object_markings om \
+            "SELECT DISTINCT om.object_id FROM ( \
+               SELECT object_id, marking_id FROM object_markings \
+               UNION ALL SELECT d.object_id, dm.marking_id FROM dataset_markings dm \
+                 JOIN datasets d ON d.id = dm.dataset_id) om \
                JOIN markings m ON m.id = om.marking_id \
              WHERE m.org_id = $1 AND NOT EXISTS ( \
                SELECT 1 FROM clearances c WHERE c.marking_id = om.marking_id \
@@ -532,6 +536,22 @@ async fn object_in_org(
     .ok_or(GovernanceError::ObjectNotFound)
 }
 
+/// The Table behind an object of type `dataset`: its markings live on the Table
+/// (catalog.md D1189), so that marking one marks the other.
+async fn table_of_object(
+    db: &DatabaseConnection,
+    org_id: i64,
+    object: Uuid,
+) -> Result<Option<Uuid>, DbErr> {
+    db.query_one_raw(stmt(
+        "SELECT id FROM datasets WHERE org_id = $1 AND object_id = $2",
+        vec![org_id.into(), object.into()],
+    ))
+    .await?
+    .map(|r| r.try_get("", "id"))
+    .transpose()
+}
+
 /// The markings of an object of the org.
 pub async fn object_markings_in_org(
     db: &DatabaseConnection,
@@ -539,6 +559,9 @@ pub async fn object_markings_in_org(
     object: Uuid,
 ) -> Result<Vec<String>, GovernanceError> {
     object_in_org(db, org_id, object).await?;
+    if let Some(table) = table_of_object(db, org_id, object).await? {
+        return Ok(dataset_markings(db, table).await?);
+    }
     Ok(object_markings(db, object).await?)
 }
 
@@ -550,6 +573,9 @@ pub async fn add_object_markings(
     keys: &[String],
 ) -> Result<Vec<String>, GovernanceError> {
     object_in_org(db, org_id, object).await?;
+    if let Some(table) = table_of_object(db, org_id, object).await? {
+        return add_dataset_markings(db, org_id, by, table, keys).await;
+    }
     let mut ids = Vec::new();
     for k in keys {
         ids.push(marking_id(db, org_id, k).await?);
@@ -582,6 +608,9 @@ pub async fn declassify_object(
         return Err(invalid(field, &token));
     }
     object_in_org(db, org_id, object).await?;
+    if let Some(table) = table_of_object(db, org_id, object).await? {
+        return declassify_dataset(db, org_id, by, table, input).await;
+    }
     let id = marking_id(db, org_id, &input.marking).await?;
     db.execute_raw(stmt(
         "DELETE FROM object_markings WHERE object_id = $1 AND marking_id = $2",

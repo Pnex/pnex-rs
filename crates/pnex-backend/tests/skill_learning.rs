@@ -489,6 +489,10 @@ async fn org_model(
 
 /// A deployed flow of the org holding `kind`: the internal AI routes serve only those.
 async fn deployed_flow(db: &sea_orm::DatabaseConnection, org: i64, kind: &str) {
+    deployed_graph(db, org, json!({ "nodes": [{ "id": "t", "kind": kind }] })).await;
+}
+
+async fn deployed_graph(db: &sea_orm::DatabaseConnection, org: i64, graph: Value) -> i64 {
     use pnex_backend::models::_entities::{flow_versions, flows};
     use sea_orm::{ActiveModelTrait, Set};
     let flow = flows::ActiveModel {
@@ -504,7 +508,7 @@ async fn deployed_flow(db: &sea_orm::DatabaseConnection, org: i64, kind: &str) {
         source_ref: Set("test".into()),
         flow_id: Set(flow.id),
         version_number: Set(1),
-        graph: Set(json!({ "nodes": [{ "id": "t", "kind": kind }] })),
+        graph: Set(graph),
         ..Default::default()
     }
     .insert(db)
@@ -512,7 +516,7 @@ async fn deployed_flow(db: &sea_orm::DatabaseConnection, org: i64, kind: &str) {
     .unwrap();
     let mut am: flows::ActiveModel = flow.into();
     am.deployed_version_id = Set(Some(version.id));
-    am.update(db).await.unwrap();
+    am.update(db).await.unwrap().id
 }
 
 #[tokio::test]
@@ -1381,6 +1385,66 @@ async fn the_crm_pack_ships_the_learning_agent_and_its_flow_model_names_it() {
             assert_eq!(s, 200);
             let n = ctx.db.query_one_raw(q("SELECT count(*) AS n FROM agents WHERE org_id = $1")).await.unwrap().unwrap();
             assert_eq!(n.try_get::<i64>("", "n").unwrap(), 1);
+        },
+    )
+    .await;
+}
+
+/// D1220: the model of a flow has no tool to read the schema, so the server tells it what
+/// the properties it receives mean, from the ontology nodes of the deployed graph.
+#[tokio::test]
+#[serial]
+async fn an_llm_text_node_receives_the_definitions_of_what_it_reads() {
+    let url = spawn_model().await;
+    unsafe { std::env::set_var("PNEX_AI_ENABLED", "true") };
+    let base = common::spawn_mock_rauthy().await;
+    unsafe { std::env::set_var("RAUTHY_URL", &base) };
+    let alice = common::valid_token(
+        &base,
+        "00000000-0000-0000-0000-00000000000a",
+        "alice",
+        "alice@example.com",
+    );
+    loco_rs::testing::request::request_with_config::<App, _, _>(
+        RequestConfigBuilder::new().build(),
+        move |server, ctx| async move {
+            common::seed_catalogue(&ctx.db).await;
+            let org = personal_org(&server, &alice).await;
+            org_model(&ctx.db, &ctx.config, org, &url).await;
+            let def = json!({ "key": "offer", "name": "Offer", "description": "A priced proposal.",
+                "properties": [
+                    { "key": "amount", "name": "Amount", "kind": "number", "description": "Without tax." },
+                    { "key": "until", "name": "Until", "kind": "date", "description": "Last valid day." }] });
+            let (s, b) = call(&server, &alice, org, "POST", "/api/v1/ontology/types", Some(json!({ "def": def }))).await;
+            assert_eq!(s, 201, "{b}");
+            let long = json!({ "def": { "key": "wordy", "name": "Wordy", "description": "x".repeat(601), "properties": [] } });
+            let (s, b) = call(&server, &alice, org, "POST", "/api/v1/ontology/types", Some(long)).await;
+            assert_eq!(s, 400, "{b}");
+
+            let graph = json!({ "nodes": [
+                { "id": "read", "kind": "ontology_query", "config": { "object_type": "offer" },
+                  "outputs": [{ "port": 0, "targets": ["write"] }] },
+                { "id": "write", "kind": "llm_text", "config": { "prompt": "Sum up" } }] });
+            let flow = deployed_graph(&ctx.db, org, graph).await;
+            unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", "tok-defs") };
+            let asked = |node: &'static str| {
+                let req = server.post("/internal/flow/ai/text").add_header("x-pnex-flow-token", "tok-defs").json(
+                    &json!({ "org_id": org, "flow_id": flow, "node_id": node, "prompt": "Sum up",
+                             "data": { "amount": 12 }, "max_chars": 500 }));
+                async move {
+                    ASKED.lock().unwrap().clear();
+                    let res = req.await;
+                    assert_eq!(res.status_code(), 200, "{}", res.text());
+                    let asked = ASKED.lock().unwrap()[0].to_string();
+                    asked
+                }
+            };
+            let told = asked("write").await;
+            assert!(told.contains("offer.amount (Amount): Without tax."), "{told}");
+            assert!(!told.contains("Last valid day."), "only what the data holds: {told}");
+            // No ontology node feeds this one: "amount" means nothing there.
+            assert!(!asked("read").await.contains("Without tax."));
+            unsafe { std::env::remove_var("PNEX_FLOW_RUNTIME_TOKEN") };
         },
     )
     .await;

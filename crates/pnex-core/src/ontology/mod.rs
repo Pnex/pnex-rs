@@ -15,6 +15,7 @@ pub mod flow;
 pub mod graph;
 pub mod import;
 pub mod layout;
+pub mod meaning;
 pub mod money;
 pub mod ownership;
 pub mod page_render;
@@ -45,8 +46,8 @@ pub fn localized<'a>(name: &'a str, names: &'a Names, lang: &str) -> &'a str {
 
 use crate::err_codes::{FIELD_INVALID, FIELD_MAX_LENGTH, FIELD_REQUIRED};
 use crate::resources::{
-    KIND_DASHBOARD, KIND_DEVICE, KIND_DOC, KIND_FLOW, KIND_FOLDER, KIND_MAP_PIN, KIND_MEDIA_ASSET,
-    KIND_TOUR, REL_PLACED_ON,
+    KIND_DASHBOARD, KIND_DATASET, KIND_DEVICE, KIND_DOC, KIND_FLOW, KIND_FOLDER, KIND_MAP_PIN,
+    KIND_MEDIA_ASSET, KIND_TOUR, REL_PLACED_ON,
 };
 
 /// A set of object type keys: `"*"` (every type, including types created
@@ -120,6 +121,13 @@ pub struct ObjectTypeDef {
     pub name: String,
     #[serde(default, skip_serializing_if = "Names::is_empty")]
     pub names: Names,
+    /// What an object of this type stands for (ontology.md D1220), in English: shown under its
+    /// name and given to every AI that reads the object.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub description: String,
+    /// The description by language.
+    #[serde(default, skip_serializing_if = "Names::is_empty")]
+    pub descriptions: Names,
     /// Icon name of the UI icon set.
     #[serde(default)]
     pub icon: String,
@@ -218,6 +226,13 @@ pub struct LinkTypeDef {
     pub inverse_name: String,
     #[serde(default, skip_serializing_if = "Names::is_empty")]
     pub inverse_names: Names,
+    /// What an open link of this type asserts (ontology.md D1220), in English: shown under its
+    /// name and given to every AI that reads the object.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub description: String,
+    /// The description by language.
+    #[serde(default, skip_serializing_if = "Names::is_empty")]
+    pub descriptions: Names,
     #[serde(default)]
     pub system: bool,
     /// Source types: `"*"` or a list of type keys.
@@ -342,6 +357,7 @@ impl ObjectTypeDef {
             return Err(("key".into(), FIELD_INVALID.into()));
         }
         check_name("name", &self.name)?;
+        schema::check_description("description", &self.description, &self.descriptions)?;
         if self.icon.len() > schema::KEY_MAX {
             return Err(("icon".into(), FIELD_INVALID.into()));
         }
@@ -420,6 +436,7 @@ impl LinkTypeDef {
             return Err(("key".into(), FIELD_INVALID.into()));
         }
         check_name("name", &self.name)?;
+        schema::check_description("description", &self.description, &self.descriptions)?;
         if self.inverse_name.chars().count() > schema::NAME_MAX {
             return Err((
                 "inverse_name".into(),
@@ -450,6 +467,8 @@ pub fn system_object_types() -> Vec<ObjectTypeDef> {
     // Business objects: stored in a folder, contain nothing.
     let leaf = |key: &str| ObjectTypeDef {
         names: Default::default(),
+        description: String::new(),
+        descriptions: Default::default(),
         key: key.into(),
         name: String::new(),
         icon: String::new(),
@@ -471,6 +490,7 @@ pub fn system_object_types() -> Vec<ObjectTypeDef> {
         leaf(KIND_TOUR),
         leaf(KIND_FLOW),
         leaf(KIND_DOC),
+        leaf(KIND_DATASET),
         // A POI holds storage folders in its drawer.
         ObjectTypeDef {
             may_contain: Some(TypeSet::only(&[KIND_FOLDER])),
@@ -536,6 +556,8 @@ fn event_properties() -> Vec<PropertyDef> {
 fn prop(key: &str, kind: PropertyKind) -> PropertyDef {
     PropertyDef {
         names: Default::default(),
+        description: String::new(),
+        descriptions: Default::default(),
         key: key.into(),
         name: String::new(),
         kind,
@@ -720,6 +742,8 @@ pub fn pose_valid(raw: &str) -> bool {
 pub fn system_link_types() -> Vec<LinkTypeDef> {
     let text = |key: &str| PropertyDef {
         names: Default::default(),
+        description: String::new(),
+        descriptions: Default::default(),
         key: key.into(),
         name: String::new(),
         kind: PropertyKind::Text { max_len: Some(255) },
@@ -743,6 +767,8 @@ pub fn system_link_types() -> Vec<LinkTypeDef> {
     let link = |key: &str, from: TypeSet, to: TypeSet| LinkTypeDef {
         inverse_names: Default::default(),
         names: Default::default(),
+        description: String::new(),
+        descriptions: Default::default(),
         key: key.into(),
         name: String::new(),
         inverse_name: String::new(),

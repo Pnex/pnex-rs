@@ -7,6 +7,7 @@
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::ontology::api::{ObjectTypeInput, ObjectTypeView};
+use pnex_core::ontology::schema::DESCRIPTION_MAX;
 use pnex_core::ontology::{ObjectTypeDef, PropertyDef, PropertyKind, TypeSet, WriteRole};
 
 use crate::api;
@@ -43,6 +44,8 @@ fn blank(key: &str) -> ObjectTypeDef {
     ObjectTypeDef {
         role: None,
         names: Default::default(),
+        description: String::new(),
+        descriptions: Default::default(),
         key: key.to_string(),
         name: String::new(),
         icon: "cube".into(),
@@ -272,6 +275,31 @@ fn Editor(
                                     },
                                 }
                             }
+                            div { class: "sm:col-span-2",
+                                label {
+                                    class: LABEL,
+                                    r#for: "onto-type-description",
+                                    {t!("onto-description")}
+                                }
+                                textarea {
+                                    id: "onto-type-description",
+                                    class: INPUT,
+                                    rows: "2",
+                                    maxlength: DESCRIPTION_MAX as i64,
+                                    "data-testid": "onto-type-description",
+                                    value: "{crate::components::ontology::tr(&def.read().description, &def.read().descriptions)}",
+                                    // A typed text replaces the pack translations, like the name.
+                                    oninput: move |e| {
+                                        def.with_mut(|d| {
+                                            d.description = e.value();
+                                            d.descriptions.clear();
+                                        })
+                                    },
+                                }
+                                p { class: "mt-1 text-xs text-gray-500",
+                                    {t!("onto-description-help")}
+                                }
+                            }
                             div {
                                 label { class: LABEL, {t!("onto-icon")} }
                                 select {
@@ -346,6 +374,8 @@ fn Editor(
                                     d.properties
                                         .push(PropertyDef {
                                             names: Default::default(),
+                                            description: String::new(),
+                                            descriptions: Default::default(),
                                             key: String::new(),
                                             name: String::new(),
                                             kind: PropertyKind::Text {
@@ -706,6 +736,23 @@ fn PropertyRow(
                     }
                 }
             }
+            input {
+                class: INPUT,
+                placeholder: t!("onto-prop-description"),
+                aria_label: t!("onto-prop-description"),
+                maxlength: DESCRIPTION_MAX as i64,
+                "data-testid": "onto-prop-description",
+                value: "{crate::components::ontology::tr(&p.description, &p.descriptions)}",
+                oninput: move |e| {
+                    let v = e.value();
+                    edit(
+                        Box::new(move |p| {
+                            p.description = v;
+                            p.descriptions.clear();
+                        }),
+                    );
+                },
+            }
             KindConfig { index, def, choices }
             if let Some(prop) = def.read().properties.get(index).cloned() {
                 EnumDisplay {
@@ -1022,6 +1069,8 @@ mod display_tests {
             key: "status".into(),
             name: String::new(),
             names: Default::default(),
+            description: String::new(),
+            descriptions: Default::default(),
             kind: PropertyKind::Enum {
                 values: vec!["customer".into(), "target".into()],
             },

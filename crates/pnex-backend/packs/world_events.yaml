@@ -19,10 +19,11 @@
 # converted when read (GM becomes DE, UK becomes GB, UP becomes UA).
 # Since 1.1.0 (markets-research.md D914) the pack declares `history: true`:
 # every state of its objects is kept for point-in-time reads.
+# Since 1.5.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
 key: world_events
 name: World events
 names: {fr: "Événements du monde"}
-version: "1.4.0"
+version: "1.5.0"
 history: true
 requires: []
 description: Geopolitical events (conflicts, attacks, sanctions, blockades, ceasefires) with a place, a date and a source, from the GDELT feed for the countries watched. Unconfirmed until a member cites a source.
@@ -46,6 +47,8 @@ types:
   - key: geo_event
     name: World event
     names: {fr: "Événement du monde"}
+    description: "Something that happened in a place: a conflict, an attack, sanctions. Unconfirmed until a member or a verified source confirms it."
+    descriptions: {fr: "Un fait survenu quelque part : conflit, attaque, sanctions. Non confirmé tant qu'un membre ou une source vérifiée ne le confirme pas."}
     icon: globe
     properties:
       - { key: ref, name: Reference, names: {fr: "Référence"}, kind: text, max_len: 200, unique: true, required: true }
@@ -79,6 +82,8 @@ types:
       - key: status
         name: Status
         names: {fr: "Statut"}
+        description: "Only a confirmed event may be used as a fact. Unconfirmed is a lead read by a machine."
+        descriptions: {fr: "Seul un événement confirmé peut servir de fait. Non confirmé : une piste lue par une machine."}
         kind: enum
         values: [unconfirmed, confirmed, dismissed]
         labels: {unconfirmed: {fr: "Non confirmé", en: "Unconfirmed"}, confirmed: {fr: "Confirmé", en: "Confirmed"}, dismissed: {fr: "Écarté", en: "Dismissed"}}
@@ -86,11 +91,11 @@ types:
         indexed: true
       - { key: confirmed_by, name: Confirming source, names: {fr: "Source de confirmation"}, description: "The source a member cites to confirm the event.", descriptions: {fr: "La source qu'un membre cite pour confirmer l'événement."}, kind: url }
       - { key: confirmed_with, name: Confirmed by the verified event, names: {fr: "Confirmé par l'événement vérifié"}, description: "Reference of the UCDP or ACLED event that confirmed this lead.", descriptions: {fr: "Référence de l'événement UCDP ou ACLED qui a confirmé cette piste."}, kind: text, max_len: 64 }
-      - { key: deaths, name: Deaths (best estimate), names: {fr: "Morts (meilleure estimation)"}, kind: number }
+      - { key: deaths, name: Deaths (best estimate), names: {fr: "Morts (meilleure estimation)"}, description: "Best estimate of the verified source. Empty means no estimate, not zero.", descriptions: {fr: "Meilleure estimation de la source vérifiée. Vide : pas d'estimation, pas zéro."}, kind: number }
       - { key: event_ids, name: Verified events aggregated, names: {fr: "Événements vérifiés agrégés"}, description: "Ids of the UCDP or ACLED events of this country, kind and day.", descriptions: {fr: "Identifiants des événements UCDP ou ACLED de ce pays, de cette nature et de ce jour."}, kind: text, max_len: 1000 }
       - { key: code, name: CAMEO code family, names: {fr: "Famille de codes CAMEO"}, kind: text, max_len: 8 }
       - { key: source_count, name: Sources, names: {fr: "Sources"}, kind: number }
-      - { key: article_count, name: Articles, names: {fr: "Articles"}, kind: number }
+      - { key: article_count, name: Articles, names: {fr: "Articles"}, description: "Number of articles seen. It measures attention in the press, not gravity.", descriptions: {fr: "Nombre d'articles vus. Il mesure l'attention de la presse, pas la gravité."}, kind: number }
       - { key: gdelt_ids, name: GDELT events aggregated, names: {fr: "Événements GDELT agrégés"}, kind: text, max_len: 1000 }
       - { key: credit, name: Collected through, names: {fr: "Collecté via"}, kind: text, max_len: 255 }
 imports:

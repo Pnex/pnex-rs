@@ -134,6 +134,13 @@ pub struct PropertyDef {
     pub name: String,
     #[serde(default, skip_serializing_if = "super::Names::is_empty")]
     pub names: super::Names,
+    /// What the value means: its unit, its scope, who writes it (ontology.md D1220), in English: shown under its
+    /// name and given to every AI that reads the object.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub description: String,
+    /// The description by language.
+    #[serde(default, skip_serializing_if = "super::Names::is_empty")]
+    pub descriptions: super::Names,
     #[serde(flatten)]
     pub kind: PropertyKind,
     #[serde(default)]
@@ -490,6 +497,10 @@ impl<'de> Deserialize<'de> for PropertyDef {
             name: String,
             #[serde(default)]
             names: super::Names,
+            #[serde(default)]
+            description: String,
+            #[serde(default)]
+            descriptions: super::Names,
             kind: String,
             #[serde(default)]
             required: bool,
@@ -597,6 +608,8 @@ impl<'de> Deserialize<'de> for PropertyDef {
             key: h.key,
             name: h.name,
             names: h.names,
+            description: h.description,
+            descriptions: h.descriptions,
             kind,
             required: h.required,
             indexed: h.indexed || h.unique,
@@ -625,6 +638,24 @@ fn err(field: impl Into<String>, token: impl Into<String>) -> FieldError {
     (field.into(), token.into())
 }
 
+/// Longest description of a type, a property or a link type, in characters.
+pub const DESCRIPTION_MAX: usize = 600;
+
+/// Every language of a description fits [`DESCRIPTION_MAX`].
+pub fn check_description(
+    field: &str,
+    text: &str,
+    by_language: &super::Names,
+) -> Result<(), FieldError> {
+    if std::iter::once(text)
+        .chain(by_language.values().map(String::as_str))
+        .any(|d| d.chars().count() > DESCRIPTION_MAX)
+    {
+        return Err(err(field, format!("{FIELD_MAX_LENGTH}:{DESCRIPTION_MAX}")));
+    }
+    Ok(())
+}
+
 /// Checks property definitions: keys, names, kinds; `known_type` answers
 /// whether a `ref` target type exists. Field paths are `properties.<i>.…`.
 pub fn check_defs(
@@ -646,6 +677,7 @@ pub fn check_defs(
         if d.name.chars().count() > NAME_MAX {
             return Err(err(at("name"), format!("{FIELD_MAX_LENGTH}:{NAME_MAX}")));
         }
+        check_description(&at("description"), &d.description, &d.descriptions)?;
         match &d.kind {
             PropertyKind::Enum { values } => {
                 if values.is_empty()
@@ -1136,6 +1168,8 @@ mod tests {
     fn def(key: &str, kind: PropertyKind) -> PropertyDef {
         PropertyDef {
             names: Default::default(),
+            description: String::new(),
+            descriptions: Default::default(),
             key: key.into(),
             name: String::new(),
             kind,
