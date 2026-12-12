@@ -315,9 +315,6 @@ name = "arrayvec"
 version = "0.7.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
-dependencies = [
- "serde",
-]
 
 [[package]]
 name = "arrow"
@@ -9560,14 +9557,12 @@ name = "pnex-flow-core"
 version = "5.0.9"
 dependencies = [
  "anyhow",
- "arrayvec",
  "async-trait",
  "aws-lc-rs",
  "axum",
  "base64 0.22.1",
  "bcrypt",
  "bincode",
- "bumpalo",
  "bytes",
  "chrono",
  "config",
@@ -9592,7 +9587,6 @@ dependencies = [
  "serde_json",
  "serde_with",
  "sha2 0.10.9",
- "smallstr",
  "smallvec",
  "thiserror 2.0.21",
  "tokio",
@@ -12640,7 +12634,6 @@ version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "862077b1e764f04c251fe82a2ef562fd78d7cadaeb072ca7c2bcaf7217b1ff3b"
 dependencies = [
- "serde",
  "smallvec",
 ]
 
