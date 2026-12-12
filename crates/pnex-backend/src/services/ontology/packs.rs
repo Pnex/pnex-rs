@@ -206,6 +206,7 @@ pub async fn list(db: &DatabaseConnection, org_id: i64) -> Result<Vec<PackView>>
         .await?;
     let layers = layers(db, org_id).await?;
     let s = schema(db, org_id).await?;
+    let owners = crate::services::ai_instructions::owners(db, org_id).await?;
     let mut out = Vec::new();
     for p in shipped() {
         let installed_version = installed
@@ -215,7 +216,7 @@ pub async fn list(db: &DatabaseConnection, org_id: i64) -> Result<Vec<PackView>>
         let blocked_by = if installed_version.as_deref() == Some(p.version.as_str()) {
             Vec::new()
         } else {
-            conflicts(&s, &p)
+            conflicts(&s, &owners, &p)
         };
         let (settings, (kept, differs), causal_stats) = match installed_version {
             Some(_) => (
@@ -711,13 +712,28 @@ fn check(s: &super::OrgSchema, pack: &Pack) -> Result<()> {
     for i in 0..pack.extends.len() {
         extended_properties(s, pack, i)?;
     }
+    use pnex_core::ai_instructions::{body_error, name_error, template_error};
+    for (i, n) in pack.instructions.iter().enumerate() {
+        let twice = pack.instructions[..i].iter().any(|o| o.name == n.name);
+        let found = name_error(&n.name)
+            .or(twice.then_some("duplicate"))
+            .map(|t| ("name", t.to_string()))
+            .or_else(|| body_error(&n.body).map(|t| ("body", t.to_string())))
+            .or_else(|| template_error(n.kind, &n.body, &n.params));
+        if let Some((f, tok)) = found {
+            return Err(invalid(format!("instructions.{i}.{f}"), tok));
+        }
+    }
     Ok(())
 }
 
-/// Keys of the pack's types and link types the org holds as its own or
-/// under another pack, sorted: they block its install (D1159). A key of a
-/// pack that now builds on this one is taken over, not a conflict (D363).
-fn conflicts(s: &super::OrgSchema, pack: &Pack) -> Vec<String> {
+/// Names of the org's instructions, with their kind and the pack that wrote them.
+type InstructionOwners = std::collections::BTreeMap<String, (String, Option<String>)>;
+
+/// Keys of the pack's types and link types, and names of its instructions, the org holds
+/// as its own or under another pack, sorted: they block its install (D1159, D1176). A key
+/// of a pack that now builds on this one is taken over, not a conflict (D363).
+fn conflicts(s: &super::OrgSchema, owners: &InstructionOwners, pack: &Pack) -> Vec<String> {
     let taken = |owner: Option<&String>| {
         owner.map(String::as_str) != Some(pack.key.as_str())
             && !owner.is_some_and(|o| hands_over(o, &pack.key))
@@ -730,7 +746,11 @@ fn conflicts(s: &super::OrgSchema, pack: &Pack) -> Vec<String> {
         let (_, _, owner) = s.links.iter().find(|(d, _, _)| d.key == l.key)?;
         taken(owner.as_ref()).then(|| l.key.clone())
     });
-    let mut keys: Vec<String> = types.chain(links).collect();
+    let instructions = pack.instructions.iter().filter_map(|n| {
+        let (kind, owner) = owners.get(&n.name)?;
+        (kind != n.kind.as_str() || taken(owner.as_ref())).then(|| n.name.clone())
+    });
+    let mut keys: Vec<String> = types.chain(links).chain(instructions).collect();
     keys.sort();
     keys
 }
@@ -818,7 +838,8 @@ async fn install_locked(
     }
     let s = schema(db, org_id).await?;
     check(&s, pack)?;
-    let keys = conflicts(&s, pack);
+    let owners = crate::services::ai_instructions::owners(db, org_id).await?;
+    let keys = conflicts(&s, &owners, pack);
     if !keys.is_empty() {
         return Err(OntologyError::PackKeysTaken { keys });
     }
@@ -896,6 +917,7 @@ async fn install_locked(
     }
     super::imports::install_copies(db, org_id, pack, &[]).await?;
     install_agents(db, org_id, user_id, pack).await?;
+    install_instructions(db, org_id, user_id, pack).await?;
     install_automation(db, org_id, user_id, pack, &[]).await?;
     drop_unshipped_flows(db, org_id, pack).await?;
     for app in &pack.apps {
@@ -1429,6 +1451,34 @@ async fn install_agents(
     Ok(())
 }
 
+/// Creates or proposes the pack's prompts and skills (ai-instructions.md D1176): drafts
+/// only, so they need no right beyond the install; a person activates them.
+async fn install_instructions(
+    db: &DatabaseConnection,
+    org_id: i64,
+    user_id: Option<i64>,
+    pack: &Pack,
+) -> Result<()> {
+    use crate::services::ai_instructions::{install_shipped, InstructionError};
+    let source = format!("pack:{}@{}", pack.key, pack.version);
+    for (i, n) in pack.instructions.iter().enumerate() {
+        install_shipped(db, org_id, user_id, &source, n)
+            .await
+            .map_err(|e| match e {
+                InstructionError::Db(e) => OntologyError::Db(e),
+                InstructionError::Proposal(e) => e,
+                InstructionError::Invalid { field, token } => {
+                    invalid(format!("instructions.{i}.{field}"), token)
+                }
+                e => {
+                    tracing::warn!(pack = %pack.key, instruction = %n.name, error = ?e, "pack instruction refused");
+                    invalid(format!("instructions.{i}"), FIELD_INVALID)
+                }
+            })?;
+    }
+    Ok(())
+}
+
 /// `agent_run` nodes naming an agent (`agent_name`, no id) get the id of the
 /// org's agent of that name, when there is one.
 async fn resolve_agents(
@@ -1616,6 +1666,7 @@ pub async fn export(db: &DatabaseConnection, org_id: i64) -> Result<String> {
         queries: Vec::new(),
         flows: Vec::new(),
         agents: Vec::new(),
+        instructions: Vec::new(),
         settings: Vec::new(),
         causal_pairs: Vec::new(),
     };

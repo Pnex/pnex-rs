@@ -8,6 +8,8 @@
 //! `<name>.md` read from here at the claim and at the transfer (D770): no copy in S3, no env
 //! variable, nothing through the LLM gateway.
 
+use std::collections::BTreeMap;
+
 use pnex_core::ai_instructions::{
     body_error, name_error, reason_error, template_error, Instruction, InstructionActivate,
     InstructionCreate, InstructionKind, InstructionRule, InstructionUpdate, InstructionVersion,
@@ -227,6 +229,17 @@ pub async fn create(
     caller_id: i64,
     body: &InstructionCreate,
 ) -> Result<Instruction, InstructionError> {
+    let prov = pnex_core::provenance::Provenance::manual(caller_id);
+    create_by(db, org_id, Some(caller_id), &prov, body).await
+}
+
+async fn create_by(
+    db: &DatabaseConnection,
+    org_id: i64,
+    caller_id: Option<i64>,
+    prov: &pnex_core::provenance::Provenance,
+    body: &InstructionCreate,
+) -> Result<Instruction, InstructionError> {
     let name = body.name.trim();
     if let Some(token) = name_error(name) {
         return Err(invalid("name", token));
@@ -267,9 +280,7 @@ pub async fn create(
             params_value(&body.params)?,
         ]
         .into_iter()
-        .chain(crate::services::provenance::values(
-            &pnex_core::provenance::Provenance::manual(caller_id),
-        ))
+        .chain(crate::services::provenance::values(prov))
         .collect(),
     ))
     .await?;
@@ -552,7 +563,6 @@ pub async fn propose(
     body: &str,
     rules: &[InstructionRule],
 ) -> Result<Uuid, InstructionError> {
-    use pnex_core::ontology::proposal::{ProposalInput, ProposalKind};
     check_body(body)?;
     if rules.is_empty() {
         return Err(invalid("rules", "required"));
@@ -563,6 +573,28 @@ pub async fn propose(
     let params = version(db, org_id, id, skill.latest_number).await?.params;
     check_template(skill.kind, body, &params)?;
     let rules = evidence(db, org_id, id, rules).await?;
+    file_draft(db, org_id, prov, origin, &skill, body, &params, rules)
+        .await?
+        .ok_or(InstructionError::Proposal(
+            crate::services::ontology::OntologyError::ProposalDecided,
+        ))
+}
+
+/// Writes `body` and `params` as the next draft of `skill` and files the proposal that asks
+/// a person to activate it; `None` when the same proposal was already decided.
+#[allow(clippy::too_many_arguments)]
+async fn file_draft(
+    db: &DatabaseConnection,
+    org_id: i64,
+    prov: &pnex_core::provenance::Provenance,
+    origin: &str,
+    skill: &Instruction,
+    body: &str,
+    params: &[NamedParam],
+    rules: Vec<serde_json::Value>,
+) -> Result<Option<Uuid>, InstructionError> {
+    use pnex_core::ontology::proposal::{ProposalInput, ProposalKind};
+    let id = Uuid::parse_str(&skill.id).map_err(|e| DbErr::Custom(e.to_string()))?;
     let base = match skill.active_number {
         Some(n) => Some(version(db, org_id, id, n).await?),
         None => None,
@@ -595,7 +627,7 @@ pub async fn propose(
             number.into(),
             body.to_string().into(),
             sha256(body).into(),
-            params_value(&params)?,
+            params_value(params)?,
         ]
         .into_iter()
         .chain(crate::services::provenance::values(prov))
@@ -627,12 +659,95 @@ pub async fn propose(
     };
     let filed = crate::services::ontology::proposals::propose(&txn, org_id, &input)
         .await
-        .map_err(InstructionError::Proposal)?
-        .ok_or(InstructionError::Proposal(
-            crate::services::ontology::OntologyError::ProposalDecided,
-        ))?;
-    txn.commit().await?;
+        .map_err(InstructionError::Proposal)?;
+    // Not filed: the draft goes with the transaction.
+    if filed.is_some() {
+        txn.commit().await?;
+    }
     Ok(filed)
+}
+
+/// Kind and owner pack of each instruction of the org, by name: the pack that wrote its
+/// first version, `None` when the org did (D1176).
+pub async fn owners<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+) -> Result<BTreeMap<String, (String, Option<String>)>, DbErr> {
+    let rows = db
+        .query_all_raw(stmt(
+            "SELECT s.name, s.kind, substring(v.source_ref from '^pack:([^@]+)@') AS pack \
+             FROM ai_instructions s \
+             JOIN ai_instruction_versions v ON v.instruction_id = s.id AND v.number = 1 \
+             WHERE s.org_id = $1",
+            vec![org_id.into()],
+        ))
+        .await?;
+    rows.iter()
+        .map(|r| {
+            let of = (r.try_get("", "kind")?, r.try_get("", "pack")?);
+            Ok((r.try_get("", "name")?, of))
+        })
+        .collect()
+}
+
+/// Installs an instruction a pack ships (D1176): a draft when the org has none of that
+/// name, a proposal when the text or the parameters changed since the pack last wrote
+/// them. `source` is `pack:<key>@<version>`.
+pub async fn install_shipped(
+    db: &DatabaseConnection,
+    org_id: i64,
+    user_id: Option<i64>,
+    source: &str,
+    item: &pnex_core::ontology::api::PackInstruction,
+) -> Result<(), InstructionError> {
+    let prov = pnex_core::provenance::Provenance::source(source.to_string());
+    let found = db
+        .query_one_raw(stmt(
+            &format!("{} WHERE org_id = $1 AND name = $2", select()),
+            vec![org_id.into(), item.name.clone().into()],
+        ))
+        .await?;
+    let Some(row) = found else {
+        let body = InstructionCreate {
+            kind: item.kind,
+            name: item.name.clone(),
+            description: item.description.clone(),
+            body: item.body.clone(),
+            params: item.params.clone(),
+        };
+        create_by(db, org_id, user_id, &prov, &body).await?;
+        return Ok(());
+    };
+    let current = view(&row)?;
+    let last = db
+        .query_one_raw(stmt(
+            &format!(
+                "{} WHERE instruction_id = $1::uuid AND source_ref LIKE 'pack:%' \
+                 ORDER BY number DESC LIMIT 1",
+                version_select()
+            ),
+            vec![current.id.clone().into()],
+        ))
+        .await?
+        .map(|r| version_view(&r))
+        .transpose()?;
+    if last.is_some_and(|v| v.body == item.body && v.params == item.params) {
+        return Ok(());
+    }
+    check_body(&item.body)?;
+    check_template(item.kind, &item.body, &item.params)?;
+    file_draft(
+        db,
+        org_id,
+        &prov,
+        source,
+        &current,
+        &item.body,
+        &item.params,
+        Vec::new(),
+    )
+    .await?;
+    Ok(())
 }
 
 /// `min_revisions`, `min_authors` of a skill (D1140).

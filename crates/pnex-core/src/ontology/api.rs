@@ -577,6 +577,11 @@ pub struct Pack {
     /// node names its agent by `agent_name` (resolved at install).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub agents: Vec<PackAgent>,
+    /// Prompts and skills created as drafts at install; a changed text files a proposal
+    /// at upgrade (ai-instructions.md D1176). Nothing guides a call before a person
+    /// activates it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub instructions: Vec<PackInstruction>,
     /// Points the org may set in its own layer (D368): thresholds, weights.
     /// Pack functions read them with `pack_setting("<pack>.<key>", default)`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -685,6 +690,21 @@ pub struct PackFunction {
     pub inputs: Vec<crate::functions::FunctionInput>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub outputs: Vec<crate::functions::FunctionOutput>,
+}
+
+/// A prompt or a skill a pack ships (ai-instructions.md D1176).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct PackInstruction {
+    pub name: String,
+    #[serde(default)]
+    pub kind: crate::ai_instructions::InstructionKind,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub description: String,
+    /// Parameters of a prompt, each used by its text as `{{name}}`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub params: Vec<crate::named_query::NamedParam>,
+    pub body: String,
 }
 
 /// An internal agent a pack ships (agents.md D1149). Its task comes from the

@@ -422,3 +422,65 @@ async fn a_prompt_declares_typed_params_its_text_uses() {
     })
     .await;
 }
+
+/// A pack ships prompts and skills: drafts at install, a proposal when an upgrade changes
+/// the text, refused when the org wrote its own under that name (ai-instructions.md D1176).
+#[tokio::test]
+#[serial]
+async fn a_pack_ships_instructions_as_drafts_then_proposals() {
+    use pnex_backend::services::ontology::{packs, OntologyError};
+    with_db(|server, env, db| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let pack = |version: &str, body: &str, params: Value| -> pnex_core::ontology::api::Pack {
+            serde_json::from_value(json!({
+                "key": "letters", "name": "Letters", "version": version,
+                "instructions": [{ "name": "thank-you", "kind": "prompt", "body": body, "params": params }]
+            }))
+            .unwrap()
+        };
+        let client = json!([{ "name": "client", "type": "text" }]);
+        let read = |path: String| {
+            let (server, alice) = (&server, &env.alice);
+            async move { call(server, alice, org, "GET", &path, None).await.1 }
+        };
+
+        // A text that does not use its parameters is refused before anything is written.
+        let bad = packs::install(&db, org, None, &pack("1.0.0", "Thank them.", client.clone())).await;
+        assert!(matches!(bad, Err(OntologyError::Invalid { .. })), "{bad:?}");
+
+        let v1 = pack("1.0.0", "Thank {{client}}.", client.clone());
+        packs::install(&db, org, None, &v1).await.unwrap();
+        let listed = read("/api/v1/instructions?kind=prompt".into()).await;
+        let item = listed["results"][0].clone();
+        assert_eq!((item["name"].as_str(), item["active_number"].is_null()), (Some("thank-you"), true), "{listed}");
+        let id = item["id"].as_str().unwrap().to_string();
+
+        // Same text in a newer pack: nothing to decide.
+        packs::install(&db, org, None, &pack("1.1.0", "Thank {{client}}.", client.clone())).await.unwrap();
+        assert_eq!(read(format!("/api/v1/instructions/{id}")).await["latest_number"], 1);
+
+        // A new text and a new parameter: a draft and its proposal, active once accepted.
+        let more = json!([{ "name": "client", "type": "text" }, { "name": "tone", "type": "text" }]);
+        packs::install(&db, org, None, &pack("2.0.0", "Thank {{client}}, {{tone}}.", more.clone())).await.unwrap();
+        let after = read(format!("/api/v1/instructions/{id}")).await;
+        assert_eq!((after["latest_number"].as_i64(), after["active_number"].is_null()), (Some(2), true), "{after}");
+        let inbox = read("/api/v1/proposals?kind=instruction_version".into()).await;
+        let p = inbox["results"][0].clone();
+        assert_eq!((p["values"]["instruction_id"].as_str(), p["origin"].as_str()), (Some(id.as_str()), Some("pack:letters@2.0.0")), "{inbox}");
+        let (st, e) = call(&server, &env.alice, org, "POST",
+            &format!("/api/v1/proposals/{}/decision", p["id"].as_str().unwrap()), Some(json!({ "decision": "accept" }))).await;
+        assert_eq!(st, 200, "{e}");
+        assert_eq!(read(format!("/api/v1/instructions/{id}")).await["active_number"], 2);
+        let v2 = read(format!("/api/v1/instructions/{id}/versions/2")).await;
+        assert_eq!(v2["params"].as_array().unwrap().len(), 2, "{v2}");
+
+        // The org's own instruction of that name blocks another org's install.
+        let org_b = personal_org(&server, &env.bob).await;
+        let (st, e) = call(&server, &env.bob, org_b, "POST", "/api/v1/instructions",
+            Some(json!({ "kind": "prompt", "name": "thank-you", "body": "Mine." }))).await;
+        assert_eq!(st, 201, "{e}");
+        let blocked = packs::install(&db, org_b, None, &v1).await;
+        assert!(matches!(&blocked, Err(OntologyError::PackKeysTaken { keys }) if keys == &["thank-you"]), "{blocked:?}");
+    })
+    .await;
+}

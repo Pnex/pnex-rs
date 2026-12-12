@@ -111,7 +111,7 @@ Un pack livre des instructions dans sa section `instructions:`. L'installation c
 
 ## 5. Décisions
 
-Choix de Shan du 2026-12-11 : un seul objet avec une sorte, et un groupe « IA » dans le menu. Les quatre usages et les packs entrent dans le premier lot. Statut : acceptées. D1171, D1172, D1173 et D1177 sont codées le 2026-12-11. D1174 est codée pour `llm_text`, le chat, MCP et les agents. D1175 est codée. Les autres restent à coder.
+Choix de Shan du 2026-12-11 : un seul objet avec une sorte, et un groupe « IA » dans le menu. Les quatre usages et les packs entrent dans le premier lot. Statut : acceptées. D1171, D1172, D1173 et D1177 sont codées le 2026-12-11. D1174 est codée pour `llm_text`, le chat, MCP et les agents. D1175 et D1176 sont codées. Les autres restent à coder.
 
 ### D1171 — Prompt et compétence sont deux sortes d'une même instruction
 
@@ -135,7 +135,7 @@ Une écriture IA porte `ai_instruction` pour chaque version qui l'a guidée. La 
 
 ### D1176 — Un pack livre des instructions en brouillon
 
-La section `instructions:` d'un pack crée les instructions absentes, en brouillon. Une montée dépose une proposition. Une instruction locale du même nom bloque le pack (D1159). Même forme que les agents d'un pack (D1149).
+La section `instructions:` d'un pack crée les instructions absentes, en brouillon. Une montée dépose une proposition, si le texte ou les paramètres livrés ont changé. Une instruction appartient au pack qui a écrit sa première version. Une instruction de l'org, d'un autre pack ou d'une autre sorte sous ce nom bloque le pack (D1159) : son nom est dans `blocked_by`. L'installation n'active rien.
 
 ### D1177 — Permissions `instructions:read` et `instructions:write`
 
@@ -222,7 +222,7 @@ Lots, chacun avec le contrat OpenAPI, l'IAM, le MCP, les clés `.ftl`, la fiche 
    - Codé le 2026-12-11 : la fiche d'un agent épingle des prompts (`spec.prompts`, avec `params`). Le serveur vérifie l'épingle à l'enregistrement, au lancement et dans l'état de préparation. Un refus donne `field-invalid` sur `spec.prompts`. Un agent hébergé reçoit l'entrée `prompts`, et un agent interne lit les prompts dans ses consignes.
    - À coder : `vision_caption`, une valeur donnée au lancement d'un run, puis les sélecteurs du chat, le champ de l'inspecteur et « Extraire en prompt » (lot 6).
 4. Codé le 2026-12-11 : apprentissage des prompts. La marque liste chaque version de l'appel, l'agent qui apprend nomme un prompt ou une compétence, et le rejeu suit la sorte du brouillon.
-5. Packs : section `instructions:`, proposition à la montée, `blocked_by`.
+5. Codé le 2026-12-12 : section `instructions:` d'un pack, proposition à la montée, `blocked_by`. Aucun pack livré ne porte encore d'instruction.
 6. Écran : groupe « IA », listes Prompts et Compétences, « Utilisé par », bouton Tester, lignes du lexique.
 
 Le nœud `media_fuse` n'a pas de prompt écrit par l'auteur du flow. Son texte vient du moteur, donc il ne cite pas d'instruction.
