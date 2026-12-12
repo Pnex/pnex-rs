@@ -483,7 +483,7 @@ Tests : `cargo test -p pnex-backend --test ws_camera --test ml_models --test eve
 
 - Option `snapshot` de `vision_detect` (image annotée écrite en média) : non codée.
 - Essai de `vision_track`, `vision_zone`, `vision_caption` et `media_fuse` sur une caméra réelle et avec un vrai fournisseur LLM.
-- `text_decide` : POC de calibration et de fine-tuning sur ~200 fenêtres réelles, mesure sur le serveur de référence.
+- `text_decide` : POC de calibration sur ~200 fenêtres réelles, mesure sur le serveur de référence. L'entraînement par org vit dans `decision-models.md` (lot DM0).
 - INT8 : tract exécute les opérateurs quantifiés, mais un gain demande une quantification statique avec calibration. À décider par Shan après une mesure sur le serveur de référence.
 - Calque de zones sur les enregistrements de `/cameras` : à décider par Shan.
 - Rétention du stream `camera_detections` : elle suit O2 (D72), pas celle des segments. Choix à confirmer par Shan.

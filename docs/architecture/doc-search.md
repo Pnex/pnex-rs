@@ -184,7 +184,7 @@ Phases proposées, aucune codée :
 | Phase | Contenu |
 |---|---|
 | P1 (reste) | lecteur PDF à la page (F9), taille par org (F2), métriques d'indexation vers OpenObserve, essai des outils avec un vrai LLM |
-| P2 | embeddings `multilingual-e5-small` (384 dim) dans `pgvector`, fusion RRF lexicale + sémantique, cache Valkey des embeddings de requête |
+| P2 (avancée par `catalog.md` D1202, lot DC7) | embeddings `multilingual-e5-small` (384 dim) dans `pgvector`, fusion RRF lexicale + sémantique, cache Valkey des embeddings de requête |
 | P3 | tableurs en Parquet, outils `list_tables` et `query_table` (DataFusion, lecture seule, timeout) |
 | P4 | liens d'ontologie (F13–F15), filtres date, étiquettes, objet (F7) |
 | P5 | OCR des PDF `needs_ocr`, avec la transcription média |

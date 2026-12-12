@@ -373,7 +373,7 @@ sequenceDiagram
 
 Un appel inconnu, sans secret, mal signé ou périmé reçoit le même `401 hook-signature-invalid` (D795). Un corps fait 1 Mio au plus. Une boîte garde 100 000 appels non lus sur 7 jours, sinon `503 hook-inbox-full`. Le limiteur commun compte 600 appels par minute et par adresse cliente.
 
-Une adresse privée reste refusée, même sous la politique `lan`, sauf hôte listé pour l'org par l'admin plateforme. La boucle locale et les métadonnées cloud restent refusées même listées (Q-P2). Aucun stockage cloud externe : un fichier entre par l'envoi en parties, `pnex dataset load` ou une URL (D796).
+Une adresse privée reste refusée, même sous la politique `lan`, sauf hôte listé pour l'org par l'admin plateforme. La boucle locale et les métadonnées cloud restent refusées même listées (Q-P2). Un fichier entre par l'envoi en parties, `pnex dataset load` ou une URL. Le stockage cloud du client viendra par un connecteur (`catalog.md` D1199, à coder).
 
 #### Requêtes nommées sur un connecteur (D1160–D1170, rien n'est codé)
 
@@ -889,13 +889,13 @@ SQL hostile : session limitée, refus sur le plan logique, liste blanche, mémoi
 Serveur pour les origines et la synchro, `pnex-pipeline-worker` pour le calcul, sans secret ni réseau externe.
 
 ### D574 — Lignage écrit par l'exécution
-`dataset_transaction_inputs` donne amont, aval, péremption et saut. Pas de lignage par colonne.
+`dataset_transaction_inputs` donne amont, aval, péremption et saut. « Pas de lignage par colonne » est levé, et une arête externe peut être déduite ou déclarée avec son origine (`catalog.md` D1192, D1193, proposées, à coder). Défaut connu : un `write` reçoit toutes les Tables lues par la passe, même sans rapport avec sa sortie (`catalog.md` D1221, lot LG0).
 
 ### D575 — Ordonnanceur à dépendances
 On planifie une cible. L'amont périmé est recalculé dans l'ordre, un cycle est refusé.
 
 ### D576 — Contrôles au commit
-Un contrôle bloquant annule la transaction. L'aval garde sa dernière version valide.
+Un contrôle bloquant annule la transaction. L'aval garde sa dernière version valide. Étendue par `catalog.md` D1194 (sept familles, horaire, incident), à coder.
 
 ### D577 — Synchro ontologie : delta par propriété
 Delta entre deux transactions, par entité planifiée (Q-P8). Une édition survit tant que la source ne change pas.
@@ -910,7 +910,7 @@ Delta entre deux transactions, par entité planifiée (Q-P8). Une édition survi
 TLS obligatoire. L'exception `RUSTSEC-2023-0071` de `deny.toml` porte ce motif.
 
 ### D793 — REST générique déclaratif
-Authentification, pagination et colonnes en YAML. Aucun connecteur par éditeur. Les appels d'écriture d'Odoo (`POST /json/2/<modèle>/<méthode>`) se déclarent aussi, dans le mapping d'un consommateur (D1069).
+Authentification, pagination et colonnes en YAML. Aucun connecteur par éditeur dans le code. Un pack peut livrer le YAML d'un éditeur précis (`catalog.md` D1195). Les appels d'écriture d'Odoo (`POST /json/2/<modèle>/<méthode>`) se déclarent aussi, dans le mapping d'un consommateur (D1069).
 
 ### D794 — Incrémental par colonne curseur
 Curseur avancé après le commit. `full_every` relance une lecture complète.
@@ -918,11 +918,11 @@ Curseur avancé après le commit. `full_every` relance une lecture complète.
 ### D795 — Webhooks entrants vers une table
 HMAC-SHA256, boîte `connector_inbox`, `202` immédiat, lecture par l'import du connecteur. PNeX génère le secret, ou l'utilisateur colle celui que le service impose (choix de Shan, 2026-11-20).
 
-### D796 — Pas de stockage cloud externe
-Seul le S3 de PNeX. Aucun identifiant de compartiment tiers. Une écriture retour vers un S3 externe (un `PUT` d'objet après une acceptation) n'est pas un stockage : `ontology.md` D1069 la permet (choix de Shan, 2026-12-04).
+### D796 — Pas de stockage cloud externe (levée)
+Levée par `catalog.md` D1199 (choix de Shan, 2026-12-12) : un connecteur lit et écrit un compartiment du client. Tant que le lot DC1 n'est pas codé, seul le S3 de PNeX est lu. Une écriture retour vers un S3 externe (un `PUT` d'objet après une acceptation) n'est pas un stockage : `ontology.md` D1069 la permet (choix de Shan, 2026-12-04).
 
-### D797 — Hors OP2
-Écriture retour (forme : `ontology.md` D1069), tables virtuelles, réplication logique, Elasticsearch, SFTP, OAuth2 avec consentement.
+### D797 — Hors OP2 (levée)
+Écriture retour : forme dans `ontology.md` D1069. Levée pour le reste par `catalog.md` (choix de Shan, 2026-12-12) : tables virtuelles (D1196), réplication logique (D1200), Elasticsearch, SFTP et OAuth2 avec consentement (D1199). Rien n'est codé.
 
 ### D934 — Un seul document : le pipeline
 Toute ingestion est un pipeline YAML. Bornée par D998 : pas de lien déduit dans un pipeline sans ligne d'écart. Choix de Shan (2026-11-21) : une seule sorte. `/api/v1/pipelines` sert le pipeline d'org : versionné, `tests:` facultatifs mais joués avant l'enregistrement, réponses écrites dans le document. Il lit tout hôte public derrière la garde R8, la cadence D938 et le quota de l'org. `share` et `schedule` lui sont refusés. Son `after` nomme des pipelines de l'org. Son horaire reste la route D575. Choix de Shan (2026-11-22, Q-PE2) : il peut naviguer (`browse`) aux conditions de D782, avec le droit `browse:use`. Son `call` nomme une fonction Starlark de l'org (`<nom>`, version courante, `def handle(rows)`) ou d'un pack (`<pack>/<nom>`).
@@ -1623,14 +1623,14 @@ Droit des routes `/lineage` : `lineage:read`, tenu par le plus bas rôle géré 
 
 **Limites de structure (audit du 2026-12-04, choix de Shan : questions ouvertes) :**
 
-- Flux continu : le moteur lit par lots (D578, pas de streaming). Kafka, MQTT ou une capture de changements (CDC) entrent seulement par un webhook. Une source en flux a besoin d'une position `stream` (décalage lu, retard).
-- Dépôt de fichiers du client : seul le S3 de PNeX est lu (D796). Un dépôt SFTP ou un compartiment du client n'est pas lu, alors que c'est un échange courant en entreprise.
+- Flux continu : le moteur lit par lots (D578, pas de streaming). Kafka et MQTT entrent seulement par un webhook. La capture de changements d'une base est décidée (`catalog.md` D1200), à coder. Une source en flux a besoin d'une position `stream` (décalage lu, retard).
+- Dépôt de fichiers du client : un dépôt SFTP ou un compartiment du client n'est pas encore lu. La décision est prise (`catalog.md` D1199, lot DC1).
 - Une seule énumération suivie, en première étape. Une liste, puis la fiche de chaque élément de la liste, ne se suit qu'à un niveau.
 
 **Connecteurs :**
 
 - TLS sans vérification du certificat (SEC-64) : `sslrootcert` par connecteur à la première demande.
-- Elasticsearch : attendre un besoin réel.
+- Elasticsearch : admis par `catalog.md` D1199, sans lot à ce jour.
 - Q-CN2 : un `POST` en lecture (API de recherche), drapeau à ouvrir au premier besoin.
 - Jeton OAuth2 non rafraîchi pendant un run. Erreur de statut REST sans le code HTTP dans `args`.
 

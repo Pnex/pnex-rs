@@ -409,7 +409,7 @@ Route `/access`, menu Réglages › Accès, visible avec `iam:read`. Six onglets
 | Onglet | Contenu |
 |---|---|
 | Rôles | rôles gérés en lecture ; rôle personnalisé édité dans une grille services × verbes (un clic permet, deux refusent, trois effacent ; motifs `*` et `svc:*` gardés tels quels) |
-| Équipes | membres cochés, ajout et retrait immédiats |
+| Équipes | membres cochés, ajout et retrait immédiats ; unité organisationnelle correspondante, sans effet sur les droits (`catalog.md` §3.1) |
 | Attributions | « Donner un rôle » à un membre, une équipe ou un compte de service ; « Retirer » |
 | Comptes de service | clés : expiration, secret montré une fois avec copie et avertissement « côté serveur », révocation |
 | Applications | applications externes (`external-apps.md` D433) |

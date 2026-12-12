@@ -69,7 +69,7 @@ Relevé du 2026-11-03. L'état détaillé de chaque capacité est dans les docs 
 | Lot | Capacités | Point de départ | Dépend de |
 |---|---|---|---|
 | **OP1** | Tables versionnées (transactions, historique, retour dans le temps), lignage amont et aval, santé des données, ordonnanceur à dépendances, type d'objet adossé à une Table | Rien (provenance par objet D184 seulement) | — |
-| **OP2** | Framework de connecteurs, bases (D352), SaaS et ERP, écoute de webhooks. Hors OP2 : stockage cloud externe (D796), CDC, tables virtuelles, écriture retour (D797, forme D1069) | Fichier, URL, API, IMAP, RTSP | OP1 |
+| **OP2** | Framework de connecteurs, bases (D352), SaaS et ERP, écoute de webhooks. Écriture retour : D1069. Stockage cloud du client, CDC et tables virtuelles : `catalog.md` (D1196, D1199, D1200) | Fichier, URL, API, IMAP, RTSP | OP1 |
 | **OP3** | Droits par ligne (I4, I5), marquages obligatoires, habilitations utilisateur, accès par finalité, justification d'accès, détection de données sensibles, pseudonymisation, SAML, export d'audit, droits des personnes | Colonnes sensibles D442, audit D294 | — |
 | **OP4** | Branches transverses : données, ontologie, applications, flows ; revue et fusion ; polymorphisme (interfaces) d'ontologie | Versions par document | OP1 |
 | **OP5** | Agrégats d'objets, analyse tabulaire sans code, canevas d'analyse objets et séries, SQL en lecture, règles sans code avec rejeu historique, blocs vivants dans les pages | Dashboards de type, flows | OP1 |
@@ -464,6 +464,8 @@ noyau.
 | D934 (`pipelines.md`) | « Tout est un pipeline », décisions comprises | Un seul format pour l'**ingestion** ; l'organisation de l'ontologie est en flow ou à la main (D998) |
 | D996 (`pipelines.md`) | Score et rattachement dans le pipeline de collecte | Collecte en pipeline, score et rattachement en flow (D998) |
 | D438, D512 | Client générique ; pas de code en application | SDK typés, code sur origine isolée (D560) |
+| D574, D576, D793, D796, D797 | Bornes des connecteurs, du lignage et des contrôles | Levées ou amendées par le catalogue de données (`catalog.md` §5, 2026-12-12) |
+| D1135 | Jamais de fine-tuning | Exception encadrée pour les petits modèles de décision de l'org (`decision-models.md` D1207) |
 | `hub.md` §1 | Gel, pas de kits payants | Dégel et kits payants à OP12 (D562) |
 | `agents.md` §3.18 | Pas de fleet manager | Vrai pour la fabric ; centre de livraison à part (D562) |
 

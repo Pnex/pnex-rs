@@ -164,6 +164,8 @@ Le registre est le `match` de `tools::dispatch`. La garde `registry_contains_onl
 | Règles de sites | `list_site_recipes`, `get_site_recipe`, `try_site_recipe`, `get_site_recipe_run`, `propose_site_recipe` | `site_tools.rs` |
 | Mail | `list_mailboxes`, `list_mails`, `read_mail` | `mail_tools.rs` |
 
+`describe_ontology` donne la définition de chaque type, propriété et lien (`ontology.md` D1220). Le modèle suit la définition, pas le nom. `save_object_type` accepte la définition : l'assistant peut donc la proposer avec le type.
+
 Limites de portée :
 - `preview_notification_template` rend le template et n'envoie rien. Les canaux restent hors de portée : ils portent des identifiants, et leur test envoie un vrai message.
 - `list_tours` dit seulement si un lien public existe. Il ne rend jamais le jeton de partage.

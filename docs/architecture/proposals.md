@@ -200,7 +200,7 @@ Un agent interne apprend chaque semaine. Un flow le lance par un `inject` pério
 12. Une escalade doit exiger une échéance. Un délai doit rester entre 1 s et 1 an. L'expiration ne doit pas précéder l'échéance.
 13. Le balayage de l'échéance et de l'expiration doit rester idempotent, même avec plusieurs serveurs.
 14. Une écriture de l'IA ne doit jamais effacer son pendant humain, ni l'inverse : les deux textes d'une retouche restent lisibles (D1135).
-15. Une compétence ne doit changer que par une version qu'une personne active. Aucun fine-tuning, aucune mémoire libre, aucune activation automatique.
+15. Une compétence ne doit changer que par une version qu'une personne active. Aucun fine-tuning d'un LLM, aucune mémoire libre, aucune activation automatique. Seule exception : les petits modèles de décision, dans le cadre de `decision-models.md` D1207.
 16. Le serveur doit refuser une proposition `instruction_version` dont une règle cite moins de retouches ou moins d'auteurs que le seuil de la compétence (`skill-evidence-short`).
 17. Un rejet d'une proposition `instruction_version` doit porter un motif. Sinon, le serveur répond 400 (`reason`).
 18. L'agent qui apprend ne doit recevoir que des diffs, jamais un texte complet venu d'un tiers.
@@ -354,7 +354,7 @@ Statut : acceptées par Shan le 2026-12-10 (wizard), à coder, sauf D1145, propo
 
 #### D1135 — La paire IA / humain est un principe de PNeX
 
-Partout où l'IA écrit, PNeX garde le texte IA et son pendant humain : la décision, la correction, le texte envoyé. L'écart entre les deux nourrit une compétence versionnée (`agents.md` §3.13), jamais un fine-tuning ni une mémoire libre. Une personne active chaque nouvelle version après lecture du diff.
+Partout où l'IA écrit, PNeX garde le texte IA et son pendant humain : la décision, la correction, le texte envoyé. L'écart entre les deux nourrit une compétence versionnée (`agents.md` §3.13), jamais un fine-tuning ni une mémoire libre. Une personne active chaque nouvelle version après lecture du diff. Amendée par `decision-models.md` D1207 (choix de Shan, 2026-12-12) : l'org peut entraîner plusieurs petits modèles de décision, un par question, sur ses décisions humaines et dans un cadre fermé.
 
 #### D1136 — Une retouche est une paire déclarée ou une proposition corrigée
 

@@ -57,7 +57,7 @@ Le serveur vérifie l'habilitation à chaque lecture de contenu, jamais d'après
   le contenu : échantillon, profil, lecture d'une version, export, requête d'analyse.
 - **Objet** : le masque de D443 caviarde l'objet entier (titre `•••• <id>`, sans propriétés), partout
   où le masque passe. L'objet est absent des requêtes, des agrégats et des listes de marchés, car un
-  filtre ou une somme révélerait ses valeurs. Mise à jour et archivage : `403 marking-required`.
+  filtre ou une somme révélerait ses valeurs. Mise à jour, archivage et effacement : `403 marking-required`.
 - **Assistant, MCP, comptes de service** : mêmes routes, donc même refus. Un compte de service n'est
   jamais habilité (R22).
 

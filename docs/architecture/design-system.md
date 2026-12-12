@@ -306,6 +306,15 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Runs d'un pipeline à la fois et éléments lus à la fois par un run (D1086) | Parallélisme | Concurrency | pas « concurrence » (= rivalité) |
 | État des éléments d'un pipeline par période et par partition (D1081) | Couverture | Coverage | pas « complétude » |
 | Condition sur les lignes d'une écriture avant sa validation (D576) | Contrôle | Check | — |
+| Objets de données de l'org, avec leur sens et leur responsable (catalog.md D1189) | Catalogue de données | Data catalog | pas « catalogue » seul (= étiquettes, appareils) |
+| Table dont les lignes restent chez le client (catalog.md D1196) | Table externe | External table | pas « table virtuelle » |
+| Mot métier défini une fois pour l'org ; leur ensemble (catalog.md) | Terme ; « Glossaire » | Term ; « Glossary » | pas « étiquette », pas « classe » |
+| Ce que veut dire un type, une propriété ou un type de lien (ontology.md D1220) | Définition | Definition | pas « description du champ », pas « aide » |
+| Personne ou unité organisationnelle qui répond d'une Table (catalog.md) | Responsable | Steward | pas « propriétaire » (= rôle de l'org) |
+| Engagement versionné sur une Table (catalog.md D1198) | Contrat de données | Data contract | pas « contrat » seul (= accord commercial) |
+| Suivi d'un contrôle en échec (catalog.md D1194) | Incident de données | Data incident | pas « incident » seul (= exploitation, it-operations.md) |
+| Avis daté d'une personne qui recommande une Table (catalog.md D1198) | Certification | Certification | pas « validation » (= proposition) |
+| Petit modèle de l'org qui imite un expert sur une question fermée (decision-models.md D1214) | Modèle de décision | Decision model | pas « décision de modèle » (= distribution datée, D894) |
 | Accès enregistré à une base ou une API externe, ou point d'arrivée d'appels signés, identifiants au coffre (D352, D791) | Connecteur | Connector | pas « connexion » (= se connecter), pas « source » |
 | Outil hors de PNeX qui donne ses propres identifiants (`erp`, `crm`) (ontology.md D369) | Système externe | External system | pas « système tiers », pas « outil tiers » |
 | Couple (système externe, identifiant) d'un objet ou d'un lien (ontology.md D369) | Identité externe | External identity | distincte de l'« identifiant externe » d'une plage (ranges) |
@@ -352,7 +361,8 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Ce qu'un agent navigateur exécute : une page, un compte, un live (D256) | Mission | Mission | pas « règle », pas « tâche » |
 | Ensemble nommé de permissions, attribuable (iam.md D287) | Rôle | Role | le rôle d'un acteur dans un dossier |
 | Rôle donné à un membre ou à une équipe (D288) | Attribution | Assignment | pas « affectation », pas un partage |
-| Membres de l'org regroupés pour leurs accès (D286) | Équipe | Team | pas « groupe » (groupe froid, de sociétés, de nœuds) |
+| Membres de l'org regroupés pour leurs accès (D286) | Équipe | Team | pas « groupe » (groupe froid, de sociétés, de nœuds) ; jamais un service de l'entreprise |
+| Direction, service ou équipe d'une entreprise, dans l'ontologie (catalog.md D1190) | Unité organisationnelle | Organizational unit | pas « équipe » seule (= accès), pas « org » (= espace de travail PneX) |
 | Cadre nommé qui réunit des nœuds d'un flow, sans effet sur l'exécution (flow-engine.md D1113) | Groupe de nœuds | Node group | pas « sous-flow », pas « zone », pas « groupe » seul (= groupe de menu) |
 | Unité d'autorisation `service:verbe` (D289) | Permission | Permission | une autorisation du navigateur ou du device |
 | Écran « qui peut faire quoi » (iam.md §9) | Accès | Access | pas « Partager » (lien public d'un tour) |

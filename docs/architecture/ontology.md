@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Statut | Noyau livré en 0.2.0 (lots L0–L5, 2026-10-10). Actions D183 livrées le 2026-10-13. D367, D368, D369 et D1057 livrés |
-| Numérotation | **D176…D191**, **D367…D370**, **D589**. Décision « étiquettes et ontologie » sans numéro (§4) |
+| Numérotation | **D176…D191**, **D367…D370**, **D589**, **D1220**. Décision « étiquettes et ontologie » sans numéro (§4) |
 | Repose sur | `docs/journal/inventory.md` D42 (couche Resource), D43 (placements), D69 (recherche), `media.md` (D159–D175), `viz.md`, `ai-assistant.md` (D123, D142–D145), `security.md` (R1–R23) |
 | Sécurité | Chaque changement passe `security.md` §6 |
 
@@ -34,6 +34,7 @@ dans des packs. Ce document fixe le modèle, ses règles de lecture et d'écritu
 - **Pack** : ensemble YAML versionné de types, liens, actions, réglages, fonctions et flows.
 - **Couche d'org** : ce que l'org surcharge dans un pack (réglages, libellés, couleurs).
 - **Proposition** : écriture machine en attente d'une décision humaine (D367).
+- **Définition** : phrase qui dit ce que représente un type, une propriété ou un type de lien (D1220).
 - **Étiquette** : classement libre `clé:valeur` d'un objet, sans schéma (D42, D218).
 
 ```mermaid
@@ -462,6 +463,11 @@ du capteur. Le remplacement de C47 par C88 ne casse donc ni le flow, ni le dashb
 13. Une montée de version de pack doit garder les ajouts et la couche de l'org.
 14. Un parcours de graphe plafonné doit le dire par `truncated`, jamais en silence (D589).
 15. Une valeur écrite par un client (flow, pipeline, application) doit aller dans une propriété générique d'un pack. Si la propriété manque, le pack doit la recevoir. Une propriété locale d'org, le champ `notes` ou `registry_id` ne la remplacent pas.
+
+16. Une définition doit tenir en 600 caractères dans chaque langue. Au-delà, le schéma est refusé.
+17. Une IA qui lit un objet doit recevoir les définitions écrites de ses types et propriétés (D1220).
+18. Chaque type d'un pack doit avoir une définition, en anglais et en français (`shipped_packs_are_valid`).
+19. Une définition doit dire un fait vérifié dans le code ou le pack. Un point inconnu doit être dit inconnu.
 
 ## 8. Risques
 
@@ -1022,8 +1028,8 @@ Règles de ces opérations :
   un pipeline ingère et ne doit jamais écrire chez le tiers. L'écriture retour suit une acceptation
   humaine.
 - Un objet S3 est un appel d'API (`PUT`), sous la garde d'egress R8, avec les clés au coffre (choix
-  de Shan, 2026-12-04). D796 vise le stockage des Tables et des fichiers de PNeX. Il ne vise pas
-  une écriture retour.
+  de Shan, 2026-12-04). D796, levée depuis par `catalog.md` D1199, visait le stockage des Tables et des
+  fichiers de PNeX, jamais une écriture retour.
 - Une sorte nouvelle ajoute une forme d'opération et son envoi. Elle ne change ni la ligne, ni
   l'état, ni l'acceptation.
 
@@ -1112,6 +1118,85 @@ relie le ticket à un `identifier`.
   bloqué (`every_pack_installs_together`).
 - Le produit ne supprime pas un type de lien qui a des liens, même fermés. Une clé locale déjà
   utilisée se libère donc hors de l'UI : voir « Reste à faire ».
+
+### D1220 — Chaque type, propriété et lien porte sa définition, et toute IA la lit
+
+Choix de Shan, 2026-12-12. Codé le même jour.
+
+**Décision.** `ObjectTypeDef`, `PropertyDef` et `LinkTypeDef` reçoivent `description` (anglais) et
+`descriptions` (par langue). La définition tient en 600 caractères. Elle suit le schéma : le pack la
+livre, l'org peut l'écrire ou la corriger, et chaque version du type la garde. Toute IA qui lit un
+objet reçoit la définition avec la donnée, sans réglage.
+
+**Pourquoi ce choix est nécessaire.** Avant D1220, un objet disait sa forme, pas son sens. Le nom,
+le genre et les valeurs admises étaient les seuls indices.
+
+1. **Le sens existait, mais il se perdait.** Les auteurs des packs l'écrivaient en commentaire dans
+   le YAML. La lecture du YAML jette les commentaires. Ni l'UI, ni l'API, ni l'IA ne les voyaient.
+   Pire : 42 champs avaient déjà une clé `description`, que le moteur ignorait sans le dire.
+2. **L'IA devinait à partir du nom.** Un nom court a plusieurs sens. Le tableau montre quatre cas du
+   pack `crm`. Chaque erreur donne une réponse fausse qui a l'air juste.
+3. **Le mode automatique rend l'erreur plus grave.** Une personne connaît son métier et voit l'écart.
+   Un flow automatique (`decision-models.md` D1219) n'a pas ce savoir : il agit sur ce qu'il lit.
+4. **La consigne de chaque nœud ne suffit pas.** Écrire le sens dans chaque prompt crée des copies
+   qui divergent. La définition s'écrit une fois, près de la donnée.
+5. **Un glossaire séparé ne règle pas ce point.** Un glossaire dit le sens d'un mot à une personne
+   qui le cherche. L'IA reçoit un objet, pas un mot. Le sens doit donc venir avec l'objet.
+
+| Propriété | Lecture fausse sans définition | Ce que dit la définition |
+|---|---|---|
+| `quote.amount`, `invoice.amount` | les deux montants se comparent | le devis est hors taxes, la facture est taxes comprises |
+| `opportunity.probability` vide | zéro, ou une valeur tirée de l'étape | personne ne l'a donnée, ne rien déduire |
+| `activity.draft` | le mail envoyé | un texte d'IA, jamais ce qui est parti |
+| `opportunity.expected_close` | la date de clôture | une prévision du vendeur |
+
+**Comment la définition arrive à chaque IA.**
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  P[Pack YAML] --> S[Schéma de l'org]
+  E[Éditeur de type] --> S
+  S --> O["Outil describe_ontology"]
+  S --> M[API et MCP]
+  S --> N["Nœud llm_text d'un flow"]
+  S --> U[Formulaire et page de l'objet]
+  O --> A[Assistant et agents]
+  M --> X[Clients LLM externes]
+```
+
+- **Outils et MCP** : le modèle lit le schéma lui-même. `describe_ontology` donne la définition de
+  chaque type, propriété et lien.
+- **Nœud `llm_text`** : le modèle n'a aucun outil. Le serveur ajoute donc à l'appel un bloc de
+  définitions (`pnex_core::ontology::meaning`). Il retient les types que les nœuds placés avant
+  nomment dans leur configuration. Il garde seulement les propriétés dont la clé est dans la donnée.
+  Le bloc tient en 12 000 caractères et s'arrête à une ligne entière.
+- **Le graphe déployé fait foi.** Le message d'un flow ne porte pas le type de ses propriétés. Le
+  serveur lit donc le graphe en base. Il ne croit pas le runtime, qui est non fiable.
+- **Une fonction qui renomme une clé perd la définition de cette clé.** La fiche du nœud le dit.
+- **Mise à jour d'un pack** : la définition écrite par l'org reste. Elle va dans la couche d'org, comme
+  les libellés (D368, D370). Un pack ne remplace jamais le texte d'une personne (D1135).
+- **Nœuds sans objet** : `vision_caption`, `media_fuse` et `text_decide` lisent une image, des
+  segments ou un texte libre. Ils ne reçoivent pas de définition.
+
+**Sécurité.** Une définition est écrite par une personne qui a le droit de modifier le schéma. Le
+bloc la présente comme une définition, jamais comme une tâche. Il contient le schéma, aucune valeur
+d'objet : il n'ouvre aucune lecture nouvelle.
+
+**Options écartées.**
+
+| Option | Raison |
+|---|---|
+| Garder les commentaires YAML | personne ne les lit après l'installation, et une org ne peut pas les corriger |
+| Lier chaque propriété à un terme du glossaire | un pack de plus à installer et un lien à suivre avant de comprendre un champ |
+| Mettre le sens dans une compétence | une compétence dit comment écrire, pour un usage. La définition vaut pour tous les usages |
+| Faire nommer les types dans le nœud d'IA | un réglage de plus à oublier, alors que le graphe les nomme déjà |
+
+**Ce que D1220 ne promet pas.** Aucune mesure ne chiffre encore le gain sur les réponses des
+modèles. La mesure est dans « Reste à faire ».
 
 ## Annexe A — Ontologie et stockage graphe
 
@@ -1451,6 +1536,13 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 
 ## Reste à faire
 
+- **D1220, champs restants** : tous les types des packs et leurs champs au sens trompeur ont une
+  définition (292 en tout). Les autres champs n'en ont pas, car leur nom suffit. Les types système
+  (`device`, `flow`…) n'en ont pas non plus.
+- **D1220, mesure** : comparer les réponses d'un même modèle avec et sans définitions, sur les quatre
+  cas du tableau.
+- **D1220, rejeu** : le rejeu d'une compétence (D1138) ne connaît pas le flow d'origine. Il donne
+  seulement les définitions des types que la donnée nomme.
 - **Actions D183** : éditeur d'actions dans l'éditeur de type, préconditions, retour de résultat par
   le flow, plafond de débit par objet. Pas d'action système (archiver) en V1.
 - **Étiquetage d'ingestion** `object=<kind>/<id>` sur les points de télémétrie (D181) : non fait. La
