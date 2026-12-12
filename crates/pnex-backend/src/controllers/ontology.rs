@@ -995,7 +995,7 @@ async fn resolve(
     params(("id" = String, Path, format = "uuid", description = "Object id (UUID)")),
     responses(
         (status = 200, body = pnex_core::ontology::api::ObjectView),
-        (status = 403, description = "`ontology-write-forbidden`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`ontology-write-forbidden`, or `marking-required`: a clearance is missing for a marking of the object", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -1006,7 +1006,11 @@ async fn erase_object(
     Path(id): Path<String>,
 ) -> Result<Response> {
     let id = parse_uuid(&id)?;
-    reply(onto::erase::erase(&ctx, org.org.id, &actor(&org), id).await)
+    if let Some(refused) = hidden_object(&ctx, &org, id).await {
+        return refused;
+    }
+    let r = onto::erase::erase(&ctx, org.org.id, &actor(&org), id).await;
+    reply(masked(&ctx, &org, r, |Masking(m, s), v| m.object(s, v)).await)
 }
 
 #[derive(Debug, Deserialize, utoipa::IntoParams)]
