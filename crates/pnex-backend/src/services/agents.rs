@@ -199,7 +199,8 @@ async fn check_spec<C: ConnectionTrait>(
         return Err(invalid(field, token));
     }
     if let Some((field, token)) =
-        crate::services::ai_instructions::check_prompt_pins(db, org_id, &spec.prompts, false).await?
+        crate::services::ai_instructions::check_prompt_pins(db, org_id, &spec.prompts, false)
+            .await?
     {
         return Err(invalid(field, &token));
     }

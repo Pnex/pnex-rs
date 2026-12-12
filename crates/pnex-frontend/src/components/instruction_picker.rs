@@ -86,52 +86,76 @@ pub fn ParamValues(
 ) -> Element {
     rsx! {
         for p in params {
-            div { key: "{p.name}",
-                label { r#for: "param-{prefix}{p.name}", class: FIELD_LABEL,
-                    span { class: "font-mono [overflow-wrap:anywhere]", {p.name.clone()} }
-                    if p.optional {
-                        span { class: "ml-1 font-normal text-slate", {t!("prompts-param-optional")} }
+            ParamValue {
+                key: "{p.name}",
+                id: "param-{prefix}{p.name}",
+                p,
+                values,
+            }
+        }
+    }
+}
+
+#[component]
+fn ParamValue(
+    p: NamedParam,
+    id: String,
+    values: Signal<serde_json::Map<String, serde_json::Value>>,
+) -> Element {
+    let mut values = values;
+    let name = p.name.clone();
+    let mut set = move |v: String| {
+        if v.is_empty() {
+            values.write().remove(&name);
+        } else {
+            values.write().insert(name.clone(), v.into());
+        }
+    };
+    let current = values
+        .read()
+        .get(&p.name)
+        .and_then(|v| v.as_str())
+        .unwrap_or_default()
+        .to_string();
+    let kind = if p.kind == ParamKind::Date {
+        "date"
+    } else {
+        "text"
+    };
+    rsx! {
+        div {
+            label { r#for: "{id}", class: FIELD_LABEL,
+                span { class: "font-mono [overflow-wrap:anywhere]", {p.name.clone()} }
+                if p.optional {
+                    span { class: "ml-1 font-normal text-slate", {t!("prompts-param-optional")} }
+                }
+            }
+            if p.kind == ParamKind::Choice {
+                select {
+                    id: "{id}",
+                    class: INPUT,
+                    onchange: move |e| set(e.value()),
+                    option { value: "", selected: current.is_empty(), {t!("prompts-param-pick")} }
+                    for v in p.values.clone() {
+                        option {
+                            key: "{v}",
+                            value: "{v}",
+                            selected: current == v,
+                            {v.clone()}
+                        }
                     }
                 }
-                {
-                    let name = p.name.clone();
-                    let mut set = move |v: String| {
-                        if v.is_empty() {
-                            values.write().remove(&name);
-                        } else {
-                            values.write().insert(name.clone(), v.into());
-                        }
-                    };
-                    let current = values
-                        .read()
-                        .get(&p.name)
-                        .and_then(|v| v.as_str())
-                        .unwrap_or_default()
-                        .to_string();
-                    if p.kind == ParamKind::Choice {
-                        rsx! {
-                            select { id: "param-{prefix}{p.name}", class: INPUT, onchange: move |e| set(e.value()),
-                                option { value: "", selected: current.is_empty(), {t!("prompts-param-pick")} }
-                                for v in p.values.clone() {
-                                    option { key: "{v}", value: "{v}", selected: current == v, {v.clone()} }
-                                }
-                            }
-                        }
-                    } else {
-                        rsx! {
-                            input {
-                                id: "param-{prefix}{p.name}",
-                                class: INPUT,
-                                r#type: if p.kind == ParamKind::Date { "date" } else { "text" },
-                                value: "{current}",
-                                oninput: move |e| set(e.value()),
-                            }
-                        }
-                    }
+            } else {
+                input {
+                    id: "{id}",
+                    class: INPUT,
+                    r#type: kind,
+                    value: "{current}",
+                    oninput: move |e| set(e.value()),
                 }
-                if !p.description.is_empty() {
-                    p { class: "text-xs text-slate mt-1", {p.description.clone()} }
-                }
+            }
+            if !p.description.is_empty() {
+                p { class: "text-xs text-slate mt-1", {p.description.clone()} }
             }
         }
     }

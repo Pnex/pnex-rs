@@ -1618,7 +1618,10 @@ async fn a_run_gets_the_pinned_skills_of_its_agent_never_a_draft() {
         for (body, token) in [
             (json!({}), "required:who"),
             (launch(json!({ "who": { "x": 1 } })), "invalid:who"),
-            (launch(json!({ "who": "Ann", "other": "x" })), "invalid:other"),
+            (
+                launch(json!({ "who": "Ann", "other": "x" })),
+                "invalid:other",
+            ),
             (
                 json!({ "prompts": [{ "prompt_id": review, "params": {} }] }),
                 "undeclared",
