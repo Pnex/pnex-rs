@@ -74,7 +74,7 @@ pub fn data_of(payload: &Value, field: &str) -> Option<Value> {
 /// The value of each prompt parameter for this message: `$msg.<path>`, `$today`, `$now`
 /// or a constant (ai-instructions.md D1174). A path the message lacks gives `null`, which
 /// the backend refuses unless the parameter is optional.
-fn params_of(
+pub(crate) fn params_of(
     params: &std::collections::BTreeMap<String, Value>,
     msg: &Value,
 ) -> serde_json::Map<String, Value> {

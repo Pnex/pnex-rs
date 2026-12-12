@@ -10,7 +10,8 @@
 //! - `crop_best`: the best detection / track of the message is described
 //!   instead of the whole frame (skipped when the message has none).
 //! - Output: `{caption, caption_id, model, ts_ms, frame_key, label?,
-//!   device_id | stream, ai_generated: true}`.
+//!   device_id | stream, ai_generated: true, prompt?}`; `msg.ai` names the
+//!   org prompt version that asked the question (ai-instructions.md D1174).
 //! - Status (D103): last success or the backend's error code (no provider,
 //!   daily cap reached, frame expired…), never a silent failure.
 
@@ -189,12 +190,13 @@ impl VisionCaptionNode {
         .fold(base, |st, (k, v)| st.stat(k, v.load(Ordering::Relaxed)))
     }
 
-    async fn on_msg(&self, payload: Value, cancel: CancellationToken) -> Result<()> {
+    async fn on_msg(&self, msg: Value, cancel: CancellationToken) -> Result<()> {
+        let payload = msg.get("payload").unwrap_or(&Value::Null);
         self.stats.received.fetch_add(1, Ordering::Relaxed);
         let (Some((field, id)), Some(key), Some(ts_ms)) = (
-            source_of(&payload),
+            source_of(payload),
             payload.get("frame_key").and_then(Value::as_str),
-            int_field(&payload, "ts_ms"),
+            int_field(payload, "ts_ms"),
         ) else {
             log::warn!(
                 "{NODE} [{}] : message ignored — expected a frame reference (payload.frame_key)",
@@ -208,7 +210,7 @@ impl VisionCaptionNode {
             return Ok(());
         }
         let crop = if self.config.cfg.crop_best {
-            match best_box(&payload) {
+            match best_box(payload) {
                 Some(b) => Some(b),
                 None => return Ok(()),
             }
@@ -231,7 +233,13 @@ impl VisionCaptionNode {
         let req = CaptionRequest {
             org_id: self.config.pnex_org_id,
             frame_key: key.to_string(),
-            prompt: self.config.cfg.effective_prompt().to_string(),
+            prompt: if self.config.cfg.prompt_ref.trim().is_empty() {
+                self.config.cfg.effective_prompt().to_string()
+            } else {
+                String::new()
+            },
+            prompt_ref: self.config.cfg.prompt_ref.trim().to_string(),
+            params: crate::llm_text::params_of(&self.config.cfg.params, &msg),
             crop: crop.as_ref().map(|(b, _)| *b),
             provider_id: self.config.cfg.provider_id,
             flow_id: self.config.pnex_flow_id,
@@ -269,6 +277,11 @@ impl VisionCaptionNode {
             out["label"] = Value::from(label);
         }
         let mut body = VariantObjectMap::new();
+        if let Some(prompt) = &res.prompt {
+            out["prompt"] = json!({ "id": prompt.id, "number": prompt.number });
+            let ai = json!({ "model": out["model"].clone(), "prompt": out["prompt"].clone() });
+            body.insert("ai".to_string(), Variant::from(ai));
+        }
         body.insert("payload".to_string(), Variant::from(out));
         body.insert("topic".to_string(), Variant::from(id));
         self.fan_out_one(
@@ -313,13 +326,11 @@ impl FlowNodeBehavior for VisionCaptionNode {
                 self.as_ref(),
                 cancel.child_token(),
                 |node: &VisionCaptionNode, msg: MsgHandle| async move {
-                    let payload = {
+                    let whole = {
                         let m = msg.read().await;
-                        m.get("payload")
-                            .map(|v| serde_json::to_value(v).unwrap_or(Value::Null))
-                            .unwrap_or(Value::Null)
+                        serde_json::to_value(&*m).unwrap_or(Value::Null)
                     };
-                    node.on_msg(payload, cancel.child_token()).await
+                    node.on_msg(whole, cancel.child_token()).await
                 },
             )
             .await;
@@ -330,6 +341,24 @@ impl FlowNodeBehavior for VisionCaptionNode {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A number in `params` survives the flattened config (arbitrary_precision buffers it).
+    #[test]
+    fn config_keeps_the_org_prompt() {
+        let c: CaptionNodeConfig = serde_json::from_str(
+            r#"{"prompt": "", "prompt_ref": "count", "params": {"max": 3, "zone": "$msg.topic"},
+                "min_interval_secs": 5, "crop_best": false, "pnex_org_id": 5}"#,
+        )
+        .unwrap();
+        assert!(c.cfg.check().is_none());
+        assert_eq!(
+            Value::Object(crate::llm_text::params_of(
+                &c.cfg.params,
+                &json!({ "topic": "dock" })
+            )),
+            json!({ "max": 3, "zone": "dock" })
+        );
+    }
 
     #[test]
     fn best_box_over_detections_and_tracks() {

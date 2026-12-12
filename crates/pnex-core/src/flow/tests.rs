@@ -3824,17 +3824,23 @@ groups:
     assert!(validate_graph(&g).is_empty(), "{:?}", validate_graph(&g));
 }
 
-/// Every option of an AI text node reaches the runtime: a key left out of the projection
+/// Every option of an AI node reaches the runtime: a key left out of the projection
 /// drops the choice of the author without an error.
 #[test]
-fn red_llm_text_carries_every_option() {
-    let config = serde_json::json!({
+fn red_ai_nodes_carry_every_option() {
+    let text = serde_json::json!({
         "prompt": "", "data_field": "body", "language": "fr", "max_chars": 500,
         "provider_id": "00000000-0000-0000-0000-000000000001",
         "skill": "house-tone", "prompt_ref": "follow-up", "params": { "client": "$msg.payload.name" },
     });
+    let caption = serde_json::json!({
+        "prompt": "", "min_interval_secs": 5.0, "crop_best": true,
+        "provider_id": "00000000-0000-0000-0000-000000000001",
+        "prompt_ref": "count-people", "params": { "zone": "dock" },
+    });
     let g: FlowGraph = serde_json::from_value(serde_json::json!({
-        "nodes": [{ "id": "ai", "kind": "llm_text", "config": config }]
+        "nodes": [{ "id": "ai", "kind": "llm_text", "config": text },
+                  { "id": "cap", "kind": "vision_caption", "config": caption }]
     }))
     .unwrap();
     let meta = FlowArtifactMeta {
@@ -3844,16 +3850,16 @@ fn red_llm_text_carries_every_option() {
         o2_org: String::new(),
     };
     let entries = to_red_flows_json(&g, &meta);
-    let entry = entries
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|e| e["type"] == "pnex-llm-text")
-        .unwrap();
-    let FlowNodeKind::LlmText { config } = &g.nodes[0].kind else {
-        panic!("llm_text");
-    };
-    for (key, value) in serde_json::to_value(config).unwrap().as_object().unwrap() {
-        assert_eq!(&entry[key], value, "{key}");
+    for (node, kind) in g.nodes.iter().zip(["pnex-llm-text", "pnex-vision-caption"]) {
+        let entry = entries
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|e| e["type"] == kind)
+            .unwrap();
+        let config = serde_json::to_value(&node.kind).unwrap()["config"].clone();
+        for (key, value) in config.as_object().unwrap() {
+            assert_eq!(&entry[key], value, "{kind}.{key}");
+        }
     }
 }

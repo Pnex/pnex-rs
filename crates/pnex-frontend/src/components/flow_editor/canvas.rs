@@ -1534,10 +1534,14 @@ fn node_subtitle(node: &FlowNode) -> String {
             }
         }
         pnex_core::FlowNodeKind::VisionDetect { config } => vision_subtitle(config),
-        // Interval · crop.
+        // Interval · crop · org prompt.
         pnex_core::FlowNodeKind::VisionCaption { config } => {
             let crop = if config.crop_best { " · crop" } else { "" };
-            format!("1 / {} s{crop}", config.min_interval_secs)
+            let ask = match config.prompt_ref.as_str() {
+                "" => String::new(),
+                name => format!(" · {name}"),
+            };
+            format!("1 / {} s{crop}{ask}", config.min_interval_secs)
         }
         // Question ids, or a dash until one is written.
         pnex_core::FlowNodeKind::TextDecide { config } => {

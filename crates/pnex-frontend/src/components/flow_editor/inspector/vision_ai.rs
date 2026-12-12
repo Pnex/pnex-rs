@@ -140,10 +140,26 @@ fn SkillField(current: String, can_write: bool, on_pick: EventHandler<String>) -
     }
 }
 
+/// Where an AI node takes its task: its own text, or an org prompt and its values.
+#[derive(Clone, PartialEq)]
+struct PromptSource {
+    prompt: String,
+    prompt_ref: String,
+    params: std::collections::BTreeMap<String, serde_json::Value>,
+}
+
 /// The task of the node: a text written here, or a prompt of the org with one value per
 /// parameter (ai-instructions.md D1174, D1178).
 #[component]
-fn PromptField(mut cx: EditorCx, config: LlmTextConfig, can_write: bool) -> Element {
+fn PromptField(
+    config: PromptSource,
+    can_write: bool,
+    label: String,
+    placeholder: String,
+    max: usize,
+    rows: u32,
+    on_change: EventHandler<PromptSource>,
+) -> Element {
     let list = use_instructions(InstructionKind::Prompt);
     // The text of the node, given back when the person leaves the org prompt.
     let mut kept = use_signal(|| config.prompt.clone());
@@ -158,7 +174,7 @@ fn PromptField(mut cx: EditorCx, config: LlmTextConfig, can_write: bool) -> Elem
         .map_or(config.prompt_ref.clone(), |p| p.name.clone());
     rsx! {
         label { class: "block",
-            span { class: FIELD_LABEL, {t!("flows-llm-prompt")} }
+            span { class: FIELD_LABEL, {label.clone()} }
             select {
                 class: "w-full px-2 py-1 border border-gray-300 rounded-lg text-sm",
                 "data-testid": "llm-prompt-source",
@@ -166,14 +182,12 @@ fn PromptField(mut cx: EditorCx, config: LlmTextConfig, can_write: bool) -> Elem
                 onchange: move |event| {
                     let name = event.value();
                     let text = kept.peek().clone();
-                    patch_llm(
-                        &mut cx,
-                        move |c| {
-                            c.prompt = if name.is_empty() { text } else { String::new() };
-                            c.prompt_ref = name;
-                            c.params.clear();
-                        },
-                    );
+                    on_change
+                        .call(PromptSource {
+                            prompt: if name.is_empty() { text } else { String::new() },
+                            prompt_ref: name,
+                            params: Default::default(),
+                        });
                 },
                 option { value: "", selected: !by_ref, {t!("flows-llm-prompt-here")} }
                 InstructionOptions {
@@ -205,19 +219,16 @@ fn PromptField(mut cx: EditorCx, config: LlmTextConfig, can_write: bool) -> Elem
                             .unwrap_or_default(),
                         disabled: !can_write,
                         oninput: {
-                            let name = p.name.clone();
+                            let (name, config) = (p.name.clone(), config.clone());
                             move |event: FormEvent| {
-                                let (name, value) = (name.clone(), event.value());
-                                patch_llm(
-                                    &mut cx,
-                                    move |c| {
-                                        if value.is_empty() {
-                                            c.params.remove(&name);
-                                        } else {
-                                            c.params.insert(name, value.into());
-                                        }
-                                    },
-                                );
+                                let mut next = config.clone();
+                                let value = event.value();
+                                if value.is_empty() {
+                                    next.params.remove(&name);
+                                } else {
+                                    next.params.insert(name.clone(), value.into());
+                                }
+                                on_change.call(next);
                             }
                         },
                     }
@@ -239,16 +250,23 @@ fn PromptField(mut cx: EditorCx, config: LlmTextConfig, can_write: bool) -> Elem
         } else {
             textarea {
                 class: "w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm",
-                aria_label: t!("flows-llm-prompt").to_string(),
-                rows: "6",
-                maxlength: "{LLM_PROMPT_MAX}",
+                aria_label: label,
+                rows: "{rows}",
+                maxlength: "{max}",
                 disabled: !can_write,
-                placeholder: t!("flows-llm-prompt-placeholder").to_string(),
+                placeholder,
                 value: "{config.prompt}",
-                oninput: move |event| {
-                    let next = event.value();
-                    kept.set(next.clone());
-                    patch_llm(&mut cx, move |c| c.prompt = next);
+                oninput: {
+                    let config = config.clone();
+                    move |event: FormEvent| {
+                        let next = event.value();
+                        kept.set(next.clone());
+                        on_change
+                            .call(PromptSource {
+                                prompt: next,
+                                ..config.clone()
+                            });
+                    }
                 },
             }
             if can_write && !config.prompt.trim().is_empty()
@@ -367,11 +385,10 @@ pub(super) fn VisionCaptionForm(
     initial: VisionCaptionConfig,
     can_write: bool,
 ) -> Element {
-    let mut prompt = use_signal(|| initial.prompt.clone());
     let mut interval_raw = use_signal(|| v_to_string(initial.min_interval_secs));
     let interval_now = interval_raw();
     let interval_invalid = parse_secs(&interval_now).is_none_or(|v| !(1.0..=86_400.0).contains(&v));
-    let prompt_len = prompt.read().chars().count();
+    let prompt_len = initial.prompt.chars().count();
 
     rsx! {
         div { class: "space-y-3",
@@ -383,22 +400,30 @@ pub(super) fn VisionCaptionForm(
                 images: true,
                 on_pick: move |id| patch_caption(&mut cx, move |c| c.provider_id = id),
             }
-            label { class: "block",
-                span { class: FIELD_LABEL, {t!("flows-caption-prompt")} }
-                textarea {
-                    class: "w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm",
-                    rows: "3",
-                    maxlength: "{CAPTION_PROMPT_MAX}",
-                    placeholder: DEFAULT_CAPTION_PROMPT,
-                    value: "{prompt}",
-                    disabled: !can_write,
-                    oninput: move |event| {
-                        let next = event.value();
-                        prompt.set(next.clone());
-                        patch_caption(&mut cx, move |c| c.prompt = next);
-                    },
-                }
-                span { class: "text-xs text-gray-500 mt-1 block",
+            PromptField {
+                config: PromptSource {
+                    prompt: initial.prompt.clone(),
+                    prompt_ref: initial.prompt_ref.clone(),
+                    params: initial.params.clone(),
+                },
+                can_write,
+                label: t!("flows-caption-prompt").to_string(),
+                placeholder: DEFAULT_CAPTION_PROMPT.to_string(),
+                max: CAPTION_PROMPT_MAX,
+                rows: 3,
+                on_change: move |s: PromptSource| {
+                    patch_caption(
+                        &mut cx,
+                        move |c| {
+                            c.prompt = s.prompt;
+                            c.prompt_ref = s.prompt_ref;
+                            c.params = s.params;
+                        },
+                    )
+                },
+            }
+            if initial.prompt_ref.is_empty() {
+                p { class: "text-xs text-gray-500",
                     {t!("flows-caption-prompt-hint", count : prompt_len, max : CAPTION_PROMPT_MAX)}
                 }
             }
@@ -547,7 +572,28 @@ pub(super) fn LlmTextForm(mut cx: EditorCx, initial: LlmTextConfig, can_write: b
                 can_write,
                 on_pick: move |name: String| patch_llm(&mut cx, move |c| c.skill = name),
             }
-            PromptField { cx, config: initial.clone(), can_write }
+            PromptField {
+                config: PromptSource {
+                    prompt: initial.prompt.clone(),
+                    prompt_ref: initial.prompt_ref.clone(),
+                    params: initial.params.clone(),
+                },
+                can_write,
+                label: t!("flows-llm-prompt").to_string(),
+                placeholder: t!("flows-llm-prompt-placeholder").to_string(),
+                max: LLM_PROMPT_MAX,
+                rows: 6,
+                on_change: move |s: PromptSource| {
+                    patch_llm(
+                        &mut cx,
+                        move |c| {
+                            c.prompt = s.prompt;
+                            c.prompt_ref = s.prompt_ref;
+                            c.params = s.params;
+                        },
+                    )
+                },
+            }
             label { class: "block",
                 span { class: FIELD_LABEL, {t!("flows-llm-data-field")} }
                 input {

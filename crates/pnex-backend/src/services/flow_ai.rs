@@ -177,9 +177,13 @@ pub async fn caption(
     req: &CaptionRequest,
 ) -> Result<CaptionResponse, FlowAiError> {
     let prompt = req.prompt.trim();
-    if prompt.is_empty() || prompt.chars().count() > CAPTION_PROMPT_MAX {
+    let by_ref = !req.prompt_ref.trim().is_empty();
+    if by_ref != prompt.is_empty() || prompt.chars().count() > CAPTION_PROMPT_MAX {
         return Err(FlowAiError::Invalid("prompt".into()));
     }
+    let org_prompt = active(ctx, req.org_id, InstructionKind::Prompt, &req.prompt_ref).await?;
+    let rendered = rendered(org_prompt.as_ref(), &req.params)?;
+    let prompt = rendered.as_deref().unwrap_or(prompt).trim();
     if !pnex_core::camera::frame_key_in_org(req.org_id, &req.frame_key) {
         return Err(FlowAiError::NoFrame);
     }
@@ -209,6 +213,11 @@ pub async fn caption(
     .map_err(|e| FlowAiError::Invalid(e.to_string()))?;
     take_quota(ctx, req.org_id).await?;
     let started = std::time::Instant::now();
+    let mut system = CAPTION_SYSTEM.to_string();
+    if org_prompt.is_some() {
+        system.push_str("\n\n");
+        system.push_str(pnex_core::ai_instructions::PARAM_RULE);
+    }
     let msgs = [Msg::UserImage {
         text: prompt.to_string(),
         jpeg_b64: base64::engine::general_purpose::STANDARD.encode(&image),
@@ -219,7 +228,7 @@ pub async fn caption(
             shared_http(),
             &cfg,
             &AiChatRequest {
-                system: CAPTION_SYSTEM.into(),
+                system,
                 messages: &msgs,
                 tools: &[],
                 max_tokens: 300,
@@ -238,6 +247,10 @@ pub async fn caption(
         caption: clip(turn.text.unwrap_or_default().trim(), CAPTION_MAX_CHARS),
         model: cfg.model,
         took_ms: started.elapsed().as_millis() as u64,
+        prompt: org_prompt.map(|p| pnex_core::vision_ai::SkillUsed {
+            id: p.id,
+            number: p.number,
+        }),
     })
 }
 
@@ -303,6 +316,20 @@ pub(crate) async fn active(
     }
 }
 
+/// The text of an org prompt with its values as tagged data (D1173), `None` without one.
+fn rendered(
+    org_prompt: Option<&ActiveInstruction>,
+    params: &serde_json::Map<String, serde_json::Value>,
+) -> Result<Option<String>, FlowAiError> {
+    org_prompt
+        .map(|p| pnex_core::ai_instructions::render(&p.body, &p.params, params))
+        .transpose()
+        .map_err(|e| FlowAiError::Param {
+            code: e.code,
+            name: e.name,
+        })
+}
+
 /// `text` with the instructions given: the active versions, or a draft being replayed
 /// (D1141). An org prompt gives the task, its parameters rendered as tagged data (D1173).
 pub async fn write(
@@ -311,17 +338,7 @@ pub async fn write(
     skill: Option<ActiveInstruction>,
     org_prompt: Option<ActiveInstruction>,
 ) -> Result<LlmTextResponse, FlowAiError> {
-    let rendered = match &org_prompt {
-        Some(p) => Some(
-            pnex_core::ai_instructions::render(&p.body, &p.params, &req.params).map_err(|e| {
-                FlowAiError::Param {
-                    code: e.code,
-                    name: e.name,
-                }
-            })?,
-        ),
-        None => None,
-    };
+    let rendered = rendered(org_prompt.as_ref(), &req.params)?;
     let prompt = rendered.as_deref().unwrap_or(&req.prompt).trim();
     let data = match &req.data {
         serde_json::Value::String(s) => s.clone(),

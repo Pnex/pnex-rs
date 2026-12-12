@@ -1162,7 +1162,7 @@ pub async fn uses(
                OR v.version_number = (SELECT max(x.version_number) FROM flow_versions x \
                                       WHERE x.flow_id = f.id)) \
              CROSS JOIN LATERAL jsonb_array_elements(coalesce(v.graph->'nodes', '[]'::jsonb)) n \
-             WHERE f.org_id = $1 AND n->>'kind' = 'llm_text' \
+             WHERE f.org_id = $1 AND n->>'kind' IN ('llm_text', 'vision_caption') \
                AND btrim(n->'config'->>$2) IN ($3, $4) ORDER BY f.name",
             vec![
                 org_id.into(),

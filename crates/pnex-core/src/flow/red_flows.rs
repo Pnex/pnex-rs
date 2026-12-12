@@ -155,7 +155,10 @@ pub fn to_red_flows_json_with(
             }),
             FlowNodeKind::VisionCaption { config } => serde_json::json!({
                 "type": "pnex-vision-caption",
-                "prompt": config.effective_prompt(),
+                // An org prompt takes the place of the default question (D1174).
+                "prompt": if config.prompt_ref.trim().is_empty() { config.effective_prompt() } else { "" },
+                "prompt_ref": config.prompt_ref,
+                "params": config.params,
                 "min_interval_secs": config.min_interval_secs,
                 "crop_best": config.crop_best,
                 "provider_id": config.provider_id,

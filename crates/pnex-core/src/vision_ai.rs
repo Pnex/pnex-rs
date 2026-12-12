@@ -30,6 +30,12 @@ pub struct VisionCaptionConfig {
     /// What to ask about the image (empty = [`DEFAULT_CAPTION_PROMPT`]).
     #[serde(default)]
     pub prompt: String,
+    /// Org prompt (name or uuid) asked in place of `prompt` (ai-instructions.md D1174).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub prompt_ref: String,
+    /// Value of each parameter of `prompt_ref`, like the AI text node.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub params: std::collections::BTreeMap<String, serde_json::Value>,
     /// At most one caption per source in this interval, s.
     #[serde(default = "default_caption_interval")]
     pub min_interval_secs: f64,
@@ -51,6 +57,8 @@ impl Default for VisionCaptionConfig {
     fn default() -> Self {
         Self {
             prompt: String::new(),
+            prompt_ref: String::new(),
+            params: Default::default(),
             min_interval_secs: default_caption_interval(),
             crop_best: false,
             provider_id: None,
@@ -69,6 +77,9 @@ impl VisionCaptionConfig {
     }
 
     pub fn check(&self) -> Option<(&'static str, String)> {
+        if !prompt_ref_ok(&self.prompt, &self.prompt_ref, &self.params) {
+            return Some(("llm_text_prompt_ref_invalid", PROMPT_REF_RULE.into()));
+        }
         if self.prompt.chars().count() > CAPTION_PROMPT_MAX
             || !self.min_interval_secs.is_finite()
             || !(1.0..=86_400.0).contains(&self.min_interval_secs)
@@ -192,6 +203,24 @@ impl Default for LlmTextConfig {
     }
 }
 
+const PROMPT_REF_RULE: &str =
+    "name an org prompt or write the prompt, not both; params only go with an org prompt";
+
+/// Whether a node names an org prompt or writes its own, never both (D1174).
+fn prompt_ref_ok(
+    prompt: &str,
+    prompt_ref: &str,
+    params: &std::collections::BTreeMap<String, serde_json::Value>,
+) -> bool {
+    if prompt_ref.trim().is_empty() {
+        return params.is_empty();
+    }
+    prompt.trim().is_empty()
+        && prompt_ref.trim().chars().count() <= crate::ai_instructions::NAME_MAX.max(36)
+        && params.len() <= crate::named_query::PARAMS_MAX
+        && params.keys().all(|k| crate::named_query::name_ok(k))
+}
+
 fn language_ok(l: &str) -> bool {
     l.len() <= 16 && l.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
 }
@@ -199,18 +228,8 @@ fn language_ok(l: &str) -> bool {
 impl LlmTextConfig {
     pub fn check(&self) -> Option<(&'static str, String)> {
         let by_ref = !self.prompt_ref.trim().is_empty();
-        if by_ref
-            && (!self.prompt.trim().is_empty()
-                || self.prompt_ref.trim().chars().count()
-                    > crate::ai_instructions::NAME_MAX.max(36)
-                || self.params.len() > crate::named_query::PARAMS_MAX
-                || !self.params.keys().all(|k| crate::named_query::name_ok(k)))
-            || (!by_ref && !self.params.is_empty())
-        {
-            return Some((
-                "llm_text_prompt_ref_invalid",
-                "name an org prompt or write the prompt, not both; params only go with an org prompt".to_string(),
-            ));
+        if !prompt_ref_ok(&self.prompt, &self.prompt_ref, &self.params) {
+            return Some(("llm_text_prompt_ref_invalid", PROMPT_REF_RULE.into()));
         }
         let n = self.prompt.trim().chars().count();
         if !by_ref && (n == 0 || n > LLM_PROMPT_MAX) {
@@ -357,7 +376,14 @@ pub struct SkillUsed {
 pub struct CaptionRequest {
     pub org_id: i64,
     pub frame_key: String,
+    /// Empty when `prompt_ref` names an org prompt.
+    #[serde(default)]
     pub prompt: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub prompt_ref: String,
+    /// Values of the parameters of `prompt_ref`, resolved by the runtime.
+    #[serde(default, skip_serializing_if = "serde_json::Map::is_empty")]
+    pub params: serde_json::Map<String, serde_json::Value>,
     /// `[x, y, w, h]` box to describe, source pixels.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub crop: Option<[f32; 4]>,
@@ -378,6 +404,9 @@ pub struct CaptionResponse {
     /// Model name of the org provider.
     pub model: String,
     pub took_ms: u64,
+    /// Version of the org prompt that asked the question (D1174).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prompt: Option<SkillUsed>,
 }
 
 /// Kind of a fusion input, in decreasing order of trust (§4.5).
@@ -540,6 +569,14 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(bad.check().unwrap().0, "vision_caption_invalid");
+        let mut by_ref = VisionCaptionConfig {
+            prompt_ref: "count-people".into(),
+            params: [("zone".to_string(), "dock 3".into())].into(),
+            ..Default::default()
+        };
+        assert!(by_ref.check().is_none());
+        by_ref.prompt = "What is there?".into();
+        assert_eq!(by_ref.check().unwrap().0, "llm_text_prompt_ref_invalid");
         assert_eq!(
             VisionCaptionConfig::default().effective_prompt(),
             DEFAULT_CAPTION_PROMPT

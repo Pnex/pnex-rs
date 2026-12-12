@@ -183,7 +183,7 @@ flowchart LR
 | `vision_detect` (D83) | Détections d'un modèle du registre | Octets tirés par `/internal/flow/ml-model/{id}`, cache par sha256 ; filtres `labels`, `min_score` ; `emit: always \| on_detection` ; `record_layer` → `camera_detections` ; `review_project` → file « à revoir » |
 | `vision_track` (D192) | Identifiant stable par objet | ByteTrack simplifié en Rust ; événements `appear` / `disappear` |
 | `vision_zone` (D193) | Entrée et sortie de zone | Polygones 0–1 sur l'image ; `min_dwell_secs` ; `count` = occupation |
-| `vision_caption` (D195) | Légende par le LLM de l'org | Envoie `frame_key` au backend ; au plus une légende par `min_interval_secs` |
+| `vision_caption` (D195) | Légende par le LLM de l'org | Envoie `frame_key` au backend, avec sa question ou un prompt d'org (D1174) ; au plus une légende par `min_interval_secs` |
 | `media_fuse` (D196) | Description sourcée par fenêtre | Fenêtre de 30 s ; une phrase sans source vérifiable est rejetée |
 | `text_decide` (D197) | Décision typée calibrée (Laya) | Questions `choice` et `score` ; inférence dans le backend |
 | `event_log` (D84) | Événement JSON vers O2 | Stream `ev_<nom>` de l'org |

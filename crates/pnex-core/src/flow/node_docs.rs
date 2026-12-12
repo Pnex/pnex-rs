@@ -378,9 +378,11 @@ pub const NODE_DOCS: &[NodeDoc] = &[
     },
     NodeDoc {
         kind: "vision_caption",
-        summary: "Describes a camera frame in words with the organization's own model (its default LLM provider, which must accept images: e.g. Claude, GPT-4o, or a local VLM behind an OpenAI-compatible endpoint). Input: any message carrying payload.frame_key (camera_source, vision_detect, vision_track port 0). Output: payload = {caption, caption_id, model, ts_ms, frame_key, device_id or stream, label (when cropped), ai_generated: true}.",
+        summary: "Describes a camera frame in words with the organization's own model (its default LLM provider, which must accept images: e.g. Claude, GPT-4o, or a local VLM behind an OpenAI-compatible endpoint). Input: any message carrying payload.frame_key (camera_source, vision_detect, vision_track port 0). Output: payload = {caption, caption_id, model, ts_ms, frame_key, device_id or stream, label (when cropped), ai_generated: true, prompt: {id, number} when an org prompt asked the question}; msg.ai = {model, prompt} is then set too, for object_upsert.",
         config: &[
-            ("prompt", "question asked about the image (≤ 500 chars; empty = a factual description of people, objects, actions and readable text)"),
+            ("prompt", "question asked about the image (≤ 500 chars; empty = a factual description of people, objects, actions and readable text); leave it empty when prompt_ref names an org prompt"),
+            ("prompt_ref", "name or uuid of a prompt of the organization (empty = use prompt): its ACTIVE version asks the question, exactly like llm_text (ai-instructions.md D1174)"),
+            ("params", "with prompt_ref only: {param name: value}, the same values as llm_text (\"$msg.<path>\", \"$today\", \"$now\" or a constant)"),
             ("min_interval_secs", "1..86400, default 10: at most one caption per camera in this interval (each caption is a paid model call)"),
             ("crop_best", "bool: describe the best detection or track of the message (cropped) instead of the whole frame"),
             ("provider_id", "uuid of one LLM provider of the organization: the model this node uses (D1070). Empty = the provider of the node's usage, else the org default. A deleted provider fails the call (llm-provider-not-found), never falls back. Each call counts in the LLM consumption shown in the node inspector (tokens, cost at the provider's declared prices)"),

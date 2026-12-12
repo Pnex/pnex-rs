@@ -111,7 +111,7 @@ Un pack livre des instructions dans sa section `instructions:`. L'installation c
 
 ## 5. Décisions
 
-Choix de Shan du 2026-12-11 : un seul objet avec une sorte, et un groupe « IA » dans le menu. Les quatre usages et les packs entrent dans le premier lot. Statut : acceptées. D1171, D1172, D1173 et D1177 sont codées le 2026-12-11. D1174 est codée pour `llm_text`, le chat, MCP et les agents. D1175 et D1176 sont codées. D1178 est codée.
+Choix de Shan du 2026-12-11 : un seul objet avec une sorte, et un groupe « IA » dans le menu. Les quatre usages et les packs entrent dans le premier lot. Statut : acceptées. D1171, D1172, D1173 et D1177 sont codées le 2026-12-11. D1174 est codée pour `llm_text`, `vision_caption`, le chat, MCP et les agents. D1175 et D1176 sont codées. D1178 est codée.
 
 ### D1171 — Prompt et compétence sont deux sortes d'une même instruction
 
@@ -223,7 +223,7 @@ Lots, chacun avec le contrat OpenAPI, l'IAM, le MCP, les clés `.ftl`, la fiche 
    - Codé le 2026-12-11 : un message de l'assistant porte `prompt_id` et `params` (route du chat). Un refus donne `field-invalid` sur `prompt_id` (`not_found`, `not_active`) ou `params` (`required:<nom>`, `invalid:<nom>`, `not_allowed`).
    - Codé le 2026-12-11 : `prompts/list` donne les paramètres d'un prompt comme `arguments`. `prompts/get` rend leurs valeurs, avec `PARAM_RULE` en tête.
    - Codé le 2026-12-11 : la fiche d'un agent épingle des prompts (`spec.prompts`, avec `params`). Le serveur vérifie l'épingle à l'enregistrement, au lancement et dans l'état de préparation. Un refus donne `field-invalid` sur `spec.prompts`. Un agent hébergé reçoit l'entrée `prompts`, et un agent interne lit les prompts dans ses consignes.
-   - À coder : `vision_caption`, une valeur donnée au lancement d'un run.
+   - Codé le 2026-12-12 : `vision_caption` cite un prompt d'org, avec les mêmes règles que `llm_text`. À coder : une valeur donnée au lancement d'un run.
 4. Codé le 2026-12-11 : apprentissage des prompts. La marque liste chaque version de l'appel, l'agent qui apprend nomme un prompt ou une compétence, et le rejeu suit la sorte du brouillon.
 5. Codé le 2026-12-12 : section `instructions:` d'un pack, proposition à la montée, `blocked_by`. Aucun pack livré ne porte encore d'instruction.
 6. Écran :

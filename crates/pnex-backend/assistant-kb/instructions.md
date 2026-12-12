@@ -40,7 +40,7 @@ The **AI** group of the menu holds **Agents**, **Prompts** and **Skills**. Openi
 - **Used by**, beside the text, lists the flows that name the prompt or the skill and the agents that pin it, with the pinned version.
 - **Extract as a prompt**, in an AI text node, files the text of the node as a draft; the node keeps its text until a person activates the prompt and picks it.
 - A prompt is a task text of the organization with parameters written `{{name}}`: one prompt, many uses. It has drafts, versions and activation like a skill.
-- A flow's "AI text" node may name a prompt instead of writing its own instruction, and give each parameter a value from the message. Activating a new version of the prompt changes the task without touching the flow.
+- A flow's "AI text" node, and its "Image description" node, may name a prompt instead of writing its own instruction, and give each parameter a value from the message. Activating a new version of the prompt changes the task without touching the flow.
 - In the assistant, the lists above the message box pick a prompt and a skill with an active version, for the next message only; the fields of the prompt's parameters show below them. The AI tools of a member (MCP prompts) use the same prompts, the values given as arguments.
 - An agent's record may pin a prompt at an activated version, with a value for each parameter. A hosted agent reads it rendered in `/artifacts/in/prompts/<name>.md`; an internal agent reads it in its guidance.
 - A prompt learns like a skill: a text written from a prompt and a skill counts as a revision for both, and the agent that learns may propose a new version of either. It never changes the parameters of a prompt; only a person does.

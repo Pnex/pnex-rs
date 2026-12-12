@@ -679,6 +679,22 @@ async fn an_llm_text_node_takes_its_task_from_an_org_prompt_with_tagged_values()
                 assert_eq!(res.json::<Value>()["code"], code);
                 assert!(ASKED.lock().unwrap().is_empty(), "no call");
             }
+
+            // The caption node takes the same prompts: the values are checked before the frame.
+            deployed_flow(&ctx.db, org, "vision_caption").await;
+            for (prompt, params, code) in [
+                ("", json!({}), "instruction-param-missing"),
+                ("", json!({ "client": "ACME" }), "camera-no-frame"),
+                ("both", json!({ "client": "ACME" }), "flow-ai-invalid"),
+            ] {
+                let res = server
+                    .post("/internal/flow/ai/caption")
+                    .add_header("x-pnex-flow-token", "tok-prompts")
+                    .json(&json!({ "org_id": org, "frame_key": "none", "prompt": prompt,
+                                   "prompt_ref": "thank-you", "params": params }))
+                    .await;
+                assert_eq!(res.json::<Value>()["code"], code, "{}", res.text());
+            }
             unsafe { std::env::remove_var("PNEX_FLOW_RUNTIME_TOKEN") };
         },
     )
@@ -763,12 +779,13 @@ async fn a_draft_is_tried_and_its_uses_are_listed() {
             for (name, newest) in [("by name", "thank-you"), ("by id", p["id"].as_str().unwrap()), ("no more", "")] {
                 let flow = flows::ActiveModel { name: Set(name.into()), status: Set("stopped".into()), org_id: Set(org), ..Default::default() }
                     .insert(&ctx.db).await.unwrap();
+                let kind = if name == "by id" { "vision_caption" } else { "llm_text" };
                 for (n, cited) in [(1, "thank-you"), (2, newest)] {
                     flow_versions::ActiveModel {
                         source_ref: Set("test".into()),
                         flow_id: Set(flow.id),
                         version_number: Set(n),
-                        graph: Set(json!({ "nodes": [{ "id": "t", "kind": "llm_text", "config": { "prompt_ref": cited } }] })),
+                        graph: Set(json!({ "nodes": [{ "id": "t", "kind": kind, "config": { "prompt_ref": cited } }] })),
                         ..Default::default()
                     }.insert(&ctx.db).await.unwrap();
                 }
