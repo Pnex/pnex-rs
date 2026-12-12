@@ -14,12 +14,16 @@ use crate::components::crud::layout::{ListLayout, DANGER_BTN};
 use crate::components::crud::pager::{ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
+use crate::components::instruction_picker::{
+    use_instructions, use_open_params, values_given, ParamValues,
+};
 use crate::components::labels_editor::{use_row_labels, LabelChips, LabelsButton};
 use crate::components::ui::{FIELD_LABEL, INPUT, TAB, TAB_ACTIVE, TAB_BAR};
 use crate::state::access;
 use crate::state::toasts;
 use pnex_core::agent_runs::{AgentArtifact, AgentRun, ArtifactInput, ArtifactState};
 use pnex_core::agents::{Agent, AgentCreate, AgentLevel, AgentRole, AgentRunStart, AgentSpec};
+use pnex_core::ai_instructions::{InstructionKind, PromptPin, PromptValues};
 use pnex_core::runners::{RunnerJobKind, RunnerJobOutcome, RunnerJobState};
 
 mod agent_editor;
@@ -493,6 +497,38 @@ fn NewAgent(adding: Signal<bool>, editing: Signal<Option<String>>) -> Element {
     }
 }
 
+/// Values of a launch per prompt, and whether each required one is there.
+type LaunchValues = std::collections::BTreeMap<String, (PromptValues, bool)>;
+
+/// The parameters a prompt pinned by the agent leaves open, given for this launch.
+#[component]
+fn LaunchPrompt(pin: PromptPin, name: String, given: Signal<LaunchValues>) -> Element {
+    let mut given = given;
+    let values = use_signal(serde_json::Map::new);
+    let open = use_open_params(&pin).unwrap_or_default();
+    let id = pin.prompt_id.clone();
+    use_effect(use_reactive((&open, &id), move |(open, id)| {
+        let params = values();
+        let complete = values_given(&open, &params);
+        let sent = PromptValues {
+            prompt_id: id.clone(),
+            params,
+        };
+        given.with_mut(|g| g.insert(id, (sent, complete)));
+    }));
+    if open.is_empty() {
+        return rsx! {};
+    }
+    rsx! {
+        div { class: "space-y-3",
+            h3 { class: "{FIELD_LABEL} [overflow-wrap:anywhere]",
+                {t!("agents-start-prompt", name : name)}
+            }
+            ParamValues { params: open, prefix: "{pin.prompt_id}-", values }
+        }
+    }
+}
+
 /// Picks one file per declared input, uploads them, then starts the run.
 #[component]
 fn StartRun(
@@ -508,7 +544,11 @@ fn StartRun(
     // D1119: what the run still needs; the start waits for all of it.
     let ready = use_signal(|| None::<bool>);
     let declared = agent.spec.inputs.clone();
+    // Values of the prompts whose pin leaves a parameter open (D1174).
+    let given = use_signal(LaunchValues::new);
+    let names = use_instructions(InstructionKind::Prompt);
     let valid = ready() == Some(true)
+        && given.read().values().all(|(_, complete)| *complete)
         && declared
             .iter()
             .all(|name| files().iter().any(|(n, _)| n == name));
@@ -548,8 +588,15 @@ fn StartRun(
                             }
                         }
                     }
+                    let prompts = given
+                        .peek()
+                        .values()
+                        .map(|(v, _)| v.clone())
+                        .filter(|v| !v.params.is_empty())
+                        .collect();
                     let start = AgentRunStart {
                         inputs,
+                        prompts,
                         ..Default::default()
                     };
                     let result = api::hosted_agents::start_run(&agent_id, &start).await;
@@ -572,6 +619,17 @@ fn StartRun(
                         ready,
                         on_runners: move |_| go_to(Tab::Runners),
                         on_environments: move |_| go_to(Tab::Environments),
+                    }
+                }
+                for pin in agent.spec.prompts.clone() {
+                    LaunchPrompt {
+                        key: "{pin.prompt_id}",
+                        name: names
+                            .iter()
+                            .find(|p| p.id == pin.prompt_id)
+                            .map_or(pin.prompt_id.clone(), |p| p.name.clone()),
+                        pin,
+                        given,
                     }
                 }
                 if declared.is_empty() {

@@ -71,28 +71,6 @@ pub fn data_of(payload: &Value, field: &str) -> Option<Value> {
     pnex_core::resolve_msg_path(payload, field).cloned()
 }
 
-/// The value of each prompt parameter for this message: `$msg.<path>`, `$today`, `$now`
-/// or a constant (ai-instructions.md D1174). A path the message lacks gives `null`, which
-/// the backend refuses unless the parameter is optional.
-pub(crate) fn params_of(
-    params: &std::collections::BTreeMap<String, Value>,
-    msg: &Value,
-) -> serde_json::Map<String, Value> {
-    let now = chrono::Utc::now();
-    let today = now.format("%Y-%m-%d").to_string();
-    let now = now.to_rfc3339();
-    let read = |p: &str| pnex_core::resolve_msg_path(msg, p).cloned();
-    params
-        .iter()
-        .map(|(k, v)| {
-            (
-                k.clone(),
-                pnex_core::ontology::flow::resolve_value(v, &today, &now, &read),
-            )
-        })
-        .collect()
-}
-
 #[derive(Default)]
 struct Stats {
     received: AtomicU64,
@@ -206,7 +184,11 @@ impl LlmTextNode {
             org_id: self.org_id,
             prompt: self.cfg.prompt.clone(),
             prompt_ref: self.cfg.prompt_ref.trim().to_string(),
-            params: params_of(&self.cfg.params, &whole),
+            params: pnex_core::ai_instructions::values_from_msg(
+                &self.cfg.params,
+                &whole,
+                chrono::Utc::now(),
+            ),
             skill: self.cfg.skill.trim().to_string(),
             data,
             language: self.cfg.language.clone(),

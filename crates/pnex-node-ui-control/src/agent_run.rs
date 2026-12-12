@@ -37,6 +37,8 @@ struct Paths {
     #[serde(default)]
     texts: BTreeMap<String, String>,
     #[serde(default)]
+    prompts: Vec<pnex_core::ai_instructions::PromptValues>,
+    #[serde(default)]
     subject_from: String,
     #[serde(default)]
     ticket_from: String,
@@ -66,6 +68,18 @@ fn request_of(
             .texts
             .iter()
             .filter_map(|(name, path)| Some((name.clone(), msg_string(msg, path)?)))
+            .collect(),
+        prompts: paths
+            .prompts
+            .iter()
+            .map(|p| pnex_core::ai_instructions::PromptValues {
+                prompt_id: p.prompt_id.clone(),
+                params: pnex_core::ai_instructions::values_from_msg(
+                    &p.params,
+                    msg,
+                    chrono::Utc::now(),
+                ),
+            })
             .collect(),
         chain_id: msg_string(msg, "chain_id"),
         subject: (!paths.subject_from.is_empty())
@@ -162,6 +176,10 @@ mod tests {
                 ("patch".into(), "run.outputs.patch".into()),
             ]),
             texts: BTreeMap::from([("spec".into(), "payload.description".into())]),
+            prompts: serde_json::from_value(serde_json::json!([
+                { "prompt_id": "p1", "params": { "who": "$msg.payload.key", "tone": "calm" } }
+            ]))
+            .unwrap(),
             subject_from: "payload.key".into(),
             ticket_from: "payload.work".into(),
         };
@@ -184,6 +202,10 @@ mod tests {
         assert_eq!(req.chain_id.as_deref(), Some("c1"));
         assert_eq!(req.subject.as_deref(), Some("repo#7"));
         assert_eq!(req.ticket.as_ref().unwrap()["ref"], "#7");
+        assert_eq!(
+            serde_json::json!(req.prompts),
+            serde_json::json!([{ "prompt_id": "p1", "params": { "who": "repo#7", "tone": "calm" } }])
+        );
         assert_eq!(req.params.len(), 1);
         assert_eq!(req.params["code"], "RS0101");
     }

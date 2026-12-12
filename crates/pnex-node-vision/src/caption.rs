@@ -33,6 +33,7 @@ use pnex_flow_core::runtime::nodes::*;
 use pnex_flow_core::{PnexFlowError, Result};
 use pnex_flow_macro::*;
 
+use pnex_core::ai_instructions::values_from_msg;
 use pnex_core::vision::{NodeStatus, NodeStatusLevel};
 use pnex_core::vision_ai::{CaptionRequest, CaptionResponse, VisionCaptionConfig};
 use pnex_node_camera::status::{publish_status, STATUS_PERIOD};
@@ -239,7 +240,7 @@ impl VisionCaptionNode {
                 String::new()
             },
             prompt_ref: self.config.cfg.prompt_ref.trim().to_string(),
-            params: crate::llm_text::params_of(&self.config.cfg.params, &msg),
+            params: values_from_msg(&self.config.cfg.params, &msg, chrono::Utc::now()),
             crop: crop.as_ref().map(|(b, _)| *b),
             provider_id: self.config.cfg.provider_id,
             flow_id: self.config.pnex_flow_id,
@@ -352,9 +353,10 @@ mod tests {
         .unwrap();
         assert!(c.cfg.check().is_none());
         assert_eq!(
-            Value::Object(crate::llm_text::params_of(
+            Value::Object(values_from_msg(
                 &c.cfg.params,
-                &json!({ "topic": "dock" })
+                &json!({ "topic": "dock" }),
+                chrono::Utc::now()
             )),
             json!({ "max": 3, "zone": "dock" })
         );

@@ -1101,6 +1101,13 @@
               "null"
             ]
           },
+          "prompts": {
+            "description": "Values of the parameters the prompt pins of the record leave open; a value the\nrecord fixed is never changed (ai-instructions.md D1174).",
+            "items": {
+              "$ref": "#/components/schemas/PromptValues"
+            },
+            "type": "array"
+          },
           "subject": {
             "description": "Without `chain_id`: opens a chain holding this subject; refused while another\nactive chain holds it (D718).",
             "type": [
@@ -29078,7 +29085,7 @@
         "type": "object"
       },
       "PromptPin": {
-        "description": "A prompt an agent runs with, at an activated version, with the value of each of its\nparameters (ai-instructions.md D1174).",
+        "description": "A prompt an agent runs with, at an activated version, with the values of its parameters\n(ai-instructions.md D1174). A required parameter left out is given at each launch.",
         "properties": {
           "params": {
             "type": "object"
@@ -29095,6 +29102,22 @@
         "required": [
           "prompt_id",
           "version"
+        ],
+        "type": "object"
+      },
+      "PromptValues": {
+        "description": "Values given at the launch of a run for the parameters a prompt pin leaves open. In the\n`agent_run` node, a value may read the message (`$msg.<path>`).",
+        "properties": {
+          "params": {
+            "type": "object"
+          },
+          "prompt_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt_id"
         ],
         "type": "object"
       },
@@ -41258,7 +41281,7 @@
     },
     "/api/v1/agents/{id}/runs": {
       "post": {
-        "description": "Runs the current version of the record as the agent, given the files for its declared inputs. A timeout or an LLM budget may only be lower than the record's (D380). `chain_id` joins a chain, `subject` or `chain_limits` open one: the run then spends the chain budget, one run of the chain at a time (D716, D718). Requires `agents:run`.",
+        "description": "Runs the current version of the record as the agent, given the files for its declared inputs. A timeout or an LLM budget may only be lower than the record's (D380). `chain_id` joins a chain, `subject` or `chain_limits` open one: the run then spends the chain budget, one run of the chain at a time (D716, D718). `prompts` gives the parameters a prompt pin of the record leaves open; a value the record fixed is refused. Requires `agents:run`.",
         "operationId": "agents_runs_start",
         "parameters": [
           {
@@ -41311,7 +41334,7 @@
                 }
               }
             },
-            "description": "`field-invalid` (`above_agent`, `undeclared`, `missing`)"
+            "description": "`field-invalid` (`above_agent`, `undeclared`, `missing`, `required:<param>`, `fixed:<param>`)"
           },
           "401": {
             "content": {

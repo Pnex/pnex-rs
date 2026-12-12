@@ -1093,11 +1093,13 @@ pub async fn check_pins<C: ConnectionTrait>(
 }
 
 /// `(field, token)` when a prompt pin names no prompt of the org, a text never activated,
-/// or values its text cannot render with (ai-instructions.md D1174).
+/// or values its text cannot render with (ai-instructions.md D1174). Only a run needs every
+/// value (`complete`): a record may leave one open, given at each launch.
 pub async fn check_prompt_pins<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
     pins: &[PromptPin],
+    complete: bool,
 ) -> Result<Option<(&'static str, String)>, DbErr> {
     const FIELD: &str = "spec.prompts";
     for pin in pins {
@@ -1119,7 +1121,17 @@ pub async fn check_prompt_pins<C: ConnectionTrait>(
         if row.try_get::<Option<bool>>("", "activated")? != Some(true) {
             return Ok(Some((FIELD, "not_active".into())));
         }
-        if let Err(e) = rendered(&row, &pin.params) {
+        let params = params_of_row(&row);
+        // A parameter left open is checked as if it were optional.
+        let declared: Vec<NamedParam> = params
+            .into_iter()
+            .map(|p| NamedParam {
+                optional: p.optional || !(complete || pin.params.contains_key(&p.name)),
+                ..p
+            })
+            .collect();
+        let body: String = row.try_get("", "body").unwrap_or_default();
+        if let Err(e) = pnex_core::ai_instructions::render(&body, &declared, &pin.params) {
             let token = match e.code {
                 pnex_core::err_codes::INSTRUCTION_PARAM_MISSING => "required",
                 _ => "invalid",
@@ -1136,12 +1148,15 @@ fn rendered(
     given: &serde_json::Map<String, serde_json::Value>,
 ) -> Result<String, pnex_core::ai_instructions::RenderError> {
     let body: String = row.try_get("", "body").unwrap_or_default();
-    let params: Vec<NamedParam> = row
-        .try_get::<serde_json::Value>("", "params")
+    pnex_core::ai_instructions::render(&body, &params_of_row(row), given)
+}
+
+/// The parameters a prompt version row (`params`) declares.
+fn params_of_row(row: &sea_orm::QueryResult) -> Vec<NamedParam> {
+    row.try_get::<serde_json::Value>("", "params")
         .ok()
         .and_then(|v| serde_json::from_value(v).ok())
-        .unwrap_or_default();
-    pnex_core::ai_instructions::render(&body, &params, given)
+        .unwrap_or_default()
 }
 
 /// The flows and agents that cite an instruction (D1178). A flow names it by its name or
@@ -1212,7 +1227,7 @@ pub async fn uses(
 
 /// The skills or the prompts of a run, `(name, text)`, from the version of the agent it was
 /// started from: pinned texts that were activated, drafts never; a prompt rendered with the
-/// values of its pin. `run` is the run or its job.
+/// values of its pin and those of the launch. `run` is the run or its job.
 pub async fn texts_of<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
@@ -1226,7 +1241,9 @@ pub async fn texts_of<C: ConnectionTrait>(
     let rows = db
         .query_all_raw(stmt(
             &format!(
-                "SELECT s.name, v.body, v.params, coalesce(p->'params', '{{}}'::jsonb) AS given \
+                "SELECT s.name, v.body, v.params, coalesce(p->'params', '{{}}'::jsonb) \
+                   || coalesce((SELECT l->'params' FROM jsonb_array_elements(a.prompts) l \
+                                WHERE l->>'prompt_id' = p->>'{id}'), '{{}}'::jsonb) AS given \
                  FROM agent_runs a \
                  JOIN agent_versions av ON av.agent_id = a.agent_id AND av.number = a.agent_version \
                  CROSS JOIN LATERAL jsonb_array_elements(coalesce(av.spec->'{list}', '[]'::jsonb)) p \
@@ -1249,7 +1266,7 @@ pub async fn texts_of<C: ConnectionTrait>(
                         serde_json::Value::Object(m) => m,
                         _ => serde_json::Map::new(),
                     };
-                    // The pin was checked at save and at start: a failure here is a bug.
+                    // The pin and the launch were checked at start: a failure here is a bug.
                     let text = rendered(r, &given).map_err(|e| {
                         DbErr::Custom(format!("prompt {name}: {} {}", e.code, e.name))
                     })?;

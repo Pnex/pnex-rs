@@ -221,6 +221,10 @@ pub struct AgentVersion {
 pub struct AgentRunStart {
     #[serde(default)]
     pub inputs: Vec<ArtifactInput>,
+    /// Values of the parameters the prompt pins of the record leave open; a value the
+    /// record fixed is never changed (ai-instructions.md D1174).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub prompts: Vec<crate::ai_instructions::PromptValues>,
     #[serde(default)]
     pub timeout_secs: Option<u32>,
     #[serde(default)]

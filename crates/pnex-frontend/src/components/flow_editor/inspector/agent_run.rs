@@ -4,12 +4,49 @@ use super::helpers::*;
 use super::*;
 
 use super::site_recipe::RuleFields;
+use super::vision_ai::ParamSources;
+use crate::components::instruction_picker::use_open_params;
 use crate::components::ui::FIELD_LABEL;
 use pnex_core::agent_chains::{AgentRunFinishedConfig, AgentRunNodeConfig, ChainLimits};
+use pnex_core::ai_instructions::{PromptPin, PromptValues};
 
 // ─────────────── agent-run / agent-run-finished (agents.md D713) ───────────────
 
 const INPUT: &str = "w-full px-2 py-1 border border-gray-300 rounded-lg text-sm";
+
+/// The parameters a prompt pinned by the agent leaves open, each read from the message.
+#[component]
+fn OpenPrompt(
+    pin: PromptPin,
+    given: Vec<PromptValues>,
+    can_write: bool,
+    on_change: EventHandler<PromptValues>,
+) -> Element {
+    let values = given
+        .into_iter()
+        .find(|g| g.prompt_id == pin.prompt_id)
+        .map(|g| g.params)
+        .unwrap_or_default();
+    let params = use_open_params(&pin).unwrap_or_default();
+    if params.is_empty() {
+        return rsx! {};
+    }
+    rsx! {
+        ParamSources {
+            params,
+            values,
+            can_write,
+            on_change: move |params| {
+                on_change
+                    .call(PromptValues {
+                        prompt_id: pin.prompt_id.clone(),
+                        params,
+                    })
+            },
+        }
+        p { class: "text-xs text-gray-500", {t!("flows-agent-run-prompts-help")} }
+    }
+}
 
 /// Agent run inspector: what it runs (an agent or a website rule, D786); for an agent,
 /// the message path of each of its declared inputs, the subject path and the bounds of
@@ -31,6 +68,7 @@ pub(super) fn AgentRunForm(
     let mut inputs = use_signal(|| initial.inputs.clone());
     // Inputs read as a text of the message instead of an artifact id.
     let mut texts = use_signal(|| initial.texts.clone());
+    let mut prompts = use_signal(|| initial.prompts.clone());
     let mut subject = use_signal(|| initial.subject_from.clone());
     let mut ticket = use_signal(|| initial.ticket_from.clone());
     let mut limits = use_signal(|| initial.limits);
@@ -39,6 +77,7 @@ pub(super) fn AgentRunForm(
             agent_id: agent_id(),
             inputs: inputs(),
             texts: texts(),
+            prompts: prompts(),
             subject_from: subject(),
             ticket_from: ticket(),
             limits: limits(),
@@ -51,6 +90,11 @@ pub(super) fn AgentRunForm(
         });
     };
     let list = agents.read().clone().unwrap_or_default();
+    let pins = list
+        .iter()
+        .find(|a| a.id == agent_id())
+        .map(|a| a.spec.prompts.clone())
+        .unwrap_or_default();
     // The declared inputs of the picked agent, each with its path (default `payload.<name>`)
     // and whether the path holds a text rather than an artifact id.
     let declared: Vec<(String, String, bool)> = list
@@ -88,6 +132,7 @@ pub(super) fn AgentRunForm(
         agent_id.set(id);
         inputs.set(map);
         texts.set(BTreeMap::new());
+        prompts.set(Vec::new());
         save();
     };
     // `which`: 0 runs, 1 model calls, 2 rounds.
@@ -121,6 +166,7 @@ pub(super) fn AgentRunForm(
         agent_id.set(String::new());
         inputs.set(BTreeMap::new());
         texts.set(BTreeMap::new());
+        prompts.set(Vec::new());
         save();
     };
 
@@ -192,6 +238,24 @@ pub(super) fn AgentRunForm(
                     }
                 }
                 p { class: "text-xs text-gray-500", {t!("flows-agent-run-inputs-help")} }
+                for pin in pins {
+                    OpenPrompt {
+                        key: "{pin.prompt_id}",
+                        pin,
+                        given: prompts(),
+                        can_write,
+                        on_change: move |next: PromptValues| {
+                            prompts
+                                .with_mut(|l| {
+                                    l.retain(|p| p.prompt_id != next.prompt_id);
+                                    if !next.params.is_empty() {
+                                        l.push(next);
+                                    }
+                                });
+                            save();
+                        },
+                    }
+                }
                 label { class: FIELD_LABEL, r#for: "agent-run-subject",
                     {t!("flows-agent-run-subject")}
                 }

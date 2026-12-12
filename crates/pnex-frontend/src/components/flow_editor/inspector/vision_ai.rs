@@ -198,44 +198,20 @@ fn PromptField(
             }
         }
         if by_ref {
-            for p in params {
-                label { key: "{p.name}", class: "block",
-                    span { class: FIELD_LABEL,
-                        span { class: "font-mono [overflow-wrap:anywhere]", {p.name.clone()} }
-                        if p.optional {
-                            span { class: "ml-1 font-normal text-slate",
-                                {t!("prompts-param-optional")}
-                            }
-                        }
+            ParamSources {
+                params,
+                values: config.params.clone().into_iter().collect::<serde_json::Map<_, _>>(),
+                can_write,
+                on_change: {
+                    let config = config.clone();
+                    move |values: serde_json::Map<String, serde_json::Value>| {
+                        on_change
+                            .call(PromptSource {
+                                params: values.into_iter().collect(),
+                                ..config.clone()
+                            });
                     }
-                    input {
-                        class: "w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm",
-                        r#type: "text",
-                        placeholder: "$msg.payload.{p.name}",
-                        value: config
-                            .params
-                            .get(&p.name)
-                            .map(|v| v.as_str().map_or_else(|| v.to_string(), String::from))
-                            .unwrap_or_default(),
-                        disabled: !can_write,
-                        oninput: {
-                            let (name, config) = (p.name.clone(), config.clone());
-                            move |event: FormEvent| {
-                                let mut next = config.clone();
-                                let value = event.value();
-                                if value.is_empty() {
-                                    next.params.remove(&name);
-                                } else {
-                                    next.params.insert(name.clone(), value.into());
-                                }
-                                on_change.call(next);
-                            }
-                        },
-                    }
-                    if !p.description.is_empty() {
-                        span { class: "text-xs text-gray-500 mt-1 block", {p.description.clone()} }
-                    }
-                }
+                },
             }
             p { class: "text-xs text-gray-500", {t!("flows-llm-prompt-ref-hint")} }
             if let Some(p) = chosen {
@@ -273,6 +249,54 @@ fn PromptField(
                 && crate::state::access::can("instructions:write")
             {
                 ExtractPrompt { body: config.prompt.clone() }
+            }
+        }
+    }
+}
+
+/// One field per parameter of a prompt: a fixed value, or a path of the message.
+#[component]
+pub(super) fn ParamSources(
+    params: Vec<pnex_core::named_query::NamedParam>,
+    values: serde_json::Map<String, serde_json::Value>,
+    can_write: bool,
+    on_change: EventHandler<serde_json::Map<String, serde_json::Value>>,
+) -> Element {
+    rsx! {
+        for p in params {
+            label { key: "{p.name}", class: "block",
+                span { class: FIELD_LABEL,
+                    span { class: "font-mono [overflow-wrap:anywhere]", {p.name.clone()} }
+                    if p.optional {
+                        span { class: "ml-1 font-normal text-slate", {t!("prompts-param-optional")} }
+                    }
+                }
+                input {
+                    class: "w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm",
+                    r#type: "text",
+                    placeholder: "$msg.payload.{p.name}",
+                    value: values
+                        .get(&p.name)
+                        .map(|v| v.as_str().map_or_else(|| v.to_string(), String::from))
+                        .unwrap_or_default(),
+                    disabled: !can_write,
+                    oninput: {
+                        let (name, values) = (p.name.clone(), values.clone());
+                        move |event: FormEvent| {
+                            let mut next = values.clone();
+                            let value = event.value();
+                            if value.is_empty() {
+                                next.remove(&name);
+                            } else {
+                                next.insert(name.clone(), value.into());
+                            }
+                            on_change.call(next);
+                        }
+                    },
+                }
+                if !p.description.is_empty() {
+                    span { class: "text-xs text-gray-500 mt-1 block", {p.description.clone()} }
+                }
             }
         }
     }

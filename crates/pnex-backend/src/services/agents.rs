@@ -199,7 +199,7 @@ async fn check_spec<C: ConnectionTrait>(
         return Err(invalid(field, token));
     }
     if let Some((field, token)) =
-        crate::services::ai_instructions::check_prompt_pins(db, org_id, &spec.prompts).await?
+        crate::services::ai_instructions::check_prompt_pins(db, org_id, &spec.prompts, false).await?
     {
         return Err(invalid(field, &token));
     }
@@ -515,7 +515,7 @@ pub async fn readiness(
     let skills =
         crate::services::ai_instructions::check_pins(db, org_id, &agent.spec.skills).await?;
     let prompts =
-        crate::services::ai_instructions::check_prompt_pins(db, org_id, &agent.spec.prompts)
+        crate::services::ai_instructions::check_prompt_pins(db, org_id, &agent.spec.prompts, false)
             .await?;
     let mut items = vec![
         item(ReadinessCheck::Review, !review, &[]),
@@ -661,8 +661,10 @@ async fn start_agent(
     {
         return Err(invalid(field, token));
     }
+    let pins = pnex_core::ai_instructions::pins_at_launch(&agent.spec.prompts, &start.prompts)
+        .map_err(|(f, t)| invalid(f, &t))?;
     if let Some((field, token)) =
-        crate::services::ai_instructions::check_prompt_pins(db, org_id, &agent.spec.prompts).await?
+        crate::services::ai_instructions::check_prompt_pins(db, org_id, &pins, true).await?
     {
         return Err(invalid(field, &token));
     }
@@ -676,6 +678,7 @@ async fn start_agent(
         agent_id: id,
         agent_version: agent.version,
         provider_id: provider,
+        prompts: start.prompts.clone(),
     };
     match agent.spec.level {
         AgentLevel::Hosted => {

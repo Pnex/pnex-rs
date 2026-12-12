@@ -469,8 +469,23 @@ pub async fn run_node(
         },
         _ => None,
     };
+    // Only the parameters the deployed node maps (R5).
+    let prompts = config
+        .prompts
+        .iter()
+        .filter_map(|mapped| {
+            let sent = req
+                .prompts
+                .iter()
+                .find(|p| p.prompt_id == mapped.prompt_id)?;
+            let mut sent = sent.clone();
+            sent.params.retain(|k, _| mapped.params.contains_key(k));
+            Some(sent)
+        })
+        .collect();
     let start = pnex_core::agents::AgentRunStart {
         inputs,
+        prompts,
         chain_id: req.chain_id.clone(),
         subject: if joins { None } else { req.subject.clone() },
         chain_limits: if joins { None } else { Some(config.limits) },

@@ -79,11 +79,13 @@ pub struct RunPrincipal {
 }
 
 /// The agent a run is started from (D757).
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub struct RunOrigin {
     pub agent_id: Uuid,
     pub agent_version: i32,
     pub provider_id: Option<Uuid>,
+    /// Values given at launch, checked against the pins of the record (D1174).
+    pub prompts: Vec<pnex_core::ai_instructions::PromptValues>,
 }
 
 fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
@@ -237,7 +239,7 @@ pub async fn create_as(
         .unwrap_or(pnex_core::agent_runs::LLM_CALLS_MAX_DEFAULT);
     let chain_id = match chain {
         Some(pick) => {
-            let agent = origin.map(|o| o.agent_id);
+            let agent = origin.as_ref().map(|o| o.agent_id);
             let (id, calls) =
                 agent_chains::take(&txn, org_id, user_id, agent, pick, llm_calls_max).await?;
             llm_calls_max = calls;
@@ -263,8 +265,8 @@ pub async fn create_as(
     txn.execute_raw(stmt(
         "INSERT INTO agent_runs \
            (id, org_id, environment_id, build_id, job_id, env, llm_calls_max, created_by, \
-            inputs, outputs, agent_id, agent_version, provider_id, repos, services, caches, chain_id) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)",
+            inputs, outputs, agent_id, agent_version, provider_id, repos, services, caches, chain_id, prompts) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)",
         vec![
             id.into(),
             org_id.into(),
@@ -276,13 +278,14 @@ pub async fn create_as(
             user_id.into(),
             serde_json::json!(body.inputs).into(),
             serde_json::json!(body.outputs).into(),
-            origin.map(|o| o.agent_id).into(),
-            origin.map(|o| o.agent_version).into(),
-            origin.and_then(|o| o.provider_id).into(),
+            origin.as_ref().map(|o| o.agent_id).into(),
+            origin.as_ref().map(|o| o.agent_version).into(),
+            origin.as_ref().and_then(|o| o.provider_id).into(),
             serde_json::json!(body.repos).into(),
             serde_json::json!(body.services).into(),
             serde_json::json!(body.caches).into(),
             chain_id.into(),
+            serde_json::json!(origin.map(|o| o.prompts).unwrap_or_default()).into(),
         ],
     ))
     .await?;
@@ -353,8 +356,8 @@ pub async fn create_internal(
     txn.execute_raw(stmt(
         "INSERT INTO agent_runs \
            (id, org_id, job_id, llm_calls_max, created_by, inputs, outputs, agent_id, \
-            agent_version, provider_id, chain_id) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
+            agent_version, provider_id, chain_id, prompts) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
         vec![
             id.into(),
             org_id.into(),
@@ -367,6 +370,7 @@ pub async fn create_internal(
             origin.agent_version.into(),
             origin.provider_id.into(),
             chain_id.into(),
+            serde_json::json!(origin.prompts).into(),
         ],
     ))
     .await?;

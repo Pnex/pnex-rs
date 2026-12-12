@@ -125,6 +125,78 @@ test.describe('ai instructions', { tag: '@agents' }, () => {
     expect(pageErrors).toEqual([]);
   });
 
+  test('a pin leaves a value open: the launch and the flow node give it', async ({ app, page, api, prefix, capture, pageErrors }) => {
+    const name = `${slug(prefix)}-${Date.now().toString(36)}`;
+    const main = page.getByRole('main');
+    const made = await api.post('/instructions', {
+      kind: 'prompt', name, body: 'Write to {{client}} in a {{tone}} tone.',
+      params: [{ name: 'client', type: 'text' }, { name: 'tone', type: 'text' }],
+    });
+    await api.post(`/instructions/${made.id}/activate`, { number: 1, expected_version: 1 });
+    const agent = await api.post('/agents', {
+      name: `${prefix} writer`,
+      spec: { level: 'internal', timeout_secs: 60, llm_calls_max: 5, max_steps: 5, tools: ['list_flows'] },
+    });
+
+    // Pinned from the prompt page: the tone is fixed, the client stays open.
+    await app.goto(`/prompts?id=${made.id}`);
+    await page.getByRole('button', { name: app.t('agents-skill-pin'), exact: true }).click();
+    let dialog = page.getByRole('dialog');
+    await dialog.getByLabel(app.t('agents-skill-pin-agent')).selectOption(agent.id);
+    await dialog.getByLabel('tone').fill('calm');
+    await capture('prompts-pin', { caption: 'Prompts: a value left empty is asked at each launch' });
+    await dialog.getByRole('button', { name: app.t('agents-skill-pin'), exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    const pinned = (await api.get(`/agents/${agent.id}`)).spec.prompts;
+    expect(pinned).toEqual([{ prompt_id: made.id, version: 1, params: { tone: 'calm' } }]);
+
+    // The launch asks the open one only, and waits for it.
+    await page.route(`**/api/v1/agents/${agent.id}/readiness`, (r) => r.fulfill({ json: { items: [] } }));
+    const sent: any[] = [];
+    await page.route(`**/api/v1/agents/${agent.id}/runs`, (r) => {
+      sent.push(r.request().postDataJSON());
+      return r.fulfill({ status: 400, json: { code: 'field-invalid', error: 'mock' } });
+    });
+    await app.goto('/agents');
+    await main.locator('tr').filter({ hasText: `${prefix} writer` }).getByRole('button', { name: app.t('agents-start') }).click();
+    dialog = page.getByRole('dialog');
+    const run = dialog.getByRole('button', { name: app.t('agents-start'), exact: true });
+    await expect(dialog.getByLabel('client')).toBeVisible();
+    await expect(dialog.getByLabel('tone')).toHaveCount(0);
+    await expect(run).toBeDisabled();
+    await dialog.getByLabel('client').fill('ACME');
+    await capture('agents-launch-prompt', { caption: 'Agents: the launch gives the value the pin left open' });
+    await run.click();
+    await expect.poll(() => sent.length).toBe(1);
+    expect(sent[0].prompts).toEqual([{ prompt_id: made.id, params: { client: 'ACME' } }]);
+
+    // In a flow: the agent node maps the open value, the image node takes the same prompt.
+    const flow = await api.post('/flows', {
+      name: `${prefix} launch`,
+      graph: {
+        nodes: [
+          { id: 'tick', kind: 'inject', config: { once_delay_secs: 1 }, outputs: [{ port: 0, targets: ['run', 'cap'] }] },
+          { id: 'run', kind: 'agent_run', position: { x: 400, y: 100 }, config: { agent_id: agent.id } },
+          { id: 'cap', kind: 'vision_caption', position: { x: 400, y: 300 }, config: { prompt: 'Any smoke?' } },
+        ],
+      },
+    });
+    await app.goto(`/flows?id=${flow.id}`);
+    await page.getByText(app.t('flows-palette-agent-run'), { exact: true }).last().click({ force: true });
+    await page.getByPlaceholder('$msg.payload.client').fill('$msg.payload.who');
+    await expect(page.getByPlaceholder('$msg.payload.tone')).toHaveCount(0);
+    await capture('flow-agent-prompt', { caption: 'Flow: the message gives the open value of a prompt' });
+    await page.getByText(app.t('flows-palette-vision-caption'), { exact: true }).last().click({ force: true });
+    const source = page.getByTestId('llm-prompt-source');
+    await expect(source).toHaveValue('');
+    await source.selectOption(name);
+    await page.getByPlaceholder('$msg.payload.client').fill('dock 3');
+    await capture('flow-caption-prompt', { caption: 'Flow: an image description asks an organization prompt' });
+    await source.selectOption('');
+    await expect(page.getByLabel(app.t('flows-caption-prompt')).last()).toHaveValue('Any smoke?');
+    expect(pageErrors).toEqual([]);
+  });
+
   test('worst realistic values stay readable on a phone', async ({ app, page, api, prefix, capture, pageErrors }) => {
     const tag = Date.now().toString(36);
     const long = `${slug(prefix)}-${tag}-customer-follow-up-after-trade-show-visit`.slice(0, 60);

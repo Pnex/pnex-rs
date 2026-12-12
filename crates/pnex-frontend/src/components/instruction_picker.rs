@@ -4,7 +4,7 @@
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
-use pnex_core::ai_instructions::{Instruction, InstructionKind};
+use pnex_core::ai_instructions::{Instruction, InstructionKind, PromptPin};
 use pnex_core::named_query::{NamedParam, ParamKind};
 
 use crate::components::ui::{FIELD_LABEL, INPUT};
@@ -46,31 +46,48 @@ pub fn InstructionOptions(list: Vec<Instruction>, current: String, missing: Stri
 
 /// The parameters of the active version of `chosen`: the one a call reads, not a newer draft.
 pub fn use_active_params(chosen: Option<Instruction>) -> Option<Vec<NamedParam>> {
-    let params = use_resource(use_reactive((&chosen,), |(chosen,)| async move {
-        let chosen = chosen?;
-        let versions = crate::api::ai_instructions::versions(&chosen.id)
-            .await
-            .ok()?;
+    use_version_params(chosen.and_then(|c| Some((c.id, c.active_number?))))
+}
+
+/// The parameters of one version `(prompt id, number)`.
+pub fn use_version_params(of: Option<(String, i32)>) -> Option<Vec<NamedParam>> {
+    let params = use_resource(use_reactive((&of,), |(of,)| async move {
+        let (id, number) = of?;
+        let versions = crate::api::ai_instructions::versions(&id).await.ok()?;
         versions
             .results
             .into_iter()
-            .find(|v| Some(v.number) == chosen.active_number)
+            .find(|v| v.number == number)
             .map(|v| v.params)
     }));
     let read = params.value().read().clone();
     read.flatten()
 }
 
+/// The parameters a prompt pin leaves open: each launch gives them.
+pub fn use_open_params(pin: &PromptPin) -> Option<Vec<NamedParam>> {
+    let params = use_version_params(Some((pin.prompt_id.clone(), pin.version)))?;
+    Some(
+        params
+            .into_iter()
+            .filter(|p| !pin.params.contains_key(&p.name))
+            .collect(),
+    )
+}
+
 /// One field per parameter of a prompt, its value as text (the server checks the type).
 #[component]
 pub fn ParamValues(
     params: Vec<NamedParam>,
+    /// Start of the field ids, when several prompts show together.
+    #[props(default)]
+    prefix: String,
     values: Signal<serde_json::Map<String, serde_json::Value>>,
 ) -> Element {
     rsx! {
         for p in params {
             div { key: "{p.name}",
-                label { r#for: "param-{p.name}", class: FIELD_LABEL,
+                label { r#for: "param-{prefix}{p.name}", class: FIELD_LABEL,
                     span { class: "font-mono [overflow-wrap:anywhere]", {p.name.clone()} }
                     if p.optional {
                         span { class: "ml-1 font-normal text-slate", {t!("prompts-param-optional")} }
@@ -93,7 +110,7 @@ pub fn ParamValues(
                         .to_string();
                     if p.kind == ParamKind::Choice {
                         rsx! {
-                            select { id: "param-{p.name}", class: INPUT, onchange: move |e| set(e.value()),
+                            select { id: "param-{prefix}{p.name}", class: INPUT, onchange: move |e| set(e.value()),
                                 option { value: "", selected: current.is_empty(), {t!("prompts-param-pick")} }
                                 for v in p.values.clone() {
                                     option { key: "{v}", value: "{v}", selected: current == v, {v.clone()} }
@@ -103,7 +120,7 @@ pub fn ParamValues(
                     } else {
                         rsx! {
                             input {
-                                id: "param-{p.name}",
+                                id: "param-{prefix}{p.name}",
                                 class: INPUT,
                                 r#type: if p.kind == ParamKind::Date { "date" } else { "text" },
                                 value: "{current}",

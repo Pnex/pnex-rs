@@ -242,6 +242,10 @@ pub struct AgentRunNodeConfig {
     /// `"ticket": "payload.description"`: the server keeps the text as the input artifact.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub texts: BTreeMap<String, String>,
+    /// Values of the parameters the prompts of the agent leave open: `$msg.<path>`,
+    /// `$today`, `$now` or a constant (ai-instructions.md D1174).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub prompts: Vec<crate::ai_instructions::PromptValues>,
     /// Dotted path of the subject key in the message; empty = no subject (D718).
     #[serde(default)]
     pub subject_from: String,
@@ -296,6 +300,15 @@ impl AgentRunNodeConfig {
                 "agent_run_invalid",
                 "an input is an artifact id or a text, not both",
             );
+        }
+        if self.prompts.len() > crate::ai_instructions::PINS_MAX
+            || self.prompts.iter().any(|p| {
+                uuid::Uuid::parse_str(&p.prompt_id).is_err()
+                    || p.params.len() > crate::named_query::PARAMS_MAX
+                    || !p.params.keys().all(|k| crate::named_query::name_ok(k))
+            })
+        {
+            return bad("agent_run_invalid", "invalid prompt values");
         }
         if !self.subject_from.is_empty() && !path_is_valid(&self.subject_from) {
             return bad("agent_run_invalid", "invalid subject path");
@@ -408,6 +421,9 @@ pub struct AgentRunNodeRequest {
     /// Input name → text, kept as the input artifact by the server.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub texts: BTreeMap<String, String>,
+    /// Values of the node's `prompts`, read from the message.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub prompts: Vec<crate::ai_instructions::PromptValues>,
     /// `msg.chain_id`: the run joins that chain.
     #[serde(default)]
     pub chain_id: Option<String>,

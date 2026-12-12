@@ -210,8 +210,8 @@ pub struct SkillPin {
     pub version: i32,
 }
 
-/// A prompt an agent runs with, at an activated version, with the value of each of its
-/// parameters (ai-instructions.md D1174).
+/// A prompt an agent runs with, at an activated version, with the values of its parameters
+/// (ai-instructions.md D1174). A required parameter left out is given at each launch.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct PromptPin {
@@ -221,6 +221,62 @@ pub struct PromptPin {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(value_type = Object))]
     pub params: serde_json::Map<String, serde_json::Value>,
+}
+
+/// Values given at the launch of a run for the parameters a prompt pin leaves open. In the
+/// `agent_run` node, a value may read the message (`$msg.<path>`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct PromptValues {
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub prompt_id: String,
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(value_type = Object))]
+    pub params: serde_json::Map<String, serde_json::Value>,
+}
+
+/// The pins of an agent with the values of a launch, or `(field, token)`: a launch names
+/// prompts the agent pins, once, and never changes a value its record fixed (D380).
+pub fn pins_at_launch(
+    pins: &[PromptPin],
+    given: &[PromptValues],
+) -> Result<Vec<PromptPin>, (&'static str, String)> {
+    let mut out = pins.to_vec();
+    let mut seen = std::collections::BTreeSet::new();
+    for g in given {
+        let pin = out.iter_mut().find(|p| p.prompt_id == g.prompt_id);
+        let Some(pin) = pin.filter(|_| seen.insert(&g.prompt_id)) else {
+            return Err(("prompts", "undeclared".into()));
+        };
+        for (name, value) in &g.params {
+            if pin.params.contains_key(name) {
+                return Err(("prompts", format!("fixed:{name}")));
+            }
+            pin.params.insert(name.clone(), value.clone());
+        }
+    }
+    Ok(out)
+}
+
+/// The value of each parameter for one flow message: `$msg.<path>`, `$today`, `$now` or a
+/// constant. A path the message lacks gives `null`, refused later unless optional.
+pub fn values_from_msg<'a>(
+    params: impl IntoIterator<Item = (&'a String, &'a serde_json::Value)>,
+    msg: &serde_json::Value,
+    now: chrono::DateTime<chrono::Utc>,
+) -> serde_json::Map<String, serde_json::Value> {
+    let today = now.format("%Y-%m-%d").to_string();
+    let now = now.to_rfc3339();
+    let read = |p: &str| crate::resolve_msg_path(msg, p).cloned();
+    params
+        .into_iter()
+        .map(|(k, v)| {
+            (
+                k.clone(),
+                crate::ontology::flow::resolve_value(v, &today, &now, &read),
+            )
+        })
+        .collect()
 }
 
 /// `[a-z0-9-]`, not starting with `-`: a safe file name in the sandbox.
@@ -432,6 +488,37 @@ fn ids_error<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_launch_fills_what_a_pin_leaves_open() {
+        let pin = PromptPin {
+            prompt_id: "p1".into(),
+            version: 1,
+            params: serde_json::from_value(serde_json::json!({"tone": "calm"})).unwrap(),
+        };
+        let given = |id: &str, params: serde_json::Value| PromptValues {
+            prompt_id: id.into(),
+            params: serde_json::from_value(params).unwrap(),
+        };
+        let who = given("p1", serde_json::json!({"who": "Ann"}));
+        let pins = std::slice::from_ref(&pin);
+        let merged = pins_at_launch(pins, std::slice::from_ref(&who)).unwrap();
+        assert_eq!(
+            serde_json::json!(merged[0].params),
+            serde_json::json!({"tone": "calm", "who": "Ann"})
+        );
+        assert_eq!(pins_at_launch(pins, &[]).unwrap(), pins);
+        for (given, token) in [
+            (
+                vec![given("p1", serde_json::json!({"tone": "harsh"}))],
+                "fixed:tone",
+            ),
+            (vec![given("p2", serde_json::json!({}))], "undeclared"),
+            (vec![who.clone(), who], "undeclared"),
+        ] {
+            assert_eq!(pins_at_launch(pins, &given).unwrap_err().1, token);
+        }
+    }
 
     #[test]
     fn names_are_safe_file_names() {

@@ -1535,14 +1535,9 @@ async fn a_run_gets_the_pinned_skills_of_its_agent_never_a_draft() {
                 "inputs": inputs, "skills": skills, "prompts": prompts } })
         };
         let agent = |skills: Value, inputs: Value| agent_with(skills, inputs, json!([]));
-        // A prompt pin names an active prompt with a value for each parameter (D1174).
+        // A prompt pin names an active prompt, with values its parameters accept (D1174).
         let ok_skill = json!([{ "skill_id": review, "version": 1 }]);
         for (prompts, inputs, token) in [
-            (
-                json!([{ "prompt_id": prompt, "version": 1 }]),
-                json!([]),
-                "required:who",
-            ),
             (
                 json!([{ "prompt_id": prompt, "version": 1, "params": { "who": { "x": 1 } } }]),
                 json!([]),
@@ -1613,18 +1608,33 @@ async fn a_run_gets_the_pinned_skills_of_its_agent_never_a_draft() {
             Some(agent_with(
                 json!([{ "skill_id": review, "version": 1 }]),
                 json!([]),
-                json!([{ "prompt_id": prompt, "version": 1, "params": { "who": "<b>Ann</b>" } }]),
+                json!([{ "prompt_id": prompt, "version": 1 }]),
             )),
         )
         .await;
-        assert_eq!(s, 201, "{created}");
+        assert_eq!(s, 201, "a value left open is given at launch: {created}");
+        let runs = format!("/api/v1/agents/{}/runs", created["id"].as_str().unwrap());
+        let launch = |who: Value| json!({ "prompts": [{ "prompt_id": prompt, "params": who }] });
+        for (body, token) in [
+            (json!({}), "required:who"),
+            (launch(json!({ "who": { "x": 1 } })), "invalid:who"),
+            (launch(json!({ "who": "Ann", "other": "x" })), "invalid:other"),
+            (
+                json!({ "prompts": [{ "prompt_id": review, "params": {} }] }),
+                "undeclared",
+            ),
+        ] {
+            let (s, e) = call(&server, &env.alice, org, "POST", &runs, Some(body)).await;
+            assert_eq!(s, 400, "{token}: {e}");
+            assert!(e.to_string().contains(token), "{token}: {e}");
+        }
         let (s, run) = call(
             &server,
             &env.alice,
             org,
             "POST",
-            &format!("/api/v1/agents/{}/runs", created["id"].as_str().unwrap()),
-            Some(json!({})),
+            &runs,
+            Some(launch(json!({ "who": "<b>Ann</b>" }))),
         )
         .await;
         assert_eq!(s, 201, "{run}");

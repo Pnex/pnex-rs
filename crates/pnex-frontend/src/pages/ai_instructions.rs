@@ -17,7 +17,7 @@ use crate::components::crud::pager::{ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::editor_shell::{Chip, EditorShell, EditorStatus, StatusTone};
-use crate::components::instruction_picker::{values_given, ParamValues};
+use crate::components::instruction_picker::{use_version_params, values_given, ParamValues};
 use crate::components::labels_editor::{use_row_labels, LabelChips, LabelsButton};
 use crate::components::ui::{BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_LABEL, INPUT};
 use crate::components::versions_drawer::{VersionRow, VersionsDrawer};
@@ -931,19 +931,8 @@ fn TestDialog(instruction: Instruction, testing: Signal<bool>) -> Element {
 fn PinDialog(instruction: Instruction, version: i32, pinning: Signal<bool>) -> Element {
     let prompt = instruction.kind == InstructionKind::Prompt;
     let values = use_signal(serde_json::Map::new);
-    let of = instruction.id.clone();
     // The parameters of the version pinned, not those of a newer draft.
-    let declared = use_resource(move || {
-        let id = of.clone();
-        async move {
-            api::ai_instructions::versions(&id)
-                .await
-                .ok()
-                .and_then(|p| p.results.into_iter().find(|v| v.number == version))
-                .map(|v| v.params)
-        }
-    });
-    let params: Option<Vec<NamedParam>> = declared.value().read().clone().flatten();
+    let params = use_version_params(Some((instruction.id.clone(), version)));
     let mut picked = use_signal(String::new);
     let mut busy = use_signal(|| false);
     let mut form_error = use_signal(|| Option::<ApiError>::None);
@@ -954,10 +943,8 @@ fn PinDialog(instruction: Instruction, version: i32, pinning: Signal<bool>) -> E
         _ => Vec::new(),
     };
     let chosen = list.iter().find(|a| a.id == picked()).cloned();
-    let valid = chosen.is_some()
-        && params
-            .as_ref()
-            .is_some_and(|p| values_given(p, &values.read()));
+    // A value may stay empty: each launch gives it.
+    let valid = chosen.is_some() && params.is_some();
     let submit = move |_| {
         let Some(agent) = chosen.clone() else {
             return;
