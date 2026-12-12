@@ -238,6 +238,13 @@ impl DeviceWriteNode {
                     self.reject("the message carries no value (empty payload)".into());
                     return self.fan_out_done(msg, cancel).await;
                 }
+                Variant::NonFinite(_) => {
+                    self.reject(
+                        "the value is not a finite number (NaN or Infinity): nothing written"
+                            .into(),
+                    );
+                    return self.fan_out_done(msg, cancel).await;
+                }
                 _ => serde_json::Value::Null,
             };
             if !scalar.is_null() {
