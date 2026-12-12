@@ -1,7 +1,8 @@
-//! Replay of a skill draft before a person decides (agents.md D1141, a minimal D1033):
-//! each cited revision whose input was kept (`input_of`, proposals.md D1148) is a case;
-//! the active version and the draft each write it again, and the score is the mean word
-//! distance to the text the person kept (0 = the same, 1 = nothing in common).
+//! Replay of a skill or prompt draft before a person decides (agents.md D1141, a minimal
+//! D1033, ai-instructions.md D1175): each cited revision whose input was kept (`input_of`,
+//! proposals.md D1148) is a case; the active version and the draft each write it again,
+//! and the score is the mean word distance to the text the person kept (0 = the same, 1 =
+//! nothing in common). The other instruction of the call stays at its active version.
 
 use loco_rs::app::AppContext;
 use pnex_core::vision_ai::{LlmInput, LlmTextRequest};
@@ -10,6 +11,7 @@ use serde_json::{json, Value};
 use uuid::Uuid;
 
 use crate::services::ai_instructions::{self, ActiveInstruction};
+use pnex_core::ai_instructions::InstructionKind;
 
 /// Cases played per draft: each costs two model calls.
 pub const CASES_MAX: usize = 5;
@@ -46,25 +48,37 @@ async fn case(ctx: &AppContext, org_id: i64, revision_id: &str) -> Option<(Strin
     Some((text(final_key)?, input))
 }
 
-/// Mean distance of what `skill` writes on `cases` to their final texts.
+/// Mean distance of what `played` (a version of an instruction of `kind`) writes on `cases`
+/// to their final texts.
 async fn score(
     ctx: &AppContext,
     org_id: i64,
-    skill: &ActiveInstruction,
+    kind: InstructionKind,
+    played: &ActiveInstruction,
     cases: &[(String, LlmInput)],
 ) -> Option<Value> {
     let mut sum = 0.0;
     for (final_text, input) in cases {
-        // A text an org prompt wrote replays with the active prompt and its kept values.
-        let org_prompt = crate::services::flow_ai::active(
-            ctx,
-            org_id,
-            pnex_core::ai_instructions::InstructionKind::Prompt,
-            &input.prompt_ref,
-        )
-        .await
-        .map_err(|e| tracing::warn!(org_id, error = %e, "replay prompt missing"))
-        .ok()?;
+        // The other instruction of the call replays at its active version.
+        let other = |k: InstructionKind, r: &str| {
+            let r = r.to_string();
+            async move {
+                crate::services::flow_ai::active(ctx, org_id, k, &r)
+                    .await
+                    .map_err(|e| tracing::warn!(org_id, error = %e, "replay instruction missing"))
+                    .ok()
+            }
+        };
+        let (skill, org_prompt) = match kind {
+            InstructionKind::Skill => (
+                Some(played.clone()),
+                other(InstructionKind::Prompt, &input.prompt_ref).await?,
+            ),
+            InstructionKind::Prompt => (
+                other(InstructionKind::Skill, &input.skill).await?,
+                Some(played.clone()),
+            ),
+        };
         let req = LlmTextRequest {
             org_id,
             prompt: input.prompt.clone(),
@@ -80,7 +94,7 @@ async fn score(
             flow_id: 0,
             node_id: "skill-replay".into(),
         };
-        let out = crate::services::flow_ai::write(ctx, &req, Some(skill.clone()), org_prompt)
+        let out = crate::services::flow_ai::write(ctx, &req, skill, org_prompt)
             .await
             .map_err(|e| tracing::warn!(org_id, error = %e, "skill replay call failed"))
             .ok()?;
@@ -98,17 +112,18 @@ async fn play(
     number: i64,
     cases: &[(String, LlmInput)],
 ) -> Option<Value> {
+    let kind = ai_instructions::get(&ctx.db, org_id, id).await.ok()?.kind;
     let v = ai_instructions::version(&ctx.db, org_id, id, number as i32)
         .await
         .ok()?;
-    let skill = ActiveInstruction {
+    let played = ActiveInstruction {
         id,
         name: name.to_string(),
         number: v.number,
         body: v.body,
         params: v.params,
     };
-    score(ctx, org_id, &skill, cases).await
+    score(ctx, org_id, kind, &played, cases).await
 }
 
 /// Plays the draft of proposal `pid` and its base version on the cited cases, then writes

@@ -212,7 +212,7 @@ async fn pack_objects_validation_and_versions() {
             env.db.execute_unprepared(&format!("UPDATE packs SET history = true WHERE org_id = {org} AND key = 'maintenance'")).await.unwrap();
             let uuid = uuid::Uuid::parse_str(id).unwrap();
             let ai = Actor {
-                ai: AiMark { generated: true, model: Some("m".into()), approved_by: None, skill: None },
+                ai: AiMark { generated: true, model: Some("m".into()), approved_by: None, instructions: None },
                 ..Actor::manual(1, OrgMemberRole::Owner)
             };
             let input = |v: i32, status: &str| serde_json::from_value(json!({"title": "P12 bis", "properties": {"serial": "S-12", "status": status}, "expected_version": v})).unwrap();

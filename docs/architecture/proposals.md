@@ -378,7 +378,7 @@ Choix de Shan, 2026-12-10. Le rejeu (D1141) rejoue l'entrée qui a servi au text
 
 Les autres décisions de la boucle vivent dans leur domaine :
 - **D1137** (`flow-engine.md`) : `llm_text` lit une compétence active.
-- **D1175** (`ai-instructions.md`) : un prompt apprend comme une compétence. `skill_version` devient `instruction_version` (codé le 2026-12-11).
+- **D1175** (`ai-instructions.md`) : un prompt apprend comme une compétence. `skill_version` devient `instruction_version` (codé le 2026-12-11). La marque `ai_instruction` liste chaque version de l'appel, séparées par une virgule.
 - **D1139, D1141, D1142** (`agents.md`) : rejet avec motif, rejeu, taux de retouche.
 - **D1143** (`iam.md`) : permissions `skills:read` et `skills:write`.
 - **D1145** (`ontology.md`) : la provenance nomme l'auteur et le relecteur.

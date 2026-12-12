@@ -111,7 +111,8 @@ async fn rows_sql(
     ));
     let mut wh = Vec::new();
     if let Some(id) = f.instruction_id {
-        wh.push(format!("r.skill_ref LIKE {}", p.bind(format!("{id}@%"))));
+        // A mark lists each version of the call, comma-separated (D1175).
+        wh.push(format!("r.skill_ref LIKE {}", p.bind(format!("%{id}@%"))));
     }
     if let Some(since) = f.since {
         wh.push(format!("r.final_at >= {}", p.bind(since)));
@@ -189,9 +190,10 @@ pub async fn list(
         let (ai_text, final_text): (String, String) =
             (r.try_get("", "ai_text")?, r.try_get("", "final_text")?);
         let diff = revisions::diff(&ai_text, &final_text);
+        let wanted = f.instruction_id.map(|id| id.to_string());
         let skill = r
             .try_get::<Option<String>>("", "skill_ref")?
-            .and_then(|s| revisions::parse_skill_ref(&s));
+            .and_then(|s| revisions::pick_instruction_ref(&s, wanted.as_deref()));
         let at = |c: &str| -> Result<String, DbErr> {
             Ok(r.try_get::<chrono::DateTime<chrono::FixedOffset>>("", c)?
                 .to_rfc3339())
@@ -249,15 +251,14 @@ pub async fn skill_stats(
                         t.key.clone().into(),
                         ai.clone().into(),
                         d.key.clone().into(),
-                        format!("{prefix}%").into(),
+                        format!("%{prefix}%").into(),
                     ],
                 ))
                 .await?;
             for r in rows {
-                let Some((_, n)) = r
-                    .try_get::<Option<String>>("", "skill_ref")?
-                    .and_then(|s| revisions::parse_skill_ref(&s))
-                else {
+                let Some((_, n)) = r.try_get::<Option<String>>("", "skill_ref")?.and_then(|s| {
+                    revisions::pick_instruction_ref(&s, Some(&instruction_id.to_string()))
+                }) else {
                     continue;
                 };
                 let e = by.entry(n).or_default();

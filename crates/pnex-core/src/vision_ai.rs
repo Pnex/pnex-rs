@@ -302,6 +302,9 @@ pub struct LlmInput {
     pub prompt_ref: String,
     #[serde(default, skip_serializing_if = "serde_json::Map::is_empty")]
     pub params: serde_json::Map<String, serde_json::Value>,
+    /// Skill of the call: a replay of a prompt draft keeps its active version (D1175).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub skill: String,
     pub data: String,
     pub language: String,
     pub max_chars: u32,
@@ -320,6 +323,7 @@ impl LlmInput {
             prompt: req.prompt.clone(),
             prompt_ref: req.prompt_ref.clone(),
             params: req.params.clone(),
+            skill: req.skill.clone(),
             data,
             language: req.language.clone(),
             max_chars: req.max_chars,

@@ -482,7 +482,12 @@ pub async fn upsert(
         actor.ai.generated = true;
         actor.ai.model =
             Some(ai.model.chars().take(200).collect()).filter(|m: &String| !m.is_empty());
-        actor.ai.skill = ai.skill.as_ref().map(|s| format!("{}@{}", s.id, s.number));
+        let refs: Vec<String> = [&ai.prompt, &ai.skill]
+            .into_iter()
+            .flatten()
+            .map(|s| format!("{}@{}", s.id, s.number))
+            .collect();
+        actor.ai.instructions = (!refs.is_empty()).then(|| refs.join(","));
     }
     let ack = |created, object| FlowUpsertAck {
         created,

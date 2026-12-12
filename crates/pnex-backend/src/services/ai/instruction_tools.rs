@@ -30,18 +30,23 @@ async fn active(
     deps: &ToolDeps<'_>,
     reference: &str,
 ) -> Result<ai_instructions::ActiveInstruction, ToolError> {
-    match ai_instructions::active_by_ref(
-        deps.db,
-        deps.org_id,
-        pnex_core::ai_instructions::InstructionKind::Skill,
-        reference,
-    )
-    .await
-    .map_err(internal("reading the skill"))?
-    {
+    use pnex_core::ai_instructions::InstructionKind;
+    // A prompt learns like a skill (ai-instructions.md D1175): either kind is named here.
+    let mut found = Err(pnex_core::err_codes::INSTRUCTION_NOT_FOUND);
+    for kind in [InstructionKind::Skill, InstructionKind::Prompt] {
+        found = ai_instructions::active_by_ref(deps.db, deps.org_id, kind, reference)
+            .await
+            .map_err(internal("reading the instruction"))?;
+        if !matches!(found, Err(c) if c == pnex_core::err_codes::INSTRUCTION_NOT_FOUND) {
+            break;
+        }
+    }
+    match found {
         Ok(s) => Ok(s),
         Err(code) => Err(ToolError {
-            message: format!("{code}: name a skill of the organization that has an active version"),
+            message: format!(
+                "{code}: name a skill or a prompt of the organization that has an active version"
+            ),
             code: Some(code),
             args: None,
         }),

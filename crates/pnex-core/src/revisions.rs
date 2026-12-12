@@ -76,6 +76,16 @@ pub struct SkillStats {
     pub versions: Vec<InstructionVersionStats>,
 }
 
+/// The refs of an `ai_instruction` mark, comma-separated (ai-instructions.md D1175): the
+/// one of `instruction_id` when given, else the first.
+pub fn pick_instruction_ref(s: &str, instruction_id: Option<&str>) -> Option<(String, i32)> {
+    let mut refs = s.split(',').filter_map(parse_skill_ref);
+    match instruction_id {
+        Some(id) => refs.find(|(r, _)| r == id),
+        None => refs.next(),
+    }
+}
+
 /// `<uuid>@<number>` as a flow writes it next to an AI text.
 pub fn parse_skill_ref(s: &str) -> Option<(String, i32)> {
     let (id, n) = s.trim().split_once('@')?;
@@ -224,6 +234,15 @@ mod tests {
         let b = format!("y {a}");
         let d = diff(&a, &b);
         assert_eq!(d[0].op, DiffKind::Insert);
+    }
+
+    #[test]
+    fn a_mark_names_each_instruction_version() {
+        let (p, k) = (uuid::Uuid::nil().to_string(), uuid::Uuid::max().to_string());
+        let mark = format!("{p}@2,{k}@5");
+        assert_eq!(pick_instruction_ref(&mark, None), Some((p.clone(), 2)));
+        assert_eq!(pick_instruction_ref(&mark, Some(&k)), Some((k, 5)));
+        assert_eq!(pick_instruction_ref(&mark, Some("other")), None);
     }
 
     #[test]

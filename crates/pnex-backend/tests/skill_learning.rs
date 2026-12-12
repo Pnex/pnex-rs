@@ -700,6 +700,49 @@ async fn user_id(db: &sea_orm::DatabaseConnection, email: &str) -> i64 {
 
 #[tokio::test]
 #[serial]
+async fn a_text_written_from_a_prompt_and_a_skill_teaches_both() {
+    use pnex_backend::models::_entities::sea_orm_active_enums::OrgMemberRole;
+    use pnex_backend::services::ontology::{objects, Actor, AiMark};
+    with_db(|server, env, db| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let (s, v) = call(&server, &env.alice, org, "POST", "/api/v1/ontology/packs/crm/install", None).await;
+        assert_eq!(s, 200, "{v}");
+        let skill_id = skill(&server, &env.alice, org, "Thank them for their time.").await;
+        let (s, p) = call(&server, &env.alice, org, "POST", "/api/v1/instructions",
+            Some(json!({ "kind": "prompt", "name": "thank-you", "body": "Thank {{client}}.",
+                         "params": [{ "name": "client", "type": "text" }] }))).await;
+        assert_eq!(s, 201, "{p}");
+        let prompt_id = p["id"].as_str().unwrap().to_string();
+        let alice = user_id(&db, "alice@example.com").await;
+        // The mark object_upsert writes for an llm_text call with both (D1175).
+        let ai = Actor {
+            ai: AiMark { generated: true, model: Some("m".into()),
+                         instructions: Some(format!("{prompt_id}@1,{skill_id}@1")), approved_by: None },
+            ..Actor::manual(alice, OrgMemberRole::Owner)
+        };
+        let o = objects::create(&db, org, &ai, &serde_json::from_value(json!({"type_key": "activity", "title": "a1",
+            "properties": {"ref": "a1", "kind": "mail", "state": "to_do", "draft": "Hello Anne, thanks."}})).unwrap())
+            .await.unwrap();
+        let mut props = o.properties.clone();
+        props.insert("content".into(), json!("Hello Anne, many thanks for the meeting."));
+        let (s, v) = call(&server, &env.alice, org, "PUT", &format!("/api/v1/ontology/objects/{}", o.id),
+            Some(json!({"title": "a1", "properties": props, "expected_version": o.version}))).await;
+        assert_eq!(s, 200, "{v}");
+        for id in [&prompt_id, &skill_id] {
+            let (s, v) = call(&server, &env.alice, org, "GET", &format!("/api/v1/revisions?instruction_id={id}"), None).await;
+            assert_eq!(s, 200, "{v}");
+            assert_eq!(v["count"], 1, "{v}");
+            assert_eq!(v["results"][0]["instruction_id"], id.as_str(), "each one sees its own version: {v}");
+            let (s, v) = call(&server, &env.alice, org, "GET", &format!("/api/v1/instructions/{id}/stats"), None).await;
+            assert_eq!(s, 200, "{v}");
+            assert_eq!(v["versions"][0]["number"], 1, "{v}");
+        }
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
 async fn a_draft_and_the_text_a_person_sent_make_a_revision_tied_to_its_skill() {
     use pnex_backend::models::_entities::sea_orm_active_enums::OrgMemberRole;
     use pnex_backend::services::ontology::{objects, Actor, AiMark};
@@ -712,7 +755,7 @@ async fn a_draft_and_the_text_a_person_sent_make_a_revision_tied_to_its_skill() 
         let (alice, bob) = (user_id(&db, "alice@example.com").await, user_id(&db, "bob@example.com").await);
         // A flow wrote the drafts with the active version (what object_upsert does with msg.ai).
         let ai = Actor {
-            ai: AiMark { generated: true, model: Some("m".into()), skill: Some(format!("{id}@1")), approved_by: None },
+            ai: AiMark { generated: true, model: Some("m".into()), instructions: Some(format!("{id}@1")), approved_by: None },
             ..Actor::manual(alice, OrgMemberRole::Owner)
         };
         let draft = |r: &str| serde_json::from_value(json!({"type_key": "activity", "title": r, "properties": {
@@ -917,7 +960,7 @@ async fn the_learning_tools_read_changed_words_and_file_a_draft_with_evidence() 
             ai: AiMark {
                 generated: true,
                 model: Some("m".into()),
-                skill: Some(format!("{id}@1")),
+                instructions: Some(format!("{id}@1")),
                 approved_by: None,
             },
             ..Actor::manual(user_id(&db, "alice@example.com").await, R::Owner)
@@ -1080,7 +1123,7 @@ async fn a_draft_is_replayed_on_the_kept_inputs_and_scored_against_the_sent_text
                 ai: AiMark {
                     generated: true,
                     model: Some("m".into()),
-                    skill: Some(format!("{id}@1")),
+                    instructions: Some(format!("{id}@1")),
                     approved_by: None,
                 },
                 ..Actor::manual(user_id(&db, "alice@example.com").await, R::Owner)

@@ -364,8 +364,9 @@ pub struct AiMark {
     /// An LLM wrote it.
     pub generated: bool,
     pub model: Option<String>,
-    /// `<skill uuid>@<number>` of the skill version that guided it (proposals.md D1136).
-    pub skill: Option<String>,
+    /// `<uuid>@<number>` of each instruction version that guided it, comma-separated: the
+    /// prompt first, then the skill (proposals.md D1136, ai-instructions.md D1175).
+    pub instructions: Option<String>,
     /// The person who accepted it (a proposal, the validation gate).
     pub approved_by: Option<i64>,
 }

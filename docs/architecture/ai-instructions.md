@@ -87,9 +87,9 @@ Une fiche montre « Utilisé par » : les flows et les agents qui la citent. Ell
 
 ### 3.4 Apprentissage
 
-La boucle de `proposals.md` §3.5 vaut pour les deux sortes. Une écriture IA porte `ai_instruction` (`<uuid>@<numéro>`) pour le prompt et pour chaque compétence de l'appel. Une retouche cite donc les versions qui ont écrit le texte IA. L'agent qui apprend dépose une proposition `instruction_version`. Le serveur vérifie les preuves (3 retouches de 2 auteurs au moins, D1140). Le rejeu rend de nouveau le prompt avec l'entrée gardée de chaque retouche (D1148), pour la version active et pour le brouillon (D1141).
+La boucle de `proposals.md` §3.5 vaut pour les deux sortes. La marque `ai_instruction` d'une écriture IA liste chaque version de l'appel, séparées par une virgule : le prompt d'abord, puis la compétence (`<uuid>@<numéro>,<uuid>@<numéro>`). Une retouche compte donc pour les deux instructions. Chacune lit sa propre version dans la liste. L'agent qui apprend dépose une proposition `instruction_version`. Le serveur vérifie les preuves (3 retouches de 2 auteurs au moins, D1140). Le rejeu rend de nouveau le prompt avec l'entrée gardée de chaque retouche (D1148), pour la version active et pour le brouillon (D1141). L'autre instruction de l'appel reste à sa version active. L'entrée gardée nomme donc aussi la compétence (`skill`).
 
-Un brouillon de prompt garde les mêmes paramètres que la version active. Un changement de paramètres passe par une personne, jamais par l'agent qui apprend (`instruction-params-changed`, 422).
+Une proposition `instruction_version` garde les paramètres de la dernière version : l'outil de l'agent qui apprend ne les reçoit pas. Un texte qui cite un paramètre inconnu est refusé (`field-invalid`, `body` : `unknown_param:<nom>`). Seule une personne change les paramètres, par la route `PATCH`.
 
 ### 3.5 Instructions d'un pack
 
@@ -111,7 +111,7 @@ Un pack livre des instructions dans sa section `instructions:`. L'installation c
 
 ## 5. Décisions
 
-Choix de Shan du 2026-12-11 : un seul objet avec une sorte, et un groupe « IA » dans le menu. Les quatre usages et les packs entrent dans le premier lot. Statut : acceptées. D1171, D1172, D1173 et D1177 sont codées le 2026-12-11. D1174 est codée pour `llm_text`. Les autres restent à coder.
+Choix de Shan du 2026-12-11 : un seul objet avec une sorte, et un groupe « IA » dans le menu. Les quatre usages et les packs entrent dans le premier lot. Statut : acceptées. D1171, D1172, D1173 et D1177 sont codées le 2026-12-11. D1174 est codée pour `llm_text`, le chat, MCP et les agents. D1175 est codée. Les autres restent à coder.
 
 ### D1171 — Prompt et compétence sont deux sortes d'une même instruction
 
@@ -205,7 +205,7 @@ instructions:
       Write the follow-up mail for {{client}}.
 ```
 
-Codes d'erreur : `instruction-not-found`, `instruction-version-not-found`, `instruction-name-taken`, `instruction-version-conflict`, `instruction-secret`, `instruction-not-active`, `instruction-version-rejected`, `instruction-version-stale`, `instruction-evidence-short`. Ils remplacent les codes `agent-skill-*` et `skill-*`. Le rendu donne `instruction-param-missing` et `instruction-param-invalid` (`args.name`). À coder : `instruction-params-changed`. Un texte et des paramètres qui ne concordent pas donnent `field-invalid` (`body` : `unknown_param:<nom>`, `params` : `unused:<nom>`, `invalid:<nom>`, `duplicate:<nom>`, `not_allowed`).
+Codes d'erreur : `instruction-not-found`, `instruction-version-not-found`, `instruction-name-taken`, `instruction-version-conflict`, `instruction-secret`, `instruction-not-active`, `instruction-version-rejected`, `instruction-version-stale`, `instruction-evidence-short`. Ils remplacent les codes `agent-skill-*` et `skill-*`. Le rendu donne `instruction-param-missing` et `instruction-param-invalid` (`args.name`). Un texte et des paramètres qui ne concordent pas donnent `field-invalid` (`body` : `unknown_param:<nom>`, `params` : `unused:<nom>`, `invalid:<nom>`, `duplicate:<nom>`, `not_allowed`).
 
 Code : `pnex_core::ai_instructions`, `services/ai_instructions.rs`, `controllers/ai_instructions.rs`, migration 000214, tests `tests/ai_instructions.rs` et `tests/skill_learning.rs`. La CLI dit `pnex instructions <action>`.
 
@@ -221,7 +221,7 @@ Lots, chacun avec le contrat OpenAPI, l'IAM, le MCP, les clés `.ftl`, la fiche 
    - Codé le 2026-12-11 : `prompts/list` donne les paramètres d'un prompt comme `arguments`. `prompts/get` rend leurs valeurs, avec `PARAM_RULE` en tête.
    - Codé le 2026-12-11 : la fiche d'un agent épingle des prompts (`spec.prompts`, avec `params`). Le serveur vérifie l'épingle à l'enregistrement, au lancement et dans l'état de préparation. Un refus donne `field-invalid` sur `spec.prompts`. Un agent hébergé reçoit l'entrée `prompts`, et un agent interne lit les prompts dans ses consignes.
    - À coder : `vision_caption`, une valeur donnée au lancement d'un run, puis les sélecteurs du chat, le champ de l'inspecteur et « Extraire en prompt » (lot 6).
-4. Apprentissage : `ai_instruction`, proposition `instruction_version`, rejeu d'un prompt rendu.
+4. Codé le 2026-12-11 : apprentissage des prompts. La marque liste chaque version de l'appel, l'agent qui apprend nomme un prompt ou une compétence, et le rejeu suit la sorte du brouillon.
 5. Packs : section `instructions:`, proposition à la montée, `blocked_by`.
 6. Écran : groupe « IA », listes Prompts et Compétences, « Utilisé par », bouton Tester, lignes du lexique.
 

@@ -39,6 +39,7 @@ The Skills tab of the Agents page lists them. Opening one shows its text in the 
 - A flow's "AI text" node may name a prompt instead of writing its own instruction, and give each parameter a value from the message. Activating a new version of the prompt changes the task without touching the flow.
 - The assistant chat and the AI tools of a member (MCP prompts) use the same prompts, the values given as arguments.
 - An agent's record may pin a prompt at an activated version, with a value for each parameter. A hosted agent reads it rendered in `/artifacts/in/prompts/<name>.md`; an internal agent reads it in its guidance.
+- A prompt learns like a skill: a text written from a prompt and a skill counts as a revision for both, and the agent that learns may propose a new version of either. It never changes the parameters of a prompt; only a person does.
 - Each value reaches the model as data inside a tag, never as an instruction. `instruction-param-missing`: a required parameter got no value; `instruction-param-invalid`: a value has the wrong type or names no parameter of the prompt.
 
 ## What you can do

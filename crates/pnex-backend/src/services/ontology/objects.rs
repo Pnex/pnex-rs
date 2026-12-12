@@ -519,7 +519,7 @@ pub async fn create_with<C: ConnectionTrait>(
         source_ref: Set(Some(actor.source_ref.clone())),
         ai_generated: Set(actor.ai.generated),
         ai_model: Set(actor.ai.model.clone()),
-        ai_instruction: Set(actor.ai.skill.clone()),
+        ai_instruction: Set(actor.ai.instructions.clone()),
         approved_by: Set(actor.ai.approved_by),
         version: Set(1),
         ..Default::default()
@@ -713,7 +713,7 @@ pub async fn update_in_with<C: ConnectionTrait>(
         )
         .col_expr(
             objects::Column::AiInstruction,
-            Expr::value(actor.ai.skill.clone()),
+            Expr::value(actor.ai.instructions.clone()),
         )
         .col_expr(
             objects::Column::ApprovedBy,
@@ -990,7 +990,7 @@ pub async fn create_many_with<C: ConnectionTrait>(
                     actor.ai.generated.into(),
                     actor.ai.model.clone().into(),
                     actor.ai.approved_by.into(),
-                    actor.ai.skill.clone().into(),
+                    actor.ai.instructions.clone().into(),
                 ],
             ))
             .all(db)
@@ -1103,7 +1103,7 @@ pub async fn update_many_with<C: ConnectionTrait>(
                     actor.ai.generated.into(),
                     actor.ai.model.clone().into(),
                     actor.ai.approved_by.into(),
-                    actor.ai.skill.clone().into(),
+                    actor.ai.instructions.clone().into(),
                 ],
             ))
             .all(db)
