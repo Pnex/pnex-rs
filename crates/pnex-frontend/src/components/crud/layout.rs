@@ -144,7 +144,7 @@ pub fn ListLayout(
 #[component]
 fn TitleBlock(title: String, subtitle: Option<String>) -> Element {
     rsx! {
-        div {
+        div { class: "min-w-0 wrap-anywhere",
             h1 { class: "text-2xl md:text-3xl font-bold text-gray-900", {title} }
             if let Some(sub) = subtitle {
                 p { class: "text-sm md:text-base text-gray-600 mt-1 md:mt-2", {sub} }
