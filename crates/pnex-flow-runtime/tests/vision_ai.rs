@@ -175,3 +175,98 @@ fn caption_then_fused_description() {
         Duration::from_secs(20),
     );
 }
+
+/// The options a person picks on an AI text node reach the backend from a flow as it is
+/// deployed: the graph goes through the real projection, not a hand-written artifact
+/// (a key the projection forgot once dropped the skill without an error).
+#[test]
+fn deployed_ai_text_sends_its_skill_and_org_prompt() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+    let addr = listener.local_addr().expect("addr");
+    let (sent, asked) = std::sync::mpsc::channel::<serde_json::Value>();
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let Ok(mut stream) = stream else { continue };
+            let mut raw = Vec::new();
+            let mut buf = [0u8; 8192];
+            // Read until the JSON body is whole.
+            let body = loop {
+                let n = stream.read(&mut buf).unwrap_or(0);
+                raw.extend_from_slice(&buf[..n]);
+                let text = String::from_utf8_lossy(&raw);
+                let body = text.split_once("\r\n\r\n").map(|(_, b)| b);
+                match body.and_then(|b| serde_json::from_str(b).ok()) {
+                    Some(v) => break v,
+                    None if n == 0 => break serde_json::Value::Null,
+                    None => {}
+                }
+            };
+            if body["prompt_ref"].is_string() {
+                let _ = sent.send(body);
+            }
+            let id = "00000000-0000-0000-0000-0000000000cc";
+            let reply = serde_json::json!({
+                "text": "Dear ACME", "model": "m", "took_ms": 1, "data_truncated": false,
+                "skill": {"id": id, "number": 2}, "prompt": {"id": id, "number": 7}
+            })
+            .to_string();
+            let _ = stream.write_all(
+                format!(
+                    "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{reply}",
+                    reply.len()
+                )
+                .as_bytes(),
+            );
+        }
+    });
+
+    let graph: pnex_core::flow::FlowGraph = serde_json::from_value(serde_json::json!({ "nodes": [
+        { "id": "tick", "kind": "inject", "outputs": [{ "port": 0, "targets": ["ai"] }],
+          "config": { "once_delay_secs": 1.0, "payload": { "who": "ACME" } } },
+        { "id": "ai", "kind": "llm_text", "outputs": [{ "port": 0, "targets": ["out"] }],
+          "config": { "skill": "house-tone", "prompt_ref": "follow-up",
+                      "params": { "client": "$msg.payload.who", "tone": "calm" } } },
+        { "id": "out", "kind": "debug", "config": { "complete": "true" } }
+    ]}))
+    .expect("graph");
+    let meta = pnex_core::flow::FlowArtifactMeta {
+        flow_id: 9,
+        version_number: 1,
+        org_id: 5,
+        o2_org: String::new(),
+    };
+    let home = common::tmp_home("vai-deployed");
+    let path = home.join("flows.json");
+    let artifact = pnex_core::flow::to_red_flows_json(&graph, &meta);
+    std::fs::write(&path, artifact.to_string()).unwrap();
+    let ai_url = format!("http://{addr}/internal/flow/ai");
+    let rt = common::RuntimeProc::spawn_with_env(
+        &path,
+        &home,
+        [
+            ("PNEX_FLOW_AI_URL", ai_url.as_str()),
+            ("PNEX_FLOW_WRITE_TOKEN", "t"),
+            // "Run now" needs an address to load; nothing answers there.
+            ("VALKEY_URL", "redis://127.0.0.1:1"),
+        ],
+    );
+    let req = asked
+        .recv_timeout(Duration::from_secs(45))
+        .expect("the deployed node calls the backend");
+    assert_eq!(req["org_id"], 5);
+    assert_eq!(req["skill"], "house-tone");
+    assert_eq!(req["prompt_ref"], "follow-up");
+    assert_eq!(
+        req["params"],
+        serde_json::json!({ "client": "ACME", "tone": "calm" })
+    );
+    let out = rt.wait_for(
+        |v| common::is_debug_with(v, "Dear ACME"),
+        Duration::from_secs(20),
+    );
+    // The message says which versions wrote the text.
+    let msg: serde_json::Value =
+        serde_json::from_str(out["msg"].as_str().expect("debug text")).expect("message");
+    assert_eq!(msg["ai"]["skill"]["number"], 2);
+    assert_eq!(msg["ai"]["prompt"]["number"], 7);
+}
