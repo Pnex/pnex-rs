@@ -294,6 +294,14 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      # Without it every build downloads all of Gradle's dependencies again,
+      # and Maven Central answers 429 (Too Many Requests) on a busy day.
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ env.DIOXUS_CLI_VERSION }}-${{ hashFiles('crates/pnex-frontend/patch-android-release.py') }}
       # The hosted image ships an Android SDK (ANDROID_HOME); only the
       # pinned NDK is added. (android-actions/setup-android installs the
       # removed `tools` package by default and fails.)
