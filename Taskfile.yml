@@ -871,6 +871,7 @@ tasks:
       - df -h . | tail -1
       - cargo sweep {{if .DRY}}--dry-run {{end}}--time {{.DAYS}}
       - cargo sweep {{if .DRY}}--dry-run {{end}}--installed
+      - python3 scripts/clean_units.py {{if .DRY}}--dry-run {{end}}--days {{.DAYS}}
       - df -h . | tail -1
 
   clean:incremental:
@@ -885,4 +886,5 @@ tasks:
     deps: [tools:sweep]
     cmds:
       - cargo sweep {{if .DRY}}--dry-run {{end}}--maxsize {{.MAX | default "60GB"}}
+      - python3 scripts/clean_units.py {{if .DRY}}--dry-run {{end}}--max-gb {{.MAX | default "60GB" | replace "GB" ""}}
       - du -sh target
