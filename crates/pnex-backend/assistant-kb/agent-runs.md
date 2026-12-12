@@ -27,7 +27,7 @@ The Runs tab lists every run of the organization, whatever played it: a hosted a
 - **Run** opens a dialog that first lists what the run needs, in the order to fix it: an approved record, its skills, an environment, an active build, a scan within the policy and an online runner for a hosted agent, an LLM provider for an internal one. A missing item is fixed in place when you hold the right: pick and **Assign** an environment, **Activate build vN**, or go to the Environments or Runners tab. Otherwise it says "An admin sets it". **Run** is enabled once everything holds and every input file is given.
 - To change an agent, open it from its row on the Agents tab: its whole record is one form (environment, command one argument per line, variables, limits, inputs, outputs, repositories, test services, dependency caches, model provider). Save makes a new version; History lists the versions, compares two, opens one into the form or makes it current again.
 - If someone saved the agent meanwhile, the save is refused (`agent-version-conflict`) and the agent is shown again at its latest version: redo the change there.
-- The role is chosen when the agent is created and is shown read only afterwards. The skills it runs with are pinned from the Skills tab and only listed in the form.
+- The role is chosen when the agent is created and is shown read only afterwards. The skills it runs with are pinned from the Skills page and only listed in the form.
 - A variable that looks like a secret is refused: pick the token from the vault on the repository, or ask a test service for a generated password.
 
 ## The model

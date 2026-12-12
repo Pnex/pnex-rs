@@ -41,7 +41,6 @@ enum Tab {
     Environments,
     Registries,
     Runners,
-    Skills,
 }
 
 /// `2026-10-01T13:44:11.000Z` → `2026-10-01 13:44`.
@@ -99,7 +98,6 @@ pub fn HostedAgents() -> Element {
         (Tab::Runs, "agents-tab-runs"),
         (Tab::Environments, "agents-tab-environments"),
         (Tab::Runners, "agents-tab-runners"),
-        (Tab::Skills, "agents-skill-tab"),
     ];
     if access::can("image-registries:read") {
         tabs.insert(3, (Tab::Registries, "agents-reg-tab"));
@@ -143,9 +141,6 @@ pub fn HostedAgents() -> Element {
                 Tab::Runners => rsx! {
                     RunnersTab { reload }
                 },
-                Tab::Skills => rsx! {
-                    crate::pages::ai_instructions::SkillsTab { reload }
-                },
             }
         }
     }
@@ -153,7 +148,6 @@ pub fn HostedAgents() -> Element {
 
 #[component]
 fn AgentsTab(reload: Signal<u32>, adding: Signal<bool>, tab: Signal<Tab>) -> Element {
-    let mut tab = tab;
     let mut page = use_signal(|| 0i64);
     let mut editing = use_signal(|| Option::<String>::None);
     let mut error = use_signal(|| Option::<ApiError>::None);
@@ -297,7 +291,10 @@ fn AgentsTab(reload: Signal<u32>, adding: Signal<bool>, tab: Signal<Tab>) -> Ele
                 },
                 on_skills: move |_| {
                     editing.set(None);
-                    tab.set(Tab::Skills);
+                    navigator()
+                        .push(crate::app::Route::Skills {
+                            id: String::new(),
+                        });
                 },
             }
         };

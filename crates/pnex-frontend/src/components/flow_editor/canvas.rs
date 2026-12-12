@@ -1573,8 +1573,14 @@ fn node_subtitle(node: &FlowNode) -> String {
         },
         // Start of the instruction.
         pnex_core::FlowNodeKind::LlmText { config } => {
-            let text: String = config.prompt.chars().take(28).collect();
-            if config.prompt.chars().count() > 28 {
+            // The org prompt gives the task in place of the text of the node (D1174).
+            let task = if config.prompt_ref.is_empty() {
+                &config.prompt
+            } else {
+                &config.prompt_ref
+            };
+            let text: String = task.chars().take(28).collect();
+            if task.chars().count() > 28 {
                 format!("{text}…")
             } else {
                 text

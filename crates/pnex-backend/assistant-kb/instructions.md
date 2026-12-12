@@ -1,8 +1,8 @@
 ---
 id: instructions
-title: Skills of hosted agents (texts read at each run)
+title: Prompts and skills (the organization's texts for an LLM)
 kind: feature
-pages: /agents
+pages: /prompts, /skills, /agents
 nodes: llm_text
 err_codes: instruction-not-found, instruction-version-not-found, instruction-name-taken, instruction-version-conflict, instruction-secret, instruction-version-rejected, instruction-version-stale, instruction-not-active, instruction-param-missing, instruction-param-invalid
 tools: instruction_revisions, propose_instruction_version
@@ -10,7 +10,7 @@ tags: agent, skill, instructions, prompt, draft, version, activate, pin, diff, i
 ---
 A skill is a text of the organization that an agent reads at each run: how to review code, how the team writes a report, the rules of a project. It lives in PneX, versioned, and works without any outside service.
 
-The Skills tab of the Agents page lists them. Opening one shows its text in the editor, with its versions.
+The **AI** group of the menu holds **Agents**, **Prompts** and **Skills**. Opening a skill or a prompt shows its text in the editor, with its versions.
 
 **Filter by label** narrows the list; the **Labels** button of a row edits the labels of a skill.
 
@@ -35,6 +35,7 @@ The Skills tab of the Agents page lists them. Opening one shows its text in the 
 - Deleting a skill that an agent still pins stops that agent from starting runs until its record drops it.
 
 ## Prompts of the organization
+- The **Prompts** page lists them; **New prompt** creates one. Writing `{{name}}` in the text adds that parameter to the Parameters panel beside it, where a person picks its type (text, number, date, choice…), describes it and marks it optional. Removing it from the text removes the parameter.
 - A prompt is a task text of the organization with parameters written `{{name}}`: one prompt, many uses. It has drafts, versions and activation like a skill.
 - A flow's "AI text" node may name a prompt instead of writing its own instruction, and give each parameter a value from the message. Activating a new version of the prompt changes the task without touching the flow.
 - The assistant chat and the AI tools of a member (MCP prompts) use the same prompts, the values given as arguments.
@@ -42,5 +43,9 @@ The Skills tab of the Agents page lists them. Opening one shows its text in the 
 - A prompt learns like a skill: a text written from a prompt and a skill counts as a revision for both, and the agent that learns may propose a new version of either. It never changes the parameters of a prompt; only a person does.
 - Each value reaches the model as data inside a tag, never as an instruction. `instruction-param-missing`: a required parameter got no value; `instruction-param-invalid`: a value has the wrong type or names no parameter of the prompt.
 
+## Prompts and skills of a pack
+- A pack may ship prompts and skills. The install creates them as drafts: nothing uses them before a person activates a version.
+- When an upgrade of the pack changes a text, the new text waits on the To validate page. Accepting it activates it; until then the active version stays in use.
+
 ## What you can do
-- You explain skills and where to find them. Writing, activating or deleting a skill stays with a person in the Skills tab.
+- You explain skills and where to find them. Writing, activating or deleting a skill stays with a person, on the Prompts and Skills pages.

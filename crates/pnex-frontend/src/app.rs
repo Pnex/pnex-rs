@@ -12,6 +12,7 @@
 #![allow(unreachable_code)]
 
 use crate::pages::access::Access;
+use crate::pages::ai_instructions::{Prompts, Skills};
 use crate::pages::apps::{AppBuild, AppRun, Apps};
 use crate::pages::browser_agents::BrowserAgents;
 use crate::pages::edge_refs::EdgeRefs;
@@ -171,6 +172,13 @@ pub enum Route {
         // Hosted agents and their runs (agents.md D757, D761).
         #[route("/agents")]
         HostedAgents {},
+
+        // Texts for an LLM (ai-instructions.md D1178); `?id=` opens one.
+        #[route("/prompts?:id")]
+        Prompts { id: String },
+
+        #[route("/skills?:id")]
+        Skills { id: String },
 
         // What machines proposed, waiting for a human (proposals.md D374).
         // `?origin=` narrows to one origin, such as an agent's (D785).

@@ -327,6 +327,26 @@ pub fn template_error(
         .map(|p| ("params", format!("unused:{}", p.name)))
 }
 
+/// The parameters `body` uses, in the order of the text: those of `known` as they are
+/// declared, a new name as a required text. A name the text no longer uses is left out.
+pub fn params_in(body: &str, known: &[NamedParam]) -> Vec<NamedParam> {
+    let mut out: Vec<NamedParam> = Vec::new();
+    for name in crate::named_query::placeholders(body) {
+        if !crate::named_query::name_ok(name) || out.iter().any(|p| p.name == name) {
+            continue;
+        }
+        let found = known.iter().find(|p| p.name == name).cloned();
+        out.push(found.unwrap_or_else(|| NamedParam {
+            name: name.to_string(),
+            kind: crate::named_query::ParamKind::Text,
+            values: Vec::new(),
+            optional: false,
+            description: String::new(),
+        }));
+    }
+    out
+}
+
 /// `(field, token)` of the first problem of the pins of an agent record.
 pub fn pins_error(
     skills: &[SkillPin],
@@ -459,6 +479,27 @@ mod tests {
                 (crate::err_codes::INSTRUCTION_PARAM_INVALID, name)
             );
         }
+    }
+
+    #[test]
+    fn the_parameters_follow_the_text() {
+        let known = params_in("Write to {{client}}, {{tone}}.", &[]);
+        assert_eq!(
+            template_error(
+                InstructionKind::Prompt,
+                "Write to {{client}}, {{tone}}.",
+                &known
+            ),
+            None
+        );
+        let mut kept = known.clone();
+        kept[1].optional = true;
+        let next = params_in("{{tone}}: {{ when }}, {{when}}, {{Bad Name}}", &kept);
+        assert_eq!(
+            next.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(),
+            ["tone", "when"]
+        );
+        assert!(next[0].optional, "what a person declared is kept");
     }
 
     #[test]

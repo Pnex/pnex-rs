@@ -126,6 +126,7 @@ export const SWEPT_COLLECTIONS = [
   '/annotation-layers',
   '/media',
   '/firmware-projects',
+  '/instructions',
   // Access management (iam.md): their assignments go with them.
   '/iam/service-accounts',
   '/iam/teams',

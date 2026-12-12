@@ -111,7 +111,7 @@ Un pack livre des instructions dans sa section `instructions:`. L'installation c
 
 ## 5. Décisions
 
-Choix de Shan du 2026-12-11 : un seul objet avec une sorte, et un groupe « IA » dans le menu. Les quatre usages et les packs entrent dans le premier lot. Statut : acceptées. D1171, D1172, D1173 et D1177 sont codées le 2026-12-11. D1174 est codée pour `llm_text`, le chat, MCP et les agents. D1175 et D1176 sont codées. Les autres restent à coder.
+Choix de Shan du 2026-12-11 : un seul objet avec une sorte, et un groupe « IA » dans le menu. Les quatre usages et les packs entrent dans le premier lot. Statut : acceptées. D1171, D1172, D1173 et D1177 sont codées le 2026-12-11. D1174 est codée pour `llm_text`, le chat, MCP et les agents. D1175 et D1176 sont codées. D1178 est codée en partie (§7).
 
 ### D1171 — Prompt et compétence sont deux sortes d'une même instruction
 
@@ -220,9 +220,11 @@ Lots, chacun avec le contrat OpenAPI, l'IAM, le MCP, les clés `.ftl`, la fiche 
    - Codé le 2026-12-11 : un message de l'assistant porte `prompt_id` et `params` (route du chat). Un refus donne `field-invalid` sur `prompt_id` (`not_found`, `not_active`) ou `params` (`required:<nom>`, `invalid:<nom>`, `not_allowed`).
    - Codé le 2026-12-11 : `prompts/list` donne les paramètres d'un prompt comme `arguments`. `prompts/get` rend leurs valeurs, avec `PARAM_RULE` en tête.
    - Codé le 2026-12-11 : la fiche d'un agent épingle des prompts (`spec.prompts`, avec `params`). Le serveur vérifie l'épingle à l'enregistrement, au lancement et dans l'état de préparation. Un refus donne `field-invalid` sur `spec.prompts`. Un agent hébergé reçoit l'entrée `prompts`, et un agent interne lit les prompts dans ses consignes.
-   - À coder : `vision_caption`, une valeur donnée au lancement d'un run, puis les sélecteurs du chat, le champ de l'inspecteur et « Extraire en prompt » (lot 6).
+   - À coder : `vision_caption`, une valeur donnée au lancement d'un run, puis les sélecteurs du chat (lot 6).
 4. Codé le 2026-12-11 : apprentissage des prompts. La marque liste chaque version de l'appel, l'agent qui apprend nomme un prompt ou une compétence, et le rejeu suit la sorte du brouillon.
 5. Codé le 2026-12-12 : section `instructions:` d'un pack, proposition à la montée, `blocked_by`. Aucun pack livré ne porte encore d'instruction.
-6. Écran : groupe « IA », listes Prompts et Compétences, « Utilisé par », bouton Tester, lignes du lexique.
+6. Écran :
+   - Codé le 2026-12-12 : groupe « IA », pages `/prompts` et `/skills`, lignes du lexique et leur garde. Les paramètres d'un prompt suivent les `{{nom}}` de son texte. Le nœud Texte IA choisit un prompt et donne une valeur par paramètre. « Extraire en prompt » crée un brouillon, et le nœud garde son texte.
+   - À coder : « Utilisé par », bouton Tester, sélecteurs du chat, page du guide.
 
 Le nœud `media_fuse` n'a pas de prompt écrit par l'auteur du flow. Son texte vient du moteur, donc il ne cite pas d'instruction.

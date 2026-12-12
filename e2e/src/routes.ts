@@ -36,6 +36,8 @@ export const ROUTES: RouteCase[] = [
   { path: '/orgs/current', title: null },
   { path: '/secrets', title: 'secrets-title' },
   { path: '/agents', title: 'agents-title' },
+  { path: '/prompts', title: 'prompts-title' },
+  { path: '/skills', title: 'skills-title' },
   { path: '/access', title: 'access-title' },
   { path: '/profile', title: 'nav-profile' },
   { path: '/system', title: 'system-title' },

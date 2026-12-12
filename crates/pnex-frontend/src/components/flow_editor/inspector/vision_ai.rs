@@ -2,6 +2,7 @@ use super::helpers::*;
 use super::*;
 
 use crate::components::ui::FIELD_LABEL;
+use pnex_core::ai_instructions::{Instruction, InstructionKind};
 use pnex_core::vision_ai::{
     LlmTextConfig, MediaFuseConfig, VisionCaptionConfig, CAPTION_PROMPT_MAX,
     DEFAULT_CAPTION_PROMPT, LLM_OUTPUT_CHARS, LLM_PROMPT_MAX,
@@ -113,32 +114,45 @@ fn ProviderField(
     }
 }
 
-/// Skill whose active version guides the text (flow-engine.md D1137): stored by its
-/// name, which never changes; a name no longer in the org stays shown, the call fails.
-#[component]
-fn SkillField(current: String, can_write: bool, on_pick: EventHandler<String>) -> Element {
-    let skills = use_resource(|| async {
+/// The prompts or the skills of the org (none without the right to read them).
+fn use_instructions(kind: InstructionKind) -> Vec<Instruction> {
+    let list = use_resource(move || async move {
         if !crate::state::access::can("instructions:read") {
             return None;
         }
-        crate::api::ai_instructions::list(
-            pnex_core::ai_instructions::InstructionKind::Skill,
-            200,
-            0,
-            "",
-            "",
-        )
-        .await
-        .ok()
+        crate::api::ai_instructions::list(kind, 200, 0, "", "")
+            .await
+            .ok()
     });
-    let list = skills
-        .value()
-        .read()
-        .clone()
-        .flatten()
-        .map(|p| p.results)
-        .unwrap_or_default();
-    let missing = !current.is_empty() && !list.iter().any(|s| s.name == current);
+    let rows = list.value().read().clone().flatten();
+    rows.map(|p| p.results).unwrap_or_default()
+}
+
+/// Options of a prompt or skill select. Stored by name, which never changes; a name no
+/// longer in the org stays shown, the call fails. A draft alone cannot be chosen.
+#[component]
+fn InstructionOptions(list: Vec<Instruction>, current: String, missing: String) -> Element {
+    let gone = !current.is_empty() && !list.iter().any(|s| s.name == current);
+    rsx! {
+        for s in list {
+            option {
+                key: "{s.id}",
+                value: "{s.name}",
+                selected: current == s.name,
+                disabled: s.active_number.is_none(),
+                "{s.name}"
+            }
+        }
+        if gone {
+            option { value: "{current}", selected: true, {missing} }
+        }
+    }
+}
+
+/// Skill whose active version guides the text (flow-engine.md D1137).
+#[component]
+fn SkillField(current: String, can_write: bool, on_pick: EventHandler<String>) -> Element {
+    let list = use_instructions(InstructionKind::Skill);
     rsx! {
         label { class: "block",
             span { class: FIELD_LABEL, {t!("flows-llm-skill")} }
@@ -147,20 +161,235 @@ fn SkillField(current: String, can_write: bool, on_pick: EventHandler<String>) -
                 disabled: !can_write,
                 onchange: move |event| on_pick.call(event.value()),
                 option { value: "", selected: current.is_empty(), {t!("flows-llm-skill-none")} }
-                for s in list {
-                    option {
-                        key: "{s.id}",
-                        value: "{s.name}",
-                        selected: current == s.name,
-                        disabled: s.active_number.is_none(),
-                        "{s.name}"
-                    }
-                }
-                if missing {
-                    option { value: "{current}", selected: true, {t!("flows-llm-skill-missing")} }
+                InstructionOptions {
+                    list,
+                    current: current.clone(),
+                    missing: t!("flows-llm-skill-missing").to_string(),
                 }
             }
             span { class: "text-xs text-gray-500 mt-1 block", {t!("flows-llm-skill-hint")} }
+        }
+    }
+}
+
+/// The task of the node: a text written here, or a prompt of the org with one value per
+/// parameter (ai-instructions.md D1174, D1178).
+#[component]
+fn PromptField(mut cx: EditorCx, config: LlmTextConfig, can_write: bool) -> Element {
+    let list = use_instructions(InstructionKind::Prompt);
+    // The text of the node, given back when the person leaves the org prompt.
+    let mut kept = use_signal(|| config.prompt.clone());
+    let by_ref = !config.prompt_ref.is_empty();
+    let chosen = list
+        .iter()
+        .find(|p| p.name == config.prompt_ref || p.id == config.prompt_ref)
+        .cloned();
+    // The parameters of the version the call uses: the active one, not a newer draft.
+    let params = use_resource(use_reactive((&chosen,), |(chosen,)| async move {
+        let chosen = chosen?;
+        let versions = crate::api::ai_instructions::versions(&chosen.id)
+            .await
+            .ok()?;
+        versions
+            .results
+            .into_iter()
+            .find(|v| Some(v.number) == chosen.active_number)
+            .map(|v| v.params)
+    }));
+    let params = params.value().read().clone().flatten().unwrap_or_default();
+    let current = chosen
+        .as_ref()
+        .map_or(config.prompt_ref.clone(), |p| p.name.clone());
+    rsx! {
+        label { class: "block",
+            span { class: FIELD_LABEL, {t!("flows-llm-prompt")} }
+            select {
+                class: "w-full px-2 py-1 border border-gray-300 rounded-lg text-sm",
+                "data-testid": "llm-prompt-source",
+                disabled: !can_write,
+                onchange: move |event| {
+                    let name = event.value();
+                    let text = kept.peek().clone();
+                    patch_llm(
+                        &mut cx,
+                        move |c| {
+                            c.prompt = if name.is_empty() { text } else { String::new() };
+                            c.prompt_ref = name;
+                            c.params.clear();
+                        },
+                    );
+                },
+                option { value: "", selected: !by_ref, {t!("flows-llm-prompt-here")} }
+                InstructionOptions {
+                    list,
+                    current,
+                    missing: t!("flows-llm-prompt-missing").to_string(),
+                }
+            }
+        }
+        if by_ref {
+            for p in params {
+                label { key: "{p.name}", class: "block",
+                    span { class: FIELD_LABEL,
+                        span { class: "font-mono [overflow-wrap:anywhere]", {p.name.clone()} }
+                        if p.optional {
+                            span { class: "ml-1 font-normal text-slate",
+                                {t!("prompts-param-optional")}
+                            }
+                        }
+                    }
+                    input {
+                        class: "w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm",
+                        r#type: "text",
+                        placeholder: "$msg.payload.{p.name}",
+                        value: config
+                            .params
+                            .get(&p.name)
+                            .map(|v| v.as_str().map_or_else(|| v.to_string(), String::from))
+                            .unwrap_or_default(),
+                        disabled: !can_write,
+                        oninput: {
+                            let name = p.name.clone();
+                            move |event: FormEvent| {
+                                let (name, value) = (name.clone(), event.value());
+                                patch_llm(
+                                    &mut cx,
+                                    move |c| {
+                                        if value.is_empty() {
+                                            c.params.remove(&name);
+                                        } else {
+                                            c.params.insert(name, value.into());
+                                        }
+                                    },
+                                );
+                            }
+                        },
+                    }
+                    if !p.description.is_empty() {
+                        span { class: "text-xs text-gray-500 mt-1 block", {p.description.clone()} }
+                    }
+                }
+            }
+            p { class: "text-xs text-gray-500", {t!("flows-llm-prompt-ref-hint")} }
+            if let Some(p) = chosen {
+                Link {
+                    class: "text-xs text-signal-600 hover:underline",
+                    to: crate::app::Route::Prompts {
+                        id: p.id.clone(),
+                    },
+                    {t!("flows-llm-prompt-open")}
+                }
+            }
+        } else {
+            textarea {
+                class: "w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm",
+                aria_label: t!("flows-llm-prompt").to_string(),
+                rows: "6",
+                maxlength: "{LLM_PROMPT_MAX}",
+                disabled: !can_write,
+                placeholder: t!("flows-llm-prompt-placeholder").to_string(),
+                value: "{config.prompt}",
+                oninput: move |event| {
+                    let next = event.value();
+                    kept.set(next.clone());
+                    patch_llm(&mut cx, move |c| c.prompt = next);
+                },
+            }
+            if can_write && !config.prompt.trim().is_empty()
+                && crate::state::access::can("instructions:write")
+            {
+                ExtractPrompt { body: config.prompt.clone() }
+            }
+        }
+    }
+}
+
+/// Files the text of the node as a prompt of the org. It is a draft: the node keeps its
+/// own text until a person activates the prompt and picks it here.
+#[component]
+fn ExtractPrompt(body: String) -> Element {
+    let mut open = use_signal(|| false);
+    let mut name = use_signal(String::new);
+    let mut busy = use_signal(|| false);
+    let mut error = use_signal(|| Option::<crate::api::error::ApiError>::None);
+    let mut filed = use_signal(|| Option::<Instruction>::None);
+    let submit = move |_| {
+        let body = body.clone();
+        spawn(async move {
+            busy.set(true);
+            let input = pnex_core::ai_instructions::InstructionCreate {
+                kind: InstructionKind::Prompt,
+                name: name.peek().trim().to_string(),
+                params: pnex_core::ai_instructions::params_in(&body, &[]),
+                body,
+                ..Default::default()
+            };
+            match crate::api::ai_instructions::create(&input).await {
+                Ok(p) => {
+                    error.set(None);
+                    open.set(false);
+                    filed.set(Some(p));
+                }
+                Err(e) => error.set(Some(e)),
+            }
+            busy.set(false);
+        });
+    };
+    rsx! {
+        if let Some(p) = filed() {
+            p { class: "text-xs text-gray-500", role: "status",
+                {t!("flows-llm-extract-done", name : p.name.clone())}
+                " "
+                Link {
+                    class: "text-signal-600 hover:underline",
+                    to: crate::app::Route::Prompts {
+                        id: p.id.clone(),
+                    },
+                    {t!("flows-llm-prompt-open")}
+                }
+            }
+        } else if open() {
+            div { class: "space-y-2",
+                label { class: "block",
+                    span { class: FIELD_LABEL, {t!("flows-llm-extract-name")} }
+                    input {
+                        class: "w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm",
+                        r#type: "text",
+                        maxlength: "{pnex_core::ai_instructions::NAME_MAX}",
+                        placeholder: "weekly-report",
+                        value: "{name}",
+                        oninput: move |event| name.set(event.value()),
+                    }
+                }
+                p { class: "text-xs text-gray-500", {t!("flows-llm-extract-hint")} }
+                if let Some(e) = error() {
+                    p { class: "text-xs text-red-700", role: "alert",
+                        {crate::api::error_i18n::localize(&e)}
+                    }
+                }
+                div { class: "flex gap-2",
+                    button {
+                        class: crate::components::ui::BTN_PRIMARY,
+                        r#type: "button",
+                        disabled: busy() || name().trim().is_empty(),
+                        onclick: submit,
+                        {t!("flows-llm-extract-submit")}
+                    }
+                    button {
+                        class: crate::components::ui::BTN_SECONDARY,
+                        r#type: "button",
+                        onclick: move |_| open.set(false),
+                        {t!("common-cancel")}
+                    }
+                }
+            }
+        } else {
+            button {
+                class: crate::components::ui::BTN_GHOST,
+                r#type: "button",
+                onclick: move |_| open.set(true),
+                {t!("flows-llm-extract")}
+            }
         }
     }
 }
@@ -349,7 +578,6 @@ pub(super) fn LlmTextForm(mut cx: EditorCx, initial: LlmTextConfig, can_write: b
         .map_or(true, |v| !(lo..=hi).contains(&v));
     let current = initial.language.clone();
     let custom = !FUSE_LANGUAGES.contains(&current.as_str());
-    let prompt_max = LLM_PROMPT_MAX.to_string();
     rsx! {
         div { class: "space-y-3",
             p { class: "text-xs text-gray-500", {t!("flows-llm-help")} }
@@ -363,21 +591,7 @@ pub(super) fn LlmTextForm(mut cx: EditorCx, initial: LlmTextConfig, can_write: b
                 can_write,
                 on_pick: move |name: String| patch_llm(&mut cx, move |c| c.skill = name),
             }
-            label { class: "block",
-                span { class: FIELD_LABEL, {t!("flows-llm-prompt")} }
-                textarea {
-                    class: "w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm",
-                    rows: "6",
-                    maxlength: "{prompt_max}",
-                    disabled: !can_write,
-                    placeholder: t!("flows-llm-prompt-placeholder").to_string(),
-                    value: "{initial.prompt}",
-                    oninput: move |event| {
-                        let next = event.value();
-                        patch_llm(&mut cx, move |c| c.prompt = next);
-                    },
-                }
-            }
+            PromptField { cx, config: initial.clone(), can_write }
             label { class: "block",
                 span { class: FIELD_LABEL, {t!("flows-llm-data-field")} }
                 input {

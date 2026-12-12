@@ -1,5 +1,5 @@
-//! Skills tab of the Agents page (agents.md D711): texts the agents read at each
-//! run. Every save is a draft; a person holding `instructions:write` activates a version after
+//! Prompts and Skills pages (ai-instructions.md D1171, D1178): the org's texts for an LLM.
+//! One list and one editor for both kinds; a prompt adds its parameters. Every save is a draft; a person holding `instructions:write` activates a version after
 //! comparing it in the common versions drawer (D221, D222). The editor is the common shell.
 
 use dioxus::prelude::*;
@@ -8,9 +8,10 @@ use dioxus_i18n::t;
 use crate::api;
 use crate::api::error::ApiError;
 use crate::api::error_i18n::localize;
+use crate::app::Route;
 use crate::components::crud::filters::{FilterBar, LabelFilterInput, SearchInput};
 use crate::components::crud::form::FormDialog;
-use crate::components::crud::layout::DANGER_BTN;
+use crate::components::crud::layout::{ListLayout, DANGER_BTN};
 use crate::components::crud::pager::{ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
@@ -21,15 +22,34 @@ use crate::components::versions_drawer::{VersionRow, VersionsDrawer};
 use crate::state::access;
 use pnex_core::agents::{Agent, AgentUpdate};
 use pnex_core::ai_instructions::{
-    Instruction, InstructionActivate, InstructionCreate, InstructionKind, InstructionUpdate,
-    SkillPin,
+    params_in, Instruction, InstructionActivate, InstructionCreate, InstructionKind,
+    InstructionUpdate, PromptPin, SkillPin,
 };
+use pnex_core::named_query::{NamedParam, ParamKind};
+
+/// `?id=` opens one prompt (search, a link from a flow).
+#[component]
+pub fn Prompts(id: String) -> Element {
+    rsx! {
+        InstructionsPage { key: "prompt-{id}", kind: InstructionKind::Prompt, id }
+    }
+}
+
+/// `?id=` opens one skill; a prompt found there opens too, and its way back is Prompts.
+#[component]
+pub fn Skills(id: String) -> Element {
+    rsx! {
+        InstructionsPage { key: "skill-{id}", kind: InstructionKind::Skill, id }
+    }
+}
 
 #[component]
-pub fn SkillsTab(reload: Signal<u32>) -> Element {
+fn InstructionsPage(kind: InstructionKind, id: String) -> Element {
+    let prompt = kind == InstructionKind::Prompt;
+    let mut reload = use_signal(|| 0u32);
     let mut page = use_signal(|| 0i64);
     let mut adding = use_signal(|| false);
-    let mut open = use_signal(|| Option::<String>::None);
+    let mut open = use_signal(|| Some(id.clone()).filter(|id| !id.is_empty()));
     let mut error = use_signal(|| Option::<ApiError>::None);
     let mut confirm_delete = use_signal(|| Option::<String>::None);
     let can_write = access::can("instructions:write");
@@ -42,8 +62,7 @@ pub fn SkillsTab(reload: Signal<u32>) -> Element {
         let (label, term) = (filter_label(), search());
         async move {
             let _ = reload();
-            api::ai_instructions::list(InstructionKind::Skill, PAGE_SIZE, offset, &label, &term)
-                .await
+            api::ai_instructions::list(kind, PAGE_SIZE, offset, &label, &term).await
         }
     });
     // D218: own labels of the page rows.
@@ -69,7 +88,11 @@ pub fn SkillsTab(reload: Signal<u32>) -> Element {
                     div { class: "text-sm font-medium text-ink font-mono", {s.name.clone()} }
                     LabelChips { labels }
                     if !description.is_empty() {
-                        div { class: "text-xs text-slate mt-0.5", {description} }
+                        div {
+                            class: "text-xs text-slate mt-0.5 line-clamp-2",
+                            title: "{description}",
+                            {description.clone()}
+                        }
                     }
                 }
             },
@@ -144,13 +167,18 @@ pub fn SkillsTab(reload: Signal<u32>) -> Element {
     ];
     rsx! {
         if adding() {
-            NewSkill { adding, open, reload }
+            NewInstruction {
+                kind,
+                adding,
+                open,
+                reload,
+            }
         }
         if let Some(id) = open() {
             div { class: "fixed inset-0 z-30 bg-white",
                 {
                     rsx! {
-                        SkillEditor {
+                        InstructionEditor {
                             key: "{id}",
                             id,
                             open,
@@ -160,46 +188,75 @@ pub fn SkillsTab(reload: Signal<u32>) -> Element {
                 }
             }
         }
-        if can_write {
-            div { class: "mb-4 flex justify-end",
-                button { class: BTN_PRIMARY_SM, onclick: move |_| adding.set(true),
-                    {t!("agents-skill-new")}
-                }
-            }
-        }
-        if let Some(err) = error() {
-            div { class: "bg-red-50 border border-red-200 rounded-lg p-4 text-sm text-red-700 mb-6",
-                {localize(&err)}
-            }
-        }
-        FilterBar {
-            SearchInput {
-                placeholder: t!("common-search-name").to_string(),
-                value: search,
-                on_submit: move |_| {},
-                page: Some(page),
-            }
-            LabelFilterInput {
-                placeholder: t!("resources-label-filter-placeholder").to_string(),
-                value: filter_label,
-                on_submit: move |_| page.set(0),
-            }
-        }
-        ListStates {
-            state,
-            is_empty,
-            empty_message: t!("agents-skill-empty").to_string(),
-            empty_detail: rsx! {
-                p { class: "text-sm text-slate mt-2", {t!("agents-skill-empty-hint")} }
+        ListLayout {
+            title:
+            if prompt {
+                t!("prompts-title").to_string()
+            } else {
+                t!("skills-title").to_string()
             },
-            div { class: "space-y-4",
-                DataTable {
-                    columns,
-                    rows,
-                    row_key: RowKey::new(|s: &Instruction| s.id.clone()),
-                    on_row_click: move |id: String| open.set(Some(id)),
+            subtitle: Some(
+                if prompt {
+                    t!("prompts-subtitle").to_string()
+                } else {
+                    t!("skills-subtitle").to_string()
+                },
+            ),
+            on_refresh: move |_| reload.with_mut(|r| *r += 1),
+            can_write,
+            add_label: Some(
+                if prompt {
+                    t!("prompts-new").to_string()
+                } else {
+                    t!("agents-skill-new").to_string()
+                },
+            ),
+            on_add: move |_| adding.set(true),
+            if let Some(err) = error() {
+                div { class: "bg-red-50 border border-red-200 rounded-lg p-4 text-sm text-red-700 mb-6",
+                    {localize(&err)}
                 }
-                ListPager { count, page }
+            }
+            FilterBar {
+                SearchInput {
+                    placeholder: t!("common-search-name").to_string(),
+                    value: search,
+                    on_submit: move |_| {},
+                    page: Some(page),
+                }
+                LabelFilterInput {
+                    placeholder: t!("resources-label-filter-placeholder").to_string(),
+                    value: filter_label,
+                    on_submit: move |_| page.set(0),
+                }
+            }
+            ListStates {
+                state,
+                is_empty,
+                empty_message:
+                if prompt {
+                    t!("prompts-empty").to_string()
+                } else {
+                    t!("agents-skill-empty").to_string()
+                },
+                empty_detail: rsx! {
+                    p { class: "text-sm text-slate mt-2",
+                        if prompt {
+                            {t!("prompts-empty-hint")}
+                        } else {
+                            {t!("agents-skill-empty-hint")}
+                        }
+                    }
+                },
+                div { class: "space-y-4",
+                    DataTable {
+                        columns,
+                        rows,
+                        row_key: RowKey::new(|s: &Instruction| s.id.clone()),
+                        on_row_click: move |id: String| open.set(Some(id)),
+                    }
+                    ListPager { count, page }
+                }
             }
         }
     }
@@ -212,7 +269,14 @@ async fn file_text(evt: Event<FormData>) -> Option<String> {
 }
 
 #[component]
-fn NewSkill(adding: Signal<bool>, open: Signal<Option<String>>, reload: Signal<u32>) -> Element {
+fn NewInstruction(
+    kind: InstructionKind,
+    adding: Signal<bool>,
+    open: Signal<Option<String>>,
+    reload: Signal<u32>,
+) -> Element {
+    let prompt = kind == InstructionKind::Prompt;
+    let params = use_signal(Vec::<NamedParam>::new);
     let mut name = use_signal(String::new);
     let mut description = use_signal(String::new);
     let mut body = use_signal(String::new);
@@ -221,11 +285,11 @@ fn NewSkill(adding: Signal<bool>, open: Signal<Option<String>>, reload: Signal<u
     let valid = !name().trim().is_empty() && !body().trim().is_empty();
     let submit = move |_| {
         let input = InstructionCreate {
-            kind: InstructionKind::Skill,
+            kind,
             name: name().trim().to_string(),
             description: description().trim().to_string(),
             body: body(),
-            params: Vec::new(),
+            params: params(),
         };
         busy.set(true);
         spawn(async move {
@@ -243,12 +307,18 @@ fn NewSkill(adding: Signal<bool>, open: Signal<Option<String>>, reload: Signal<u
     };
     let import = move |evt: Event<FormData>| async move {
         if let Some(text) = file_text(evt).await {
+            follow(prompt, &text, params);
             body.set(text);
         }
     };
     rsx! {
         FormDialog {
-            title: t!("agents-skill-new").to_string(),
+            title:
+            if prompt {
+                t!("prompts-new").to_string()
+            } else {
+                t!("agents-skill-new").to_string()
+            },
             submit_label: t!("common-create").to_string(),
             on_close: move |_| adding.set(false),
             busy: busy(),
@@ -264,7 +334,13 @@ fn NewSkill(adding: Signal<bool>, open: Signal<Option<String>>, reload: Signal<u
                         value: "{name}",
                         oninput: move |e| name.set(e.value()),
                     }
-                    p { class: "text-xs text-slate mt-1", {t!("agents-skill-field-name-hint")} }
+                    p { class: "text-xs text-slate mt-1",
+                        if prompt {
+                            {t!("prompts-field-name-hint")}
+                        } else {
+                            {t!("agents-skill-field-name-hint")}
+                        }
+                    }
                 }
                 div {
                     label { r#for: "skill-description", class: FIELD_LABEL,
@@ -272,7 +348,7 @@ fn NewSkill(adding: Signal<bool>, open: Signal<Option<String>>, reload: Signal<u
                     }
                     input {
                         id: "skill-description",
-                        class: "{INPUT} w-full",
+                        class: INPUT,
                         value: "{description}",
                         oninput: move |e| description.set(e.value()),
                     }
@@ -283,7 +359,10 @@ fn NewSkill(adding: Signal<bool>, open: Signal<Option<String>>, reload: Signal<u
                         id: "skill-body",
                         class: "{INPUT} h-64 w-full font-mono",
                         value: "{body}",
-                        oninput: move |e| body.set(e.value()),
+                        oninput: move |e| {
+                            follow(prompt, &e.value(), params);
+                            body.set(e.value());
+                        },
                     }
                     label { class: "{BTN_SECONDARY_SM} mt-2 cursor-pointer",
                         {t!("agents-skill-import")}
@@ -295,7 +374,10 @@ fn NewSkill(adding: Signal<bool>, open: Signal<Option<String>>, reload: Signal<u
                         }
                     }
                 }
-                p { class: "text-xs text-slate", {t!("agents-skill-draft-hint")} }
+                if prompt {
+                    ParamsEditor { params, can_write: true, on_change: move |_| {} }
+                }
+                p { class: "text-xs text-slate", {draft_hint(kind)} }
                 if let Some(e) = form_error() {
                     p { class: "text-sm text-red-700", {localize(&e)} }
                 }
@@ -305,10 +387,11 @@ fn NewSkill(adding: Signal<bool>, open: Signal<Option<String>>, reload: Signal<u
 }
 
 #[component]
-fn SkillEditor(id: String, open: Signal<Option<String>>, reload: Signal<u32>) -> Element {
+fn InstructionEditor(id: String, open: Signal<Option<String>>, reload: Signal<u32>) -> Element {
     let can_write = access::can("instructions:write");
     let mut tick = use_signal(|| 0u32);
     let mut text = use_signal(String::new);
+    let mut params = use_signal(Vec::<NamedParam>::new);
     let mut dirty = use_signal(|| false);
     let mut versions_open = use_signal(|| false);
     let mut pinning = use_signal(|| false);
@@ -333,12 +416,16 @@ fn SkillEditor(id: String, open: Signal<Option<String>>, reload: Signal<u32>) ->
     // The newest text fills the editor, unless a change is being made.
     use_effect(move || {
         let newest = match &*versions.read() {
-            Some(Ok(p)) => p.results.first().map(|v| v.body.clone()),
+            Some(Ok(p)) => p
+                .results
+                .first()
+                .map(|v| (v.body.clone(), v.params.clone())),
             _ => None,
         };
-        if let Some(body) = newest {
+        if let Some((body, declared)) = newest {
             if !*dirty.peek() {
                 text.set(body);
+                params.set(declared);
             }
         }
     });
@@ -372,6 +459,8 @@ fn SkillEditor(id: String, open: Signal<Option<String>>, reload: Signal<u32>) ->
         },
         None => EditorStatus::new(StatusTone::Slate, t!("agents-skill-status-draft")),
     };
+    let kind = current.as_ref().map(|s| s.kind).unwrap_or_default();
+    let prompt = kind == InstructionKind::Prompt;
     let title = current.as_ref().map(|s| s.name.clone()).unwrap_or_default();
     let expected = current.as_ref().map(|s| s.version);
     let active = current.as_ref().and_then(|s| s.active_number);
@@ -385,7 +474,7 @@ fn SkillEditor(id: String, open: Signal<Option<String>>, reload: Signal<u32>) ->
             expected_version,
             description: None,
             body: Some(text()),
-            params: None,
+            params: prompt.then(|| params()),
         };
         spawn(async move {
             match api::ai_instructions::update(&id, &input).await {
@@ -423,18 +512,41 @@ fn SkillEditor(id: String, open: Signal<Option<String>>, reload: Signal<u32>) ->
     };
     let on_open = move |v: VersionRow| {
         versions_open.set(false);
+        let declared = match &*versions.peek() {
+            Some(Ok(p)) => p
+                .results
+                .iter()
+                .find(|x| x.number == v.version)
+                .map(|x| x.params.clone()),
+            _ => None,
+        };
+        params.set(declared.unwrap_or_default());
         text.set(v.yaml);
         dirty.set(true);
     };
     let import = move |evt: Event<FormData>| async move {
         if let Some(body) = file_text(evt).await {
+            follow(prompt, &body, params);
             text.set(body);
             dirty.set(true);
         }
     };
     rsx! {
         EditorShell {
-            on_back: move |_| open.set(None),
+            on_back: move |_| {
+                open.set(None);
+                // The list of its own kind, without the `?id=` that opened it.
+                navigator()
+                    .replace(
+                        if prompt {
+                            Route::Prompts {
+                                id: String::new(),
+                            }
+                        } else {
+                            Route::Skills { id: String::new() }
+                        },
+                    );
+            },
             title,
             status,
             version: current.as_ref().map(|s| i64::from(s.latest_number)),
@@ -470,21 +582,35 @@ fn SkillEditor(id: String, open: Signal<Option<String>>, reload: Signal<u32>) ->
             },
             banner: rsx! {
                 div { class: "border-b border-line bg-amber-50 px-4 py-2 text-sm text-amber-800",
-                    {t!("agents-skill-draft-hint")}
+                    {draft_hint(kind)}
                     if let Some(m) = message() {
                         span { class: "ml-2 text-red-700", "{m}" }
                     }
                 }
             },
             canvas: rsx! {
-                textarea {
-                    class: "h-full w-full resize-none bg-surface p-4 font-mono text-sm text-ink focus:outline-none",
-                    readonly: !can_write,
-                    value: "{text}",
-                    oninput: move |e| {
-                        text.set(e.value());
-                        dirty.set(true);
-                    },
+                // The parameters sit beside the text, under it on a phone: never over it.
+                div { class: "flex h-full w-full flex-col md:flex-row",
+                    textarea {
+                        class: "min-h-0 w-full flex-1 resize-none bg-surface p-4 font-mono text-sm text-ink focus:outline-none",
+                        aria_label: t!("agents-skill-field-body").to_string(),
+                        readonly: !can_write,
+                        value: "{text}",
+                        oninput: move |e| {
+                            follow(prompt, &e.value(), params);
+                            text.set(e.value());
+                            dirty.set(true);
+                        },
+                    }
+                    if prompt {
+                        aside { class: "max-h-[45%] w-full shrink-0 overflow-y-auto border-t border-line bg-white p-4 md:max-h-none md:w-80 md:border-l md:border-t-0",
+                            ParamsEditor {
+                                params,
+                                can_write,
+                                on_change: move |_| dirty.set(true),
+                            }
+                        }
+                    }
                 }
             },
         }
@@ -503,15 +629,209 @@ fn SkillEditor(id: String, open: Signal<Option<String>>, reload: Signal<u32>) ->
         }
         if pinning() {
             if let (Some(s), Some(v)) = (current.clone(), active) {
-                PinDialog { skill_id: s.id, version: v, pinning }
+                PinDialog { instruction: s, version: v, pinning }
             }
         }
     }
 }
 
-/// Pins the active version of a skill on an agent: a new version of its record.
+/// The parameters of a prompt as its text changes; a skill has none.
+fn follow(prompt: bool, body: &str, mut params: Signal<Vec<NamedParam>>) {
+    if prompt {
+        let next = params_in(body, &params.peek());
+        if next != *params.peek() {
+            params.set(next);
+        }
+    }
+}
+
+fn draft_hint(kind: InstructionKind) -> String {
+    match kind {
+        InstructionKind::Prompt => t!("prompts-draft-hint").to_string(),
+        InstructionKind::Skill => t!("agents-skill-draft-hint").to_string(),
+    }
+}
+
+const PARAM_KINDS: [(ParamKind, &str, &str); 7] = [
+    (ParamKind::Text, "text", "prompts-param-text"),
+    (ParamKind::Integer, "integer", "prompts-param-integer"),
+    (ParamKind::Number, "number", "prompts-param-number"),
+    (ParamKind::Date, "date", "prompts-param-date"),
+    (ParamKind::Timestamp, "timestamp", "prompts-param-timestamp"),
+    (ParamKind::Uuid, "uuid", "prompts-param-uuid"),
+    (ParamKind::Choice, "choice", "prompts-param-choice"),
+];
+
+/// The parameters of a prompt: the text names them, a person says what each one is.
 #[component]
-fn PinDialog(skill_id: String, version: i32, pinning: Signal<bool>) -> Element {
+fn ParamsEditor(
+    params: Signal<Vec<NamedParam>>,
+    can_write: bool,
+    on_change: Callback<()>,
+) -> Element {
+    rsx! {
+        section { class: "space-y-3", "data-testid": "prompt-params",
+            h3 { class: "text-sm font-semibold text-ink", {t!("prompts-params")} }
+            p { class: "text-xs text-slate", {t!("prompts-params-hint", example : "{{client}}")} }
+            for (i, p) in params().into_iter().enumerate() {
+                fieldset {
+                    key: "{p.name}",
+                    class: "min-w-0 space-y-2 border-t border-line pt-3",
+                    disabled: !can_write,
+                    legend { class: "sr-only", {p.name.clone()} }
+                    p { class: "font-mono text-sm text-ink [overflow-wrap:anywhere]",
+                        {p.name.clone()}
+                    }
+                    select {
+                        class: INPUT,
+                        aria_label: t!("prompts-param-type", name : p.name.clone()).to_string(),
+                        onchange: move |e| {
+                            if let Some((kind, ..)) = PARAM_KINDS.iter().find(|(_, v, _)| *v == e.value()) {
+                                params.write()[i].kind = *kind;
+                                on_change.call(());
+                            }
+                        },
+                        for (kind, value, label) in PARAM_KINDS {
+                            option {
+                                key: "{value}",
+                                value,
+                                selected: p.kind == kind,
+                                {t!(label)}
+                            }
+                        }
+                    }
+                    if p.kind == ParamKind::Choice {
+                        input {
+                            class: INPUT,
+                            aria_label: t!("prompts-param-values").to_string(),
+                            placeholder: t!("prompts-param-values").to_string(),
+                            initial_value: p.values.join(", "),
+                            onchange: move |e| {
+                                params.write()[i].values = e
+                                    .value()
+                                    .split(',')
+                                    .map(|v| v.trim().to_string())
+                                    .filter(|v| !v.is_empty())
+                                    .collect();
+                                on_change.call(());
+                            },
+                        }
+                    }
+                    input {
+                        class: INPUT,
+                        aria_label: t!("prompts-param-description", name : p.name.clone()).to_string(),
+                        placeholder: t!("agents-skill-field-description").to_string(),
+                        value: "{p.description}",
+                        oninput: move |e| {
+                            params.write()[i].description = e.value();
+                            on_change.call(());
+                        },
+                    }
+                    label { class: "flex items-center gap-2 text-sm text-ink",
+                        input {
+                            r#type: "checkbox",
+                            class: "h-4 w-4 accent-signal-600",
+                            checked: p.optional,
+                            onchange: move |e| {
+                                params.write()[i].optional = e.checked();
+                                on_change.call(());
+                            },
+                        }
+                        {t!("prompts-param-optional")}
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// One field per parameter of a prompt, its value as text (the server checks the type).
+#[component]
+pub fn ParamValues(
+    params: Vec<NamedParam>,
+    values: Signal<serde_json::Map<String, serde_json::Value>>,
+) -> Element {
+    rsx! {
+        for p in params {
+            div { key: "{p.name}",
+                label { r#for: "param-{p.name}", class: FIELD_LABEL,
+                    span { class: "font-mono [overflow-wrap:anywhere]", {p.name.clone()} }
+                    if p.optional {
+                        span { class: "ml-1 font-normal text-slate", {t!("prompts-param-optional")} }
+                    }
+                }
+                {
+                    let name = p.name.clone();
+                    let mut set = move |v: String| {
+                        if v.is_empty() {
+                            values.write().remove(&name);
+                        } else {
+                            values.write().insert(name.clone(), v.into());
+                        }
+                    };
+                    let current = values
+                        .read()
+                        .get(&p.name)
+                        .and_then(|v| v.as_str())
+                        .unwrap_or_default()
+                        .to_string();
+                    if p.kind == ParamKind::Choice {
+                        rsx! {
+                            select { id: "param-{p.name}", class: INPUT, onchange: move |e| set(e.value()),
+                                option { value: "", selected: current.is_empty(), {t!("prompts-param-pick")} }
+                                for v in p.values.clone() {
+                                    option { key: "{v}", value: "{v}", selected: current == v, {v.clone()} }
+                                }
+                            }
+                        }
+                    } else {
+                        rsx! {
+                            input {
+                                id: "param-{p.name}",
+                                class: INPUT,
+                                r#type: if p.kind == ParamKind::Date { "date" } else { "text" },
+                                value: "{current}",
+                                oninput: move |e| set(e.value()),
+                            }
+                        }
+                    }
+                }
+                if !p.description.is_empty() {
+                    p { class: "text-xs text-slate mt-1", {p.description.clone()} }
+                }
+            }
+        }
+    }
+}
+
+/// Whether every required parameter has a value.
+pub fn values_given(
+    params: &[NamedParam],
+    values: &serde_json::Map<String, serde_json::Value>,
+) -> bool {
+    params
+        .iter()
+        .all(|p| p.optional || values.contains_key(&p.name))
+}
+
+/// Pins the active version of a skill or a prompt on an agent: a new version of its record.
+#[component]
+fn PinDialog(instruction: Instruction, version: i32, pinning: Signal<bool>) -> Element {
+    let prompt = instruction.kind == InstructionKind::Prompt;
+    let values = use_signal(serde_json::Map::new);
+    let of = instruction.id.clone();
+    // The parameters of the version pinned, not those of a newer draft.
+    let declared = use_resource(move || {
+        let id = of.clone();
+        async move {
+            api::ai_instructions::versions(&id)
+                .await
+                .ok()
+                .and_then(|p| p.results.into_iter().find(|v| v.number == version))
+                .map(|v| v.params)
+        }
+    });
+    let params: Option<Vec<NamedParam>> = declared.value().read().clone().flatten();
     let mut picked = use_signal(String::new);
     let mut busy = use_signal(|| false);
     let mut form_error = use_signal(|| Option::<ApiError>::None);
@@ -522,17 +842,30 @@ fn PinDialog(skill_id: String, version: i32, pinning: Signal<bool>) -> Element {
         _ => Vec::new(),
     };
     let chosen = list.iter().find(|a| a.id == picked()).cloned();
-    let valid = chosen.is_some();
+    let valid = chosen.is_some()
+        && params
+            .as_ref()
+            .is_some_and(|p| values_given(p, &values.read()));
     let submit = move |_| {
         let Some(agent) = chosen.clone() else {
             return;
         };
         let mut spec = agent.spec.clone();
-        spec.skills.retain(|p| p.skill_id != skill_id);
-        spec.skills.push(SkillPin {
-            skill_id: skill_id.clone(),
-            version,
-        });
+        let id = instruction.id.clone();
+        if prompt {
+            spec.prompts.retain(|p| p.prompt_id != id);
+            spec.prompts.push(PromptPin {
+                prompt_id: id,
+                version,
+                params: values(),
+            });
+        } else {
+            spec.skills.retain(|p| p.skill_id != id);
+            spec.skills.push(SkillPin {
+                skill_id: id,
+                version,
+            });
+        }
         let input = AgentUpdate {
             expected_version: agent.version,
             description: None,
@@ -563,7 +896,7 @@ fn PinDialog(skill_id: String, version: i32, pinning: Signal<bool>) -> Element {
                     }
                     select {
                         id: "skill-pin-agent",
-                        class: "{INPUT} w-full",
+                        class: INPUT,
                         onchange: move |e| picked.set(e.value()),
                         option { value: "", {t!("agents-skill-pin-pick")} }
                         for a in list.iter() {
@@ -571,7 +904,14 @@ fn PinDialog(skill_id: String, version: i32, pinning: Signal<bool>) -> Element {
                         }
                     }
                 }
-                p { class: "text-xs text-slate", {t!("agents-skill-pin-hint", v : version)} }
+                ParamValues { params: params.unwrap_or_default(), values }
+                p { class: "text-xs text-slate",
+                    if prompt {
+                        {t!("prompts-pin-hint", v : version)}
+                    } else {
+                        {t!("agents-skill-pin-hint", v : version)}
+                    }
+                }
                 if let Some(e) = form_error() {
                     p { class: "text-sm text-red-700", {localize(&e)} }
                 }

@@ -355,8 +355,11 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
             Route::Mt5Terminals {} | Route::Mt5TerminalDetail { .. }
         )
         || at(Route::Firmware {});
+    let ai = matches!(
+        route,
+        Route::HostedAgents {} | Route::Prompts { .. } | Route::Skills { .. }
+    );
     let automation = matches!(route, Route::Flows { .. })
-        || at(Route::HostedAgents {})
         || at(Route::Events {})
         || matches!(route, Route::Functions { .. })
         || at(Route::Controls {})
@@ -606,12 +609,13 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                     on_navigate,
                 }
             }
+            // ai-instructions.md D1178: what the org writes for its LLM, in one place.
             NavGroup {
-                label: t!("nav-automation"),
-                active: automation,
+                label: t!("nav-group-ai"),
+                active: ai,
                 rail,
                 icon: rsx! {
-                    crate::components::icons::Workflow { class: icon }
+                    crate::components::icons::Sparkles { class: icon }
                 },
                 NavItem {
                     to: Route::HostedAgents {},
@@ -619,6 +623,30 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                     active: at(Route::HostedAgents {}),
                     on_navigate,
                 }
+                if crate::state::access::can("instructions:read") {
+                    NavItem {
+                        to: Route::Prompts {
+                            id: String::new(),
+                        },
+                        label: t!("prompts-title"),
+                        active: matches!(route, Route::Prompts { .. }),
+                        on_navigate,
+                    }
+                    NavItem {
+                        to: Route::Skills { id: String::new() },
+                        label: t!("skills-title"),
+                        active: matches!(route, Route::Skills { .. }),
+                        on_navigate,
+                    }
+                }
+            }
+            NavGroup {
+                label: t!("nav-automation"),
+                active: automation,
+                rail,
+                icon: rsx! {
+                    crate::components::icons::Workflow { class: icon }
+                },
                 NavItem {
                     to: Route::Flows { id: String::new() },
                     label: t!("nav-flows"),
@@ -1124,7 +1152,11 @@ fn open_hit(
                 k if k == r::KIND_PIPELINE => {
                     navigator.push(crate::pages::pipelines::pipeline_route(&hit.id));
                 }
-                k if k == r::KIND_AGENT || k == r::KIND_INSTRUCTION || k == r::KIND_ENVIRONMENT => {
+                // The editor opens either kind; its way back is the list of its own kind.
+                k if k == r::KIND_INSTRUCTION => {
+                    navigator.push(Route::Skills { id: hit.id.clone() });
+                }
+                k if k == r::KIND_AGENT || k == r::KIND_ENVIRONMENT => {
                     navigator.push(Route::HostedAgents {});
                 }
                 k if k == r::KIND_APP => {

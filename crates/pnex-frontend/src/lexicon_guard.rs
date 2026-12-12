@@ -33,6 +33,24 @@ struct Rule {
 const INFRA_PAGES: &[&str] = &["system-", "admin-", "err-o2-", "toast-system-"];
 
 const RULES: &[Rule] = &[
+    // ai-instructions.md D1171: the text that tells an LLM its task is a « Prompt » in both
+    // languages.
+    Rule {
+        scope: Scope::Fr,
+        term: "consigne",
+        use_instead: "prompt",
+        allowed_keys: &[
+            // The set point of a regulator or a control.
+            "flows-reg-",
+            "insp-control-",
+            "hrole-setpoint",
+            // What a robots.txt or a record check tells a program to do.
+            "flows-web-visit-help",
+            "flows-palette-check-record-help",
+            // The wording of one question of the decision node.
+            "err-text-decide-",
+        ],
+    },
     // cases.md D1130: a member that gathers others in the Story view is a
     // « Faisceau » (« groupe » is a group of flow nodes).
     Rule {
