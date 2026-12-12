@@ -27,6 +27,8 @@ pnex-node-memory = { workspace = true }
 pnex-node-predict = { workspace = true }
 pnex-node-starlark = { workspace = true }
 pnex-flow-core = { path = "../../vendor/pnex-flow/crates/core", default-features = false, features = ["core", "js"] }
+# Engine settings (`runtime.engine.missing_types`): already in the tree through pnex-flow-core.
+config = { version = "0.15", default-features = false }
 serde = { workspace = true }
 serde_json = { workspace = true }
 anyhow = "1"

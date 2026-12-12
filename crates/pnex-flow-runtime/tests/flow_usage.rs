@@ -38,9 +38,9 @@ fn functions_report_usage_per_flow() {
             "repeat": "0.05", "once": true, "onceDelay": 0.1, "payload": "x", "payloadType": "str",
             "x": 100, "y": 100, "wires": [["c1"]]
         },
-        { "id": "c1", "type": "change", "z": "pnexflow23", "rules": [
-            { "t": "set", "p": "payload", "pt": "msg", "to": "y", "tot": "str" }
-          ], "x": 200, "y": 100, "wires": [[]] },
+        // `debug`, not `change`: the runtime allowlist (SEC-1) drops `change`.
+        { "id": "c1", "type": "debug", "z": "pnexflow23", "active": true, "tosidebar": true,
+          "console": false, "complete": "payload", "x": 200, "y": 100, "wires": [] },
     ]);
     std::fs::write(&flows, flow.to_string()).unwrap();
 

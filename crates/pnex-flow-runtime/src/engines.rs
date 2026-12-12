@@ -397,8 +397,14 @@ pub fn parse_tabs(root: &Value) -> Result<Vec<TabInput>, String> {
 
 /// Builds a tab's engine **without starting it** — shared by the farm
 /// (boot/reload) and the `--check` mode (deploy pre-flight).
+/// A type outside the allowlist (SEC-1) loads as the inert `unknown` node
+/// with a warn line, instead of the upstream wait that never starts the tab.
 pub(crate) fn build_engine(reg: &RegistryHandle, tab: &TabInput) -> Result<Engine, String> {
-    Engine::with_json(reg, tab.array.clone(), None).map_err(|e| e.to_string())
+    let cfg = config::Config::builder()
+        .set_override("runtime.engine.missing_types", "placeholder")
+        .and_then(|b| b.build())
+        .map_err(|e| e.to_string())?;
+    Engine::with_json(reg, tab.array.clone(), Some(cfg)).map_err(|e| e.to_string())
 }
 
 pub(crate) fn sha256_hex(bytes: &[u8]) -> String {
