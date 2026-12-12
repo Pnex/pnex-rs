@@ -27,8 +27,14 @@ on:
 permissions:
   contents: read
 
+# A run that will be skipped (CI cancelled or failed) gets its own group, as in
+# images.yml: in the shared one it cancels the build in progress, then skips.
 concurrency:
-  group: apps-${{ github.event.workflow_run.head_branch || github.ref }}
+  group: >-
+    apps-${{ github.event_name != 'workflow_run' && github.ref ||
+        (github.event.workflow_run.conclusion == 'success'
+         && github.event.workflow_run.head_branch
+         || format('skip-{0}', github.run_id)) }}
   cancel-in-progress: true
 
 env:
