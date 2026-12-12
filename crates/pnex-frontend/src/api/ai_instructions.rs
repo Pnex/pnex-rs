@@ -3,8 +3,8 @@
 
 use pnex_core::agents::{Agent, AgentUpdate};
 use pnex_core::ai_instructions::{
-    Instruction, InstructionActivate, InstructionCreate, InstructionKind, InstructionUpdate,
-    InstructionVersion,
+    Instruction, InstructionActivate, InstructionCreate, InstructionKind, InstructionTest,
+    InstructionTestResult, InstructionUpdate, InstructionUses, InstructionVersion,
 };
 use pnex_core::Paginated;
 
@@ -79,6 +79,24 @@ pub async fn versions(id: &str) -> Result<Paginated<InstructionVersion>, ApiErro
         reqwest::Method::GET,
         &format!("/api/v1/instructions/{id}/versions?limit=100&offset=0"),
         None,
+    )
+    .await
+}
+
+pub async fn uses(id: &str) -> Result<InstructionUses, ApiError> {
+    client::request(
+        reqwest::Method::GET,
+        &format!("/api/v1/instructions/{id}/uses"),
+        None,
+    )
+    .await
+}
+
+pub async fn test(id: &str, input: &InstructionTest) -> Result<InstructionTestResult, ApiError> {
+    client::request(
+        reqwest::Method::POST,
+        &format!("/api/v1/instructions/{id}/test"),
+        Some(body(input)?),
     )
     .await
 }

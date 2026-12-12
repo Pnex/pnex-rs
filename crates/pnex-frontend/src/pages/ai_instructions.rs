@@ -1,5 +1,6 @@
 //! Prompts and Skills pages (ai-instructions.md D1171, D1178): the org's texts for an LLM.
-//! One list and one editor for both kinds; a prompt adds its parameters. Every save is a draft; a person holding `instructions:write` activates a version after
+//! One list and one editor for both kinds; a prompt adds its parameters. Every save is a
+//! draft; a person holding `instructions:write` activates a version after
 //! comparing it in the common versions drawer (D221, D222). The editor is the common shell.
 
 use dioxus::prelude::*;
@@ -16,6 +17,7 @@ use crate::components::crud::pager::{ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::editor_shell::{Chip, EditorShell, EditorStatus, StatusTone};
+use crate::components::instruction_picker::{values_given, ParamValues};
 use crate::components::labels_editor::{use_row_labels, LabelChips, LabelsButton};
 use crate::components::ui::{BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_LABEL, INPUT};
 use crate::components::versions_drawer::{VersionRow, VersionsDrawer};
@@ -23,7 +25,7 @@ use crate::state::access;
 use pnex_core::agents::{Agent, AgentUpdate};
 use pnex_core::ai_instructions::{
     params_in, Instruction, InstructionActivate, InstructionCreate, InstructionKind,
-    InstructionUpdate, PromptPin, SkillPin,
+    InstructionTest, InstructionTestResult, InstructionUpdate, PromptPin, SkillPin,
 };
 use pnex_core::named_query::{NamedParam, ParamKind};
 
@@ -395,6 +397,7 @@ fn InstructionEditor(id: String, open: Signal<Option<String>>, reload: Signal<u3
     let mut dirty = use_signal(|| false);
     let mut versions_open = use_signal(|| false);
     let mut pinning = use_signal(|| false);
+    let mut testing = use_signal(|| false);
     let mut message = use_signal(|| Option::<String>::None);
     let mut restore_error = use_signal(|| Option::<String>::None);
     let skill_id = id.clone();
@@ -573,6 +576,16 @@ fn InstructionEditor(id: String, open: Signal<Option<String>>, reload: Signal<u3
                 button { class: BTN_SECONDARY_SM, onclick: move |_| versions_open.set(true),
                     {t!("agents-skill-versions")}
                 }
+                if can_write {
+                    // What is saved is what plays: a change not saved yet would be ignored.
+                    button {
+                        class: BTN_SECONDARY_SM,
+                        disabled: dirty() || current.is_none(),
+                        title: if dirty() { t!("instructions-test-save-first").to_string() } else { String::new() },
+                        onclick: move |_| testing.set(true),
+                        {t!("instructions-test")}
+                    }
+                }
                 if can_write && active.is_some() {
                     button { class: BTN_SECONDARY_SM, onclick: move |_| pinning.set(true), {t!("agents-skill-pin")} }
                 }
@@ -602,17 +615,25 @@ fn InstructionEditor(id: String, open: Signal<Option<String>>, reload: Signal<u3
                             dirty.set(true);
                         },
                     }
-                    if prompt {
-                        aside { class: "max-h-[45%] w-full shrink-0 overflow-y-auto border-t border-line bg-white p-4 md:max-h-none md:w-80 md:border-l md:border-t-0",
-                            ParamsEditor {
-                                params,
-                                can_write,
-                                on_change: move |_| dirty.set(true),
+                    aside { class: "max-h-[45%] w-full shrink-0 overflow-y-auto border-t border-line bg-white p-4 md:max-h-none md:w-80 md:border-l md:border-t-0",
+                        div { class: "space-y-6",
+                            if prompt {
+                                ParamsEditor {
+                                    params,
+                                    can_write,
+                                    on_change: move |_| dirty.set(true),
+                                }
                             }
+                            UsedBy { id: id.clone() }
                         }
                     }
                 }
             },
+        }
+        if testing() {
+            if let Some(s) = current.clone() {
+                TestDialog { instruction: s, testing }
+            }
         }
         if versions_open() {
             VersionsDrawer {
@@ -745,73 +766,164 @@ fn ParamsEditor(
     }
 }
 
-/// One field per parameter of a prompt, its value as text (the server checks the type).
+/// The flows and agents that cite the instruction: what a new active version reaches.
 #[component]
-pub fn ParamValues(
-    params: Vec<NamedParam>,
-    values: Signal<serde_json::Map<String, serde_json::Value>>,
-) -> Element {
+fn UsedBy(id: String) -> Element {
+    let uses = use_resource(move || {
+        let id = id.clone();
+        async move { api::ai_instructions::uses(&id).await }
+    });
+    let read = uses.value().read().clone();
     rsx! {
-        for p in params {
-            div { key: "{p.name}",
-                label { r#for: "param-{p.name}", class: FIELD_LABEL,
-                    span { class: "font-mono [overflow-wrap:anywhere]", {p.name.clone()} }
-                    if p.optional {
-                        span { class: "ml-1 font-normal text-slate", {t!("prompts-param-optional")} }
-                    }
-                }
-                {
-                    let name = p.name.clone();
-                    let mut set = move |v: String| {
-                        if v.is_empty() {
-                            values.write().remove(&name);
-                        } else {
-                            values.write().insert(name.clone(), v.into());
-                        }
-                    };
-                    let current = values
-                        .read()
-                        .get(&p.name)
-                        .and_then(|v| v.as_str())
-                        .unwrap_or_default()
-                        .to_string();
-                    if p.kind == ParamKind::Choice {
-                        rsx! {
-                            select { id: "param-{p.name}", class: INPUT, onchange: move |e| set(e.value()),
-                                option { value: "", selected: current.is_empty(), {t!("prompts-param-pick")} }
-                                for v in p.values.clone() {
-                                    option { key: "{v}", value: "{v}", selected: current == v, {v.clone()} }
+        section { class: "space-y-2", "data-testid": "instruction-uses",
+            h3 { class: "text-sm font-semibold text-ink", {t!("instructions-uses")} }
+            match read {
+                None => rsx! {},
+                Some(Err(e)) => rsx! {
+                    p { class: "text-xs text-red-700", {localize(&e)} }
+                },
+                Some(Ok(u)) if u.flows.is_empty() && u.agents.is_empty() => rsx! {
+                    p { class: "text-xs text-slate", {t!("instructions-uses-none")} }
+                },
+                Some(Ok(u)) => rsx! {
+                    ul { class: "space-y-1 text-sm",
+                        for f in u.flows {
+                            li { key: "flow-{f.id}", class: "[overflow-wrap:anywhere]",
+                                span { class: "text-slate", {t!("instructions-uses-flow")} }
+                                " "
+                                Link {
+                                    class: "text-signal-600 hover:underline",
+                                    to: Route::Flows {
+                                        id: f.id.to_string(),
+                                    },
+                                    {f.name.clone()}
                                 }
                             }
                         }
-                    } else {
-                        rsx! {
-                            input {
-                                id: "param-{p.name}",
-                                class: INPUT,
-                                r#type: if p.kind == ParamKind::Date { "date" } else { "text" },
-                                value: "{current}",
-                                oninput: move |e| set(e.value()),
+                        for a in u.agents {
+                            li { key: "agent-{a.id}", class: "[overflow-wrap:anywhere]",
+                                span { class: "text-slate", {t!("instructions-uses-agent")} }
+                                " "
+                                Link {
+                                    class: "text-signal-600 hover:underline",
+                                    to: Route::HostedAgents {},
+                                    {a.name.clone()}
+                                }
+                                " v{a.number}"
                             }
                         }
                     }
-                }
-                if !p.description.is_empty() {
-                    p { class: "text-xs text-slate mt-1", {p.description.clone()} }
-                }
+                },
             }
         }
     }
 }
 
-/// Whether every required parameter has a value.
-pub fn values_given(
-    params: &[NamedParam],
-    values: &serde_json::Map<String, serde_json::Value>,
-) -> bool {
-    params
-        .iter()
-        .all(|p| p.optional || values.contains_key(&p.name))
+/// Plays the newest version on values a person types: nothing is stored nor activated.
+#[component]
+fn TestDialog(instruction: Instruction, testing: Signal<bool>) -> Element {
+    let prompt = instruction.kind == InstructionKind::Prompt;
+    let number = instruction.latest_number;
+    let values = use_signal(serde_json::Map::new);
+    let mut task = use_signal(String::new);
+    let mut data = use_signal(String::new);
+    let mut busy = use_signal(|| false);
+    let mut played = use_signal(|| Option::<Result<InstructionTestResult, ApiError>>::None);
+    let of = instruction.id.clone();
+    let declared = use_resource(move || {
+        let id = of.clone();
+        async move {
+            api::ai_instructions::versions(&id)
+                .await
+                .ok()
+                .and_then(|p| p.results.into_iter().find(|v| v.number == number))
+                .map(|v| v.params)
+        }
+    });
+    let params: Option<Vec<NamedParam>> = declared.value().read().clone().flatten();
+    let valid = if prompt {
+        params
+            .as_ref()
+            .is_some_and(|p| values_given(p, &values.read()))
+    } else {
+        !task.read().trim().is_empty()
+    };
+    let id = instruction.id.clone();
+    let run = move |()| {
+        let id = id.clone();
+        let input = InstructionTest {
+            number,
+            params: values(),
+            task: task(),
+            data: data(),
+        };
+        spawn(async move {
+            busy.set(true);
+            played.set(Some(api::ai_instructions::test(&id, &input).await));
+            busy.set(false);
+        });
+    };
+    rsx! {
+        FormDialog {
+            title: t!("instructions-test-title", v : number).to_string(),
+            submit_label:
+            if busy() {
+                t!("instructions-test-running").to_string()
+            } else {
+                t!("instructions-test-run").to_string()
+            },
+            busy: busy(),
+            valid,
+            max_width: "max-w-2xl".to_string(),
+            on_close: move |()| testing.set(false),
+            on_submit: run,
+            p { class: "text-xs text-slate", {t!("instructions-test-hint")} }
+            ParamValues { params: params.unwrap_or_default(), values }
+            if !prompt {
+                div {
+                    label { r#for: "instruction-test-task", class: FIELD_LABEL,
+                        {t!("instructions-test-task")}
+                    }
+                    textarea {
+                        id: "instruction-test-task",
+                        class: INPUT,
+                        rows: "3",
+                        value: "{task}",
+                        oninput: move |e| task.set(e.value()),
+                    }
+                }
+            }
+            div {
+                label { r#for: "instruction-test-data", class: FIELD_LABEL,
+                    {t!("instructions-test-data")}
+                }
+                textarea {
+                    id: "instruction-test-data",
+                    class: "{INPUT} font-mono",
+                    rows: "4",
+                    value: "{data}",
+                    oninput: move |e| data.set(e.value()),
+                }
+            }
+            div { role: "status", "data-testid": "instruction-test-result",
+                match played() {
+                    None => rsx! {},
+                    Some(Err(e)) => rsx! {
+                        p { class: "text-sm text-red-700", {localize(&e)} }
+                    },
+                    Some(Ok(r)) => rsx! {
+                        p { class: "mb-1 text-xs text-slate",
+                            {t!("instructions-test-by", model : r.model.clone(), ms : r.took_ms)}
+                        }
+                        // The model's text is shown as it is, never as HTML (R11).
+                        div { class: "max-h-80 overflow-y-auto whitespace-pre-wrap rounded-md border border-line bg-gray-50 p-3 text-sm text-ink [overflow-wrap:anywhere]",
+                            {r.text.clone()}
+                        }
+                    },
+                }
+            }
+        }
+    }
 }
 
 /// Pins the active version of a skill or a prompt on an agent: a new version of its record.

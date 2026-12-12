@@ -53,6 +53,7 @@ pub mod graph_style;
 /// Home icon catalog of the dashboard cards (D136).
 pub mod home_icons;
 pub mod icons;
+pub mod instruction_picker;
 /// Cross-cutting label editor (D42) — reusable on any kind.
 pub mod labels_editor;
 pub mod lan_detect;

@@ -309,6 +309,8 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ),
     ("instructions_diff", Access::Org("instructions:read")),
     ("instructions_stats", Access::Org("instructions:read")),
+    ("instructions_uses", Access::Org("instructions:read")),
+    ("instructions_test", Access::Org("instructions:write")),
     ("instructions_create", Access::Org("instructions:write")),
     ("instructions_update", Access::Org("instructions:write")),
     ("instructions_activate", Access::Org("instructions:write")),

@@ -272,6 +272,11 @@ async fn only_skills_write_drafts_or_activates_them() {
                 format!("/api/v1/instructions/{id}/activate"),
                 json!({ "number": 1, "expected_version": 1 }),
             ),
+            (
+                "POST",
+                format!("/api/v1/instructions/{id}/test"),
+                json!({ "number": 1, "task": "Sort this." }),
+            ),
         ] {
             let (s, e) = call(&server, &env.bob, org, method, &path, Some(body)).await;
             assert_eq!(s, 403, "{method} {path}");

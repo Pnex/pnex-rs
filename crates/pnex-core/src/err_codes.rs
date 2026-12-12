@@ -965,6 +965,8 @@ pub const INSTRUCTION_VERSION_STALE: &str = "instruction-version-stale";
 /// A rule of a skill draft cites fewer revisions or authors than the skill asks (D1140).
 pub const INSTRUCTION_EVIDENCE_SHORT: &str = "instruction-evidence-short";
 /// The skill an `llm_text` node names has no active version yet (D1137).
+/// The org reached its daily cap of model calls.
+pub const AI_QUOTA_REACHED: &str = "ai-quota-reached";
 pub const INSTRUCTION_NOT_ACTIVE: &str = "instruction-not-active";
 /// A parameter of the prompt has no value (args `name`, ai-instructions.md D1173).
 pub const INSTRUCTION_PARAM_MISSING: &str = "instruction-param-missing";
@@ -1574,6 +1576,7 @@ pub const ALL: &[&str] = &[
     INSTRUCTION_VERSION_REJECTED,
     INSTRUCTION_VERSION_STALE,
     INSTRUCTION_EVIDENCE_SHORT,
+    AI_QUOTA_REACHED,
     INSTRUCTION_NOT_ACTIVE,
     INSTRUCTION_PARAM_MISSING,
     INSTRUCTION_PARAM_INVALID,

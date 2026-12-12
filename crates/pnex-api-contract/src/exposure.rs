@@ -427,6 +427,7 @@ pub const EXPOSED: &[&str] = &[
     "instructions_versions_get",
     "instructions_diff",
     "instructions_stats",
+    "instructions_uses",
     "instructions_create",
     "instructions_update",
     "environments_builds_logs",
@@ -746,6 +747,8 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
     (
         "outward: sends a real message or opens a public link",
         &[
+            // The text goes to the LLM provider of the org (ai-instructions.md D1178).
+            "instructions_test",
             "pipelines_items_retry",
             "pipelines_pack_items_retry",
             "notify_notice_settings_set",

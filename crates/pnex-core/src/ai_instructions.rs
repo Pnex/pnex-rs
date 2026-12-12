@@ -148,6 +148,59 @@ pub struct InstructionActivate {
     pub expected_version: i32,
 }
 
+/// What cites an instruction: « Used by » of its page (ai-instructions.md D1178).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct InstructionUses {
+    /// Flows with a node that names it, in the newest or the deployed version.
+    pub flows: Vec<InstructionFlowUse>,
+    /// Agents that pin it, in the current version of their record.
+    pub agents: Vec<InstructionAgentUse>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct InstructionFlowUse {
+    pub id: i64,
+    pub name: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct InstructionAgentUse {
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub id: String,
+    pub name: String,
+    /// Version of the instruction it pins: activating another one does not move it.
+    pub number: i32,
+}
+
+/// Plays one version, draft or active, on values a person typed (D1178).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct InstructionTest {
+    /// Version played.
+    pub number: i32,
+    /// Values of the parameters of a prompt.
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(value_type = Object))]
+    pub params: serde_json::Map<String, serde_json::Value>,
+    /// The task a skill is tried on; a prompt is its own task and takes none.
+    #[serde(default)]
+    pub task: String,
+    /// Data given with the task, as a flow would give its message.
+    #[serde(default)]
+    pub data: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct InstructionTestResult {
+    pub text: String,
+    pub model: String,
+    pub took_ms: u64,
+}
+
 /// A skill an agent runs with, at an activated version.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]

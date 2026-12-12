@@ -13615,6 +13615,28 @@
         ],
         "type": "object"
       },
+      "InstructionAgentUse": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "number": {
+            "description": "Version of the instruction it pins: activating another one does not move it.",
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "number"
+        ],
+        "type": "object"
+      },
       "InstructionCreate": {
         "description": "A new instruction, its text as a first draft. The kind never changes afterwards.",
         "properties": {
@@ -13645,6 +13667,22 @@
         ],
         "type": "object"
       },
+      "InstructionFlowUse": {
+        "properties": {
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
       "InstructionKind": {
         "description": "What an instruction is for (D1171).",
         "enum": [
@@ -13663,6 +13701,53 @@
         },
         "required": [
           "reason"
+        ],
+        "type": "object"
+      },
+      "InstructionTest": {
+        "description": "Plays one version, draft or active, on values a person typed (D1178).",
+        "properties": {
+          "data": {
+            "description": "Data given with the task, as a flow would give its message.",
+            "type": "string"
+          },
+          "number": {
+            "description": "Version played.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "params": {
+            "description": "Values of the parameters of a prompt.",
+            "type": "object"
+          },
+          "task": {
+            "description": "The task a skill is tried on; a prompt is its own task and takes none.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number"
+        ],
+        "type": "object"
+      },
+      "InstructionTestResult": {
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "took_ms": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "text",
+          "model",
+          "took_ms"
         ],
         "type": "object"
       },
@@ -13698,6 +13783,30 @@
         },
         "required": [
           "expected_version"
+        ],
+        "type": "object"
+      },
+      "InstructionUses": {
+        "description": "What cites an instruction: « Used by » of its page (ai-instructions.md D1178).",
+        "properties": {
+          "agents": {
+            "description": "Agents that pin it, in the current version of their record.",
+            "items": {
+              "$ref": "#/components/schemas/InstructionAgentUse"
+            },
+            "type": "array"
+          },
+          "flows": {
+            "description": "Flows with a node that names it, in the newest or the deployed version.",
+            "items": {
+              "$ref": "#/components/schemas/InstructionFlowUse"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "flows",
+          "agents"
         ],
         "type": "object"
       },
@@ -74376,6 +74485,195 @@
           }
         ],
         "summary": "Retouche rate of each version of a skill",
+        "tags": [
+          "instructions"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/instructions/{id}/test": {
+      "post": {
+        "description": "Sends one call to the default LLM of the org with version `number`, draft or active, and returns its text: what a person reads before activating. A prompt takes its `params`; a skill is tried on a `task`. Nothing is stored or activated. Counts in the daily AI quota of the org. Requires `instructions:write`.",
+        "operationId": "instructions_test",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Instruction id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstructionTest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstructionTestResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid` on `task` (`required`, `max_length:<n>`, `not_allowed`); `instruction-param-missing`, `instruction-param-invalid` (args `name`); `ai-not-configured`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `instructions:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`instruction-not-found`, `instruction-version-not-found`"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ai-quota-reached` (args `max`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Try one version of an instruction",
+        "tags": [
+          "instructions"
+        ]
+      }
+    },
+    "/api/v1/instructions/{id}/uses": {
+      "get": {
+        "description": "Flows with an AI text node that names it, in their newest or deployed version, and agents whose record pins it. The flows need `flows:read` and the agents `agents:read`; a list the caller may not read is empty. Requires `instructions:read`.",
+        "operationId": "instructions_uses",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Instruction id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstructionUses"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `instructions:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`instruction-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the flows and agents that use an instruction",
         "tags": [
           "instructions"
         ],

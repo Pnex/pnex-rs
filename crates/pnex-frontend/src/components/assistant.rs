@@ -14,10 +14,14 @@
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
+use pnex_core::ai_instructions::InstructionKind;
 use pnex_core::{AiConversation, AiMessage, AiPageContext, AiSendMessage, AiToolTrace};
 use uuid::Uuid;
 
 use crate::api;
+use crate::components::instruction_picker::{
+    use_active_params, use_instructions, values_given, InstructionOptions, ParamValues,
+};
 use crate::components::ui::BTN_PRIMARY_SM;
 use crate::components::ui::INPUT;
 use crate::state::{ai, toasts};
@@ -167,6 +171,23 @@ pub fn AssistantPanel() -> Element {
 fn AssistantDrawer(on_close: Callback, start_turn: Callback<AiSendMessage>) -> Element {
     let mut input = use_signal(String::new);
     let mut show_list = use_signal(|| false);
+    // Prompt and skill of the next message, by name (D1174): each serves one turn.
+    let mut prompt = use_signal(String::new);
+    let mut skill = use_signal(String::new);
+    let mut values = use_signal(serde_json::Map::new);
+    let prompts = use_instructions(InstructionKind::Prompt);
+    let skills = use_instructions(InstructionKind::Skill);
+    let chosen = prompts.iter().find(|p| p.name == prompt()).cloned();
+    let params = use_active_params(chosen.clone());
+    let ready = chosen.is_none()
+        || params
+            .as_ref()
+            .is_some_and(|p| values_given(p, &values.read()));
+    let prompt_id = chosen.and_then(|p| Uuid::parse_str(&p.id).ok());
+    let skill_id = skills
+        .iter()
+        .find(|s| s.name == skill())
+        .and_then(|s| Uuid::parse_str(&s.id).ok());
     // Thinking bubble: only in the conversation of the turn in flight.
     let thinking = move || SENDING() && SENDING_IN() == CURRENT();
 
@@ -198,11 +219,32 @@ fn AssistantDrawer(on_close: Callback, start_turn: Callback<AiSendMessage>) -> E
     // `confirm`: index of a held write of the latest answer to run (SEC-71).
     let mut send = move |text: String, confirm: Option<u32>| {
         let trimmed = text.trim().to_string();
-        if trimmed.is_empty() || *SENDING.peek() {
+        // A confirmation runs a held action: it carries neither prompt nor skill.
+        let (prompt_id, skill_id) = match confirm {
+            Some(_) => (None, None),
+            None => (prompt_id, skill_id),
+        };
+        if (trimmed.is_empty() && prompt_id.is_none())
+            || *SENDING.peek()
+            || (confirm.is_none() && !ready)
+        {
             return;
         }
-        MESSAGES.write().push(ChatBubble::User(trimmed.clone()));
-        input.set(String::new());
+        let shown = match prompt_id {
+            Some(_) => format!("{}\n{trimmed}", prompt.peek()).trim().to_string(),
+            None => trimmed.clone(),
+        };
+        MESSAGES.write().push(ChatBubble::User(shown));
+        let params = match prompt_id {
+            Some(_) => values.peek().clone(),
+            None => serde_json::Map::new(),
+        };
+        if confirm.is_none() {
+            input.set(String::new());
+            prompt.set(String::new());
+            skill.set(String::new());
+            values.write().clear();
+        }
         *SENDING_IN.write() = CURRENT();
         *SENDING.write() = true;
         // Current page path: the server injects its knowledge card (D142).
@@ -215,9 +257,9 @@ fn AssistantDrawer(on_close: Callback, start_turn: Callback<AiSendMessage>) -> E
             language: Some(crate::i18n::current_tag()),
             page: Some(page),
             confirm,
-            skill_id: None,
-            prompt_id: None,
-            params: serde_json::Map::new(),
+            skill_id,
+            prompt_id,
+            params,
         });
     };
 
@@ -326,6 +368,55 @@ fn AssistantDrawer(on_close: Callback, start_turn: Callback<AiSendMessage>) -> E
                         }
                     }
                     footer { class: "border-t border-gray-200 p-3",
+                        div { class: "mb-2 grid grid-cols-2 gap-2 empty:hidden",
+                            if prompts.iter().any(|p| p.active_number.is_some()) {
+                                select {
+                                    class: "{INPUT} min-w-0",
+                                    aria_label: t!("flows-llm-prompt").to_string(),
+                                    "data-testid": "ai-prompt",
+                                    onchange: move |e| {
+                                        values.write().clear();
+                                        prompt.set(e.value());
+                                    },
+                                    option {
+                                        value: "",
+                                        selected: prompt().is_empty(),
+                                        {t!("ai-prompt-none")}
+                                    }
+                                    InstructionOptions {
+                                        list: prompts.clone(),
+                                        current: prompt(),
+                                        missing: String::new(),
+                                    }
+                                }
+                            }
+                            if skills.iter().any(|s| s.active_number.is_some()) {
+                                select {
+                                    class: "{INPUT} min-w-0",
+                                    aria_label: t!("flows-llm-skill").to_string(),
+                                    "data-testid": "ai-skill",
+                                    onchange: move |e| skill.set(e.value()),
+                                    option {
+                                        value: "",
+                                        selected: skill().is_empty(),
+                                        {t!("ai-skill-none")}
+                                    }
+                                    InstructionOptions {
+                                        list: skills.clone(),
+                                        current: skill(),
+                                        missing: String::new(),
+                                    }
+                                }
+                            }
+                        }
+                        if prompt_id.is_some() {
+                            div { class: "-mx-1 mb-1 max-h-56 space-y-2 overflow-y-auto p-1",
+                                ParamValues {
+                                    params: params.clone().unwrap_or_default(),
+                                    values,
+                                }
+                            }
+                        }
                         textarea {
                             class: "{INPUT} w-full",
                             rows: "2",
@@ -346,7 +437,7 @@ fn AssistantDrawer(on_close: Callback, start_turn: Callback<AiSendMessage>) -> E
                             }
                             button {
                                 class: BTN_PRIMARY_SM,
-                                disabled: SENDING(),
+                                disabled: SENDING() || !ready,
                                 onclick: move |_| {
                                     let text = input();
                                     send(text, None);

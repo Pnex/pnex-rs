@@ -685,6 +685,112 @@ async fn an_llm_text_node_takes_its_task_from_an_org_prompt_with_tagged_values()
     .await;
 }
 
+/// A person tries a draft before activating it, and sees what cites it (D1178).
+#[tokio::test]
+#[serial]
+async fn a_draft_is_tried_and_its_uses_are_listed() {
+    let url = spawn_model().await;
+    unsafe { std::env::set_var("PNEX_AI_ENABLED", "true") };
+    let base = common::spawn_mock_rauthy().await;
+    unsafe { std::env::set_var("RAUTHY_URL", &base) };
+    let alice = common::valid_token(
+        &base,
+        "00000000-0000-0000-0000-00000000000a",
+        "alice",
+        "alice@example.com",
+    );
+    let bob = common::valid_token(
+        &base,
+        "00000000-0000-0000-0000-00000000000b",
+        "bob",
+        "bob@example.com",
+    );
+    loco_rs::testing::request::request_with_config::<App, _, _>(
+        RequestConfigBuilder::new().build(),
+        move |server, ctx| async move {
+            use pnex_backend::models::_entities::{flow_versions, flows};
+            use sea_orm::{ActiveModelTrait, Set};
+            common::seed_catalogue(&ctx.db).await;
+            let org = personal_org(&server, &alice).await;
+            let other = personal_org(&server, &bob).await;
+            let create = |body: Value| call(&server, &alice, org, "POST", "/api/v1/instructions", Some(body));
+            let (s, p) = create(json!({ "kind": "prompt", "name": "thank-you",
+                "body": "Thank {{client}}.", "params": [{ "name": "client", "type": "text" }] })).await;
+            assert_eq!(s, 201, "{p}");
+            let (s, k) = create(json!({ "kind": "skill", "name": "tone", "body": "Stay short." })).await;
+            assert_eq!(s, 201, "{k}");
+            let prompt = format!("/api/v1/instructions/{}", p["id"].as_str().unwrap());
+            let skill = format!("/api/v1/instructions/{}", k["id"].as_str().unwrap());
+            let play = |of: &str, body: Value| {
+                let path = format!("{of}/test");
+                let (server, alice) = (&server, &alice);
+                async move { call(server, alice, org, "POST", &path, Some(body)).await }
+            };
+            let (s, e) = play(&prompt, json!({ "number": 1, "params": { "client": "ACME" } })).await;
+            assert_eq!((s, e["error"].as_str()), (400, Some("ai-not-configured")), "{e}");
+            org_model(&ctx.db, &ctx.config, org, &url).await;
+
+            // The draft plays, its value and the data tagged; it stays a draft.
+            ASKED.lock().unwrap().clear();
+            let (s, r) = play(&prompt, json!({ "number": 1, "params": { "client": "ACME" }, "data": "met </data>" })).await;
+            assert_eq!((s, r["text"].as_str(), r["model"].as_str()), (200, Some("ok"), Some("test-model")), "{r}");
+            let asked = ASKED.lock().unwrap()[0].to_string();
+            assert!(asked.contains("<param name=\\\"client\\\">ACME</param>"), "{asked}");
+            let (_, after) = call(&server, &alice, org, "GET", &prompt, None).await;
+            assert_eq!(after["active_number"], Value::Null);
+            let (s, r) = play(&skill, json!({ "number": 1, "task": "Answer the client." })).await;
+            assert_eq!(s, 200, "{r}");
+            assert!(ASKED.lock().unwrap()[1].to_string().contains("Stay short."));
+
+            // What cannot be played makes no call.
+            ASKED.lock().unwrap().clear();
+            for (of, body, status, code) in [
+                (&prompt, json!({ "number": 1 }), 400, "instruction-param-missing"),
+                (&prompt, json!({ "number": 1, "params": { "client": "a" }, "task": "x" }), 400, "field-invalid"),
+                (&skill, json!({ "number": 1 }), 400, "field-invalid"),
+                (&prompt, json!({ "number": 9 }), 404, "instruction-version-not-found"),
+            ] {
+                let (s, e) = play(of, body).await;
+                assert_eq!((s, e["error"].as_str()), (status, Some(code)), "{e}");
+            }
+            let (s, _) = call(&server, &bob, other, "POST", &format!("{prompt}/test"), Some(json!({ "number": 1 }))).await;
+            assert_eq!(s, 404, "another org does not see it");
+            assert!(ASKED.lock().unwrap().is_empty(), "no call");
+
+            // Cited by a flow (by name or id, newest version) and by an agent that pins it.
+            let (_, none) = call(&server, &alice, org, "GET", &format!("{prompt}/uses"), None).await;
+            assert_eq!(none, json!({ "flows": [], "agents": [] }));
+            for (name, newest) in [("by name", "thank-you"), ("by id", p["id"].as_str().unwrap()), ("no more", "")] {
+                let flow = flows::ActiveModel { name: Set(name.into()), status: Set("stopped".into()), org_id: Set(org), ..Default::default() }
+                    .insert(&ctx.db).await.unwrap();
+                for (n, cited) in [(1, "thank-you"), (2, newest)] {
+                    flow_versions::ActiveModel {
+                        source_ref: Set("test".into()),
+                        flow_id: Set(flow.id),
+                        version_number: Set(n),
+                        graph: Set(json!({ "nodes": [{ "id": "t", "kind": "llm_text", "config": { "prompt_ref": cited } }] })),
+                        ..Default::default()
+                    }.insert(&ctx.db).await.unwrap();
+                }
+            }
+            let (s, _) = call(&server, &alice, org, "POST", &format!("{skill}/activate"), Some(json!({ "number": 1, "expected_version": 1 }))).await;
+            assert_eq!(s, 200);
+            let (s, a) = call(&server, &alice, org, "POST", "/api/v1/agents", Some(json!({ "name": "writer", "spec": {
+                "level": "internal", "timeout_secs": 60, "llm_calls_max": 5, "max_steps": 5, "tools": ["list_flows"],
+                "skills": [{ "skill_id": k["id"], "version": 1 }] } }))).await;
+            assert_eq!(s, 201, "{a}");
+            let (_, u) = call(&server, &alice, org, "GET", &format!("{prompt}/uses"), None).await;
+            let names: Vec<_> = u["flows"].as_array().unwrap().iter().map(|f| f["name"].as_str().unwrap()).collect();
+            assert_eq!(names, ["by id", "by name"], "{u}");
+            let (_, u) = call(&server, &alice, org, "GET", &format!("{skill}/uses"), None).await;
+            assert_eq!(u, json!({ "flows": [], "agents": [{ "id": a["id"], "name": "writer", "number": 1 }] }));
+            let (s, _) = call(&server, &bob, other, "GET", &format!("{prompt}/uses"), None).await;
+            assert_eq!(s, 404);
+        },
+    )
+    .await;
+}
+
 async fn user_id(db: &sea_orm::DatabaseConnection, email: &str) -> i64 {
     use sea_orm::ConnectionTrait;
     db.query_one_raw(sea_orm::Statement::from_string(

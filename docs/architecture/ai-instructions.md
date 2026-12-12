@@ -83,7 +83,7 @@ Un nœud garde le droit d'écrire son prompt sur place. Le bouton « Extraire en
 
 Un agent hébergé reçoit ses compétences dans `/artifacts/in/skills/<nom>.md` et ses prompts rendus dans `/artifacts/in/prompts/<nom>.md` (mode 0444). Un agent interne les lit comme consignes. Chaque run revérifie ses épingles au départ.
 
-Une fiche montre « Utilisé par » : les flows et les agents qui la citent. Elle compte aussi les appels de l'assistant et du MCP par version (`…/stats`, D1142).
+Une fiche montre « Utilisé par » : les flows et les agents qui la citent. Une compétence ou un prompt épinglé par un agent porte la version épinglée. La fiche compte aussi les appels de l'assistant et du MCP par version (`…/stats`, D1142).
 
 ### 3.4 Apprentissage
 
@@ -111,7 +111,7 @@ Un pack livre des instructions dans sa section `instructions:`. L'installation c
 
 ## 5. Décisions
 
-Choix de Shan du 2026-12-11 : un seul objet avec une sorte, et un groupe « IA » dans le menu. Les quatre usages et les packs entrent dans le premier lot. Statut : acceptées. D1171, D1172, D1173 et D1177 sont codées le 2026-12-11. D1174 est codée pour `llm_text`, le chat, MCP et les agents. D1175 et D1176 sont codées. D1178 est codée en partie (§7).
+Choix de Shan du 2026-12-11 : un seul objet avec une sorte, et un groupe « IA » dans le menu. Les quatre usages et les packs entrent dans le premier lot. Statut : acceptées. D1171, D1172, D1173 et D1177 sont codées le 2026-12-11. D1174 est codée pour `llm_text`, le chat, MCP et les agents. D1175 et D1176 sont codées. D1178 est codée.
 
 ### D1171 — Prompt et compétence sont deux sortes d'une même instruction
 
@@ -153,11 +153,12 @@ Décisions reprises de `agents.md` : D711, D770–D774 (compétences V1), D1139 
 |---|---|---|---|
 | `GET /api/v1/instructions` | liste, filtres `kind`, `label`, `search` | `instructions:read` | exposé |
 | `POST /api/v1/instructions` | crée, premier texte en brouillon | `instructions:write` | exposé |
-| `GET /api/v1/instructions/{id}` | une instruction ; « Utilisé par » reste à coder | `instructions:read` | exposé |
+| `GET /api/v1/instructions/{id}` | une instruction | `instructions:read` | exposé |
 | `PATCH /api/v1/instructions/{id}` | `body` ou `params` font un nouveau brouillon, `expected_version` | `instructions:write` | exposé |
 | `POST /api/v1/instructions/{id}/activate` | `number`, `expected_version` | `instructions:write` | exclu (sign-off) |
 | `POST /api/v1/instructions/{id}/versions/{number}/reject` | `{reason}` | `instructions:write` | exclu (sign-off) |
-| `POST /api/v1/instructions/{id}/test` (à coder) | joue une version avec `params` et `data` | `instructions:write` | exclu (sortant) |
+| `GET /api/v1/instructions/{id}/uses` | flows et agents qui la citent ; chaque liste demande aussi `flows:read` ou `agents:read` | `instructions:read` | exposé |
+| `POST /api/v1/instructions/{id}/test` | joue une version avec `params` et `data`, ou une compétence sur une `task` ; n'enregistre rien | `instructions:write` | exclu (sortant) |
 | `GET /api/v1/instructions/{id}/versions`, `…/versions/{number}`, `…/diff`, `…/stats` | versions avec leurs `params`, diff, taux de retouche (D1142) | `instructions:read` | exposé |
 | `DELETE /api/v1/instructions/{id}` | supprime | `agents:delete` | exclu (destructif) |
 
@@ -205,6 +206,8 @@ instructions:
       Write the follow-up mail for {{client}}.
 ```
 
+Un test au-delà du quota du jour donne `ai-quota-reached` (429).
+
 Codes d'erreur : `instruction-not-found`, `instruction-version-not-found`, `instruction-name-taken`, `instruction-version-conflict`, `instruction-secret`, `instruction-not-active`, `instruction-version-rejected`, `instruction-version-stale`, `instruction-evidence-short`. Ils remplacent les codes `agent-skill-*` et `skill-*`. Le rendu donne `instruction-param-missing` et `instruction-param-invalid` (`args.name`). Un texte et des paramètres qui ne concordent pas donnent `field-invalid` (`body` : `unknown_param:<nom>`, `params` : `unused:<nom>`, `invalid:<nom>`, `duplicate:<nom>`, `not_allowed`).
 
 Code : `pnex_core::ai_instructions`, `services/ai_instructions.rs`, `controllers/ai_instructions.rs`, migration 000214, tests `tests/ai_instructions.rs` et `tests/skill_learning.rs`. La CLI dit `pnex instructions <action>`.
@@ -220,11 +223,11 @@ Lots, chacun avec le contrat OpenAPI, l'IAM, le MCP, les clés `.ftl`, la fiche 
    - Codé le 2026-12-11 : un message de l'assistant porte `prompt_id` et `params` (route du chat). Un refus donne `field-invalid` sur `prompt_id` (`not_found`, `not_active`) ou `params` (`required:<nom>`, `invalid:<nom>`, `not_allowed`).
    - Codé le 2026-12-11 : `prompts/list` donne les paramètres d'un prompt comme `arguments`. `prompts/get` rend leurs valeurs, avec `PARAM_RULE` en tête.
    - Codé le 2026-12-11 : la fiche d'un agent épingle des prompts (`spec.prompts`, avec `params`). Le serveur vérifie l'épingle à l'enregistrement, au lancement et dans l'état de préparation. Un refus donne `field-invalid` sur `spec.prompts`. Un agent hébergé reçoit l'entrée `prompts`, et un agent interne lit les prompts dans ses consignes.
-   - À coder : `vision_caption`, une valeur donnée au lancement d'un run, puis les sélecteurs du chat (lot 6).
+   - À coder : `vision_caption`, une valeur donnée au lancement d'un run.
 4. Codé le 2026-12-11 : apprentissage des prompts. La marque liste chaque version de l'appel, l'agent qui apprend nomme un prompt ou une compétence, et le rejeu suit la sorte du brouillon.
 5. Codé le 2026-12-12 : section `instructions:` d'un pack, proposition à la montée, `blocked_by`. Aucun pack livré ne porte encore d'instruction.
 6. Écran :
    - Codé le 2026-12-12 : groupe « IA », pages `/prompts` et `/skills`, lignes du lexique et leur garde. Les paramètres d'un prompt suivent les `{{nom}}` de son texte. Le nœud Texte IA choisit un prompt et donne une valeur par paramètre. « Extraire en prompt » crée un brouillon, et le nœud garde son texte.
-   - À coder : « Utilisé par », bouton Tester, sélecteurs du chat, page du guide.
+   - Codé le 2026-12-12 : bouton Tester (il joue la dernière version enregistrée), panneau « Utilisé par », sélecteurs Prompt et Compétence du chat (ils valent pour un seul message), page du guide.
 
 Le nœud `media_fuse` n'a pas de prompt écrit par l'auteur du flow. Son texte vient du moteur, donc il ne cite pas d'instruction.

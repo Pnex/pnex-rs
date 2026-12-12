@@ -1,6 +1,9 @@
 use super::helpers::*;
 use super::*;
 
+use crate::components::instruction_picker::{
+    use_active_params, use_instructions, InstructionOptions,
+};
 use crate::components::ui::FIELD_LABEL;
 use pnex_core::ai_instructions::{Instruction, InstructionKind};
 use pnex_core::vision_ai::{
@@ -114,41 +117,6 @@ fn ProviderField(
     }
 }
 
-/// The prompts or the skills of the org (none without the right to read them).
-fn use_instructions(kind: InstructionKind) -> Vec<Instruction> {
-    let list = use_resource(move || async move {
-        if !crate::state::access::can("instructions:read") {
-            return None;
-        }
-        crate::api::ai_instructions::list(kind, 200, 0, "", "")
-            .await
-            .ok()
-    });
-    let rows = list.value().read().clone().flatten();
-    rows.map(|p| p.results).unwrap_or_default()
-}
-
-/// Options of a prompt or skill select. Stored by name, which never changes; a name no
-/// longer in the org stays shown, the call fails. A draft alone cannot be chosen.
-#[component]
-fn InstructionOptions(list: Vec<Instruction>, current: String, missing: String) -> Element {
-    let gone = !current.is_empty() && !list.iter().any(|s| s.name == current);
-    rsx! {
-        for s in list {
-            option {
-                key: "{s.id}",
-                value: "{s.name}",
-                selected: current == s.name,
-                disabled: s.active_number.is_none(),
-                "{s.name}"
-            }
-        }
-        if gone {
-            option { value: "{current}", selected: true, {missing} }
-        }
-    }
-}
-
 /// Skill whose active version guides the text (flow-engine.md D1137).
 #[component]
 fn SkillField(current: String, can_write: bool, on_pick: EventHandler<String>) -> Element {
@@ -184,19 +152,7 @@ fn PromptField(mut cx: EditorCx, config: LlmTextConfig, can_write: bool) -> Elem
         .iter()
         .find(|p| p.name == config.prompt_ref || p.id == config.prompt_ref)
         .cloned();
-    // The parameters of the version the call uses: the active one, not a newer draft.
-    let params = use_resource(use_reactive((&chosen,), |(chosen,)| async move {
-        let chosen = chosen?;
-        let versions = crate::api::ai_instructions::versions(&chosen.id)
-            .await
-            .ok()?;
-        versions
-            .results
-            .into_iter()
-            .find(|v| Some(v.number) == chosen.active_number)
-            .map(|v| v.params)
-    }));
-    let params = params.value().read().clone().flatten().unwrap_or_default();
+    let params = use_active_params(chosen.clone()).unwrap_or_default();
     let current = chosen
         .as_ref()
         .map_or(config.prompt_ref.clone(), |p| p.name.clone());

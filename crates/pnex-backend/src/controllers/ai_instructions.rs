@@ -10,8 +10,8 @@ use axum::Json;
 use loco_rs::controller::format;
 use loco_rs::prelude::*;
 use pnex_core::ai_instructions::{
-    Instruction, InstructionActivate, InstructionCreate, InstructionReject, InstructionUpdate,
-    InstructionVersion,
+    Instruction, InstructionActivate, InstructionCreate, InstructionKind, InstructionReject,
+    InstructionTest, InstructionTestResult, InstructionUpdate, InstructionUses, InstructionVersion,
 };
 use pnex_core::err_codes;
 use pnex_core::text_diff::TextDiff;
@@ -30,6 +30,8 @@ pub fn routes() -> Routes {
         .add("/instructions/{id}/versions/{number}", get(version))
         .add("/instructions/{id}/diff", get(diff))
         .add("/instructions/{id}/stats", get(stats))
+        .add("/instructions/{id}/uses", get(uses))
+        .add("/instructions/{id}/test", post(test))
         .add("/instructions/{id}/activate", post(activate))
         .add("/instructions/{id}/versions/{number}/reject", post(reject))
 }
@@ -38,7 +40,8 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
     #[openapi(
         paths(
-            list, create, one, update, remove, versions, version, diff, activate, reject, stats
+            list, create, one, update, remove, versions, version, diff, activate, reject, stats,
+            uses, test
         ),
         components(schemas(
             Instruction,
@@ -47,6 +50,9 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             InstructionVersion,
             InstructionActivate,
             InstructionReject,
+            InstructionUses,
+            InstructionTest,
+            InstructionTestResult,
             pnex_core::ai_instructions::SkillPin,
             pnex_core::ai_instructions::PromptPin,
             pnex_core::revisions::InstructionVersionStats,
@@ -517,4 +523,146 @@ async fn stats(
         .await
         .map_err(Error::DB)?;
     format::json(pnex_core::revisions::SkillStats { versions })
+}
+
+/// `GET /api/v1/instructions/{id}/uses`
+#[utoipa::path(
+    get,
+    path = "/api/v1/instructions/{id}/uses",
+    tag = "instructions",
+    operation_id = "instructions_uses",
+    summary = "List the flows and agents that use an instruction",
+    description = "Flows with an AI text node that names it, in their newest or deployed version, and agents whose record pins it. The flows need `flows:read` and the agents `agents:read`; a list the caller may not read is empty. Requires `instructions:read`.",
+    params(("id" = String, Path, format = "uuid", description = "Instruction id (UUID)")),
+    responses(
+        (status = 200, body = InstructionUses),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`instruction-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn uses(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<Uuid>,
+) -> Result<Response> {
+    let of = match ai_instructions::get(&ctx.db, org.org.id, id).await {
+        Ok(of) => of,
+        Err(e) => return skill_error(e),
+    };
+    let mut uses = ai_instructions::uses(&ctx.db, org.org.id, &of)
+        .await
+        .map_err(Error::DB)?;
+    if !org.can("flows:read") {
+        uses.flows.clear();
+    }
+    if !org.can("agents:read") {
+        uses.agents.clear();
+    }
+    format::json(uses)
+}
+
+/// `POST /api/v1/instructions/{id}/test`
+#[utoipa::path(
+    post,
+    path = "/api/v1/instructions/{id}/test",
+    tag = "instructions",
+    operation_id = "instructions_test",
+    summary = "Try one version of an instruction",
+    description = "Sends one call to the default LLM of the org with version `number`, draft or active, and returns its text: what a person reads before activating. A prompt takes its `params`; a skill is tried on a `task`. Nothing is stored or activated. Counts in the daily AI quota of the org. Requires `instructions:write`.",
+    params(("id" = String, Path, format = "uuid", description = "Instruction id (UUID)")),
+    request_body = InstructionTest,
+    responses(
+        (status = 200, body = InstructionTestResult),
+        (status = 400, description = "`field-invalid` on `task` (`required`, `max_length:<n>`, `not_allowed`); `instruction-param-missing`, `instruction-param-invalid` (args `name`); `ai-not-configured`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`instruction-not-found`, `instruction-version-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 429, description = "`ai-quota-reached` (args `max`)", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn test(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<Uuid>,
+    Json(body): Json<InstructionTest>,
+) -> Result<Response> {
+    use crate::services::flow_ai::{self, FlowAiError};
+    use pnex_core::vision_ai::{LlmTextRequest, LLM_PROMPT_MAX};
+
+    let org_id = org.org.id;
+    let of = match ai_instructions::get(&ctx.db, org_id, id).await {
+        Ok(of) => of,
+        Err(e) => return skill_error(e),
+    };
+    let v = match ai_instructions::version(&ctx.db, org_id, id, body.number).await {
+        Ok(v) => v,
+        Err(e) => return skill_error(e),
+    };
+    let task = body.task.trim();
+    match of.kind {
+        InstructionKind::Prompt if !task.is_empty() => {
+            return Ok(super::field_error("task", "not_allowed"))
+        }
+        InstructionKind::Skill if task.is_empty() => {
+            return Ok(super::field_error("task", "required"))
+        }
+        InstructionKind::Skill if task.chars().count() > LLM_PROMPT_MAX => {
+            return Ok(super::field_error(
+                "task",
+                &format!("max_length:{LLM_PROMPT_MAX}"),
+            ))
+        }
+        _ => {}
+    }
+    let played = Some(ai_instructions::ActiveInstruction {
+        id,
+        name: of.name,
+        number: v.number,
+        body: v.body,
+        params: v.params,
+    });
+    let (skill, org_prompt) = match of.kind {
+        InstructionKind::Skill => (played, None),
+        InstructionKind::Prompt => (None, played),
+    };
+    let req = LlmTextRequest {
+        org_id,
+        prompt: task.to_string(),
+        prompt_ref: String::new(),
+        params: body.params,
+        skill: String::new(),
+        data: serde_json::Value::String(body.data),
+        language: String::new(),
+        max_chars: 4000,
+        provider_id: None,
+        // shortcut: counted under flow 0, like the replay (D1141), until it gets its own
+        // usage source.
+        flow_id: 0,
+        node_id: "instruction-test".into(),
+    };
+    match flow_ai::write(&ctx, &req, skill, org_prompt).await {
+        Ok(r) => format::json(InstructionTestResult {
+            text: r.text,
+            model: r.model,
+            took_ms: r.took_ms,
+        }),
+        Err(e) => Err(match e {
+            FlowAiError::Ai(e) => e.into(),
+            FlowAiError::NotConfigured => crate::services::ai::AiError::NotConfigured.into(),
+            FlowAiError::Param { code, name } => super::coded_error(
+                StatusCode::BAD_REQUEST,
+                code,
+                "A parameter of the prompt has no value, or one of the wrong type.",
+                Some(serde_json::json!({ "name": name })),
+            ),
+            FlowAiError::Quota(max) => super::coded_error(
+                StatusCode::TOO_MANY_REQUESTS,
+                err_codes::AI_QUOTA_REACHED,
+                "The org reached its daily cap of model calls.",
+                Some(serde_json::json!({ "max": max.to_string() })),
+            ),
+            e => super::coded_error(StatusCode::CONFLICT, e.code(), e.to_string(), None),
+        }),
+    }
 }

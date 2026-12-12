@@ -12,8 +12,8 @@ use std::collections::BTreeMap;
 
 use pnex_core::ai_instructions::{
     body_error, name_error, reason_error, template_error, Instruction, InstructionActivate,
-    InstructionCreate, InstructionKind, InstructionRule, InstructionUpdate, InstructionVersion,
-    PromptPin, SkillPin, DESCRIPTION_MAX,
+    InstructionAgentUse, InstructionCreate, InstructionFlowUse, InstructionKind, InstructionRule,
+    InstructionUpdate, InstructionUses, InstructionVersion, PromptPin, SkillPin, DESCRIPTION_MAX,
 };
 use pnex_core::environments::holds_a_secret;
 use pnex_core::named_query::NamedParam;
@@ -1142,6 +1142,72 @@ fn rendered(
         .and_then(|v| serde_json::from_value(v).ok())
         .unwrap_or_default();
     pnex_core::ai_instructions::render(&body, &params, given)
+}
+
+/// The flows and agents that cite an instruction (D1178). A flow names it by its name or
+/// its id, in the newest or the deployed version; an agent pins its id.
+pub async fn uses(
+    db: &DatabaseConnection,
+    org_id: i64,
+    of: &Instruction,
+) -> Result<InstructionUses, DbErr> {
+    let (node_key, list, pin_key) = match of.kind {
+        InstructionKind::Skill => ("skill", "skills", "skill_id"),
+        InstructionKind::Prompt => ("prompt_ref", "prompts", "prompt_id"),
+    };
+    let flows = db
+        .query_all_raw(stmt(
+            "SELECT DISTINCT f.id, f.name FROM flows f \
+             JOIN flow_versions v ON v.flow_id = f.id AND (v.id = f.deployed_version_id \
+               OR v.version_number = (SELECT max(x.version_number) FROM flow_versions x \
+                                      WHERE x.flow_id = f.id)) \
+             CROSS JOIN LATERAL jsonb_array_elements(coalesce(v.graph->'nodes', '[]'::jsonb)) n \
+             WHERE f.org_id = $1 AND n->>'kind' = 'llm_text' \
+               AND btrim(n->'config'->>$2) IN ($3, $4) ORDER BY f.name",
+            vec![
+                org_id.into(),
+                node_key.into(),
+                of.name.clone().into(),
+                of.id.clone().into(),
+            ],
+        ))
+        .await?;
+    let agents = db
+        .query_all_raw(stmt(
+            "SELECT a.id, a.name, (p->>'version')::int AS number FROM agents a \
+             JOIN agent_versions av ON av.agent_id = a.id \
+               AND av.number = (SELECT max(x.number) FROM agent_versions x WHERE x.agent_id = a.id) \
+             CROSS JOIN LATERAL jsonb_array_elements(coalesce(av.spec->$2, '[]'::jsonb)) p \
+             WHERE a.org_id = $1 AND p->>$3 = $4 ORDER BY a.name",
+            vec![
+                org_id.into(),
+                list.into(),
+                pin_key.into(),
+                of.id.clone().into(),
+            ],
+        ))
+        .await?;
+    Ok(InstructionUses {
+        flows: flows
+            .iter()
+            .map(|r| {
+                Ok(InstructionFlowUse {
+                    id: r.try_get("", "id")?,
+                    name: r.try_get("", "name")?,
+                })
+            })
+            .collect::<Result<_, DbErr>>()?,
+        agents: agents
+            .iter()
+            .map(|r| {
+                Ok(InstructionAgentUse {
+                    id: r.try_get::<Uuid>("", "id")?.to_string(),
+                    name: r.try_get("", "name")?,
+                    number: r.try_get("", "number")?,
+                })
+            })
+            .collect::<Result<_, DbErr>>()?,
+    })
 }
 
 /// The skills or the prompts of a run, `(name, text)`, from the version of the agent it was

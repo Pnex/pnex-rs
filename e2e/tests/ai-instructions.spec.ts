@@ -63,6 +63,68 @@ test.describe('ai instructions', { tag: '@agents' }, () => {
     expect(pageErrors).toEqual([]);
   });
 
+  test('a draft is tried, its uses are listed, and the chat takes it', async ({ app, page, api, prefix, capture, pageErrors }) => {
+    const name = `${slug(prefix)}-${Date.now().toString(36)}`;
+    const made = await api.post('/instructions', {
+      kind: 'prompt', name, body: 'Write to {{client}}.', params: [{ name: 'client', type: 'text' }],
+    });
+    const flow = await api.post('/flows', {
+      name: `${prefix} cites`,
+      graph: {
+        nodes: [
+          { id: 'tick', kind: 'inject', config: { once_delay_secs: 1 }, outputs: [{ port: 0, targets: ['ai'] }] },
+          { id: 'ai', kind: 'llm_text', config: { prompt_ref: name, params: { client: 'ACME' } } },
+        ],
+      },
+    });
+    // The LLM alone is mocked: its answer carries markup that must show as text.
+    const tried: any[] = [];
+    await page.route(`**/api/v1/instructions/${made.id}/test`, (route) => {
+      tried.push(route.request().postDataJSON());
+      return route.fulfill({ json: { text: 'Dear <b>ACME</b>,\n' + 'a long answer '.repeat(200), model: 'mock', took_ms: 12 } });
+    });
+    await app.goto(`/prompts?id=${made.id}`);
+    const uses = page.getByTestId('instruction-uses');
+    await expect(uses.getByRole('link', { name: flow.name })).toBeVisible();
+    await page.getByRole('button', { name: app.t('instructions-test'), exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    const run = dialog.getByRole('button', { name: app.t('instructions-test-run') });
+    await expect(run).toBeDisabled();
+    await dialog.getByLabel('client').fill('ACME');
+    await run.click();
+    await expect(dialog.getByTestId('instruction-test-result')).toContainText('Dear <b>ACME</b>,');
+    expect(tried).toEqual([{ number: 1, params: { client: 'ACME' }, task: '', data: '' }]);
+    await capture('prompts-test', { caption: 'Prompts: a version tried before it is activated' });
+    await dialog.getByRole('button', { name: app.t('common-cancel') }).click();
+    // An unsaved change is never what plays.
+    await page.getByRole('textbox', { name: app.t('agents-skill-field-body') }).fill('Write to {{client}} now.');
+    await expect(page.getByRole('button', { name: app.t('instructions-test'), exact: true })).toBeDisabled();
+
+    await api.post(`/instructions/${made.id}/activate`, { number: 1, expected_version: 1 });
+    const conversation = { id: '6f1c7a52-6a7e-4d0a-9d55-2a8d3c1b9e02', title: 'e2e', created_at: '2026-10-08T10:00:00Z', last_message_at: '2026-10-08T10:00:00Z' };
+    await page.route('**/api/v1/ai/status', (r) => r.fulfill({ json: { enabled: true, configured: true, provider_name: 'mock' } }));
+    await page.route('**/api/v1/ai/conversations', (r) => (r.request().method() === 'POST' ? r.fulfill({ json: conversation }) : r.fallback()));
+    await page.route(`**/api/v1/ai/conversations/${conversation.id}`, (r) => r.fulfill({ json: { conversation, messages: [] } }));
+    const sent: any[] = [];
+    await page.route(`**/api/v1/ai/conversations/${conversation.id}/messages`, (r) => {
+      sent.push(r.request().postDataJSON());
+      return r.fulfill({ json: { answer: 'done', tool_trace: [], conversation } });
+    });
+    await app.goto('/devices');
+    await page.getByRole('button', { name: app.t('ai-title') }).click();
+    await page.getByTestId('ai-prompt').selectOption(name);
+    const send = page.getByRole('button', { name: app.t('ai-send'), exact: true });
+    await expect(send).toBeDisabled();
+    await page.getByLabel('client').fill('ACME');
+    await capture('assistant-prompt', { caption: 'Assistant: a prompt and its values make the message' });
+    await send.click();
+    await expect(page.getByText('done', { exact: true })).toBeVisible();
+    expect(sent.map((m) => [m.prompt_id, m.params, m.content])).toEqual([[made.id, { client: 'ACME' }, '']]);
+    // One message only: the next one starts clean.
+    await expect(page.getByTestId('ai-prompt')).toHaveValue('');
+    expect(pageErrors).toEqual([]);
+  });
+
   test('worst realistic values stay readable on a phone', async ({ app, page, api, prefix, capture, pageErrors }) => {
     const tag = Date.now().toString(36);
     const long = `${slug(prefix)}-${tag}-customer-follow-up-after-trade-show-visit`.slice(0, 60);
