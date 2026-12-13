@@ -9554,7 +9554,7 @@ dependencies = [
 
 [[package]]
 name = "pnex-flow-core"
-version = "5.0.9"
+version = "5.0.10-beta.1"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -9598,7 +9598,7 @@ dependencies = [
 
 [[package]]
 name = "pnex-flow-macro"
-version = "5.0.9"
+version = "5.0.10-beta.1"
 dependencies = [
  "proc-macro2",
  "quote",
