@@ -1324,7 +1324,8 @@ impl Sink for DatasetSink<'_> {
     ) -> Result<super::Row, Failure> {
         use super::connector;
         let kept = connector::kept(self.db, self.org, self.pipeline, &c.as_).await;
-        let (file, next) = connector::read(self.db, self.org, c, kept, slices).await?;
+        let (file, next) =
+            connector::read(self.db, self.org, self.pipeline, c, kept, slices).await?;
         if let Some(next) = next {
             self.cursors.push((c.as_.clone(), next));
         }

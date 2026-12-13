@@ -19,7 +19,6 @@ pnex-node-ui-control = { workspace = true }
 pnex-node-weather = { workspace = true }
 pnex-node-coolprop = { workspace = true }
 pnex-node-notify = { workspace = true }
-pnex-node-http-fetch = { workspace = true }
 pnex-node-camera = { workspace = true }
 pnex-node-events = { workspace = true }
 pnex-node-vision = { workspace = true }

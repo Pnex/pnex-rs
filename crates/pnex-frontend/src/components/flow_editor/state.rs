@@ -2,12 +2,12 @@
 //! goes through these pure (tested) functions, never inline in the
 //! RSX.
 
+use pnex_core::named_query::node::DirectTarget;
 use pnex_core::{
     CalcConfig, CameraSourceConfig, CoolPropConfig, DebugConfig, DeviceReadConfig,
     DeviceWriteConfig, DisplayConfig, FlowGraph, FlowNode, FlowNodeKind, FlowWiring,
-    FunctionNodeConfig, HttpFetchNodeConfig, InjectConfig, JsonMergeConfig, JsonSplitConfig,
-    MetricConfig, NotifyNodeConfig, Position, RegPidConfig, RegTtConfig, ValueConfig,
-    VideoRecordConfig,
+    FunctionNodeConfig, InjectConfig, JsonMergeConfig, JsonSplitConfig, MetricConfig,
+    NotifyNodeConfig, Position, RegPidConfig, RegTtConfig, ValueConfig, VideoRecordConfig,
 };
 
 /// Palette entry: kind + i18n labels + icon colour.
@@ -26,7 +26,7 @@ pub enum PaletteKind {
     RegPid,
     PnexNotify,
     MailSend,
-    HttpFetch,
+    NamedRequest,
     Function,
     JsonSplit,
     JsonMerge,
@@ -169,10 +169,10 @@ pub fn make_node(id: &str, kind: PaletteKind, pos: Position) -> FlowNode {
                 config: NotifyNodeConfig::default(),
             },
             // Typed but deliberately incomplete config: the banner's
-            // `http_fetch_url_missing` violation guides the input
+            // `named_request_unset` violation guides the input
             // (device/calc/notify pattern).
-            PaletteKind::HttpFetch => FlowNodeKind::HttpFetch {
-                config: HttpFetchNodeConfig::default(),
+            PaletteKind::NamedRequest => FlowNodeKind::NamedRequest {
+                config: Default::default(),
             },
             // Typed but deliberately incomplete config: the banner's
             // `fn_not_selected` violation guides the input (device/calc pattern).
@@ -377,19 +377,19 @@ pub fn make_node(id: &str, kind: PaletteKind, pos: Position) -> FlowNode {
 /// change; anything edited meanwhile is kept.
 pub fn adopt_stored_secrets(current: &mut FlowGraph, stored: &FlowGraph) {
     for node in &mut current.nodes {
-        let FlowNodeKind::HttpFetch { config } = &mut node.kind else {
+        let Some(target) = direct_target_mut(&mut node.kind) else {
             continue;
         };
-        let Some(FlowNodeKind::HttpFetch { config: saved }) = stored
+        let Some(saved) = stored
             .nodes
             .iter()
             .find(|n| n.id == node.id)
-            .map(|n| &n.kind)
+            .and_then(|n| direct_target(&n.kind))
         else {
             continue;
         };
         let saved_slots = saved.secret_slots();
-        for (field, slot) in config.secret_slots_mut() {
+        for (field, slot) in target.secret_slots_mut() {
             if !matches!(slot, pnex_core::SecretSlot::Value(_)) {
                 continue;
             }
@@ -399,6 +399,20 @@ pub fn adopt_stored_secrets(current: &mut FlowGraph, stored: &FlowGraph) {
                 *slot = pnex_core::SecretSlot::Ref(*id);
             }
         }
+    }
+}
+
+fn direct_target(kind: &FlowNodeKind) -> Option<&DirectTarget> {
+    match kind {
+        FlowNodeKind::NamedRequest { config } => config.inline.as_ref()?.target.as_ref(),
+        _ => None,
+    }
+}
+
+fn direct_target_mut(kind: &mut FlowNodeKind) -> Option<&mut DirectTarget> {
+    match kind {
+        FlowNodeKind::NamedRequest { config } => config.inline.as_mut()?.target.as_mut(),
+        _ => None,
     }
 }
 

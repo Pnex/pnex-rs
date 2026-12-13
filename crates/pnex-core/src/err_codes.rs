@@ -868,6 +868,8 @@ pub const NAMED_REQUEST_VERSION_CONFLICT: &str = "named-request-version-conflict
 pub const NAMED_REQUEST_CONNECTOR_MISSING: &str = "named-request-connector-missing";
 /// One page alone is past what a query gives (args `rows`, `bytes`).
 pub const NAMED_REQUEST_PAGE_TOO_LARGE: &str = "named-request-page-too-large";
+/// A deployed flow plays it (args `flow`).
+pub const NAMED_REQUEST_IN_USE: &str = "named-request-in-use";
 /// The query names a table or an object type that does not exist (`args.table`).
 pub const ANALYSIS_TABLE_UNKNOWN: &str = "analysis-table-unknown";
 /// The query is not one read-only statement the engine accepts (`args.reason`).
@@ -1540,6 +1542,7 @@ pub const ALL: &[&str] = &[
     NAMED_REQUEST_VERSION_CONFLICT,
     NAMED_REQUEST_CONNECTOR_MISSING,
     NAMED_REQUEST_PAGE_TOO_LARGE,
+    NAMED_REQUEST_IN_USE,
     ANALYSIS_TABLE_UNKNOWN,
     ANALYSIS_SQL_INVALID,
     ANALYSIS_TIMEOUT,

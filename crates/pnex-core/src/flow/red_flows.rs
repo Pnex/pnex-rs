@@ -631,17 +631,14 @@ pub fn to_red_flows_json_with(
                 "pnex_version": meta.version_number,
                 "pnex_org_id": meta.org_id,
             }),
-            FlowNodeKind::HttpFetch { config } => serde_json::json!({
-                "type": "pnex-http-fetch",
-                "url": config.url,
-                "method": config.method,
-                "headers": config.headers,
-                "auth": config.auth,
-                "proxy": config.proxy,
-                "timeout_secs": config.timeout_secs,
-                "body": config.body,
+            // The backend reads the request in the deployed graph: neither its address
+            // nor its secrets reach the runtime.
+            FlowNodeKind::NamedRequest { config } => serde_json::json!({
+                "type": "pnex-named-request",
+                "params": config.params,
+                "after": config.after,
+                "output": config.output,
                 "on_error": config.on_error,
-                "url_from_msg": config.url_from_msg,
                 "pnex_node_id": n.id,
                 "pnex_flow_id": meta.flow_id,
                 "pnex_version": meta.version_number,

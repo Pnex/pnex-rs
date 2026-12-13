@@ -25,6 +25,7 @@ pub fn routes() -> Routes {
         .prefix("/api/v1")
         .add("/named-requests", get(list).post(create))
         .add("/named-requests/copy", post(copy))
+        .add("/external-calls", get(calls))
         .add(
             "/named-requests/{request}",
             get(one).put(update).patch(set_folder).delete(remove),
@@ -35,7 +36,9 @@ pub fn routes() -> Routes {
 
 pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
-    #[openapi(paths(list, one, create, copy, update, set_folder, remove, versions, test))]
+    #[openapi(paths(
+        list, one, create, copy, update, set_folder, remove, versions, test, calls
+    ))]
     struct Doc;
     <Doc as utoipa::OpenApi>::openapi()
 }
@@ -69,6 +72,12 @@ fn request_error(e: RequestError) -> Result<Response> {
             err_codes::NAMED_REQUEST_VERSION_CONFLICT,
             "The request changed since it was read; reload it.",
             Some(serde_json::json!({ "current": current })),
+        ),
+        RequestError::InUse { name } => super::coded_error(
+            StatusCode::CONFLICT,
+            err_codes::NAMED_REQUEST_IN_USE,
+            "A deployed flow or a pipeline plays this request.",
+            Some(serde_json::json!({ "name": name })),
         ),
         RequestError::Db(e) => {
             tracing::error!(error = %e, "named request database error");
@@ -119,15 +128,6 @@ fn org_request(id: &str) -> Result<Uuid> {
     })
 }
 
-#[derive(serde::Deserialize, utoipa::IntoParams)]
-#[into_params(parameter_in = Query)]
-struct PageQuery {
-    #[param(value_type = Option<i64>)]
-    limit: Option<String>,
-    #[param(value_type = Option<i64>)]
-    offset: Option<String>,
-}
-
 /// `GET /api/v1/named-requests`
 #[utoipa::path(
     get,
@@ -135,10 +135,11 @@ struct PageQuery {
     tag = "named-requests",
     operation_id = "named_requests_list",
     summary = "List the named requests on connectors",
-    description = "The requests the org saved and those of its installed packs, by folder then name (pipelines.md D1160, D1233). A pack's request has `pack` and no `version`: it follows its pack. Requires `named-requests:run`. Paginated (`limit`/`offset`).",
-    params(PageQuery),
+    description = "The requests the org saved and those of its installed packs, by folder then name (pipelines.md D1160, D1233). A pack's request has `pack` and no `version`: it follows its pack. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `label` (D218, the requests of the org only) and `search`.",
+    params(pagination::LabeledPageQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<pnex_core::named_query::NamedRequestView>),
+        (status = 400, description = "Invalid `label` filter", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -146,11 +147,29 @@ struct PageQuery {
 async fn list(
     State(ctx): State<AppContext>,
     org: OrgContext,
-    Query(q): Query<PageQuery>,
+    Query(q): Query<pagination::LabeledPageQuery>,
 ) -> Result<Response> {
-    let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
+    let page = q.page();
+    let kind = pnex_core::resources::KIND_NAMED_REQUEST;
+    let only = match q.uuids(&ctx.db, org.org.id, kind).await {
+        Ok(only) => only,
+        Err(resp) => return Ok(resp),
+    };
+    let labelled = q.label.as_deref().is_some_and(|l| !l.trim().is_empty());
+    let term = q
+        .search
+        .as_deref()
+        .unwrap_or_default()
+        .trim()
+        .to_lowercase();
     match named_requests::list(&ctx.db, org.org.id).await {
-        Ok(all) => {
+        Ok(mut all) => {
+            all.retain(|r| match (&only, Uuid::parse_str(&r.id)) {
+                (Some(only), Ok(id)) => only.contains(&id),
+                // A pack's request carries no label of the org.
+                (_, Err(_)) => !labelled && r.query.name.to_lowercase().contains(&term),
+                (None, Ok(_)) => true,
+            });
             let count = all.len() as i64;
             let rows: Vec<_> = all
                 .into_iter()
@@ -159,7 +178,7 @@ async fn list(
                 .collect();
             format::json(pagination::envelope(
                 "/api/v1/named-requests",
-                &[],
+                &q.filters(),
                 page,
                 count,
                 rows,
@@ -235,7 +254,7 @@ async fn copy(
     operation_id = "named_requests_get",
     summary = "Get a named request",
     description = "One request with its latest version. Requires `named-requests:run`.",
-    params(("request" = String, Path, description = "Query id: a UUID, or `<pack>.<key>`")),
+    params(("request" = String, Path, description = "Request id: a UUID, or `<pack>.<key>`")),
     responses(
         (status = 200, body = pnex_core::named_query::NamedRequestView),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
@@ -262,7 +281,7 @@ async fn one(
     operation_id = "named_requests_update",
     summary = "Save a new version of a named request",
     description = "Adds a version, on the one that was read (`expected_version`). A deployed flow keeps the version it pinned. A pack's request is not the org's to change: copy it. Requires `named-requests:write`.",
-    params(("request" = String, Path, format = "uuid", description = "Query id (UUID)")),
+    params(("request" = String, Path, format = "uuid", description = "Request id (UUID)")),
     request_body = NamedRequestUpdate,
     responses(
         (status = 200, body = pnex_core::named_query::NamedRequestView),
@@ -295,7 +314,7 @@ async fn update(
     operation_id = "named_requests_set_folder",
     summary = "Move a named request to a folder",
     description = "Changes where the lists show the request, `GitLab/v4/CI`, without a new version: no flow changes (D1233). An empty folder is the root. Requires `named-requests:write`.",
-    params(("request" = String, Path, format = "uuid", description = "Query id (UUID)")),
+    params(("request" = String, Path, format = "uuid", description = "Request id (UUID)")),
     request_body = NamedRequestFolder,
     responses(
         (status = 200, body = pnex_core::named_query::NamedRequestView),
@@ -324,12 +343,13 @@ async fn set_folder(
     tag = "named-requests",
     operation_id = "named_requests_delete",
     summary = "Delete a named request",
-    description = "Removes a request of the org and its versions. Requires `named-requests:delete`.",
-    params(("request" = String, Path, format = "uuid", description = "Query id (UUID)")),
+    description = "Removes a request of the org and its versions. Refused while a deployed flow plays it. Requires `named-requests:delete`.",
+    params(("request" = String, Path, format = "uuid", description = "Request id (UUID)")),
     responses(
         (status = 204, description = "Deleted"),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "`named-request-not-found`", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "`named-request-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`named-request-in-use` (args `flow`)", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -352,7 +372,7 @@ async fn remove(
     operation_id = "named_requests_versions",
     summary = "List the versions of a named request",
     description = "Every version the org saved, the latest first. Requires `named-requests:run`. Paginated (`limit`/`offset`).",
-    params(("request" = String, Path, format = "uuid", description = "Query id (UUID)"), PageQuery),
+    params(("request" = String, Path, format = "uuid", description = "Request id (UUID)"), pagination::PageQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<pnex_core::named_query::NamedRequestVersion>),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
@@ -364,7 +384,7 @@ async fn versions(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<String>,
-    Query(q): Query<PageQuery>,
+    Query(q): Query<pagination::PageQuery>,
 ) -> Result<Response> {
     let id = org_request(&id)?;
     let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
@@ -388,7 +408,7 @@ async fn versions(
     operation_id = "named_requests_test",
     summary = "Try a named request",
     description = "Runs a saved request as a flow would, with the same limits (500 rows, 1 MiB), and gives its rows, status and duration (D1166). `truncated` says rows are left; send `next` back as `after`, with the same values, to go on. A SQL write runs in a transaction that is undone. An `http` or `graphql` write leaves for good and needs `confirm`. Requires `named-requests:run`, and `named-requests:write` for a write.",
-    params(("request" = String, Path, description = "Query id: a UUID, or `<pack>.<key>`")),
+    params(("request" = String, Path, description = "Request id: a UUID, or `<pack>.<key>`")),
     request_body = NamedRequestTest,
     responses(
         (status = 200, body = pnex_core::named_query::NamedRequestResult),
@@ -420,7 +440,11 @@ async fn test(
         Ok(ring) => ring,
         Err(e) => return crate::controllers::secrets::store_error(e),
     };
+    let source = format!("user:{}", org.auth.user.id);
     let ask = Ask {
+        source: &source,
+        version: input.version,
+        to: run::To::Connector,
         params: &input.params,
         after: input.after.as_deref(),
         undo: true,
@@ -429,4 +453,66 @@ async fn test(
         Ok(out) => format::json(out),
         Err(e) => run_error(e),
     }
+}
+
+#[derive(serde::Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
+struct CallsQuery {
+    /// Only the calls that write, or only those that read.
+    writes: Option<bool>,
+    /// Name of a connector, or host.
+    system: Option<String>,
+    #[param(value_type = Option<i64>)]
+    limit: Option<String>,
+    #[param(value_type = Option<i64>)]
+    offset: Option<String>,
+}
+
+/// `GET /api/v1/external-calls`
+#[utoipa::path(
+    get,
+    path = "/api/v1/external-calls",
+    tag = "named-requests",
+    operation_id = "external_calls_list",
+    summary = "List the calls to outside systems",
+    description = "One line per call that left the org for an outside system, from a flow, a pipeline, a test or a write-back, the latest first, for 90 days (pipelines.md D1238). It never holds a value, a row nor an address. Requires `external-calls:read`. Paginated (`limit`/`offset`).",
+    params(CallsQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<pnex_core::external_calls::ExternalCall>),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn calls(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Query(q): Query<CallsQuery>,
+) -> Result<Response> {
+    let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
+    let system = q.system.as_deref().filter(|s| !s.is_empty());
+    let (count, rows) = crate::services::external_calls::list(
+        &ctx.db,
+        org.org.id,
+        q.writes,
+        system,
+        page.limit,
+        page.offset,
+    )
+    .await
+    .map_err(|e| {
+        tracing::error!(error = %e, "outside calls not listed");
+        Error::InternalServerError
+    })?;
+    let writes = q.writes.map(|w| w.to_string());
+    let kept: Vec<(String, String)> = [("writes", writes.as_deref()), ("system", system)]
+        .into_iter()
+        .filter_map(|(k, v)| Some((k.to_string(), v?.to_string())))
+        .collect();
+    format::json(pagination::envelope(
+        "/api/v1/external-calls",
+        &kept,
+        page,
+        count,
+        rows,
+    ))
 }

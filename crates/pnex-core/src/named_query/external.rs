@@ -73,7 +73,8 @@ pub enum HttpMethod {
 pub struct HttpRequest {
     #[serde(default)]
     pub method: HttpMethod,
-    /// Appended to the connector's base path: no scheme, no host.
+    /// Appended to the connector's base path: no scheme, no host. Empty: that path.
+    #[serde(default)]
     pub path: String,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub query: BTreeMap<String, String>,
@@ -104,10 +105,9 @@ pub struct GraphqlRequest {
 /// `50` or `"{{size}}"`.
 #[cfg(feature = "openapi")]
 fn size_schema() -> utoipa::openapi::schema::Schema {
-    use utoipa::openapi::schema::{ObjectBuilder, OneOfBuilder, Type};
-    OneOfBuilder::new()
-        .item(ObjectBuilder::new().schema_type(Type::Integer))
-        .item(ObjectBuilder::new().schema_type(Type::String))
+    use utoipa::openapi::schema::{ObjectBuilder, SchemaType, Type};
+    ObjectBuilder::new()
+        .schema_type(SchemaType::Array(vec![Type::Integer, Type::String]))
         .description(Some("A number, or `{{param}}` on an integer parameter."))
         .build()
         .into()
@@ -230,6 +230,7 @@ fn typed(p: &NamedParam, v: &Option<String>) -> Value {
         (_, None) => Value::Null,
         (ParamKind::Integer, Some(t)) => t.parse::<i64>().map_or(Value::Null, Value::from),
         (ParamKind::Number, Some(t)) => t.parse::<f64>().map_or(Value::Null, Value::from),
+        (ParamKind::Json, Some(t)) => serde_json::from_str(t).unwrap_or(Value::Null),
         (_, Some(t)) => Value::String(t.clone()),
     }
 }
@@ -384,7 +385,7 @@ impl NamedQuery {
             }
             // A value is encoded later: checked here with a plain one in its place.
             let path = substitute(&r.path, |_| Some("x".into())).unwrap_or_default();
-            if !path_ok(&path) {
+            if !path.is_empty() && !path_ok(&path) {
                 out.push("request.path invalid".into());
             }
             if !crate::connectors::fixed_headers_ok(&r.headers)
@@ -495,6 +496,23 @@ impl NamedQuery {
         })
     }
 
+    /// The statement with its values written in, for a read whose server cannot bind
+    /// them: a pipeline copies the rows out (D1170). `{{cursor}}` stays when `cursor`
+    /// says the pipeline fills it.
+    pub fn written(&self, given: &Given, postgres: bool, cursor: bool) -> Result<String, Refused> {
+        let params = self.values(given)?;
+        substitute(&self.sql, |name| {
+            if cursor && name == "cursor" {
+                return Some(crate::connectors::CURSOR_PLACEHOLDER.into());
+            }
+            let (p, v) = params.iter().find(|(p, _)| p.name == name)?;
+            Some(match v {
+                None => "NULL".into(),
+                Some(v) => literal(p.kind, v, postgres),
+            })
+        })
+    }
+
     /// The call of an `http` or `graphql` query. `default_paging` is the connector's,
     /// used by an `http` read that declares none (D1234).
     pub fn call(
@@ -520,7 +538,7 @@ impl NamedQuery {
                     }
                 }
                 read.path = substitute(&r.path, |n| text(n).map(|t| percent_encoded(&t)))?;
-                if !path_ok(&read.path) {
+                if !read.path.is_empty() && !path_ok(&read.path) {
                     let name = placeholders(&r.path).first().map_or("path", |n| *n);
                     return Err((name.to_string(), "invalid".into()));
                 }
@@ -555,6 +573,33 @@ impl NamedQuery {
             body,
             read,
         })
+    }
+}
+
+/// A checked value as SQL. The text leaves no character a server setting could read
+/// another way: an escaped string on PostgreSQL, hexadecimal on MySQL.
+fn literal(kind: ParamKind, v: &str, postgres: bool) -> String {
+    // MySQL keeps a date and time without its zone: UTC, as a bound value is.
+    let utc = match (kind, postgres) {
+        (ParamKind::Timestamp, false) => v.parse::<chrono::DateTime<chrono::Utc>>().ok(),
+        _ => None,
+    };
+    let utc = utc.map(|t| t.format("%F %T%.6f").to_string());
+    let v = utc.as_deref().unwrap_or(v);
+    let text = match postgres {
+        true => format!("E'{}'", v.replace('\\', "\\\\").replace('\'', "''")),
+        false => {
+            let hex: String = v.bytes().map(|b| format!("{b:02x}")).collect();
+            format!("CONVERT(x'{hex}' USING utf8mb4)")
+        }
+    };
+    match (kind, postgres) {
+        // Checked as numbers.
+        (ParamKind::Integer | ParamKind::Number, _) => format!("({v})"),
+        (ParamKind::Date, _) => format!("CAST({text} AS date)"),
+        (ParamKind::Timestamp, true) => format!("CAST({text} AS timestamptz)"),
+        (ParamKind::Uuid, true) => format!("CAST({text} AS uuid)"),
+        _ => text,
     }
 }
 

@@ -5,6 +5,7 @@
 //! A query that names a connector runs there instead ([`external`]).
 
 pub mod external;
+pub mod node;
 
 use std::collections::BTreeMap;
 
@@ -17,6 +18,8 @@ pub use external::{GraphqlRequest, HttpMethod, HttpRequest, QueryKind, QueryMode
 pub const PARAMS_MAX: usize = 12;
 /// Longest text value.
 pub const TEXT_MAX: usize = 500;
+/// Bytes of a `json` value.
+pub const JSON_MAX: usize = 256 * 1024;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -32,6 +35,9 @@ pub enum ParamKind {
     Uuid,
     /// One of `values`.
     Choice,
+    /// Any JSON, a long text included: a whole value of a JSON body or of the GraphQL
+    /// variables, nowhere else.
+    Json,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -281,8 +287,31 @@ impl NamedQuery {
         self.external_violations(&mut out);
         for (field, text) in self.templates() {
             for n in placeholders(text) {
-                if !self.params.iter().any(|p| p.name == n) {
-                    out.push(format!("{field} unknown_param:{n}"));
+                match self.params.iter().find(|p| p.name == n) {
+                    None => out.push(format!("{field} unknown_param:{n}")),
+                    Some(p)
+                        if p.kind == ParamKind::Json
+                            && !matches!(field, "request.body" | "graphql.variables") =>
+                    {
+                        out.push(format!("{field} json_param:{n}"));
+                    }
+                    Some(_) => {}
+                }
+            }
+        }
+        out
+    }
+
+    /// The names written `{{name}}` that no parameter declares, in order.
+    pub fn undeclared(&self) -> Vec<String> {
+        let mut out: Vec<String> = Vec::new();
+        for (_, text) in self.templates() {
+            for n in placeholders(text) {
+                if name_ok(n)
+                    && !self.params.iter().any(|p| p.name == n)
+                    && !out.iter().any(|o| o == n)
+                {
+                    out.push(n.into());
                 }
             }
         }
@@ -366,6 +395,9 @@ fn quoted(s: &str) -> String {
 
 /// The value as canonical text, when it has the type of its parameter.
 fn checked(p: &NamedParam, v: &Value) -> Option<String> {
+    if p.kind == ParamKind::Json {
+        return Some(v.to_string()).filter(|t| t.len() <= JSON_MAX);
+    }
     let text = match v {
         Value::String(s) => s.trim().to_string(),
         Value::Number(n) => n.to_string(),
@@ -392,6 +424,7 @@ fn checked(p: &NamedParam, v: &Value) -> Option<String> {
         }),
         ParamKind::Uuid => uuid::Uuid::parse_str(&text).ok().map(|u| u.to_string()),
         ParamKind::Choice => p.values.contains(&text).then_some(text),
+        ParamKind::Json => None,
     }
 }
 
@@ -404,7 +437,7 @@ fn literal(p: &NamedParam, v: Option<String>) -> String {
         ParamKind::Integer | ParamKind::Number => text,
         ParamKind::Date => format!("DATE '{text}'"),
         ParamKind::Timestamp => format!("TIMESTAMP '{}'", text.trim_end_matches('Z')),
-        ParamKind::Text | ParamKind::Uuid | ParamKind::Choice => quoted(&text),
+        ParamKind::Text | ParamKind::Uuid | ParamKind::Choice | ParamKind::Json => quoted(&text),
     }
 }
 

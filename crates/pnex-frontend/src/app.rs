@@ -21,6 +21,7 @@ use crate::pages::mailbox_messages::MailboxMessages;
 use crate::pages::mailboxes::Mailboxes;
 use crate::pages::market_decisions::MarketDecisions;
 use crate::pages::mt5_terminals::{Mt5TerminalDetail, Mt5Terminals};
+use crate::pages::named_requests::NamedRequests;
 use crate::pages::parts::Parts;
 use crate::pages::pipelines::{PackPipeline, PipelineStudio, PipelineTable, Pipelines};
 use crate::pages::proposals::Proposals;
@@ -250,6 +251,10 @@ pub enum Route {
         // Rules: conditions that notify, and their replay (analysis.md D829–D830).
         #[route("/rules")]
         Rules {},
+
+        // Named requests on outside systems (pipelines.md D1160–D1239).
+        #[route("/named-requests?:id")]
+        NamedRequests { id: String },
 
         #[route("/pipelines/tables/:id")]
         PipelineTable { id: String },

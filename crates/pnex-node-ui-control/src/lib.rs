@@ -42,6 +42,7 @@ mod dataset;
 mod inject_now;
 mod mail;
 mod mail_send;
+mod named_request;
 mod ontology;
 mod ontology_trigger;
 mod org_resolve;

@@ -37,7 +37,7 @@ use pnex_core::flow::FLOW_TOKEN_HEADER;
 /// Fields every ontology node carries in the artifact. Explicit fields,
 /// no `flatten` (arbitrary_precision).
 #[derive(Debug, Deserialize)]
-struct Common {
+pub(crate) struct Common {
     #[serde(default)]
     pnex_node_id: String,
     #[serde(default)]
@@ -49,17 +49,19 @@ struct Common {
 }
 
 /// HTTP side shared by the three nodes.
-struct Backend {
-    node: FlowNodeRef,
+pub(crate) struct Backend {
+    pub(crate) node: FlowNodeRef,
     http: reqwest::Client,
     url: String,
     token: String,
     /// Last refusal, shown as the node status.
     last_error: Mutex<Option<String>>,
+    /// Family of the status codes: `<family>-ok`, `<family>-refused`.
+    shown: &'static str,
 }
 
 impl Backend {
-    fn build(name: &str, c: Common, path: &str) -> Result<Self> {
+    pub(crate) fn build(name: &str, c: Common, path: &str) -> Result<Self> {
         if c.pnex_org_id <= 0 || c.pnex_flow_id <= 0 {
             return Err(PnexFlowError::BadFlowsJson(format!(
                 "{name} : pnex_org_id / pnex_flow_id missing from the artifact (redeploy the flow)"
@@ -98,7 +100,21 @@ impl Backend {
             },
             token,
             last_error: Mutex::new(None),
+            shown: "ontology",
         })
+    }
+
+    pub(crate) fn showing(mut self, family: &'static str) -> Self {
+        self.shown = family;
+        self
+    }
+
+    pub(crate) fn within(mut self, timeout: Duration) -> Result<Self> {
+        self.http = reqwest::Client::builder()
+            .timeout(timeout)
+            .build()
+            .map_err(|e| PnexFlowError::InvalidOperation(format!("http client: {e}")))?;
+        Ok(self)
     }
 
     /// POSTs `body`; `None` when refused or unreachable, the reason then
@@ -109,6 +125,17 @@ impl Backend {
         who: &str,
         body: &impl serde::Serialize,
     ) -> Option<T> {
+        self.ask(node, who, body).await.ok()
+    }
+
+    /// As [`Self::call`], with the server's answer when it refused (`{code, args}`).
+    pub(crate) async fn ask<T: serde::de::DeserializeOwned, N: FlowNodeBehavior>(
+        &self,
+        node: &N,
+        who: &str,
+        body: &impl serde::Serialize,
+    ) -> std::result::Result<T, Value> {
+        let unavailable = || serde_json::json!({ "code": "unavailable" });
         let res = self
             .http
             .post(&self.url)
@@ -124,19 +151,20 @@ impl Backend {
             Ok(r) if r.status().is_success() => r
                 .json::<T>()
                 .await
-                .map_err(|e| format!("unreadable answer: {e}")),
+                .map_err(|e| (format!("unreadable answer: {e}"), unavailable())),
             Ok(r) => {
                 let status = r.status();
                 let text = r.text().await.unwrap_or_default();
-                Err(format!("refused ({status}): {text}"))
+                let answer = serde_json::from_str(&text).unwrap_or_else(|_| unavailable());
+                Err((format!("refused ({status}): {text}"), answer))
             }
-            Err(e) => Err(format!("call failed: {e}")),
+            Err(e) => Err((format!("call failed: {e}"), unavailable())),
         };
-        if let Err(e) = &out {
+        if let Err((e, _)) = &out {
             log::warn!("{who} : {e}");
         }
-        self.report(node, out.as_ref().err().cloned());
-        out.ok()
+        self.report(node, out.as_ref().err().map(|(e, _)| e.clone()));
+        out.map_err(|(_, answer)| answer)
     }
 
     /// Publishes the node status when the outcome changes (D103 school).
@@ -152,8 +180,9 @@ impl Backend {
             return;
         };
         let status = match error {
-            Some(e) => NodeStatus::new(NodeStatusLevel::Error, "ontology-refused").detail(e),
-            None => NodeStatus::new(NodeStatusLevel::Ok, "ontology-ok"),
+            Some(e) => NodeStatus::new(NodeStatusLevel::Error, &format!("{}-refused", self.shown))
+                .detail(e),
+            None => NodeStatus::new(NodeStatusLevel::Ok, &format!("{}-ok", self.shown)),
         };
         let name = node.name();
         engine.debug_channel().send(DebugMessage {
@@ -179,12 +208,12 @@ fn to_json(v: Option<&Variant>) -> Value {
 }
 
 /// The whole message as JSON (for `$msg.<path>` values).
-async fn msg_json(msg: &MsgHandle) -> Value {
+pub(crate) async fn msg_json(msg: &MsgHandle) -> Value {
     let m = msg.read().await;
     serde_json::to_value(&*m).unwrap_or(Value::Null)
 }
 
-fn path<'a>(v: &'a Value, p: &str) -> Option<&'a Value> {
+pub(crate) fn path<'a>(v: &'a Value, p: &str) -> Option<&'a Value> {
     p.split('.').try_fold(v, |cur, seg| match cur {
         Value::Object(o) => o.get(seg),
         Value::Array(a) => a.get(seg.parse::<usize>().ok()?),
@@ -808,6 +837,8 @@ macro_rules! run_each {
         }
     };
 }
+
+pub(crate) use run_each;
 
 run_each!(OntologyQueryNode);
 run_each!(OntologyAggregateNode);

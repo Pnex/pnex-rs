@@ -446,10 +446,9 @@ fn make_node_notify_typed_but_incomplete() {
 }
 
 #[test]
-fn make_node_http_fetch_typed_but_incomplete() {
-    // Typed but deliberately incomplete config: the banner's
-    // `http_fetch_url_missing` violation guides the input (notify pattern).
-    let node = make_node("n1", PaletteKind::HttpFetch, Position { x: 0.0, y: 0.0 });
+fn make_node_named_request_typed_but_incomplete() {
+    // The banner asks to pick or write a request (notify pattern).
+    let node = make_node("n1", PaletteKind::NamedRequest, Position { x: 0.0, y: 0.0 });
     let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph {
         nodes: vec![node],
         groups: Vec::new(),
@@ -457,36 +456,7 @@ fn make_node_http_fetch_typed_but_incomplete() {
     .iter()
     .map(|v| v.code.clone())
     .collect();
-    assert!(
-        codes.contains(&"http_fetch_url_missing".to_string()),
-        "{codes:?}"
-    );
-    // Default timeout: no spurious violation (manual Default
-    // aligned with the serde default = 30 s).
-    assert!(
-        !codes.contains(&"http_fetch_timeout_range".to_string()),
-        "{codes:?}"
-    );
-
-    // Completed (URL + bearer auth + proxy): no violation left.
-    let mut node = make_node("n1", PaletteKind::HttpFetch, Position { x: 0.0, y: 0.0 });
-    if let pnex_core::FlowNodeKind::HttpFetch { config } = &mut node.kind {
-        config.url = "https://api.exemple.dev/data".into();
-        config.auth = pnex_core::HttpFetchAuth::Bearer { token: "t".into() };
-        config.proxy = pnex_core::HttpFetchProxy::Custom {
-            url: "http://proxy:1".into(),
-            username: Some("u".into()),
-            password: pnex_core::SecretSlot::Unset,
-        };
-    }
-    let codes: Vec<String> = pnex_core::validate_graph(&FlowGraph {
-        nodes: vec![node],
-        groups: Vec::new(),
-    })
-    .iter()
-    .map(|v| v.code.clone())
-    .collect();
-    assert!(codes.is_empty(), "{codes:?}");
+    assert_eq!(codes, ["named_request_unset"]);
 }
 
 #[test]
@@ -926,29 +896,36 @@ fn make_node_event_log_defaults_are_valid() {
 
 #[test]
 fn saved_graph_secret_references_replace_typed_values() {
-    use pnex_core::{HttpFetchAuth, SecretSlot};
+    use pnex_core::named_query::node::{DirectAuth, DirectTarget, InlineRequest};
+    use pnex_core::SecretSlot;
     let id = uuid::Uuid::from_u128(11);
-    let with_auth = |auth: HttpFetchAuth| {
-        let mut node = make_node("h1", PaletteKind::HttpFetch, Position { x: 0.0, y: 0.0 });
-        if let FlowNodeKind::HttpFetch { config } = &mut node.kind {
-            config.auth = auth;
+    let with_auth = |auth: DirectAuth| {
+        let mut node = make_node("h1", PaletteKind::NamedRequest, Position { x: 0.0, y: 0.0 });
+        if let FlowNodeKind::NamedRequest { config } = &mut node.kind {
+            config.inline = Some(InlineRequest {
+                target: Some(DirectTarget {
+                    auth,
+                    ..Default::default()
+                }),
+                ..Default::default()
+            });
         }
         FlowGraph {
             nodes: vec![node],
             groups: Vec::new(),
         }
     };
-    let mut current = with_auth(HttpFetchAuth::Bearer {
+    let mut current = with_auth(DirectAuth::Bearer {
         token: "typed".into(),
     });
-    let stored = with_auth(HttpFetchAuth::Bearer {
+    let stored = with_auth(DirectAuth::Bearer {
         token: SecretSlot::Ref(id),
     });
     adopt_stored_secrets(&mut current, &stored);
     assert_eq!(current, stored);
 
     // A field switched away meanwhile (other auth mode) is left alone.
-    let mut edited = with_auth(HttpFetchAuth::Header {
+    let mut edited = with_auth(DirectAuth::Header {
         name: "x-key".into(),
         value: "typed".into(),
     });

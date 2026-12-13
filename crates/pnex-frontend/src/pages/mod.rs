@@ -51,6 +51,7 @@ pub mod media;
 /// Vision model registry (vision.md D81).
 pub mod models;
 pub mod mt5_terminals;
+pub mod named_requests;
 pub mod not_found;
 pub mod notifications;
 /// Ontology explorer, object page, type editor (ontology.md D186).

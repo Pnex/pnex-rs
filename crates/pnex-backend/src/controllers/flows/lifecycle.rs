@@ -916,6 +916,15 @@ async fn deploy_version(
         conflicts.extend(mailboxes_for_deploy(&ctx, &org, &candidate_graph).await?);
         conflicts.extend(agent_runs_for_deploy(&ctx, &org, &candidate_graph).await?);
         conflicts.extend(
+            crate::services::named_requests::flow::deploy_violations(
+                &ctx.db,
+                &org,
+                &candidate_graph,
+            )
+            .await
+            .map_err(|_| Error::InternalServerError)?,
+        );
+        conflicts.extend(
             crate::services::ontology::flow_nodes::deploy_violations(
                 &ctx.db,
                 org.org.id,

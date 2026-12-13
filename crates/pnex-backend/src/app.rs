@@ -360,6 +360,8 @@ impl Hooks for App {
         }
         // Purge of old in-app notices (notifications.md D1067).
         crate::services::notices::spawn(ctx);
+        // The same for the journal of outside calls (pipelines.md D1238).
+        crate::services::external_calls::spawn(ctx);
         crate::services::notice_sends::spawn(ctx);
         // Runs of the orgs' own pipelines (pipelines.md D934). Tests take
         // them one by one with `pipelines::run_next`.

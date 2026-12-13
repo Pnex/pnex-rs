@@ -1,5 +1,5 @@
 //! Outbound requests to user-chosen hosts (R8, SEC-W3 / SEC-14): the
-//! http-fetch node, notification webhooks and LLM providers resolve their
+//! named requests of the flows, notification webhooks and LLM providers resolve their
 //! host through [`GuardedResolver`] and check IP literals and redirects
 //! with [`check_url`].
 //!

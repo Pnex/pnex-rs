@@ -1,0 +1,169 @@
+//! The `named_request` node of a flow (pipelines.md D1165, D1237–D1239). The runtime is
+//! untrusted: it names its place in a deployed flow and gives values, nothing else. The
+//! request, its address and its secrets are read in the deployed graph.
+
+use pnex_core::err_codes;
+use pnex_core::flow::{flow_source_ref, FlowGraph, FlowNodeKind, FlowViolation};
+use pnex_core::named_query::node::{
+    needs_write, DirectTarget, FlowNamedRequest, NamedRequestConfig,
+};
+use pnex_core::named_query::{NamedQuery, NamedRequestResult};
+use sea_orm::DatabaseConnection;
+use serde_json::{json, Value};
+
+use super::run::{self, Ask, RunError, To};
+use super::RequestError;
+use crate::services::iam;
+use crate::services::ontology::flow_nodes::{deployed, NodeError};
+use crate::services::secrets::Keyring;
+
+pub enum CallError {
+    NotDeployed,
+    /// The person who deployed the flow no longer holds this right.
+    Denied(&'static str),
+    Request(RequestError),
+    Run(RunError),
+    Db(sea_orm::DbErr),
+}
+
+impl From<sea_orm::DbErr> for CallError {
+    fn from(e: sea_orm::DbErr) -> Self {
+        Self::Db(e)
+    }
+}
+
+impl From<RunError> for CallError {
+    fn from(e: RunError) -> Self {
+        Self::Run(e)
+    }
+}
+
+/// The request of a node, its version, and its own address if it has one.
+async fn request_of(
+    db: &DatabaseConnection,
+    org_id: i64,
+    config: NamedRequestConfig,
+) -> Result<(NamedQuery, Option<i32>, Option<DirectTarget>), RequestError> {
+    match (config.saved, config.inline) {
+        (Some(s), _) => {
+            let found = super::at_version(db, org_id, &s.id, s.version).await?;
+            Ok((found, s.version, None))
+        }
+        (None, Some(i)) => Ok((i.definition, None, i.target)),
+        (None, None) => Err(RequestError::NotFound),
+    }
+}
+
+pub async fn call(
+    db: &DatabaseConnection,
+    ring: &Keyring,
+    req: &FlowNamedRequest,
+) -> Result<NamedRequestResult, CallError> {
+    let node = &req.node;
+    let org_id = node.org_id;
+    let FlowNodeKind::NamedRequest { config } = deployed(db, node).await.map_err(|e| match e {
+        NodeError::Onto(_) | NodeError::Budget | NodeError::NotDeployed => CallError::NotDeployed,
+    })?
+    else {
+        return Err(CallError::NotDeployed);
+    };
+    let (request, version, direct) = request_of(db, org_id, config)
+        .await
+        .map_err(CallError::Request)?;
+    let source = flow_source_ref(node.flow_id, node.version, &node.node_id);
+    // The right of the person who deployed, as it is now (D1239).
+    let right = if needs_write(&request, direct.is_some()) {
+        "named-requests:write"
+    } else {
+        "named-requests:run"
+    };
+    if direct.is_none() {
+        let by = crate::services::provenance::launcher(db, &source).await?;
+        let held = match by {
+            Some(user) => iam::store::member_grants(db, org_id, user)
+                .await?
+                .is_some_and(|g| g.can(right)),
+            None => false,
+        };
+        if !held {
+            return Err(CallError::Denied(right));
+        }
+    }
+    let ask = Ask {
+        source: &source,
+        version,
+        to: direct.as_ref().map_or(To::Connector, To::Direct),
+        params: &req.params,
+        after: req.after.as_deref(),
+        undo: false,
+    };
+    Ok(run::run(db, ring, org_id, &request, ask).await?)
+}
+
+/// Deploy gate: the saved request and the connector exist, and the person deploying may
+/// play them.
+pub async fn deploy_violations(
+    db: &DatabaseConnection,
+    org: &crate::auth::OrgContext,
+    graph: &FlowGraph,
+) -> Result<Vec<FlowViolation>, sea_orm::DbErr> {
+    let mut out = Vec::new();
+    for n in &graph.nodes {
+        let FlowNodeKind::NamedRequest { config } = &n.kind else {
+            continue;
+        };
+        let mut wrong = |code: &str, message: &str, args: Value| {
+            out.push(FlowViolation::with_args(
+                Some(n.id.as_str()),
+                code,
+                message,
+                args,
+            ));
+        };
+        // The shape is the save check's to refuse.
+        if config.check().is_some() {
+            continue;
+        }
+        // An org's request changes under the flow unless its version is pinned (D1163).
+        let unpinned = config
+            .saved
+            .as_ref()
+            .is_some_and(|s| s.version.is_none() && uuid::Uuid::parse_str(&s.id).is_ok());
+        let (request, _, direct) = match request_of(db, org.org.id, config.clone()).await {
+            Ok(found) if !unpinned => found,
+            Err(RequestError::Db(e)) => return Err(e),
+            _ => {
+                wrong(
+                    "named_request_unresolved",
+                    "the node names no request of the organization at that version",
+                    Value::Null,
+                );
+                continue;
+            }
+        };
+        if direct.is_some() {
+            continue;
+        }
+        let right = if needs_write(&request, false) {
+            "named-requests:write"
+        } else {
+            "named-requests:run"
+        };
+        if !org.can(right) {
+            wrong(
+                err_codes::ACCESS_DENIED,
+                "the person deploying may not play this request",
+                json!({ "permission": right }),
+            );
+            continue;
+        }
+        if !super::connector_fits(db, org.org.id, &request).await? {
+            wrong(
+                err_codes::NAMED_REQUEST_CONNECTOR_MISSING,
+                "the organization has no connector of this name for this request",
+                json!({ "connector": request.connector }),
+            );
+        }
+    }
+    Ok(out)
+}

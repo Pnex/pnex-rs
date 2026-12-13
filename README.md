@@ -186,7 +186,7 @@ flowchart LR
 | Websites | Crawls and site navigation rules (studio, live view of the server browser), `web_visit` / `site_crawl` / `web_search` nodes, and Chrome/Firefox browser agents paired over a Noise link. |
 | Databases | PostgreSQL and MySQL (TLS only) connectors, incremental reads past a cursor, into versioned tables. |
 | Open data | Pipelines declared in YAML in ontology packs (files, registries, feeds), resumable, run on a schedule and written in bulk, each run journaled. |
-| APIs | REST connector (paged GET), signed incoming webhooks, flow nodes (`http-fetch`, `weather`) and geo providers, all through the egress guard. |
+| APIs | REST connector (paged GET), signed incoming webhooks, named requests on outside systems (saved, versioned, tried in place), flow nodes (`named-request`, `weather`) and geo providers, all through the egress guard. |
 
 ### Ontology
 

@@ -20,7 +20,7 @@ The **Labour market (France)** pack loads public data on the jobs a territory fi
 - **Address of the BMO file** is set to the latest edition; France Travail renames the file each year, change it when a new edition comes out (each spring).
 
 ## Read it
-Named queries of the pack, run like any analysis query:
+Named requests of the pack, run like any analysis query:
 - **bmo** (a department): every BMO indicator of the latest edition.
 - **tension** (a region): the latest tension of each job followed, and its factors.
 

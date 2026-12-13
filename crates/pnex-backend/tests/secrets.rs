@@ -781,12 +781,15 @@ async fn runtime_reads_a_secret_only_through_a_deployed_flow() {
     unsafe { std::env::remove_var("PNEX_FLOW_RUNTIME_TOKEN") };
 }
 
-// ───────────────────── Lot S5: http-fetch node secrets ─────────────────────
+// ───────────────────── Lot S5: secrets of a request written in a flow ─────────────────────
 
-fn http_fetch_graph(auth: Value) -> Value {
+fn request_graph(auth: Value) -> Value {
     json!({ "nodes": [{
-        "id": "h1", "kind": "http_fetch",
-        "config": { "url": "https://api.example.dev/x", "auth": auth }
+        "id": "h1", "kind": "named_request",
+        "config": { "inline": {
+            "target": { "url": "https://api.example.dev/x", "auth": auth },
+            "definition": { "name": "Read", "kind": "http", "request": { "path": "" } }
+        } }
     }] })
 }
 
@@ -824,7 +827,7 @@ async fn mark_deployed(ctx: &loco_rs::app::AppContext, flow_id: i64) {
 
 #[tokio::test]
 #[serial]
-async fn http_fetch_secrets_never_stay_in_the_graph() {
+async fn request_secrets_never_stay_in_the_graph() {
     const TOKEN: &str = "secrets-s5-runtime-token";
     unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", TOKEN) };
     with_app(|server, ctx, alice, bob| async move {
@@ -841,7 +844,7 @@ async fn http_fetch_secrets_never_stay_in_the_graph() {
             org,
             Some(json!({
                 "name": "collect",
-                "graph": http_fetch_graph(json!({"mode": "bearer", "token": { "value": "tok-PLAIN-1" }})),
+                "graph": request_graph(json!({"mode": "bearer", "token": { "value": "tok-PLAIN-1" }})),
             })),
         )
         .await;
@@ -850,7 +853,7 @@ async fn http_fetch_secrets_never_stay_in_the_graph() {
         let flow_id = created["id"].as_i64().unwrap();
         let stored = latest_graph(&ctx, flow_id).await;
         assert!(!stored.to_string().contains("tok-PLAIN-1"), "{stored}");
-        let secret: Uuid = stored["nodes"][0]["config"]["auth"]["token"]["secret_id"]
+        let secret: Uuid = stored["nodes"][0]["config"]["inline"]["target"]["auth"]["token"]["secret_id"]
             .as_str()
             .unwrap()
             .parse()
@@ -875,13 +878,13 @@ async fn http_fetch_secrets_never_stay_in_the_graph() {
             org,
             Some(json!({
                 "expected_version_number": 1,
-                "graph": http_fetch_graph(json!({"mode": "bearer", "token": { "value": "tok-PLAIN-2" }})),
+                "graph": request_graph(json!({"mode": "bearer", "token": { "value": "tok-PLAIN-2" }})),
             })),
         )
         .await;
         assert_eq!(s, 200, "{updated}");
         assert_eq!(
-            updated["graph"]["nodes"][0]["config"]["auth"]["token"]["secret_id"],
+            updated["graph"]["nodes"][0]["config"]["inline"]["target"]["auth"]["token"]["secret_id"],
             secret.to_string()
         );
         assert_eq!(
@@ -921,26 +924,19 @@ async fn http_fetch_secrets_never_stay_in_the_graph() {
             org,
             Some(json!({
                 "expected_version_number": 2,
-                "graph": http_fetch_graph(json!({"mode": "bearer", "token": {"secret_id": foreign}})),
+                "graph": request_graph(json!({"mode": "bearer", "token": {"secret_id": foreign}})),
             })),
         )
         .await;
         assert_eq!((s, body["error"].as_str()), (404, Some("secret-not-found")));
 
-        // Runtime: refused until deployed, then served.
-        let fetch = |token: &'static str| {
-            let path = format!("/internal/flow/secret/{secret}?org_id={org}");
-            let server = &server;
-            async move {
-                let resp = server.get(&path).add_header("x-pnex-flow-token", token).await;
-                (resp.status_code().as_u16(), resp.text())
-            }
-        };
-        assert_eq!(fetch(TOKEN).await.0, 404);
+        // The server makes the call: the runtime never gets the value, even deployed.
         mark_deployed(&ctx, flow_id).await;
-        let (s, body) = fetch(TOKEN).await;
-        assert_eq!(s, 200, "{body}");
-        assert_eq!(serde_json::from_str::<Value>(&body).unwrap()["value"], "tok-PLAIN-2");
+        let resp = server
+            .get(&format!("/internal/flow/secret/{secret}?org_id={org}"))
+            .add_header("x-pnex-flow-token", TOKEN)
+            .await;
+        assert_eq!(resp.status_code().as_u16(), 404);
 
         // Deleting the flow drops its dedicated secret.
         let (s, _) = call(
@@ -976,7 +972,7 @@ async fn deployed_flow_with_a_deleted_secret_takes_a_new_value() {
             org,
             Some(json!({
                 "name": "collect",
-                "graph": http_fetch_graph(json!({"mode": "bearer", "token": { "value": "tok-OLD" }})),
+                "graph": request_graph(json!({"mode": "bearer", "token": { "value": "tok-OLD" }})),
             })),
         )
         .await;
@@ -1000,12 +996,13 @@ async fn deployed_flow_with_a_deleted_secret_takes_a_new_value() {
             org,
             Some(json!({
                 "expected_version_number": 1,
-                "graph": http_fetch_graph(json!({"mode": "bearer", "token": { "value": "tok-NEW" }})),
+                "graph": request_graph(json!({"mode": "bearer", "token": { "value": "tok-NEW" }})),
             })),
         )
         .await;
         assert_eq!(s, 200, "{body}");
-        let secret: Uuid = body["graph"]["nodes"][0]["config"]["auth"]["token"]["secret_id"]
+        let secret: Uuid = body["graph"]["nodes"][0]["config"]["inline"]["target"]["auth"]["token"]
+            ["secret_id"]
             .as_str()
             .unwrap()
             .parse()
@@ -1022,8 +1019,11 @@ async fn deployed_flow_with_a_deleted_secret_takes_a_new_value() {
 
 fn fetch_graph_to(url: &str, secret: &str) -> Value {
     json!({ "nodes": [{
-        "id": "h1", "kind": "http_fetch",
-        "config": { "url": url, "auth": {"mode": "bearer", "token": {"secret_id": secret}} }
+        "id": "h1", "kind": "named_request",
+        "config": { "inline": {
+            "target": { "url": url, "auth": {"mode": "bearer", "token": {"secret_id": secret}} },
+            "definition": { "name": "Read", "kind": "http", "request": { "path": "" } }
+        } }
     }] })
 }
 

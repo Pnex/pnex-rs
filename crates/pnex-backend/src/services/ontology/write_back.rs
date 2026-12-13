@@ -21,6 +21,7 @@ use uuid::Uuid;
 
 use super::changes;
 use crate::services::connectors::{self, RestTarget, Target};
+use crate::services::external_calls::{Ended, Leaving};
 
 /// Rows sent per pass.
 const BATCH: u64 = 20;
@@ -318,6 +319,12 @@ async fn send(db: &DatabaseConnection, r: &QueryResult) -> Result<(), Outcome> {
         Ok(_) => return Err(Outcome::Failed(UNMAPPED)),
         Err(code) => return Err(Outcome::Failed(code)),
     };
+    let out = Out {
+        db,
+        org_id,
+        source: format!("write_back:{consumer}"),
+        system: target.host(),
+    };
     match identity(db, org_id, object_id, &system).await? {
         Some((id, known)) => {
             let (Some(update), Some(version)) = (&m.update, &m.version) else {
@@ -336,15 +343,15 @@ async fn send(db: &DatabaseConnection, r: &QueryResult) -> Result<(), Outcome> {
                     })
                     .ok_or(Outcome::Failed(NO_VERSION))
             };
-            let now = read(call(&mut target, &version.call, &marks).await?)?;
+            let now = read(call(&out, &mut target, &version.call, &marks, false).await?)?;
             // The record moved since PneX last wrote or read it: the proposal no longer
             // holds (D1069). Without a known version the first write sets it.
             if known.is_some_and(|k| k != now) {
                 conflict(org_id, &object, &consumer);
                 return Err(Outcome::Conflict);
             }
-            call(&mut target, update, &marks).await?;
-            let after = read(call(&mut target, &version.call, &marks).await?)?;
+            call(&out, &mut target, update, &marks, true).await?;
+            let after = read(call(&out, &mut target, &version.call, &marks, false).await?)?;
             db.execute_raw(stmt(
                 "UPDATE external_ids SET version = $4, synced_at = now(), updated_at = now() \
                  WHERE org_id = $1 AND object_id = $2 AND system = $3",
@@ -376,7 +383,7 @@ async fn send(db: &DatabaseConnection, r: &QueryResult) -> Result<(), Outcome> {
                 .calls
                 .get(&by_type)
                 .ok_or(Outcome::Failed(UNMAPPED))?;
-            let answer = call(&mut target, c, &marks).await?;
+            let answer = call(&out, &mut target, c, &marks, true).await?;
             if let Some(p) = &create.id_pointer {
                 let id = match answer.pointer(p) {
                     Some(Value::String(s)) => s.clone(),
@@ -414,7 +421,21 @@ async fn linked<C: ConnectionTrait>(
         .and_then(|r| Some((r.try_get("", "id").ok()?, r.try_get("", "type_key").ok()?))))
 }
 
-async fn call(t: &mut RestTarget, c: &DeclaredCall, marks: &Marks) -> Result<Value, Outcome> {
+/// What the journal writes of every call of one write-back (pipelines.md D1238).
+struct Out<'a> {
+    db: &'a DatabaseConnection,
+    org_id: i64,
+    source: String,
+    system: String,
+}
+
+async fn call(
+    out: &Out<'_>,
+    t: &mut RestTarget,
+    c: &DeclaredCall,
+    marks: &Marks,
+    writes: bool,
+) -> Result<Value, Outcome> {
     let path = marks.path(&c.path).map_err(Outcome::Failed)?;
     let body = marks.body(&c.body).map_err(Outcome::Failed)?;
     let method = match c.method {
@@ -422,9 +443,23 @@ async fn call(t: &mut RestTarget, c: &DeclaredCall, marks: &Marks) -> Result<Val
         WriteMethod::Put => reqwest::Method::PUT,
         WriteMethod::Patch => reqwest::Method::PATCH,
     };
-    t.send(method, t.url(&path), &body)
-        .await
-        .map_err(Outcome::Failed)
+    let line = Leaving {
+        org_id: out.org_id,
+        source: &out.source,
+        system: &out.system,
+        request: "",
+        version: None,
+        writes,
+        method: method.as_str(),
+    };
+    let line = line.open(out.db).await?;
+    let done = t.send(method.clone(), t.url(&path), &body).await;
+    let end = Ended {
+        error: done.as_ref().err().copied(),
+        ..Default::default()
+    };
+    line.close(out.db, end).await;
+    done.map_err(Outcome::Failed)
 }
 
 /// Tells the flows following the object that its write-back met a conflict: one of them

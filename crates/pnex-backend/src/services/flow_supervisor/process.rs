@@ -12,7 +12,7 @@ pub(crate) fn apply_runtime_env(cmd: &mut tokio::process::Command, settings: &Fl
             "PNEX_FLOW_LOG",
             std::env::var("PNEX_FLOW_LOG").unwrap_or_else(|_| "info".into()),
         );
-    // Same egress policy in the runtime as in the server (R8, http-fetch).
+    // Same egress policy in the runtime as in the server (R8).
     cmd.env("PNEX_EGRESS", pnex_core::egress::policy().as_str());
     for key in ["PNEX_EGRESS_ALLOW_HOSTS", "PNEX_EGRESS_DENY_CIDRS"] {
         if let Ok(val) = std::env::var(key) {

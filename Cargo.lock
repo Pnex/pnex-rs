@@ -9623,7 +9623,6 @@ dependencies = [
  "pnex-node-device",
  "pnex-node-display",
  "pnex-node-events",
- "pnex-node-http-fetch",
  "pnex-node-memory",
  "pnex-node-notify",
  "pnex-node-predict",
@@ -9835,25 +9834,6 @@ dependencies = [
  "serde_json",
  "tokio",
  "tokio-util",
-]
-
-[[package]]
-name = "pnex-node-http-fetch"
-version = "0.3.0"
-dependencies = [
- "async-trait",
- "config",
- "inventory",
- "log 0.4.35",
- "pnex-core",
- "pnex-flow-core",
- "pnex-flow-macro",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "tokio",
- "tokio-util",
- "uuid",
 ]
 
 [[package]]

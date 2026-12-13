@@ -644,7 +644,7 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
         pnex_core::FlowNodeKind::RegTtCool { .. } => kind_labels(PaletteKind::RegTtCool),
         pnex_core::FlowNodeKind::RegPid { .. } => kind_labels(PaletteKind::RegPid),
         pnex_core::FlowNodeKind::PnexNotify { .. } => kind_labels(PaletteKind::PnexNotify),
-        pnex_core::FlowNodeKind::HttpFetch { .. } => kind_labels(PaletteKind::HttpFetch),
+        pnex_core::FlowNodeKind::NamedRequest { .. } => kind_labels(PaletteKind::NamedRequest),
         pnex_core::FlowNodeKind::PnexFunction { .. } => kind_labels(PaletteKind::Function),
         pnex_core::FlowNodeKind::JsonSplit { .. } => kind_labels(PaletteKind::JsonSplit),
         pnex_core::FlowNodeKind::JsonMerge { .. } => kind_labels(PaletteKind::JsonMerge),
@@ -1488,18 +1488,25 @@ fn node_subtitle(node: &FlowNode) -> String {
                 }
             }
         }
-        pnex_core::FlowNodeKind::HttpFetch { config } => {
-            if config.url.is_empty() {
-                "—".into()
-            } else {
-                let short: String = config.url.chars().take(24).collect();
-                if config.url.chars().count() > 24 {
-                    format!("{short}…")
-                } else {
-                    short
+        pnex_core::FlowNodeKind::NamedRequest { config } => match &config.inline {
+            Some(i) => {
+                let host = i
+                    .target
+                    .as_ref()
+                    .map_or(i.definition.connector.as_str(), |t| {
+                        t.url
+                            .split_once("://")
+                            .map_or("", |(_, r)| r.split('/').next().unwrap_or(r))
+                    });
+                let verb = crate::components::named_request::verb(&i.definition);
+                match host {
+                    "" => "—".into(),
+                    host => format!("{verb} {}", host.chars().take(24).collect::<String>()),
                 }
             }
-        }
+            None if config.saved.is_none() => "—".into(),
+            None => t!("nr-node-saved-short").to_string(),
+        },
         pnex_core::FlowNodeKind::PnexFunction { config } => {
             if config.function_id == 0 {
                 "—".into()

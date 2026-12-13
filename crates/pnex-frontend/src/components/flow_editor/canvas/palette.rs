@@ -25,7 +25,7 @@ pub(crate) const PALETTE_KINDS: [PaletteKind; 60] = [
     PaletteKind::MailSend,
     PaletteKind::AgentRun,
     PaletteKind::PipelineAsk,
-    PaletteKind::HttpFetch,
+    PaletteKind::NamedRequest,
     PaletteKind::Function,
     PaletteKind::JsonSplit,
     PaletteKind::JsonMerge,
@@ -81,7 +81,7 @@ pub(crate) fn kind_key(kind: PaletteKind) -> &'static str {
         PaletteKind::RegPid => "reg-pid",
         PaletteKind::PnexNotify => "notify",
         PaletteKind::MailSend => "mail-send",
-        PaletteKind::HttpFetch => "http-fetch",
+        PaletteKind::NamedRequest => "named-request",
         PaletteKind::Function => "function",
         PaletteKind::JsonSplit => "json-split",
         PaletteKind::JsonMerge => "json-merge",
@@ -177,7 +177,7 @@ fn kind_glyph(kind: PaletteKind) -> PaletteIcon {
         PaletteKind::RegPid => PaletteIcon::Gauge,
         PaletteKind::PnexNotify => PaletteIcon::Bell,
         PaletteKind::MailSend => PaletteIcon::Mail,
-        PaletteKind::HttpFetch => PaletteIcon::Globe,
+        PaletteKind::NamedRequest => PaletteIcon::Globe,
         PaletteKind::Function => PaletteIcon::Braces,
         PaletteKind::JsonSplit => PaletteIcon::Layers,
         PaletteKind::JsonMerge => PaletteIcon::Layers,
@@ -243,7 +243,7 @@ pub(crate) fn kind_of(kind: &FlowNodeKind) -> PaletteKind {
         FlowNodeKind::RegPid { .. } => PaletteKind::RegPid,
         FlowNodeKind::PnexNotify { .. } => PaletteKind::PnexNotify,
         FlowNodeKind::MailSend { .. } => PaletteKind::MailSend,
-        FlowNodeKind::HttpFetch { .. } => PaletteKind::HttpFetch,
+        FlowNodeKind::NamedRequest { .. } => PaletteKind::NamedRequest,
         FlowNodeKind::PnexFunction { .. } => PaletteKind::Function,
         FlowNodeKind::JsonSplit { .. } => PaletteKind::JsonSplit,
         FlowNodeKind::JsonMerge { .. } => PaletteKind::JsonMerge,
@@ -385,7 +385,7 @@ pub(crate) fn kind_category(kind: PaletteKind) -> PaletteCategory {
         | PaletteKind::MailSend
         | PaletteKind::AgentRun
         | PaletteKind::PipelineAsk
-        | PaletteKind::HttpFetch => PaletteCategory::Integrations,
+        | PaletteKind::NamedRequest => PaletteCategory::Integrations,
         // Display is an inline probe, not a device node (O49).
         PaletteKind::Debug | PaletteKind::Display => PaletteCategory::Debug,
     }
@@ -489,9 +489,9 @@ pub(crate) fn kind_labels(kind: PaletteKind) -> (String, String) {
             t!("flows-palette-notify").to_string(),
             t!("flows-palette-notify-help").to_string(),
         ),
-        PaletteKind::HttpFetch => (
-            t!("flows-palette-http-fetch").to_string(),
-            t!("flows-palette-http-fetch-help").to_string(),
+        PaletteKind::NamedRequest => (
+            t!("flows-palette-named-request").to_string(),
+            t!("flows-palette-named-request-help").to_string(),
         ),
         PaletteKind::Function => (
             t!("flows-palette-function").to_string(),

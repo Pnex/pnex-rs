@@ -55,10 +55,12 @@ pub enum FlowNodeKind {
     /// PNEX custom node: multi-channel notification (`websocket`/`webhook`
     /// v1) rendered from an org minijinja template (D49–D54).
     PnexNotify { config: NotifyNodeConfig },
-    /// PNEX custom node: configurable HTTP client request (C1a, D48 edge.md §2.3
-    /// amendment 2026-09-15) — the response replaces the payload, configurable
-    /// proxy (direct or scraping provider).
-    HttpFetch { config: HttpFetchNodeConfig },
+    /// The only call of a flow to an outside system (pipelines.md D1165, D1237): a saved
+    /// request, or one written in the node.
+    NamedRequest {
+        #[serde(default)]
+        config: crate::named_query::node::NamedRequestConfig,
+    },
     /// Output capture (builtin `debug` node).
     Debug {
         #[serde(default)]
@@ -387,8 +389,8 @@ impl<'de> Deserialize<'de> for FlowNodeKind {
                 "pnex_notify" => Ok(Self::PnexNotify {
                     config: req_config(config)?,
                 }),
-                "http_fetch" => Ok(Self::HttpFetch {
-                    config: req_config(config)?,
+                "named_request" => Ok(Self::NamedRequest {
+                    config: opt_config(config)?,
                 }),
                 "debug" => Ok(Self::Debug {
                     config: opt_config(config)?,
@@ -553,7 +555,8 @@ impl<'de> Deserialize<'de> for FlowNodeKind {
 /// Node kinds retired, with what replaces them (web-presence.md D359): a
 /// graph holding one no longer reads, its deploy is refused with
 /// `flow-node-retired`.
-pub const RETIRED_KINDS: &[(&str, &str)] = &[("ingest", "pipeline")];
+pub const RETIRED_KINDS: &[(&str, &str)] =
+    &[("ingest", "pipeline"), ("http_fetch", "named_request")];
 
 /// The nodes of a stored graph whose kind is retired, as deploy violations.
 pub fn retired_nodes(graph: &serde_json::Value) -> Vec<FlowViolation> {

@@ -8,10 +8,9 @@ use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::{
     CalcConfig, CameraSourceConfig, CoolPropConfig, DebugConfig, DeviceReadConfig,
-    DeviceWriteConfig, FlowNode, FlowNodeKind, FunctionNodeConfig, HttpFetchAuth, HttpFetchHeader,
-    HttpFetchMethod, HttpFetchNodeConfig, HttpFetchOnError, HttpFetchProxy, InjectConfig,
-    JsonMergeConfig, JsonSplitConfig, MetricConfig, NotifyNodeConfig, RegPidConfig, RegTtConfig,
-    SafeState, ValueConfig, VideoRecordConfig,
+    DeviceWriteConfig, FlowNode, FlowNodeKind, FunctionNodeConfig, InjectConfig, JsonMergeConfig,
+    JsonSplitConfig, MetricConfig, NotifyNodeConfig, RegPidConfig, RegTtConfig, SafeState,
+    ValueConfig, VideoRecordConfig,
 };
 
 use super::{geometry, state, EditorCx};
@@ -145,8 +144,8 @@ fn kind_form(node: &FlowNode, cx: EditorCx, can_write: bool, flow_id: i64) -> El
         FlowNodeKind::PnexNotify { config } => rsx! {
             NotifyForm { cx, initial: config.clone(), can_write }
         },
-        FlowNodeKind::HttpFetch { config } => rsx! {
-            HttpFetchForm { cx, initial: config.clone(), can_write }
+        FlowNodeKind::NamedRequest { config } => rsx! {
+            NamedRequestForm { cx, initial: config.clone(), can_write }
         },
         // Remounted by `key` on every change of function/pinned version:
         // the form starts again from the config (MetadataEditor pattern).
@@ -350,12 +349,12 @@ mod function;
 mod group;
 pub(crate) use group::GroupInspector;
 mod helpers;
-mod http_fetch;
 mod inject;
 mod json;
 mod mail_received;
 mod media_source;
 mod memory;
+mod named_request;
 mod notify;
 mod ontology;
 mod ontology_trigger;
@@ -393,12 +392,12 @@ use device::{DeviceReadForm, DeviceWriteForm};
 use event_log::EventLogForm;
 use function::FunctionForm;
 use helpers::{patch_selected, remove_selected};
-use http_fetch::HttpFetchForm;
 use inject::InjectForm;
 use json::{JsonMergeForm, JsonSplitForm};
 use mail_received::{MailReceivedForm, MailSendForm};
 use media_source::MediaSourceForm;
 use memory::{MemoryReadForm, MemoryWriteForm};
+use named_request::NamedRequestForm;
 use notify::NotifyForm;
 use ontology::{
     LinkUpsertForm, ObjectUpsertForm, OntologyAggregateForm, OntologyQueryForm, OutboxForm,

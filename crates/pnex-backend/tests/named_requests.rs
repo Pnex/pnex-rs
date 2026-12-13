@@ -73,6 +73,8 @@ where
     let base = common::spawn_mock_rauthy().await;
     unsafe { std::env::set_var("RAUTHY_URL", &base) };
     unsafe { std::env::set_var("PNEX_FLOW_ENABLED", "false") };
+    // The forge is on this machine: an address written in a node reaches it.
+    unsafe { std::env::set_var("PNEX_EGRESS", "open") };
     let token = |n: &str, name: &str| {
         common::valid_token(
             &base,
@@ -112,7 +114,7 @@ async fn sql(db: &DatabaseConnection, text: &str) {
 /// `offset`; a GraphQL address; tickets that count their calls.
 async fn spawn_forge() -> u16 {
     use std::sync::atomic::{AtomicU32, Ordering};
-    static TICKETS: AtomicU32 = AtomicU32::new(0);
+    let tickets = std::sync::Arc::new(AtomicU32::new(0));
     fn part(q: &HashMap<String, String>, size_key: &str, from: usize) -> (Vec<Value>, usize) {
         let size = q
             .get(size_key)
@@ -163,6 +165,12 @@ async fn spawn_forge() -> u16 {
                 ),
             )
             .route(
+                "/page",
+                get(|uri: axum::http::Uri| async move {
+                    format!("<h1>{}</h1>", uri.query().unwrap_or_default())
+                }),
+            )
+            .route(
                 "/api/v4/offsets",
                 get(|Query(q): Query<HashMap<String, String>>| async move {
                     let from = q.get("offset").and_then(|v| v.parse().ok()).unwrap_or(0);
@@ -175,8 +183,8 @@ async fn spawn_forge() -> u16 {
             )
             .route(
                 "/api/v4/tickets",
-                post(|body: axum::Json<Value>| async move {
-                    let n = TICKETS.fetch_add(1, Ordering::SeqCst) + 1;
+                post(move |body: axum::Json<Value>| async move {
+                    let n = tickets.fetch_add(1, Ordering::SeqCst) + 1;
                     (
                         StatusCode::CREATED,
                         axum::Json(json!({"n": n, "got": body.0})),
@@ -193,7 +201,9 @@ async fn spawn_forge() -> u16 {
                         );
                     }
                     let (nodes, next) = match after {
-                        "" => (json!([{"t": 1}, {"t": 2}]), json!("c1")),
+                        "" => (json!([{"t": 1}, {"t": 2}]), json!("c0")),
+                        // Filtered after paging: an empty page in the middle.
+                        "c0" => (json!([]), json!("c1")),
                         "c1" => (json!([{"t": 3}]), json!("c2")),
                         _ => (json!([]), json!("c2")),
                     };
@@ -424,6 +434,8 @@ async fn sql_binds_its_values_and_a_test_undoes_its_write() {
 
         for (name, text, rows) in [
             ("Count", "UPDATE outside_orders SET total = {{t}} WHERE id <= 3", json!([])),
+            // The word is a value here, not a clause.
+            ("Word", "UPDATE outside_orders SET id = id WHERE 'returning' <> '' AND total < {{t}}", json!([])),
             ("Back", "DELETE FROM outside_orders WHERE id = 1 AND total < {{t}} RETURNING id", json!([{"id": 1}])),
         ] {
             let id = api
@@ -625,6 +637,260 @@ async fn versions_folders_and_rights() {
         );
         assert_eq!(api.call("DELETE", &path, Value::Null).await.0, 204);
         assert_eq!(api.call("GET", &path, Value::Null).await.0, 404);
+    })
+    .await;
+}
+
+const FLOW_TOKEN: &str = "named-requests-runtime-token";
+
+/// What the runtime asks for a node of a deployed flow.
+async fn play(
+    server: &axum_test::TestServer,
+    token: &str,
+    org: i64,
+    flow: i64,
+    node: &str,
+    body: Value,
+) -> (u16, Value) {
+    let mut asked = json!({
+        "node": {"org_id": org, "flow_id": flow, "version": 1, "node_id": node}, "params": {}
+    });
+    for (k, v) in body.as_object().unwrap() {
+        asked[k] = v.clone();
+    }
+    let res = server
+        .post("/internal/flow/named-request")
+        .add_header(pnex_core::flow::FLOW_TOKEN_HEADER, token)
+        .json(&asked)
+        .await;
+    let text = res.text();
+    (
+        res.status_code().as_u16(),
+        serde_json::from_str(&text).unwrap_or(Value::String(text)),
+    )
+}
+
+#[tokio::test]
+#[serial]
+async fn a_flow_plays_a_saved_request_with_the_right_of_who_deployed_it() {
+    unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", FLOW_TOKEN) };
+    with_app(|server, [alice, bob], ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let bob_org = personal_org(&server, &bob).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        forge(&api).await;
+        let read = api.save(pipelines()).await;
+        let ticket = api
+            .save(json!({
+                "name": "Ticket", "connector": "forge", "kind": "http", "mode": "write",
+                "params": [{"name": "items", "type": "json"}],
+                "request": {"method": "post", "path": "/v4/tickets", "body": {"items": "{{items}}"}}
+            }))
+            .await;
+        let flow = common::deploy_nodes(
+            &ctx.db,
+            org,
+            json!([
+                {"id": "read", "kind": "named_request", "config": {"saved": {"id": read, "version": 1}}},
+                {"id": "write", "kind": "named_request", "config": {"saved": {"id": ticket, "version": 1}}},
+                {"id": "gone", "kind": "named_request", "config": {"saved": {"id": ticket, "version": 7}}}
+            ]),
+        )
+        .await;
+        let project = json!({"params": {"project": "a/b"}});
+        assert_eq!(play(&server, "nope", org, flow, "read", project.clone()).await.0, 401);
+        let call = |org: i64, node: &'static str, body: Value| {
+            let server = &server;
+            async move { play(server, FLOW_TOKEN, org, flow, node, body).await }
+        };
+        // Nobody deployed it: no right to borrow.
+        let (s, e) = call(org, "read", project.clone()).await;
+        assert_eq!((s, &e["code"]), (403, &json!("access-denied")), "{e}");
+        let deployed_by_alice = format!(
+            "UPDATE flows SET deployed_by = (SELECT id FROM users WHERE email = 'alice@example.com') \
+             WHERE id = {flow}"
+        );
+        sql(&ctx.db, &deployed_by_alice).await;
+
+        let (s, one) = call(org, "read", project.clone()).await;
+        assert_eq!(s, 200, "{one}");
+        assert_eq!(ids(&one), [0, 1, 2, 3, 4, 5], "{one}");
+        let (s, rest) = call(org, "read", json!({"params": {"project": "a/b"}, "after": one["next"]})).await;
+        assert_eq!((s, ids(&rest)), (200, vec![6]), "{rest}");
+        let items = json!([{"t": "\"x\""}, 2]);
+        let (s, r) = call(org, "write", json!({"params": {"items": items}})).await;
+        assert_eq!(s, 200, "{r}");
+        assert_eq!(r["rows"][0]["got"]["items"], items, "a list goes as a list: {r}");
+
+        // A value that is missing never leaves; a version that is gone says so.
+        let (s, e) = call(org, "read", json!({})).await;
+        assert_eq!((s, &e["args"]["param"]), (422, &json!("project")), "{e}");
+        let (s, e) = call(org, "gone", json!({})).await;
+        assert_eq!((s, &e["code"]), (404, &json!("named-request-not-found")), "{e}");
+        // Another org, another node: not this flow.
+        assert_eq!(call(bob_org, "read", project.clone()).await.0, 403);
+        assert_eq!(call(org, "other", project.clone()).await.0, 403);
+
+        // Who deployed it may still read, and no longer write.
+        sql(&ctx.db, &format!("UPDATE organization_members SET role = 'member' WHERE org_id = {org}")).await;
+        assert_eq!(call(org, "read", project.clone()).await.0, 200);
+        let (s, e) = call(org, "write", json!({"params": {"items": []}})).await;
+        assert_eq!((s, &e["args"]["permission"]), (403, &json!("named-requests:write")), "{e}");
+        // Neither deploys a flow that writes, nor reads the journal.
+        let graph = json!({"nodes": [{
+            "id": "w", "kind": "named_request", "config": {"saved": {"id": ticket, "version": 1}}
+        }, {
+            "id": "v", "kind": "named_request", "config": {"saved": {"id": read}}
+        }]});
+        let (s, f) = api.call("POST", "/flows", json!({"name": "by a member", "graph": graph})).await;
+        assert_eq!(s, 201, "{f}");
+        let (s, e) = api.call("POST", &format!("/flows/{}/deploy", f["id"]), json!({})).await;
+        assert_eq!(s, 400, "{e}");
+        assert!(e.to_string().contains("access-denied"), "{e}");
+        assert!(e.to_string().contains("named_request_unresolved"), "{e}");
+        assert_eq!(api.call("GET", "/external-calls", Value::Null).await.0, 403);
+        sql(&ctx.db, &format!("UPDATE organization_members SET role = 'owner' WHERE org_id = {org}")).await;
+
+        // Every call that left has its line, the refused ones have none.
+        let (s, all) = api.call("GET", "/external-calls", Value::Null).await;
+        assert_eq!((s, &all["count"]), (200, &json!(4)), "{all}");
+        let (_, w) = api.call("GET", "/external-calls?writes=true&system=forge", Value::Null).await;
+        assert_eq!(w["count"], 1, "{w}");
+        let line = &w["results"][0];
+        assert_eq!(
+            (&line["source"], &line["source_name"], &line["method"], &line["status"], &line["version"]),
+            (&json!(format!("flow:{flow}@1:write")), &json!("office"), &json!("POST"), &json!(201), &json!(1)),
+            "{line}"
+        );
+        assert!(!all.to_string().contains("a/b"), "no value in the journal: {all}");
+        let bobs = Api { server: &server, token: &bob, org: bob_org };
+        assert_eq!(bobs.call("GET", "/external-calls", Value::Null).await.1["count"], 0);
+
+        // A request a deployed flow plays stays.
+        let (s, e) = api.call("DELETE", &format!("/named-requests/{read}"), Value::Null).await;
+        assert_eq!((s, &e["errors"]["args"]["name"]), (409, &json!("office")), "{e}");
+        sql(&ctx.db, &format!("UPDATE flows SET deployed_version_id = NULL WHERE id = {flow}")).await;
+        assert_eq!(api.call("DELETE", &format!("/named-requests/{read}"), Value::Null).await.0, 204);
+    })
+    .await;
+    unsafe { std::env::remove_var("PNEX_FLOW_RUNTIME_TOKEN") };
+}
+
+#[tokio::test]
+#[serial]
+async fn a_flow_plays_a_request_written_in_its_node() {
+    unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", FLOW_TOKEN) };
+    with_app(|server, [alice, _], ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let port = spawn_forge().await;
+        let here = format!("http://127.0.0.1:{port}/api");
+        let mut definition = pipelines();
+        definition.as_object_mut().unwrap().remove("connector");
+        let text = json!({"name": "Page", "kind": "http", "request": {"path": ""}});
+        let graph = json!({"nodes": [
+            {"id": "list", "kind": "named_request", "config": {"inline": {
+                "target": {"url": here, "auth": {"mode": "header", "name": "PRIVATE-TOKEN", "value": {"value": "tok"}}},
+                "definition": definition
+            }}},
+            {"id": "page", "kind": "named_request", "config": {"inline": {
+                "target": {"url": format!("http://127.0.0.1:{port}/page?fixed=1")}, "definition": text
+            }}}
+        ]});
+        let (s, f) = api.call("POST", "/flows", json!({"name": "by hand", "graph": graph})).await;
+        assert_eq!(s, 201, "{f}");
+        assert!(!f.to_string().contains("\"tok\""), "the key went to the vault: {f}");
+        let flow = common::deploy_nodes(&ctx.db, org, f["graph"]["nodes"].clone()).await;
+        let call = |node: &'static str, body: Value| {
+            let server = &server;
+            async move { play(server, FLOW_TOKEN, org, flow, node, body).await }
+        };
+        let (s, one) = call("list", json!({"params": {"project": "a/b"}})).await;
+        assert_eq!((s, ids(&one)), (200, vec![0, 1, 2, 3, 4, 5]), "{one}");
+        let (s, rest) = call("list", json!({"params": {"project": "a/b"}, "after": one["next"]})).await;
+        assert_eq!((s, ids(&rest)), (200, vec![6]), "{rest}");
+        // An answer that is not JSON is its text.
+        let (s, r) = call("page", json!({})).await;
+        assert_eq!((s, &r["rows"]), (200, &json!(["<h1>fixed=1</h1>"])), "{r}");
+        let (_, all) = api.call("GET", "/external-calls?system=127.0.0.1", Value::Null).await;
+        assert_eq!(all["count"], 3, "{all}");
+        assert!(!all.to_string().contains("/api"), "no address in the journal: {all}");
+    })
+    .await;
+    unsafe { std::env::remove_var("PNEX_FLOW_RUNTIME_TOKEN") };
+}
+
+/// The shipped GitLab pack (D1232, D1236): installed, its connector given its host and its
+/// token, each of its requests reaches the address and the body GitLab documents.
+#[tokio::test]
+#[serial]
+async fn the_gitlab_pack_is_ready_to_use() {
+    with_app(|server, [alice, _], _| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api { server: &server, token: &alice, org };
+        let (s, e) = api.call("POST", "/ontology/packs/gitlab/install", Value::Null).await;
+        assert!(s < 300, "{s} {e}");
+
+        // Answers what it was asked, for the test to read.
+        let echo = axum::Router::new().fallback(
+            |m: axum::http::Method, h: HeaderMap, uri: axum::http::Uri, body: String| async move {
+                let ok = h.get("private-token").is_some_and(|v| v == "tok");
+                let code = if ok { StatusCode::OK } else { StatusCode::UNAUTHORIZED };
+                let sent: Value = serde_json::from_str(&body).unwrap_or_default();
+                (code, axum::Json(json!([{"call": format!("{m} {uri}"), "sent": sent}])))
+            },
+        );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        tokio::spawn(async move { axum::serve(listener, echo).await.unwrap() });
+
+        let (_, all) = api.call("GET", "/connectors", Value::Null).await;
+        let found = all["results"].as_array().unwrap().iter().find(|c| c["name"] == "gitlab");
+        let mut c = found.unwrap_or_else(|| panic!("{all}")).clone();
+        assert_eq!(c["host"], "gitlab.com", "{c}");
+        let mut settings = c["rest"].take();
+        settings["base_path"] = json!("/api");
+        let path = format!("/connectors/{}", c["id"].as_str().unwrap());
+        let body = json!({
+            "name": "gitlab", "kind": "rest", "host": "127.0.0.1", "port": port, "tls": false,
+            "rest": settings, "password": {"value": "tok"}, "expected_version": c["version"],
+        });
+        let (s, e) = api.call("PUT", &path, body).await;
+        assert_eq!(s, 200, "{e}");
+
+        let p = "/api/v4/projects/a%2Fb";
+        let size = "per_page=50";
+        let cases = [
+            ("v4_projects", json!({"search": "x y"}), format!("GET /api/v4/projects?membership=true&order_by=last_activity_at&search=x+y&{size}"), json!(null)),
+            ("v4_commits", json!({"project": "a/b", "ref": "main"}), format!("GET {p}/repository/commits?ref_name=main&{size}"), json!(null)),
+            ("v4_releases", json!({"project": "a/b"}), format!("GET {p}/releases?{size}"), json!(null)),
+            ("v4_issues", json!({"project": "a/b", "labels": "bug"}), format!("GET {p}/issues?labels=bug&order_by=updated_at&state=opened&{size}"), json!(null)),
+            ("v4_issue_create", json!({"project": "a/b", "title": "T", "description": "D"}), format!("POST {p}/issues"), json!({"title": "T", "description": "D"})),
+            ("v4_issue_comment", json!({"project": "a/b", "issue": 7, "text": "ok"}), format!("POST {p}/issues/7/notes"), json!({"body": "ok"})),
+            ("v4_issue_state", json!({"project": "a/b", "issue": 7, "action": "close"}), format!("PUT {p}/issues/7"), json!({"state_event": "close"})),
+            ("v4_merge_requests", json!({"project": "a/b", "size": 9}), format!("GET {p}/merge_requests?order_by=updated_at&state=opened&per_page=9"), json!(null)),
+            ("v4_merge_request_comment", json!({"project": "a/b", "merge_request": 3, "text": "ok"}), format!("POST {p}/merge_requests/3/notes"), json!({"body": "ok"})),
+            ("v4_pipelines", json!({"project": "a/b", "status": "failed"}), format!("GET {p}/pipelines?order_by=updated_at&status=failed&{size}"), json!(null)),
+            ("v4_pipeline_jobs", json!({"project": "a/b", "pipeline": 12}), format!("GET {p}/pipelines/12/jobs?per_page=100"), json!(null)),
+            ("v4_pipeline_run", json!({"project": "a/b", "ref": "main"}), format!("POST {p}/pipeline"), json!({"ref": "main"})),
+        ];
+        let (_, all) = api.call("GET", "/named-requests?limit=100", Value::Null).await;
+        let shipped = all["results"].as_array().unwrap().iter();
+        assert_eq!(shipped.filter(|r| r["pack"] == "gitlab").count(), cases.len(), "{all}");
+        for (key, params, call, sent) in cases {
+            let body = json!({"params": params, "confirm": true});
+            let (s, r) = api.test(&format!("gitlab.{key}"), body).await;
+            assert_eq!((s, &r["rows"][0]["call"]), (200, &json!(call)), "{key}: {r}");
+            assert_eq!(r["rows"][0]["sent"], sent, "{key}");
+        }
     })
     .await;
 }

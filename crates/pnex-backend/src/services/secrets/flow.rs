@@ -1,4 +1,5 @@
-//! Flow graphs as vault consumers (security.md lot S5, http-fetch node).
+//! Flow graphs as vault consumers (security.md lot S5): the address a
+//! `named_request` node writes by hand (pipelines.md D1237).
 //!
 //! A secret field of a node is a [`SecretSlot`]. On save every typed
 //! value becomes a reference to the node field's dedicated secret
@@ -8,6 +9,7 @@
 //! latest version plus its deployed one (a deployed version keeps its
 //! secrets undeletable while it runs).
 
+use pnex_core::named_query::node::DirectTarget;
 use pnex_core::{FlowGraph, FlowNodeKind, SecretConsumerKind, SecretFieldInput, SecretSlot};
 use sea_orm::{ColumnTrait, ConnectionTrait, EntityTrait, QueryFilter, QueryOrder};
 use uuid::Uuid;
@@ -35,12 +37,26 @@ pub struct GraphWriter<'a> {
     pub can_write_secrets: bool,
 }
 
+fn target(kind: &FlowNodeKind) -> Option<&DirectTarget> {
+    match kind {
+        FlowNodeKind::NamedRequest { config } => config.inline.as_ref()?.target.as_ref(),
+        _ => None,
+    }
+}
+
+fn target_mut(kind: &mut FlowNodeKind) -> Option<&mut DirectTarget> {
+    match kind {
+        FlowNodeKind::NamedRequest { config } => config.inline.as_mut()?.target.as_mut(),
+        _ => None,
+    }
+}
+
 /// Every secret slot of a graph, as `(node_id/field, slot)`.
 fn slots_mut(graph: &mut FlowGraph) -> Vec<(String, &mut SecretSlot)> {
     let mut out = Vec::new();
     for node in &mut graph.nodes {
-        if let FlowNodeKind::HttpFetch { config } = &mut node.kind {
-            for (field, slot) in config.secret_slots_mut() {
+        if let Some(target) = target_mut(&mut node.kind) {
+            for (field, slot) in target.secret_slots_mut() {
                 out.push((format!("{}/{field}", node.id), slot));
             }
         }
@@ -52,8 +68,8 @@ fn slots_mut(graph: &mut FlowGraph) -> Vec<(String, &mut SecretSlot)> {
 pub fn graph_refs(graph: &FlowGraph) -> Vec<(String, Uuid)> {
     let mut out = Vec::new();
     for node in &graph.nodes {
-        if let FlowNodeKind::HttpFetch { config } = &node.kind {
-            for (field, slot) in config.secret_slots() {
+        if let Some(target) = target(&node.kind) {
+            for (field, slot) in target.secret_slots() {
                 if let Some(id) = slot.secret_id() {
                     out.push((format!("{}/{field}", node.id), id));
                 }
@@ -68,13 +84,13 @@ pub fn graph_refs(graph: &FlowGraph) -> Vec<(String, Uuid)> {
 pub fn graph_bindings(graph: &FlowGraph) -> Vec<Binding> {
     let mut out = Vec::new();
     for node in &graph.nodes {
-        if let FlowNodeKind::HttpFetch { config } = &node.kind {
-            for (field, slot) in config.secret_slots() {
+        if let Some(target) = target(&node.kind) {
+            for (field, slot) in target.secret_slots() {
                 if let Some(id) = slot.secret_id() {
                     out.push((
                         format!("{}/{field}", node.id),
                         id,
-                        config.secret_destination(field),
+                        target.secret_destination(field),
                     ));
                 }
             }
@@ -211,9 +227,4 @@ pub async fn release<C: ConnectionTrait>(
         &dedicated_prefix(flow_id),
     )
     .await
-}
-
-/// Whether a deployed graph references `secret_id` from a node field.
-pub fn graph_uses(graph: &FlowGraph, secret_id: Uuid) -> bool {
-    graph_refs(graph).iter().any(|(_, id)| *id == secret_id)
 }

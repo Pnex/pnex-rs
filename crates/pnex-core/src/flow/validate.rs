@@ -370,7 +370,11 @@ pub fn validate_graph(g: &FlowGraph) -> Vec<FlowViolation> {
                     }
                 }
             }
-            FlowNodeKind::HttpFetch { config } => validate_http_fetch(&n.id, config, &mut v),
+            FlowNodeKind::NamedRequest { config } => {
+                if let Some((code, message)) = config.check() {
+                    v.push(FlowViolation::new(Some(&n.id), code, message));
+                }
+            }
             FlowNodeKind::PnexFunction { config } => validate_function_node(&n.id, config, &mut v),
             FlowNodeKind::JsonMerge { config } => {
                 if let Some((code, message)) = config.check() {
@@ -631,18 +635,6 @@ fn validate_inject(id: &str, c: &InjectConfig, v: &mut Vec<FlowViolation>) {
     }
 }
 
-/// http(s) scheme only (rejects `file://` and the like) — manual
-/// check, pnex-core has no URL dep (wasm-safe, zero dep).
-fn valid_http_scheme(url: &str) -> bool {
-    match url.split_once("://") {
-        Some((scheme, rest)) => {
-            let s = scheme.to_ascii_lowercase();
-            (s == "http" || s == "https") && !rest.trim().is_empty()
-        }
-        None => false,
-    }
-}
-
 /// Structural validation of a function node ("Functions" registry):
 /// references set. The actual existence of the function/version is checked
 /// at deploy (`function_unresolved`) — never a save violation for an
@@ -661,80 +653,6 @@ fn validate_function_node(id: &str, c: &FunctionNodeConfig, v: &mut Vec<FlowViol
             Some(id),
             "fn_no_version",
             "pin a version of the function",
-        ));
-    }
-}
-
-/// Rules of the `pnex-http-fetch` node: http(s) URL required, named headers,
-/// auth sub-fields complete for the mode, proxy url required if enabled,
-/// timeout bounded 1..=300 s.
-fn validate_http_fetch(id: &str, c: &HttpFetchNodeConfig, v: &mut Vec<FlowViolation>) {
-    if c.url.trim().is_empty() {
-        v.push(FlowViolation::new(
-            Some(id),
-            "http_fetch_url_missing",
-            "the request URL is required",
-        ));
-    } else if !valid_http_scheme(c.url.trim()) {
-        v.push(FlowViolation::new(
-            Some(id),
-            "http_fetch_url_scheme",
-            "the URL must start with http:// or https://",
-        ));
-    }
-    for h in &c.headers {
-        if h.name.trim().is_empty() {
-            v.push(FlowViolation::new(
-                Some(id),
-                "http_fetch_header_empty",
-                "each header must have a name",
-            ));
-        }
-    }
-    match &c.auth {
-        HttpFetchAuth::Basic { username, .. } if username.trim().is_empty() => {
-            v.push(FlowViolation::new(
-                Some(id),
-                "http_fetch_auth_incomplete",
-                "the username (basic auth) is required",
-            ));
-        }
-        HttpFetchAuth::Bearer { token } if token.is_unset() => {
-            v.push(FlowViolation::new(
-                Some(id),
-                "http_fetch_auth_incomplete",
-                "the bearer token is required",
-            ));
-        }
-        HttpFetchAuth::Header { name, .. } if name.trim().is_empty() => {
-            v.push(FlowViolation::new(
-                Some(id),
-                "http_fetch_auth_incomplete",
-                "the auth header name is required",
-            ));
-        }
-        _ => {}
-    }
-    if let HttpFetchProxy::Custom { url, .. } = &c.proxy {
-        if url.trim().is_empty() {
-            v.push(FlowViolation::new(
-                Some(id),
-                "http_fetch_proxy_missing",
-                "the proxy URL is required",
-            ));
-        } else if !valid_http_scheme(url.trim()) {
-            v.push(FlowViolation::new(
-                Some(id),
-                "http_fetch_proxy_missing",
-                "the proxy URL must start with http:// or https://",
-            ));
-        }
-    }
-    if c.timeout_secs == 0 || c.timeout_secs > 300 {
-        v.push(FlowViolation::new(
-            Some(id),
-            "http_fetch_timeout_range",
-            "the timeout must be between 1 and 300 s",
         ));
     }
 }

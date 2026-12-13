@@ -84,7 +84,7 @@ config:
   layout: elk
 ---
 flowchart LR
-  web[Page web simple] --> http[nœud flow http_fetch]
+  web[Page web simple] --> http[nœud flow named_request]
   js[Page JS lourde] --> ext[extension navigateur]
   script[Script local] --> agent[pnex-agent]
   ext --> dev[modèle device]
@@ -94,7 +94,7 @@ flowchart LR
   app[App mobile] --> api[API existante]
 ```
 
-Le modèle « source ≠ binding » de la doctrine initiale a été remplacé. Une page web simple passe par le nœud de flow `http_fetch` (crate `pnex-node-http-fetch`). Une page JS lourde passe par l'extension « type device » de `browser-agents.md`. L'agent edge est un device (D95). L'app mobile est un client OIDC de l'API existante, pas un collecteur push.
+Le modèle « source ≠ binding » de la doctrine initiale a été remplacé. Une page web simple passe par le nœud de flow `named_request` (`pipelines.md` D1237). Une page JS lourde passe par l'extension « type device » de `browser-agents.md`. L'agent edge est un device (D95). L'app mobile est un client OIDC de l'API existante, pas un collecteur push.
 
 Règles qui restent valides pour tout collecteur :
 
@@ -539,7 +539,7 @@ Contrat fil additif : `Announce.caps`, `StateReport` étendu, `RegState` vers O2
 
 ### D48 — Collecteurs = sources, pas des cartes
 
-Le modèle source ≠ binding est remplacé par le nœud `http_fetch` et par le modèle device pour l'extension et l'agent (§2.3).
+Le modèle source ≠ binding est remplacé par le nœud `named_request` et par le modèle device pour l'extension et l'agent (§2.3).
 
 ### D70 — TLS partout, nginx en edge
 

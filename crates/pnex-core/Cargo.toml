@@ -16,7 +16,7 @@ prompb = ["dep:prost"]
 # backend + edge agent only; never enabled by the wasm frontend.
 frame-crypto = ["dep:snow", "dep:base64"]
 # Guarded reqwest resolver + redirect policy for outbound requests to
-# user-chosen hosts (R8) — backend, notify and http-fetch only.
+# user-chosen hosts (R8) — backend and notify only.
 egress = ["dep:reqwest", "dep:tokio"]
 # Phone numbers to E.164 by the country of their source (ontology.md
 # D1056) — backend only; the wasm front never converts a number.

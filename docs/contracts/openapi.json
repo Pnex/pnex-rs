@@ -10265,6 +10265,91 @@
         ],
         "type": "object"
       },
+      "ExternalCall": {
+        "description": "One call that left for an outside system. No value, no row and no address: the host\nand the name of the request say enough (R4).",
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "duration_ms": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "error": {
+            "description": "Machine code of the failure. Absent with no duration: the call was cut.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "method": {
+            "description": "`sql` or the HTTP method.",
+            "type": "string"
+          },
+          "request": {
+            "description": "Name of the request, the step or the operation.",
+            "type": "string"
+          },
+          "rows": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "source": {
+            "description": "`flow:<id>@<version>:<node>`, `pipeline:<key>`, `user:<id>` or\n`write_back:<consumer>`.",
+            "type": "string"
+          },
+          "source_name": {
+            "description": "Name of the flow or of the person, when they still exist.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "system": {
+            "description": "Name of the connector, or host of an address written in a flow.",
+            "type": "string"
+          },
+          "version": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "writes": {
+            "description": "It may change something at the other end.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "source",
+          "system",
+          "request",
+          "writes",
+          "method"
+        ],
+        "type": "object"
+      },
       "ExternalIdInput": {
         "additionalProperties": false,
         "description": "`PUT …/external-ids/{system}`.",
@@ -13201,7 +13286,7 @@
             "$ref": "#/components/schemas/HttpMethod"
           },
           "path": {
-            "description": "Appended to the connector's base path: no scheme, no host.",
+            "description": "Appended to the connector's base path: no scheme, no host. Empty: that path.",
             "type": "string"
           },
           "query": {
@@ -13214,9 +13299,6 @@
             "type": "object"
           }
         },
-        "required": [
-          "path"
-        ],
         "type": "object"
       },
       "Hunk": {
@@ -23478,6 +23560,42 @@
         ],
         "type": "object"
       },
+      "Paginated_ExternalCall": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/ExternalCall"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
       "Paginated_ExternalIdView": {
         "description": "Envelope of a paginated list.",
         "properties": {
@@ -27580,7 +27698,8 @@
           "date",
           "timestamp",
           "uuid",
-          "choice"
+          "choice",
+          "json"
         ],
         "type": "string"
       },
@@ -30613,13 +30732,9 @@
           },
           "max_pages": {
             "description": "A number, or `{{param}}` on an integer parameter.",
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              }
+            "type": [
+              "integer",
+              "string"
             ]
           },
           "page_param": {
@@ -30627,13 +30742,9 @@
           },
           "page_size": {
             "description": "A number, or `{{param}}` on an integer parameter.",
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              }
+            "type": [
+              "integer",
+              "string"
             ]
           },
           "paging": {
@@ -65928,6 +66039,102 @@
         ]
       }
     },
+    "/api/v1/external-calls": {
+      "get": {
+        "description": "One line per call that left the org for an outside system, from a flow, a pipeline, a test or a write-back, the latest first, for 90 days (pipelines.md D1238). It never holds a value, a row nor an address. Requires `external-calls:read`. Paginated (`limit`/`offset`).",
+        "operationId": "external_calls_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Only the calls that write, or only those that read.",
+            "in": "query",
+            "name": "writes",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Name of a connector, or host.",
+            "in": "query",
+            "name": "system",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_ExternalCall"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `external-calls:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the calls to outside systems",
+        "tags": [
+          "named-requests"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
     "/api/v1/firmware-projects": {
       "get": {
         "description": "Custom firmware projects of the org, ordered by name, with current revision number and attached device count, paginated (`limit`/`offset`). Optional label filter. Any org member.",
@@ -86961,7 +87168,7 @@
     },
     "/api/v1/named-requests": {
       "get": {
-        "description": "The requests the org saved and those of its installed packs, by folder then name (pipelines.md D1160, D1233). A pack's request has `pack` and no `version`: it follows its pack. Requires `named-requests:run`. Paginated (`limit`/`offset`).",
+        "description": "The requests the org saved and those of its installed packs, by folder then name (pipelines.md D1160, D1233). A pack's request has `pack` and no `version`: it follows its pack. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `label` (D218, the requests of the org only) and `search`.",
         "operationId": "named_requests_list",
         "parameters": [
           {
@@ -86991,6 +87198,24 @@
               "format": "int64",
               "type": "integer"
             }
+          },
+          {
+            "description": "Label filter `name` / `name:value` (D218), several comma-separated terms all required.",
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Part of the name (case-insensitive).",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -87003,6 +87228,16 @@
               }
             },
             "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `label` filter"
           },
           "401": {
             "content": {
@@ -87225,7 +87460,7 @@
     },
     "/api/v1/named-requests/{request}": {
       "delete": {
-        "description": "Removes a request of the org and its versions. Requires `named-requests:delete`.",
+        "description": "Removes a request of the org and its versions. Refused while a deployed flow plays it. Requires `named-requests:delete`.",
         "operationId": "named_requests_delete",
         "parameters": [
           {
@@ -87239,7 +87474,7 @@
             }
           },
           {
-            "description": "Query id (UUID)",
+            "description": "Request id (UUID)",
             "in": "path",
             "name": "request",
             "required": true,
@@ -87282,6 +87517,16 @@
               }
             },
             "description": "`named-request-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`named-request-in-use` (args `flow`)"
           }
         },
         "security": [
@@ -87309,7 +87554,7 @@
             }
           },
           {
-            "description": "Query id: a UUID, or `<pack>.<key>`",
+            "description": "Request id: a UUID, or `<pack>.<key>`",
             "in": "path",
             "name": "request",
             "required": true,
@@ -87386,7 +87631,7 @@
             }
           },
           {
-            "description": "Query id (UUID)",
+            "description": "Request id (UUID)",
             "in": "path",
             "name": "request",
             "required": true,
@@ -87483,7 +87728,7 @@
             }
           },
           {
-            "description": "Query id (UUID)",
+            "description": "Request id (UUID)",
             "in": "path",
             "name": "request",
             "required": true,
@@ -87592,7 +87837,7 @@
             }
           },
           {
-            "description": "Query id: a UUID, or `<pack>.<key>`",
+            "description": "Request id: a UUID, or `<pack>.<key>`",
             "in": "path",
             "name": "request",
             "required": true,
@@ -87710,7 +87955,7 @@
             }
           },
           {
-            "description": "Query id (UUID)",
+            "description": "Request id (UUID)",
             "in": "path",
             "name": "request",
             "required": true,

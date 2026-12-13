@@ -584,6 +584,47 @@ async fn a_pipeline_reads_a_paged_rest_api_into_a_table() {
         let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
         assert_eq!(table_rows(&list, "api_table"), 3, "two pages read: {list}");
 
+        // The same read, cited from a saved request at its version (D1170).
+        let (s, saved) = api
+            .call(
+                "POST",
+                "/api/v1/named-requests",
+                Some(json!({
+                    "name": "Items", "connector": "api", "kind": "http", "records": "/data",
+                    "params": [{ "name": "pages", "type": "integer", "default": 1 }],
+                    "request": { "method": "get", "path": "/items" },
+                    "paging": { "paging": "page", "page_param": "page", "max_pages": "{{pages}}" },
+                })),
+            )
+            .await;
+        assert_eq!(s, 201, "{saved}");
+        let request = saved["id"].as_str().unwrap().to_string();
+        let cite = |params: Value| {
+            let request = json!({ "id": request, "version": 1, "params": params });
+            doc(
+                json!({ "as": "raw", "name": "api", "request": request }),
+                "cited_table",
+                false,
+            )
+        };
+        let cited = api.save("cited", &cite(json!({ "pages": 5 }))).await;
+        let r = api.run(&ctx, &cited).await;
+        assert_eq!(r["state"], "done", "{r}");
+        let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
+        assert_eq!(table_rows(&list, "cited_table"), 3, "{list}");
+        // Its default says one page: the pipeline says so instead of cutting.
+        api.update(&cited, &cite(json!({}))).await;
+        let r = api.run(&ctx, &cited).await;
+        assert_eq!(r["code"], "connector-rest-page-limit", "{r}");
+        // A request a pipeline reads is not deleted under it.
+        let at = format!("/api/v1/named-requests/{request}");
+        let (s, e) = api.call("DELETE", &at, None).await;
+        assert_eq!(
+            (s, &e["error"]),
+            (409, &json!("named-request-in-use")),
+            "{e}"
+        );
+
         // Each failure is a code: another host, not JSON, no records, a page limit.
         for (path, paging, code) in [
             (

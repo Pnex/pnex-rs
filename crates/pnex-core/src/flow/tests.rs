@@ -93,148 +93,6 @@ fn validate_accepts_simple_pipeline() {
     assert!(validate_graph(&simple_graph()).is_empty());
 }
 
-fn node_http_fetch(id: &str, config: HttpFetchNodeConfig) -> FlowNode {
-    FlowNode {
-        id: id.into(),
-        name: None,
-        position: None,
-        outputs: vec![],
-        inputs: vec![],
-        kind: FlowNodeKind::HttpFetch { config },
-    }
-}
-
-fn http_fetch_full() -> HttpFetchNodeConfig {
-    HttpFetchNodeConfig {
-        url: "https://api.exemple.dev/data".into(),
-        method: HttpFetchMethod::Post,
-        headers: vec![HttpFetchHeader {
-            name: "Accept".into(),
-            value: "application/json".into(),
-        }],
-        auth: HttpFetchAuth::Basic {
-            username: "u".into(),
-            password: "p".into(),
-        },
-        proxy: HttpFetchProxy::Custom {
-            url: "http://proxy.exemple.dev:8001".into(),
-            username: Some("pu".into()),
-            password: "pp".into(),
-        },
-        timeout_secs: 15,
-        body: Some(r#"{"cible":"x"}"#.into()),
-        on_error: HttpFetchOnError::Passthrough,
-        url_from_msg: true,
-    }
-}
-
-#[test]
-fn validate_http_fetch_default_guides_input() {
-    let g = FlowGraph {
-        nodes: vec![node_http_fetch("h1", HttpFetchNodeConfig::default())],
-        groups: Vec::new(),
-    };
-    let codes: Vec<String> = validate_graph(&g).iter().map(|v| v.code.clone()).collect();
-    assert!(
-        codes.contains(&"http_fetch_url_missing".to_string()),
-        "{codes:?}"
-    );
-    assert!(
-        !codes.contains(&"http_fetch_timeout_range".to_string()),
-        "{codes:?}"
-    );
-}
-
-#[test]
-fn validate_http_fetch_complete_without_violation() {
-    let g = FlowGraph {
-        nodes: vec![node_http_fetch("h1", http_fetch_full())],
-        groups: Vec::new(),
-    };
-    let v = validate_graph(&g);
-    assert!(v.is_empty(), "{v:?}");
-}
-
-#[test]
-fn validate_http_fetch_codes_per_violation() {
-    let mut cfg = http_fetch_full();
-    cfg.url = "ftp://hors-sujet.example".into();
-    let codes: Vec<String> = validate_graph(&FlowGraph {
-        nodes: vec![node_http_fetch("h1", cfg)],
-        groups: Vec::new(),
-    })
-    .iter()
-    .map(|v| v.code.clone())
-    .collect();
-    assert!(
-        codes.contains(&"http_fetch_url_scheme".to_string()),
-        "{codes:?}"
-    );
-
-    let mut cfg = http_fetch_full();
-    cfg.headers = vec![HttpFetchHeader {
-        name: "  ".into(),
-        value: String::new(),
-    }];
-    let codes: Vec<String> = validate_graph(&FlowGraph {
-        nodes: vec![node_http_fetch("h1", cfg)],
-        groups: Vec::new(),
-    })
-    .iter()
-    .map(|v| v.code.clone())
-    .collect();
-    assert!(
-        codes.contains(&"http_fetch_header_empty".to_string()),
-        "{codes:?}"
-    );
-
-    let mut cfg = http_fetch_full();
-    cfg.auth = HttpFetchAuth::Bearer { token: " ".into() };
-    let codes: Vec<String> = validate_graph(&FlowGraph {
-        nodes: vec![node_http_fetch("h1", cfg)],
-        groups: Vec::new(),
-    })
-    .iter()
-    .map(|v| v.code.clone())
-    .collect();
-    assert!(
-        codes.contains(&"http_fetch_auth_incomplete".to_string()),
-        "{codes:?}"
-    );
-
-    let mut cfg = http_fetch_full();
-    cfg.proxy = HttpFetchProxy::Custom {
-        url: String::new(),
-        username: None,
-        password: crate::SecretSlot::Unset,
-    };
-    let codes: Vec<String> = validate_graph(&FlowGraph {
-        nodes: vec![node_http_fetch("h1", cfg)],
-        groups: Vec::new(),
-    })
-    .iter()
-    .map(|v| v.code.clone())
-    .collect();
-    assert!(
-        codes.contains(&"http_fetch_proxy_missing".to_string()),
-        "{codes:?}"
-    );
-
-    let mut cfg = http_fetch_full();
-    cfg.timeout_secs = 301;
-    let codes: Vec<String> = validate_graph(&FlowGraph {
-        nodes: vec![node_http_fetch("h1", cfg)],
-        groups: Vec::new(),
-    })
-    .iter()
-    .map(|v| v.code.clone())
-    .collect();
-    assert!(
-        codes.contains(&"http_fetch_timeout_range".to_string()),
-        "{codes:?}"
-    );
-}
-
 #[test]
 fn value_node_validation_and_projection() {
     // Static without a value: guided violation (device/calc/metric school).
@@ -581,99 +439,49 @@ fn validate_json_merge_bare_wire_rejected() {
 }
 
 #[test]
-fn http_fetch_serde_roundtrip_tagged_modes() {
-    let raw = r#"{
-        "id": "h1",
-        "kind": "http_fetch",
+fn a_named_request_hides_its_address_and_secrets_from_the_runtime() {
+    let secret = uuid::Uuid::from_u128(7);
+    let node: FlowNode = serde_json::from_value(serde_json::json!({
+        "id": "r1", "kind": "named_request",
         "config": {
-            "url": "https://api.exemple.dev/x",
-            "method": "post",
-            "headers": [{"name": "X-Api-Key", "value": "k"}],
-            "auth": {"mode": "bearer", "token": {"value": "t"}},
-            "proxy": {"mode": "custom", "url": "http://p:1", "username": "u"},
-            "timeout_secs": 45,
-            "body": "{}",
-            "on_error": "passthrough"
+            "inline": {
+                "target": {"url": "https://api.example/v1",
+                           "auth": {"mode": "bearer", "token": {"secret_id": secret}}},
+                "definition": {"name": "", "kind": "http", "request": {"path": "/items/{{id}}"},
+                               "params": [{"name": "id", "type": "text"}]}
+            },
+            "params": {"id": "$msg.payload.id"}
         }
-    }"#;
-    let n: FlowNode = serde_json::from_str(raw).unwrap();
-    let FlowNodeKind::HttpFetch { config } = &n.kind else {
-        panic!("expected variant");
-    };
-    assert_eq!(config.method, HttpFetchMethod::Post);
-    assert_eq!(config.auth, HttpFetchAuth::Bearer { token: "t".into() });
-    assert_eq!(
-        config.proxy,
-        HttpFetchProxy::Custom {
-            url: "http://p:1".into(),
-            username: Some("u".into()),
-            password: crate::SecretSlot::Unset,
-        }
-    );
-    assert_eq!(config.timeout_secs, 45);
-    assert_eq!(config.on_error, HttpFetchOnError::Passthrough);
-    // Full round-trip.
-    let json = serde_json::to_string(&n).unwrap();
-    let back: FlowNode = serde_json::from_str(&json).unwrap();
-    assert_eq!(back, n);
-}
-
-#[test]
-fn http_fetch_minimal_form_deserialise() {
-    let n: FlowNode =
-        serde_json::from_str(r#"{"id":"h1","kind":"http_fetch","config":{}}"#).unwrap();
-    assert!(
-        matches!(&n.kind, FlowNodeKind::HttpFetch { config } if *config == HttpFetchNodeConfig::default())
-    );
-}
-
-#[test]
-fn projection_http_fetch_flattened_fields() {
-    let g = FlowGraph {
-        nodes: vec![node_http_fetch("h1", http_fetch_full())],
+    }))
+    .unwrap();
+    let graph = FlowGraph {
+        nodes: vec![node],
         groups: Vec::new(),
     };
-    let meta = FlowArtifactMeta {
-        flow_id: 12,
-        version_number: 3,
-        org_id: 7,
-        o2_org: "o2-default".into(),
-    };
-    let entries = to_red_flows_json(&g, &meta);
-    let node = entries
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|e| e.get("type").and_then(|t| t.as_str()) == Some("pnex-http-fetch"))
-        .expect("pnex-http-fetch entry missing from the projection");
-    assert_eq!(
-        node.get("url").and_then(|v| v.as_str()),
-        Some("https://api.exemple.dev/data")
+    assert!(validate_graph(&graph).is_empty());
+    let out = to_red_flows_json(
+        &graph,
+        &FlowArtifactMeta {
+            flow_id: 12,
+            version_number: 3,
+            org_id: 7,
+            o2_org: "o2-default".into(),
+        },
+    )
+    .to_string();
+    assert!(out.contains("pnex-named-request"), "{out}");
+    assert!(out.contains("$msg.payload.id"), "{out}");
+    assert!(
+        !out.contains("api.example") && !out.contains(&secret.to_string()),
+        "{out}"
     );
-    assert_eq!(node.get("method").and_then(|v| v.as_str()), Some("post"));
-    assert_eq!(node.get("timeout_secs").and_then(|v| v.as_u64()), Some(15));
-    // Without it the runtime fetches the configured url for every message.
-    assert_eq!(
-        node.get("url_from_msg").and_then(|v| v.as_bool()),
-        Some(true)
-    );
-    assert_eq!(
-        node.get("auth")
-            .and_then(|v| v.get("mode"))
-            .and_then(|v| v.as_str()),
-        Some("basic")
-    );
-    assert_eq!(
-        node.get("proxy")
-            .and_then(|v| v.get("mode"))
-            .and_then(|v| v.as_str()),
-        Some("custom")
-    );
-    assert_eq!(
-        node.get("pnex_node_id").and_then(|v| v.as_str()),
-        Some("h1")
-    );
-    assert_eq!(node.get("pnex_flow_id").and_then(|v| v.as_i64()), Some(12));
+}
+
+#[test]
+fn http_fetch_is_retired() {
+    let raw = serde_json::json!({"nodes": [{"id": "h1", "kind": "http_fetch", "config": {}}]});
+    let found = retired_nodes(&raw);
+    assert_eq!(found[0].code, crate::err_codes::FLOW_NODE_RETIRED);
 }
 
 #[test]

@@ -91,6 +91,7 @@ pub const PERMISSIONS: &[(&str, Level)] = &[
     ("connectors:write", Level::Admin),
     // pipelines.md D1167, D1239: `run` reads an outside system, `write` saves a request
     // and runs one that writes there.
+    ("external-calls:read", Level::Admin),
     ("named-requests:delete", Level::Admin),
     ("named-requests:run", Level::Member),
     ("named-requests:write", Level::Admin),
@@ -589,6 +590,7 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("connectors_secret", Access::Org("connectors:write")),
     ("connectors_test", Access::Org("connectors:test")),
     ("connectors_update", Access::Org("connectors:write")),
+    ("external_calls_list", Access::Org("external-calls:read")),
     ("named_requests_copy", Access::Org("named-requests:write")),
     ("named_requests_create", Access::Org("named-requests:write")),
     (

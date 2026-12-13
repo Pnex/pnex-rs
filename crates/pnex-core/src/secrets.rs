@@ -36,7 +36,7 @@ pub enum SecretFieldInput {
     },
 }
 
-/// A secret field stored inside a flow graph node (lot S5, http-fetch).
+/// A secret field stored inside a flow graph node (lot S5).
 ///
 /// Wire forms: `null` / absent → [`Unset`]; `{"secret_id": "…"}` →
 /// [`Ref`]; `{"value": "…"}` → [`Value`] (blank = unset). A bare string is
@@ -351,25 +351,25 @@ mod slot_tests {
     }
 
     #[test]
-    fn http_fetch_auth_carries_slots_inside_its_tagged_enum() {
+    fn direct_auth_carries_slots_inside_its_tagged_enum() {
         let id = Uuid::from_u128(8);
-        let auth: crate::HttpFetchAuth = serde_json::from_value(
+        let auth: crate::named_query::node::DirectAuth = serde_json::from_value(
             json!({"mode": "bearer", "token": {"secret_id": id.to_string()}}),
         )
         .unwrap();
         assert_eq!(
             auth,
-            crate::HttpFetchAuth::Bearer {
+            crate::named_query::node::DirectAuth::Bearer {
                 token: SecretSlot::Ref(id)
             }
         );
-        let typed: crate::HttpFetchAuth = serde_json::from_value(
+        let typed: crate::named_query::node::DirectAuth = serde_json::from_value(
             json!({"mode": "basic", "username": "u", "password": {"value": "p"}}),
         )
         .unwrap();
         assert_eq!(
             typed,
-            crate::HttpFetchAuth::Basic {
+            crate::named_query::node::DirectAuth::Basic {
                 username: "u".into(),
                 password: "p".into()
             }

@@ -531,9 +531,25 @@ pub struct Connector {
     /// REST connectors: the request.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rest: Option<crate::connectors::rest::RestQuery>,
+    /// A saved named request of that connector, in place of `query` or `rest` (D1170).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub request: Option<CitedRequest>,
     /// Read only what is past the last value a run kept (D794).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cursor: Option<crate::connectors::CursorSpec>,
+}
+
+/// A saved request that reads, and the values this step gives it (D1170).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct CitedRequest {
+    /// The id shown on its page: a UUID, or `<pack>.<key>` for a pack's request.
+    pub id: String,
+    /// The version read. A pack's request follows its pack and has none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<i32>,
+    #[serde(default, skip_serializing_if = "serde_json::Map::is_empty")]
+    pub params: serde_json::Map<String, serde_json::Value>,
 }
 
 /// Navigation actions (agents.md D323) played per row (D936).
@@ -1910,13 +1926,23 @@ fn step_violations(
                     &format!("max_bytes:{}", crate::connectors::QUERY_MAX_BYTES),
                 );
             }
-            if !c.query.trim().is_empty() && c.rest.is_some() {
-                bad(at.to_string(), "one_of:query,rest");
+            let written = !c.query.trim().is_empty();
+            if written as u8 + c.rest.is_some() as u8 + c.request.is_some() as u8 > 1 {
+                bad(at.to_string(), "one_of:query,rest,request");
+            }
+            if let Some(r) = &c.request {
+                // An org's request changes under its id: its version is always said.
+                if r.id.trim().is_empty() {
+                    bad(format!("{at}.request.id"), "required");
+                } else if uuid::Uuid::parse_str(&r.id).is_ok() != r.version.is_some() {
+                    bad(format!("{at}.request.version"), "invalid");
+                }
             }
             if c.rest.as_ref().is_some_and(|r| r.check().is_some()) {
                 bad(format!("{at}.rest"), "invalid");
             }
-            if let Some(cur) = &c.cursor {
+            // A cited request is checked with its cursor when it is read.
+            if let Some(cur) = c.cursor.as_ref().filter(|_| c.request.is_none()) {
                 if (c.query.trim().is_empty() && c.rest.is_none())
                     || cur.check(c.rest.is_none(), &c.query).is_some()
                 {

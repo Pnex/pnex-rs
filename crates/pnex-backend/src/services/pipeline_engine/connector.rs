@@ -9,6 +9,7 @@ use futures_util::TryStreamExt;
 use pnex_core::connectors::rest::{self, Paging, RestColumn};
 use pnex_core::connectors::{cursor_after, QUERY_MAX_BYTES};
 use pnex_core::err_codes;
+use pnex_core::named_query::{QueryKind, QueryMode};
 use pnex_core::pipeline::doc::Connector;
 use sea_orm::{ConnectionTrait, DatabaseConnection};
 use serde_json::{json, Value};
@@ -18,6 +19,8 @@ use uuid::Uuid;
 use super::blob::{Blob, Spool};
 use super::{fail, Failure};
 use crate::services::connectors::{self, Target};
+use crate::services::external_calls::{Ended, Leaving};
+use crate::services::named_requests;
 
 const QUERY_TIMEOUT: Duration = Duration::from_secs(30 * 60);
 /// Bytes one read keeps at most.
@@ -118,10 +121,81 @@ struct Read {
     from: String,
 }
 
+/// What a cited request sends beside its URL.
+#[derive(Default)]
+struct Sent {
+    headers: std::collections::BTreeMap<String, String>,
+    /// GraphQL: the body, the same for each page but its cursor.
+    body: Option<Value>,
+}
+
+/// The step with its saved request written in it (D1170): the same read as a request
+/// written in the pipeline, so the same caps, cursor and slices.
+async fn cited(
+    db: &DatabaseConnection,
+    org: i64,
+    c: &Connector,
+    target: &Target,
+) -> Result<(Connector, Sent), Failure> {
+    let Some(r) = &c.request else {
+        return Ok((c.clone(), Sent::default()));
+    };
+    let q = named_requests::at_version(db, org, &r.id, r.version)
+        .await
+        .map_err(|e| {
+            if let named_requests::RequestError::Db(e) = e {
+                tracing::error!(error = %e, "pipeline: named request not read");
+                return refused(err_codes::CONNECTOR_UNREACHABLE);
+            }
+            fail(
+                err_codes::NAMED_REQUEST_NOT_FOUND,
+                json!({ "request": r.id }),
+            )
+        })?;
+    // A pipeline only reads (D791), and only the connector its step names.
+    if q.mode != QueryMode::Read || q.connector != c.name {
+        return Err(refused(err_codes::CONNECTOR_QUERY_INVALID));
+    }
+    let wrong = |(param, reason): (String, String)| {
+        fail(
+            err_codes::CONNECTOR_QUERY_INVALID,
+            json!({ "param": param, "reason": reason }),
+        )
+    };
+    let (mut c, mut sent) = (c.clone(), Sent::default());
+    let cursor = c.cursor.is_some();
+    match (target, q.kind) {
+        (Target::Pg(_), QueryKind::Sql) => {
+            c.query = q.written(&r.params, true, cursor).map_err(wrong)?
+        }
+        (Target::My(_), QueryKind::Sql) => {
+            c.query = q.written(&r.params, false, cursor).map_err(wrong)?
+        }
+        (Target::Rest(t), QueryKind::Http | QueryKind::Graphql) => {
+            let call = q.call(&r.params, t.paging()).map_err(wrong)?;
+            c.rest = Some(call.read);
+            sent = Sent {
+                headers: call.headers,
+                body: call.body,
+            };
+        }
+        _ => return Err(refused(err_codes::CONNECTOR_QUERY_INVALID)),
+    }
+    let unfit = |cur: &pnex_core::connectors::CursorSpec| {
+        // A GraphQL request takes its cursor as a variable the step cannot set.
+        sent.body.is_some() || cur.check(c.rest.is_none(), &c.query).is_some()
+    };
+    if c.cursor.as_ref().is_some_and(unfit) {
+        return Err(refused(err_codes::CONNECTOR_QUERY_INVALID));
+    }
+    Ok((c, sent))
+}
+
 /// Reads the connector `c` names. `None` in the second place: no cursor.
 pub async fn read(
     db: &DatabaseConnection,
     org: i64,
+    pipeline: &str,
     c: &Connector,
     kept: Kept,
     slices: bool,
@@ -141,13 +215,48 @@ pub async fn read(
             },
         }
     });
-    match connectors::target(db, ring, org, Some(&c.name), None).await {
-        Ok(Target::Pg(t)) => pg(c, *t, read).await,
-        Ok(Target::My(t)) => mysql(c, *t, read).await,
-        Ok(Target::Rest(mut t)) => rest(c, &mut t, read).await,
-        Ok(Target::Webhook { id, .. }) => inbox(db, org, c, id, kept).await,
-        Err(code) => Err(refused(code)),
+    let target = connectors::target(db, ring, org, Some(&c.name), None)
+        .await
+        .map_err(refused)?;
+    // An inbox is read at home: nothing leaves.
+    if let Target::Webhook { id, .. } = target {
+        return inbox(db, org, c, id, kept).await;
     }
+    let (c, sent) = cited(db, org, c, &target).await?;
+    let c = &c;
+    let source = format!("pipeline:{pipeline}");
+    let line = Leaving {
+        org_id: org,
+        source: &source,
+        system: &c.name,
+        request: &c.as_,
+        version: c.request.as_ref().and_then(|r| r.version),
+        writes: false,
+        method: match target {
+            Target::Rest(_) if sent.body.is_some() => "POST",
+            Target::Rest(_) => "GET",
+            _ => "sql",
+        },
+    };
+    let line = line.open(db).await.map_err(|e| {
+        tracing::error!(error = %e, "outside call refused: no line in the journal");
+        refused(err_codes::CONNECTOR_UNREACHABLE)
+    })?;
+    let out = match target {
+        Target::Pg(t) => pg(c, *t, read).await,
+        Target::My(t) => mysql(c, *t, read).await,
+        Target::Rest(mut t) => {
+            t.with_headers(&sent.headers);
+            rest(c, &mut t, read, sent.body).await
+        }
+        Target::Webhook { .. } => Err(refused(err_codes::CONNECTOR_NOT_FOUND)),
+    };
+    let end = Ended {
+        error: out.as_ref().err().map(|e| e.code),
+        ..Default::default()
+    };
+    line.close(db, end).await;
+    out
 }
 
 fn invalid_sql(e: &sqlx::Error) -> Failure {
@@ -545,6 +654,7 @@ async fn rest(
     c: &Connector,
     t: &mut connectors::RestTarget,
     read: Option<Read>,
+    mut body: Option<Value>,
 ) -> Result<(Blob, Option<Next>), Failure> {
     let Some(q) = c.rest.as_ref().filter(|q| q.check().is_none()) else {
         return Err(refused(err_codes::CONNECTOR_QUERY_INVALID));
@@ -574,7 +684,17 @@ async fn rest(
                 (first.clone(), p)
             }
         };
-        let mut res = t.get(url.clone(), &params).await.map_err(refused)?;
+        let res = match &mut body {
+            Some(body) => {
+                if let Some(after) = &cursor {
+                    body["variables"][&q.cursor_param] = json!(after);
+                }
+                t.call(reqwest::Method::POST, url.clone(), &[], Some(body))
+                    .await
+            }
+            None => t.get(url.clone(), &params).await,
+        };
+        let mut res = res.map_err(refused)?;
         if slicing {
             // The slicer bounds what is kept: here one page only.
             received = 0;
@@ -584,7 +704,7 @@ async fn rest(
             .get(reqwest::header::LINK)
             .and_then(|v| v.to_str().ok())
             .and_then(rest::next_link);
-        let mut body = Vec::new();
+        let mut raw = Vec::new();
         loop {
             match res.chunk().await {
                 Ok(Some(chunk)) => {
@@ -592,7 +712,7 @@ async fn rest(
                     if received > MAX_BYTES {
                         return Err(too_large());
                     }
-                    body.extend_from_slice(&chunk);
+                    raw.extend_from_slice(&chunk);
                 }
                 Ok(None) => break,
                 Err(e) => {
@@ -601,9 +721,14 @@ async fn rest(
                 }
             }
         }
-        let page: Value = serde_json::from_slice(&body)
+        let page: Value = serde_json::from_slice(&raw)
             .map_err(|_| refused(err_codes::CONNECTOR_REST_NOT_JSON))?;
-        drop(body);
+        drop(raw);
+        // A GraphQL server says `200` and puts the failure in `errors`.
+        if body.is_some() && page["errors"].as_array().is_some_and(|e| !e.is_empty()) {
+            tracing::info!(errors = %page["errors"], "connector graphql query refused");
+            return Err(refused(err_codes::CONNECTOR_QUERY_INVALID));
+        }
         let records = q
             .records(&page)
             .ok_or_else(|| refused(err_codes::CONNECTOR_REST_NO_RECORDS))?;

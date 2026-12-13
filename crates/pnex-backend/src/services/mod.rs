@@ -46,6 +46,7 @@ pub mod edge_agent;
 pub mod environments;
 pub mod events;
 pub mod extension;
+pub mod external_calls;
 pub mod fabric_settings;
 pub mod firmware;
 pub mod firmware_projects;

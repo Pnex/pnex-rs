@@ -573,6 +573,25 @@ const RULES: &[Rule] = &[
         use_instead: "étiquettes (D42), dimensions (série), classes (modèle)",
         allowed_keys: &[],
     },
+    // D1239: the kinds are SQL, HTTP and GraphQL, so never « query » alone.
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "named query",
+        use_instead: "named request",
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "named queries",
+        use_instead: "named requests",
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::Fr,
+        term: "appels externes",
+        use_instead: "appels sortants",
+        allowed_keys: &[],
+    },
     // D219: the versioned unit of annotations is a « calque ». Neural
     // network layers (training help) are not annotations; a map's vector
     // layer is a « couche géographique », the cartography term (geo-layers.md).

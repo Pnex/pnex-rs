@@ -365,3 +365,25 @@ fn a_pack_connector_has_no_place_for_a_secret() {
         Some(("rest.paging", "invalid".into()))
     );
 }
+
+#[test]
+fn a_value_written_in_a_statement_stays_a_value() {
+    let q = query(json!({
+        "name": "n", "connector": "erp", "kind": "sql", "mode": "read",
+        "params": [{"name": "who", "type": "text"}, {"name": "n", "type": "integer"},
+                   {"name": "since", "type": "date", "optional": true},
+                   {"name": "cursor", "type": "text", "default": "0"}],
+        "sql": "SELECT 1 WHERE a = {{who}} AND b = {{n}} AND c > {{since}} AND d > {{cursor}}"
+    }));
+    let who = given(json!({"who": "x\\' OR 1=1 --", "n": -3}));
+    assert_eq!(
+        q.written(&who, true, true).unwrap(),
+        "SELECT 1 WHERE a = E'x\\\\'' OR 1=1 --' AND b = (-3) AND c > NULL AND d > {{cursor}}"
+    );
+    let my = q.written(&who, false, false).unwrap();
+    assert!(my.contains("a = CONVERT(x'785c27204f"), "{my}");
+    assert!(my.ends_with("d > CONVERT(x'30' USING utf8mb4)"), "{my}");
+    assert!(q
+        .written(&given(json!({"who": "a", "n": "1; DROP"})), true, true)
+        .is_err());
+}

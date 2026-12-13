@@ -309,6 +309,7 @@ pub mod office;
 /// `ALL` registry; `err-<kebab>` resolution happens client-side at render
 /// time.
 pub mod err_codes;
+pub mod external_calls;
 pub use err_codes::*;
 
 use serde::{Deserialize, Serialize};

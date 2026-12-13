@@ -1,0 +1,341 @@
+//! One named request: what it does, its versions, and a try with values.
+
+use std::collections::BTreeMap;
+
+use dioxus::prelude::*;
+use dioxus_i18n::t;
+use pnex_core::named_query::{
+    NamedQuery, NamedRequestResult, NamedRequestTest, NamedRequestView, QueryKind, QueryMode,
+};
+use pnex_core::resources::{LabelSet, KIND_NAMED_REQUEST};
+
+use super::editor::Editor;
+use crate::api;
+use crate::api::error_i18n::localize;
+use crate::components::confirm::ConfirmDialog;
+use crate::components::labels_editor::{LabelChips, LabelsButton};
+use crate::components::named_request::{typed, ResultPanel, ValueField, Verb};
+use crate::components::ui::{
+    BTN_DANGER, BTN_PRIMARY, BTN_SECONDARY_SM, FIELD_ERROR, FIELD_HELP, PANEL,
+};
+use crate::components::versions_drawer::{VersionRow, VersionsDrawer};
+use crate::state::access::can;
+
+/// The text of a version, for the drawer to compare.
+fn text(q: &NamedQuery) -> String {
+    serde_json::to_string_pretty(q).unwrap_or_default()
+}
+
+#[component]
+pub(super) fn Detail(
+    request: NamedRequestView,
+    labels: LabelSet,
+    folders: Vec<String>,
+    /// Something changed; the id to show next when it is another one.
+    on_changed: EventHandler<Option<String>>,
+) -> Element {
+    // What the editor opens on: the latest version, or an older one picked in the drawer.
+    let mut editing = use_signal(|| None::<NamedQuery>);
+    let mut removing = use_signal(|| false);
+    let mut versions = use_signal(|| false);
+    let q = request.query.clone();
+    let own = request.version;
+    let can_write = can("named-requests:write");
+    let (id, for_copy, for_delete) = (request.id.clone(), request.id.clone(), request.id.clone());
+    let what = match q.kind {
+        QueryKind::Sql => q.sql.clone(),
+        QueryKind::Http => q
+            .request
+            .as_ref()
+            .map(|r| r.path.clone())
+            .unwrap_or_default(),
+        QueryKind::Graphql => q
+            .graphql
+            .as_ref()
+            .map(|g| g.query.clone())
+            .unwrap_or_default(),
+    };
+    rsx! {
+        section { class: "{PANEL} min-w-0 divide-y divide-line",
+            div { class: "space-y-3 p-4",
+                div { class: "flex flex-wrap items-start justify-between gap-3",
+                    div { class: "min-w-0",
+                        h2 { class: "text-lg font-semibold text-ink wrap-anywhere",
+                            "{q.name}"
+                        }
+                        p { class: "text-sm text-slate wrap-anywhere",
+                            "{q.connector}"
+                            if let Some(v) = own {
+                                " · "
+                                {t!("nr-version", n : v)}
+                            }
+                            if let Some(pack) = &request.pack {
+                                " · "
+                                {t!("nr-from-pack", pack : pack.clone())}
+                            }
+                        }
+                        LabelChips { labels }
+                    }
+                    div { class: "flex flex-wrap items-center gap-2",
+                        if own.is_some() {
+                            LabelsButton {
+                                kind: KIND_NAMED_REQUEST.to_string(),
+                                id: id.clone(),
+                                can_write,
+                                on_changed: move |_| on_changed.call(None),
+                            }
+                            button {
+                                class: BTN_SECONDARY_SM,
+                                r#type: "button",
+                                onclick: move |_| versions.set(true),
+                                {t!("nr-versions")}
+                            }
+                            if can_write {
+                                button {
+                                    class: BTN_SECONDARY_SM,
+                                    r#type: "button",
+                                    onclick: {
+                                        let q = q.clone();
+                                        move |_| editing.set(Some(q.clone()))
+                                    },
+                                    {t!("db-edit")}
+                                }
+                            }
+                            if can("named-requests:delete") {
+                                button {
+                                    class: BTN_DANGER,
+                                    r#type: "button",
+                                    onclick: move |_| removing.set(true),
+                                    {t!("common-delete")}
+                                }
+                            }
+                        } else if can_write {
+                            button {
+                                class: BTN_SECONDARY_SM,
+                                r#type: "button",
+                                title: t!("nr-copy-help"),
+                                onclick: move |_| {
+                                    let id = for_copy.clone();
+                                    spawn(async move {
+                                        match api::named_requests::copy(&id).await {
+                                            Ok(mine) => on_changed.call(Some(mine.id)),
+                                            Err(e) => crate::state::toasts::error(localize(&e)),
+                                        }
+                                    });
+                                },
+                                {t!("nr-copy")}
+                            }
+                        }
+                    }
+                }
+                if !q.description.is_empty() {
+                    p { class: "text-sm text-ink wrap-anywhere", "{q.description}" }
+                }
+                div { class: "flex items-start gap-2",
+                    Verb { query: q.clone() }
+                    pre { class: "max-h-48 min-w-0 flex-1 overflow-auto whitespace-pre-wrap font-mono text-xs leading-5 text-ink wrap-anywhere",
+                        "{what}"
+                    }
+                }
+                if q.mode == QueryMode::Write {
+                    p { class: "text-sm text-warn-text", {t!("nr-writes")} }
+                }
+            }
+            if can("named-requests:run") {
+                Try { id: id.clone(), query: q.clone() }
+            }
+        }
+        if let (Some(from), Some(version)) = (editing(), own) {
+            Editor {
+                initial: Some((id.clone(), version, from)),
+                folders,
+                on_close: move |_| editing.set(None),
+                on_saved: move |_| {
+                    editing.set(None);
+                    on_changed.call(None);
+                },
+            }
+        }
+        if let (true, Some(active)) = (versions(), own) {
+            Versions {
+                id: id.clone(),
+                active,
+                can_write,
+                on_close: move |_| versions.set(false),
+                on_open: move |q| {
+                    versions.set(false);
+                    if can_write {
+                        editing.set(Some(q));
+                    }
+                },
+            }
+        }
+        if removing() {
+            ConfirmDialog {
+                title: t!("nr-delete-title").to_string(),
+                message: t!("nr-delete-message", name : q.name.clone()).to_string(),
+                confirm_label: t!("common-delete").to_string(),
+                on_cancel: move |_| removing.set(false),
+                on_confirm: move |_| {
+                    let id = for_delete.clone();
+                    removing.set(false);
+                    spawn(async move {
+                        match api::named_requests::delete(&id).await {
+                            Ok(()) => on_changed.call(Some(String::new())),
+                            Err(e) => crate::state::toasts::error(localize(&e)),
+                        }
+                    });
+                },
+            }
+        }
+    }
+}
+
+#[component]
+fn Versions(
+    id: String,
+    active: i32,
+    can_write: bool,
+    on_close: EventHandler<()>,
+    on_open: EventHandler<NamedQuery>,
+) -> Element {
+    let list = use_resource(move || {
+        let id = id.clone();
+        async move { api::named_requests::versions(&id).await }
+    });
+    let rows = list.read().clone().map(|r| {
+        r.map(|all| {
+            all.iter()
+                .map(|v| VersionRow {
+                    version: v.version,
+                    yaml: text(&v.definition),
+                    created_at: v.created_at.clone(),
+                    provenance: None,
+                    note: v.created_by.clone(),
+                })
+                .collect()
+        })
+    });
+    rsx! {
+        VersionsDrawer {
+            rows,
+            active_version: active,
+            can_write,
+            on_close: move |_| on_close.call(()),
+            on_open: move |row: VersionRow| {
+                if let Ok(q) = serde_json::from_str(&row.yaml) {
+                    on_open.call(q);
+                }
+            },
+        }
+    }
+}
+
+/// A try of the request as it is saved (D1166).
+#[component]
+fn Try(id: String, query: NamedQuery) -> Element {
+    let mut values = use_signal(BTreeMap::<String, String>::new);
+    let mut sure = use_signal(|| false);
+    let mut busy = use_signal(|| false);
+    let mut result = use_signal(|| None::<NamedRequestResult>);
+    let mut error = use_signal(|| None::<String>);
+    let sql = query.kind == QueryKind::Sql;
+    let leaves = query.mode == QueryMode::Write && !sql;
+    let params = query.params.clone();
+    let missing = params.iter().any(|p| {
+        !p.optional
+            && p.default.is_none()
+            && values
+                .read()
+                .get(&p.name)
+                .is_none_or(|v| v.trim().is_empty())
+    });
+    let for_run = params.clone();
+    let run = use_callback(move |after: Option<String>| {
+        let input = NamedRequestTest {
+            version: None,
+            params: for_run
+                .iter()
+                .filter_map(|p| {
+                    let v = typed(p.kind, values.peek().get(&p.name)?)?;
+                    Some((p.name.clone(), v))
+                })
+                .collect(),
+            after,
+            confirm: sure(),
+        };
+        let id = id.clone();
+        busy.set(true);
+        error.set(None);
+        spawn(async move {
+            match api::named_requests::test(&id, &input).await {
+                Ok(r) => result.set(Some(r)),
+                Err(e) => {
+                    result.set(None);
+                    error.set(Some(localize(&e)));
+                }
+            }
+            // One yes, one call.
+            sure.set(false);
+            busy.set(false);
+        });
+    });
+    rsx! {
+        div { class: "space-y-4 p-4",
+            h3 { class: "text-base font-semibold text-ink", {t!("nr-try")} }
+            if !params.is_empty() {
+                div { class: "grid gap-4 sm:grid-cols-2",
+                    for p in params.iter().cloned() {
+                        ValueField {
+                            key: "{p.name}",
+                            value: values.read().get(&p.name).cloned().unwrap_or_default(),
+                            fixed_only: true,
+                            on_change: {
+                                let name = p.name.clone();
+                                move |v: String| {
+                                    values.with_mut(|all| all.insert(name.clone(), v));
+                                }
+                            },
+                            param: p,
+                        }
+                    }
+                }
+            }
+            if leaves {
+                label { class: "flex items-center gap-2 text-sm text-ink",
+                    input {
+                        r#type: "checkbox",
+                        checked: sure(),
+                        onchange: move |e| sure.set(e.checked()),
+                    }
+                    {t!("nr-try-leaves")}
+                }
+            } else if query.mode == QueryMode::Write {
+                p { class: FIELD_HELP, {t!("nr-try-undone")} }
+            }
+            button {
+                class: BTN_PRIMARY,
+                r#type: "button",
+                "data-testid": "nr-run",
+                disabled: busy() || missing || (leaves && !sure())
+                    || (query.mode == QueryMode::Write && !can("named-requests:write")),
+                onclick: move |_| run.call(None),
+                if busy() {
+                    {t!("nr-try-busy")}
+                } else {
+                    {t!("nr-try-run")}
+                }
+            }
+            if let Some(e) = error() {
+                p { class: FIELD_ERROR, role: "alert", "{e}" }
+            }
+            if let Some(r) = result() {
+                ResultPanel {
+                    result: r,
+                    busy: busy(),
+                    on_more: move |next: String| run.call(Some(next)),
+                }
+            }
+        }
+    }
+}

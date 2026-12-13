@@ -10,6 +10,7 @@ use pnex_core::connectors::{
     RestAuth, RestSettings, WebhookSettings, ALLOWED_HOSTS_MAX, HOST_MAX,
 };
 use pnex_core::err_codes;
+use pnex_core::named_query::node::{DirectAuth, DirectProxy, DirectTarget};
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, QueryResult, Statement,
     TransactionTrait,
@@ -633,9 +634,79 @@ pub(crate) struct RestTarget {
     username: String,
     secret: Option<String>,
     token: Option<String>,
+    /// An answer that is not JSON is given as a text (D1237).
+    text: bool,
 }
 
 impl RestTarget {
+    /// An address written by hand (pipelines.md D1237): no connector and no allowed
+    /// host, so the egress rule of the process decides at each resolution.
+    pub(crate) fn direct(
+        t: &DirectTarget,
+        secret: Option<String>,
+        proxy_password: Option<&str>,
+    ) -> Result<Self, Refusal> {
+        let checked = |url: &str| {
+            let url = reqwest::Url::parse(url).map_err(|_| err_codes::CONNECTOR_HOST_REFUSED)?;
+            match pnex_core::egress::check_url(&url) {
+                Some(_) => Err(err_codes::CONNECTOR_HOST_REFUSED),
+                None => Ok(url),
+            }
+        };
+        let base = checked(&t.url)?;
+        let (auth, username, header_name) = match &t.auth {
+            DirectAuth::None => (RestAuth::None, String::new(), String::new()),
+            DirectAuth::Bearer { .. } => (RestAuth::Bearer, String::new(), String::new()),
+            DirectAuth::Basic { username, .. } => {
+                (RestAuth::Basic, username.clone(), String::new())
+            }
+            DirectAuth::Header { name, .. } => (RestAuth::Header, String::new(), name.clone()),
+        };
+        let mut client = pnex_core::egress::guarded(reqwest::Client::builder())
+            // A key in its own header would follow a redirect to another host (R9).
+            .redirect(match auth {
+                RestAuth::Header => reqwest::redirect::Policy::none(),
+                _ => pnex_core::egress::redirect_policy(10),
+            })
+            .connect_timeout(CONNECT_TIMEOUT)
+            .timeout(REST_TIMEOUT)
+            .user_agent("pnex-connector");
+        client = match &t.proxy {
+            DirectProxy::None => client.no_proxy(),
+            DirectProxy::Custom { url, username, .. } => {
+                let mut proxy = reqwest::Proxy::all(checked(url)?)
+                    .map_err(|_| err_codes::CONNECTOR_HOST_REFUSED)?;
+                if let Some(user) = username {
+                    proxy = proxy.basic_auth(user, proxy_password.unwrap_or_default());
+                }
+                client.proxy(proxy)
+            }
+        };
+        Ok(Self {
+            client: client
+                .build()
+                .map_err(|_| err_codes::CONNECTOR_UNREACHABLE)?,
+            base,
+            settings: RestSettings {
+                auth,
+                header_name,
+                ..Default::default()
+            },
+            username,
+            secret,
+            token: None,
+            text: true,
+        })
+    }
+
+    /// The JSON of an answer, or its text where that is allowed.
+    pub(crate) fn answer(&self, bytes: &[u8]) -> Result<serde_json::Value, Refusal> {
+        match answer(bytes) {
+            Err(_) if self.text => Ok(String::from_utf8_lossy(bytes).into_owned().into()),
+            parsed => parsed,
+        }
+    }
+
     fn new(
         host: String,
         addr: SocketAddr,
@@ -672,6 +743,7 @@ impl RestTarget {
             username,
             secret,
             token: None,
+            text: false,
         })
     }
 
@@ -683,6 +755,10 @@ impl RestTarget {
             url.set_path(&joined);
         }
         url
+    }
+
+    pub(crate) fn host(&self) -> String {
+        self.base.host_str().unwrap_or_default().to_string()
     }
 
     /// Whether `url` stays on the connector's scheme, host and port.
@@ -804,7 +880,21 @@ impl RestTarget {
                 req = req.query(params);
             }
             if let Some(body) = body {
-                req = req.json(body);
+                let declared = self
+                    .settings
+                    .headers
+                    .iter()
+                    .find(|(k, _)| k.eq_ignore_ascii_case("content-type"));
+                req = match (body, declared) {
+                    // Another type of content: the text as it is.
+                    (serde_json::Value::String(s), Some((_, v)))
+                        if !v.to_lowercase().contains("json") =>
+                    {
+                        req.body(s.clone())
+                    }
+                    (body, Some(_)) => req.body(body.to_string()),
+                    (body, None) => req.json(body),
+                };
             }
             let last = attempt == REST_TRIES;
             match self.authed(req, &bearer).send().await {
@@ -895,7 +985,7 @@ pub(crate) async fn body_up_to(
 }
 
 /// The JSON of an answer; an empty one (`204`) is `null`.
-pub(crate) fn answer(bytes: &[u8]) -> Result<serde_json::Value, Refusal> {
+fn answer(bytes: &[u8]) -> Result<serde_json::Value, Refusal> {
     if bytes.iter().all(u8::is_ascii_whitespace) {
         return Ok(serde_json::Value::Null);
     }
@@ -997,4 +1087,35 @@ pub async fn regenerate_secret(
     .await?;
     txn.commit().await?;
     Ok(secret)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// No connector and no allowed host: the rule of the process holds (R8).
+    #[test]
+    fn an_address_written_by_hand_never_reaches_this_machine() {
+        for url in [
+            "http://127.0.0.1/x",
+            "http://169.254.169.254/",
+            "file:///etc/passwd",
+        ] {
+            let t = DirectTarget {
+                url: url.into(),
+                ..Default::default()
+            };
+            assert!(RestTarget::direct(&t, None, None).is_err(), "{url}");
+            let behind = DirectTarget {
+                url: "https://example.com".into(),
+                proxy: DirectProxy::Custom {
+                    url: url.into(),
+                    username: None,
+                    password: Default::default(),
+                },
+                ..Default::default()
+            };
+            assert!(RestTarget::direct(&behind, None, None).is_err(), "{url}");
+        }
+    }
 }

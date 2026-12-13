@@ -402,7 +402,7 @@ Trois chemins écrivent une plage, par le même service `services::time_ranges` 
 | ICY `StreamTitle` | fetcher → O2 `mx_<slug>`, un événement par seconde au plus | ✅ |
 | HLS `PROGRAM-DATE-TIME` | horloge des segments | ✅ |
 | ID3 HLS, EPG TNT | — | ⬜ |
-| Grilles publiées | flow `http_fetch` → fonction → `range_upsert` | ✅ (JSON) |
+| Grilles publiées | flow `named_request` → fonction → `range_upsert` | ✅ (JSON) |
 | Annonces détectées | flow sur `media_source` → `range_upsert` (`detected`) | ✅ |
 
 Un titre ICY est un événement, pas une plage. Un flow décide d'en faire une plage.

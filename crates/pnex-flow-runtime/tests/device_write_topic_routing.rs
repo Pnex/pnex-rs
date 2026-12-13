@@ -20,7 +20,7 @@ struct RecordedRequest {
 
 /// Minimal canned HTTP server: request line + Content-Length parsing, canned
 /// `{"results":[]}` response (valid per-pin result list for the write node),
-/// records each request. Zero deps (school: tests/http_fetch_node.rs).
+/// records each request. Zero deps (school: tests/named_request_node.rs).
 fn start_canned_server() -> (String, Arc<Mutex<Vec<RecordedRequest>>>) {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
     let addr = listener.local_addr().expect("addr").to_string();

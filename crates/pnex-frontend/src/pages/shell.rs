@@ -359,7 +359,7 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
         route,
         Route::HostedAgents {} | Route::Prompts { .. } | Route::Skills { .. }
     );
-    let automation = matches!(route, Route::Flows { .. })
+    let automation = matches!(route, Route::Flows { .. } | Route::NamedRequests { .. })
         || at(Route::Events {})
         || matches!(route, Route::Functions { .. })
         || at(Route::Controls {})
@@ -660,6 +660,16 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                     label: t!("nav-functions"),
                     active: matches!(route, Route::Functions { .. }),
                     on_navigate,
+                }
+                if crate::state::access::can("named-requests:run") {
+                    NavItem {
+                        to: Route::NamedRequests {
+                            id: String::new(),
+                        },
+                        label: t!("nr-title"),
+                        active: matches!(route, Route::NamedRequests { .. }),
+                        on_navigate,
+                    }
                 }
                 NavItem {
                     to: Route::Controls {},
@@ -1163,6 +1173,9 @@ fn open_hit(
                 }
                 k if k == r::KIND_APP => {
                     navigator.push(Route::Apps {});
+                }
+                k if k == r::KIND_NAMED_REQUEST => {
+                    navigator.push(Route::NamedRequests { id: hit.id.clone() });
                 }
                 k if k == r::KIND_RULE => {
                     navigator.push(Route::Rules {});

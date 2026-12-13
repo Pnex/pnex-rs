@@ -24,9 +24,6 @@ members = [
     # flow runtime, zero loco dep.
     "crates/pnex-notify",
     "crates/pnex-node-notify",
-    # Configurable HTTP client request (C1a) — everyday web collection is
-    # a plain flow block (D48 amendment, edge.md §2.3, 2026-09-15).
-    "crates/pnex-node-http-fetch",
     # Camera frame source + MJPEG-AVI recorder (vision.md D78).
     "crates/pnex-node-camera",
     # JSON event log → OpenObserve logs (vision.md D84).
@@ -101,7 +98,6 @@ pnex-node-coolprop = { path = "crates/pnex-node-coolprop" }
 pnex-coolprop = { path = "crates/pnex-coolprop" }
 pnex-notify = { path = "crates/pnex-notify" }
 pnex-node-notify = { path = "crates/pnex-node-notify" }
-pnex-node-http-fetch = { path = "crates/pnex-node-http-fetch" }
 pnex-node-camera = { path = "crates/pnex-node-camera" }
 pnex-node-events = { path = "crates/pnex-node-events" }
 pnex-vision = { path = "crates/pnex-vision" }

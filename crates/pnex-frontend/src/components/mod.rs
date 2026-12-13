@@ -66,6 +66,7 @@ pub mod markdown;
 pub mod markings;
 pub mod mesh_viewer;
 pub mod modal;
+pub mod named_request;
 pub mod notice_bell;
 pub mod notices_tab;
 /// Notifications (D49–D54) — channel (field_spec) and template forms.

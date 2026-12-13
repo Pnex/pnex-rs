@@ -1,0 +1,35 @@
+---
+id: named-requests
+title: Named requests and outside calls
+kind: feature
+pages: /named-requests
+nodes: named_request
+err_codes: named-request-not-found, named-request-name-taken, named-request-version-conflict, named-request-connector-missing, named-request-page-too-large, named-request-in-use
+tools: 
+tags: named request, request, api, rest, sql, graphql, http, connector, outside system, call, journal, requête nommée, appel sortant, système extérieur, dossier
+---
+A named request is one thing asked of an outside system: an SQL statement, an HTTP call or a GraphQL operation. It is written once, with its parameters, and a flow plays it by name. Open **Named requests** in the Automation group of the menu.
+
+## What you can do
+- Browse the requests by folder (GitLab/v4/CI). A folder only sorts the display.
+- **New request** (needs the right to write named requests): pick a **Connector**, write the request, declare its **Parameters**. `{{name}}` marks the place of a value, in the path, the URL parameters, the JSON body, the GraphQL variables or the SQL.
+- **Try it**: fill the parameters, then **Run**. A read shows its rows. An SQL write is run, counted, then undone. An HTTP or GraphQL write really leaves, so it asks you to confirm first.
+- **Versions**: every save is a version. A deployed flow keeps the version it was deployed with; the node says when a newer one is available.
+- A request that comes from a pack cannot be changed. **Copy to change it** makes one of your own.
+- **Outside calls** tab (administrators): every call that left the organization, with who called, the system, the result and the duration. It never shows a value nor an address, and nobody can turn it off.
+
+## In a flow
+The **Named request** node is the only node that calls an outside system. Two modes:
+- **Saved in the organization**: pick a request in the tree, then give its values: a fixed value, or a path in the message such as `$msg.payload.id`.
+- **Written here**: write the request in the node, at an address of your own (no connector, no administrator needed) or on a connector of the organization (needs the right to write named requests).
+
+Output: one message per row, or one message with the list. When rows are left, `msg.next` holds the point to resume from: give it back in **Resume the read from**.
+
+## Pages
+The paging of a read (page number, offset, cursor, Link header) comes from the connector, or is set on the request. The size and the number of pages can be parameters, so each flow chooses them.
+
+## Good to know
+- Playing a read needs only the member role. A request that writes needs the right to write named requests, which an administrator can give to one person without giving the connectors.
+- A run stops at 500 rows, 1 MiB or 60 seconds. A bigger read belongs in a pipeline.
+- If the connector of a request is gone: create a connector with the same name, or change the request.
+- If a delete is refused because a deployed flow plays the request: stop the flow, or pick another request in its node, then delete.

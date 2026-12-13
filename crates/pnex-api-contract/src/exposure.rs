@@ -515,6 +515,7 @@ pub const EXPOSED: &[&str] = &[
     "mt5_terminals_list",
     "mt5_terminals_symbols",
     "mt5_terminals_update",
+    "external_calls_list",
     "named_requests_get",
     "named_requests_list",
     "named_requests_versions",

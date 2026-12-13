@@ -1,6 +1,7 @@
 //! Named requests on a connector (pipelines.md D1160–D1170, D1232–D1236): those an org
 //! saves, version after version, and those of the packs it installed.
 
+pub mod flow;
 pub mod run;
 
 use pnex_core::connectors::ConnectorKind;
@@ -19,12 +20,24 @@ pub enum RequestError {
     VersionConflict {
         current: i32,
     },
+    /// A deployed flow or a pipeline plays it.
+    InUse {
+        name: String,
+    },
     Db(DbErr),
 }
 
 impl From<DbErr> for RequestError {
     fn from(e: DbErr) -> Self {
-        Self::Db(e)
+        // Two saves of one name at the same time: the index decides.
+        match e.sql_err() {
+            Some(sea_orm::SqlErr::UniqueConstraintViolation(m))
+                if m.contains("named_requests_name") =>
+            {
+                Self::NameTaken
+            }
+            _ => Self::Db(e),
+        }
     }
 }
 
@@ -161,25 +174,32 @@ async fn checked(
     }
     if query.connector.is_empty() {
         wrong.push("connector required".into());
-    } else {
-        let kind = db
-            .query_one_raw(stmt(
-                "SELECT kind FROM connectors WHERE org_id = $1 AND name = $2",
-                vec![org_id.into(), query.connector.clone().into()],
-            ))
-            .await?
-            .map(|r| r.try_get::<String>("", "kind"))
-            .transpose()?
-            .and_then(|k| ConnectorKind::parse(&k));
-        if !kind.is_some_and(|k| run::fits(query.kind, k)) {
-            wrong.push("connector invalid".into());
-        }
+    } else if !connector_fits(db, org_id, query).await? {
+        wrong.push("connector invalid".into());
     }
     if wrong.is_empty() {
         Ok(())
     } else {
         Err(RequestError::Invalid(wrong))
     }
+}
+
+/// Whether the org has the connector a request names, of a kind it runs on.
+async fn connector_fits(
+    db: &DatabaseConnection,
+    org_id: i64,
+    query: &NamedQuery,
+) -> Result<bool, DbErr> {
+    let kind = db
+        .query_one_raw(stmt(
+            "SELECT kind FROM connectors WHERE org_id = $1 AND name = $2",
+            vec![org_id.into(), query.connector.clone().into()],
+        ))
+        .await?
+        .map(|r| r.try_get::<String>("", "kind"))
+        .transpose()?
+        .and_then(|k| ConnectorKind::parse(&k));
+    Ok(kind.is_some_and(|k| run::fits(query.kind, k)))
 }
 
 /// The folder and the name live on the query, the rest in its version.
@@ -317,6 +337,22 @@ pub async fn set_folder(
 }
 
 pub async fn delete(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<(), RequestError> {
+    // A deployed flow would fail at its next message, a pipeline at its next run.
+    let user = db
+        .query_one_raw(stmt(
+            "SELECT f.name FROM flows f JOIN flow_versions v ON v.id = f.deployed_version_id \
+             WHERE f.org_id = $1 AND EXISTS (SELECT 1 FROM jsonb_array_elements(v.graph->'nodes') n \
+               WHERE n->'config'->'saved'->>'id' = $2) \
+             UNION ALL SELECT name FROM pipelines WHERE org_id = $1 AND strpos(document, $2) > 0 \
+             ORDER BY name LIMIT 1",
+            vec![org_id.into(), id.to_string().into()],
+        ))
+        .await?;
+    if let Some(r) = user {
+        return Err(RequestError::InUse {
+            name: r.try_get("", "name")?,
+        });
+    }
     let done = db
         .execute_raw(stmt(
             "DELETE FROM named_requests WHERE org_id = $1 AND id = $2",

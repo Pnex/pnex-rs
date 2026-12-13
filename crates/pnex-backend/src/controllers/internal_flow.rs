@@ -58,6 +58,7 @@ pub fn routes() -> Routes {
         .add("/internal/flow/ai/caption", post(flow_ai_caption))
         // Ontology nodes (partners.md D312).
         .add("/internal/flow/ontology/query", post(flow_ontology_query))
+        .add("/internal/flow/named-request", post(flow_named_request))
         .add(
             "/internal/flow/ontology/aggregate",
             post(flow_ontology_aggregate),
@@ -737,6 +738,53 @@ fn ontology_reply<T: serde::Serialize>(
         Err(NodeError::NotDeployed) => refused(StatusCode::FORBIDDEN, "flow-node-not-deployed"),
         Err(NodeError::Budget) => refused(StatusCode::TOO_MANY_REQUESTS, "flow-ontology-budget"),
         Err(NodeError::Onto(e)) => crate::controllers::ontology::onto_error(e),
+    }
+}
+
+/// A `named_request` node (pipelines.md D1165): the only way out of a flow.
+async fn flow_named_request(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    axum::Json(req): axum::Json<pnex_core::named_query::node::FlowNamedRequest>,
+) -> Result<Response> {
+    use crate::services::named_requests::{flow, RequestError};
+    if !flow_token_ok(&ctx, &headers) {
+        return Ok(StatusCode::UNAUTHORIZED.into_response());
+    }
+    if let Some(r) = fenced(&ctx, &headers, req.node.org_id).await {
+        return Ok(r);
+    }
+    let ring = crate::services::secrets::Keyring::from_config(&ctx.config).map_err(|e| {
+        tracing::error!(error = %e, "secrets keyring unavailable");
+        Error::InternalServerError
+    })?;
+    let refused = |status: StatusCode, code: &str, args: serde_json::Value| {
+        let body = serde_json::json!({ "code": code, "args": args });
+        Ok((status, axum::Json(body)).into_response())
+    };
+    let none = serde_json::Value::Null;
+    match flow::call(&ctx.db, &ring, &req).await {
+        Ok(out) => Ok(axum::Json(out).into_response()),
+        Err(flow::CallError::NotDeployed) => {
+            refused(StatusCode::FORBIDDEN, "flow-node-not-deployed", none)
+        }
+        Err(flow::CallError::Denied(permission)) => refused(
+            StatusCode::FORBIDDEN,
+            pnex_core::err_codes::ACCESS_DENIED,
+            serde_json::json!({ "permission": permission }),
+        ),
+        Err(flow::CallError::Run(e)) => {
+            refused(StatusCode::UNPROCESSABLE_ENTITY, e.code(), e.args())
+        }
+        Err(flow::CallError::Db(e)) | Err(flow::CallError::Request(RequestError::Db(e))) => {
+            tracing::error!(error = %e, "flow named request: database error");
+            Err(Error::InternalServerError)
+        }
+        Err(flow::CallError::Request(_)) => refused(
+            StatusCode::NOT_FOUND,
+            pnex_core::err_codes::NAMED_REQUEST_NOT_FOUND,
+            none,
+        ),
     }
 }
 

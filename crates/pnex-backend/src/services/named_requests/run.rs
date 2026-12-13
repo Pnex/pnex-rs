@@ -1,6 +1,8 @@
 //! Runs a named request on its connector (pipelines.md D1160–D1166, D1234, D1235):
 //! bounded, and never with the text of the outside server in its answer (R4).
 
+use std::collections::HashMap;
+use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
 use base64::Engine;
@@ -9,6 +11,7 @@ use pnex_core::connectors::rest::{next_link, Paging, RestQuery};
 use pnex_core::connectors::ConnectorKind;
 use pnex_core::err_codes;
 use pnex_core::named_query::external::{BoundSql, Call};
+use pnex_core::named_query::node::DirectTarget;
 use pnex_core::named_query::{
     HttpMethod, NamedQuery, NamedRequestResult, ParamKind, QueryKind, QueryMode,
 };
@@ -16,10 +19,12 @@ use sea_orm::DatabaseConnection;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sqlx::{Arguments, Connection, Executor, SqlSafeStr};
+use tokio::sync::Semaphore;
 use uuid::Uuid;
 
-use crate::services::connectors::{self, answer, body_up_to, Refusal, Target};
-use crate::services::secrets::{Keyring, Sealed};
+use crate::services::connectors::{self, body_up_to, Refusal, RestTarget, Target};
+use crate::services::external_calls::{Ended, Leaving};
+use crate::services::secrets::{store, Keyring, Sealed};
 
 /// Rows and bytes one call gives at most (D1165).
 pub const ROWS_MAX: usize = 500;
@@ -44,6 +49,26 @@ pub enum RunError {
     },
 }
 
+impl RunError {
+    pub fn code(&self) -> &'static str {
+        match self {
+            Self::Param(..) => err_codes::FIELD_INVALID,
+            Self::ConnectorMissing(_) => err_codes::NAMED_REQUEST_CONNECTOR_MISSING,
+            Self::PageTooLarge => err_codes::NAMED_REQUEST_PAGE_TOO_LARGE,
+            Self::Refused { code, .. } => code,
+        }
+    }
+
+    pub fn args(&self) -> Value {
+        match self {
+            Self::Param(name, token) => json!({ "param": name, "reason": token }),
+            Self::ConnectorMissing(name) => json!({ "connector": name }),
+            Self::PageTooLarge => json!({ "rows": ROWS_MAX, "bytes": BYTES_MAX }),
+            Self::Refused { args, .. } => args.clone().unwrap_or_default(),
+        }
+    }
+}
+
 impl From<Refusal> for RunError {
     fn from(code: Refusal) -> Self {
         Self::Refused { code, args: None }
@@ -56,8 +81,32 @@ impl From<(String, String)> for RunError {
     }
 }
 
+/// Where a request goes.
+pub enum To<'a> {
+    /// The connector it names.
+    Connector,
+    /// An address of its own, written in a node (D1237).
+    Direct(&'a DirectTarget),
+}
+
+/// Calls of one org in flight on this server: the others wait, inside their own time.
+const ORG_CALLS_MAX: usize = 16;
+
+fn turns(org_id: i64) -> Arc<Semaphore> {
+    static TURNS: LazyLock<Mutex<HashMap<i64, Arc<Semaphore>>>> = LazyLock::new(Mutex::default);
+    let mut turns = TURNS.lock().unwrap_or_else(|p| p.into_inner());
+    turns
+        .entry(org_id)
+        .or_insert_with(|| Arc::new(Semaphore::new(ORG_CALLS_MAX)))
+        .clone()
+}
+
 /// What the caller gives a run.
 pub struct Ask<'a> {
+    /// Who calls, as the journal writes it (D1238).
+    pub source: &'a str,
+    pub version: Option<i32>,
+    pub to: To<'a>,
     pub params: &'a serde_json::Map<String, Value>,
     pub after: Option<&'a str>,
     /// SQL writes: run, count, undo (D1166).
@@ -72,53 +121,129 @@ pub async fn run(
     ask: Ask<'_>,
 ) -> Result<NamedRequestResult, RunError> {
     let started = Instant::now();
-    let work = async {
-        let target = connectors::target(db, ring, org_id, Some(&query.connector), None)
+    // A value refused never leaves: no line for it.
+    query.values(ask.params)?;
+    let system = match ask.to {
+        To::Connector => query.connector.clone(),
+        To::Direct(t) => reqwest::Url::parse(&t.url)
+            .ok()
+            .and_then(|u| u.host_str().map(str::to_string))
+            .unwrap_or_default(),
+    };
+    let sent = query.request.as_ref().map(|r| method(r.method));
+    let line = Leaving {
+        org_id,
+        source: ask.source,
+        system: &system,
+        request: &query.name,
+        version: ask.version,
+        writes: query.mode == QueryMode::Write,
+        method: match (query.kind, &sent) {
+            (QueryKind::Sql, _) => "sql",
+            (_, Some(m)) => m.as_str(),
+            _ => "POST",
+        },
+    };
+    let line = line.open(db).await.map_err(|e| {
+        tracing::error!(error = %e, "outside call refused: no line in the journal");
+        RunError::from(err_codes::CONNECTOR_UNREACHABLE)
+    })?;
+    let out = tokio::time::timeout(RUN_TIME, play(db, ring, org_id, query, &ask))
+        .await
+        .unwrap_or_else(|_| Err(err_codes::CONNECTOR_UNREACHABLE.into()));
+    let end = match &out {
+        Ok(out) => Ended {
+            status: out.status,
+            rows: Some(out.affected.unwrap_or(out.rows.len() as u64)),
+            error: None,
+        },
+        Err(e) => Ended {
+            error: Some(e.code()),
+            ..Default::default()
+        },
+    };
+    line.close(db, end).await;
+    out.map(|out| NamedRequestResult {
+        duration_ms: started.elapsed().as_millis() as u64,
+        ..out
+    })
+}
+
+async fn play(
+    db: &DatabaseConnection,
+    ring: &Keyring,
+    org_id: i64,
+    query: &NamedQuery,
+    ask: &Ask<'_>,
+) -> Result<NamedRequestResult, RunError> {
+    let _turn = turns(org_id).acquire_owned().await;
+    let target = match ask.to {
+        To::Direct(t) => Target::Rest(Box::new(direct(db, ring, org_id, t).await?)),
+        To::Connector => connectors::target(db, ring, org_id, Some(&query.connector), None)
             .await
             .map_err(|code| match code {
                 err_codes::CONNECTOR_NOT_FOUND => {
                     RunError::ConnectorMissing(query.connector.clone())
                 }
                 code => code.into(),
-            })?;
-        match (query.kind, target) {
-            (QueryKind::Sql, Target::Pg(t)) => {
-                let sql = query.bound(ask.params, true)?;
-                let mut conn = t.connect(SQL_TIME).await?;
-                let out = postgres(&mut conn, query, sql, ask.undo).await;
-                let _ = conn.close().await;
-                out
-            }
-            (QueryKind::Sql, Target::My(t)) => {
-                let sql = query.bound(ask.params, false)?;
-                let mut conn = t.connect(SQL_TIME).await?;
-                let out = mysql(&mut conn, query, sql, ask.undo).await;
-                let _ = conn.close().await;
-                out
-            }
-            (QueryKind::Http | QueryKind::Graphql, Target::Rest(mut t)) => {
-                let call = query.call(ask.params, t.paging())?;
-                t.with_headers(&call.headers);
-                if query.mode == QueryMode::Write {
-                    write(&mut t, query, call).await
-                } else {
-                    let pages = Pages {
-                        db,
-                        ring,
-                        org_id,
-                        binding: binding(query, &call),
-                    };
-                    read(&mut t, query, call, pages, ask.after).await
-                }
-            }
-            _ => Err(RunError::ConnectorMissing(query.connector.clone())),
-        }
+            })?,
     };
-    let mut out = tokio::time::timeout(RUN_TIME, work)
-        .await
-        .map_err(|_| RunError::from(err_codes::CONNECTOR_UNREACHABLE))??;
-    out.duration_ms = started.elapsed().as_millis() as u64;
-    Ok(out)
+    match (query.kind, target) {
+        (QueryKind::Sql, Target::Pg(t)) => {
+            let sql = query.bound(ask.params, true)?;
+            let mut conn = t.connect(SQL_TIME).await?;
+            let out = postgres(&mut conn, query, sql, ask.undo).await;
+            let _ = conn.close().await;
+            out
+        }
+        (QueryKind::Sql, Target::My(t)) => {
+            let sql = query.bound(ask.params, false)?;
+            let mut conn = t.connect(SQL_TIME).await?;
+            let out = mysql(&mut conn, query, sql, ask.undo).await;
+            let _ = conn.close().await;
+            out
+        }
+        (QueryKind::Http | QueryKind::Graphql, Target::Rest(mut t)) => {
+            let call = query.call(ask.params, t.paging())?;
+            t.with_headers(&call.headers);
+            if query.mode == QueryMode::Write {
+                write(&mut t, query, call).await
+            } else {
+                let pages = Pages {
+                    db,
+                    ring,
+                    org_id,
+                    binding: binding(&t.url(""), &call),
+                };
+                read(&mut t, query, call, pages, ask.after).await
+            }
+        }
+        _ => Err(RunError::ConnectorMissing(query.connector.clone())),
+    }
+}
+
+/// The address written in a node, its secrets taken from the vault of the org.
+async fn direct(
+    db: &DatabaseConnection,
+    ring: &Keyring,
+    org_id: i64,
+    t: &DirectTarget,
+) -> Result<RestTarget, RunError> {
+    let (mut secret, mut proxy) = (None, None);
+    for (field, slot) in t.secret_slots() {
+        let Some(id) = slot.secret_id() else { continue };
+        let value = store::reveal(db, ring, Some(org_id), id)
+            .await
+            .map_err(|e| {
+                tracing::warn!(error = %e, "named request: secret not read");
+                RunError::from(err_codes::CONNECTOR_UNREACHABLE)
+            })?;
+        match field {
+            "proxy.password" => proxy = Some(value),
+            _ => secret = Some(value),
+        }
+    }
+    Ok(RestTarget::direct(t, secret, proxy.as_deref())?)
 }
 
 /// The connector kinds a query runs on.
@@ -152,11 +277,11 @@ struct Pages<'a> {
     binding: Uuid,
 }
 
-fn binding(query: &NamedQuery, call: &Call) -> Uuid {
+fn binding(base: &reqwest::Url, call: &Call) -> Uuid {
     use sha2::Digest;
     let same = json!([
         "named-request-next",
-        query.connector,
+        base.as_str(),
         call.body,
         RestQuery {
             max_pages: None,
@@ -258,7 +383,7 @@ async fn write(
     // The write happened: an answer too big or unreadable is left out, not an error
     // that would make the caller write again.
     let body = match body_up_to(res, BYTES_MAX).await {
-        Ok(Some(bytes)) => answer(&bytes).ok(),
+        Ok(Some(bytes)) => t.answer(&bytes).ok(),
         _ => None,
     };
     let truncated = body.is_none();
@@ -327,7 +452,7 @@ async fn read(
         let page = match body_up_to(res, BYTES_MAX - bytes).await? {
             Some(raw) => {
                 bytes += raw.len();
-                let body = answer(&raw)?;
+                let body = t.answer(&raw)?;
                 graphql_ok(query, &body)?;
                 let cursor = q.next_cursor(&body);
                 let (rows, list) = rows_of(q, body)?;
@@ -357,7 +482,8 @@ async fn read(
                 // The same cursor twice would loop.
                 let moved = cursor.is_some() && cursor != at.cursor;
                 next.cursor = cursor;
-                more && moved
+                // An empty page may come before a full one: only the cursor says the end.
+                list && moved
             }
             Paging::Link => match link {
                 Some(href) => {
@@ -413,7 +539,7 @@ macro_rules! bound {
                     args.add(text.and_then(|t| t.parse::<chrono::DateTime<chrono::Utc>>().ok()))
                 }
                 ParamKind::Uuid => args.add(bound!(@uuid $args, text)),
-                ParamKind::Text | ParamKind::Choice => args.add(text.map(str::to_string)),
+                ParamKind::Text | ParamKind::Choice | ParamKind::Json => args.add(text.map(str::to_string)),
             };
             added.map_err(|e| sql_refused(sqlx::Error::Encode(e)))?;
         }
@@ -456,6 +582,7 @@ async fn postgres(
     sql: BoundSql,
     undo: bool,
 ) -> Result<NamedRequestResult, RunError> {
+    use sqlx::Statement;
     let args = bound!(sqlx::postgres::PgArguments, &sql.values);
     let text = sql.text.trim_end().trim_end_matches(';');
     if query.mode == QueryMode::Read {
@@ -473,8 +600,15 @@ async fn postgres(
         .await
         .map_err(sql_refused)?;
     // PostgreSQL refuses a writing `WITH` inside another: it gives its count only.
-    let lower = text.trim_start().to_ascii_lowercase();
-    let done = if lower.contains("returning") && !lower.starts_with("with") {
+    let with = text.trim_start().get(..4);
+    let with = with.is_some_and(|w| w.eq_ignore_ascii_case("with"));
+    let gives = (&mut *conn)
+        .prepare(sqlx::AssertSqlSafe(text.to_string()).into_sql_str())
+        .await
+        .map_err(sql_refused)?;
+    // Prepared without its values, so with other types than the ones bound below.
+    conn.clear_cached_statements().await.map_err(sql_refused)?;
+    let done = if !gives.columns().is_empty() && !with {
         let wrapped = format!("WITH q AS ({text}\n) SELECT row_to_json(q)::text FROM q");
         let stream = sqlx::query_scalar_with::<_, String, _>(sqlx::AssertSqlSafe(wrapped), args)
             .fetch(&mut *conn);
