@@ -190,6 +190,11 @@ pub struct TransactionWriter {
     pub pipeline_ref: String,
     /// The org pipeline's version, or the installed pack's version.
     pub version: String,
+    /// The run that wrote it (D1229); null once the run is purged, or for a
+    /// transaction older than this field.
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub run_id: Option<String>,
 }
 
 /// Largest part of an upload, under the request limit of proxies (Cloudflare: 100 MB).

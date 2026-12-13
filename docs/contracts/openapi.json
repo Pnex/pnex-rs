@@ -36829,6 +36829,14 @@
             "description": "An org pipeline's id, or `<pack>/<key>` of a pack's pipeline.",
             "type": "string"
           },
+          "run_id": {
+            "description": "The run that wrote it (D1229); null once the run is purged, or for a\ntransaction older than this field.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "version": {
             "description": "The org pipeline's version, or the installed pack's version.",
             "type": "string"
@@ -97146,7 +97154,7 @@
     },
     "/api/v1/pipelines/packs/{pack}/{key}/runs": {
       "get": {
-        "description": "The run journal of a pipeline of a pack the org installed, in the same form as an org pipeline's. Requires `pipelines:read`. Paginated (`limit`/`offset`), filtered by `reason`.",
+        "description": "The run journal of a pipeline of a pack the org installed, in the same form as an org pipeline's. Requires `pipelines:read`. Paginated (`limit`/`offset`), filtered by `reason` or `run_id`.",
         "operationId": "pipelines_pack_runs_list",
         "parameters": [
           {
@@ -97203,6 +97211,16 @@
             "schema": {
               "$ref": "#/components/schemas/PipelineRunEnd"
             }
+          },
+          {
+            "description": "Keep this run only: the `run_id` a version of a Table names (D1229).",
+            "in": "query",
+            "name": "run_id",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -97224,7 +97242,7 @@
                 }
               }
             },
-            "description": "`field-invalid`: `reason` is not an end of a run"
+            "description": "`field-invalid`: `reason` is not an end of a run, or `run_id` not a UUID"
           },
           "401": {
             "content": {
@@ -98348,7 +98366,7 @@
     },
     "/api/v1/pipelines/{id}/runs": {
       "get": {
-        "description": "One line per run, newest first: how it ended, its items by end, rows, bytes, push backs by host, time per step and the code of a failure. A queued run is not listed until it starts. Requires `pipelines:read`. Paginated (`limit`/`offset`), filtered by `reason`.",
+        "description": "One line per run, newest first: how it ended, its items by end, rows, bytes, push backs by host, time per step and the code of a failure. A queued run is not listed until it starts. Requires `pipelines:read`. Paginated (`limit`/`offset`), filtered by `reason` or `run_id`.",
         "operationId": "pipelines_runs_list",
         "parameters": [
           {
@@ -98397,6 +98415,16 @@
             "schema": {
               "$ref": "#/components/schemas/PipelineRunEnd"
             }
+          },
+          {
+            "description": "Keep this run only: the `run_id` a version of a Table names (D1229).",
+            "in": "query",
+            "name": "run_id",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -98418,7 +98446,7 @@
                 }
               }
             },
-            "description": "`field-invalid`: `reason` is not an end of a run"
+            "description": "`field-invalid`: `reason` is not an end of a run, or `run_id` not a UUID"
           },
           "401": {
             "content": {

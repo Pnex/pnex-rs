@@ -1186,6 +1186,29 @@ async fn an_org_pipeline_reads_a_connector_past_its_cursor() {
             .await
             .unwrap();
         assert_eq!(writers.len(), 2);
+        // D1229: a version's `run_id` gives its own line of the journal.
+        let (_, list) = api.call("GET", "/api/v1/datasets?limit=200", None).await;
+        let table = list["results"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|t| t["name"] == "Events")
+            .unwrap()["id"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        let (_, v) = api
+            .call("GET", &format!("/api/v1/datasets/{table}/transactions"), None)
+            .await;
+        let wrote = v["results"][0]["pipeline"]["run_id"].as_str().unwrap();
+        let (_, j) = api
+            .call("GET", &format!("/api/v1/pipelines/{id}/runs?run_id={wrote}"), None)
+            .await;
+        assert_eq!((&j["count"], &j["results"][0]["id"]), (&json!(1), &json!(wrote)), "{j}");
+        let (s, e) = api
+            .call("GET", &format!("/api/v1/pipelines/{id}/runs?run_id=nope"), None)
+            .await;
+        assert_eq!((s, &e["errors"]["fields"]["run_id"]), (400, &json!("invalid")), "{e}");
         assert_eq!(writers[0].try_get::<String>("", "pipeline_version").unwrap(), "1");
         let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
         assert_eq!(table_rows(&list, "Events"), 3, "{list}");

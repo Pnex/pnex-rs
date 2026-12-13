@@ -684,6 +684,12 @@ fn VersionLine(version: DatasetTransaction, on_read: EventHandler<String>) -> El
         DatasetTransactionState::Aborted => (t!("pipe-version-aborted"), false, true),
     };
     let at = v.committed_at.clone();
+    let run = v
+        .pipeline
+        .clone()
+        .filter(|_| can("pipelines:read"))
+        .and_then(|w| Some((w.pipeline_ref, w.run_id?)));
+    let mut run_open = use_signal(|| false);
     rsx! {
         li { class: "space-y-1 px-3 py-2 text-sm",
             div { class: "flex flex-wrap items-center gap-2",
@@ -694,6 +700,20 @@ fn VersionLine(version: DatasetTransaction, on_read: EventHandler<String>) -> El
                 span { class: "text-ink", {t!("pipe-rows", n : v.rows)} }
                 span { class: "text-xs text-slate",
                     "{short_time(at.as_deref().unwrap_or(&v.created_at))}"
+                }
+                if run.is_some() {
+                    button {
+                        class: "text-xs text-slate underline hover:text-ink",
+                        r#type: "button",
+                        "aria-expanded": "{run_open()}",
+                        "data-testid": "table-version-run-toggle",
+                        onclick: move |_| run_open.toggle(),
+                        if run_open() {
+                            {t!("pipe-version-run-hide")}
+                        } else {
+                            {t!("pipe-version-run-show")}
+                        }
+                    }
                 }
                 if let Some(at) = at {
                     button {
@@ -712,6 +732,39 @@ fn VersionLine(version: DatasetTransaction, on_read: EventHandler<String>) -> El
                     class: if c.passed { "text-xs text-slate" } else { "text-xs text-alarm" },
                     "{check_line(c)}"
                 }
+            }
+            if let Some((pipeline_ref, run_id)) = run.filter(|_| run_open()) {
+                VersionRun { pipeline_ref, run_id }
+            }
+        }
+    }
+}
+
+/// The run that wrote a version (D1229), as its pipeline's journal shows it.
+#[component]
+fn VersionRun(pipeline_ref: String, run_id: String) -> Element {
+    let key = pipeline_ref.clone();
+    let line = use_resource(move || {
+        let (key, run_id) = (key.clone(), run_id.clone());
+        async move { api::pipelines::run_line(&key, &run_id).await }
+    });
+    rsx! {
+        div {
+            class: "border-l border-line pl-3",
+            "data-testid": "table-version-run",
+            match &*line.read() {
+                Some(Ok(runs)) => rsx! {
+                    super::studio::RunList { pipeline_id: pipeline_ref.clone(), runs: runs.clone() }
+                    Link {
+                        class: "text-xs text-slate underline hover:text-ink",
+                        to: super::pipeline_route(&pipeline_ref),
+                        {t!("pipe-version-run-pipeline")}
+                    }
+                },
+                Some(Err(e)) => rsx! {
+                    p { class: FIELD_ERROR, {localize(e)} }
+                },
+                None => rsx! {},
             }
         }
     }

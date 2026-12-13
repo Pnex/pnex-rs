@@ -752,8 +752,9 @@ pub struct Exec<'a, T, S, Q> {
     pub ahead: HashMap<String, Table>,
     /// Key of the tracked row the pass runs for (a navigation's resume).
     pub item: Option<String>,
-    /// Org tables the pass's `sql` steps read: the inputs of its table writes.
-    pub read: std::collections::BTreeSet<String>,
+    /// The org tables each working table comes from: the inputs of the
+    /// tables written from it (D1221).
+    pub origins: HashMap<String, std::collections::BTreeSet<String>>,
 }
 
 impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
@@ -1486,7 +1487,8 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                     };
                     self.check(t, &batches).await?;
                     if batches.iter().any(|b| b.rows > 0) {
-                        *written += self.sink.append(t, batches, &self.read).await?;
+                        let read = self.origins.get(&w.from).cloned().unwrap_or_default();
+                        *written += self.sink.append(t, batches, &read).await?;
                     }
                 } else if w.time_ranges.is_some() {
                     let rows = blocking(move || records_of(&batches)).await?;
@@ -1516,10 +1518,12 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                     .collect();
                 let mut staged = Vec::new();
                 let mut unknown_empty = false;
+                let mut origins = std::collections::BTreeSet::new();
                 for (name, t) in tables {
                     if !words.contains(name.as_str()) {
                         continue;
                     }
+                    origins.extend(self.origins.get(name).into_iter().flatten().cloned());
                     let file = match t {
                         // An empty table keeps the columns its step declares:
                         // `WHERE NOT EXISTS (SELECT 1 FROM it)` still reads.
@@ -1553,13 +1557,14 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                         staged.push((alias.clone(), file));
                     } else if self.sink.has_table(name).await? {
                         org_tables.insert(alias.clone(), name.clone());
-                        self.read.insert(name.clone());
+                        origins.insert(name.clone());
                     } else if let Some(cols) = q.columns.get(alias) {
                         staged.push((alias.clone(), empty_text(cols)?));
                     } else {
                         unknown_empty = true;
                     }
                 }
+                self.origins.insert(q.as_.clone(), origins);
                 // A table with no row and no declared column: the query gives no row.
                 let out = match unknown_empty {
                     true => None,
@@ -1649,6 +1654,15 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
             }
             let Some(out) = result? else { continue };
             let name = step.output().unwrap_or_default().to_string();
+            // A `sql` step sets its own: only its text names what it reads.
+            if !matches!(step, Step::Sql(_)) {
+                let from = step
+                    .inputs()
+                    .into_iter()
+                    .filter_map(|t| self.origins.get(t));
+                let from = from.flatten().cloned().collect();
+                self.origins.insert(name.clone(), from);
+            }
             if let Some(keep) = self.keep.as_deref_mut() {
                 keep.entry(name.clone()).or_default().push(out.clone());
             }
@@ -1713,7 +1727,7 @@ pub async fn resume<T: Transport, S: Sink, Q: sql::SqlRunner>(
         tokens: HashMap::new(),
         ahead: HashMap::new(),
         item: Some(key.to_string()),
-        read: Default::default(),
+        origins: HashMap::new(),
     };
     let tables = HashMap::from([
         (
@@ -1921,7 +1935,7 @@ async fn item_pass<T: Transport, S: Sink, Q: sql::SqlRunner>(
         tokens: HashMap::new(),
         ahead: HashMap::new(),
         item: Some(key.clone()),
-        read: Default::default(),
+        origins: HashMap::new(),
     };
     let tables = HashMap::from([(e.as_.clone(), Table::Rows(vec![row]))]);
     let result = exec.pass(1, tables).await;
@@ -1976,7 +1990,7 @@ pub async fn run<T: Transport, S: Sink, Q: sql::SqlRunner>(
             tokens: HashMap::new(),
             ahead: HashMap::new(),
             item: None,
-            read: Default::default(),
+            origins: HashMap::new(),
         };
         match exec.pass(0, HashMap::new()).await {
             Ok(n) => outcome.written = n,

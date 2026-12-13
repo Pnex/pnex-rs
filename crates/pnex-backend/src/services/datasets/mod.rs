@@ -233,7 +233,7 @@ fn dataset_of(row: &QueryResult) -> Result<Dataset, DbErr> {
 // Commit times keep the precision of the column: `as_of` reads a version by its commit
 // time, and a rounded time falls before the commit it names.
 const TRANSACTION_SELECT: &str = "\
-    SELECT id, kind, state, rows, bytes, code, checks, pipeline_ref, pipeline_version, \
+    SELECT id, kind, state, rows, bytes, code, checks, pipeline_ref, pipeline_version, run_id, \
     to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS created_at, \
     to_char(committed_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS committed_at \
     FROM dataset_transactions";
@@ -265,6 +265,9 @@ fn transaction_of(row: &QueryResult) -> Result<DatasetTransaction, DbErr> {
                     version: row
                         .try_get::<Option<String>>("", "pipeline_version")?
                         .unwrap_or_default(),
+                    run_id: row
+                        .try_get::<Option<Uuid>>("", "run_id")?
+                        .map(|id| id.to_string()),
                 })
             })
             .transpose()?,
@@ -904,6 +907,8 @@ pub struct Read<'a> {
     pub key: Option<&'a str>,
     /// The installed version of that pipeline's pack (D1085).
     pub pack_version: Option<&'a str>,
+    /// The run that writes (D1229).
+    pub run: Option<Uuid>,
 }
 
 /// Records the file and makes the transaction visible, as one PostgreSQL write.
@@ -968,8 +973,14 @@ async fn commit(
     };
     if let Some((pipeline, version)) = writer {
         tx.execute_raw(stmt(
-            "UPDATE dataset_transactions SET pipeline_ref = $2, pipeline_version = $3 WHERE id = $1",
-            vec![transaction_id.into(), pipeline.into(), version.into()],
+            "UPDATE dataset_transactions SET pipeline_ref = $2, pipeline_version = $3, run_id = $4 \
+             WHERE id = $1",
+            vec![
+                transaction_id.into(),
+                pipeline.into(),
+                version.into(),
+                read.run.into(),
+            ],
         ))
         .await?;
     }

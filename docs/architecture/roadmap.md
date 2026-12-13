@@ -139,7 +139,7 @@ OP10 dépend aussi d'OP9, livré.
 | Pièces et documentation | PD0, PD1a–PD1d codés (D960–D971). | `parts-docs.md` §7 | PD2 → PD5 | P2.39 |
 | Chaîne de livraison | PRD proposé (D850–D866), rien de codé. | `software-delivery.md` §7 | Q-SD1 à Q-SD8 d'abord, puis SD0 → SD1 → SD3 → SD4 | P2.23, P2.24, P2.38 |
 | Exploitation IT et sécurité | PRD proposé (D1001–D1016), rien de codé. | `it-operations.md` | IT0 → IT2, puis deux pistes en parallèle : exploitation et sécurité. IT8 (applications LLM) après Q-IT8 | P2.23, P2.40, P2.42 |
-| Catalogue de données | DC0 codé, le reste est proposé (D1189–D1206, D1221–D1231). | `catalog.md` §7 | LG0, puis DC1 → DC8 | P2.49 |
+| Catalogue de données | DC0 et LG0 codés, le reste est proposé (D1189–D1206, D1221–D1231). | `catalog.md` §7 | DC1 → DC8 | P2.49 |
 | Petits modèles de décision | PRD proposé (D1207–D1219), rien de codé. | `decision-models.md` §7 | DM0 : mesurer avant de coder | P2.50 |
 | Due diligence | PRD proposé (D468–D483), rien de codé. | `due-diligence.md` §7 | DD0 → DD2 | P2.32 |
 | Recherche juridique | PRD proposé (D485–D505), rien de codé. | `legal-research.md` §7 | LR0, puis LR1 → LR5 | P2.33 |
@@ -211,7 +211,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.46 | Fusion des mécanismes en double (C1–C6) | Décidé (#29), rien de codé. | `docs/journal/audit-2026-12-08-docs.md` §3 |
 | P2.47 | Requêtes nommées sur un connecteur : SQL, HTTP, GraphQL, versionnées, bouton Tester (D1160–D1170) | Décidé le 2026-12-11, maquettes validées, rien de codé. | `pipelines.md` §3.10 |
 | P2.48 | Prompts et compétences : une instruction IA versionnée, à paramètres, qui apprend (D1171–D1178) | Décidé le 2026-12-11, rien de codé. | `ai-instructions.md` §7 |
-| P2.49 | Catalogue de données : glossaire, responsables, contrats, lignage par colonne, qualité, sources du client, réception d'OpenLineage (D1189–D1206, D1221–D1231) | DC0 codé le 2026-12-12, le reste est proposé. | `catalog.md` |
+| P2.49 | Catalogue de données : glossaire, responsables, contrats, lignage par colonne, qualité, sources du client, réception d'OpenLineage (D1189–D1206, D1221–D1231) | DC0 et LG0 codés le 2026-12-12, le reste est proposé. | `catalog.md` |
 | P2.50 | Modèles de décision : petits modèles qui imitent un expert, un par question (D1207–D1219) | Proposé le 2026-12-12, rien de codé. | `decision-models.md` |
 | P2.51 | Champ de recherche à la place des longues listes de choix | Audit du 2026-12-12, constats L1–L21 ouverts : 11 listes coupées sans message. Reporté par Shan. | `docs/journal/audit-2026-12-12-lists.md` |
 

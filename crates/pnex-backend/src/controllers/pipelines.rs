@@ -1444,6 +1444,9 @@ struct RunsQuery {
     /// Keep the runs that ended so: `running`, `done`, `empty`, `throttled`, `failed`, `stopped` or `lost`.
     #[param(value_type = Option<pnex_core::pipelines::PipelineRunEnd>)]
     reason: Option<String>,
+    /// Keep this run only: the `run_id` a version of a Table names (D1229).
+    #[param(value_type = Option<String>, format = "uuid")]
+    run_id: Option<String>,
 }
 
 async fn runs_of(
@@ -1465,13 +1468,16 @@ async fn runs_of(
     if q.reason.as_deref().is_some_and(|r| !ENDS.contains(&r)) {
         return Ok(super::field_error("reason", "invalid"));
     }
+    let Ok(run) = q.run_id.as_deref().map(Uuid::parse_str).transpose() else {
+        return Ok(super::field_error("run_id", "invalid"));
+    };
     let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
     let read = crate::services::pipeline_engine::observe::runs_page(
         &ctx.db,
         org,
         key,
         q.reason.as_deref(),
-        None,
+        run,
         page.limit,
         page.offset,
     );
@@ -1488,14 +1494,14 @@ async fn runs_of(
     tag = "pipelines",
     operation_id = "pipelines_runs_list",
     summary = "List the run journal of an org pipeline",
-    description = "One line per run, newest first: how it ended, its items by end, rows, bytes, push backs by host, time per step and the code of a failure. A queued run is not listed until it starts. Requires `pipelines:read`. Paginated (`limit`/`offset`), filtered by `reason`.",
+    description = "One line per run, newest first: how it ended, its items by end, rows, bytes, push backs by host, time per step and the code of a failure. A queued run is not listed until it starts. Requires `pipelines:read`. Paginated (`limit`/`offset`), filtered by `reason` or `run_id`.",
     params(
         ("id" = String, Path, format = "uuid", description = "Pipeline id (UUID)"),
         RunsQuery
     ),
     responses(
         (status = 200, body = pnex_core::Paginated<pnex_core::pipelines::PipelineRunLine>),
-        (status = 400, description = "`field-invalid`: `reason` is not an end of a run", body = crate::openapi::ErrorDetail),
+        (status = 400, description = "`field-invalid`: `reason` is not an end of a run, or `run_id` not a UUID", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`pipeline-not-found`", body = crate::openapi::ErrorDetail)
     ),
@@ -1529,7 +1535,7 @@ async fn runs(
     tag = "pipelines",
     operation_id = "pipelines_pack_runs_list",
     summary = "List the run journal of a pack pipeline",
-    description = "The run journal of a pipeline of a pack the org installed, in the same form as an org pipeline's. Requires `pipelines:read`. Paginated (`limit`/`offset`), filtered by `reason`.",
+    description = "The run journal of a pipeline of a pack the org installed, in the same form as an org pipeline's. Requires `pipelines:read`. Paginated (`limit`/`offset`), filtered by `reason` or `run_id`.",
     params(
         ("pack" = String, Path, description = "Pack key"),
         ("key" = String, Path, description = "Pipeline key in the pack"),
@@ -1537,7 +1543,7 @@ async fn runs(
     ),
     responses(
         (status = 200, body = pnex_core::Paginated<pnex_core::pipelines::PipelineRunLine>),
-        (status = 400, description = "`field-invalid`: `reason` is not an end of a run", body = crate::openapi::ErrorDetail),
+        (status = 400, description = "`field-invalid`: `reason` is not an end of a run, or `run_id` not a UUID", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`pipeline-not-found`: no such pipeline, or the org did not install its pack", body = crate::openapi::ErrorDetail)
     ),

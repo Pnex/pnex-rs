@@ -123,6 +123,16 @@ pub async fn runs(
     client::request(Method::GET, &path, None).await
 }
 
+/// The journal line of one run; empty once the run is purged.
+pub async fn run_line(
+    id: &str,
+    run_id: &str,
+) -> Result<Vec<pnex_core::pipelines::PipelineRunLine>, ApiError> {
+    let path = format!("{}/runs?run_id={run_id}", pipeline_path(id));
+    let page: Paginated<_> = client::request(Method::GET, &path, None).await?;
+    Ok(page.results)
+}
+
 /// `GET /api/v1/pipelines/packs/{pack}/{key}`: a pack pipeline as shipped.
 pub async fn pack(pipeline_ref: &str) -> Result<pnex_core::pipelines::PackPipeline, ApiError> {
     client::request(Method::GET, &pipeline_path(pipeline_ref), None).await

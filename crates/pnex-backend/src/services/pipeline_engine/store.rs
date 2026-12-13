@@ -731,6 +731,7 @@ impl DatasetSink<'_> {
             pipeline: self.own,
             key: self.own.is_none().then_some(self.pipeline),
             pack_version: self.pack_version,
+            run: self.run,
         };
         let written =
             datasets::write_stream(self.db, self.store, self.org, id, kind, rx, read).await;

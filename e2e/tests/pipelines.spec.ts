@@ -156,6 +156,12 @@ test.describe('pipelines', { tag: '@pipelines' }, () => {
       await app.goto(`/pipelines/tables/${middle.id}`);
       await expect(page.getByTestId(`table-node-${raw}`)).toBeVisible();
       await expect(page.getByTestId(`table-node-${finalTable}`)).toBeVisible();
+      // The run that wrote the version, read under it (D1229).
+      await page.getByTestId('table-version-run-toggle').first().click();
+      await expect(page.getByTestId('table-version-run')).toContainText(app.t('pipe-run-done'));
+      await expect(
+        page.getByTestId('table-version-run').getByRole('link', { name: app.t('pipe-version-run-pipeline') }),
+      ).toHaveAttribute('href', new RegExp(saved.id));
       await page.getByTestId(`table-node-${finalTable}`).click();
       await expect(page).not.toHaveURL(new RegExp(middle.id));
 
@@ -186,6 +192,7 @@ test.describe('pipelines', { tag: '@pipelines' }, () => {
       await expect(dialog(page, name).getByTestId('build-steps')).toContainText(app.t('pipe-step-done'));
       await dialog(page, name).getByRole('button', { name: app.t('common-close') }).last().click();
       await app.goto(`/pipelines/${saved.id}`);
+      await editMode(page, app);
     }
 
     // An earlier version comes back as a new one.

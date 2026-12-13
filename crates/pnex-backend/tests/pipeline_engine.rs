@@ -622,6 +622,86 @@ async fn committed(ctx: &loco_rs::app::AppContext, org: i64, table: &str) -> Vec
         .collect()
 }
 
+/// D1221: a written table keeps the org tables its rows come from, through
+/// the working tables, and not the others its pass read.
+#[tokio::test]
+#[serial]
+async fn a_table_write_names_only_the_tables_its_rows_come_from() {
+    with_app(|server, ctx, token| async move {
+        let worker = common::spawn_pipeline_worker();
+        let org = first_org(&server, &token).await;
+        for name in ["wages", "products"] {
+            let seed = format!(
+                "- sql: {{ as: rows, sql: \"SELECT 'a' AS k\" }}\n\
+                 - write: {{ from: rows, table: {{ name: {name}, replace: true }} }}\n"
+            );
+            let out = run_steps(&ctx, org, &seed).await;
+            assert!(out.failure.is_none(), "{:?}", out.failure);
+        }
+        let out = run_steps(
+            &ctx,
+            org,
+            "- sql: { as: w, tables: { s: wages }, sql: \"SELECT k FROM s\" }\n\
+             - sql: { as: p, tables: { s: products }, sql: \"SELECT k FROM s\" }\n\
+             - sql: { as: w2, sql: \"SELECT k FROM w\" }\n\
+             - sql: { as: both, sql: \"SELECT p.k FROM p JOIN w2 ON w2.k = p.k\" }\n\
+             - write: { from: w2, table: { name: from_wages, replace: true } }\n\
+             - write: { from: p, table: { name: from_products, replace: true } }\n\
+             - write: { from: both, table: { name: from_both, replace: true } }\n",
+        )
+        .await;
+        assert!(out.failure.is_none(), "{:?}", out.failure);
+        let edges: Vec<(String, String)> = ctx
+            .db
+            .query_all_raw(Statement::from_sql_and_values(
+                sea_orm::DatabaseBackend::Postgres,
+                "SELECT o.name AS output, s.name AS input FROM dataset_transaction_inputs i \
+                 JOIN dataset_transactions t ON t.id = i.transaction_id \
+                 JOIN datasets o ON o.id = t.dataset_id \
+                 JOIN dataset_transactions it ON it.id = i.input_transaction_id \
+                 JOIN datasets s ON s.id = it.dataset_id \
+                 WHERE o.org_id = $1 ORDER BY o.name, s.name",
+                vec![org.into()],
+            ))
+            .await
+            .unwrap()
+            .iter()
+            .map(|r| {
+                (
+                    r.try_get("", "output").unwrap(),
+                    r.try_get("", "input").unwrap(),
+                )
+            })
+            .collect();
+        let edge = |o: &str, i: &str| (o.to_string(), i.to_string());
+        assert_eq!(
+            edges,
+            [
+                edge("from_both", "products"),
+                edge("from_both", "wages"),
+                edge("from_products", "products"),
+                edge("from_wages", "wages"),
+            ]
+        );
+        // D1229: each version names a run of the journal.
+        let orphans = ctx
+            .db
+            .query_one_raw(Statement::from_sql_and_values(
+                sea_orm::DatabaseBackend::Postgres,
+                "SELECT count(*) AS n FROM dataset_transactions t \
+                 LEFT JOIN pipeline_runs r ON r.id = t.run_id AND r.pipeline = t.pipeline_ref \
+                 WHERE t.org_id = $1 AND r.id IS NULL",
+                vec![org.into()],
+            ))
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(orphans.try_get::<i64>("", "n").unwrap(), 0);
+        worker.abort();
+    })
+    .await;
+}
+
 /// D576 (ported from the worker's transforms): each check alone refuses with
 /// what it measured, and the committed version stays the only one.
 #[tokio::test]

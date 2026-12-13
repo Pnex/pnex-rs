@@ -208,6 +208,7 @@ mod m20261210_000213_changed_keys_marks;
 mod m20261211_000214_ai_instructions;
 mod m20261212_000215_run_prompt_values;
 mod m20261212_000216_catalog_natives;
+mod m20261212_000217_transaction_run;
 
 pub struct Migrator;
 
@@ -412,6 +413,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261211_000214_ai_instructions::Migration),
             Box::new(m20261212_000215_run_prompt_values::Migration),
             Box::new(m20261212_000216_catalog_natives::Migration),
+            Box::new(m20261212_000217_transaction_run::Migration),
         ]
     }
 }

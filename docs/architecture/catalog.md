@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Roadmap** | P2.49, décision #30 |
-| **Statut** | Lot DC0 codé le 2026-12-12 (§7). Le reste est proposé. D1189, D1199 et D1200 sont des choix de Shan (2026-12-12). D1190 (responsable) et D1206 aussi. Shan a délégué le choix de D1222, D1230 et D1231 (2026-12-12). Les autres attendent sa relecture, dont D1221 et D1223–D1229. |
+| **Statut** | Lots DC0 et LG0 codés le 2026-12-12 (§7). Le reste est proposé. D1189, D1199 et D1200 sont des choix de Shan (2026-12-12). D1190 (responsable) et D1206 aussi. Shan a délégué le choix de D1222, D1230 et D1231 (2026-12-12). Les autres attendent sa relecture, dont D1221 et D1229 (codées) et D1223–D1228. |
 | **Repose sur** | `pipelines.md` (Tables, lignage, contrôles, connecteurs), `ontology.md` (D176–D190, D369), `governance.md` (OP3), `proposals.md`, `analysis.md` (règles), `doc-search.md` (P2) |
 | **Benchmark** | `docs/journal/bench/data-catalog.md`, `docs/journal/bench/openlineage.md` |
 
@@ -309,7 +309,7 @@ Le glossaire sort en SKOS et entre en SKOS. Un point d'accès SPARQL attend une 
 Choix de Shan, 2026-12-12. Propositions, contrôles planifiés, certification et accès des agents restent dans le produit ouvert. Ce point sépare PNeX des deux produits comparés.
 
 ### D1221 — Une arête relie une sortie à ses vraies entrées
-Corrige la mise en œuvre de D574. Aujourd'hui, `Exec.read` réunit toutes les Tables lues par la passe, et chaque `write` les reçoit toutes. Une Table gagne alors de faux voisins, et des marquages sans raison. Chaque table de travail doit porter ses propres Tables d'origine, et une étape doit transmettre celles de ses entrées. Pour un événement externe sans détail, l'arête est gardée avec `assumed`.
+Corrige la mise en œuvre de D574. Avant, chaque `write` recevait toutes les Tables lues par la passe. Une Table gagnait alors de faux voisins, et des marquages sans raison. Maintenant, chaque table de travail porte ses propres Tables d'origine (`Exec.origins`), et une étape transmet celles de ses entrées. Dans un doute, le calcul garde l'origine : une arête oubliée laisserait passer un marquage ou un effacement. Les arêtes écrites avant LG0 restent. Un marquage déjà hérité se retire par une déclassification justifiée (D802). Pour un événement externe sans détail, l'arête est gardée avec `assumed`.
 
 ### D1222 — Une arête indirecte est gardée
 Choix délégué par Shan, 2026-12-12. Amende D1192. Une colonne de filtre révèle une information : `WHERE arret_maladie` sur une liste de noms en est une. Sans l'arête, un marquage par colonne (exigence 10) laisse passer cette fuite. Vocabulaire fermé, repris d'OpenLineage : `identity`, `transformation`, `aggregation` pour une arête directe ; `join`, `group_by`, `filter`, `sort`, `window`, `conditional` pour une arête indirecte. Une arête indirecte ne propage ni description ni terme.
@@ -333,7 +333,7 @@ Une déclaration remplace la précédente. Une observation se cumule, puis se fe
 La liste est dans `docs/journal/bench/openlineage.md` §3. Le document brut n'est jamais gardé. `environmentVariables`, `sourceCode`, `executionParameters`, `test` et la trace d'erreur sont refusés : ils portent des secrets ou des lignes. Le SQL est gardé sans ses littéraux, comme en D1201. Une description remplit seulement un champ vide. Un propriétaire ou une étiquette devient une proposition, car relier un nom à une personne est une déduction (D998).
 
 ### D1229 — Une transaction nomme son run
-`dataset_transactions` gagne `run_id`, vers `pipeline_runs`, vide hors d'un pipeline et après la purge du run. Une personne va ainsi d'une version de Table à la durée, aux étapes et aux erreurs du run qui l'a écrite. Complète D1085.
+`dataset_transactions` porte `run_id`, vers `pipeline_runs`. Il est vide hors d'un pipeline, après la purge du run et pour une transaction plus ancienne que LG0. L'API le donne dans `TransactionWriter`. La page d'une Table montre ce run sous chaque version (« Voir l'exécution »). Une personne va ainsi d'une version de Table à la durée, aux étapes et aux erreurs du run qui l'a écrite. Complète D1085.
 
 ### D1230 — Un marquage suit toute arête, même supposée
 Choix délégué par Shan, 2026-12-12. Un marquage en trop se retire par une déclassification justifiée (D802). Une fuite ne se rattrape pas. La fiche de la Table dit d'où vient le marquage, et si l'arête est supposée. Une arête précisée ou fermée ensuite ne retire aucun marquage seule.
@@ -396,7 +396,7 @@ Chaque lot livre le contrat d'API, l'IAM, le MCP, les clés `.ftl`, la garde du 
 | Lot | Contenu | Fini quand |
 |---|---|---|
 | **DC0** (codé) | Table en type natif, packs `data_catalog` et `org_structure` : description, responsable, domaine, glossaire. Section « Catalogue de données » sur la page de la Table, groupe « Tables » de la recherche globale | Une Table a un responsable, un domaine et un terme, trouvés par la recherche globale et par le MCP. Une personne sans habilitation ne voit pas la Table marquée |
-| **LG0** | Vraies entrées d'une sortie (D1221) et run d'une transaction (D1229). Aucune dépendance aux autres lots | Un pipeline qui lit A et B, puis écrit C depuis A et D depuis B, donne deux arêtes. Le marquage de B n'atteint pas C |
+| **LG0** (codé) | Vraies entrées d'une sortie (D1221) et run d'une transaction (D1229). Aucune dépendance aux autres lots | Un pipeline qui lit A et B, puis écrit C depuis A et D depuis B, donne deux arêtes. Le marquage de B n'atteint pas C |
 | **DC1** | Noms canoniques (D1225). Table externe et collecte : PostgreSQL, MySQL, SQL Server, S3, Azure, Google Cloud, Snowflake, BigQuery, Databricks | 10 000 Tables collectées en moins de 10 minutes sur le banc |
 | **DC2** | Passerelle, reprise d'OpenMetadata et de DataHub, dbt, OpenLineage (§3.7, D1224, D1226–D1228), lignage du SQL client | Une instance de démonstration de chaque produit est reprise, rapport à l'appui. Un run Airflow qui lance Spark relie ses Tables à celles de la collecte, sans doublon |
 | **DC3** | Colonnes décrites, profil complet, certification, règles de complétude, proposition de description par un agent | Un agent choisit la Table certifiée entre deux Tables proches |
@@ -413,4 +413,4 @@ Chaque lot livre le contrat d'API, l'IAM, le MCP, les clés `.ftl`, la garde du 
 
 L'ordre des lots est un choix de Shan (2026-12-12) : après DC0, les sources du client et la reprise d'un catalogue existant passent avant la qualité et les contrats.
 
-LG0 passe avant DC1 (choix de Shan, 2026-12-12) : il corrige un défaut du code actuel, et DC4 en dépend.
+LG0 est passé avant DC1 (choix de Shan, 2026-12-12), car DC4 en dépend.
