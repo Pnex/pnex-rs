@@ -563,8 +563,12 @@ pub struct Pack {
     /// pull out of a document, each value with its quote (D841).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub extractors: Vec<crate::extractor::Extractor>,
-    /// Named read-only queries (pipelines.md D948), run under the
-    /// caller's rights by `POST /analysis/named/{pack}/{key}`.
+    /// Connectors of the service the pack covers, without their secret, created at
+    /// install when the org has none of that name, never overwritten (pipelines.md D1232).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub connectors: Vec<crate::connectors::PackConnector>,
+    /// Named queries: on the Tables of the org (pipelines.md D948), run under the
+    /// caller's rights by `POST /analysis/named/{pack}/{key}`, or on a connector (D1160).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub queries: Vec<crate::named_query::NamedQuery>,
     /// Flow models created as drafts at install when the org has none of

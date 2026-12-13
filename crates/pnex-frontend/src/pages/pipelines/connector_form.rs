@@ -150,6 +150,8 @@ pub(super) fn ConnectorForm(
             .collect::<Vec<_>>()
             .join("\n")
     });
+    // Not edited here: kept as the pack or the API set it.
+    let paging = use_signal(|| rest0.paging.clone());
     let sig_header = use_signal(|| hook0.signature_header.clone());
     let sig_prefix = use_signal(|| hook0.signature_prefix.clone());
     let ts_header = use_signal(|| hook0.timestamp_header.clone());
@@ -193,6 +195,7 @@ pub(super) fn ConnectorForm(
                         (k.trim().to_string(), v.trim().to_string())
                     })
                     .collect(),
+                paging: paging(),
             }),
             webhook: hook.then(|| WebhookSettings {
                 signature_header: sig_header().trim().to_string(),

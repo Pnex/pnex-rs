@@ -2,11 +2,16 @@
 //! with typed parameters, run like any analysis query (D825, D826) under
 //! the caller's rights. A value never becomes SQL: it is checked against
 //! its type, then written as a literal (a text quoted, its quotes doubled).
+//! A query that names a connector runs there instead ([`external`]).
+
+pub mod external;
 
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+
+pub use external::{GraphqlRequest, HttpMethod, HttpRequest, QueryKind, QueryMode, QueryPaging};
 
 /// Parameters of one query at most.
 pub const PARAMS_MAX: usize = 12;
@@ -42,11 +47,15 @@ pub struct NamedParam {
     /// Absent: the query reads `NULL`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub optional: bool,
+    /// The value used when the caller gives none. Refused with `optional`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "openapi", schema(value_type = Option<Object>))]
+    pub default: Option<Value>,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub description: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct NamedQuery {
@@ -58,8 +67,31 @@ pub struct NamedQuery {
     pub description: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub params: Vec<NamedParam>,
-    /// `SELECT … {{param}} …`.
+    /// Where the lists show it, `GitLab/v4/CI` (D1233). Display only.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub folder: String,
+    /// Name of the connector it runs on; empty = the Tables of the org.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub connector: String,
+    #[serde(default, skip_serializing_if = "QueryKind::is_sql")]
+    pub kind: QueryKind,
+    #[serde(default, skip_serializing_if = "QueryMode::is_read")]
+    pub mode: QueryMode,
+    /// `sql`: `SELECT … {{param}} …`.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
     pub sql: String,
+    /// `http`: the call.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub request: Option<HttpRequest>,
+    /// `graphql`: the document and its variables.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub graphql: Option<GraphqlRequest>,
+    /// `http`, `graphql`: JSON pointer to the array of rows; empty = the body.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub records: String,
+    /// Replaces the paging of the connector as a whole (D1234).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub paging: Option<QueryPaging>,
 }
 
 /// A run of a named query: its parameter values.
@@ -115,18 +147,8 @@ impl NamedQuery {
         if self.name.trim().is_empty() || self.name.len() > 255 {
             out.push("name invalid".into());
         }
-        if !self
-            .sql
-            .trim_start()
-            .to_ascii_lowercase()
-            .starts_with("select")
-            && !self
-                .sql
-                .trim_start()
-                .to_ascii_lowercase()
-                .starts_with("with")
-        {
-            out.push("sql select_only".into());
+        if !folder_ok(&self.folder) {
+            out.push("folder invalid".into());
         }
         if self.params.len() > PARAMS_MAX {
             out.push(format!("params max_items:{PARAMS_MAX}"));
@@ -138,13 +160,59 @@ impl NamedQuery {
             if (p.kind == ParamKind::Choice) == p.values.is_empty() {
                 out.push(format!("params.{} values", p.name));
             }
+            if p.default
+                .as_ref()
+                .is_some_and(|d| p.optional || checked(p, d).is_none())
+            {
+                out.push(format!("params.{} default", p.name));
+            }
         }
-        for n in placeholders(&self.sql) {
-            if !self.params.iter().any(|p| p.name == n) {
-                out.push(format!("sql unknown_param:{n}"));
+        if self.connector.is_empty() {
+            let sql = self.sql.trim_start().to_ascii_lowercase();
+            if !sql.starts_with("select") && !sql.starts_with("with") {
+                out.push("sql select_only".into());
+            }
+            if self.kind != QueryKind::Sql || self.mode != QueryMode::Read {
+                out.push("connector required".into());
+            }
+        }
+        self.external_violations(&mut out);
+        for (field, text) in self.templates() {
+            for n in placeholders(text) {
+                if !self.params.iter().any(|p| p.name == n) {
+                    out.push(format!("{field} unknown_param:{n}"));
+                }
             }
         }
         out
+    }
+
+    /// Each parameter with its checked value, in the order they are declared:
+    /// the one given, else the default, else `None` for an optional one.
+    /// `Err((param, token))` on the first value refused.
+    pub fn values(
+        &self,
+        given: &serde_json::Map<String, Value>,
+    ) -> Result<Vec<(&NamedParam, Option<String>)>, (String, String)> {
+        if let Some(k) = given
+            .keys()
+            .find(|k| !self.params.iter().any(|p| &p.name == *k))
+        {
+            return Err((k.clone(), "unknown".into()));
+        }
+        self.params
+            .iter()
+            .map(|p| {
+                let given = given.get(&p.name).filter(|v| !v.is_null());
+                match given.or(p.default.as_ref()) {
+                    None if p.optional => Ok((p, None)),
+                    None => Err((p.name.clone(), "required".into())),
+                    Some(v) => checked(p, v)
+                        .map(|t| (p, Some(t)))
+                        .ok_or_else(|| (p.name.clone(), "invalid".into())),
+                }
+            })
+            .collect()
     }
 
     /// The text with each `{{param}}` as a literal of its checked value.
@@ -153,47 +221,49 @@ impl NamedQuery {
         &self,
         given: &serde_json::Map<String, Value>,
     ) -> Result<String, (String, String)> {
-        for k in given.keys() {
-            if !self.params.iter().any(|p| &p.name == k) {
-                return Err((k.clone(), "unknown".into()));
-            }
-        }
-        let mut literals = BTreeMap::new();
-        for p in &self.params {
-            let lit = match given.get(&p.name).filter(|v| !v.is_null()) {
-                None if p.optional => "NULL".to_string(),
-                None => return Err((p.name.clone(), "required".into())),
-                Some(v) => literal(p, v).ok_or_else(|| (p.name.clone(), "invalid".into()))?,
-            };
-            literals.insert(p.name.as_str(), lit);
-        }
-        let mut out = String::with_capacity(self.sql.len());
-        let mut rest = self.sql.as_str();
-        while let Some(i) = rest.find("{{") {
-            out.push_str(&rest[..i]);
-            let after = &rest[i + 2..];
-            let Some(j) = after.find("}}") else {
-                out.push_str(&rest[i..]);
-                rest = "";
-                break;
-            };
-            let name = after[..j].trim();
-            let lit = literals
-                .get(name)
-                .ok_or_else(|| (name.to_string(), "unknown".to_string()))?;
-            out.push_str(lit);
-            rest = &after[j + 2..];
-        }
-        out.push_str(rest);
-        Ok(out)
+        let literals: BTreeMap<&str, String> = self
+            .values(given)?
+            .into_iter()
+            .map(|(p, v)| (p.name.as_str(), literal(p, v)))
+            .collect();
+        substitute(&self.sql, |name| literals.get(name).cloned())
     }
+}
+
+/// `text` with each `{{name}}` replaced by what `value` gives for it.
+fn substitute(
+    text: &str,
+    mut value: impl FnMut(&str) -> Option<String>,
+) -> Result<String, (String, String)> {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(i) = rest.find("{{") {
+        let after = &rest[i + 2..];
+        let Some(j) = after.find("}}") else { break };
+        out.push_str(&rest[..i]);
+        let name = after[..j].trim();
+        out.push_str(&value(name).ok_or_else(|| (name.to_string(), "unknown".to_string()))?);
+        rest = &after[j + 2..];
+    }
+    out.push_str(rest);
+    Ok(out)
+}
+
+/// Five levels and 200 characters at most, no blank level.
+fn folder_ok(f: &str) -> bool {
+    f.is_empty()
+        || (f.chars().count() <= 200
+            && !f.chars().any(char::is_control)
+            && f.split('/').count() <= 5
+            && f.split('/').all(|l| !l.is_empty() && l == l.trim()))
 }
 
 fn quoted(s: &str) -> String {
     format!("'{}'", s.replace('\'', "''"))
 }
 
-fn literal(p: &NamedParam, v: &Value) -> Option<String> {
+/// The value as canonical text, when it has the type of its parameter.
+fn checked(p: &NamedParam, v: &Value) -> Option<String> {
     let text = match v {
         Value::String(s) => s.trim().to_string(),
         Value::Number(n) => n.to_string(),
@@ -203,7 +273,7 @@ fn literal(p: &NamedParam, v: &Value) -> Option<String> {
     match p.kind {
         ParamKind::Text => (text.chars().count() <= TEXT_MAX
             && !text.chars().any(char::is_control))
-        .then(|| quoted(&text)),
+        .then_some(text),
         ParamKind::Integer => text.parse::<i64>().ok().map(|n| n.to_string()),
         ParamKind::Number => text
             .parse::<f64>()
@@ -212,18 +282,27 @@ fn literal(p: &NamedParam, v: &Value) -> Option<String> {
             .map(|n| format!("{n:?}")),
         ParamKind::Date => chrono::NaiveDate::parse_from_str(&text, "%Y-%m-%d")
             .ok()
-            .map(|d| format!("DATE '{d}'")),
+            .map(|d| d.to_string()),
         ParamKind::Timestamp => chrono::DateTime::parse_from_rfc3339(&text).ok().map(|t| {
-            format!(
-                "TIMESTAMP '{}'",
-                t.with_timezone(&chrono::Utc)
-                    .format("%Y-%m-%dT%H:%M:%S%.6f")
-            )
+            t.with_timezone(&chrono::Utc)
+                .format("%Y-%m-%dT%H:%M:%S%.6fZ")
+                .to_string()
         }),
-        ParamKind::Uuid => uuid::Uuid::parse_str(&text)
-            .ok()
-            .map(|u| quoted(&u.to_string())),
-        ParamKind::Choice => p.values.contains(&text).then(|| quoted(&text)),
+        ParamKind::Uuid => uuid::Uuid::parse_str(&text).ok().map(|u| u.to_string()),
+        ParamKind::Choice => p.values.contains(&text).then_some(text),
+    }
+}
+
+/// A checked value as a SQL literal.
+fn literal(p: &NamedParam, v: Option<String>) -> String {
+    let Some(text) = v else {
+        return "NULL".into();
+    };
+    match p.kind {
+        ParamKind::Integer | ParamKind::Number => text,
+        ParamKind::Date => format!("DATE '{text}'"),
+        ParamKind::Timestamp => format!("TIMESTAMP '{}'", text.trim_end_matches('Z')),
+        ParamKind::Text | ParamKind::Uuid | ParamKind::Choice => quoted(&text),
     }
 }
 

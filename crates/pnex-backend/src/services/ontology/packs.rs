@@ -981,6 +981,7 @@ async fn install_locked(
         install_link(db, org_id, &s, &pack.key, l, &before, &mut retired).await?;
     }
     super::imports::install_copies(db, org_id, pack, &[]).await?;
+    install_connectors(db, org_id, user_id, pack).await?;
     install_agents(db, org_id, user_id, pack).await?;
     install_instructions(db, org_id, user_id, pack).await?;
     install_automation(db, org_id, user_id, pack, &[]).await?;
@@ -1464,6 +1465,59 @@ async fn install_automation(
     Ok(())
 }
 
+/// What the person installing a pack may do in the org.
+async fn installer_grants(
+    db: &DatabaseConnection,
+    org_id: i64,
+    user: i64,
+) -> Result<crate::services::iam::Grants> {
+    use crate::models::_entities::organization_members as m;
+    let role = m::Entity::find()
+        .filter(m::Column::OrgId.eq(org_id))
+        .filter(m::Column::UserId.eq(user))
+        .one(db)
+        .await?
+        .map(|r| r.role);
+    Ok(crate::services::iam::store::grants(db, org_id, user, role.as_ref()).await?)
+}
+
+/// Creates the pack's connectors the org has none of by name, without a secret
+/// (pipelines.md D1232). It asks for the right the connector route asks for: an install
+/// without it creates none, and the pack's queries say which connector is missing.
+async fn install_connectors(
+    db: &DatabaseConnection,
+    org_id: i64,
+    user_id: Option<i64>,
+    pack: &Pack,
+) -> Result<()> {
+    let Some(user) = user_id.filter(|_| !pack.connectors.is_empty()) else {
+        return Ok(());
+    };
+    if !installer_grants(db, org_id, user)
+        .await?
+        .can("connectors:write")
+    {
+        tracing::info!(pack = %pack.key, "pack connectors skipped: the installer cannot write connectors");
+        return Ok(());
+    }
+    use crate::services::connectors::ConnectorError;
+    for (i, c) in pack.connectors.iter().enumerate() {
+        crate::services::connectors::create_shipped(db, org_id, user, c)
+            .await
+            .map_err(|e| match e {
+                ConnectorError::Db(e) => OntologyError::Db(e),
+                ConnectorError::Invalid { field, token } => {
+                    invalid(format!("connectors.{i}.{field}"), token)
+                }
+                e => {
+                    tracing::warn!(pack = %pack.key, connector = %c.name, error = ?e, "pack connector refused");
+                    invalid(format!("connectors.{i}"), FIELD_INVALID)
+                }
+            })?;
+    }
+    Ok(())
+}
+
 /// Creates the pack's internal agents the org has none of by name (agents.md D1149).
 /// They need a person allowed to manage agents: an install without one creates none,
 /// and the flow model that runs them stays without an agent until someone adds it.
@@ -1476,14 +1530,7 @@ async fn install_agents(
     let Some(user) = user_id.filter(|_| !pack.agents.is_empty()) else {
         return Ok(());
     };
-    use crate::models::_entities::organization_members as m;
-    let role = m::Entity::find()
-        .filter(m::Column::OrgId.eq(org_id))
-        .filter(m::Column::UserId.eq(user))
-        .one(db)
-        .await?
-        .map(|r| r.role);
-    let grants = crate::services::iam::store::grants(db, org_id, user, role.as_ref()).await?;
+    let grants = installer_grants(db, org_id, user).await?;
     if !grants.can("agents:write") {
         tracing::info!(pack = %pack.key, "pack agents skipped: the installer cannot manage agents");
         return Ok(());
@@ -1733,6 +1780,7 @@ pub async fn export(db: &DatabaseConnection, org_id: i64) -> Result<String> {
         functions: Vec::new(),
         pipeline_functions: Vec::new(),
         extractors: Vec::new(),
+        connectors: Vec::new(),
         queries: Vec::new(),
         flows: Vec::new(),
         agents: Vec::new(),
@@ -1824,6 +1872,23 @@ mod tests {
             for q in &p.queries {
                 let v = q.violations();
                 assert!(v.is_empty(), "{}/{}: {v:?}", p.key, q.key);
+                // A connector comes from the pack or from one it requires (D1236).
+                let shipped_here = all
+                    .iter()
+                    .filter(|o| o.key == p.key || p.requires.contains(&o.key))
+                    .flat_map(|o| &o.connectors)
+                    .any(|c| c.name == q.connector);
+                assert!(
+                    q.connector.is_empty() || shipped_here,
+                    "{}/{}: no connector {}",
+                    p.key,
+                    q.key,
+                    q.connector
+                );
+            }
+            for c in &p.connectors {
+                let v = pnex_core::connectors::ConnectorInput::from(c.clone()).violation();
+                assert!(v.is_none(), "{}/{}: {v:?}", p.key, c.name);
             }
             for e in &p.extractors {
                 let v = e.violations();

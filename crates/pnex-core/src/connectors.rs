@@ -87,6 +87,10 @@ pub struct RestSettings {
     /// secret goes through `auth` and stays in the vault.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub headers: std::collections::BTreeMap<String, String>,
+    /// How this service pages, for the named queries that declare no paging
+    /// (pipelines.md D1234). No parameter here.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub paging: Option<crate::named_query::QueryPaging>,
 }
 
 /// Most fixed headers of a REST connector.
@@ -103,6 +107,17 @@ fn header_reserved(name: &str) -> bool {
         "proxy-authorization",
     ]
     .contains(&name.to_ascii_lowercase().as_str())
+}
+
+/// Names and values a fixed header may carry.
+pub(crate) fn fixed_headers_ok(headers: &std::collections::BTreeMap<String, String>) -> bool {
+    headers.len() <= REST_HEADERS_MAX
+        && headers.iter().all(|(k, v)| {
+            header_name_ok(k)
+                && !header_reserved(k)
+                && v.len() <= FIELD_MAX
+                && v.chars().all(|c| c == ' ' || c.is_ascii_graphic())
+        })
 }
 
 fn root() -> String {
@@ -230,13 +245,11 @@ impl RestSettings {
         if self.headers.len() > REST_HEADERS_MAX {
             return Some(("rest.headers", format!("max_items:{REST_HEADERS_MAX}")));
         }
-        if self.headers.iter().any(|(k, v)| {
-            !header_name_ok(k)
-                || header_reserved(k)
-                || v.len() > FIELD_MAX
-                || !v.chars().all(|c| c == ' ' || c.is_ascii_graphic())
-        }) {
+        if !fixed_headers_ok(&self.headers) {
             return invalid("rest.headers");
+        }
+        if self.paging.as_ref().is_some_and(|p| p.check().is_some()) {
+            return invalid("rest.paging");
         }
         match self.auth {
             RestAuth::Header if self.header_name.trim().is_empty() => required("rest.header_name"),
@@ -330,6 +343,49 @@ pub struct ConnectorInput {
 
 fn default_tls() -> bool {
     true
+}
+
+/// A connector a pack ships (pipelines.md D1232), created at install when the org has
+/// none of that name. It has no field for a secret, and an unknown field is refused.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(deny_unknown_fields)]
+pub struct PackConnector {
+    pub name: String,
+    #[serde(default)]
+    pub kind: ConnectorKind,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub host: String,
+    #[serde(default)]
+    pub port: i32,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub database: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub username: String,
+    #[serde(default = "default_tls")]
+    pub tls: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rest: Option<RestSettings>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub webhook: Option<WebhookSettings>,
+}
+
+impl From<PackConnector> for ConnectorInput {
+    fn from(c: PackConnector) -> Self {
+        Self {
+            name: c.name,
+            kind: c.kind,
+            host: c.host,
+            port: c.port,
+            database: c.database,
+            username: c.username,
+            tls: c.tls,
+            rest: c.rest,
+            webhook: c.webhook,
+            password: None,
+            expected_version: None,
+        }
+    }
 }
 
 impl ConnectorInput {

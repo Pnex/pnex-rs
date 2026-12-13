@@ -1248,3 +1248,92 @@ async fn an_org_pipeline_reads_a_connector_past_its_cursor() {
     })
     .await;
 }
+
+/// A pack ships the connector of its service without a secret: created once, for a
+/// person who may write connectors, never overwritten (pipelines.md D1232).
+#[tokio::test]
+#[serial]
+async fn a_pack_brings_its_connector_and_never_overwrites_it() {
+    use pnex_backend::services::ontology::packs;
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        let pack = |version: &str, host: &str| -> pnex_core::ontology::api::Pack {
+            serde_json::from_value(json!({
+                "key": "forge", "name": "Forge", "version": version,
+                "connectors": [{
+                    "name": "forge", "kind": "rest", "host": host, "port": 443,
+                    "rest": {"base_path": "/api", "auth": "bearer",
+                             "paging": {"paging": "link", "size_param": "per_page", "page_size": 50}}
+                }]
+            }))
+            .unwrap()
+        };
+        let connectors = || api.call("GET", "/api/v1/connectors", None);
+        let alice = sql(
+            &ctx.db,
+            "SELECT id FROM users WHERE email = 'alice@example.com'",
+        )
+        .await[0]
+            .try_get::<i64>("", "id")
+            .unwrap();
+
+        // Nobody to check the rights of, or a member without them: none is created.
+        packs::install(&ctx.db, org, None, &pack("1.0.0", "forge.example"))
+            .await
+            .unwrap();
+        assert_eq!(connectors().await.1["count"], 0);
+        let role = |role: &'static str| {
+            let db = &ctx.db;
+            async move {
+                let text = format!(
+                    "UPDATE organization_members SET role = '{role}' WHERE org_id = {org} AND user_id = {alice}"
+                );
+                sql(db, &text).await;
+            }
+        };
+        role("member").await;
+        packs::install(&ctx.db, org, Some(alice), &pack("1.0.1", "forge.example"))
+            .await
+            .unwrap();
+        role("owner").await;
+        assert_eq!(connectors().await.1["count"], 0);
+
+        packs::install(&ctx.db, org, Some(alice), &pack("1.1.0", "forge.example"))
+            .await
+            .unwrap();
+        let (_, list) = connectors().await;
+        let c = list["results"][0].clone();
+        assert_eq!(
+            (&c["name"], &c["host"], &c["has_password"]),
+            (&json!("forge"), &json!("forge.example"), &json!(false)),
+            "{list}"
+        );
+        assert_eq!(c["rest"]["paging"]["page_size"], 50, "{c}");
+
+        // The org points it at its own server: an upgrade leaves it alone.
+        let (s, e) = api
+            .call(
+                "PUT",
+                &format!("/api/v1/connectors/{}", c["id"].as_str().unwrap()),
+                Some(json!({"name": "forge", "kind": "rest", "host": "git.internal.example",
+                    "port": 443, "rest": c["rest"], "expected_version": c["version"]})),
+            )
+            .await;
+        assert_eq!(s, 200, "{e}");
+        packs::install(&ctx.db, org, Some(alice), &pack("2.0.0", "other.example"))
+            .await
+            .unwrap();
+        let (_, list) = connectors().await;
+        assert_eq!(
+            (&list["count"], &list["results"][0]["host"]),
+            (&json!(1), &json!("git.internal.example")),
+            "{list}"
+        );
+    })
+    .await;
+}

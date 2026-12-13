@@ -170,6 +170,7 @@ async fn installed(
             let pack = p.key.clone();
             p.queries
                 .into_iter()
+                .filter(|q| q.connector.is_empty())
                 .map(move |query| pnex_core::named_query::NamedQueryView {
                     pack: pack.clone(),
                     query,

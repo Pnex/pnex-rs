@@ -12692,6 +12692,22 @@
         ],
         "type": "string"
       },
+      "GraphqlRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "description": "One operation. Its values go through `variables` only.",
+            "type": "string"
+          },
+          "variables": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
       "GroupKey": {
         "additionalProperties": false,
         "description": "One way to split: by `property` (with `bucket` on a date), or by the\nobject reached through `hops`.",
@@ -13144,6 +13160,58 @@
           "host",
           "pushes",
           "until"
+        ],
+        "type": "object"
+      },
+      "HttpMethod": {
+        "enum": [
+          "get",
+          "post",
+          "put",
+          "patch",
+          "delete"
+        ],
+        "type": "string"
+      },
+      "HttpRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "description": "A string worth exactly `\"{{param}}\"` takes the typed value.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Fixed headers, never a secret.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "method": {
+            "$ref": "#/components/schemas/HttpMethod"
+          },
+          "path": {
+            "description": "Appended to the connector's base path: no scheme, no host.",
+            "type": "string"
+          },
+          "query": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "path"
         ],
         "type": "object"
       },
@@ -18755,6 +18823,13 @@
       "NamedParam": {
         "additionalProperties": false,
         "properties": {
+          "default": {
+            "description": "The value used when the caller gives none. Refused with `optional`.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "description": {
             "type": "string"
           },
@@ -18785,11 +18860,29 @@
       "NamedQuery": {
         "additionalProperties": false,
         "properties": {
+          "connector": {
+            "description": "Name of the connector it runs on; empty = the Tables of the org.",
+            "type": "string"
+          },
           "description": {
             "type": "string"
           },
+          "folder": {
+            "description": "Where the lists show it, `GitLab/v4/CI` (D1233). Display only.",
+            "type": "string"
+          },
+          "graphql": {
+            "$ref": "#/components/schemas/GraphqlRequest",
+            "description": "`graphql`: the document and its variables."
+          },
           "key": {
             "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/QueryKind"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/QueryMode"
           },
           "name": {
             "type": "string"
@@ -18803,21 +18896,32 @@
             },
             "type": "object"
           },
+          "paging": {
+            "$ref": "#/components/schemas/QueryPaging",
+            "description": "Replaces the paging of the connector as a whole (D1234)."
+          },
           "params": {
             "items": {
               "$ref": "#/components/schemas/NamedParam"
             },
             "type": "array"
           },
+          "records": {
+            "description": "`http`, `graphql`: JSON pointer to the array of rows; empty = the body.",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/HttpRequest",
+            "description": "`http`: the call."
+          },
           "sql": {
-            "description": "`SELECT … {{param}} …`.",
+            "description": "`sql`: `SELECT … {{param}} …`.",
             "type": "string"
           }
         },
         "required": [
           "key",
-          "name",
-          "sql"
+          "name"
         ],
         "type": "object"
       },
@@ -27092,6 +27196,16 @@
         ],
         "type": "object"
       },
+      "Paging": {
+        "enum": [
+          "none",
+          "page",
+          "offset",
+          "cursor",
+          "link"
+        ],
+        "type": "string"
+      },
       "PairRequest": {
         "description": "Pairing body, sent with the user's bearer token (the only user gesture).",
         "properties": {
@@ -30192,6 +30306,67 @@
         ],
         "type": "object"
       },
+      "QueryKind": {
+        "enum": [
+          "sql",
+          "http",
+          "graphql"
+        ],
+        "type": "string"
+      },
+      "QueryMode": {
+        "description": "What the query does at the other end (D1164).",
+        "enum": [
+          "read",
+          "write"
+        ],
+        "type": "string"
+      },
+      "QueryPaging": {
+        "additionalProperties": false,
+        "description": "How a paged read asks for its pages: on a query, or as the default of a connector.",
+        "properties": {
+          "cursor_param": {
+            "description": "GraphQL: the variable that takes the cursor.",
+            "type": "string"
+          },
+          "cursor_pointer": {
+            "type": "string"
+          },
+          "max_pages": {
+            "description": "A number, or `{{param}}` on an integer parameter.",
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "page_param": {
+            "type": "string"
+          },
+          "page_size": {
+            "description": "A number, or `{{param}}` on an integer parameter.",
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "paging": {
+            "$ref": "#/components/schemas/Paging"
+          },
+          "size_param": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "QueryResult": {
         "properties": {
           "count": {
@@ -30767,6 +30942,10 @@
               "type": "string"
             },
             "type": "object"
+          },
+          "paging": {
+            "$ref": "#/components/schemas/QueryPaging",
+            "description": "How this service pages, for the named queries that declare no paging\n(pipelines.md D1234). No parameter here."
           },
           "scope": {
             "type": "string"

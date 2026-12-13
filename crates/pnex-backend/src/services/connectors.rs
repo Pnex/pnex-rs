@@ -180,14 +180,7 @@ pub async fn create(
     let name = input.name.trim();
     let id = Uuid::new_v4();
     let txn = db.begin().await?;
-    let taken = txn
-        .query_one_raw(stmt(
-            "SELECT 1 AS x FROM connectors WHERE org_id = $1 AND name = $2",
-            vec![org_id.into(), name.into()],
-        ))
-        .await?
-        .is_some();
-    if taken {
+    if named(&txn, org_id, name).await? {
         return Err(ConnectorError::NameTaken);
     }
     let secret = vault::save(
@@ -202,14 +195,53 @@ pub async fn create(
         input.password.as_ref(),
     )
     .await?;
-    txn.execute_raw(stmt(
+    insert(&txn, org_id, by.user_id, id, input, secret).await?;
+    txn.commit().await?;
+    get(db, org_id, id).await
+}
+
+/// Creates the connector a pack ships, without a secret, unless the org has one of
+/// that name: that one is the org's and is left alone (pipelines.md D1232).
+pub async fn create_shipped(
+    db: &DatabaseConnection,
+    org_id: i64,
+    user_id: i64,
+    shipped: &pnex_core::connectors::PackConnector,
+) -> Result<(), ConnectorError> {
+    let input = ConnectorInput::from(shipped.clone());
+    checked(&input)?;
+    if !named(db, org_id, input.name.trim()).await? {
+        insert(db, org_id, user_id, Uuid::new_v4(), &input, None).await?;
+    }
+    Ok(())
+}
+
+async fn named<C: ConnectionTrait>(db: &C, org_id: i64, name: &str) -> Result<bool, DbErr> {
+    Ok(db
+        .query_one_raw(stmt(
+            "SELECT 1 AS x FROM connectors WHERE org_id = $1 AND name = $2",
+            vec![org_id.into(), name.into()],
+        ))
+        .await?
+        .is_some())
+}
+
+async fn insert<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    user_id: i64,
+    id: Uuid,
+    input: &ConnectorInput,
+    secret: Option<Uuid>,
+) -> Result<(), DbErr> {
+    db.execute_raw(stmt(
         "INSERT INTO connectors (id, org_id, name, kind, host, port, database, username, tls, \
            secret_id, created_by, settings) \
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb)",
         vec![
             id.into(),
             org_id.into(),
-            name.into(),
+            input.name.trim().into(),
             input.kind.wire().into(),
             input.host.trim().into(),
             input.port.into(),
@@ -217,13 +249,12 @@ pub async fn create(
             input.username.trim().into(),
             input.tls.into(),
             secret.into(),
-            by.user_id.into(),
+            user_id.into(),
             settings_json(input).into(),
         ],
     ))
     .await?;
-    txn.commit().await?;
-    get(db, org_id, id).await
+    Ok(())
 }
 
 pub async fn update(

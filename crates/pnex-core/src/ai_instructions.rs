@@ -419,7 +419,11 @@ pub fn template_error(
     }
     let mut seen = std::collections::BTreeSet::new();
     for p in params {
-        if !name_ok(&p.name) || (p.kind == ParamKind::Choice) == p.values.is_empty() {
+        // A prompt has no default value: an open parameter is `optional`.
+        if !name_ok(&p.name)
+            || (p.kind == ParamKind::Choice) == p.values.is_empty()
+            || p.default.is_some()
+        {
             return Some(("params", format!("invalid:{}", p.name)));
         }
         if !seen.insert(p.name.as_str()) {
@@ -450,6 +454,7 @@ pub fn params_in(body: &str, known: &[NamedParam]) -> Vec<NamedParam> {
             kind: crate::named_query::ParamKind::Text,
             values: Vec::new(),
             optional: false,
+            default: None,
             description: String::new(),
         }));
     }

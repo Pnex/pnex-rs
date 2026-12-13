@@ -376,7 +376,7 @@ flowchart LR
 - `queries:` livre des requêtes nommées (`pipelines.md` D948).
 - `connectors:` (`pipelines.md` D1232, décidé, à coder) livre des connecteurs sans secret. L'installation
   les crée si l'org n'a aucun connecteur de ce nom et si la personne qui installe a le droit
-  `connectors:use`. Une montée de version ne les modifie jamais.
+  `connectors:write`. Une montée de version ne les modifie jamais.
 - Les types installés appartiennent à l'org et restent éditables. Une montée de version garde les
   ajouts de l'org : propriétés, actions, attributs de lien, types source et cible (test
   `pack_upgrade_keeps_org_additions`).

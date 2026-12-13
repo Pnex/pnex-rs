@@ -383,7 +383,9 @@ Un appel inconnu, sans secret, mal signé ou périmé reçoit le même `401 hook
 
 Une adresse privée reste refusée, même sous la politique `lan`, sauf hôte listé pour l'org par l'admin plateforme. La boucle locale et les métadonnées cloud restent refusées même listées (Q-P2). Un fichier entre par l'envoi en parties, `pnex dataset load` ou une URL. Le stockage cloud du client viendra par un connecteur (`catalog.md` D1199, à coder).
 
-#### Requêtes nommées sur un connecteur (D1160–D1170, D1232–D1236, rien n'est codé)
+#### Requêtes nommées sur un connecteur (D1160–D1170, D1232–D1236, en cours)
+
+État au code : la forme YAML, ses règles et le connecteur livré par un pack sont codés. Les routes, l'exécution, le nœud et l'écran restent à coder.
 
 Aujourd'hui, une requête vers un système externe n'est pas un objet. Une étape `connector` porte sa requête en dur. Un nœud `http_fetch` porte son URL et son authentification. Aucun flow ne lit un connecteur SQL. La même requête se recopie donc de flow en flow.
 
@@ -820,7 +822,7 @@ Au passage à Iceberg (D1060), seule la validation change. Elle devient un snaps
 14. Un pipeline ne doit jouer qu'une requête nommée `read`. Le MCP et l'assistant ne doivent jamais jouer une requête `write` (D1164, D144).
 15. Le bouton Tester doit passer par le même egress et les mêmes plafonds que le nœud `named_query` (D1166).
 16. Un pack ne doit jamais porter un secret. Un pack dont un connecteur porte un secret doit être refusé au chargement (D1232, R16).
-17. L'installation ou la montée de version d'un pack ne doit jamais modifier un connecteur présent. Créer le connecteur doit demander `connectors:use` à la personne qui installe (D1232, R2).
+17. L'installation ou la montée de version d'un pack ne doit jamais modifier un connecteur présent. Créer le connecteur doit demander `connectors:write`, comme la route de création, à la personne qui installe (D1232, R2).
 18. Un changement de dossier ne doit créer aucune version de la requête, et ne doit toucher aucun flow (D1233).
 19. Une requête `write` ne doit jamais être paginée (D1234).
 20. Un résultat coupé doit le dire par `truncated`. Le nœud ne doit jamais couper une page (D1235).
@@ -1283,7 +1285,7 @@ Choix de Shan (2026-12-11). La requête d'un pack suit la version du pack et res
 Choix de Shan (2026-12-11). Une étape `connector` cite une requête nommée `read` à version épinglée, ou garde sa requête en dur, comme le nœud de flow.
 
 ### D1232 — Un pack livre le connecteur avec ses requêtes
-Choix de Shan (2026-12-13) : tout se déclare en YAML dans un pack, sans nouveau concept. `connectors:` a les champs d'un connecteur (D791), sans secret. Même règle que les flows et les fonctions d'un pack (D316) : créé à l'installation si l'org n'en a pas de ce nom. Comme pour un agent de pack (D1149), la personne qui installe doit avoir le droit de le créer (`connectors:use`).
+Choix de Shan (2026-12-13) : tout se déclare en YAML dans un pack, sans nouveau concept. `connectors:` a les champs d'un connecteur (D791), sans secret. Même règle que les flows et les fonctions d'un pack (D316) : créé à l'installation si l'org n'en a pas de ce nom. Comme pour un agent de pack (D1149), la personne qui installe doit avoir le droit de le créer (`connectors:write`).
 
 ### D1233 — Dossier de requêtes, pour l'affichage seulement
 Choix de Shan (2026-12-13). `folder` est un chemin texte. L'arbre s'en déduit, sans table, sans droit et sans héritage. Les étiquettes (D218) restent un classement libre.
@@ -1537,7 +1539,7 @@ Le `write` d'un pipeline accepte `table.compact_sort` (D1125). Une compaction ou
 La purge des Tables supprime aussi, une fois par jour, les fichiers orphelins de plus de 7 jours. Un fichier est orphelin si sa Table ou sa transaction n'existe plus, si sa transaction est purgée, ou si sa transaction est validée sans lui. `storage_reconcile` reste en lecture seule pour les autres domaines.
 
 
-### 6.5 Requêtes nommées sur un connecteur (D1160–D1170, D1232–D1236, à coder)
+### 6.5 Requêtes nommées sur un connecteur (D1160–D1170, D1232–D1236, en cours)
 
 Forme d'une requête, dans un pack (`queries:`) ou dans le corps d'une route d'org. Les champs de D948 restent. `connector`, `kind`, `mode` et `request` sont nouveaux. Sans `connector`, la requête vise les Tables PNeX, comme aujourd'hui.
 
@@ -1585,7 +1587,10 @@ Règles de forme :
 
 - `sql` sert la sorte `sql`, `request` la sorte `http`, `graphql` la sorte `graphql`. Un autre champ est refusé.
 - La méthode `get` et une `query` GraphQL exigent `mode: read`. Une autre méthode et une `mutation` exigent `mode: write`.
-- `path` commence par `/`. Il ne contient ni schéma ni hôte (§4.2, exigence 4).
+- `path` commence par `/`. Il ne contient ni schéma, ni hôte, ni segment `.` ou `..` (§4.2, exigence 4). Une valeur vide, `.` ou `..` y est refusée.
+- Un `{{nom}}` est refusé dans `headers` et dans le texte d'une `query` GraphQL : ses valeurs passent par `variables`.
+- Chaque valeur de `query` accepte un `{{nom}}`, seul ou dans un texte plus long. La valeur est encodée : elle n'ajoute jamais un autre paramètre d'URL.
+- Un paramètre facultatif absent retire le paramètre d'URL qui le cite. Dans un corps JSON, il vaut `null`.
 - Dans `body` et `variables`, une valeur JSON qui vaut exactement `"{{nom}}"` reçoit la valeur typée. Un jeton dans une chaîne plus longue est refusé (`query-token-in-string`).
 
 Connecteur et requêtes paginées dans un même pack (D1232–D1234). Le corps d'une route d'org garde la même forme de requête.
@@ -1614,17 +1619,24 @@ queries:
     mode: read
     params:
       - { name: project, type: text }
+      - { name: status, type: choice, values: [running, success, failed], optional: true }
+      - { name: since, type: date, default: "2026-01-01" }
       - { name: size, type: integer, default: 50 }
       - { name: pages, type: integer, default: 5 }
     request:
       method: get
       path: /v4/projects/{{project}}/pipelines
+      query:                  # every URL parameter takes a variable
+        status: "{{status}}"  # left out of the URL when not given
+        updated_after: "{{since}}T00:00:00Z"
+        order_by: updated_at
     paging: {paging: link, size_param: per_page, page_size: "{{size}}", max_pages: "{{pages}}"}
 ```
 
 - `paging` d'une requête remplace en entier celui du connecteur. Les champs sont ceux de `RestQuery` : `paging`, `page_param`, `size_param`, `page_size`, `cursor_pointer`, `cursor_param`, `max_pages`.
+- `records` est un pointeur JSON vers le tableau des lignes (`/data/items`). Vide, le corps entier est le tableau. Il sert les sortes `http` et `graphql`.
 - `paging` est refusé sur une requête `write` (`query-mode-mismatch`) : chaque page répéterait l'écriture.
-- En `graphql`, `cursor_param` nomme une variable de la requête. La lecture s'arrête aussi à une page vide, car certains services rendent un curseur sur la dernière page.
+- En `graphql`, `cursor_param` nomme une variable de la requête, et seuls `none` et `cursor` sont admis. La lecture s'arrête aussi à une page vide, car certains services rendent un curseur sur la dernière page.
 - En `sql`, la requête écrit `LIMIT {{size}} OFFSET {{start}}`. `paging` est refusé.
 - `folder` a 5 niveaux et 200 caractères au plus, séparés par `/`. Il est facultatif.
 - `default` a le type de son paramètre. `optional` et `default` ensemble sont refusés.
