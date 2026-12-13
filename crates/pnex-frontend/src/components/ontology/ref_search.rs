@@ -199,12 +199,14 @@ pub fn ObjectField(
 
 /// A toolbar button that opens the search over the page; it shows the title of
 /// `value`, else `label`. The value stays until another object is picked.
+/// `up` opens it above the button, for a bar at the bottom of the page.
 #[component]
 pub fn ObjectMenu(
     label: String,
     types: TypeSet,
     #[props(default)] value: String,
     testid: String,
+    #[props(default)] up: bool,
     on_pick: Callback<ObjectView>,
 ) -> Element {
     let mut open = use_signal(|| false);
@@ -230,12 +232,17 @@ pub fn ObjectMenu(
                 icons::ChevronDown { class: "h-4 w-4 shrink-0" }
             }
             if open() {
-                div { class: "absolute inset-x-0 z-20 mt-1",
+                div { class:
+                    if up {
+                        "absolute inset-x-0 bottom-full z-20 mb-1 rounded-lg border border-line bg-surface p-2 shadow-lg"
+                    } else {
+                        "absolute inset-x-0 z-20 mt-1"
+                    },
                     ObjectSearch {
                         label,
                         types,
                         focus: true,
-                        floating: true,
+                        floating: !up,
                         on_pick: move |o| {
                             open.set(false);
                             on_pick.call(o);

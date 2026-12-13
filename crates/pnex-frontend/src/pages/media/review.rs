@@ -544,14 +544,6 @@ pub fn MediaReview(id: String) -> Element {
                                     picked.set(item.parse().ok());
                                 },
                             }
-                            if can_write && !selection().is_empty() {
-                                SelectionBar {
-                                    spans: selection(),
-                                    palette: palette.clone(),
-                                    on_pick: attribute.clone(),
-                                    on_cancel: move |_| selection.set(Vec::new()),
-                                }
-                            }
                             if let Some(a) = picked_one {
                                 PickedBar {
                                     asset_id: id.clone(),
@@ -568,6 +560,16 @@ pub fn MediaReview(id: String) -> Element {
                                 p { class: "border-t border-line px-3 py-2 text-sm text-alarm",
                                     {crate::api::error_i18n::localize_code(&e, None, &e)}
                                 }
+                            }
+                        }
+                        // Outside the block above: its 1-9 shortcuts would read what is typed
+                        // here, and its scroll would cut the list of people.
+                        if can_write && !selection().is_empty() {
+                            SelectionBar {
+                                spans: selection(),
+                                palette: palette.clone(),
+                                on_pick: attribute.clone(),
+                                on_cancel: move |_| selection.set(Vec::new()),
                             }
                         }
                     }
@@ -687,7 +689,7 @@ fn SelectionBar(
     };
     rsx! {
         div {
-            class: "flex flex-wrap items-center gap-2 border-t border-line px-3 py-2 text-sm",
+            class: "shrink-0 flex flex-wrap items-center gap-2 border-t border-line bg-surface px-3 py-2 text-sm",
             "data-testid": "media-review-selection",
             span { class: "font-medium text-gray-800",
                 {t!("media-review-selection", span : span_text, n : spans.len())}
@@ -708,6 +710,7 @@ fn SelectionBar(
                     vec![crate::state::roles::type_key(pnex_core::ontology::roles::PERSON)],
                 ),
                 testid: "media-review-person",
+                up: true,
                 on_pick: move |o: pnex_core::ontology::api::ObjectView| {
                     if let Ok(id) = o.id.parse() {
                         on_pick.call(id);

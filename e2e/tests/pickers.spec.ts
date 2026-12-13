@@ -1,6 +1,7 @@
 // Choice lists must hold every row of the org (docs/journal/audit-2026-12-12-lists.md):
 // the server cuts a list at 100 rows, and an object query at its limit, without a word.
 import { expect, test } from '../src/fixtures';
+import { makePng } from '../src/fixtures-files';
 import { NotificationsPage } from '../src/pages/notifications';
 import { dialog } from '../src/pages/shell';
 
@@ -46,5 +47,55 @@ test.describe('choice lists', () => {
     await form.getByTestId('ref-search').fill('ZZZ');
     await form.getByTestId('ref-option').filter({ hasText: target.title }).click();
     await expect(form.getByTestId('ref-chosen')).toHaveText(target.title);
+  });
+
+  // The timeline of the review screen reads 1-9 as "this person speaks".
+  test('a digit typed in the person search attributes nothing', async ({ app, page, api, browser, prefix }) => {
+    const person = (title: string) =>
+      api.post<{ id: string; title: string }>('/ontology/objects', { type_key: 'person', title });
+    const first = await person(`${prefix} Ada`);
+    const wanted = await person(`${prefix} Unit 1`);
+    const name = `${prefix} talk`;
+    await app.goto('/media');
+    await page.getByRole('main').getByRole('button', { name: app.t('media-upload') }).click();
+    const upload = dialog(page, app.t('media-upload-title'));
+    await upload
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'talk.png', mimeType: 'image/png', buffer: await makePng(browser, 'PNeX E2E') });
+    await upload.getByRole('textbox', { name: app.t('media-upload-name') }).fill(name);
+    await upload.getByRole('button', { name: app.t('media-upload'), exact: true }).click();
+    await expect(upload).toBeHidden({ timeout: 30_000 });
+    const assets = (await api.get('/media?limit=100')).results as { id: string; name: string }[];
+    const id = assets.find((a) => a.name === name)!.id;
+    // A transcript needs a speech model: this one is made up.
+    const run = '11111111-1111-4111-8111-111111111111';
+    const at = '2026-01-01T00:00:00Z';
+    await page.route(`**/api/v1/media/${id}/transcript*`, (r) =>
+      r.fulfill({
+        json: {
+          run,
+          runs: [{ id: run, origin: 'pnex', created_at: at }],
+          segments: [{ start_ms: 0, end_ms: 8000, text: 'hello', turns: [{ label: 'S1', start_ms: 0, end_ms: 8000 }] }],
+          attributions: [
+            { id: run, object_id: first.id, person: first.title, start_ms: 0, end_ms: 1000, origin: 'manual', status: 'confirmed', version: 1, updated_at: at },
+          ],
+        },
+      }));
+    const sent: string[] = [];
+    await page.route(`**/api/v1/media/${id}/attributions`, (r) => {
+      sent.push(r.request().postDataJSON().object_id);
+      return r.fulfill({ status: 404, json: { error: 'not-found', description: 'not found' } });
+    });
+    await app.goto(`/media/${id}/review`);
+    await page.getByText('S1', { exact: true }).click();
+    const picker = page.getByTestId('media-review-person');
+    await picker.getByRole('button').click();
+    await picker.getByTestId('ref-search').pressSequentially(wanted.title);
+    const match = picker.getByTestId('ref-option');
+    await expect(match).toHaveText([wanted.title]);
+    await expect(match).toBeInViewport({ ratio: 1 });
+    expect(sent).toEqual([]);
+    await match.click();
+    await expect.poll(() => sent).toEqual([wanted.id]);
   });
 });
