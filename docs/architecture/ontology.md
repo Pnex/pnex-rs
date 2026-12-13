@@ -31,7 +31,8 @@ dans des packs. Ce document fixe le modèle, ses règles de lecture et d'écritu
 - **Plage** : intervalle de temps (`time_ranges`) sur un objet.
 - **Action** : opération déclarée sur un type et exécutée par un flow déployé.
 - **Provenance** : origine d'un fait (`source_ref`), journalisée dans le stream O2 `object_changes`.
-- **Pack** : ensemble YAML versionné de types, liens, actions, réglages, fonctions et flows.
+- **Pack** : ensemble YAML versionné de types, liens, actions, réglages, fonctions, flows et requêtes
+  nommées. Décidé, non codé : aussi des connecteurs (`pipelines.md` D1232).
 - **Couche d'org** : ce que l'org surcharge dans un pack (réglages, libellés, couleurs).
 - **Proposition** : écriture machine en attente d'une décision humaine (D367).
 - **Définition** : phrase qui dit ce que représente un type, une propriété ou un type de lien (D1220).
@@ -372,6 +373,10 @@ flowchart LR
 - `agents:` (`agents.md` D1149) livre des agents internes. L'installation les crée si l'org n'a aucun
   agent de ce nom et si la personne qui installe a le droit `agents:write`. Elle ne les lance jamais.
   Un nœud `agent_run` d'un modèle de flow nomme son agent par `agent_name`.
+- `queries:` livre des requêtes nommées (`pipelines.md` D948).
+- `connectors:` (`pipelines.md` D1232, décidé, à coder) livre des connecteurs sans secret. L'installation
+  les crée si l'org n'a aucun connecteur de ce nom et si la personne qui installe a le droit
+  `connectors:use`. Une montée de version ne les modifie jamais.
 - Les types installés appartiennent à l'org et restent éditables. Une montée de version garde les
   ajouts de l'org : propriétés, actions, attributs de lien, types source et cible (test
   `pack_upgrade_keeps_org_additions`).

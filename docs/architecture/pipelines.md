@@ -1,4 +1,4 @@
-# Pipelines : ingestion, tables versionnées, connecteurs (D317–D358, D569–D578, D791–D797, D934–D1000, D1076–D1090, D1116–D1118)
+# Pipelines : ingestion, tables versionnées, connecteurs (D317–D358, D569–D578, D791–D797, D934–D1000, D1076–D1090, D1116–D1118, D1160–D1170, D1232–D1236)
 
 ## 1. Résumé
 
@@ -14,9 +14,12 @@ Un pipeline fait entrer des données externes dans PNeX. Il lit une source (fich
 - **Table** : lignes versionnées par transactions, fichiers Parquet sur S3 et catalogue PostgreSQL. Le nom technique est `datasets` (D569, lexique Q-P7).
 - **Écriture d'objets** : l'étape `write objects` d'un pipeline. Elle applique un mapping D301 aux lignes d'une table et écrit objets et liens dans l'ontologie (D577, D1050). Un import est devenu un pipeline d'org avec cette étape (D1050).
 - **Exécution enchaînée** : une cible et ce dont elle dépend, exécutés dans l'ordre (`data_builds`, D575).
-- **Connecteur** : accès enregistré à une base, une API REST ou un point d'arrivée d'appels signés. Ses identifiants restent au coffre (D791).
+- **Connecteur** : accès enregistré à une base, une API REST ou un point d'arrivée d'appels signés. Ses identifiants restent au coffre (D791). Décidé, non codé : un pack le livre en YAML, sans secret (D1232).
 - **Webhook** : connecteur qui reçoit les appels signés d'un autre système (D795).
 - **Requête nommée** : une requête à paramètres typés, livrée par un pack et jouée par `/analysis` (D948). Décidé, non codé : elle vise aussi un connecteur, et une org peut l'écrire (D1160, §3.10).
+- **Dossier de requêtes** : chemin texte qui range une requête nommée dans un arbre, pour l'affichage seulement (D1233). Décidé, non codé.
+- **Pagination** : la façon de demander les pages suivantes à une API : `page`, `offset`, `cursor` ou `link` (D793, D1234).
+- **Suite** : la valeur opaque `next` d'un résultat coupé. Le nœud `named_query` la reçoit pour lire les pages suivantes (D1235). Décidé, non codé.
 - **Sonde** : lecture d'un pipeline jusqu'à une étape, sur un élément, sans écriture (D944).
 - **Journal des exécutions** : une ligne par exécution d'un pipeline, des deux sortes, dans `pipeline_runs` (D1077).
 - **Position** : ce qu'un pipeline a déjà lu de sa source. Sa forme suit la sorte de la source : éléments suivis, curseur d'un connecteur, boîte d'un webhook (D1078).
@@ -43,6 +46,7 @@ flowchart LR
   pack[Pack] --> pl[Pipeline]
   pack --> nq[Requête nommée]
   pack --> imp[Import]
+  pack -->|connectors, D1232| con
   pl -->|write table| tab[(Table)]
   pl -->|write objects, proposals, media| ont[(Ontologie)]
   imp -->|mapping.pipeline| pl
@@ -53,8 +57,12 @@ flowchart LR
   con[Connecteur] -->|connector| po
   eb[Exécution enchaînée] --> imp
   eb --> po
+  org --> nq
   nq -->|lit| tab
+  nq -->|interroge, D1160| con
 ```
+
+Les liens marqués D1160 et D1232 sont décidés, pas encore codés.
 
 ## 3. Fonctionnement
 
@@ -375,7 +383,7 @@ Un appel inconnu, sans secret, mal signé ou périmé reçoit le même `401 hook
 
 Une adresse privée reste refusée, même sous la politique `lan`, sauf hôte listé pour l'org par l'admin plateforme. La boucle locale et les métadonnées cloud restent refusées même listées (Q-P2). Un fichier entre par l'envoi en parties, `pnex dataset load` ou une URL. Le stockage cloud du client viendra par un connecteur (`catalog.md` D1199, à coder).
 
-#### Requêtes nommées sur un connecteur (D1160–D1170, rien n'est codé)
+#### Requêtes nommées sur un connecteur (D1160–D1170, D1232–D1236, rien n'est codé)
 
 Aujourd'hui, une requête vers un système externe n'est pas un objet. Une étape `connector` porte sa requête en dur. Un nœud `http_fetch` porte son URL et son authentification. Aucun flow ne lit un connecteur SQL. La même requête se recopie donc de flow en flow.
 
@@ -387,7 +395,8 @@ config:
   layout: elk
 ---
 flowchart LR
-  pack[Pack] --> nq[Requête nommée]
+  pack[Pack YAML] --> nq[Requête nommée]
+  pack -->|crée à l'installation| cx
   org[Org] --> nq
   nq --> ver[Versions]
   nq -->|cible| tab[(Tables PNeX)]
@@ -408,10 +417,58 @@ flowchart LR
 - **Dans un flow** : le nœud `named_query` joue une requête enregistrée, ou une requête en direct de même forme, gardée dans la version du flow. Les valeurs viennent du message (`$msg.<chemin>`, comme `ontology_query`). La sortie fait 500 lignes et 1 Mio au plus. Une grosse lecture reste un pipeline (D998, D1165).
 - **Droits** : `connectors:use` (admin) écrit ou modifie une requête sur un connecteur. La permission `queries:run` (membre) joue une requête déjà enregistrée, depuis un flow ou par Tester (D1167).
 - **Un seul nœud HTTP** : le mode en direct de `named_query` remplace `http_fetch`. Les flows existants sont convertis, sans compatibilité (D1168).
-- **Requête d'un pack** : elle reste en lecture et suit la version du pack. Une org peut la copier en requête d'org, puis modifier sa copie (D1169).
+- **Requête d'un pack** : elle suit la version du pack, et l'org ne la modifie pas. Une org peut la copier en requête d'org, puis modifier sa copie (D1169).
+- **Connecteur prêt à l'emploi** : le YAML d'un pack porte une section `connectors:`, à côté de `queries:`. La mise en service suit le premier diagramme ci-dessous. Une montée de version du pack n'écrase jamais ce connecteur (D1232).
+- **Dossier** : `folder` range une requête dans un arbre, pour l'affichage seulement (`GitLab/v4/CI`). L'écran et le nœud `named_query` montrent le même arbre. Un flow cite l'id et la version de la requête, jamais son dossier (D1233).
+- **Version de l'API** : chaque version de l'API du tiers a son dossier et ses requêtes. Le chemin de la requête porte cette version, pas `base_path`. Deux versions vivent ainsi sur un seul connecteur.
+- **Pagination** : une requête `http` ou `graphql` en `read` reprend la pagination de l'étape `connector` (`none`, `page`, `offset`, `cursor`, `link`). Le connecteur peut porter une pagination par défaut. `page_size` et `max_pages` acceptent un paramètre de la requête (D1234).
+- **Résultat coupé** : le nœud rend des pages entières et dit s'il en reste (D1235). Le second diagramme ci-dessous montre la reprise.
 - **Pipeline** : une étape `connector` cite une requête nommée `read` à version épinglée, ou garde sa requête en dur (D1170).
 - **Écran** : l'entrée « Requêtes nommées » du groupe Automatisation, à côté de Fonctions, car les flows et les pipelines s'en servent. Les connecteurs restent dans Pipelines (choix de Shan, 2026-12-11). Maquettes : https://claude.ai/artifact/21p7mGzW1i4oS9jTgh411a.
 - **Tester** : un bouton de l'éditeur de requête joue la requête par le même chemin que le nœud, avec les mêmes plafonds. Il montre le résultat, le statut et la durée. Une requête `write` SQL tourne dans une transaction annulée et montre les lignes touchées. Une requête `write` HTTP demande une confirmation, car l'appel part chez le tiers (D1166).
+
+Mise en service d'un connecteur livré par un pack (D1232) :
+
+```mermaid
+sequenceDiagram
+  actor A as Admin de l'org
+  participant P as PNeX
+  participant C as Coffre
+  participant T as Service tiers
+  A->>P: installe le pack
+  P->>P: connecteur du même nom ?
+  alt absent
+    P->>P: crée le connecteur, sans secret
+  else présent
+    P->>P: garde celui de l'org
+  end
+  A->>P: change l'hôte si besoin, pose le secret
+  P->>C: garde le secret
+  A->>P: Tester une requête du pack
+  P->>T: appel authentifié
+  T-->>P: réponse
+  P-->>A: lignes, statut, durée
+```
+
+Lecture paginée dans un flow, puis reprise (D1234, D1235) :
+
+```mermaid
+sequenceDiagram
+  participant F as Nœud named_query
+  participant B as Backend
+  participant T as Service tiers
+  F->>B: requête, version, valeurs
+  loop jusqu'à la dernière page, max_pages ou le plafond
+    B->>T: page suivante
+    T-->>B: lignes
+  end
+  B-->>F: rows, truncated, next
+  opt truncated vaut true
+    F->>B: même requête, after = next
+    B->>B: vérifie l'hôte de la suite
+    B->>T: page suivante
+  end
+```
 
 **Danger :** donnez au connecteur un compte qui a seulement les droits utiles. Une requête `write` agit avec tous les droits de ce compte chez le tiers.
 
@@ -762,6 +819,12 @@ Au passage à Iceberg (D1060), seule la validation change. Elle devient un snaps
 13. Une valeur de paramètre ne doit jamais devenir du texte SQL envoyé à un connecteur : le pilote la lie (D1162).
 14. Un pipeline ne doit jouer qu'une requête nommée `read`. Le MCP et l'assistant ne doivent jamais jouer une requête `write` (D1164, D144).
 15. Le bouton Tester doit passer par le même egress et les mêmes plafonds que le nœud `named_query` (D1166).
+16. Un pack ne doit jamais porter un secret. Un pack dont un connecteur porte un secret doit être refusé au chargement (D1232, R16).
+17. L'installation ou la montée de version d'un pack ne doit jamais modifier un connecteur présent. Créer le connecteur doit demander `connectors:use` à la personne qui installe (D1232, R2).
+18. Un changement de dossier ne doit créer aucune version de la requête, et ne doit toucher aucun flow (D1233).
+19. Une requête `write` ne doit jamais être paginée (D1234).
+20. Un résultat coupé doit le dire par `truncated`. Le nœud ne doit jamais couper une page (D1235).
+21. Une suite `next` doit rester sur l'hôte du connecteur. Le backend doit la revérifier à chaque appel (D1235, R8).
 
 ### 4.3 Observation, parallélisme et graphes (D1076–D1089)
 
@@ -1219,6 +1282,21 @@ Choix de Shan (2026-12-11). La requête d'un pack suit la version du pack et res
 ### D1170 — Étape `connector` : requête citée ou en dur
 Choix de Shan (2026-12-11). Une étape `connector` cite une requête nommée `read` à version épinglée, ou garde sa requête en dur, comme le nœud de flow.
 
+### D1232 — Un pack livre le connecteur avec ses requêtes
+Choix de Shan (2026-12-13) : tout se déclare en YAML dans un pack, sans nouveau concept. `connectors:` a les champs d'un connecteur (D791), sans secret. Même règle que les flows et les fonctions d'un pack (D316) : créé à l'installation si l'org n'en a pas de ce nom. Comme pour un agent de pack (D1149), la personne qui installe doit avoir le droit de le créer (`connectors:use`).
+
+### D1233 — Dossier de requêtes, pour l'affichage seulement
+Choix de Shan (2026-12-13). `folder` est un chemin texte. L'arbre s'en déduit, sans table, sans droit et sans héritage. Les étiquettes (D218) restent un classement libre.
+
+### D1234 — Une seule pagination, réglable par paramètre
+Choix de Shan (2026-12-13). Les champs de `RestQuery` (D793) servent au pipeline et à la requête nommée. Un paramètre peut avoir une valeur par défaut (`default`).
+
+### D1235 — Un résultat coupé se voit et se reprend
+Choix de Shan (2026-12-13). Le nœud rend `truncated` et `next`, et ne coupe jamais une page. Un pipeline garde son erreur `connector-rest-page-limit`.
+
+### D1236 — Un pack par service
+Choix de Shan (2026-12-13). Le connecteur et les requêtes d'un service vivent dans leur propre pack (`gitlab.yaml`). Un pack métier le cite par `requires:`. Deux métiers partagent ainsi un connecteur.
+
 ## 6. Interfaces
 
 ### 6.1 Document d'un pipeline du moteur
@@ -1459,7 +1537,7 @@ Le `write` d'un pipeline accepte `table.compact_sort` (D1125). Une compaction ou
 La purge des Tables supprime aussi, une fois par jour, les fichiers orphelins de plus de 7 jours. Un fichier est orphelin si sa Table ou sa transaction n'existe plus, si sa transaction est purgée, ou si sa transaction est validée sans lui. `storage_reconcile` reste en lecture seule pour les autres domaines.
 
 
-### 6.5 Requêtes nommées sur un connecteur (D1160–D1170, à coder)
+### 6.5 Requêtes nommées sur un connecteur (D1160–D1170, D1232–D1236, à coder)
 
 Forme d'une requête, dans un pack (`queries:`) ou dans le corps d'une route d'org. Les champs de D948 restent. `connector`, `kind`, `mode` et `request` sont nouveaux. Sans `connector`, la requête vise les Tables PNeX, comme aujourd'hui.
 
@@ -1510,6 +1588,49 @@ Règles de forme :
 - `path` commence par `/`. Il ne contient ni schéma ni hôte (§4.2, exigence 4).
 - Dans `body` et `variables`, une valeur JSON qui vaut exactement `"{{nom}}"` reçoit la valeur typée. Un jeton dans une chaîne plus longue est refusé (`query-token-in-string`).
 
+Connecteur et requêtes paginées dans un même pack (D1232–D1234). Le corps d'une route d'org garde la même forme de requête.
+
+```yaml
+key: gitlab
+name: GitLab
+version: 1.0.0
+connectors:
+  - name: gitlab
+    kind: rest
+    host: gitlab.com          # the org changes it for its own server
+    port: 443
+    rest:
+      base_path: /api
+      auth: header            # the secret stays in the vault
+      header_name: PRIVATE-TOKEN
+      paging: {paging: link, size_param: per_page, page_size: 50}
+queries:
+  - key: v4_pipelines
+    name: List pipelines
+    names: {fr: Lister les pipelines}
+    folder: GitLab/v4/CI
+    connector: gitlab
+    kind: http
+    mode: read
+    params:
+      - { name: project, type: text }
+      - { name: size, type: integer, default: 50 }
+      - { name: pages, type: integer, default: 5 }
+    request:
+      method: get
+      path: /v4/projects/{{project}}/pipelines
+    paging: {paging: link, size_param: per_page, page_size: "{{size}}", max_pages: "{{pages}}"}
+```
+
+- `paging` d'une requête remplace en entier celui du connecteur. Les champs sont ceux de `RestQuery` : `paging`, `page_param`, `size_param`, `page_size`, `cursor_pointer`, `cursor_param`, `max_pages`.
+- `paging` est refusé sur une requête `write` (`query-mode-mismatch`) : chaque page répéterait l'écriture.
+- En `graphql`, `cursor_param` nomme une variable de la requête. La lecture s'arrête aussi à une page vide, car certains services rendent un curseur sur la dernière page.
+- En `sql`, la requête écrit `LIMIT {{size}} OFFSET {{start}}`. `paging` est refusé.
+- `folder` a 5 niveaux et 200 caractères au plus, séparés par `/`. Il est facultatif.
+- `default` a le type de son paramètre. `optional` et `default` ensemble sont refusés.
+- Un connecteur de pack qui porte un secret est refusé au chargement du pack.
+- Si l'org n'a plus de connecteur du nom cité, la requête rend `query-connector-missing`.
+
 Routes (même cycle que `/functions`, D497) :
 
 | Route | Effet | Permission |
@@ -1520,6 +1641,7 @@ Routes (même cycle que `/functions`, D497) :
 | `PUT /api/v1/queries/{id}` | Nouvelle version (`expected_version`) | `connectors:use` |
 | `DELETE /api/v1/queries/{id}` | Supprime une requête qu'aucun flow déployé n'épingle (409 `query-in-use`) | `connectors:use` |
 | `GET /api/v1/queries/{id}/versions` | Versions | `queries:run` |
+| `PATCH /api/v1/queries/{id}` | Change le dossier, sans nouvelle version (D1233) | `connectors:use` |
 | `POST /api/v1/queries/copy` | Copie une requête de pack en requête d'org (D1169) | `connectors:use` |
 | `POST /api/v1/queries/{id}/test` | Tester : joue une version avec des valeurs, rend lignes, statut, durée (D1166) | `queries:run` |
 | `POST /internal/flow/named-query` | Appel du nœud `named_query` par le runtime, jeton machine | `Machine` |
@@ -1527,7 +1649,7 @@ Routes (même cycle que `/functions`, D497) :
 - Le runtime des flows ne reçoit jamais un identifiant de connecteur. Le nœud appelle le backend, qui joue la requête et rend le résultat.
 - Le backend revérifie `queries:run` sur l'auteur de la version du flow à chaque appel.
 - MCP : `GET` exposés. `POST /queries/{id}/test` est `EXCLUDED` (sortant). Les écritures sont `EXCLUDED`.
-- Codes nouveaux : `query-not-found`, `query-in-use`, `query-token-in-string`, `query-mode-mismatch`, `query-param-invalid`, `named_query_unresolved` (deploy).
+- Codes nouveaux : `query-not-found`, `query-in-use`, `query-token-in-string`, `query-mode-mismatch`, `query-param-invalid`, `query-connector-missing`, `query-page-too-large`, `named_query_unresolved` (deploy).
 
 Configuration du nœud `named_query` :
 
@@ -1537,6 +1659,8 @@ Configuration du nœud `named_query` :
  "output": "array",
  "on_error": "reject"}
 ```
+
+Sortie d'une lecture paginée : `{"rows": […], "truncated": true, "next": "…"}`. `next` est opaque. Le champ `after` du nœud le reçoit (`"after": "$msg.next"`). Le backend vérifie que la page reprise reste sur l'hôte du connecteur, car `next` passe par le message d'un flow. Une première page qui dépasse seule le plafond du nœud rend `query-page-too-large`.
 
 En direct, `query` est remplacé par `inline`, un objet de la forme YAML ci-dessus sans `key` ni `name`. Les valeurs suivent la syntaxe de `ontology_query` (`$msg.<chemin>`, `$today`, `$now`).
 
@@ -1559,9 +1683,12 @@ En direct, `query` est remplacé par `inline`, un objet de la forme YAML ci-dess
 - LinkedIn : lecture du titre par heuristique, relations plafonnées à 1 000 personnes, état « je suis en relation » (D977) non posé par la collecte.
 - Non vérifié : `read` + `sql` sans `call` pour un JSON très imbriqué, coût de `browse` depuis l'ordonnanceur, débit de `write objects` face à `PLANNED_MAX`, graine stable du tirage d'instants.
 
-**Requêtes nommées sur un connecteur (§3.10, D1160–D1170, décidé, à coder) :**
+**Requêtes nommées sur un connecteur (§3.10, D1160–D1170, D1232–D1236, à coder) :**
 
 - Q-NQ1 à Q-NQ4 : tranchées par Shan le 2026-12-11 (D1167–D1170). Interfaces : §6.5.
+- Q-NQ5 : tranchée par Shan le 2026-12-13 (D1236).
+- Premier pack : GitLab, avec fixtures et tests de rejeu. Les autres services suivent, un YAML chacun, après lecture de la documentation de leur API.
+- Maquettes à reprendre : arbre des dossiers (écran et nœud), pagination, résultat coupé. « Dossier de requêtes » est au lexique (`design-system.md` §7). Sa règle dans la garde vient avec le code.
 - Conversion des flows qui utilisent `http_fetch` (D1168) : dans le dépôt et dans les orgs de démo du cluster de dev, dans le même lot.
 - Avec le code, dans le même lot :
   - `NodeDoc` de `named_query`, retrait de celui de `http_fetch` et `FLOW_AUTHORING_RULES` (`flow-engine.md` §7).
