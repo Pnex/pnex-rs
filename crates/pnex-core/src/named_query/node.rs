@@ -194,7 +194,7 @@ pub struct NamedRequestConfig {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub saved: Option<SavedRequest>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub inline: Option<InlineRequest>,
+    pub inline: Option<Box<InlineRequest>>,
     /// Values by parameter: fixed, or `$msg.<path>`, `$today`, `$now`.
     #[serde(default, skip_serializing_if = "serde_json::Map::is_empty")]
     pub params: serde_json::Map<String, Value>,

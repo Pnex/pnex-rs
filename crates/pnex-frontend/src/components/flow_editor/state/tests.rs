@@ -902,13 +902,13 @@ fn saved_graph_secret_references_replace_typed_values() {
     let with_auth = |auth: DirectAuth| {
         let mut node = make_node("h1", PaletteKind::NamedRequest, Position { x: 0.0, y: 0.0 });
         if let FlowNodeKind::NamedRequest { config } = &mut node.kind {
-            config.inline = Some(InlineRequest {
+            config.inline = Some(Box::new(InlineRequest {
                 target: Some(DirectTarget {
                     auth,
                     ..Default::default()
                 }),
                 ..Default::default()
-            });
+            }));
         }
         FlowGraph {
             nodes: vec![node],

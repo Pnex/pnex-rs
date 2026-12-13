@@ -90,7 +90,7 @@ pub(super) fn NamedRequestForm(
                                 &mut cx,
                                 |c| {
                                     c.saved = None;
-                                    c.inline = Some(blank());
+                                    c.inline = Some(Box::new(blank()));
                                 },
                             )
                         },
@@ -99,7 +99,7 @@ pub(super) fn NamedRequestForm(
                 }
             }
             if let Some(inline) = initial.inline.clone() {
-                Written { cx, inline, can_write }
+                Written { cx, inline: *inline, can_write }
             } else {
                 div { class: "space-y-2",
                     input {
