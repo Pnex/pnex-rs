@@ -20,6 +20,9 @@
 # token with read/write scope on the shanisma namespace).
 
 name: Images
+# The commit built: the head of a workflow_run run is the tip of main when CI
+# ended, often a later commit. e2e.yml reads it from here.
+run-name: Images ${{ github.event.workflow_run.head_sha || github.sha }}
 
 on:
   workflow_run:
