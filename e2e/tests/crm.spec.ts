@@ -979,7 +979,7 @@ test.describe('numbers over objects on screen', { tag: ['@crm', '@dashboards'] }
       const pick = async (title: string) => {
         await picker.getByRole('button').first().click();
         await picker.getByTestId('ref-search').fill(title);
-        await picker.getByTestId('ref-option').click();
+        await picker.getByTestId('ref-option').filter({ hasText: title }).click();
       };
       await pick(big.title);
       await expect(card.getByText('2', { exact: true })).toBeVisible({ timeout: 30_000 });
@@ -1022,7 +1022,7 @@ test.describe('numbers over objects on screen', { tag: ['@crm', '@dashboards'] }
       const picker = page.getByTestId('dashboard-object-picker');
       await picker.getByRole('button').first().click();
       await picker.getByTestId('ref-search').fill(show.title);
-      await picker.getByTestId('ref-option').click();
+      await picker.getByTestId('ref-option').filter({ hasText: show.title }).click();
       await expect(page.getByRole('main').getByText('1', { exact: true })).toBeVisible({ timeout: 30_000 });
     } finally {
       await api.forOrg(orgId).delete(`/orgs/${orgId}`).catch(() => {});

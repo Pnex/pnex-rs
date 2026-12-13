@@ -86,7 +86,8 @@ test.describe('data catalog', { tag: ['@ontology', '@i18n'] }, () => {
     await row.getByRole('button', { name: app.t('access-edit') }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByTestId('ref-search').fill(`${prefix} ${id}`);
-    await dialog.getByTestId('ref-option').click();
+    // The list opens on every unit: name the one to click, the search may not have answered yet.
+    await dialog.getByTestId('ref-option').filter({ hasText: steward.title }).click();
     await expect(dialog.getByTestId('ref-chosen')).toBeVisible();
     await capture('team-unit', { caption: 'An access team and the unit of the company it stands for' });
     await dialog.getByRole('button', { name: app.t('common-save') }).click();

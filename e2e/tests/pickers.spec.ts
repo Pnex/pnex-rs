@@ -1,9 +1,9 @@
 // Choice lists must hold every row of the org (docs/journal/audit-2026-12-12-lists.md):
 // the server cuts a list at 100 rows, and an object query at its limit, without a word.
-import { expect, test } from '../src/fixtures';
-import { makePng } from '../src/fixtures-files';
-import { NotificationsPage } from '../src/pages/notifications';
-import { dialog } from '../src/pages/shell';
+import { expect, test } from '../src/fixtures.ts';
+import { makePng } from '../src/fixtures-files.ts';
+import { NotificationsPage } from '../src/pages/notifications.ts';
+import { dialog } from '../src/pages/shell.ts';
 
 test.describe('choice lists', () => {
   test('a secret past the hundredth can be picked', async ({ app, api, prefix }) => {
