@@ -89,6 +89,11 @@ pub const PERMISSIONS: &[(&str, Level)] = &[
     ("connectors:test", Level::Admin),
     ("connectors:use", Level::Admin),
     ("connectors:write", Level::Admin),
+    // pipelines.md D1167, D1239: `run` reads an outside system, `write` saves a request
+    // and runs one that writes there.
+    ("named-requests:delete", Level::Admin),
+    ("named-requests:run", Level::Member),
+    ("named-requests:write", Level::Admin),
     ("market-decisions:read", Level::Viewer),
     ("market-decisions:write", Level::Member),
     ("metatrader:delete", Level::Admin),
@@ -584,6 +589,21 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("connectors_secret", Access::Org("connectors:write")),
     ("connectors_test", Access::Org("connectors:test")),
     ("connectors_update", Access::Org("connectors:write")),
+    ("named_requests_copy", Access::Org("named-requests:write")),
+    ("named_requests_create", Access::Org("named-requests:write")),
+    (
+        "named_requests_delete",
+        Access::Org("named-requests:delete"),
+    ),
+    ("named_requests_get", Access::Org("named-requests:run")),
+    ("named_requests_list", Access::Org("named-requests:run")),
+    (
+        "named_requests_set_folder",
+        Access::Org("named-requests:write"),
+    ),
+    ("named_requests_test", Access::Org("named-requests:run")),
+    ("named_requests_update", Access::Org("named-requests:write")),
+    ("named_requests_versions", Access::Org("named-requests:run")),
     (
         "environments_builds_activate",
         Access::Org("environments:build"),
@@ -1426,16 +1446,16 @@ pub const OPERATIONS: &[(&str, Access)] = &[
 /// the operation. Only those no operation needs are listed here.
 pub const GATES: &[(&str, &str)] = &[
     (
+        "connectors:use",
+        "a pipeline with a connector step: checked at the start of each of its runs",
+    ),
+    (
         "maintenance:validate",
         "deciding a proposal on a type or link of the maintenance pack (parts-docs.md PD1d)",
     ),
     (
         "orgs.owners:write",
         "grant the owner role, change or remove an owner (invitation included)",
-    ),
-    (
-        "connectors:use",
-        "a pipeline with a connector step: checked at the start of each of its runs",
     ),
     (
         "extension:share",

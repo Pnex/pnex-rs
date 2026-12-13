@@ -59,6 +59,8 @@ pub struct NamedParam {
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct NamedQuery {
+    /// Of a pack's query; the org's own have an id instead.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
     pub key: String,
     pub name: String,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -116,6 +118,100 @@ pub struct NamedQueryView {
     pub query: NamedQuery,
 }
 
+/// A query an org can run on a connector: its own, or one of an installed pack.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct NamedRequestView {
+    /// A UUID, or `<pack>.<key>` for a pack's query.
+    pub id: String,
+    /// The pack it comes from; the org copies it to change it (D1169).
+    pub pack: Option<String>,
+    /// The latest version of an org's query; a pack's follows its pack (D1163).
+    pub version: Option<i32>,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub updated_at: Option<String>,
+    #[serde(flatten)]
+    pub query: NamedQuery,
+}
+
+/// One saved version of an org's query.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct NamedRequestVersion {
+    pub version: i32,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub created_at: String,
+    pub created_by: Option<String>,
+    pub definition: NamedQuery,
+}
+
+/// The next version of an org's query, on the one that was read.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct NamedRequestUpdate {
+    pub expected_version: i32,
+    pub definition: NamedQuery,
+}
+
+/// Moves a query to another folder, without a new version (D1233).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct NamedRequestFolder {
+    pub folder: String,
+}
+
+/// Copies a pack's query into the org (D1169).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct NamedRequestCopy {
+    /// `<pack>.<key>`.
+    pub id: String,
+    /// Name of the copy; absent = the name of the pack's query.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+}
+
+/// One try of a saved query (D1166).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct NamedRequestTest {
+    /// Absent = the latest.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<i32>,
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(value_type = Object))]
+    pub params: serde_json::Map<String, Value>,
+    /// `next` of the read before, with the same values.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub after: Option<String>,
+    /// Required by an `http` or `graphql` write: the call leaves for good.
+    #[serde(default)]
+    pub confirm: bool,
+}
+
+/// What a query gave.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct NamedRequestResult {
+    #[cfg_attr(feature = "openapi", schema(value_type = Vec<Object>))]
+    pub rows: Vec<Value>,
+    /// Rows are left at the source (D1235).
+    pub truncated: bool,
+    /// Opaque, goes into `after`; absent when the source cannot resume.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next: Option<String>,
+    /// HTTP status of the last call.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<u16>,
+    /// Rows a SQL write touched.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub affected: Option<u64>,
+    /// A test of a SQL write: everything was undone.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub rolled_back: bool,
+    pub duration_ms: u64,
+}
+
 pub(crate) fn name_ok(s: &str) -> bool {
     !s.is_empty()
         && s.len() <= 64
@@ -140,10 +236,16 @@ pub(crate) fn placeholders(sql: &str) -> Vec<&str> {
 impl NamedQuery {
     /// What is wrong with a shipped query, as `field token`.
     pub fn violations(&self) -> Vec<String> {
-        let mut out = Vec::new();
+        let mut out = self.saved_violations();
         if !name_ok(&self.key) {
             out.push("key invalid".into());
         }
+        out
+    }
+
+    /// As [`Self::violations`], for a query an org saves: it has no key.
+    pub fn saved_violations(&self) -> Vec<String> {
+        let mut out = Vec::new();
         if self.name.trim().is_empty() || self.name.len() > 255 {
             out.push("name invalid".into());
         }
@@ -250,7 +352,7 @@ fn substitute(
 }
 
 /// Five levels and 200 characters at most, no blank level.
-fn folder_ok(f: &str) -> bool {
+pub fn folder_ok(f: &str) -> bool {
     f.is_empty()
         || (f.chars().count() <= 200
             && !f.chars().any(char::is_control)

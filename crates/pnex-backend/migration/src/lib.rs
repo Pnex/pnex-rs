@@ -209,6 +209,7 @@ mod m20261211_000214_ai_instructions;
 mod m20261212_000215_run_prompt_values;
 mod m20261212_000216_catalog_natives;
 mod m20261212_000217_transaction_run;
+mod m20261213_000218_named_requests;
 
 pub struct Migrator;
 
@@ -414,6 +415,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261212_000215_run_prompt_values::Migration),
             Box::new(m20261212_000216_catalog_natives::Migration),
             Box::new(m20261212_000217_transaction_run::Migration),
+            Box::new(m20261213_000218_named_requests::Migration),
         ]
     }
 }

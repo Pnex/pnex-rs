@@ -515,6 +515,9 @@ pub const EXPOSED: &[&str] = &[
     "mt5_terminals_list",
     "mt5_terminals_symbols",
     "mt5_terminals_update",
+    "named_requests_get",
+    "named_requests_list",
+    "named_requests_versions",
     "qr_tags_list",
     "qr_tags_get",
     "qr_tags_sheets_create",
@@ -527,6 +530,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
     (
         "destructive: deletes, purges or archives data (D245)",
         &[
+            "named_requests_delete",
             "ontology_outbox_consumers_delete",
             // Acknowledging makes the consumer skip the changes: they are lost to it.
             "ontology_outbox_ack",
@@ -691,6 +695,11 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
     (
         "access: membership and roles stay human decisions",
         &[
+            // What a member may then run with the rights of a connector (pipelines.md D1167).
+            "named_requests_copy",
+            "named_requests_create",
+            "named_requests_set_folder",
+            "named_requests_update",
             // governance.md D798: who reads marked data stays a human decision.
             "governance_markings_create",
             "governance_markings_delete",
@@ -747,6 +756,8 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
     (
         "outward: sends a real message or opens a public link",
         &[
+            // The call leaves for an outside service (pipelines.md D1166).
+            "named_requests_test",
             // The text goes to the LLM provider of the org (ai-instructions.md D1178).
             "instructions_test",
             "pipelines_items_retry",

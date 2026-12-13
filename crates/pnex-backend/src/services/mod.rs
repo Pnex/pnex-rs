@@ -87,6 +87,7 @@ pub mod media_uploads;
 pub mod memory;
 /// MT5 terminals as registered data sources (markets-research.md D847–D849).
 pub mod mt5;
+pub mod named_requests;
 pub mod network_connections;
 /// Notifications (D49–D54) — WS broker, journal, pruner, delivery.
 pub mod notice_sends;

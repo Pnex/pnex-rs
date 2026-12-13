@@ -119,6 +119,7 @@ pub fn spec() -> utoipa::openapi::OpenApi {
         controllers::pipelines::openapi(),
         controllers::lineage::openapi(),
         controllers::connectors::openapi(),
+        controllers::named_requests::openapi(),
         controllers::hooks::openapi(),
         controllers::mt5::openapi(),
         controllers::qr_tags::openapi(),

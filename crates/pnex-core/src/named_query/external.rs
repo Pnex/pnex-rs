@@ -14,6 +14,11 @@ use crate::connectors::{clean_path, rest, rest::Paging, rest::RestQuery};
 /// Bytes of a SQL text, a GraphQL document or a body template.
 pub const TEMPLATE_MAX: usize = 64 * 1024;
 
+/// What a `write` SQL may start with.
+const WRITE_VERBS: [&str; 7] = [
+    "insert", "update", "delete", "merge", "replace", "with", "select",
+];
+
 type Given = serde_json::Map<String, Value>;
 /// `(param, token)` of the value refused.
 type Refused = (String, String);
@@ -85,6 +90,10 @@ pub struct HttpRequest {
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct GraphqlRequest {
+    /// Appended to the connector's base path, when the service has its GraphQL
+    /// address beside its REST one. Fixed.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub path: String,
     /// One operation. Its values go through `variables` only.
     pub query: String,
     #[serde(default, skip_serializing_if = "serde_json::Map::is_empty")]
@@ -356,6 +365,15 @@ impl NamedQuery {
             }
         }
         let json_len = |v: &Value| v.to_string().len();
+        // Data statements only: a DDL commits by itself on some servers, and Tester
+        // promises to undo what it wrote (D1166).
+        let verb = self.sql.split_whitespace().next().unwrap_or("");
+        if kind == QueryKind::Sql
+            && self.mode == QueryMode::Write
+            && !WRITE_VERBS.contains(&verb.to_ascii_lowercase().as_str())
+        {
+            out.push("sql write_statement".into());
+        }
         if self.sql.len() > TEMPLATE_MAX {
             out.push(format!("sql max_length:{TEMPLATE_MAX}"));
         }
@@ -391,6 +409,9 @@ impl NamedQuery {
             }
         }
         if let Some(g) = &self.graphql {
+            if !g.path.is_empty() && (g.path.contains("{{") || !path_ok(&g.path)) {
+                out.push("graphql.path invalid".into());
+            }
             match operation(&g.query) {
                 _ if !placeholders(&g.query).is_empty() => {
                     out.push("graphql.query token_in_string".into());
@@ -518,6 +539,7 @@ impl NamedQuery {
                 (r.method, r.headers.clone(), body)
             }
             (None, Some(g)) => {
+                read.path = g.path.clone();
                 let vars = filled_json(&Value::Object(g.variables.clone()), &json);
                 let body = serde_json::json!({"query": g.query, "variables": vars});
                 (HttpMethod::Post, BTreeMap::new(), Some(body))

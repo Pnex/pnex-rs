@@ -255,6 +255,22 @@ fn the_mode_says_what_the_call_does() {
 }
 
 #[test]
+fn a_sql_write_is_a_data_statement() {
+    for (sql, ok) in [
+        ("INSERT INTO t VALUES (1)", true),
+        ("  update t SET a = 1", true),
+        ("DROP TABLE t", false),
+        ("COMMIT", false),
+        ("CALL p()", false),
+    ] {
+        let q = query(
+            json!({"key": "w", "name": "W", "connector": "erp", "mode": "write", "sql": sql}),
+        );
+        assert_eq!(q.violations().is_empty(), ok, "{sql}");
+    }
+}
+
+#[test]
 fn graphql_pages_by_cursor_through_a_variable() {
     let q = query(json!({
         "key": "issues", "name": "Issues", "connector": "forge", "kind": "graphql",

@@ -1,0 +1,556 @@
+//! Runs a named request on its connector (pipelines.md D1160–D1166, D1234, D1235):
+//! bounded, and never with the text of the outside server in its answer (R4).
+
+use std::time::{Duration, Instant};
+
+use base64::Engine;
+use futures_util::TryStreamExt;
+use pnex_core::connectors::rest::{next_link, Paging, RestQuery};
+use pnex_core::connectors::ConnectorKind;
+use pnex_core::err_codes;
+use pnex_core::named_query::external::{BoundSql, Call};
+use pnex_core::named_query::{
+    HttpMethod, NamedQuery, NamedRequestResult, ParamKind, QueryKind, QueryMode,
+};
+use sea_orm::DatabaseConnection;
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use sqlx::{Arguments, Connection, Executor, SqlSafeStr};
+use uuid::Uuid;
+
+use crate::services::connectors::{self, answer, body_up_to, Refusal, Target};
+use crate::services::secrets::{Keyring, Sealed};
+
+/// Rows and bytes one call gives at most (D1165).
+pub const ROWS_MAX: usize = 500;
+pub const BYTES_MAX: usize = 1024 * 1024;
+/// No new page is asked past this; the answer says rows are left.
+const PAGES_TIME: Duration = Duration::from_secs(30);
+/// The whole call, retries included.
+const RUN_TIME: Duration = Duration::from_secs(60);
+const SQL_TIME: Duration = Duration::from_secs(30);
+
+#[derive(Debug)]
+pub enum RunError {
+    /// A value of the caller, as `(param, token)`.
+    Param(String, String),
+    /// The org has no connector of that name, or it is of another kind.
+    ConnectorMissing(String),
+    /// One page alone is past the limits.
+    PageTooLarge,
+    Refused {
+        code: Refusal,
+        args: Option<Value>,
+    },
+}
+
+impl From<Refusal> for RunError {
+    fn from(code: Refusal) -> Self {
+        Self::Refused { code, args: None }
+    }
+}
+
+impl From<(String, String)> for RunError {
+    fn from((param, token): (String, String)) -> Self {
+        Self::Param(param, token)
+    }
+}
+
+/// What the caller gives a run.
+pub struct Ask<'a> {
+    pub params: &'a serde_json::Map<String, Value>,
+    pub after: Option<&'a str>,
+    /// SQL writes: run, count, undo (D1166).
+    pub undo: bool,
+}
+
+pub async fn run(
+    db: &DatabaseConnection,
+    ring: &Keyring,
+    org_id: i64,
+    query: &NamedQuery,
+    ask: Ask<'_>,
+) -> Result<NamedRequestResult, RunError> {
+    let started = Instant::now();
+    let work = async {
+        let target = connectors::target(db, ring, org_id, Some(&query.connector), None)
+            .await
+            .map_err(|code| match code {
+                err_codes::CONNECTOR_NOT_FOUND => {
+                    RunError::ConnectorMissing(query.connector.clone())
+                }
+                code => code.into(),
+            })?;
+        match (query.kind, target) {
+            (QueryKind::Sql, Target::Pg(t)) => {
+                let sql = query.bound(ask.params, true)?;
+                let mut conn = t.connect(SQL_TIME).await?;
+                let out = postgres(&mut conn, query, sql, ask.undo).await;
+                let _ = conn.close().await;
+                out
+            }
+            (QueryKind::Sql, Target::My(t)) => {
+                let sql = query.bound(ask.params, false)?;
+                let mut conn = t.connect(SQL_TIME).await?;
+                let out = mysql(&mut conn, query, sql, ask.undo).await;
+                let _ = conn.close().await;
+                out
+            }
+            (QueryKind::Http | QueryKind::Graphql, Target::Rest(mut t)) => {
+                let call = query.call(ask.params, t.paging())?;
+                t.with_headers(&call.headers);
+                if query.mode == QueryMode::Write {
+                    write(&mut t, query, call).await
+                } else {
+                    let pages = Pages {
+                        db,
+                        ring,
+                        org_id,
+                        binding: binding(query, &call),
+                    };
+                    read(&mut t, query, call, pages, ask.after).await
+                }
+            }
+            _ => Err(RunError::ConnectorMissing(query.connector.clone())),
+        }
+    };
+    let mut out = tokio::time::timeout(RUN_TIME, work)
+        .await
+        .map_err(|_| RunError::from(err_codes::CONNECTOR_UNREACHABLE))??;
+    out.duration_ms = started.elapsed().as_millis() as u64;
+    Ok(out)
+}
+
+/// The connector kinds a query runs on.
+pub fn fits(kind: QueryKind, connector: ConnectorKind) -> bool {
+    match kind {
+        QueryKind::Sql => matches!(connector, ConnectorKind::Postgres | ConnectorKind::Mysql),
+        QueryKind::Http | QueryKind::Graphql => connector == ConnectorKind::Rest,
+    }
+}
+
+/// Where a paged read stands.
+#[derive(Debug, Default, Clone, PartialEq, Serialize, Deserialize)]
+struct At {
+    page: u32,
+    /// Rows read so far: an offset follows them, since a server may give fewer rows
+    /// than asked.
+    offset: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    cursor: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    link: Option<String>,
+}
+
+/// Seals the place a read stopped at. It travels through a flow's message: sealed, it
+/// cannot be written by hand to reach another address, and it opens for the same query
+/// with the same values only (D1235).
+struct Pages<'a> {
+    db: &'a DatabaseConnection,
+    ring: &'a Keyring,
+    org_id: i64,
+    binding: Uuid,
+}
+
+fn binding(query: &NamedQuery, call: &Call) -> Uuid {
+    use sha2::Digest;
+    let same = json!([
+        "named-request-next",
+        query.connector,
+        call.body,
+        RestQuery {
+            max_pages: None,
+            ..call.read.clone()
+        }
+    ]);
+    let hash = sha2::Sha256::digest(same.to_string());
+    let mut id = [0u8; 16];
+    id.copy_from_slice(&hash[..16]);
+    Uuid::from_bytes(id)
+}
+
+const B64: base64::engine::GeneralPurpose = base64::engine::general_purpose::URL_SAFE_NO_PAD;
+
+impl Pages<'_> {
+    async fn seal(&self, at: &At) -> Result<String, RunError> {
+        let text = serde_json::to_string(at).unwrap_or_default();
+        let s = self
+            .ring
+            .seal(self.db, Some(self.org_id), self.binding, &text)
+            .await
+            .map_err(|e| {
+                tracing::error!(error = %e, "named request: next not sealed");
+                RunError::from(err_codes::CONNECTOR_UNREACHABLE)
+            })?;
+        Ok(format!(
+            "{}.{}.{}",
+            s.dek_id.simple(),
+            B64.encode(s.nonce),
+            B64.encode(s.ciphertext)
+        ))
+    }
+
+    async fn open(&self, after: &str) -> Result<At, RunError> {
+        let refused = || RunError::Param("after".into(), "invalid".into());
+        let parts: Vec<&str> = after.split('.').collect();
+        let [dek, nonce, text] = parts.as_slice() else {
+            return Err(refused());
+        };
+        let sealed = Sealed {
+            dek_id: Uuid::parse_str(dek).map_err(|_| refused())?,
+            nonce: B64.decode(nonce).map_err(|_| refused())?,
+            ciphertext: B64.decode(text).map_err(|_| refused())?,
+        };
+        let text = self
+            .ring
+            .open(self.db, Some(self.org_id), self.binding, &sealed)
+            .await
+            .map_err(|_| refused())?;
+        serde_json::from_str(&text).map_err(|_| refused())
+    }
+}
+
+/// The rows of one answer, and whether they were a list.
+fn rows_of(query: &RestQuery, body: Value) -> Result<(Vec<Value>, bool), RunError> {
+    if !query.records.is_empty() {
+        let rows = query
+            .records(&body)
+            .ok_or(err_codes::CONNECTOR_REST_NO_RECORDS)?;
+        return Ok((rows.clone(), true));
+    }
+    Ok(match body {
+        Value::Array(rows) => (rows, true),
+        Value::Null => (Vec::new(), false),
+        one => (vec![one], false),
+    })
+}
+
+/// A GraphQL server says `200` and puts the failure in `errors`.
+fn graphql_ok(query: &NamedQuery, body: &Value) -> Result<(), RunError> {
+    if query.kind != QueryKind::Graphql || body["errors"].as_array().is_none_or(Vec::is_empty) {
+        return Ok(());
+    }
+    tracing::info!(errors = %body["errors"], "connector graphql query refused");
+    Err(err_codes::CONNECTOR_QUERY_INVALID.into())
+}
+
+fn method(m: HttpMethod) -> reqwest::Method {
+    match m {
+        HttpMethod::Get => reqwest::Method::GET,
+        HttpMethod::Post => reqwest::Method::POST,
+        HttpMethod::Put => reqwest::Method::PUT,
+        HttpMethod::Patch => reqwest::Method::PATCH,
+        HttpMethod::Delete => reqwest::Method::DELETE,
+    }
+}
+
+async fn write(
+    t: &mut connectors::RestTarget,
+    query: &NamedQuery,
+    call: Call,
+) -> Result<NamedRequestResult, RunError> {
+    let params: Vec<(String, String)> = call.read.params.clone().into_iter().collect();
+    let url = t.url(&call.read.path);
+    let res = t
+        .call(method(call.method), url, &params, call.body.as_ref())
+        .await?;
+    let status = res.status().as_u16();
+    // The write happened: an answer too big or unreadable is left out, not an error
+    // that would make the caller write again.
+    let body = match body_up_to(res, BYTES_MAX).await {
+        Ok(Some(bytes)) => answer(&bytes).ok(),
+        _ => None,
+    };
+    let truncated = body.is_none();
+    let body = body.unwrap_or_default();
+    graphql_ok(query, &body)?;
+    let rows = rows_of(&call.read, body).map_or_else(|_| Vec::new(), |(rows, _)| rows);
+    Ok(NamedRequestResult {
+        rows,
+        truncated,
+        status: Some(status),
+        ..Default::default()
+    })
+}
+
+async fn read(
+    t: &mut connectors::RestTarget,
+    query: &NamedQuery,
+    call: Call,
+    pages: Pages<'_>,
+    after: Option<&str>,
+) -> Result<NamedRequestResult, RunError> {
+    let started = Instant::now();
+    let q = &call.read;
+    let first = t.url(&q.path);
+    let mut at = match after {
+        Some(a) => pages.open(a).await?,
+        None => At::default(),
+    };
+    let mut out = NamedRequestResult::default();
+    let mut bytes = 0;
+    let mut read = 0;
+    loop {
+        let url = match &at.link {
+            Some(link) => reqwest::Url::parse(link)
+                .ok()
+                .filter(|u| t.same_origin(u))
+                .ok_or(err_codes::CONNECTOR_REST_HOST_CHANGED)?,
+            None => first.clone(),
+        };
+        let res = match &call.body {
+            Some(body) => {
+                let mut body = body.clone();
+                if let Some(c) = &at.cursor {
+                    body["variables"][&q.cursor_param] = json!(c);
+                }
+                t.call(method(call.method), url.clone(), &[], Some(&body))
+                    .await?
+            }
+            None if at.link.is_some() => t.get(url.clone(), &[]).await?,
+            None => {
+                let mut params = q.page_params(at.page, at.cursor.as_deref());
+                if q.paging == Paging::Offset {
+                    params.retain(|(k, _)| k != &q.page_param);
+                    params.push((q.page_param.clone(), at.offset.to_string()));
+                }
+                t.get(url.clone(), &params).await?
+            }
+        };
+        out.status = Some(res.status().as_u16());
+        let link = res
+            .headers()
+            .get(reqwest::header::LINK)
+            .and_then(|v| v.to_str().ok())
+            .and_then(next_link);
+        // Whole pages only: one that does not fit is left for the next call.
+        let page = match body_up_to(res, BYTES_MAX - bytes).await? {
+            Some(raw) => {
+                bytes += raw.len();
+                let body = answer(&raw)?;
+                graphql_ok(query, &body)?;
+                let cursor = q.next_cursor(&body);
+                let (rows, list) = rows_of(q, body)?;
+                (out.rows.len() + rows.len() <= ROWS_MAX).then_some((rows, list, cursor))
+            }
+            None => None,
+        };
+        let Some((rows, list, cursor)) = page else {
+            if read == 0 {
+                return Err(RunError::PageTooLarge);
+            }
+            out.truncated = true;
+            break;
+        };
+        let more = list && !rows.is_empty();
+        let mut next = At {
+            page: at.page.saturating_add(1),
+            offset: at.offset + rows.len() as u64,
+            ..Default::default()
+        };
+        out.rows.extend(rows);
+        let goes_on = match q.paging {
+            Paging::None => false,
+            // Until an empty page: a short one may be a limit of the server.
+            Paging::Page | Paging::Offset => more,
+            Paging::Cursor => {
+                // The same cursor twice would loop.
+                let moved = cursor.is_some() && cursor != at.cursor;
+                next.cursor = cursor;
+                more && moved
+            }
+            Paging::Link => match link {
+                Some(href) => {
+                    let u = url
+                        .join(&href)
+                        .ok()
+                        .filter(|u| t.same_origin(u))
+                        .ok_or(err_codes::CONNECTOR_REST_HOST_CHANGED)?;
+                    next.link = Some(u.to_string());
+                    true
+                }
+                None => false,
+            },
+        };
+        if !goes_on {
+            return Ok(out);
+        }
+        at = next;
+        read += 1;
+        if read >= q.max_pages() || started.elapsed() > PAGES_TIME {
+            out.truncated = true;
+            break;
+        }
+    }
+    out.next = Some(pages.seal(&at).await?);
+    Ok(out)
+}
+
+/// The server's text can quote the data: the code stays, the text in the logs.
+fn sql_refused(e: sqlx::Error) -> RunError {
+    let state = e
+        .as_database_error()
+        .and_then(|d| d.code())
+        .map(|c| c.to_string());
+    tracing::info!(error = %e, "named request refused");
+    RunError::Refused {
+        code: err_codes::CONNECTOR_QUERY_INVALID,
+        args: Some(json!({ "sqlstate": state })),
+    }
+}
+
+/// Binds the checked values with the type of their parameter.
+macro_rules! bound {
+    ($args:ty, $values:expr) => {{
+        let mut args = <$args>::default();
+        for (kind, text) in $values {
+            let text: Option<&str> = text.as_deref();
+            let added = match kind {
+                ParamKind::Integer => args.add(text.and_then(|t| t.parse::<i64>().ok())),
+                ParamKind::Number => args.add(text.and_then(|t| t.parse::<f64>().ok())),
+                ParamKind::Date => args.add(text.and_then(|t| t.parse::<chrono::NaiveDate>().ok())),
+                ParamKind::Timestamp => {
+                    args.add(text.and_then(|t| t.parse::<chrono::DateTime<chrono::Utc>>().ok()))
+                }
+                ParamKind::Uuid => args.add(bound!(@uuid $args, text)),
+                ParamKind::Text | ParamKind::Choice => args.add(text.map(str::to_string)),
+            };
+            added.map_err(|e| sql_refused(sqlx::Error::Encode(e)))?;
+        }
+        args
+    }};
+    (@uuid sqlx::postgres::PgArguments, $t:expr) => {
+        $t.and_then(|t| Uuid::parse_str(t).ok())
+    };
+    // MySQL has no uuid type: its text.
+    (@uuid $args:ty, $t:expr) => {
+        $t.map(str::to_string)
+    };
+}
+
+/// Rows come as one JSON text each: the server turns its own types into JSON.
+async fn rows<'c, S>(mut stream: S) -> Result<(NamedRequestResult, u64), RunError>
+where
+    S: futures_util::Stream<Item = Result<String, sqlx::Error>> + Unpin + 'c,
+{
+    let (mut out, mut bytes, mut count) = (NamedRequestResult::default(), 0, 0u64);
+    while let Some(text) = stream.try_next().await.map_err(sql_refused)? {
+        count += 1;
+        bytes += text.len();
+        if out.rows.len() == ROWS_MAX || bytes > BYTES_MAX {
+            out.truncated = true;
+            continue;
+        }
+        out.rows
+            .push(serde_json::from_str(&text).map_err(|_| err_codes::CONNECTOR_QUERY_INVALID)?);
+    }
+    if out.truncated && out.rows.is_empty() {
+        return Err(RunError::PageTooLarge);
+    }
+    Ok((out, count))
+}
+
+async fn postgres(
+    conn: &mut sqlx::PgConnection,
+    query: &NamedQuery,
+    sql: BoundSql,
+    undo: bool,
+) -> Result<NamedRequestResult, RunError> {
+    let args = bound!(sqlx::postgres::PgArguments, &sql.values);
+    let text = sql.text.trim_end().trim_end_matches(';');
+    if query.mode == QueryMode::Read {
+        // The session is read-only since its start (D352). A wrapped text is one
+        // statement: the extended protocol refuses several.
+        let wrapped = format!(
+            "SELECT row_to_json(q)::text FROM ({text}\n) q LIMIT {}",
+            ROWS_MAX + 1
+        );
+        let stream =
+            sqlx::query_scalar_with::<_, String, _>(sqlx::AssertSqlSafe(wrapped), args).fetch(conn);
+        return Ok(rows(stream).await?.0);
+    }
+    conn.execute("BEGIN READ WRITE")
+        .await
+        .map_err(sql_refused)?;
+    // PostgreSQL refuses a writing `WITH` inside another: it gives its count only.
+    let lower = text.trim_start().to_ascii_lowercase();
+    let done = if lower.contains("returning") && !lower.starts_with("with") {
+        let wrapped = format!("WITH q AS ({text}\n) SELECT row_to_json(q)::text FROM q");
+        let stream = sqlx::query_scalar_with::<_, String, _>(sqlx::AssertSqlSafe(wrapped), args)
+            .fetch(&mut *conn);
+        rows(stream).await
+    } else {
+        sqlx::query_with(sqlx::AssertSqlSafe(text.to_string()), args)
+            .execute(&mut *conn)
+            .await
+            .map(|r| (NamedRequestResult::default(), r.rows_affected()))
+            .map_err(sql_refused)
+    };
+    // An error drops the connection, and the transaction with it.
+    let (mut out, affected) = done?;
+    conn.execute(if undo { "ROLLBACK" } else { "COMMIT" })
+        .await
+        .map_err(sql_refused)?;
+    out.affected = Some(affected);
+    out.rolled_back = undo;
+    Ok(out)
+}
+
+async fn mysql(
+    conn: &mut sqlx::MySqlConnection,
+    query: &NamedQuery,
+    sql: BoundSql,
+    undo: bool,
+) -> Result<NamedRequestResult, RunError> {
+    use sqlx::{Column, Statement};
+    let text = sql.text.trim_end().trim_end_matches(';');
+    if query.mode == QueryMode::Read {
+        let names: Vec<String> = conn
+            .prepare(sqlx::AssertSqlSafe(text.to_string()).into_sql_str())
+            .await
+            .map_err(sql_refused)?
+            .columns()
+            .iter()
+            .map(|c| c.name().to_string())
+            .collect();
+        // It must return rows, which refuses a `SET` that would change the session.
+        if names.is_empty() {
+            return Err(err_codes::CONNECTOR_QUERY_INVALID.into());
+        }
+        let object: Vec<String> = names
+            .iter()
+            .map(|n| format!("?, q.`{}`", n.replace('`', "``")))
+            .collect();
+        let wrapped = format!(
+            "SELECT CAST(JSON_OBJECT({}) AS CHAR) FROM ({text}\n) q LIMIT {}",
+            object.join(", "),
+            ROWS_MAX + 1
+        );
+        let values: Vec<(ParamKind, Option<String>)> = names
+            .into_iter()
+            .map(|n| (ParamKind::Text, Some(n)))
+            .chain(sql.values)
+            .collect();
+        let args = bound!(sqlx::mysql::MySqlArguments, &values);
+        let stream =
+            sqlx::query_scalar_with::<_, String, _>(sqlx::AssertSqlSafe(wrapped), args).fetch(conn);
+        return Ok(rows(stream).await?.0);
+    }
+    let args = bound!(sqlx::mysql::MySqlArguments, &sql.values);
+    for begin in ["SET SESSION TRANSACTION READ WRITE", "START TRANSACTION"] {
+        conn.execute(begin).await.map_err(sql_refused)?;
+    }
+    let affected = sqlx::query_with(sqlx::AssertSqlSafe(text.to_string()), args)
+        .execute(&mut *conn)
+        .await
+        .map_err(sql_refused)?
+        .rows_affected();
+    conn.execute(if undo { "ROLLBACK" } else { "COMMIT" })
+        .await
+        .map_err(sql_refused)?;
+    Ok(NamedRequestResult {
+        affected: Some(affected),
+        rolled_back: undo,
+        ..Default::default()
+    })
+}

@@ -858,6 +858,16 @@ pub const ANALYSIS_BUSY: &str = "analysis-busy";
 pub const ANALYSIS_NOT_FOUND: &str = "analysis-not-found";
 /// No named query of that key in a pack the org installed (D948).
 pub const NAMED_QUERY_NOT_FOUND: &str = "named-query-not-found";
+/// No query of this id in the org nor in its packs.
+pub const NAMED_REQUEST_NOT_FOUND: &str = "named-request-not-found";
+pub const NAMED_REQUEST_NAME_TAKEN: &str = "named-request-name-taken";
+/// The query changed since it was read (args `current`).
+pub const NAMED_REQUEST_VERSION_CONFLICT: &str = "named-request-version-conflict";
+/// The connector a query names is not in the org, or is of another kind (args
+/// `connector`).
+pub const NAMED_REQUEST_CONNECTOR_MISSING: &str = "named-request-connector-missing";
+/// One page alone is past what a query gives (args `rows`, `bytes`).
+pub const NAMED_REQUEST_PAGE_TOO_LARGE: &str = "named-request-page-too-large";
 /// The query names a table or an object type that does not exist (`args.table`).
 pub const ANALYSIS_TABLE_UNKNOWN: &str = "analysis-table-unknown";
 /// The query is not one read-only statement the engine accepts (`args.reason`).
@@ -1525,6 +1535,11 @@ pub const ALL: &[&str] = &[
     ANALYSIS_BUSY,
     ANALYSIS_NOT_FOUND,
     NAMED_QUERY_NOT_FOUND,
+    NAMED_REQUEST_NOT_FOUND,
+    NAMED_REQUEST_NAME_TAKEN,
+    NAMED_REQUEST_VERSION_CONFLICT,
+    NAMED_REQUEST_CONNECTOR_MISSING,
+    NAMED_REQUEST_PAGE_TOO_LARGE,
     ANALYSIS_TABLE_UNKNOWN,
     ANALYSIS_SQL_INVALID,
     ANALYSIS_TIMEOUT,

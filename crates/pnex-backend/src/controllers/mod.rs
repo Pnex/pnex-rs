@@ -64,6 +64,7 @@ pub mod memory;
 pub mod meta;
 pub mod ml_models;
 pub mod mt5;
+pub mod named_requests;
 pub mod navigations;
 /// Notifications (D49–D54) — CRUD channels/templates + test/preview/journal.
 pub mod notices;

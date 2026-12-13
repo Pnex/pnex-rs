@@ -756,41 +756,59 @@ impl RestTarget {
         }
     }
 
-    /// One declared call of a write-back (ontology.md D1069), its JSON answer back. Sent
-    /// again only when the tool did not take it: a `429`, or a connection that failed
-    /// before the request left. A lost answer is never resent: a second `message_post`
-    /// would write a second note.
+    /// Adds the fixed headers of a query; they win over the connector's.
+    pub(crate) fn with_headers(&mut self, headers: &std::collections::BTreeMap<String, String>) {
+        for (k, v) in headers {
+            self.settings
+                .headers
+                .retain(|h, _| !h.eq_ignore_ascii_case(k));
+            self.settings.headers.insert(k.clone(), v.clone());
+        }
+    }
+
+    /// How this service pages, for a query that says nothing (pipelines.md D1234).
+    pub(crate) fn paging(&self) -> Option<&pnex_core::named_query::QueryPaging> {
+        self.settings.paging.as_ref()
+    }
+
+    /// One declared call of a write-back (ontology.md D1069), its JSON answer back.
     pub(crate) async fn send(
         &mut self,
         method: reqwest::Method,
         url: reqwest::Url,
         body: &serde_json::Value,
     ) -> Result<serde_json::Value, Refusal> {
+        let res = self.call(method, url, &[], Some(body)).await?;
+        let bytes = body_up_to(res, ANSWER_MAX_BYTES)
+            .await?
+            .ok_or(err_codes::CONNECTOR_REST_NOT_JSON)?;
+        answer(&bytes)
+    }
+
+    /// One call that may change something at the other end. Sent again only when the
+    /// tool did not take it: a `429`, or a connection that failed before the request
+    /// left. A lost answer is never resent: a second `message_post` would write a
+    /// second note.
+    pub(crate) async fn call(
+        &mut self,
+        method: reqwest::Method,
+        url: reqwest::Url,
+        params: &[(String, String)],
+        body: Option<&serde_json::Value>,
+    ) -> Result<reqwest::Response, Refusal> {
         let bearer = self.bearer().await?;
         let mut wait = Duration::from_secs(1);
         for attempt in 1..=REST_TRIES {
-            let req = self.authed(self.client.request(method.clone(), url.clone()), &bearer);
+            let mut req = self.client.request(method.clone(), url.clone());
+            if !params.is_empty() {
+                req = req.query(params);
+            }
+            if let Some(body) = body {
+                req = req.json(body);
+            }
             let last = attempt == REST_TRIES;
-            match req.json(body).send().await {
-                Ok(res) if res.status().is_success() => {
-                    let mut res = res;
-                    let mut bytes = Vec::new();
-                    while let Some(chunk) = res
-                        .chunk()
-                        .await
-                        .map_err(|_| err_codes::CONNECTOR_UNREACHABLE)?
-                    {
-                        bytes.extend_from_slice(&chunk);
-                        if bytes.len() > ANSWER_MAX_BYTES {
-                            return Err(err_codes::CONNECTOR_REST_NOT_JSON);
-                        }
-                    }
-                    if bytes.iter().all(u8::is_ascii_whitespace) {
-                        return Ok(serde_json::Value::Null);
-                    }
-                    return serde_json::from_slice(&bytes)
-                        .map_err(|_| err_codes::CONNECTOR_REST_NOT_JSON);
-                }
+            match self.authed(req, &bearer).send().await {
+                Ok(res) if res.status().is_success() => return Ok(res),
                 Ok(res) if res.status().as_u16() == 429 && !last => {}
                 Ok(res) => {
                     tracing::info!(status = %res.status(), "connector write refused");
@@ -855,6 +873,33 @@ impl RestTarget {
         }
         Err(err_codes::CONNECTOR_UNREACHABLE)
     }
+}
+
+/// The body of an answer; `None` past `max` bytes.
+pub(crate) async fn body_up_to(
+    mut res: reqwest::Response,
+    max: usize,
+) -> Result<Option<Vec<u8>>, Refusal> {
+    let mut out = Vec::new();
+    while let Some(chunk) = res
+        .chunk()
+        .await
+        .map_err(|_| err_codes::CONNECTOR_UNREACHABLE)?
+    {
+        out.extend_from_slice(&chunk);
+        if out.len() > max {
+            return Ok(None);
+        }
+    }
+    Ok(Some(out))
+}
+
+/// The JSON of an answer; an empty one (`204`) is `null`.
+pub(crate) fn answer(bytes: &[u8]) -> Result<serde_json::Value, Refusal> {
+    if bytes.iter().all(u8::is_ascii_whitespace) {
+        return Ok(serde_json::Value::Null);
+    }
+    serde_json::from_slice(bytes).map_err(|_| err_codes::CONNECTOR_REST_NOT_JSON)
 }
 
 /// Tries the connection, without returning any data.
