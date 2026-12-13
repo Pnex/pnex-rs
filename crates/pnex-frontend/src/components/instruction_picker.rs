@@ -15,12 +15,10 @@ pub fn use_instructions(kind: InstructionKind) -> Vec<Instruction> {
         if !crate::state::access::can("instructions:read") {
             return None;
         }
-        crate::api::ai_instructions::list(kind, 200, 0, "", "")
-            .await
-            .ok()
+        crate::api::ai_instructions::list_all(kind).await.ok()
     });
     let rows = list.value().read().clone().flatten();
-    rows.map(|p| p.results).unwrap_or_default()
+    rows.unwrap_or_default()
 }
 
 /// Options of a prompt or skill select. Stored by name, which never changes; a name no

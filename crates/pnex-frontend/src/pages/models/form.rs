@@ -89,13 +89,9 @@ pub(super) fn ModelFormModal(
     let assets = use_resource(move || async move {
         let filters = MediaFilters {
             kinds: vec![MediaKind::Model],
-            limit: Some(100),
             ..Default::default()
         };
-        api::media::list(&filters)
-            .await
-            .map(|p| p.results)
-            .unwrap_or_default()
+        api::media::list_all(&filters).await.unwrap_or_default()
     });
     // What the picked (or edited) ONNX file declares — locks the input size.
     let inspection = use_resource(move || {

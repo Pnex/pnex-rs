@@ -37,6 +37,11 @@ pub async fn list(
     .await
 }
 
+/// Every prompt or skill of the org, all pages (pickers).
+pub async fn list_all(kind: InstructionKind) -> Result<Vec<Instruction>, ApiError> {
+    client::request_all(&format!("/api/v1/instructions?kind={}", kind.as_str())).await
+}
+
 pub async fn create(input: &InstructionCreate) -> Result<Instruction, ApiError> {
     client::request(
         reqwest::Method::POST,

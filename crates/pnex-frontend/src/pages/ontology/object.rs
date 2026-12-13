@@ -5,7 +5,7 @@
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::ontology::api::{
-    LinkClose, LinkInput, LinkTypeView, LinkView, ObjectTypeView, ObjectView, OntologyQuery,
+    LinkClose, LinkInput, LinkTypeView, LinkView, ObjectTypeView, ObjectView,
 };
 use pnex_core::ontology::{PropertyKind, MEASURES_METRIC, MEASURES_PROPERTY, REL_MEASURES};
 use serde_json::{Map, Value};
@@ -851,53 +851,13 @@ fn LinkForm(
         None => (String::new(), true),
     };
     let lt = link_types.iter().find(|l| l.def.key == key).cloned();
-    // The other end's types are read from `choice()` inside the resource:
-    // a value captured at render time is not a tracked dependency.
-    let lts = link_types.clone();
-    let candidates = use_resource(move || {
-        let (k, out) = match choice().split_once(':') {
-            Some((k, d)) => (k.to_string(), d == "out"),
-            None => (String::new(), true),
-        };
-        let set = lts.iter().find(|l| l.def.key == k).map(|l| {
-            if out {
-                l.def.to_types.clone()
-            } else {
-                l.def.from_types.clone()
-            }
-        });
-        async move {
-            let Some(set) = set else { return Vec::new() };
-            let q = OntologyQuery {
-                type_key: match &set {
-                    pnex_core::ontology::TypeSet::Only(keys) if keys.len() == 1 => {
-                        Some(keys[0].clone())
-                    }
-                    _ => None,
-                },
-                limit: Some(500),
-                ..Default::default()
-            };
-            api::ontology::query(&q)
-                .await
-                .map(|r| {
-                    r.rows
-                        .into_iter()
-                        .map(|r| r.object)
-                        .filter(|o| set.contains(&o.type_key))
-                        .collect::<Vec<_>>()
-                })
-                .unwrap_or_default()
+    let other_types = lt.as_ref().map(|l| {
+        if outgoing {
+            l.def.to_types.clone()
+        } else {
+            l.def.from_types.clone()
         }
     });
-    let me = object.id.clone();
-    let candidates: Vec<ObjectView> = candidates
-        .read()
-        .clone()
-        .unwrap_or_default()
-        .into_iter()
-        .filter(|o| o.id != me)
-        .collect();
     let attr_defs = lt
         .as_ref()
         .map(|l| l.def.attributes.clone())
@@ -981,21 +941,18 @@ fn LinkForm(
                     }
                 }
                 div {
-                    label { class: "block text-xs font-medium text-gray-500 mb-1",
+                    span { class: "block text-xs font-medium text-gray-500 mb-1",
                         {t!("onto-link-other")}
                     }
-                    select {
-                        class: "w-full {INPUT}",
-                        "data-testid": "onto-link-other",
-                        onchange: move |e| other.set(e.value()),
-                        option { value: "", "—" }
-                        for c in candidates {
-                            option {
-                                key: "{c.id}",
-                                value: "{c.id}",
-                                selected: c.id == other(),
-                                {format!("{} ({})", c.title, key_label(&c.type_key))}
-                            }
+                    if let Some(types) = other_types {
+                        crate::components::ontology::ref_search::ObjectField {
+                            // Another link type = another search.
+                            key: "{choice}",
+                            label: t!("onto-link-other").to_string(),
+                            types,
+                            value: other(),
+                            exclude: object.id.clone(),
+                            on_change: move |id| other.set(id),
                         }
                     }
                 }

@@ -976,9 +976,14 @@ test.describe('numbers over objects on screen', { tag: ['@crm', '@dashboards'] }
       await app.goto(`/dashboards?id=${dash.id}`);
       const picker = page.getByTestId('dashboard-object-picker');
       const card = page.getByRole('main');
-      await picker.selectOption(big.id);
+      const pick = async (title: string) => {
+        await picker.getByRole('button').first().click();
+        await picker.getByTestId('ref-search').fill(title);
+        await picker.getByTestId('ref-option').click();
+      };
+      await pick(big.title);
       await expect(card.getByText('2', { exact: true })).toBeVisible({ timeout: 30_000 });
-      await picker.selectOption(small.id);
+      await pick(small.title);
       await expect(card.getByText('1', { exact: true })).toBeVisible({ timeout: 30_000 });
     } finally {
       await api.forOrg(orgId).delete(`/orgs/${orgId}`).catch(() => {});
@@ -1014,7 +1019,10 @@ test.describe('numbers over objects on screen', { tag: ['@crm', '@dashboards'] }
       await filter.locator('input').fill('won');
       await editor.save();
       await editor.back();
-      await page.getByTestId('dashboard-object-picker').selectOption(show.id);
+      const picker = page.getByTestId('dashboard-object-picker');
+      await picker.getByRole('button').first().click();
+      await picker.getByTestId('ref-search').fill(show.title);
+      await picker.getByTestId('ref-option').click();
       await expect(page.getByRole('main').getByText('1', { exact: true })).toBeVisible({ timeout: 30_000 });
     } finally {
       await api.forOrg(orgId).delete(`/orgs/${orgId}`).catch(() => {});

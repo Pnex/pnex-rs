@@ -511,8 +511,7 @@ fn GeneralSection(draft: Signal<Draft>) -> Element {
     let environments =
         use_resource(move || async move { api::hosted_agents::environments("", "").await });
     let envs: Vec<(String, String)> = match &*environments.value().read() {
-        Some(Ok(p)) => p
-            .results
+        Some(Ok(list)) => list
             .iter()
             .map(|e| (e.id.clone(), e.name.clone()))
             .collect(),
@@ -797,11 +796,9 @@ fn ToolRow(tool: AgentToolInfo, checked: bool, disabled: bool, draft: Signal<Dra
 #[component]
 fn ValidatorField(draft: Signal<Draft>, self_id: String) -> Element {
     let mut draft = draft;
-    let agents =
-        use_resource(move || async move { api::hosted_agents::agents(200, 0, "", "").await });
+    let agents = use_resource(move || async move { api::hosted_agents::agents_all().await });
     let choices: Vec<(String, String)> = match &*agents.read() {
-        Some(Ok(p)) => p
-            .results
+        Some(Ok(list)) => list
             .iter()
             .filter(|a| a.spec.level == AgentLevel::Internal && a.id != self_id)
             .map(|a| (a.id.clone(), a.name.clone()))

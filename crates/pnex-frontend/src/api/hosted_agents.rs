@@ -41,6 +41,11 @@ pub async fn agents(
     .await
 }
 
+/// Every agent of the org, all pages (pickers).
+pub async fn agents_all() -> Result<Vec<Agent>, ApiError> {
+    client::request_all("/api/v1/agents").await
+}
+
 pub async fn create_agent(input: &AgentCreate) -> Result<Agent, ApiError> {
     client::request(reqwest::Method::POST, "/api/v1/agents", Some(body(input)?)).await
 }
@@ -217,16 +222,10 @@ pub async fn artifact_content(id: &str) -> Result<Vec<u8>, ApiError> {
     .await
 }
 
-/// `label`: D218 filter (`name` or `name:value`), empty = all.
-pub async fn environments(label: &str, search: &str) -> Result<Paginated<Environment>, ApiError> {
+/// All pages. `label`: D218 filter (`name` or `name:value`), empty = all.
+pub async fn environments(label: &str, search: &str) -> Result<Vec<Environment>, ApiError> {
     let query = client::filter_query(&[("label", Some(label)), ("search", Some(search))]);
-    let sep = if query.is_empty() { '?' } else { '&' };
-    client::request(
-        reqwest::Method::GET,
-        &format!("/api/v1/environments{query}{sep}limit=100&offset=0"),
-        None,
-    )
-    .await
+    client::request_all(&format!("/api/v1/environments{query}")).await
 }
 
 pub async fn set_isolation(
@@ -257,13 +256,8 @@ pub async fn build_logs(environment: &str, build: &str) -> Result<Vec<RunnerJobL
     .await
 }
 
-pub async fn runners() -> Result<Paginated<RunnerView>, ApiError> {
-    client::request(
-        reqwest::Method::GET,
-        "/api/v1/runners?limit=100&offset=0",
-        None,
-    )
-    .await
+pub async fn runners() -> Result<Vec<RunnerView>, ApiError> {
+    client::request_all("/api/v1/runners").await
 }
 
 pub async fn environment(id: &str) -> Result<Environment, ApiError> {
@@ -363,13 +357,8 @@ pub async fn set_scan_policy(input: &ScanPolicy) -> Result<ScanPolicy, ApiError>
     .await
 }
 
-pub async fn registries() -> Result<Paginated<ImageRegistry>, ApiError> {
-    client::request(
-        reqwest::Method::GET,
-        "/api/v1/image-registries?limit=100&offset=0",
-        None,
-    )
-    .await
+pub async fn registries() -> Result<Vec<ImageRegistry>, ApiError> {
+    client::request_all("/api/v1/image-registries").await
 }
 
 /// Creates a registry, or updates `id` when given.

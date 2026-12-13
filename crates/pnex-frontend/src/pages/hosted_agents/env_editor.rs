@@ -709,7 +709,6 @@ fn Settings(env: Environment, on_saved: EventHandler<()>) -> Element {
     let registries = use_resource(move || async move { api::hosted_agents::registries().await });
     let options: Vec<(String, String)> = match &*registries.value().read() {
         Some(Ok(p)) => p
-            .results
             .iter()
             .map(|r| {
                 (

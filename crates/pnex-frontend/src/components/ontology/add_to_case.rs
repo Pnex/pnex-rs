@@ -5,14 +5,14 @@
 use dioxus::prelude::*;
 use dioxus_i18n::prelude::i18n;
 use dioxus_i18n::t;
-use pnex_core::ontology::api::{CaseAttachInput, FilterOp, OntologyQuery, PropertyFilter};
+use pnex_core::ontology::api::{CaseAttachInput, FilterOp, PropertyFilter};
 use pnex_core::ontology::{CASE_STATUS, KIND_CASE};
 use serde_json::Value;
 
 use crate::api;
 use crate::components::crud::form::FormDialog;
 use crate::components::icons;
-use crate::components::ui::{BTN_SECONDARY_SM as BTN, FIELD_HELP, FIELD_LABEL as LABEL, INPUT};
+use crate::components::ui::{BTN_SECONDARY_SM as BTN, FIELD_HELP, FIELD_LABEL as LABEL};
 use crate::state::toasts;
 
 /// Translated role of an attachment (`case-role-<role>`, else the raw value).
@@ -46,30 +46,12 @@ pub fn AddToCase(object_id: String) -> Element {
 
 #[component]
 fn AddToCaseDialog(object_id: String, on_close: Callback<()>) -> Element {
-    let cases = use_resource(move || async move {
-        let q = OntologyQuery {
-            type_key: Some(KIND_CASE.to_string()),
-            filters: vec![PropertyFilter {
-                key: CASE_STATUS.to_string(),
-                op: FilterOp::Eq,
-                value: Value::String("open".into()),
-            }],
-            limit: Some(500),
-            ..Default::default()
-        };
-        api::ontology::query(&q)
-            .await
-            .map(|r| r.rows.into_iter().map(|r| r.object).collect::<Vec<_>>())
-            .unwrap_or_default()
-    });
+    let open_cases = vec![PropertyFilter {
+        key: CASE_STATUS.to_string(),
+        op: FilterOp::Eq,
+        value: Value::String("open".into()),
+    }];
     let me = object_id.clone();
-    let cases: Vec<_> = cases
-        .read()
-        .clone()
-        .unwrap_or_default()
-        .into_iter()
-        .filter(|c| c.id != me)
-        .collect();
     let mut case_id = use_signal(String::new);
     let mut busy = use_signal(|| false);
     rsx! {
@@ -102,19 +84,13 @@ fn AddToCaseDialog(object_id: String, on_close: Callback<()>) -> Element {
             div { class: "space-y-3",
                 div {
                     label { class: LABEL, {t!("case-pick")} }
-                    select {
-                        class: INPUT,
-                        "data-testid": "add-to-case-case",
-                        onchange: move |e| case_id.set(e.value()),
-                        option { value: "", "—" }
-                        for c in cases {
-                            option {
-                                key: "{c.id}",
-                                value: "{c.id}",
-                                selected: c.id == case_id(),
-                                "{c.title}"
-                            }
-                        }
+                    super::ref_search::ObjectField {
+                        label: t!("case-pick").to_string(),
+                        types: pnex_core::ontology::TypeSet::Only(vec![KIND_CASE.to_string()]),
+                        filters: open_cases,
+                        exclude: me,
+                        value: case_id(),
+                        on_change: move |id| case_id.set(id),
                     }
                 }
                 p { class: FIELD_HELP, {t!("case-add-help")} }

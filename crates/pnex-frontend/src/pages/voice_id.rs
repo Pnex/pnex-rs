@@ -148,27 +148,24 @@ pub fn VoiceId() -> Element {
 #[component]
 fn PersonPicker(on_close: Callback<()>) -> Element {
     let navigator = use_navigator();
+    // One row is enough to know whether the org has people at all.
     let persons = use_resource(|| async {
         let q = OntologyQuery {
             type_key: Some(crate::state::roles::type_key(
                 pnex_core::ontology::roles::PERSON,
             )),
-            limit: Some(500),
+            limit: Some(1),
             ..Default::default()
         };
         api::ontology::query(&q).await
     });
-    let rows: Vec<ObjectView> = match &*persons.read() {
-        Some(Ok(r)) => r.rows.iter().map(|r| r.object.clone()).collect(),
-        _ => Vec::new(),
-    };
-    let loaded = persons.read().is_some();
+    let nobody = matches!(&*persons.read(), Some(Ok(r)) if r.rows.is_empty());
     rsx! {
         Modal {
             title: t!("voice-pick-person").to_string(),
             max_width: "max-w-md".to_string(),
             on_close: move |_| on_close.call(()),
-            if loaded && rows.is_empty() {
+            if nobody {
                 p { class: "text-sm text-gray-600 mb-3", {t!("voice-pick-person-empty")} }
                 button {
                     r#type: "button",
@@ -184,31 +181,20 @@ fn PersonPicker(on_close: Callback<()>) -> Element {
                     {t!("voice-pick-person-ontology")}
                 }
             }
-            ul { class: "divide-y divide-line max-h-96 overflow-y-auto",
-                for o in rows {
-                    PersonPickerItem { key: "{o.id}", person: o }
+            if !nobody {
+                crate::components::ontology::ref_search::ObjectSearch {
+                    label: t!("voice-pick-person").to_string(),
+                    types: pnex_core::ontology::TypeSet::Only(
+                        vec![crate::state::roles::type_key(pnex_core::ontology::roles::PERSON)],
+                    ),
+                    focus: true,
+                    on_pick: move |o: ObjectView| {
+                        navigator
+                            .push(Route::OntologyObject {
+                                id: o.id,
+                            });
+                    },
                 }
-            }
-        }
-    }
-}
-
-#[component]
-fn PersonPickerItem(person: ObjectView) -> Element {
-    let navigator = use_navigator();
-    let id = person.id.clone();
-    rsx! {
-        li {
-            button {
-                r#type: "button",
-                class: "w-full text-left px-2 py-2 text-sm hover:bg-gray-50",
-                onclick: move |_| {
-                    navigator
-                        .push(Route::OntologyObject {
-                            id: id.clone(),
-                        });
-                },
-                "{person.title}"
             }
         }
     }

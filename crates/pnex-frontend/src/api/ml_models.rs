@@ -12,11 +12,6 @@ use crate::api::error::ApiError;
 /// D14 page of models.
 pub type ModelPage = Paginated<MlModel>;
 
-/// `GET /api/v1/ml/models` — D14 envelope.
-pub async fn list(limit: Option<i64>, offset: Option<i64>) -> Result<ModelPage, ApiError> {
-    list_filtered(limit, offset, None, None).await
-}
-
 /// `GET /api/v1/ml/models[?search=&label=]` — D14 envelope, narrowed by a
 /// name search and a label (D218).
 pub async fn list_filtered(
@@ -38,6 +33,11 @@ pub async fn list_filtered(
         None,
     )
     .await
+}
+
+/// `GET /api/v1/ml/models`, every page (model pickers).
+pub async fn list_all() -> Result<Vec<MlModel>, ApiError> {
+    client::request_all("/api/v1/ml/models").await
 }
 
 /// Body of `POST /api/v1/ml/models`.

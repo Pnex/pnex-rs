@@ -99,7 +99,8 @@ test.describe('cases', { tag: ['@cases', '@i18n'] }, () => {
     await app.goto(`/ontology/object/${pump.id}`);
     await page.getByTestId('add-to-case').click();
     const form = dialog(page, app.t('case-add'));
-    await form.getByTestId('add-to-case-case').selectOption(c.id);
+    await form.getByTestId('ref-search').fill(c.title);
+    await form.getByTestId('ref-option').click();
     await form.getByRole('button', { name: app.t('case-add-submit'), exact: true }).click();
     await app.expectToast(app.t('case-added'));
     const w = await api.get(`/cases/${c.id}/workspace`);

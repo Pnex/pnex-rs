@@ -27,9 +27,9 @@ pub(super) fn VisionDetectForm(
 ) -> Element {
     let review_initial = initial.clone();
     let models = use_resource(move || async move {
-        let page = api::ml_models::list(Some(100), None).await.ok()?;
-        crate::state::vision::remember(&page.results);
-        Some(page.results)
+        let list = api::ml_models::list_all().await.ok()?;
+        crate::state::vision::remember(&list);
+        Some(list)
     });
     let mut model_id = use_signal(move || initial.model_id.clone());
     let mut labels = use_signal(move || initial.labels.clone());

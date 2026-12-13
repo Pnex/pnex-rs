@@ -19,12 +19,10 @@ pub(super) fn CameraSourceForm(
     let device_slug = initial.device_id.clone();
     let stream_slug = initial.stream.clone();
     let from_stream = initial.source == pnex_core::CameraSourceKind::Stream;
-    let streams = use_resource(move || async move {
-        api::media_streams::list(None, None)
-            .await
-            .map(|page| page.results)
-            .unwrap_or_default()
-    });
+    let streams =
+        use_resource(
+            move || async move { api::media_streams::list_all().await.unwrap_or_default() },
+        );
     let mut stream_slugs: Vec<String> = streams
         .value()
         .read()

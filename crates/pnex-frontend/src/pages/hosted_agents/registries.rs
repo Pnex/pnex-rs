@@ -34,7 +34,7 @@ pub(super) fn RegistriesTab(reload: Signal<u32>) -> Element {
     });
     let (state, is_empty, rows) = match &*list.value().read() {
         None => (None, false, Vec::new()),
-        Some(Ok(p)) => (Some(Ok(())), p.count == 0, p.results.clone()),
+        Some(Ok(p)) => (Some(Ok(())), p.is_empty(), p.clone()),
         Some(Err(e)) => (Some(Err(e.clone())), false, Vec::new()),
     };
     let can_write = access::can("image-registries:write");

@@ -936,10 +936,9 @@ fn PinDialog(instruction: Instruction, version: i32, pinning: Signal<bool>) -> E
     let mut picked = use_signal(String::new);
     let mut busy = use_signal(|| false);
     let mut form_error = use_signal(|| Option::<ApiError>::None);
-    let agents =
-        use_resource(move || async move { api::hosted_agents::agents(100, 0, "", "").await });
+    let agents = use_resource(move || async move { api::hosted_agents::agents_all().await });
     let list: Vec<Agent> = match &*agents.value().read() {
-        Some(Ok(p)) => p.results.clone(),
+        Some(Ok(list)) => list.clone(),
         _ => Vec::new(),
     };
     let chosen = list.iter().find(|a| a.id == picked()).cloned();

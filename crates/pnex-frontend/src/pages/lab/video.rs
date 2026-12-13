@@ -46,13 +46,9 @@ pub(super) fn VideoImport(
     let videos = use_resource(|| async {
         let filters = MediaFilters {
             kinds: vec![MediaKind::Video],
-            limit: Some(100),
             ..Default::default()
         };
-        api::media::list(&filters)
-            .await
-            .map(|p| p.results)
-            .unwrap_or_default()
+        api::media::list_all(&filters).await.unwrap_or_default()
     });
     let mut picked = use_signal(Vec::<String>::new);
     let mut from = use_signal(|| "0".to_string());

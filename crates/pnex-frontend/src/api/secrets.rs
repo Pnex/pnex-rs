@@ -21,6 +21,11 @@ pub async fn list(
     client::request(reqwest::Method::GET, &format!("/api/v1/secrets{q}"), None).await
 }
 
+/// Every secret of the org, all pages (secret pickers).
+pub async fn list_all() -> Result<Vec<OrgSecret>, ApiError> {
+    client::request_all("/api/v1/secrets").await
+}
+
 /// `POST /api/v1/secrets` — value required.
 pub async fn create(input: &OrgSecretInput) -> Result<OrgSecret, ApiError> {
     let value = serde_json::to_value(input).map_err(|e| ApiError::new(e.to_string()))?;

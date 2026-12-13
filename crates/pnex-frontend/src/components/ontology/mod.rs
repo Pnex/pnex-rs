@@ -366,45 +366,34 @@ pub fn field_errors(
 pub fn ObjectPicker(type_key: String, selected: Signal<String>) -> Element {
     let mut selected = selected;
     let tk = type_key.clone();
-    let list = use_resource(move || {
+    let first = use_resource(move || {
         let q = pnex_core::ontology::api::OntologyQuery {
             type_key: Some(tk.clone()),
-            limit: Some(500),
+            limit: Some(1),
             ..Default::default()
         };
         async move {
-            crate::api::ontology::query(&q)
-                .await
-                .map(|r| r.rows)
-                .unwrap_or_default()
+            let rows = crate::api::ontology::query(&q).await.ok()?.rows;
+            rows.into_iter().next().map(|r| r.object.id)
         }
     });
     use_effect(move || {
-        if let Some(rows) = list.read().as_ref() {
+        if let Some(Some(id)) = first.read().as_ref() {
             if selected.peek().is_empty() {
-                if let Some(first) = rows.first() {
-                    selected.set(first.object.id.clone());
-                }
+                selected.set(id.clone());
             }
         }
     });
-    let rows = list.read().clone().unwrap_or_default();
     let label = key_label(&type_key);
     rsx! {
-        label { class: "flex items-center gap-2 text-sm text-gray-700",
+        div { class: "flex items-center gap-2 text-sm text-gray-700",
             span { "{label}" }
-            select {
-                class: "px-3 py-1.5 border border-gray-300 rounded-lg text-sm bg-white",
-                "data-testid": "dashboard-object-picker",
-                onchange: move |e| selected.set(e.value()),
-                for r in rows {
-                    option {
-                        key: "{r.object.id}",
-                        value: "{r.object.id}",
-                        selected: r.object.id == selected(),
-                        "{r.object.title}"
-                    }
-                }
+            ref_search::ObjectMenu {
+                label: label.clone(),
+                types: pnex_core::ontology::TypeSet::Only(vec![type_key]),
+                value: selected(),
+                testid: "dashboard-object-picker",
+                on_pick: move |o: pnex_core::ontology::api::ObjectView| selected.set(o.id),
             }
         }
     }

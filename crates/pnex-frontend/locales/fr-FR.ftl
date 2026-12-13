@@ -1639,7 +1639,6 @@ browser-agents-mode-dedicated-x = Dédié à X
 browser-agents-mode-dedicated-youtube = Dédié à YouTube
 browser-agents-mode-dedicated-tiktok = Dédié à TikTok
 browser-missions-field-publisher = Compte de
-browser-missions-publisher-none = Personne dans l'ontologie
 browser-missions-field-publisher-help = La personne ou l'organisation derrière le compte : chaque vidéo capturée lui est liée comme éditeur.
 browser-missions-tiktok-dedicated = TikTok demande un agent navigateur dédié à TikTok (mode réglé dans l'onglet Agents navigateur).
 browser-missions-field-name = Nom

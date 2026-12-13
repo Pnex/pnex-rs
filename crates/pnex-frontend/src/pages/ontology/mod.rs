@@ -331,40 +331,6 @@ pub fn ObjectForm(
     let mut errors = use_signal(Map::<String, Value>::new);
     let def = type_view.def.clone();
     let system = def.native();
-    // `ref` choices: the live objects of each referenced type.
-    let ref_types: Vec<String> = def
-        .properties
-        .iter()
-        .filter_map(|p| match &p.kind {
-            pnex_core::ontology::PropertyKind::Ref { to_type } => Some(to_type.clone()),
-            _ => None,
-        })
-        .collect();
-    let refs = use_resource(move || {
-        let ref_types = ref_types.clone();
-        async move {
-            let mut out: std::collections::BTreeMap<String, Vec<(String, String)>> =
-                Default::default();
-            for t in ref_types {
-                let q = OntologyQuery {
-                    type_key: Some(t.clone()),
-                    limit: Some(500),
-                    ..Default::default()
-                };
-                if let Ok(r) = api::ontology::query(&q).await {
-                    out.insert(
-                        t,
-                        r.rows
-                            .into_iter()
-                            .map(|r| (r.object.id, r.object.title))
-                            .collect(),
-                    );
-                }
-            }
-            out
-        }
-    });
-    let refs = refs.read().clone().unwrap_or_default();
     let props: Vec<_> = def
         .properties
         .iter()
@@ -457,12 +423,6 @@ pub fn ObjectForm(
                 for p in props {
                     PropertyInput {
                         key: "{p.key}",
-                        refs: match &p.kind {
-                            pnex_core::ontology::PropertyKind::Ref { to_type } => {
-                                refs.get(to_type).cloned().unwrap_or_default()
-                            }
-                            _ => Vec::new(),
-                        },
                         error: errors
                             .read()
                             .get(&p.key)

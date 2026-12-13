@@ -125,10 +125,7 @@ pub fn SecretField(
         if !unnamed {
             return Vec::new();
         }
-        api::secrets::list(None, 100, 0)
-            .await
-            .map(|p| p.results)
-            .unwrap_or_default()
+        api::secrets::list_all().await.unwrap_or_default()
     });
     let initial = match &*draft.peek() {
         SecretDraft::Keep(_) | SecretDraft::Pick(_) => Mode::Show,
@@ -156,10 +153,7 @@ pub fn SecretField(
         if read_only || mode() != Mode::Pick {
             return Vec::new();
         }
-        api::secrets::list(None, 100, 0)
-            .await
-            .map(|p| p.results)
-            .unwrap_or_default()
+        api::secrets::list_all().await.unwrap_or_default()
     });
 
     let current = draft();

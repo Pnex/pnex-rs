@@ -659,20 +659,6 @@ fn SelectionBar(
     on_cancel: EventHandler<()>,
 ) -> Element {
     let mut new_name = use_signal(String::new);
-    let all = use_resource(move || async move {
-        let q = pnex_core::ontology::api::OntologyQuery {
-            type_key: Some(crate::state::roles::type_key(
-                pnex_core::ontology::roles::PERSON,
-            )),
-            limit: Some(500),
-            ..Default::default()
-        };
-        api::ontology::query(&q)
-            .await
-            .map(|r| r.rows)
-            .unwrap_or_default()
-    });
-    let rows = all.read().clone().unwrap_or_default();
     let first = spans.first().map_or(0, |s| s.start_ms);
     let last = spans.last().map_or(0, |s| s.end_ms);
     let span_text = format!(
@@ -716,18 +702,17 @@ fn SelectionBar(
                     "{name}"
                 }
             }
-            select {
-                class: "{INPUT} max-w-xs",
-                "data-testid": "media-review-person",
-                onchange: move |e| {
-                    if let Ok(id) = e.value().parse() {
+            crate::components::ontology::ref_search::ObjectMenu {
+                label: t!("media-review-other-person").to_string(),
+                types: pnex_core::ontology::TypeSet::Only(
+                    vec![crate::state::roles::type_key(pnex_core::ontology::roles::PERSON)],
+                ),
+                testid: "media-review-person",
+                on_pick: move |o: pnex_core::ontology::api::ObjectView| {
+                    if let Ok(id) = o.id.parse() {
                         on_pick.call(id);
                     }
                 },
-                option { value: "", {t!("media-review-other-person")} }
-                for r in rows {
-                    option { key: "{r.object.id}", value: "{r.object.id}", "{r.object.title}" }
-                }
             }
             input {
                 class: "{INPUT} max-w-xs",

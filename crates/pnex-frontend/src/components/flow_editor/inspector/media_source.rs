@@ -14,12 +14,10 @@ pub(super) fn MediaSourceForm(
     initial: MediaSourceConfig,
     can_write: bool,
 ) -> Element {
-    let streams_res = use_resource(move || async move {
-        api::media_streams::list(None, None)
-            .await
-            .map(|page| page.results)
-            .unwrap_or_default()
-    });
+    let streams_res =
+        use_resource(
+            move || async move { api::media_streams::list_all().await.unwrap_or_default() },
+        );
     let mut picked = use_signal(move || initial.streams.clone());
     let emit = initial.emit;
     let mut conf_raw =

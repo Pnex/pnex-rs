@@ -13,8 +13,8 @@ pub(super) fn use_subtitle_caches() {
     // fetch per editor mount (scoped task, render-safe global write).
     use_hook(|| {
         spawn(async move {
-            if let Ok(page) = api::ml_models::list(Some(100), None).await {
-                crate::state::vision::remember(&page.results);
+            if let Ok(list) = api::ml_models::list_all().await {
+                crate::state::vision::remember(&list);
             }
             // Control keys for the `control-source` subtitles (O30: the raw
             // id showed until the inspector was opened); `list` fills the

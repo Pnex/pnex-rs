@@ -592,13 +592,12 @@ fn ImportModel(on_close: Callback<()>, on_saved: Callback<()>) -> Element {
     let library = use_resource(|| async move {
         let filters = MediaFilters {
             kinds: vec![MediaKind::Model],
-            limit: Some(100),
             ..Default::default()
         };
-        api::media::list(&filters).await
+        api::media::list_all(&filters).await
     });
     let assets = match &*library.value().read() {
-        Some(Ok(p)) => p.results.clone(),
+        Some(Ok(list)) => list.clone(),
         _ => Vec::new(),
     };
     let save = move |_| {

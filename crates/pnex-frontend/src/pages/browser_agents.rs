@@ -1024,45 +1024,20 @@ fn VideosTab(reload: Signal<u32>) -> Element {
 #[component]
 fn PublisherPicker(selected: Signal<String>) -> Element {
     let mut selected = selected;
-    let objects = use_resource(|| async {
-        let mut all = Vec::new();
-        for role in [
-            pnex_core::ontology::roles::PERSON,
-            pnex_core::ontology::roles::ORGANIZATION,
-        ] {
-            let q = pnex_core::ontology::api::OntologyQuery {
-                type_key: Some(crate::state::roles::type_key(role)),
-                limit: Some(500),
-                ..Default::default()
-            };
-            if let Ok(page) = api::ontology::query(&q).await {
-                all.extend(page.rows.into_iter().map(|r| (r.object.id, r.object.title)));
-            }
-        }
-        all.sort_by_key(|a| a.1.to_lowercase());
-        all
-    });
-    let rows = objects.read().clone().unwrap_or_default();
+    let types = [
+        pnex_core::ontology::roles::PERSON,
+        pnex_core::ontology::roles::ORGANIZATION,
+    ]
+    .map(crate::state::roles::type_key)
+    .to_vec();
     rsx! {
-        div {
-            label { r#for: "mission-publisher", class: FIELD_LABEL,
-                {t!("browser-missions-field-publisher")}
-            }
-            select {
-                id: "mission-publisher",
-                class: INPUT,
-                onchange: move |e| selected.set(e.value()),
-                option { value: "", selected: selected().is_empty(),
-                    {t!("browser-missions-publisher-none")}
-                }
-                for (id, title) in rows {
-                    option {
-                        key: "{id}",
-                        value: "{id}",
-                        selected: selected() == id,
-                        "{title}"
-                    }
-                }
+        div { "data-testid": "mission-publisher",
+            span { class: FIELD_LABEL, {t!("browser-missions-field-publisher")} }
+            crate::components::ontology::ref_search::ObjectField {
+                label: t!("browser-missions-field-publisher").to_string(),
+                types: pnex_core::ontology::TypeSet::Only(types),
+                value: selected(),
+                on_change: move |id| selected.set(id),
             }
             p { class: FIELD_HELP, {t!("browser-missions-field-publisher-help")} }
         }

@@ -11,14 +11,6 @@ use pnex_core::Paginated;
 use crate::api::client;
 use crate::api::error::ApiError;
 
-/// `GET /api/v1/media/streams` — D14 envelope.
-pub async fn list(
-    limit: Option<i64>,
-    offset: Option<i64>,
-) -> Result<Paginated<MediaStream>, ApiError> {
-    list_filtered(limit, offset, None, None).await
-}
-
 /// `GET /api/v1/media/streams[?search=&label=]` — D14 envelope, narrowed by
 /// a name search and a label (D218).
 pub async fn list_filtered(

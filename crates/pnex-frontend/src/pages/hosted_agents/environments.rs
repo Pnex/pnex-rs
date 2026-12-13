@@ -39,7 +39,7 @@ pub(super) fn EnvironmentsTab(reload: Signal<u32>) -> Element {
         .value()
         .read()
     {
-        Some(Ok(p)) => p.results.iter().map(|e| e.id.clone()).collect(),
+        Some(Ok(p)) => p.iter().map(|e| e.id.clone()).collect(),
         _ => Vec::new(),
     });
     let can_write = access::can("environments:write");
@@ -57,7 +57,7 @@ pub(super) fn EnvironmentsTab(reload: Signal<u32>) -> Element {
     }
     let (state, is_empty, rows) = match &*list.value().read() {
         None => (None, false, Vec::new()),
-        Some(Ok(p)) => (Some(Ok(())), p.count == 0, p.results.clone()),
+        Some(Ok(p)) => (Some(Ok(())), p.is_empty(), p.clone()),
         Some(Err(e)) => (Some(Err(e.clone())), false, Vec::new()),
     };
     let columns = vec![
@@ -164,7 +164,6 @@ fn NewEnvironment(adding: Signal<bool>, editing: Signal<Option<String>>) -> Elem
     let registries = use_resource(move || async move { api::hosted_agents::registries().await });
     let options: Vec<(String, String)> = match &*registries.value().read() {
         Some(Ok(p)) => p
-            .results
             .iter()
             .map(|r| {
                 (
@@ -175,7 +174,7 @@ fn NewEnvironment(adding: Signal<bool>, editing: Signal<Option<String>>) -> Elem
             .collect(),
         _ => Vec::new(),
     };
-    let no_registry = matches!(&*registries.value().read(), Some(Ok(p)) if p.count == 0)
+    let no_registry = matches!(&*registries.value().read(), Some(Ok(p)) if p.is_empty())
         || matches!(&*registries.value().read(), Some(Err(_)));
     let valid = !name().trim().is_empty() && !registry().is_empty();
     rsx! {

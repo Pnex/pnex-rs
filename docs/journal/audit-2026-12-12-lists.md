@@ -5,7 +5,7 @@
 | **Demande** | Shan, 2026-12-12 : remplacer les longs menus déroulants par un champ de recherche qui montre une petite liste |
 | **Périmètre** | `crates/pnex-frontend/src` : 320 `select`, les listes de cases à cocher, les pages sans pagination |
 | **Méthode** | Lecture du code. Aucun menu n'a été testé à l'écran avec un gros volume |
-| **État** | Rien n'est corrigé. Shan a choisi de traiter ces constats plus tard (2026-12-12) |
+| **État** | L1 à L11 corrigés le 2026-12-13, avant les requêtes nommées (choix de Shan). Le reste est ouvert |
 
 La plupart des 320 menus portent des choix fixes (unités, modes, couleurs). Ils ne sont pas des constats.
 
@@ -17,8 +17,10 @@ Statuts : « ouvert », « corrigé », « rejeté ».
 
 | # | Gravité | Statut | Commit | Note |
 |---|---|---|---|---|
-| L1–L11 | À corriger | ouvert | | Des éléments manquent, sans message |
+| L1–L7 | À corriger | corrigé | ce commit | Toutes les pages sont lues, plus rien ne manque. Le menu reste long : voir L22. L1 ne coupait que si le quota de flux par org (3 par défaut) est relevé au-dessus de 10 |
+| L8–L11 | À corriger | corrigé | ce commit | Recherche côté serveur, 8 résultats (`ref_search.rs`) |
 | L12–L17 | Moyen | ouvert | | Tout est chargé, le menu devient énorme |
+| L22 | Moyen | ouvert | | Ajouté le 2026-12-13 : les menus de L1–L7 chargent tout, comme L12–L17. Il leur manque un champ de recherche |
 | L18–L21 | Moyen | ouvert | | La page affiche tout, sans pagination |
 
 ## 1. À corriger : la liste est coupée sans message

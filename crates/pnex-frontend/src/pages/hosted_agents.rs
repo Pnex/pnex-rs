@@ -362,11 +362,7 @@ fn NewAgent(adding: Signal<bool>, editing: Signal<Option<String>>) -> Element {
     let environments =
         use_resource(move || async move { api::hosted_agents::environments("", "").await });
     let options: Vec<(String, String)> = match &*environments.value().read() {
-        Some(Ok(p)) => p
-            .results
-            .iter()
-            .map(|e| (e.id.clone(), e.name.clone()))
-            .collect(),
+        Some(Ok(p)) => p.iter().map(|e| (e.id.clone(), e.name.clone())).collect(),
         _ => Vec::new(),
     };
     // D1119: the rest is set in the agent's record; the start dialog says what is missing.

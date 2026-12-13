@@ -15,12 +15,10 @@ pub(super) fn RangeUpsertForm(
     initial: RangeUpsertConfig,
     can_write: bool,
 ) -> Element {
-    let streams_res = use_resource(move || async move {
-        api::media_streams::list(None, None)
-            .await
-            .map(|page| page.results)
-            .unwrap_or_default()
-    });
+    let streams_res =
+        use_resource(
+            move || async move { api::media_streams::list_all().await.unwrap_or_default() },
+        );
     let mut config = use_signal(move || initial.clone());
     let streams = streams_res.value().read().clone().unwrap_or_default();
     let loaded = streams_res.value().read().is_some();

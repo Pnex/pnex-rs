@@ -44,13 +44,11 @@ fn text_of(v: Option<&Value>) -> String {
     }
 }
 
-/// One editable property. `refs` are the `(id, title)` choices of a
-/// `ref` property (loaded by the caller for its target type).
+/// One editable property.
 #[component]
 pub fn PropertyInput(
     def: PropertyDef,
     doc: Signal<Map<String, Value>>,
-    #[props(default)] refs: Vec<(String, String)>,
     #[props(default)] error: Option<String>,
 ) -> Element {
     let key = def.key.clone();
@@ -65,12 +63,7 @@ pub fn PropertyInput(
     rsx! {
         div { class: "min-w-0 wrap-anywhere", "data-prop": "{key}",
             label { class: "block text-xs font-medium text-gray-500 mb-1", "{label}{unit}{required}" }
-            PropertyField {
-                def: def.clone(),
-                doc,
-                current,
-                refs,
-            }
+            PropertyField { def: def.clone(), doc, current }
             if !meaning.is_empty() {
                 p { class: "mt-1 text-xs text-gray-500", "{meaning}" }
             }
@@ -86,7 +79,6 @@ fn PropertyField(
     def: PropertyDef,
     doc: Signal<Map<String, Value>>,
     current: Option<Value>,
-    refs: Vec<(String, String)>,
 ) -> Element {
     let key = def.key.clone();
     match def.kind.clone() {
@@ -138,21 +130,14 @@ fn PropertyField(
                 }
             }
         }
-        PropertyKind::Ref { .. } => {
+        PropertyKind::Ref { to_type } => {
             let value = text_of(current.as_ref());
             rsx! {
-                select {
-                    class: INPUT,
-                    onchange: move |e| set(doc, &key, Value::String(e.value())),
-                    option { value: "", "—" }
-                    for (id, title) in refs {
-                        option {
-                            key: "{id}",
-                            value: "{id}",
-                            selected: id == value,
-                            "{title}"
-                        }
-                    }
+                super::ref_search::ObjectField {
+                    label: prop_label(&def),
+                    types: pnex_core::ontology::TypeSet::Only(vec![to_type]),
+                    value,
+                    on_change: move |id| set(doc, &key, Value::String(id)),
                 }
             }
         }

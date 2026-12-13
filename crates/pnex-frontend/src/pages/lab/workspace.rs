@@ -124,12 +124,7 @@ pub fn LabProjectPage(id: String) -> Element {
     let mut suggestions = use_signal(|| (String::new(), Vec::<LabSuggestion>::new()));
     let mut model = use_signal(String::new);
     let mut suggesting = use_signal(|| false);
-    let models = use_resource(|| async {
-        api::ml_models::list(Some(100), None)
-            .await
-            .map(|p| p.results)
-            .unwrap_or_default()
-    });
+    let models = use_resource(|| async { api::ml_models::list_all().await.unwrap_or_default() });
 
     let project = use_resource({
         let pid = pid.clone();

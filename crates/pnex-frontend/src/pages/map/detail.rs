@@ -40,12 +40,9 @@ pub(super) fn PoiDetail(
     let poi_id_delete = poi_id.clone();
     let poi_id_move = poi_id.clone();
     let devices_resource = use_resource(move || async move {
-        api::devices::list(&api::devices::DeviceFilters {
-            limit: Some(100),
-            ..Default::default()
-        })
-        .await
-        .ok()
+        api::devices::list_all(&api::devices::DeviceFilters::default())
+            .await
+            .ok()
     });
 
     let poi = poi_resource.read().clone().and_then(Result::ok);
@@ -53,7 +50,6 @@ pub(super) fn PoiDetail(
         .read()
         .clone()
         .flatten()
-        .map(|p| p.results)
         .unwrap_or_default();
 
     // Single "attached objects" section: device placements (D43) first,

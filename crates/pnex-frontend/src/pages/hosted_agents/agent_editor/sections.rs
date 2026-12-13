@@ -457,16 +457,9 @@ pub(super) fn CachesSection(draft: Signal<Draft>) -> Element {
 #[component]
 pub(super) fn SkillsSection(pins: Vec<SkillPin>, on_skills: Callback<()>) -> Element {
     let skills = use_resource(move || async move {
-        api::ai_instructions::list(
-            pnex_core::ai_instructions::InstructionKind::Skill,
-            100,
-            0,
-            "",
-            "",
-        )
-        .await
-        .map(|p| p.results)
-        .unwrap_or_default()
+        api::ai_instructions::list_all(pnex_core::ai_instructions::InstructionKind::Skill)
+            .await
+            .unwrap_or_default()
     });
     let shown: Vec<(String, i32)> = pins
         .iter()

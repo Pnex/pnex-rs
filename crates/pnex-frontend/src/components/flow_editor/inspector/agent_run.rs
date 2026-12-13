@@ -57,12 +57,8 @@ pub(super) fn AgentRunForm(
     initial: AgentRunNodeConfig,
     can_write: bool,
 ) -> Element {
-    let agents = use_resource(|| async {
-        api::hosted_agents::agents(200, 0, "", "")
-            .await
-            .map(|p| p.results)
-            .unwrap_or_default()
-    });
+    let agents =
+        use_resource(|| async { api::hosted_agents::agents_all().await.unwrap_or_default() });
     let mut rule = use_signal(|| !initial.recipe_id.is_empty());
     let mut agent_id = use_signal(|| initial.agent_id.clone());
     let mut inputs = use_signal(|| initial.inputs.clone());
@@ -299,12 +295,8 @@ pub(super) fn AgentRunFinishedForm(
     initial: AgentRunFinishedConfig,
     can_write: bool,
 ) -> Element {
-    let agents = use_resource(|| async {
-        api::hosted_agents::agents(200, 0, "", "")
-            .await
-            .map(|p| p.results)
-            .unwrap_or_default()
-    });
+    let agents =
+        use_resource(|| async { api::hosted_agents::agents_all().await.unwrap_or_default() });
     let recipes = use_resource(|| async { api::site_recipes::all().await.unwrap_or_default() });
     let mut agent_id = use_signal(|| initial.agent_id.clone());
     let mut chained = use_signal(|| initial.chained_only);

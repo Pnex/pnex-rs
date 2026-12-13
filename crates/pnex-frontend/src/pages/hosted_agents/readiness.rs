@@ -194,11 +194,7 @@ fn AssignEnvironment(agent: Agent, reload: Callback<()>) -> Element {
     let environments =
         use_resource(move || async move { api::hosted_agents::environments("", "").await });
     let options: Vec<(String, String)> = match &*environments.value().read() {
-        Some(Ok(p)) => p
-            .results
-            .iter()
-            .map(|e| (e.id.clone(), e.name.clone()))
-            .collect(),
+        Some(Ok(p)) => p.iter().map(|e| (e.id.clone(), e.name.clone())).collect(),
         _ => Vec::new(),
     };
     let assign = move |_| {

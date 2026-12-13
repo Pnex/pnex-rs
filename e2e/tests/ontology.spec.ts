@@ -54,7 +54,8 @@ test.describe('ontology', { tag: ['@ontology', '@i18n'] }, () => {
     await page.getByTestId('onto-add-link').click();
     const linkForm = dialog(page, app.t('onto-add-link'));
     await linkForm.getByTestId('onto-link-type').selectOption('feeds:out');
-    await linkForm.getByTestId('onto-link-other').selectOption(line.id);
+    await linkForm.getByTestId('ref-search').fill(line.title);
+    await linkForm.getByTestId('ref-option').click();
     await linkForm.getByRole('button', { name: app.t('onto-open-link') }).click();
     const row = page.locator('[data-link="feeds"]');
     await expect(row).toContainText(`${prefix} line`);
@@ -194,8 +195,10 @@ test.describe('type dashboards', { tag: ['@ontology', '@dashboards'] }, () => {
     await app.goto(`/dashboards?id=${dash.id}`);
     const picker = page.getByTestId('dashboard-object-picker');
     await expect(picker).toBeVisible();
-    await picker.selectOption(pump.id);
-    await expect(picker).toHaveValue(pump.id);
+    await picker.getByRole('button').click();
+    await picker.getByTestId('ref-search').fill(pump.title);
+    await picker.getByTestId('ref-option').click();
+    await expect(picker).toContainText(pump.title);
     await expect(page.getByText('Temperature').first()).toBeVisible();
     await api.delete(`/dashboards/${dash.id}`).catch(() => {});
   });

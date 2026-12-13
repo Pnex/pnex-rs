@@ -59,12 +59,8 @@ fn parse_bounds(raw: &str) -> Vec<String> {
 #[component]
 pub fn RangeBarsPanel(cx: EditorCx, widget: Widget, can_write: bool) -> Element {
     let opts = widget.options.aggregate.clone().unwrap_or_default();
-    let streams = use_resource(|| async {
-        api::media_streams::list(Some(100), Some(0))
-            .await
-            .map(|p| p.results)
-            .unwrap_or_default()
-    });
+    let streams =
+        use_resource(|| async { api::media_streams::list_all().await.unwrap_or_default() });
     let streams = streams.read().clone().unwrap_or_default();
     let is_ranges = matches!(opts.buckets, WidgetBuckets::Ranges { .. });
     let (stream_id, bounds, timezone) = match &opts.buckets {
