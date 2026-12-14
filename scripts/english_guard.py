@@ -264,7 +264,8 @@ def added_lines(diff_args):
     """(path, lineno, text, prev, added) for every added and context line of
     `git diff <args>` (context lines only feed the scanner state)."""
     out = subprocess.run(
-        ["git", "diff", "-U1", "--no-color", "--no-ext-diff", *diff_args],
+        # Whole files: a block scalar may open far above the added line.
+        ["git", "diff", "-U1000000", "--no-color", "--no-ext-diff", *diff_args],
         cwd=ROOT, capture_output=True, text=True,
     ).stdout
     path, n, prev = None, 0, ""
