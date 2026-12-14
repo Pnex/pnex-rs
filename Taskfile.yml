@@ -819,6 +819,19 @@ tasks:
       - task: build:frontend:linux:e2e
       - bunx playwright test -c playwright.linux.config.ts {{.CLI_ARGS}}
 
+  # ---------- API load tests (k6/README.md) ----------
+  # Target and key from the environment: PNEX_URL, PNEX_KEY.
+
+  k6:endpoints:
+    desc: Time every read of the API, one call at a time, slowest first (k6/README.md)
+    cmds:
+      - k6 run -q k6/endpoints.js {{.CLI_ARGS}}
+
+  k6:catalog:
+    desc: Load of clients reading a whole catalogue at start — TYPE=<object type> CLIENTS=5 (k6/README.md)
+    cmds:
+      - k6 run k6/catalog.js {{.CLI_ARGS}}
+
   lint:
     desc: Clippy on the whole workspace
     deps: [css:ensure]
