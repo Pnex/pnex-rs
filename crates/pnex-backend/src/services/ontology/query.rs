@@ -307,6 +307,7 @@ pub async fn run(
         mut sql,
         with,
         last,
+        source,
         title_hidden,
         ..
     } = plan(db, org_id, q, hide.clone()).await?;
@@ -314,15 +315,11 @@ pub async fn run(
     let offset = q.offset.unwrap_or(0);
     let backend = sea_orm::DatabaseBackend::Postgres;
 
-    let count = db
-        .query_one_raw(Statement::from_sql_and_values(
-            backend,
-            format!("WITH {with} SELECT count(*)::bigint AS n FROM {last}"),
-            sql.params.clone(),
-        ))
-        .await?
-        .and_then(|r| r.try_get::<i64>("", "n").ok())
-        .unwrap_or(0);
+    let count_all = Statement::from_sql_and_values(
+        backend,
+        format!("WITH {with} SELECT count(*)::bigint AS n FROM {last}"),
+        sql.params.clone(),
+    );
     let dir = if q.descending { "DESC" } else { "ASC" };
     // A hidden value sorts as absent (D443).
     let mut unless = |col: String, hidden: Vec<String>| {
@@ -349,13 +346,36 @@ pub async fn run(
     };
     let lim = sql.bind(limit as i64);
     let off = sql.bind(offset as i64);
-    let rows = objects::Model::find_by_statement(Statement::from_sql_and_values(
-        backend,
-        format!("WITH {with} SELECT * FROM {last} ORDER BY {order} LIMIT {lim} OFFSET {off}"),
-        sql.params,
-    ))
-    .all(db)
-    .await?;
+    // A traversal costs more than its page: walk it once for the page and the
+    // count, on ids, then read the whole rows of the page only. A plain
+    // selection counts and pages faster apart, each from an index.
+    let traversed = !q.traverse.is_empty();
+    let page = if traversed {
+        format!(
+            "WITH {with}, page AS MATERIALIZED (\
+               SELECT id AS page_id, count(*) OVER () AS total FROM {last} \
+               ORDER BY {order} LIMIT {lim} OFFSET {off}) \
+             SELECT o.*, total FROM page JOIN {source} o ON o.id = page_id ORDER BY {order}"
+        )
+    } else {
+        format!("WITH {with} SELECT * FROM {last} ORDER BY {order} LIMIT {lim} OFFSET {off}")
+    };
+    let found = db
+        .query_all_raw(Statement::from_sql_and_values(backend, page, sql.params))
+        .await?;
+    let count = match found.first() {
+        Some(r) if traversed => r.try_get("", "total")?,
+        None if traversed && offset == 0 => 0,
+        // A page past the end has no row to carry the total.
+        _ => match db.query_one_raw(count_all).await? {
+            Some(r) => r.try_get("", "n")?,
+            None => 0,
+        },
+    };
+    let rows = found
+        .iter()
+        .map(|r| objects::Model::from_query_result(r, ""))
+        .collect::<std::result::Result<Vec<_>, _>>()?;
 
     let mut ids = if q.with_external_ids {
         let ids: Vec<uuid::Uuid> = rows.iter().map(|o| o.id).collect();
@@ -394,6 +414,8 @@ pub(super) struct Plan {
     pub(super) with: String,
     /// The CTE holding the selected objects.
     pub(super) last: String,
+    /// What the CTEs read objects from: the table, or its replay at `as_of`.
+    source: String,
     /// Placeholder of the query's instant.
     pub(super) at: String,
     title_hidden: Vec<String>,
@@ -565,11 +587,13 @@ pub(super) async fn plan(
             Direction::Out => ("source_object_id", "target_object_id"),
             Direction::In => ("target_object_id", "source_object_id"),
         };
+        // `IN`, not a join with `DISTINCT`: an object reached twice is one row
+        // without comparing whole rows, their jsonb included.
         ctes.push(format!(
-            "h{n} AS (SELECT DISTINCT o.* FROM h{i} h \
+            "h{n} AS (SELECT o.* FROM {source} o WHERE o.id IN (\
+               SELECT e.{to} FROM h{i} h \
                JOIN resource_edges e ON e.{from} = h.id AND e.org_id = {org} AND e.relation = {rel} \
-                 AND {ev} \
-               JOIN {source} o ON o.id = e.{to} AND {ov}{last})",
+                 AND {ev}) AND {ov}{last})",
             n = i + 1,
             ev = match q.as_of.is_some() {
                 true => known_link("e", &at, &valid),
@@ -598,6 +622,7 @@ pub(super) async fn plan(
         sql,
         with: ctes.join(", "),
         last,
+        source,
         at,
         title_hidden,
     })

@@ -386,6 +386,19 @@ async fn a_path_from_too_many_starts_still_walks() {
         assert_eq!(path.len(), 3, "{p}");
         assert_eq!(path[1]["title"], "Hub");
         assert_eq!(path[2]["title"], "End");
+        // A traversal reaches the hub 501 times: one row, one in the count.
+        let (st, r) = call(&server, "POST", "/api/v1/ontology/query", &env.alice, org, Some(json!({"type_key": "pump", "traverse": [{"link_type": "backup_of"}]}))).await;
+        assert_eq!((st, r["count"].as_i64(), r["rows"].as_array().map(Vec::len)), (200, Some(1), Some(1)), "{r}");
+        assert_eq!(r["rows"][0]["object"]["title"], "Hub", "{r}");
+        // Back from the hub: each page in title order, the same count on all, even past the end.
+        let mut seen = vec![];
+        for offset in [0, 200, 400, 600] {
+            let (_, r) = call(&server, "POST", "/api/v1/ontology/query", &env.alice, org, Some(json!({"ids": [hub], "traverse": [{"link_type": "backup_of", "direction": "in"}], "limit": 200, "offset": offset}))).await;
+            assert_eq!(r["count"], 501, "offset {offset}: {r}");
+            seen.extend(r["rows"].as_array().unwrap().iter().map(|r| r["object"]["title"].as_str().unwrap().to_string()));
+        }
+        assert_eq!(seen.len(), 501);
+        assert!(seen.is_sorted_by(|a, b| a < b), "ordered across pages, nothing twice");
     })
     .await;
 }
