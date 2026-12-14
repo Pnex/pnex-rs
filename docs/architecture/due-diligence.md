@@ -237,9 +237,9 @@ types: [fiscal_period, third_party, financial_debt, asset]
 link_types: [exercice_de, client_de, fournisseur_de, emprunte_a, garantit, detient]
 ---
 key: due_diligence
-requires: [finance]
+requires: [finance, contracts]   # contracts carries contract and contract_clause (crm.md D1248)
 extends: [{ type: case }]
-types: [contract, clause, litigation, insolvency_event, red_flag]
+types: [litigation, insolvency_event, red_flag]
 link_types: [analyse, partie_a, contient, concerne]
 extractors: [liasse, financial_statements, hr_report, contract]
 ```

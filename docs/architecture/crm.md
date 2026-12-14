@@ -1,10 +1,10 @@
 # Suivi commercial : comptes, données personnelles et pack `crm`
 
-Décisions D329–D343, D442–D452, D514–D517, D522, D537–D539, D590, D591, D610, D611, D721–D727, D779, D976–D977, D1147. Liens : `ontology.md` (D176–D191, D368 réglages de pack, D370 libellés), `partners.md` (D300–D316 : imports, clé naturelle, vue Hiérarchie, crawl, preuves), `browser-agents.md` (D254–D284), `agents.md` (D780–D790, recherche d'une personne D788), `pipelines.md` (D972–D973 pack `watch`, D996–D999), `operational-platform.md` (D998), `iam.md` (D296, D298), `proposals.md` (D367, D371–D377), `mail.md` (D453–D462, D518–D521), `viz.md` §3.5 (calculs sur des objets, D579–D588), `app-builder.md` (D506–D513), `cases.md` (chemins K51), `labor-market.md`.
+Décisions D329–D343, D442–D452, D514–D517, D522, D537–D539, D590, D591, D610, D611, D721–D727, D779, D976–D977, D1147, D1248–D1251. Liens : `ontology.md` (D176–D191, D368 réglages de pack, D370 libellés), `partners.md` (D300–D316 : imports, clé naturelle, vue Hiérarchie, crawl, preuves), `browser-agents.md` (D254–D284), `agents.md` (D780–D790, recherche d'une personne D788), `pipelines.md` (D972–D973 pack `watch`, D996–D999), `operational-platform.md` (D998), `iam.md` (D296, D298), `proposals.md` (D367, D371–D377), `mail.md` (D453–D462, D518–D521), `viz.md` §3.5 (calculs sur des objets, D579–D588), `app-builder.md` (D506–D513), `cases.md` (chemins K51), `labor-market.md`.
 
 ## 1. Résumé
 
-Le suivi commercial couvre un compte de la liste cible au contrat, dans le même graphe que l'ontologie. Le pack `prospecting_b2b` montre un compte comme un réseau daté : groupe, filiales, sites, contacts, recommandations et signaux. Le pack `crm` ajoute les pistes, les opportunités, les activités, les relances, les devis et les factures, avec une application et ses tableaux de bord. Le noyau donne seulement des briques génériques : classification, masquage, effacement, opposition, couleurs, couverture, historique d'étape. La plateforme prépare les textes. Un humain envoie, décide et valide.
+Le suivi commercial couvre un compte de la liste cible au contrat, dans le même graphe que l'ontologie. Le pack `prospecting_b2b` montre un compte comme un réseau daté : groupe, filiales, sites, contacts, recommandations et signaux. Le pack `crm` ajoute les pistes, les opportunités, les activités, les relances, les devis et les factures, avec une application et ses tableaux de bord. Le pack `contracts` ajoute les contrats signés, leurs clauses et les licences de chaque site. Le noyau donne seulement des briques génériques : classification, masquage, effacement, opposition, couleurs, couverture, historique d'étape. La plateforme prépare les textes. Un humain envoie, décide et valide.
 
 ## 2. Concepts
 
@@ -22,6 +22,10 @@ Le suivi commercial couvre un compte de la liste cible au contrat, dans le même
 - **Opportunité** (`opportunity`) : une affaire suivie avec un compte, de `discovery` à `won` ou `lost`.
 - **Activité** (`activity`) : ce qui est fait ou à faire (appel, mail, rendez-vous, message réseau, note, tâche).
 - **Plan de relance** : les objets `follow_up_step` de l'org (jour, nature, consigne).
+- **Contrat** (`contract`) : un accord commercial signé avec un client. Un **contrat-cadre** couvre plusieurs licences et plusieurs contrats.
+- **Clause** (`contract_clause`) : une condition convenue, avec ses mots exacts.
+- **Licence** (`customer_license`) : le droit d'un site client d'utiliser le produit, pour une période et un nombre d'utilisateurs.
+- **Environnement client** (`customer_environment`) : une installation du produit. Elle porte une ou plusieurs licences.
 - **Effacement** : retrait des données personnelles d'un objet, qui reste en **coquille** en lecture seule.
 - **Opposition** : refus de prospection d'une personne, gardé en empreintes dans la liste `prospecting_oppositions`.
 - **Point de contact** (`contact_point`) : une propriété qui atteint une personne (adresse, téléphone, URL de profil).
@@ -79,6 +83,8 @@ flowchart BT
   pbfr --> pb
   crm --> pb
   crm --> watch
+  ct[contracts]
+  ct --> crm
 ```
 
 Le socle `companies` vaut pour tout pays (D343) : pays ISO 3166-1, LEI, classe NACE, effectif minimum et maximum, `subsidiary_of`, hiérarchie `group`. Une couche pays ajoute sa clé, ses codes et son registre. Son import remplit aussi les champs communs (NAF vers NACE, tranche vers effectif). Une clé passe d'une couche pays au socle à la mise à jour (`hands_over`), sans perte. Un pays sans couche utilise GLEIF, Wikidata, la saisie ou un fichier.
@@ -358,7 +364,69 @@ stateDiagram-v2
 
 L'outil de facturation de l'org émet la facture légale (D516). PNeX suit le numéro, les montants et les dates. Un devis (`quote` : `draft`, `sent`, `accepted`, `refused`, `expired`) peut naître dans PNeX par le modèle `quote_sheet`. Le flow `quotes and invoices due` (D517) marque un devis `sent` expiré et une facture en retard. Il crée une tâche par facture en retard (`ref` `invoice:<id>:overdue`). Rien ne lie devis, facture et étape : un devis accepté ne fait pas gagner l'opportunité.
 
-### 3.11 Données personnelles
+### 3.11 Contrats, clauses et licences
+
+Le pack `contracts` suit ce que le client a signé et ce que la signature ouvre (D1248).
+
+```mermaid
+classDiagram
+  class Contract
+  class Clause
+  class License
+  class Environment
+  class Organization
+  class MapPin
+  class Person
+  Contract --> Organization : contract_with
+  Contract --> Contract : under_contract
+  License --> Contract : under_contract
+  Clause --> Contract : clause_of
+  Clause --> License : clause_of
+  License --> Organization : license_to
+  License --> MapPin : license_at
+  License --> Environment : hosted_on
+  License --> Person : license_managed_by
+  Person --> License : license_user_contact, license_payer_contact
+```
+
+**Deux fins** (D1249). `access_end_on` est le dernier jour d'accès, réglé dans le produit. `contract_end_on` est le dernier jour convenu avec le client. Le flow « ends that differ » écrit `dates_differ` quand les deux fins sont connues et différentes.
+
+```mermaid
+stateDiagram-v2
+  [*] --> planned
+  planned --> active
+  active --> expired : access_end_on passée (flow)
+  expired --> active : renouvelée (personne)
+  active --> closed : accès retiré (personne)
+  expired --> closed : accès retiré (personne)
+  closed --> [*]
+```
+
+**Rappels** (D1251). Chaque matin, le flow « renewals and notices due » lit les licences actives dont une fin arrive dans les 60 jours. Il crée une activité `task` sur le compte, une fois par couple de fins (`license:<id>:<fin d'accès>:<fin au contrat>`). Il fait de même 30 jours avant `notice_by`, le dernier jour de préavis d'un contrat actif. Il ne renouvelle rien et ne coupe aucun accès.
+
+**Lecture des clauses** (D1250) :
+
+```mermaid
+sequenceDiagram
+  actor P as Personne
+  participant F as Flow
+  participant L as LLM de l'org
+  P->>F: Lire les clauses (contrat)
+  F->>F: texte du document signé, en parties
+  F->>L: une partie
+  L-->>F: nature, en bref, mots exacts
+  F->>F: écarte les mots absents du document
+  F-->>P: clauses à valider
+  P->>F: accepte, corrige ou rejette
+```
+
+Une partie fait 50 000 caractères au plus. Un document fait 200 000 caractères au plus, la limite du nœud `document_text`. Une clause déjà décidée n'est jamais proposée à nouveau. Un PDF scanné n'a pas de texte : ses clauses se saisissent à la main.
+
+**Import** « Licenses (file) » : une ligne par licence. Le compte, le site et les personnes y sont nommés par leur identifiant d'objet. Un nom de fichier (« Acme Lyon ») ne désigne pas un compte de façon sûre.
+
+**Danger :** ne jamais écrire un mot de passe dans un environnement client ni dans une licence. Toute personne qui lit l'ontologie le verrait. Le mot de passe reste dans un coffre.
+
+### 3.12 Données personnelles
 
 `PropertyDef.classification` et `ObjectTypeDef.title_classification` prennent `public`, `internal` (défaut), `personal` ou `sensitive` (D442). Deux permissions de lecture masquent les valeurs (D443) :
 
@@ -394,7 +462,7 @@ flowchart TD
 
 Un membre garde la main : la saisie et la réponse à quelqu'un qui écrit restent possibles. L'empreinte est une pseudonymisation salée par l'id de l'org, sans clé secrète. PNeX ne génère pas le registre des traitements : l'org le tient pour tous ses outils.
 
-### 3.12 Tableaux de bord
+### 3.13 Tableaux de bord
 
 L'application « Suivi commercial » du pack `crm` porte les écrans Pipeline, Chiffres, Résultats, Prévision, Passage par étape, Prospection, Salons, Opportunité, Pistes, Activités, Devis et factures. Ils utilisent le moteur d'agrégats (D580, D584).
 
@@ -437,6 +505,8 @@ La période de l'écran Résultats est un filtre de session (D509, 365 jours par
 12. Les sources GLEIF, Wikidata, BODACC, GDELT et le registre doivent passer la garde de sortie réseau (R8).
 13. Chaque route doit prendre l'org du principal (R1) et figurer au registre IAM (R2).
 14. Une lecture de communication doit passer par une proposition. Elle doit concerner seulement un participant du côté `customer` (D1147).
+15. Une clause lue par un LLM doit citer des mots présents dans le document, et doit passer par une proposition (D1250).
+16. Le pack `contracts` ne doit ni renouveler une licence, ni couper un accès (D1251).
 
 ## 5. Décisions
 
@@ -494,6 +564,10 @@ La période de l'écran Résultats est un filtre de session (D509, 365 jours par
 | D977 | État de relation et règle `connections_capture` | gardée avec D976 ; la règle devient un pipeline de pack (PE5.4) |
 | D1154 | Journal O2 d'un objet effacé (ex-Q-CRM1) | pas de purge avant la rétention ; choix de Shan du 2026-12-10 |
 | D1155 | Titres `personal` dans le graphe et les chemins (ex-Q-CRM2) | masquage actuel tenu jusqu'à la visibilité par objet (I5) ; choix de Shan du 2026-12-10 |
+| D1248 | Pack `contracts` | au-dessus de `crm` ; `contract` et `contract_clause` partagés avec `due-diligence.md` ; `customer_license` et `customer_environment` distincts de `license` et `environment` (`software-delivery.md`) |
+| D1249 | Deux fins d'une licence | fin d'accès et fin au contrat, écart écrit par un flow |
+| D1250 | Clauses lues dans le document signé | demandées par une personne, mots vérifiés dans le document, toujours proposées |
+| D1251 | Renouvellements | rappels seulement : 60 jours avant une fin, 30 jours avant un préavis |
 
 ## 6. Interfaces
 
@@ -511,12 +585,12 @@ Routes (sous `/api/v1`) :
 | `GET`/`PUT /extension/people/{id}/connection`, `GET`/`POST …/connections-captures` | `extension:read` / `extension:write` | D976–D977 |
 | `GET`/`PUT /extension/connection-shares/{network}` | `ontology:read` / `ontology:write` | partage des relations du membre (D999) |
 
-- **Packs** : `crates/pnex-backend/packs/{companies,companies_fr,prospecting_b2b,prospecting_b2b_fr,crm}.yaml`. Pipelines dans `packs/prospecting_b2b/pipelines/` et `packs/prospecting_b2b_fr/pipelines/`.
+- **Packs** : `crates/pnex-backend/packs/{companies,companies_fr,prospecting_b2b,prospecting_b2b_fr,crm,contracts}.yaml`. Pipelines dans `packs/prospecting_b2b/pipelines/` et `packs/prospecting_b2b_fr/pipelines/`.
 - **Noyau** : `pnex_core::{fold, org_resolve, browser_agent}`, `ontology::{schema, page_render, aggregate, flow, api}`.
 - **Backend** : `services/ontology/{redact, erase, opposition, transitions, changes}.rs`, `services/profiles.rs`, `services/org_resolve.rs`, `services/network_connections.rs`, `services/connection_shares.rs`.
 - **Tables** : `objects.erased_at` (migration 000057), `prospecting_oppositions` (000041), `network_connections` (000152), `connection_shares` (000165). Stream O2 `object_transitions`.
 - **Erreurs** : `prospecting-opposed`, `ontology-erased`, `ext-target-not-profile`, `ext-profile-daily-cap`, `ext-target-not-people-page`, `ext-people-daily-cap`, `ext-login-required`, `ext-challenge`, `ext-connections-hidden`.
-- **Assistant** : fiches `assistant-kb/sales-follow-up.md`, `personal-data.md`, `company-groups.md`, `profile.md`.
+- **Assistant** : fiches `assistant-kb/sales-follow-up.md`, `contracts-licenses.md`, `personal-data.md`, `company-groups.md`, `profile.md`.
 - **Tests** : `tests/crm.rs`, `tests/personal_data.rs`, `tests/partner_watch.rs`, `tests/org_resolve.rs`, `tests/extension.rs`, `tests/mail.rs`, `pnex-node-starlark/tests/pack_rules.rs`, `e2e/tests/crm.spec.ts`.
 
 ## 7. Reste à faire

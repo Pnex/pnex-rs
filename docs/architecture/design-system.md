@@ -313,6 +313,10 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Mot métier défini une fois pour l'org ; leur ensemble (catalog.md) | Terme ; « Glossaire » | Term ; « Glossary » | pas « étiquette », pas « classe » |
 | Ce que veut dire un type, une propriété ou un type de lien (ontology.md D1220) | Définition | Definition | pas « description du champ », pas « aide » |
 | Personne ou unité organisationnelle qui répond d'une Table (catalog.md) | Responsable | Steward | pas « propriétaire » (= rôle de l'org) |
+| Accord commercial signé avec un client (crm.md D1248) | Contrat | Contract | pas « contrat de données » (= engagement sur une Table) |
+| Condition convenue dans un contrat, avec ses mots exacts (crm.md D1248) | Clause | Clause | pas « condition » |
+| Droit d'un site client d'utiliser le produit (crm.md D1248) | Licence | License | pas « abonnement » (= nature d'un contrat) |
+| Installation du produit qui sert des clients (crm.md D1248) | Environnement client | Customer environment | pas « environnement » seul (= environnement d'agent, cible de déploiement) |
 | Engagement versionné sur une Table (catalog.md D1198) | Contrat de données | Data contract | pas « contrat » seul (= accord commercial) |
 | Suivi d'un contrôle en échec (catalog.md D1194) | Incident de données | Data incident | pas « incident » seul (= exploitation, it-operations.md) |
 | Avis daté d'une personne qui recommande une Table (catalog.md D1198) | Certification | Certification | pas « validation » (= proposition) |

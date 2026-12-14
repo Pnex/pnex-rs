@@ -15,6 +15,7 @@ fn pack_function(
         PRESENCE,
         PROSPECTING_FR,
         CRM,
+        CONTRACTS,
         MAINTENANCE,
     ]
     .iter()
@@ -48,6 +49,7 @@ const PROSPECTING: &str = include_str!("../../pnex-backend/packs/prospecting_b2b
 const PRESENCE: &str = include_str!("../../pnex-backend/packs/web_presence.yaml");
 const PROSPECTING_FR: &str = include_str!("../../pnex-backend/packs/prospecting_b2b_fr.yaml");
 const CRM: &str = include_str!("../../pnex-backend/packs/crm.yaml");
+const CONTRACTS: &str = include_str!("../../pnex-backend/packs/contracts.yaml");
 const MAINTENANCE: &str = include_str!("../../pnex-backend/packs/maintenance.yaml");
 
 /// The `code: |` block of the `quali_watch` function `name`.
@@ -2212,4 +2214,159 @@ fn communication_labels_follow_the_scores() {
         r["payload"],
         json!({"base": "harmonizer", "disc_style": "dominance"})
     );
+}
+
+/// `contracts` « renewals and notices due » (crm.md D1251): one reminder per
+/// pair of ends, the license expired only once its access is over.
+#[test]
+fn a_license_close_to_its_end_is_reminded_and_expires_after_it() {
+    let code = code_in(CONTRACTS, "ct_license_due");
+    let run = |payload: serde_json::Value| {
+        let msg = json!({
+            "payload": payload, "object": {"id": "l1", "title": "Acme · Lyon"}, "today": "2026-12-14",
+            "links": {"license_to": [{"direction": "out", "other": {"id": "g1"}}]}
+        });
+        execute(&code, &msg, 2000).unwrap().return_json
+    };
+
+    let r = run(
+        json!({"access_end_on": "2026-12-31", "contract_end_on": "2027-05-31", "users_max": 50}),
+    )
+    .unwrap();
+    assert_eq!(r[0]["payload"]["ref"], "license:l1:2026-12-31:2027-05-31");
+    assert_eq!(
+        r[0]["payload"]["content"],
+        "License Acme · Lyon: access ends on 2026-12-31, contract ends on 2027-05-31, 50 users at most. Renew it or close it."
+    );
+    assert_eq!(r[0]["about"], json!(["g1"]));
+    assert!(r[1].is_null(), "still open: {r}");
+
+    // The last day itself still gives access.
+    let r = run(json!({"access_end_on": "2026-12-14", "users_unlimited": true, "users_max": 10}))
+        .unwrap();
+    assert!(r[1].is_null(), "{r}");
+    assert!(
+        r[0]["payload"]["content"]
+            .as_str()
+            .unwrap()
+            .contains("unlimited users"),
+        "{r}"
+    );
+
+    let r = run(json!({"access_end_on": "2026-12-13"})).unwrap();
+    assert_eq!(
+        r[1],
+        json!({"payload": {"state": "expired"}, "object_id": "l1"})
+    );
+
+    // A contract that is over does not cut an access that goes on.
+    let r = run(json!({"contract_end_on": "2026-03-31", "access_end_on": "2026-12-31"})).unwrap();
+    assert!(r[1].is_null(), "{r}");
+    assert!(run(json!({})).is_none_or(|r| r.is_null()));
+}
+
+#[test]
+fn a_notice_is_reminded_and_different_ends_are_said_once() {
+    let msg = json!({
+        "payload": {"notice_by": "2026-12-20", "end_on": "2027-03-31", "renewal": "tacit"},
+        "object": {"id": "c1", "title": "Acme framework"}, "today": "2026-12-14",
+        "links": {"contract_with": [{"direction": "out", "other": {"id": "g1"}}]}
+    });
+    let r = execute(&code_in(CONTRACTS, "ct_notice_due"), &msg, 2000)
+        .unwrap()
+        .return_json
+        .unwrap();
+    assert_eq!(r["payload"]["ref"], "contract:c1:notice:2026-12-20");
+    assert_eq!(r["payload"]["due_on"], "2026-12-20");
+    assert_eq!(r["about"], json!(["g1"]));
+
+    let dates = |payload: serde_json::Value| {
+        let msg = json!({"payload": payload, "object": {"id": "l1", "title": "L"}});
+        execute(&code_in(CONTRACTS, "ct_dates"), &msg, 2000)
+            .unwrap()
+            .return_json
+            .filter(|r| !r.is_null())
+    };
+    let differ = json!({"access_end_on": "2026-09-30", "contract_end_on": "2027-05-31"});
+    assert_eq!(dates(differ).unwrap()["payload"]["dates_differ"], true);
+    assert!(dates(json!({"access_end_on": "2026-09-30", "contract_end_on": "2027-05-31", "dates_differ": true})).is_none());
+    assert_eq!(
+        dates(json!({"access_end_on": "2026-09-30", "contract_end_on": "2026-09-30", "dates_differ": true})).unwrap()["payload"]["dates_differ"],
+        false
+    );
+    assert!(
+        dates(json!({"access_end_on": "2026-09-30"})).is_none(),
+        "one end unknown: they do not differ"
+    );
+}
+
+/// `contracts` « clauses of a document » (crm.md D1250): only words that are
+/// in the document become a clause.
+#[test]
+fn a_clause_is_kept_only_with_the_words_of_the_document() {
+    let long = "x".repeat(120_000);
+    let text = format!("Article 1\n\n{long}\n\nArticle 2");
+    let parts = execute(
+        &code_in(CONTRACTS, "ct_parts"),
+        &json!({"payload": {"text": text}, "contract": {"id": "c1", "title": "Acme framework"}}),
+        5000,
+    )
+    .unwrap()
+    .return_json
+    .unwrap();
+    let parts: Vec<&str> = parts["payload"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| p["text"].as_str().unwrap())
+        .collect();
+    assert!(
+        parts.iter().all(|p| p.len() <= 50_000),
+        "{:?}",
+        parts.iter().map(|p| p.len()).collect::<Vec<_>>()
+    );
+    assert_eq!(
+        parts.concat().matches('x').count(),
+        120_000,
+        "nothing is lost"
+    );
+    assert!(parts[0].starts_with("Article 1") && parts[parts.len() - 1].ends_with("Article 2"));
+
+    let source = "Either party may terminate this agreement\nwith a notice of three (3) months.\nThe number of users is unlimited the first year.";
+    let answer = "notice | 3 months | Either party may terminate this agreement with a notice of three (3) months.\n\
+                  users | unlimited | The number of users is unlimited for ever.\n\
+                  - users | none | \"The number of users is unlimited the first year.\"\n\
+                  gift | free | The number of users is unlimited the first year.\n\
+                  none";
+    let r = execute(
+        &code_in(CONTRACTS, "ct_clauses"),
+        &json!({"payload": {"text": answer}, "source": source, "contract": {"id": "c1", "title": "Acme framework"}, "ai": {"model": "m"}}),
+        2000,
+    )
+    .unwrap()
+    .return_json
+    .unwrap();
+    let got = r["payload"].as_array().unwrap();
+    assert_eq!(
+        got.len(),
+        2,
+        "made-up words and unknown kinds are dropped: {r}"
+    );
+    assert_eq!(got[0]["properties"]["value"], "3 months");
+    assert_eq!(got[1]["properties"]["kind"], "users");
+    assert!(got[1]["properties"].get("value").is_none());
+
+    let one = execute(
+        &code_in(CONTRACTS, "ct_clause"),
+        &json!({"payload": got[0], "contract": r["contract"], "ai": r["ai"]}),
+        2000,
+    )
+    .unwrap()
+    .return_json
+    .unwrap();
+    assert_eq!(
+        one["links"],
+        json!([{"link_type": "clause_of", "target_id": "c1"}])
+    );
+    assert_eq!(one["ai"]["model"], "m");
 }

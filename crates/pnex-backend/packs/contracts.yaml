@@ -1,0 +1,643 @@
+# Pack "Contracts and licenses" (crm.md D1248–D1251): what a customer signed and what
+# it opens: the contract and its clauses, the licenses of each site with their dates and
+# number of users, the environments that host them. Accounts, sites, people, activities and
+# invoices are those of the packs below (`crm` and what it builds on): nothing is copied.
+# The key of a license is `customer_license` and that of an environment is
+# `customer_environment`: `license` (the terms of a software component) and `environment`
+# (a deployment target) are kept for the software delivery pack (software-delivery.md §6).
+# A license has two ends (D1249): the day the access stops and the day the contract says.
+# They may differ; a flow says so in `dates_differ`, nobody has to compare them.
+# Clauses are read from the signed document by the org's LLM (D1250): each one is proposed
+# with its exact words, checked against the document, and waits for a person.
+# Nothing is renewed, closed or cut by the pack: it writes reminders (D1251).
+key: contracts
+name: Contracts and licenses
+names: {fr: "Contrats et licences"}
+version: "1.0.0"
+requires: [crm]
+description: "The contracts signed with customers and their clauses, the licenses of each site with their dates and number of users, the environments that host them. Questions: which licenses end in the next two months? Which contracts renew tacitly? Who pays for the license of this site? Which licenses are on this environment?"
+descriptions: {fr: "Les contrats signés avec les clients et leurs clauses, les licences de chaque site avec leurs dates et leur nombre d'utilisateurs, les environnements qui les hébergent. Questions : quelles licences se terminent dans les deux mois ? Quels contrats ont une reconduction tacite ? Qui paie la licence de ce site ? Quelles licences sont sur cet environnement ?"}
+types:
+  - key: contract
+    name: Contract
+    names: {fr: "Contrat"}
+    description: "A commercial agreement signed with a customer. A framework contract may cover several licenses and several contracts. It is not the quote, nor the invoice."
+    descriptions: {fr: "Un accord commercial signé avec un client. Un contrat-cadre peut couvrir plusieurs licences et plusieurs contrats. Ce n'est ni le devis, ni la facture."}
+    icon: file-text
+    properties:
+      - { key: ref, name: Number, names: {fr: "Numéro"}, kind: text, max_len: 64, required: true, unique: true }
+      - key: kind
+        name: Kind
+        names: {fr: "Nature"}
+        kind: enum
+        values: [framework, subscription, partnership, other]
+        labels: {framework: {fr: "Contrat-cadre", en: "Framework"}, subscription: {fr: "Abonnement", en: "Subscription"}, partnership: {fr: "Partenariat", en: "Partnership"}, other: {fr: "Autre", en: "Other"}}
+      - key: state
+        name: State
+        names: {fr: "État"}
+        description: "Set by a person. A contract past its end stays active until someone says it is over: it may have been renewed."
+        descriptions: {fr: "Choisi par une personne. Un contrat dont la fin est passée reste actif tant que personne ne le dit terminé : il a pu être reconduit."}
+        kind: enum
+        values: [draft, active, ended]
+        labels: {draft: {fr: "Brouillon", en: "Draft"}, active: {fr: "Actif", en: "Active"}, ended: {fr: "Terminé", en: "Ended"}}
+        colors: { draft: gray, active: green, ended: gray }
+        required: true
+      - { key: signed_on, name: Signed on, names: {fr: "Signé le"}, kind: date }
+      - { key: start_on, name: Start, names: {fr: "Début"}, kind: date }
+      - { key: end_on, name: End, names: {fr: "Fin"}, description: "End of the current term of the contract. After a renewal, the end of the new term.", descriptions: {fr: "Fin de la période en cours du contrat. Après une reconduction, la fin de la nouvelle période."}, kind: date }
+      - key: renewal
+        name: Renewal
+        names: {fr: "Reconduction"}
+        description: "What happens at the end: tacit renews unless someone gives notice, express needs a new agreement, none stops."
+        descriptions: {fr: "Ce qui se passe à la fin : tacite reconduit sauf préavis, expresse demande un nouvel accord, aucune arrête le contrat."}
+        kind: enum
+        values: [tacit, express, none]
+        labels: {tacit: {fr: "Tacite", en: "Tacit"}, express: {fr: "Expresse", en: "Express"}, none: {fr: "Aucune", en: "None"}}
+      - { key: notice_by, name: Give notice by, names: {fr: "Préavis avant le"}, description: "Last day to give notice, worked out by a person from the notice clause and the end. A reminder comes 30 days before.", descriptions: {fr: "Dernier jour pour donner le préavis, calculé par une personne depuis la clause de préavis et la fin. Un rappel arrive 30 jours avant."}, kind: date }
+      - { key: amount, name: Amount excl. tax, names: {fr: "Montant HT"}, description: "Amount of one term of the contract, without tax.", descriptions: {fr: "Montant d'une période du contrat, hors taxes."}, kind: money }
+      - { key: document, name: Signed document, names: {fr: "Document signé"}, description: "The document of the library that holds the signed text. The clauses are read from it.", descriptions: {fr: "Le document de la médiathèque qui porte le texte signé. Les clauses y sont lues."}, kind: ref, to_type: media_asset }
+      - { key: note, name: Note, names: {fr: "Note"}, kind: text, max_len: 4000 }
+    actions:
+      - key: read_clauses
+        name: Read the clauses
+        names: {fr: "Lire les clauses"}
+  - key: contract_clause
+    name: Clause
+    names: {fr: "Clause"}
+    description: "One term agreed with a customer, with its exact words. It belongs to a contract, or to one license when it only concerns that one."
+    descriptions: {fr: "Une condition convenue avec un client, avec ses mots exacts. Elle appartient à un contrat, ou à une licence si elle ne concerne qu'elle."}
+    icon: book
+    properties:
+      - { key: ref, name: Key, names: {fr: "Clé"}, description: "Technical key written by the flow that reads the document. Leave it empty for a clause entered by hand.", descriptions: {fr: "Clé technique écrite par le flow qui lit le document. La laisser vide pour une clause saisie à la main."}, kind: text, max_len: 255, unique: true }
+      - key: kind
+        name: Kind
+        names: {fr: "Nature"}
+        kind: enum
+        values: [term, renewal, notice, termination, users, price, price_revision, payment, availability, support, data, confidentiality, liability, other]
+        labels: {term: {fr: "Durée", en: "Term"}, renewal: {fr: "Reconduction", en: "Renewal"}, notice: {fr: "Préavis", en: "Notice"}, termination: {fr: "Résiliation", en: "Termination"}, users: {fr: "Utilisateurs", en: "Users"}, price: {fr: "Prix", en: "Price"}, price_revision: {fr: "Révision du prix", en: "Price revision"}, payment: {fr: "Paiement", en: "Payment"}, availability: {fr: "Disponibilité", en: "Availability"}, support: {fr: "Support", en: "Support"}, data: {fr: "Données", en: "Data"}, confidentiality: {fr: "Confidentialité", en: "Confidentiality"}, liability: {fr: "Responsabilité", en: "Liability"}, other: {fr: "Autre", en: "Other"}}
+        required: true
+      - { key: value, name: In short, names: {fr: "En bref"}, description: "What the clause sets, in a few words: 3 months, unlimited users, 99.5 %. The exact words are in the text.", descriptions: {fr: "Ce que la clause fixe, en quelques mots : 3 mois, utilisateurs illimités, 99,5 %. Les mots exacts sont dans le texte."}, kind: text, max_len: 255 }
+      - { key: content, name: Text, names: {fr: "Texte"}, description: "The exact words of the document, never a summary.", descriptions: {fr: "Les mots exacts du document, jamais un résumé."}, kind: text, max_len: 10000 }
+      - { key: applies_from, name: Applies from, names: {fr: "S'applique à partir du"}, description: "Empty: from the start of the contract.", descriptions: {fr: "Vide : depuis le début du contrat."}, kind: date }
+      - { key: applies_until, name: Applies until, names: {fr: "S'applique jusqu'au"}, description: "For a term that stops before the contract, such as unlimited users the first year. Empty: until the end.", descriptions: {fr: "Pour une condition qui s'arrête avant le contrat, comme des utilisateurs illimités la première année. Vide : jusqu'à la fin."}, kind: date }
+  - key: customer_license
+    name: License
+    names: {fr: "Licence"}
+    description: "The right of one customer site to use the product, for a period and a number of users. It is not the license of a software component."
+    descriptions: {fr: "Le droit d'un site client d'utiliser le produit, pour une période et un nombre d'utilisateurs. Ce n'est pas la licence d'un composant logiciel."}
+    icon: tag
+    properties:
+      - { key: ref, name: Key, names: {fr: "Clé"}, description: "One per license, for example the name of its administrator account. An import finds the license again by it.", descriptions: {fr: "Une par licence, par exemple le nom de son compte administrateur. Un import retrouve la licence par elle."}, kind: text, max_len: 255, required: true, unique: true }
+      - key: kind
+        name: Kind
+        names: {fr: "Nature"}
+        kind: enum
+        values: [paid, trial, free, internal]
+        labels: {paid: {fr: "Payante", en: "Paid"}, trial: {fr: "Pilote", en: "Trial"}, free: {fr: "Gratuite", en: "Free"}, internal: {fr: "Interne", en: "Internal"}}
+      - key: state
+        name: State
+        names: {fr: "État"}
+        description: "Expired is written by a flow the day after the access ends. Closed is set by a person when the access is removed."
+        descriptions: {fr: "Expirée est écrit par un flow le lendemain de la fin d'accès. Fermée est choisi par une personne quand l'accès est retiré."}
+        kind: enum
+        values: [planned, active, expired, closed]
+        labels: {planned: {fr: "Prévue", en: "Planned"}, active: {fr: "Active", en: "Active"}, expired: {fr: "Expirée", en: "Expired"}, closed: {fr: "Fermée", en: "Closed"}}
+        colors: { planned: blue, active: green, expired: red, closed: gray }
+        required: true
+      - { key: start_on, name: Start, names: {fr: "Début"}, kind: date }
+      - { key: access_end_on, name: Access ends on, names: {fr: "Fin d'accès"}, description: "Last day the users can sign in, as set in the product. It may differ from the end in the contract.", descriptions: {fr: "Dernier jour où les utilisateurs peuvent se connecter, réglé dans le produit. Il peut différer de la fin au contrat."}, kind: date }
+      - { key: contract_end_on, name: End in the contract, names: {fr: "Fin au contrat"}, description: "Last day agreed with the customer for this license.", descriptions: {fr: "Dernier jour convenu avec le client pour cette licence."}, kind: date }
+      - { key: dates_differ, name: Ends differ, names: {fr: "Fins différentes"}, description: "Written by a flow: the end of the access and the end in the contract are both known and are not the same day.", descriptions: {fr: "Écrit par un flow : la fin d'accès et la fin au contrat sont connues et ne sont pas le même jour."}, kind: bool }
+      - { key: users_max, name: Maximum users, names: {fr: "Utilisateurs maximum"}, description: "Number of users the customer may create. Meaningless when the users are unlimited. Not the number of users today.", descriptions: {fr: "Nombre d'utilisateurs que le client peut créer. Sans valeur si les utilisateurs sont illimités. Pas le nombre d'utilisateurs actuel."}, kind: number, min: 0 }
+      - { key: users_unlimited, name: Unlimited users, names: {fr: "Utilisateurs illimités"}, kind: bool }
+      - { key: order_ref, name: Customer order, names: {fr: "Commande client"}, description: "Order number given by the customer.", descriptions: {fr: "Numéro de commande donné par le client."}, kind: text, max_len: 255 }
+      - { key: note, name: Note, names: {fr: "Note"}, kind: text, max_len: 4000 }
+  - key: customer_environment
+    name: Customer environment
+    names: {fr: "Environnement client"}
+    description: "An installation of the product that serves customers. One may host the licenses of several sites. Never write a password here: passwords stay in a vault."
+    descriptions: {fr: "Une installation du produit qui sert des clients. Elle peut porter les licences de plusieurs sites. Ne jamais y écrire un mot de passe : les mots de passe restent dans un coffre."}
+    icon: globe
+    properties:
+      - { key: ref, name: Key, names: {fr: "Clé"}, kind: text, max_len: 255, required: true, unique: true }
+      - key: hosting
+        name: Hosting
+        names: {fr: "Hébergement"}
+        description: "On-premises runs at the customer. Air-gapped runs there too, with no access to the Internet."
+        descriptions: {fr: "Chez le client : installé dans ses locaux. Isolé : chez lui aussi, sans accès à Internet."}
+        kind: enum
+        values: [saas, on_premises, air_gapped]
+        labels: {saas: {fr: "SaaS", en: "SaaS"}, on_premises: {fr: "Chez le client", en: "On-premises"}, air_gapped: {fr: "Isolé", en: "Air-gapped"}}
+      - key: state
+        name: State
+        names: {fr: "État"}
+        kind: enum
+        values: [planned, active, removed]
+        labels: {planned: {fr: "Prévu", en: "Planned"}, active: {fr: "Actif", en: "Active"}, removed: {fr: "Supprimé", en: "Removed"}}
+        colors: { planned: blue, active: green, removed: gray }
+      - { key: web_url, name: Web address, names: {fr: "Adresse web"}, kind: url }
+      - { key: api_url, name: API address, names: {fr: "Adresse de l'API"}, kind: url }
+      - { key: note, name: Note, names: {fr: "Note"}, kind: text, max_len: 4000 }
+link_types:
+  - key: contract_with
+    name: is a contract with
+    bundle: target
+    names: {fr: "est un contrat avec"}
+    description: "The company that signed. The sites it covers are those of its licenses."
+    descriptions: {fr: "La société qui a signé. Les sites couverts sont ceux de ses licences."}
+    inverse_name: has as contract
+    inverse_names: {fr: "a pour contrat"}
+    from_types: [contract]
+    to_types: [organization]
+    one_target: true
+  - key: under_contract
+    name: is covered by
+    bundle: target
+    names: {fr: "est couvert par"}
+    description: "The contract that sets the terms: of a license, or of a contract signed under a framework contract."
+    descriptions: {fr: "Le contrat qui fixe les conditions : d'une licence, ou d'un contrat signé sous un contrat-cadre."}
+    inverse_name: covers
+    inverse_names: {fr: "couvre"}
+    from_types: [customer_license, contract]
+    to_types: [contract]
+    one_target: true
+  - key: clause_of
+    name: is a clause of
+    bundle: target
+    names: {fr: "est une clause de"}
+    inverse_name: has as clause
+    inverse_names: {fr: "a pour clause"}
+    from_types: [contract_clause]
+    to_types: [contract, customer_license]
+    one_target: true
+  - key: license_to
+    name: is a license of
+    bundle: target
+    names: {fr: "est une licence de"}
+    description: "The customer company that holds the license."
+    descriptions: {fr: "La société cliente qui détient la licence."}
+    inverse_name: has as license
+    inverse_names: {fr: "a pour licence"}
+    from_types: [customer_license]
+    to_types: [organization]
+    one_target: true
+  - key: license_at
+    name: is used at
+    names: {fr: "est utilisée à"}
+    description: "The site of the customer where the users work."
+    descriptions: {fr: "Le site du client où travaillent les utilisateurs."}
+    inverse_name: uses the license
+    inverse_names: {fr: "utilise la licence"}
+    from_types: [customer_license]
+    to_types: [map_pin]
+    one_target: true
+  - key: hosted_on
+    name: is hosted on
+    names: {fr: "est hébergée sur"}
+    inverse_name: hosts
+    inverse_names: {fr: "héberge"}
+    from_types: [customer_license]
+    to_types: [customer_environment]
+    one_target: true
+  # Two links, not one with a role: the same person may be both.
+  - key: license_user_contact
+    name: is the user contact of
+    names: {fr: "est le contact utilisateur de"}
+    description: "The person of the customer who runs the use of the product: project lead or key user."
+    descriptions: {fr: "La personne du client qui pilote l'usage du produit : chef de projet ou utilisateur clé."}
+    inverse_name: has as user contact
+    inverse_names: {fr: "a pour contact utilisateur"}
+    from_types: [person]
+    to_types: [customer_license]
+  - key: license_payer_contact
+    name: is the paying contact of
+    names: {fr: "est le contact payeur de"}
+    description: "The person of the customer who decides and pays: the sponsor to see before a renewal."
+    descriptions: {fr: "La personne du client qui décide et paie : le sponsor à voir avant un renouvellement."}
+    inverse_name: has as paying contact
+    inverse_names: {fr: "a pour contact payeur"}
+    from_types: [person]
+    to_types: [customer_license]
+  - key: license_managed_by
+    name: is followed by
+    names: {fr: "est suivie par"}
+    description: "The person of our organization who follows this license with the customer. It may change from one site to another of the same account."
+    descriptions: {fr: "La personne de notre organisation qui suit cette licence avec le client. Elle peut changer d'un site à l'autre du même compte."}
+    inverse_name: follows the license
+    inverse_names: {fr: "suit la licence"}
+    from_types: [customer_license]
+    to_types: [person]
+    one_target: true
+hierarchies:
+  - key: contracts
+    name: Contracts and licenses
+    names: {fr: "Contrats et licences"}
+    steps:
+      - { link: contract_with, inverse: true }
+      - { link: license_to, inverse: true }
+      - { link: clause_of, inverse: true }
+apps:
+  - key: contracts_licenses
+    name: Contracts and licenses
+    names: {fr: "Contrats et licences"}
+    description: Licenses to renew, all the licenses, contracts with their clauses, environments.
+    scope:
+      types: [contract, contract_clause, customer_license, customer_environment]
+    actions: [contract.read_clauses]
+    home: renewals
+    variables:
+      - {name: license, kind: object, type_key: customer_license}
+      - {name: contract, kind: object, type_key: contract}
+    object_sets:
+      active_licenses: {query: {type_key: customer_license, filters: [{key: state, op: eq, value: active}]}}
+      ending_licenses:
+        query:
+          type_key: customer_license
+          filters: [{key: state, op: eq, value: active}, {key: access_end_on, op: lte, value: "$today+60"}]
+          order_by: access_end_on
+      expired_licenses: {query: {type_key: customer_license, filters: [{key: state, op: eq, value: expired}], order_by: access_end_on}}
+      licenses_dates_differ:
+        query:
+          type_key: customer_license
+          filters: [{key: state, op: in, value: [planned, active, expired]}, {key: dates_differ, op: eq, value: true}]
+          order_by: access_end_on
+      licenses_without_contract_end:
+        query:
+          type_key: customer_license
+          filters: [{key: state, op: in, value: [active, expired]}, {key: kind, op: ne, value: internal}, {key: contract_end_on, op: missing}]
+      all_licenses: {query: {type_key: customer_license}}
+      contracts: {query: {type_key: contract, order_by: end_on}}
+      notices_due:
+        query:
+          type_key: contract
+          filters: [{key: state, op: eq, value: active}, {key: notice_by, op: lte, value: "$today+60"}]
+          order_by: notice_by
+      clauses: {query: {type_key: contract_clause, order_by: kind}}
+      environments: {query: {type_key: customer_environment}}
+    screens:
+      - key: renewals
+        name: Renewals
+        names: {fr: "Renouvellements"}
+        layout:
+          canvas: {width: 1600, height: 900}
+          widgets:
+            - id: c1
+              type: stat
+              x: 16
+              y: 16
+              w: 380
+              h: 130
+              options: {decimals: 0, app: {titles: {fr: "Licences actives", en: "Active licenses"}}}
+              source: [{metric: "", device_id: "", window: 1h, objects: {object_set: active_licenses, metrics: [{key: n, op: count}], show: n}}]
+            - id: c2
+              type: stat
+              x: 412
+              y: 16
+              w: 380
+              h: 130
+              options: {decimals: 0, app: {titles: {fr: "Fin d'accès dans les 60 jours", en: "Access ends within 60 days"}}}
+              source: [{metric: "", device_id: "", window: 1h, objects: {object_set: ending_licenses, metrics: [{key: n, op: count}], show: n}}]
+            - id: c3
+              type: stat
+              x: 808
+              y: 16
+              w: 380
+              h: 130
+              options: {decimals: 0, app: {titles: {fr: "Licences expirées", en: "Expired licenses"}}}
+              source: [{metric: "", device_id: "", window: 1h, objects: {object_set: expired_licenses, metrics: [{key: n, op: count}], show: n}}]
+            - id: c4
+              type: stat
+              x: 1204
+              y: 16
+              w: 380
+              h: 130
+              options: {decimals: 0, app: {titles: {fr: "Fins différentes", en: "Ends that differ"}}}
+              source: [{metric: "", device_id: "", window: 1h, objects: {object_set: licenses_dates_differ, metrics: [{key: n, op: count}], show: n}}]
+            - {id: t1, type: object_table, x: 16, y: 162, w: 776, h: 420, options: {app: {object_set: ending_licenses, columns: [title, access_end_on, contract_end_on, users_max, kind], variable: license, screen: licenses, titles: {fr: "Fin d'accès dans les 60 jours", en: "Access ends within 60 days"}}}}
+            - {id: t2, type: object_table, x: 808, y: 162, w: 776, h: 420, options: {app: {object_set: expired_licenses, columns: [title, access_end_on, contract_end_on, kind], variable: license, screen: licenses, titles: {fr: "Expirées : à renouveler ou à fermer", en: "Expired: to renew or to close"}}}}
+            - {id: t3, type: object_table, x: 16, y: 598, w: 516, h: 286, options: {app: {object_set: licenses_dates_differ, columns: [title, access_end_on, contract_end_on], variable: license, screen: licenses, titles: {fr: "Accès et contrat ne finissent pas le même jour", en: "Access and contract do not end the same day"}}}}
+            - {id: t4, type: object_table, x: 548, y: 598, w: 516, h: 286, options: {app: {object_set: licenses_without_contract_end, columns: [title, access_end_on, kind], variable: license, screen: licenses, titles: {fr: "Sans fin au contrat", en: "No end in the contract"}}}}
+            - {id: t5, type: object_table, x: 1080, y: 598, w: 504, h: 286, options: {app: {object_set: notices_due, columns: [title, notice_by, end_on, renewal], variable: contract, screen: contracts, titles: {fr: "Préavis dans les 60 jours", en: "Notice within 60 days"}}}}
+      - key: licenses
+        name: Licenses
+        names: {fr: "Licences"}
+        layout:
+          canvas: {width: 1600, height: 900}
+          widgets:
+            - {id: t1, type: object_table, x: 16, y: 16, w: 1000, h: 868, options: {app: {object_set: all_licenses, columns: [title, state, kind, access_end_on, contract_end_on, users_max], variable: license, titles: {fr: "Toutes les licences", en: "All the licenses"}}}}
+            - {id: f1, type: object_fields, x: 1032, y: 16, w: 552, h: 620, options: {app: {variable: license, columns: [ref, state, kind, start_on, access_end_on, contract_end_on, dates_differ, users_max, users_unlimited, order_ref, note]}}}
+            - {id: n1, type: object_form, x: 1032, y: 652, w: 268, h: 100, options: {app: {object_type: customer_license}}}
+            - {id: e1, type: object_form, x: 1316, y: 652, w: 268, h: 100, options: {app: {object_type: customer_license, variable: license}}}
+      - key: contracts
+        name: Contracts and clauses
+        names: {fr: "Contrats et clauses"}
+        layout:
+          canvas: {width: 1600, height: 900}
+          widgets:
+            - {id: t1, type: object_table, x: 16, y: 16, w: 1000, h: 420, options: {app: {object_set: contracts, columns: [title, state, kind, end_on, renewal, notice_by, amount], variable: contract, titles: {fr: "Contrats", en: "Contracts"}}}}
+            - {id: f1, type: object_fields, x: 1032, y: 16, w: 552, h: 620, options: {app: {variable: contract, columns: [ref, state, kind, signed_on, start_on, end_on, renewal, notice_by, amount, document, note]}}}
+            - {id: n1, type: object_form, x: 1032, y: 652, w: 150, h: 100, options: {app: {object_type: contract}}}
+            - {id: e1, type: object_form, x: 1192, y: 652, w: 150, h: 100, options: {app: {object_type: contract, variable: contract}}}
+            - {id: a1, type: action_button, x: 1352, y: 652, w: 232, h: 100, options: {app: {variable: contract, action: contract.read_clauses}}}
+            - {id: t2, type: object_table, x: 16, y: 452, w: 1000, h: 432, options: {app: {object_set: clauses, columns: [title, kind, value, applies_from, applies_until], titles: {fr: "Clauses", en: "Clauses"}}}}
+      - key: environments
+        name: Environments
+        names: {fr: "Environnements"}
+        layout:
+          canvas: {width: 1600, height: 900}
+          widgets:
+            - {id: t1, type: object_table, x: 16, y: 16, w: 1400, h: 868, options: {app: {object_set: environments, columns: [title, hosting, state, web_url, api_url], titles: {fr: "Environnements", en: "Environments"}}}}
+            - {id: n1, type: object_form, x: 1432, y: 16, w: 152, h: 100, options: {app: {object_type: customer_environment}}}
+imports:
+  # One row per license. Accounts, sites and people already live in the graph, often with a
+  # longer name than the file: they are named by their object id, never guessed from a text.
+  - name: Licenses (file)
+    source: file
+    mapping:
+      key: customer_licenses
+      name: Licenses
+      names: {fr: "Licences"}
+      description: "One row per license: license (its key) and title; kind (paid, trial, free, internal), state (planned, active, expired, closed), start_on, access_end_on, contract_end_on (YYYY-MM-DD or DD/MM/YYYY), users_max, users_unlimited (yes, no), order_ref, note; environment, hosting (saas, on_premises, air_gapped), web_url, api_url; contract_ref of a contract already entered; account_id, site_id, manager_id, and user_contact_ids, payer_contact_ids separated by a semicolon: the object ids of records already there. An id that is not found is left out."
+      objects:
+        - as: license
+          type: customer_license
+          key: ref
+          title: title
+          properties:
+            ref: { from: license, convert: [trim] }
+            kind: { from: kind, convert: [trim, lower] }
+            state: { from: state, convert: [trim, lower] }
+            start_on: { from: start_on, convert: ["date:%d/%m/%Y"] }
+            access_end_on: { from: access_end_on, convert: ["date:%d/%m/%Y"] }
+            contract_end_on: { from: contract_end_on, convert: ["date:%d/%m/%Y"] }
+            users_max: users_max
+            users_unlimited: { from: users_unlimited, convert: [{ enum: { "yes": "true", "no": "false", "true": "true", "false": "false" } }] }
+            order_ref: order_ref
+            note: note
+        - as: environment
+          type: customer_environment
+          key: ref
+          title: environment
+          properties:
+            ref: { from: environment, convert: [trim] }
+            hosting: { from: hosting, convert: [trim, lower] }
+            web_url: web_url
+            api_url: api_url
+          defaults: { state: active }
+        - { as: contract, type: contract, key: ref, create: false, missing: skip, properties: { ref: { from: contract_ref, convert: [trim] } } }
+        - { as: account, type: organization, key: "@id", create: false, missing: skip, properties: { "@id": account_id } }
+        - { as: site, type: map_pin, key: "@id", create: false, missing: skip, properties: { "@id": site_id } }
+        - { as: manager, type: person, key: "@id", create: false, missing: skip, properties: { "@id": manager_id } }
+        - { as: user, type: person, key: "@id", create: false, missing: skip, each: { from: user_contact_ids, convert: ["split:;"] }, properties: { "@id": "." } }
+        - { as: payer, type: person, key: "@id", create: false, missing: skip, each: { from: payer_contact_ids, convert: ["split:;"] }, properties: { "@id": "." } }
+      links:
+        - { type: hosted_on, from: license, to: environment }
+        - { type: under_contract, from: license, to: contract }
+        - { type: license_to, from: license, to: account }
+        - { type: license_at, from: license, to: site }
+        - { type: license_managed_by, from: license, to: manager }
+        - { type: license_user_contact, from: user, to: license }
+        - { type: license_payer_contact, from: payer, to: license }
+functions:
+  - name: ct_license_due
+    language: starlark
+    description: "An active license close to its end: one reminder per end date about its account, and the state expired once the access is over."
+    outputs:
+      - {name: reminder, ty: any, desc: "The reminder activity to do, with the account it is about"}
+      - {name: expired, ty: any, desc: "The license, marked expired"}
+    code: |
+      def handle(inputs, msg):
+          p = msg["payload"]
+          o = msg["object"]
+          today = msg["today"]
+          access = p.get("access_end_on") or ""
+          agreed = p.get("contract_end_on") or ""
+          ends = sorted([d for d in [access, agreed] if d])
+          if not ends:
+              return None
+          said = []
+          if access:
+              said.append("access " + ("ended" if access < today else "ends") + " on " + access)
+          if agreed:
+              said.append("contract " + ("ended" if agreed < today else "ends") + " on " + agreed)
+          users = "unlimited users" if p.get("users_unlimited") else (str(int(p["users_max"])) + " users at most" if p.get("users_max") != None else "")
+          reminder = {
+              "payload": {
+                  # A new end date is a new reminder; the same one is never made twice.
+                  "ref": "license:" + o["id"] + ":" + access + ":" + agreed,
+                  "kind": "task",
+                  "state": "to_do",
+                  "due_on": today,
+                  "direction": "outbound",
+                  "content": "License " + o["title"] + ": " + ", ".join(said) + (", " + users if users else "") + ". Renew it or close it.",
+              },
+              "title": ("License to renew: " + o["title"])[:255],
+              "about": [l["other"]["id"] for l in msg.get("links", {}).get("license_to", []) if l.get("direction") == "out"],
+          }
+          expired = {"payload": {"state": "expired"}, "object_id": o["id"]} if access and access < today else None
+          return [reminder, expired]
+  - name: ct_notice_due
+    language: starlark
+    description: "An active contract close to its last day to give notice: one reminder about its account."
+    code: |
+      def handle(inputs, msg):
+          p = msg["payload"]
+          o = msg["object"]
+          day = p["notice_by"]
+          return {
+              "payload": {
+                  "ref": "contract:" + o["id"] + ":notice:" + day,
+                  "kind": "task",
+                  "state": "to_do",
+                  "due_on": max(day, msg["today"]),
+                  "direction": "outbound",
+                  "content": "Contract " + o["title"] + ": last day to give notice " + day + ", ends on " + (p.get("end_on") or "?") + ", renewal " + (p.get("renewal") or "?") + ".",
+              },
+              "title": ("Notice to decide: " + o["title"])[:255],
+              "about": [l["other"]["id"] for l in msg.get("links", {}).get("contract_with", []) if l.get("direction") == "out"],
+          }
+  - name: ct_about
+    language: starlark
+    description: "Link payloads (payload = the list) from the reminder just written to the account it is about; a flow only calls the functions of its own pack."
+    code: |
+      def handle(inputs, msg):
+          about = msg.get("about", [])
+          if not about:
+              return None
+          return {"payload": [{"source_id": msg["object"]["id"], "target_id": t} for t in about]}
+  - name: ct_dates
+    language: starlark
+    description: "Whether the end of the access and the end in the contract differ; nothing when the license already says so."
+    code: |
+      def handle(inputs, msg):
+          p = msg["payload"]
+          access = p.get("access_end_on") or ""
+          agreed = p.get("contract_end_on") or ""
+          differ = bool(access and agreed and access != agreed)
+          if p.get("dates_differ", False) == differ:
+              return None
+          return {"payload": {"dates_differ": differ}, "object_id": msg["object"]["id"]}
+  - name: ct_ask
+    language: starlark
+    description: A contract whose clauses a person asked for, its signed document read; nothing without a document.
+    code: |
+      def handle(inputs, msg):
+          doc = msg["payload"].get("document")
+          if not doc:
+              return None
+          return {"payload": {"media_id": doc}, "contract": {"id": msg["object"]["id"], "title": msg["object"]["title"]}}
+  - name: ct_parts
+    language: starlark
+    description: "The text of the document in parts the model reads whole, cut between paragraphs."
+    code: |
+      MAX = 50000
+
+      def handle(inputs, msg):
+          parts = []
+          cur = ""
+          for para in msg["payload"].get("text", "").split("\n\n"):
+              # A paragraph longer than a part is cut where it must.
+              for i in range(0, max(len(para), 1), MAX):
+                  piece = para[i:i + MAX]
+                  if cur and len(cur) + len(piece) + 2 > MAX:
+                      parts.append(cur)
+                      cur = ""
+                  cur = cur + "\n\n" + piece if cur else piece
+          if cur.strip():
+              parts.append(cur)
+          return {"payload": [{"text": t} for t in parts], "contract": msg["contract"]}
+  - name: ct_keep
+    language: starlark
+    description: Keeps the part aside, to check the words the model quotes.
+    code: |
+      def handle(inputs, msg):
+          return {"payload": msg["payload"], "source": msg["payload"]["text"], "contract": msg["contract"]}
+  - name: ct_clauses
+    language: starlark
+    description: "The model's lines: one clause per line whose quoted words are in the document, the others dropped."
+    code: |
+      KINDS = ["term", "renewal", "notice", "termination", "users", "price", "price_revision", "payment", "availability", "support", "data", "confidentiality", "liability", "other"]
+
+      def flat(s):
+          return " ".join(s.split())
+
+      def handle(inputs, msg):
+          source = flat(msg["source"])
+          contract = msg["contract"]
+          out = []
+          seen = {}
+          for line in msg["payload"].get("text", "").split("\n"):
+              cells = line.split("|", 2)
+              if len(cells) < 3:
+                  continue
+              kind = cells[0].strip().strip("`*- ").lower()
+              value = flat(cells[1])
+              words = flat(cells[2]).strip("\"“”«» ")
+              # Words that are not in the document were made up (D1250).
+              if kind not in KINDS or len(words) < 10 or words not in source:
+                  continue
+              ref = (contract["id"] + "|" + kind + "|" + words.lower())[:255]
+              if ref in seen:
+                  continue
+              seen[ref] = True
+              props = {"ref": ref, "kind": kind, "content": words[:10000]}
+              if value and value.lower() != "none":
+                  props["value"] = value[:255]
+              out.append({"properties": props, "title": (kind.replace("_", " ").capitalize() + " · " + contract["title"])[:255]})
+          if not out:
+              return None
+          return {"payload": out, "contract": contract, "ai": msg.get("ai")}
+  - name: ct_clause
+    language: starlark
+    description: One clause to propose on its contract.
+    code: |
+      def handle(inputs, msg):
+          c = msg["payload"]
+          out = {"payload": c["properties"], "title": c["title"],
+                 "links": [{"link_type": "clause_of", "target_id": msg["contract"]["id"]}],
+                 "evidence": {"contract": msg["contract"]["title"], "quote": c["properties"]["content"][:1000]}}
+          if msg.get("ai"):
+              out["ai"] = msg["ai"]
+          return out
+flows:
+  - name: "Contracts · renewals and notices due"
+    note: "Each morning, an active license whose access or contract ends within 60 days gets one reminder task due today on its account, and one whose access is over becomes expired. A contract whose last day to give notice comes within 30 days gets a reminder too. The tasks appear in My day (pack Sales follow-up). A new end date makes a new reminder. Nothing is renewed nor cut: a person does it. Change $today+60 and $today+30 in the query nodes for other delays, then deploy."
+    graph:
+      nodes:
+        - { id: tick, kind: inject, config: { cron: "15 6 * * *" }, outputs: [{ port: 0, targets: [access, agreed, notices] }] }
+        - id: access
+          kind: ontology_query
+          config:
+            object_type: customer_license
+            filters: [{ key: state, op: eq, value: active }, { key: access_end_on, op: lte, value: "$today+60" }]
+            order_by: access_end_on
+            limit: 500
+            with_links: [license_to]
+          outputs: [{ port: 0, targets: [due] }]
+        - id: agreed
+          kind: ontology_query
+          config:
+            object_type: customer_license
+            filters: [{ key: state, op: eq, value: active }, { key: contract_end_on, op: lte, value: "$today+60" }]
+            order_by: contract_end_on
+            limit: 500
+            with_links: [license_to]
+          outputs: [{ port: 0, targets: [due] }]
+        - id: notices
+          kind: ontology_query
+          config:
+            object_type: contract
+            filters: [{ key: state, op: eq, value: active }, { key: notice_by, op: lte, value: "$today+30" }]
+            order_by: notice_by
+            limit: 500
+            with_links: [contract_with]
+          outputs: [{ port: 0, targets: [notice] }]
+        - { id: due, kind: pnex_function, config: { function_name: ct_license_due, language: starlark }, outputs: [{ port: 0, targets: [reminder] }, { port: 1, targets: [expired] }] }
+        - { id: notice, kind: pnex_function, config: { function_name: ct_notice_due, language: starlark }, outputs: [{ port: 0, targets: [reminder] }] }
+        - { id: expired, kind: object_upsert, config: { object_type: customer_license, key: id } }
+        - { id: reminder, kind: object_upsert, config: { object_type: activity, key: ref, skip_existing: true }, outputs: [{ port: 0, targets: [about] }] }
+        - { id: about, kind: pnex_function, config: { function_name: ct_about, language: starlark }, outputs: [{ port: 0, targets: [each] }] }
+        - { id: each, kind: json_split, config: { keys: [], auto: false }, outputs: [{ port: 0, targets: [linked] }] }
+        - { id: linked, kind: link_upsert, config: { link_type: activity_on } }
+  - name: "Contracts · ends that differ"
+    note: "When the end of the access or the end in the contract of a license changes, writes whether the two differ; the screen Renewals lists those that do. Deploy it before loading the licenses. No LLM."
+    graph:
+      nodes:
+        - { id: changed, kind: ontology_trigger, config: { object_type: customer_license, properties: [access_end_on, contract_end_on], skip_own: true }, outputs: [{ port: 0, targets: [license] }] }
+        - id: license
+          kind: ontology_query
+          config:
+            object_type: customer_license
+            filters: [{ key: id, op: eq, value: "$msg.payload.object_id" }]
+            limit: 1
+          outputs: [{ port: 0, targets: [dates] }]
+        - { id: dates, kind: pnex_function, config: { function_name: ct_dates, language: starlark }, outputs: [{ port: 0, targets: [write] }] }
+        - { id: write, kind: object_upsert, config: { object_type: customer_license, key: id } }
+  - name: "Contracts · clauses of a document"
+    note: "Read the clauses on a contract (its page, or the screen Contracts and clauses) reads its Signed document (PDF with text, DOCX) with the organization's LLM: each clause found is proposed on the To validate page with its exact words, checked against the document. Accept, correct or reject it there; a clause decided once is never proposed again. A scanned PDF has no text: enter its clauses by hand. Needs an AI provider; the text of the contract is sent to it."
+    graph:
+      nodes:
+        - { id: asked, kind: action_trigger, config: { object_type: contract, action: read_clauses }, outputs: [{ port: 0, targets: [contract] }] }
+        - id: contract
+          kind: ontology_query
+          config:
+            object_type: contract
+            filters: [{ key: id, op: eq, value: "$msg.object.id" }]
+            limit: 1
+          outputs: [{ port: 0, targets: [ask] }]
+        - { id: ask, kind: pnex_function, config: { function_name: ct_ask, language: starlark }, outputs: [{ port: 0, targets: [doc] }] }
+        - { id: doc, kind: document_text, outputs: [{ port: 0, targets: [parts] }] }
+        - { id: parts, kind: pnex_function, config: { function_name: ct_parts, language: starlark }, outputs: [{ port: 0, targets: [part] }] }
+        - { id: part, kind: json_split, config: { keys: [], auto: false }, outputs: [{ port: 0, targets: [keep] }] }
+        - { id: keep, kind: pnex_function, config: { function_name: ct_keep, language: starlark }, outputs: [{ port: 0, targets: [read] }] }
+        - id: read
+          kind: llm_text
+          config:
+            data_field: text
+            max_chars: 20000
+            prompt: "This is a part of a contract signed with a customer. Write one line per clause that sets a commitment, exactly '<kind> | <in short> | <exact words>', and nothing else. <kind> is one of: term, renewal, notice, termination, users, price, price_revision, payment, availability, support, data, confidentiality, liability, other. <in short> is what the clause sets, in a few words of the language of the contract (3 months, 50 users, 99.5 %), or none. <exact words> is the sentence, or the consecutive sentences, copied word for word from the document on one line: never summarize, translate, correct or join separate passages. Skip definitions, preambles, names and signatures. Never guess a clause that is not written. If there is none, write none."
+          outputs: [{ port: 0, targets: [clauses] }]
+        - { id: clauses, kind: pnex_function, config: { function_name: ct_clauses, language: starlark }, outputs: [{ port: 0, targets: [each] }] }
+        - { id: each, kind: json_split, config: { keys: [], auto: false }, outputs: [{ port: 0, targets: [one] }] }
+        - { id: one, kind: pnex_function, config: { function_name: ct_clause, language: starlark }, outputs: [{ port: 0, targets: [propose] }] }
+        - { id: propose, kind: object_upsert, config: { object_type: contract_clause, key: ref, propose: true, skip_existing: true } }

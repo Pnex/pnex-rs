@@ -42,6 +42,7 @@ const SHIPPED: &[&str] = &[
     include_str!("../../../packs/prospecting_b2b.yaml"),
     include_str!("../../../packs/prospecting_b2b_fr.yaml"),
     include_str!("../../../packs/crm.yaml"),
+    include_str!("../../../packs/contracts.yaml"),
     include_str!("../../../packs/markets.yaml"),
     include_str!("../../../packs/investment_thesis.yaml"),
     include_str!("../../../packs/world_events.yaml"),

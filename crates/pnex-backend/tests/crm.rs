@@ -1185,3 +1185,105 @@ async fn names_match_without_accents_or_case() {
     })
     .await;
 }
+
+/// The contracts pack (crm.md D1248–D1251): its file makes one license per
+/// row, tied to the records already there; its own query nodes find the ones
+/// to renew; a clause read from a document waits for a person.
+#[tokio::test]
+#[serial]
+async fn licenses_are_loaded_then_found_before_they_end() {
+    with_app(|server, env| async move {
+        let org = me(&server, &env.alice).await["orgs"][0]["id"].as_i64().unwrap();
+        let (st, e) = call(&server, "POST", "/api/v1/ontology/packs/contracts/install", &env.alice, org, None).await;
+        assert_eq!(st, 200, "{e}");
+
+        let acme = object(&server, &env.alice, org, "organization", "Acme", json!({})).await;
+        let ann = object(&server, &env.alice, org, "person", "Ann Smith", json!({})).await;
+        let lee = object(&server, &env.alice, org, "person", "Lee Roe", json!({})).await;
+        let framework = object(&server, &env.alice, org, "contract", "Acme framework", json!({"ref": "C-2026-01", "state": "active"})).await;
+        let day = |n: i64| (chrono::Utc::now().date_naive() + chrono::Duration::days(n)).to_string();
+
+        let name = "Licenses (file)";
+        let id = common::pack_pipeline(&server, &env.alice, org, name).await;
+        // Ann is both the user and the paying contact; the second row knows little.
+        let csv = format!(
+            "license,title,kind,state,start_on,access_end_on,contract_end_on,users_max,users_unlimited,order_ref,note,environment,hosting,web_url,api_url,contract_ref,account_id,site_id,manager_id,user_contact_ids,payer_contact_ids\n\
+             acme-lyon,Acme · Lyon,paid,active,01/02/2026,{},{},50,no,PO-1,,SaaS one,saas,https://web.example.com,https://api.example.com,C-2026-01,{acme},,{lee},{ann}; {lee},{ann}\n\
+             acme-nice,Acme · Nice,trial,active,,,{},,yes,,,SaaS one,saas,,,,,,,,\n\
+             acme-pau,Acme · Pau,paid,active,,{},,10,,,,,,,,unknown,{acme},,,,\n",
+            day(10), day(40), day(20), day(200),
+        );
+        common::load_table(&server, &env.alice, org, name, csv.as_bytes()).await;
+        let worker = common::spawn_pipeline_worker();
+        let mut created = Vec::new();
+        for _ in 0..2 {
+            let r = common::run_org_pipeline(&server, &env.ctx, &env.alice, org, &id).await;
+            assert_eq!(r["state"], "done", "{r}");
+            created.push(common::written(&r)["created"].as_u64().unwrap_or(0));
+        }
+        worker.abort();
+        assert_eq!(created, [4, 0], "three licenses, one environment, then nothing new");
+
+        // The nodes of the shipped flows, run as the runtime runs them.
+        unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", "tok-crm-1") };
+        let pack = pnex_backend::services::ontology::packs::shipped().into_iter().find(|p| p.key == "contracts").unwrap();
+        let nodes: Vec<Value> = pack.flows.iter()
+            .flat_map(|f| serde_json::to_value(&f.graph).unwrap()["nodes"].as_array().unwrap().clone())
+            .filter(|n| matches!(n["id"].as_str().unwrap(), "access" | "agreed" | "propose"))
+            .collect();
+        assert_eq!(nodes.len(), 3);
+        let flow = common::deploy_nodes(&env.db, org, json!(nodes)).await;
+        let run = |path: &'static str, node: &'static str, mut body: Value| {
+            body["node"] = json!({"org_id": org, "flow_id": flow, "version": 1, "node_id": node});
+            let req = server.post(&format!("/internal/flow/ontology/{path}")).add_header("x-pnex-flow-token", "tok-crm-1").json(&body);
+            async move {
+                let res = req.await;
+                assert_eq!(res.status_code().as_u16(), 200, "{}", res.text());
+                res.json::<Value>()
+            }
+        };
+        let titles = |q: &Value| q["rows"].as_array().unwrap().iter().map(|r| r["object"]["title"].as_str().unwrap().to_string()).collect::<Vec<_>>();
+        // The runtime resolves `$today+60` before it asks.
+        let due = json!({"values": ["active", day(60)]});
+        let access = run("query", "access", due.clone()).await;
+        assert_eq!(titles(&access), ["Acme · Lyon"], "{access}");
+        assert_eq!(access["rows"][0]["links"]["license_to"][0]["other"]["id"], json!(acme), "{access}");
+        let agreed = run("query", "agreed", due).await;
+        assert_eq!(titles(&agreed), ["Acme · Nice", "Acme · Lyon"], "{agreed}");
+
+        // Every link of the row, the same person twice, the sites left alone.
+        let lyon = access["rows"][0]["object"]["id"].as_str().unwrap().to_string();
+        let (st, n) = call(&server, "GET", &format!("/api/v1/ontology/objects/{lyon}/links?limit=100"), &env.alice, org, None).await;
+        assert_eq!(st, 200, "{n}");
+        let mut kinds: Vec<&str> = n["results"].as_array().unwrap().iter().map(|l| l["link_type"].as_str().unwrap()).collect();
+        kinds.sort_unstable();
+        assert_eq!(kinds, ["hosted_on", "license_managed_by", "license_payer_contact", "license_to", "license_user_contact", "license_user_contact", "under_contract"], "{n}");
+
+        // A clause: proposed with its contract, written once accepted, never proposed again.
+        let clause = json!({"title": "Notice · Acme framework", "properties": {"ref": "k1", "kind": "notice", "value": "3 months", "content": "a notice of three months"},
+                            "links": [{"link_type": "clause_of", "target_id": framework}]});
+        let p = run("upsert", "propose", clause.clone()).await;
+        assert_eq!((p["proposed"].clone(), p["object"].clone()), (json!(true), Value::Null), "{p}");
+        let (st, d) = call(&server, "POST", &format!("/api/v1/proposals/{}/decision", p["proposal_id"].as_str().unwrap()), &env.alice, org,
+            Some(json!({"decision": "accept"}))).await;
+        assert_eq!(st, 200, "{d}");
+        let again = run("upsert", "propose", clause).await;
+        assert_ne!(again["proposed"], json!(true), "{again}");
+        let (_, h) = call(&server, "GET", &format!("/api/v1/ontology/objects/{acme}/hierarchy?key=contracts"), &env.alice, org, None).await;
+        assert!(h.to_string().contains("Acme · Pau"), "{h}");
+
+        // The screens, and every set they read.
+        let (_, apps) = call(&server, "GET", "/api/v1/apps", &env.alice, org, None).await;
+        let app = apps["results"].as_array().unwrap().iter().find(|a| a["key"] == "contracts_licenses").unwrap().clone();
+        let app_id = app["id"].as_str().unwrap();
+        for s in app["screens"].as_array().unwrap() {
+            let (st, e) = call(&server, "GET", &format!("/api/v1/apps/{app_id}/screens/{}", s["key"].as_str().unwrap()), &env.alice, org, None).await;
+            assert_eq!(st, 200, "{e}");
+        }
+        for (set, count) in [("active_licenses", 3), ("ending_licenses", 1), ("licenses_without_contract_end", 1), ("notices_due", 0), ("clauses", 1), ("environments", 1), ("contracts", 1)] {
+            let (st, r) = call(&server, "GET", &format!("/api/v1/apps/{app_id}/object-sets/{set}"), &env.alice, org, None).await;
+            assert_eq!((st, r["count"].clone()), (200, json!(count)), "{set}: {r}");
+        }
+    })
+    .await;
+}
