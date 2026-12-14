@@ -44,6 +44,9 @@ pub enum FeedError {
 pub struct Cursor {
     pub txid: u64,
     pub seq: i64,
+    /// The org's mark when the full copy this cursor belongs to began: closes purged
+    /// before are not in the copy, so it is not late on them.
+    begun: Option<(u64, i64)>,
 }
 
 impl Cursor {
@@ -52,11 +55,31 @@ impl Cursor {
         if raw.is_empty() || raw == "0" {
             return Ok(Self::default());
         }
-        let (t, s) = raw.split_once('.').ok_or(FeedError::InvalidCursor)?;
-        Ok(Self {
-            txid: t.parse().map_err(|_| FeedError::InvalidCursor)?,
-            seq: s.parse().map_err(|_| FeedError::InvalidCursor)?,
-        })
+        let position = |raw: &str| -> Result<(u64, i64), FeedError> {
+            let (t, s) = raw.split_once('.').ok_or(FeedError::InvalidCursor)?;
+            Ok((
+                t.parse().map_err(|_| FeedError::InvalidCursor)?,
+                s.parse().map_err(|_| FeedError::InvalidCursor)?,
+            ))
+        };
+        let (at, begun) = match raw.split_once('~') {
+            Some((at, begun)) => (at, Some(position(begun)?)),
+            None => (raw, None),
+        };
+        let (txid, seq) = position(at)?;
+        Ok(Self { txid, seq, begun })
+    }
+
+    fn position(&self) -> (u64, i64) {
+        (self.txid, self.seq)
+    }
+
+    /// The position alone, for a reader whose copy the server tracks itself.
+    pub fn plain(self) -> Self {
+        Self {
+            begun: None,
+            ..self
+        }
     }
 }
 
@@ -65,7 +88,11 @@ impl std::fmt::Display for Cursor {
         if *self == Self::default() {
             f.write_str("0")
         } else {
-            write!(f, "{}.{}", self.txid, self.seq)
+            write!(f, "{}.{}", self.txid, self.seq)?;
+            match self.begun {
+                Some((t, s)) => write!(f, "~{t}.{s}"),
+                None => Ok(()),
+            }
         }
     }
 }
@@ -96,6 +123,7 @@ impl Row {
         Cursor {
             txid: self.txid.parse().unwrap_or_default(),
             seq: self.seq,
+            begun: None,
         }
     }
 }
@@ -123,21 +151,15 @@ pub async fn page(
             Some(AccessMode::ReadOnly),
         )
         .await?;
-    if since != Cursor::default() && !filter.copying {
-        let mark = txn
-            .query_one_raw(stmt(
-                "SELECT 1 AS one FROM ontology_change_marks \
-                 WHERE org_id = $1 AND (txid, seq) > ($2::text::xid8, $3)",
-                vec![
-                    org_id.into(),
-                    since.txid.to_string().into(),
-                    since.seq.into(),
-                ],
-            ))
-            .await?;
-        if mark.is_some() {
-            return Err(FeedError::Expired);
-        }
+    let mark = mark_in(&txn, org_id).await?.position();
+    // A copy from `0` is only late on what was purged since it began.
+    let begun = match since == Cursor::default() {
+        true => Some(mark),
+        false => since.begun,
+    };
+    let known = since.position().max(begun.unwrap_or_default());
+    if mark > known && !filter.copying {
+        return Err(FeedError::Expired);
     }
     let rows = Row::find_by_statement(stmt(
         &format!(
@@ -164,9 +186,15 @@ pub async fn page(
     let more = rows.len() as u64 > limit;
     let rows = &rows[..rows.len().min(limit as usize)];
     let next = match rows.last() {
-        Some(r) if more => r.cursor(),
+        Some(r) if more => {
+            let at = r.cursor();
+            Cursor {
+                begun: begun.filter(|b| *b > at.position()),
+                ..at
+            }
+        }
         // A short page: skip past the rows the filter left out too.
-        _ => head_in(&txn, org_id).await?.max(since),
+        _ => head_in(&txn, org_id).await?.max(since).plain(),
     };
     let changes = entries(&txn, org_id, rows).await?;
     txn.commit().await?;
@@ -228,7 +256,12 @@ async fn head_in<C: ConnectionTrait>(db: &C, org_id: i64) -> Result<Cursor, Feed
     let head = row.map(|r| r.cursor()).unwrap_or_default();
     // A purged close can be newer than every kept row: the head is never behind the mark,
     // or a reader at the head would expire forever.
-    let mark = db
+    Ok(head.max(mark_in(db, org_id).await?))
+}
+
+/// The newest close or delete purged from the org's feed (`0` when none).
+async fn mark_in<C: ConnectionTrait>(db: &C, org_id: i64) -> Result<Cursor, FeedError> {
+    Ok(db
         .query_one_raw(stmt(
             "SELECT txid::text AS txid, seq FROM ontology_change_marks WHERE org_id = $1",
             vec![org_id.into()],
@@ -241,9 +274,9 @@ async fn head_in<C: ConnectionTrait>(db: &C, org_id: i64) -> Result<Cursor, Feed
                 .and_then(|t| t.parse().ok())
                 .unwrap_or_default(),
             seq: r.try_get("", "seq").unwrap_or_default(),
+            begun: None,
         })
-        .unwrap_or_default();
-    Ok(head.max(mark))
+        .unwrap_or_default())
 }
 
 /// The rows as entries: the last one of each object or link, with its
@@ -432,8 +465,11 @@ mod tests {
         assert_eq!((c.txid, c.seq), (812, 44));
         assert_eq!(c.to_string(), "812.44");
         assert_eq!(Cursor::default().to_string(), "0");
+        let copying = Cursor::parse("812.44~900.2").unwrap();
+        assert_eq!(copying.to_string(), "812.44~900.2");
+        assert!(Cursor::parse("812.44~").is_err());
         assert!(Cursor::parse("812").is_err());
         assert!(Cursor::parse("a.1").is_err());
-        assert!(Cursor { txid: 9, seq: 100 } < Cursor { txid: 10, seq: 1 });
+        assert!(Cursor::parse("9.100").unwrap() < Cursor::parse("10.1").unwrap());
     }
 }

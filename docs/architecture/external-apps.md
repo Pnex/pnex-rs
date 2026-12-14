@@ -112,7 +112,7 @@ stateDiagram-v2
   Purgée --> [*]: position devient la marque de l'org
 ```
 
-Une tâche horaire compacte le journal. Elle garde seulement la dernière ligne de chaque objet et de chaque lien. Ainsi, `since=0` donne une copie complète de l'état courant. Un lecteur en retard reçoit l'état courant, jamais les états manqués. Un `since` plus ancien que la marque (`ontology_change_marks`) reçoit 410 `changes-cursor-expired`. L'application vide alors sa copie et repart de `0`.
+Une tâche horaire compacte le journal. Elle garde seulement la dernière ligne de chaque objet et de chaque lien. Ainsi, `since=0` donne une copie complète de l'état courant. Un lecteur en retard reçoit l'état courant, jamais les états manqués. Un `since` plus ancien que la marque (`ontology_change_marks`) reçoit 410 `changes-cursor-expired`. L'application vide alors sa copie et repart de `0`. Pendant une copie depuis `0`, `next` porte aussi la marque du début de la copie (`<position>~<marque>`). Ainsi, seule une purge faite pendant la copie la périme. Le curseur est opaque : l'application le renvoie tel quel.
 
 ### 3.4 Lire les preuves d'un objet
 
@@ -184,7 +184,7 @@ Les rôles (D441) ont remplacé les couplages des concepts partagés : personnes
 3. Le serveur doit filtrer le flux et les ensembles d'objets par le périmètre de l'application appelante.
 4. Un paramètre d'ensemble doit remplacer une valeur seulement, jamais une clé, un opérateur ni une traversée.
 5. Le flux ne doit jamais sauter une transaction validée, même longue.
-6. Un curseur plus ancien que la marque doit recevoir 410 `changes-cursor-expired`.
+6. Un curseur plus ancien que la marque doit recevoir 410 `changes-cursor-expired`, sauf une copie depuis `0` commencée après cette marque.
 7. Le miroir doit écrire une page et son curseur dans la même transaction SQLite.
 8. Le miroir doit refuser un média dont le SHA-256 diffère de la version courante.
 9. Une application ne doit jamais écrire hors d'une action déclarée (D440).

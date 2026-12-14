@@ -312,7 +312,9 @@ pub async fn ack(
     key: &str,
     up_to: &str,
 ) -> Result<OutboxConsumer, OutboxError> {
-    let to = Cursor::parse(up_to).map_err(|_| OutboxError::Invalid("up_to", "invalid".into()))?;
+    let to = Cursor::parse(up_to)
+        .map_err(|_| OutboxError::Invalid("up_to", "invalid".into()))?
+        .plain();
     let head = feed::head(db, org_id).await?;
     if to > head {
         return Err(OutboxError::Invalid("up_to", "invalid".into()));

@@ -215,6 +215,22 @@ async fn the_feed_follows_every_change_without_a_gap() {
         let (st, e) = call(&server, "GET", &format!("/api/v1/ontology/changes?since={c1}"), &alice, org, None).await;
         assert_eq!((st, e["error"].as_str()), (410, Some("changes-cursor-expired")), "{e}");
         assert_eq!(feed(&server, &alice, org, "0").await["changes"].as_array().unwrap().len(), 5);
+        // A copy from 0 in several pages reaches its end: what was purged before it is not missing.
+        let (mut since, mut copied, mut pages) = ("0".to_string(), 0, vec![]);
+        loop {
+            let (st, p) = call(&server, "GET", &format!("/api/v1/ontology/changes?since={since}&limit=2&{SCOPE}"), &alice, org, None).await;
+            assert_eq!(st, 200, "page after {since}: {p}");
+            copied += p["changes"].as_array().unwrap().len();
+            since = p["next"].as_str().unwrap().to_string();
+            pages.push(since.clone());
+            if p["more"] == false { break }
+        }
+        assert_eq!((copied, pages.len()), (5, 3), "{pages:?}");
+        assert!(!since.contains('~'), "the copy is over: {since}");
+        // Purged while the copy runs: the close may be one it already gave as open.
+        db.execute_unprepared(&format!("UPDATE ontology_change_marks SET seq = seq + 1 WHERE org_id = {org}")).await.unwrap();
+        let (st, e) = call(&server, "GET", &format!("/api/v1/ontology/changes?since={}", pages[0]), &alice, org, None).await;
+        assert_eq!((st, e["error"].as_str()), (410, Some("changes-cursor-expired")), "{e}");
         let (st, e) = call(&server, "GET", "/api/v1/ontology/changes?since=abc", &alice, org, None).await;
         assert_eq!(st, 400, "{e}");
 
