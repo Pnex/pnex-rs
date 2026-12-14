@@ -1,4 +1,4 @@
-# Pipelines : ingestion, tables versionnées, connecteurs (D317–D358, D569–D578, D791–D797, D934–D1000, D1076–D1090, D1116–D1118, D1160–D1170, D1232–D1239)
+# Pipelines : ingestion, tables versionnées, connecteurs (D317–D358, D569–D578, D791–D797, D934–D1000, D1076–D1090, D1116–D1118, D1160–D1170, D1232–D1242)
 
 ## 1. Résumé
 
@@ -20,6 +20,10 @@ Un pipeline fait entrer des données externes dans PNeX. Il lit une source (fich
 - **Dossier de requêtes** : chemin texte qui range une requête nommée dans un arbre, pour l'affichage seulement (D1233).
 - **Pagination** : la façon de demander les pages suivantes à une API : `page`, `offset`, `cursor` ou `link` (D793, D1234).
 - **Suite** : la valeur opaque `next` d'un résultat coupé. Le nœud `named_request` la reçoit pour lire les pages suivantes (D1235).
+- **Question bornée** : requête nommée sur les Tables, jouée dans un flow, sans suite. Un résultat qui dépasse le plafond est une erreur (D1240).
+- **Consommateur de Table** : le nœud de flow `table_consumer`. Il parcourt une Table page par page (D1241).
+- **Curseur d'un consommateur** : sa position dans les transactions de la Table. Il est persistant, rangé sous l'id du nœud.
+- **Page** : un message de flow dont le `payload` est un tableau de lignes.
 - **Sonde** : lecture d'un pipeline jusqu'à une étape, sur un élément, sans écriture (D944).
 - **Journal des exécutions** : une ligne par exécution d'un pipeline, des deux sortes, dans `pipeline_runs` (D1077).
 - **Position** : ce qu'un pipeline a déjà lu de sa source. Sa forme suit la sorte de la source : éléments suivis, curseur d'un connecteur, boîte d'un webhook (D1078).
@@ -300,6 +304,56 @@ Le SQL d'une étape `sql` est une entrée hostile (D572). Une session par exécu
 Le lignage est écrit par l'exécution, jamais déclaré à la main (D574). `dataset_transaction_inputs` donne l'amont et l'aval, la péremption et le saut : mêmes entrées et même version, rien à recalculer.
 
 Contrôles au commit (D576) : `min_rows`, `max_rows`, `unique`, `max_empty_pct`, `max_drop_pct`, `same_columns`. Un contrôle qui échoue annule la transaction. L'aval garde sa dernière version valide. La fraîcheur (`max_age_hours`) est vérifiée par un balayage du serveur.
+
+#### Lire une Table depuis un flow (D1240–D1242, pas codé)
+
+Aujourd'hui, un flow ne lit aucune ligne d'une Table. `dataset_trigger` donne des comptes et des ids d'objets. `named_request` en `sql` vise seulement un connecteur. Aucun nœud ne joue une requête nommée sur les Tables (D948). Le flow sert au temps réel : une question bornée y est permise, un parcours passe par un consommateur en basse priorité.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  pl[Pipeline] -->|write| tab[(Table)]
+  tab -->|D1240 question bornée| q[named_request Tables]
+  q --> rt[Chaîne temps réel]
+  tab -->|D1241 pages| wk[Worker DataFusion]
+  wk -->|file basse priorité| tc[table_consumer]
+  tc --> tr[Traitement]
+  tr --> ack[table_ack]
+  ack -->|avance le curseur| wk
+```
+
+**Question bornée** (D1240). Elle sert à une recherche par clé, un top-N, un agrégat ou l'enrichissement d'un message. Elle passe par le moteur de `/analysis` : SQL D572, droits de qui déploie, marquages et filtrage des lignes (D557). Elle rend 500 lignes et 1 Mio au plus, sans `next`. Un résultat plus gros est refusé : le besoin relève d'un consommateur ou d'un pipeline (D998).
+
+**Consommateur de Table** (D1241). Le nœud `table_consumer` est une source : il démarre une chaîne. Il lit n'importe quelle Table de l'org.
+
+```mermaid
+sequenceDiagram
+  participant W as Worker
+  participant C as table_consumer
+  participant A as table_ack
+  W->>W: lit le curseur du nœud
+  W->>C: page (table.rows)
+  C->>A: traitement en aval
+  A->>W: acquitte
+  W->>W: avance le curseur
+  alt transaction snapshot
+    W->>C: table.reset, puis pages
+  else transaction delete
+    W->>C: table.deleted (clés)
+  else version purgée
+    W->>C: erreur table-cursor-purged, arrêt
+  end
+```
+
+- **Curseur** : il suit les transactions de la Table, pas un décalage de lignes. Une transaction `compact` ne change aucune ligne : le curseur la saute.
+- **Pages côté worker** : le worker lit les pages par DataFusion, sous D572. Le runtime reçoit seulement des pages prêtes.
+- **Démarrage** : `from` vaut `now` (défaut) ou `beginning`. `now` part de la dernière transaction commitée au déploiement. `beginning` parcourt d'abord la vue courante, puis l'incrément.
+- **Snapshot** : le flow reçoit `table.reset`, puis toutes les lignes du `snapshot`. Une Table écrite en `snapshot` à chaque exécution renvoie donc toutes ses lignes à chaque exécution.
+- **Acquittement** : une page non acquittée repart au prochain essai, comme dans la boîte d'envoi (`ontology.md` D1061). La page suivante part seulement après l'acquittement. Un flow lent ralentit sa propre lecture, jamais le runtime.
+- **Version purgée** : un flow arrêté plus longtemps que `retain_days` peut avoir un curseur sur une version purgée. Le nœud s'arrête avec une erreur visible et rien ne part. Un humain choisit « reprendre au dernier snapshot » ou « reprendre au présent » (D1242).
 
 ### 3.8 Réglages du moteur SQL
 
@@ -873,6 +927,17 @@ Tests attendus :
 - une lecture à une date antérieure à la compaction voit les anciens fichiers ;
 - aucun `DATASET_COMMITTED` n'est publié pour une compaction.
 
+### 4.5 Lire une Table depuis un flow (D1240–D1242, pas codé)
+
+1. Un `table_consumer` doit être une source : aucune entrée câblée.
+2. Un `table_consumer` doit avoir un `table_ack` en aval, sinon le déploiement est refusé (`table-ack-unset`).
+3. Un consommateur ne doit avoir qu'une page en vol.
+4. Le curseur doit avancer seulement à l'acquittement.
+5. Le runtime de flows ne doit jamais lire un fichier Parquet.
+6. Les droits de qui déploie doivent être relus à chaque page. Une perte de droit doit arrêter la lecture et mettre une erreur visible sur le nœud.
+7. Une question bornée (D1240) ne doit jamais rendre de `next`.
+8. Les pages d'un consommateur ne doivent jamais passer devant les événements temps réel.
+
 ## 5. Décisions
 
 ### D317 — Un nœud `ingest`, une étape par nœud
@@ -1308,6 +1373,15 @@ Choix de Shan (2026-12-13). `named_request`, Tester, l'étape `connector` et l'�
 ### D1239 — `named-requests:write`, un droit à part
 Choix de Shan (2026-12-13) : un droit IAM pour la personne qui lit et qui écrit. `named-requests:run` joue les lectures. `named-requests:write` enregistre une requête et joue celles qui écrivent chez le tiers. Il remplace `connectors:use` pour les requêtes nommées (D1167). Le nom public est « named request », car `query` évoque seulement le SQL. Les sortes restent `sql`, `http` et `graphql`.
 
+### D1240 — Question bornée sur les Tables, sans pagination
+Choix de Shan (2026-12-14), pas codé. Un flow peut jouer une requête nommée sur les Tables (D948), par le moteur de `/analysis` et sous les droits de qui déploie. Un résultat de plus de 500 lignes ou 1 Mio est une erreur, jamais un résultat coupé (§3.7).
+
+### D1241 — Consommateur de Table : `table_consumer` et `table_ack`
+Choix de Shan (2026-12-14), pas codé. Un nœud source parcourt une Table page par page. Son curseur suit les transactions et avance seulement à l'acquittement. Le worker lit le Parquet, jamais le runtime (D573).
+
+### D1242 — Protection du temps réel et droits
+Choix de Shan (2026-12-14), pas codé. Les pages d'un consommateur passent derrière les événements des devices et des triggers. Les droits de qui déploie sont relus à chaque page. Un curseur sur une version purgée arrête le nœud, et un humain choisit la reprise. Un `table_consumer` déployé ajoute une arête Table → flow au lignage, comme `dataset_trigger` (D1089). Un pool de runtime séparé pour les flows de fond reste possible plus tard, sans changer le modèle.
+
 ## 6. Interfaces
 
 ### 6.1 Document d'un pipeline du moteur
@@ -1716,6 +1790,19 @@ Sortie d'une lecture paginée : `{"rows": […], "truncated": true, "next": "…
 
 Écrite à la main, `saved` est remplacé par `inline: {target, definition}`. `definition` a la forme YAML ci-dessus, sans `key` ni `name`. `target` porte `url`, `auth` et `proxy`. Il remplace `connector` (D1237). Les valeurs suivent la syntaxe de `ontology_query` (`$msg.<chemin>`, `$today`, `$now`).
 
+### 6.6 Lire une Table depuis un flow (D1240–D1242, pas codé)
+
+| Message de `table_consumer` (`topic`) | `payload` |
+|---|---|
+| `table.rows` | tableau de lignes, 500 lignes et 1 Mio au plus |
+| `table.reset` | un `snapshot` remplace la vue, ses lignes suivent en `table.rows` |
+| `table.deleted` | clés retirées par une transaction `delete` |
+
+| Code | Cas |
+|---|---|
+| `table-ack-unset` | déploiement d'un `table_consumer` sans `table_ack` en aval |
+| `table-cursor-purged` | le curseur pointe sur une version purgée |
+
 ## 7. Reste à faire
 
 **Lots du moteur non finis :**
@@ -1742,6 +1829,16 @@ Sortie d'une lecture paginée : `{"rows": […], "truncated": true, "next": "…
 - Premier pack livré : `gitlab.yaml`, 12 requêtes de l'API REST v4, avec un test de rejeu. Les autres services suivent, un YAML chacun, après lecture de la documentation de leur API.
 - Avec le code, dans le même lot :
   - Page du guide utilisateur : écrire, tester et jouer une requête, par l'interface et par la CLI.
+
+**Lire une Table depuis un flow (§3.7, D1240–D1242, pas codé) :**
+
+- Préalable de `table.deleted` : la transaction `delete` (D569) n'existe pas encore dans le code.
+- Avec le code, dans le même lot : `NodeDoc` des deux nœuds (`node_docs.rs`), lexique (`design-system.md` §7) et sa garde, codes d'erreur dans les deux `.ftl`, fiche `assistant-kb`.
+- Q-TC1 : clé des lignes dans `table.deleted`. La colonne déclarée par `PUT /datasets/{id}/identity`, ou toute la ligne ?
+- Q-TC2 : `table_consumer` sur une Table sans clé déclarée. Refusé, ou `table.deleted` sans clés ?
+- Q-TC3 : où voir le retard d'un consommateur (transactions non lues) ? Page Système ou carte du flow ?
+- Q-TC4 : faut-il un plafond de consommateurs par org ?
+- Q-TC5 : comment un consommateur apprend-il un effacement (§3.11) ? La proposition l'envoie en `table.deleted`. Or un effacement réécrit les fichiers sans créer de transaction : le curseur ne le voit pas. La file garde seulement une empreinte, et envoyer la clé diffuserait la valeur à effacer.
 
 **Imports et tables :**
 

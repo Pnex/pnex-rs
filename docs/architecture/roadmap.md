@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Statut** | Vue de pilotage, revue le 2026-12-10. Les docs de domaine font foi pour le détail. |
-| **Numérotation** | Entrées **P0.1…P2.51** (§2), registre des décisions produit **#1…#31** (§4). Le code et les docs citent ces numéros. |
+| **Numérotation** | Entrées **P0.1…P2.53** (§2), registre des décisions produit **#1…#31** (§4). Le code et les docs citent ces numéros. |
 
 ## Résumé
 
@@ -106,7 +106,7 @@ OP10 dépend aussi d'OP9, livré.
 |---|---|---|---|---|
 | Plateforme opérationnelle | OP1 en grande partie livré. OP2, OP3, OP5 (AN1–AN4), OP9 livrés. | `operational-platform.md` §11 | OP4, OP6–OP8, OP10–OP15 selon la demande client | P2.36 |
 | Ontologie | Noyau 0.2.0 livré (D176–D191), actions D183, D367, D368, D369. | `ontology.md` | Éditeur d'actions, mesures 100 k objets, calendrier GMAO (compteurs, équipes, `.ics`), annexe C | P2.14, P2.20 |
-| Pipelines, Tables, connecteurs | Moteur codé (D934–D953), lots PE0–PE9 livrés, connecteurs OP2 livrés. | `pipelines.md` §7 | Écarts connus du moteur, compaction (D1116–D1118, à valider) | — |
+| Pipelines, Tables, connecteurs | Moteur codé (D934–D953), lots PE0–PE9 livrés, connecteurs OP2 livrés. | `pipelines.md` §7 | Écarts connus du moteur, compaction (D1116–D1118, à valider), lecture d'une Table par un flow (D1240–D1242) | P2.53 |
 | Gouvernance | G1–G7 livrés (D798–D806), D801 et marquages livrés. | `governance.md` §7 | SAML à la demande | — |
 | IAM | I0, I1, I3 livrés, I2, I6 et I7 partiels. | `iam.md` §16 | I4, I5, `allowed` dans les DTO (I2), simulateur d'accès (I7) | P2.25 |
 | Sécurité | Coffre (D110–D119), profil V1 (D153–D158), audit du 2026-11-06 corrigé. | `security.md` §11 | SEC-E5 et SEC-E6 (choix de Shan du 2026-12-10 : maintenant), clé APK release (SEC-10), V2 profil `industrial` | P0.2, P2.37 |
@@ -119,6 +119,7 @@ OP10 dépend aussi d'OP9, livré.
 | Viz, Studio, dashboards | Carte, dashboards, surfaces (D123–D141) livrés. | `viz.md` §7 | Maquette 3D, préchargement des panoramas, REP-2 | P2.4, P2.6, P2.12 |
 | Design system | Lexique D218–D224, mode sombre. | `design-system.md` §11 | `EditorShell` sur 7 éditeurs, tiroir de versions commun, `Badge` | P1.8 |
 | Médias, flux, appels | Lots 0–6 de l'ingestion (D159–D175), enregistreur R1. | `media.md` §7 | Essais réels (O81), sélecteur de profil, appels R2–R4 | P2.5, P2.13, P2.30 |
+| Reconstruction splat | PRD proposé, rien de codé. | `splat-reconstruction.md` §7 | Lot 0 : banc avant de coder | P2.52 |
 | Vision | Caméra (D73–D86), Studio M1–M5 (D192–D210). | `vision.md` §7 | Essais caméra réelle, INT8 sur le serveur de référence, anomalie multi-séries | P2.3, P2.8, P2.15 |
 | Géo | Phase F et phase A livrées. | `geo-layers.md` §7 | Phases B–E, nœuds `geo_geocode` et `geo_route` | P2.16 |
 | Pages | L1, cœur de L2, PDF. | `pages.md` §7 | L3 → L7 | P2.17 |
@@ -214,6 +215,8 @@ OP10 dépend aussi d'OP9, livré.
 | P2.49 | Catalogue de données : glossaire, responsables, contrats, lignage par colonne, qualité, sources du client, réception d'OpenLineage (D1189–D1206, D1221–D1231) | DC0 et LG0 codés le 2026-12-12, le reste est proposé. | `catalog.md` |
 | P2.50 | Modèles de décision : petits modèles qui imitent un expert, un par question (D1207–D1219) | Proposé le 2026-12-12, rien de codé. | `decision-models.md` |
 | P2.51 | Champ de recherche à la place des longues listes de choix | Audit du 2026-12-12, constats L1–L21 ouverts : 11 listes coupées sans message. Reporté par Shan. | `docs/journal/audit-2026-12-12-lists.md` |
+| P2.52 | Reconstruction splat : photos, panoramas 360 ou vidéo vers un média `splat` | Proposé le 2026-12-14, rien de codé. | `splat-reconstruction.md` |
+| P2.53 | Lire les Tables depuis un flow : question bornée, consommateur à curseur (D1240–D1242) | Décidé le 2026-12-14, rien de codé. Q-TC1 à Q-TC5 à trancher. | `pipelines.md` §3.7 |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :
 
@@ -319,12 +322,13 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `crm.md` §7 | 5 | Q-CC1, Q-CC2, Q-CC4, Q-CC6 | aucun |
 | `cases.md` §7 | 10 | Q-T1, Q-T2, Q-T4, Q-M4, Q-GS2 | aucun |
 | `analysis.md` §7 | 5 | Q-UI1 → Q-UI4 | poste d'analyse |
-| `pipelines.md` §7 | 5 | Q-BD2 | compaction (Q-BD2) |
+| `pipelines.md` §7 | 10 | Q-BD2, Q-TC1 → Q-TC5 | compaction (Q-BD2), P2.53 (Q-TC1 → Q-TC5) |
 | `due-diligence.md` §7 | 6 | — | DD4 (n°5) |
 | `doc-search.md` §7 | 7 | — | P1 (n°5) |
 | `security.md` §11 | 6 | — | V2 (CRA), V4 |
 | `agents.md` §7 | 10 | — | sessions de site (§3.20), traces (§3.19) ; fabric au tableau ci-dessus |
 | `media.md` §7 | 11 | — | R2–R4 (appels matériels) |
+| `splat-reconstruction.md` §7 | 6 | — | la construction, après le lot 0 |
 | `ontology.md` §9, annexe B11 | 10 | — | calendrier GMAO (B11) |
 | `viz.md` §7 | 5 | — | OP3 (n°13) |
 | `discourse-analysis.md` §7 | 5 | — | DA6 |
