@@ -2780,6 +2780,47 @@ async fn deploy_graph(db: &DatabaseConnection, org: i64, nodes: Value) -> i64 {
     id
 }
 
+/// D1247: the position of a profile's city is written by a flow, forgotten with a null
+/// when the city changes, and forgetting nothing writes nothing.
+#[tokio::test]
+#[serial]
+async fn a_flow_keeps_then_forgets_the_position_of_a_city() {
+    with_app(|server, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        for pack in ["companies", "web_presence", "watch", "prospecting_b2b"] {
+            install(&server, &env.alice, org, pack).await;
+        }
+        unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", "tok-pw-1") };
+        let flow = deploy_graph(&env.db, org, json!([
+            {"id": "new", "kind": "object_upsert", "config": {"object_type": "person", "key": "profile_url"}},
+            {"id": "keep", "kind": "object_upsert", "config": {"object_type": "person", "key": "id"}},
+            {"id": "todo", "kind": "ontology_query", "config": {"object_type": "person", "limit": 10, "filters": [
+                {"key": "profile_city", "op": "exists"}, {"key": "profile_city_located", "op": "missing"}]}}
+        ])).await;
+        let node = |id: &str| json!({"org_id": org, "flow_id": flow, "version": 1, "node_id": id});
+        let (_, p) = internal(&server, "upsert", json!({"node": node("new"), "title": "Ana Roy",
+            "properties": {"profile_url": "https://www.linkedin.com/in/ana-roy", "profile_city": "Paris"}})).await;
+        let keep = |props: Value| json!({"node": node("keep"), "object_id": p["object"]["id"], "properties": props});
+        let todo = json!({"node": node("todo")});
+        let forget = json!({"profile_city_located": null, "profile_location": null});
+
+        let (st, same) = internal(&server, "upsert", keep(forget.clone())).await;
+        assert_eq!((st, &same["object"]["version"]), (200, &p["object"]["version"]), "{same}");
+        let (_, q) = internal(&server, "query", todo.clone()).await;
+        assert_eq!(q["rows"].as_array().map(Vec::len), Some(1), "{q}");
+        let place = json!({"lat": 48.85, "lon": 2.35});
+        let (_, kept) = internal(&server, "upsert", keep(json!({"profile_city_located": "Paris", "profile_location": place}))).await;
+        assert_eq!(kept["object"]["properties"]["profile_location"], place, "{kept}");
+        let (_, q) = internal(&server, "query", todo.clone()).await;
+        assert_eq!(q["rows"].as_array().map(Vec::len), Some(0), "{q}");
+        let (_, gone) = internal(&server, "upsert", keep(forget)).await;
+        assert!(gone["object"]["properties"].get("profile_location").is_none(), "{gone}");
+        let (_, q) = internal(&server, "query", todo).await;
+        assert_eq!(q["rows"].as_array().map(Vec::len), Some(1), "{q}");
+    })
+    .await;
+}
+
 /// D723: an object an outside system owns keeps that system's dates, and a sync that
 /// repeats the same values writes no new version. Any other write has the server's dates.
 #[tokio::test]

@@ -101,6 +101,7 @@ fn port_type(node: &FlowNode, port: usize) -> PortType {
         | FlowNodeKind::LinkUpsert { .. }
         | FlowNodeKind::CheckRecord { .. }
         | FlowNodeKind::DocumentText { .. }
+        | FlowNodeKind::GeoGeocode { .. }
         | FlowNodeKind::SheetWrite { .. }
         | FlowNodeKind::WebSearch { .. }
         | FlowNodeKind::MailSend { .. }

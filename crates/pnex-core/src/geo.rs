@@ -208,6 +208,24 @@ pub struct GeocodeResult {
     pub address: serde_json::Map<String, Value>,
 }
 
+/// `geo_geocode` has no setting: `msg.payload` is the place to find.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct GeocodeNodeConfig {}
+
+/// `POST /internal/flow/geocode`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct GeocodeNodeRequest {
+    pub node: crate::ontology::flow::FlowNodeRef,
+    pub query: String,
+}
+
+/// The best hit, `None` when the provider knows no such place.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct GeocodeNodeReply {
+    pub query: String,
+    pub place: Option<GeocodeResult>,
+}
+
 /// One maneuver of a [`Route`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]

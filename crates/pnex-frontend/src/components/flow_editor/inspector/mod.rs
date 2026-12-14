@@ -266,6 +266,9 @@ fn kind_form(node: &FlowNode, cx: EditorCx, can_write: bool, flow_id: i64) -> El
         FlowNodeKind::DocumentText { .. } => rsx! {
             p { class: "text-xs text-gray-500", {t!("flows-document-text-help")} }
         },
+        FlowNodeKind::GeoGeocode { .. } => rsx! {
+            p { class: "text-xs text-gray-500", {t!("flows-geo-geocode-help")} }
+        },
         FlowNodeKind::SheetWrite { .. } => rsx! {
             p { class: "text-xs text-gray-500", {t!("flows-sheet-write-help")} }
         },

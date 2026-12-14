@@ -2382,6 +2382,7 @@ err-geo-layer-not-found = Couche géographique introuvable.
 err-geo-layer-name-taken = Une couche géographique porte déjà ce nom.
 err-geo-not-configured = Aucun fournisseur géo par défaut n'est configuré pour cet usage ({ $capability }).
 err-geo-rate-limited = Limite de requêtes du fournisseur géo atteinte, réessayez dans { $retry_after_s } s.
+err-geo-store-forbidden = Le géocodeur par défaut n'autorise pas à garder ses résultats.
 err-geo-provider-failed = Le fournisseur géo n'a pas répondu correctement.
 err-notify-channel-name-conflict = Un canal porte déjà ce nom.
 err-notify-template-name-conflict = Un template porte déjà ce nom.
@@ -3973,6 +3974,9 @@ flows-link-upsert-help = msg.payload = source_id, target_id (identifiants d'obje
 flows-palette-check-record = Consigner une vérification
 flows-palette-check-record-help = Consigne le passage d'une veille ; un événement dans le dossier seulement quand le résultat change
 flows-check-record-help = msg.payload = check, subject_id, scope_ids, rules (code, version, result ok/unknown/finding, reason, finding_id), objects et case (key, title, parent_key, parent_title). Un passage identique au précédent est seulement compté ; un changement ferme l'événement ouvert et en ouvre un nouveau dans le dossier.
+flows-palette-geo-geocode = Trouver une position
+flows-palette-geo-geocode-help = Cherche la position d'une ville ou d'une adresse avec votre géocodeur ; n'écrit rien
+flows-geo-geocode-help = Entrée : msg.payload = une ville ou une adresse (ou query). Sortie msg.payload = query, place (nom, lat, lon ; vide si le lieu est inconnu). Il faut un géocodeur par défaut qui autorise à garder ses résultats (page Organisation, Fournisseurs géo).
 flows-palette-document-text = Texte d'un document
 flows-palette-document-text-help = Lit le texte d'un document de la médiathèque
 flows-document-text-help = msg.payload.media_id = un document de la médiathèque (PDF avec texte, DOCX, XLSX, texte). Sortie msg.payload = media_id, version, text, pages. Un scan n'a pas de texte et est refusé.

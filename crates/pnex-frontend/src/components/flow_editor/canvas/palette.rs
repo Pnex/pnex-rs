@@ -1,7 +1,7 @@
 use super::*;
 
 /// Canonical list of the kinds offered for adding (mockup order).
-pub(crate) const PALETTE_KINDS: [PaletteKind; 60] = [
+pub(crate) const PALETTE_KINDS: [PaletteKind; 61] = [
     PaletteKind::Inject,
     PaletteKind::ControlSource,
     PaletteKind::ActionTrigger,
@@ -50,6 +50,7 @@ pub(crate) const PALETTE_KINDS: [PaletteKind; 60] = [
     PaletteKind::CheckRecord,
     PaletteKind::WebSearch,
     PaletteKind::OrgResolve,
+    PaletteKind::GeoGeocode,
     PaletteKind::WebVisit,
     PaletteKind::SiteCrawl,
     PaletteKind::PageWrite,
@@ -122,6 +123,7 @@ pub(crate) fn kind_key(kind: PaletteKind) -> &'static str {
         PaletteKind::CheckRecord => "check-record",
         PaletteKind::WebSearch => "web-search",
         PaletteKind::OrgResolve => "org-resolve",
+        PaletteKind::GeoGeocode => "geo-geocode",
         PaletteKind::WebVisit => "web-visit",
         PaletteKind::SiteCrawl => "site-crawl",
         PaletteKind::Weather => "weather",
@@ -218,6 +220,7 @@ fn kind_glyph(kind: PaletteKind) -> PaletteIcon {
         PaletteKind::CheckRecord => PaletteIcon::CheckCircle,
         PaletteKind::WebSearch => PaletteIcon::Search,
         PaletteKind::OrgResolve => PaletteIcon::Building,
+        PaletteKind::GeoGeocode => PaletteIcon::Globe,
         PaletteKind::WebVisit => PaletteIcon::Eye,
         PaletteKind::SiteCrawl => PaletteIcon::Globe,
         PaletteKind::Weather => PaletteIcon::Home("home-partly-cloudy"),
@@ -284,6 +287,7 @@ pub(crate) fn kind_of(kind: &FlowNodeKind) -> PaletteKind {
         FlowNodeKind::CheckRecord { .. } => PaletteKind::CheckRecord,
         FlowNodeKind::WebSearch { .. } => PaletteKind::WebSearch,
         FlowNodeKind::OrgResolve { .. } => PaletteKind::OrgResolve,
+        FlowNodeKind::GeoGeocode { .. } => PaletteKind::GeoGeocode,
         FlowNodeKind::WebVisit { .. } => PaletteKind::WebVisit,
         FlowNodeKind::SiteCrawl { .. } => PaletteKind::SiteCrawl,
         FlowNodeKind::Weather { .. } => PaletteKind::Weather,
@@ -370,6 +374,7 @@ pub(crate) fn kind_category(kind: PaletteKind) -> PaletteCategory {
         | PaletteKind::CheckRecord => PaletteCategory::Ontology,
         PaletteKind::WebSearch
         | PaletteKind::OrgResolve
+        | PaletteKind::GeoGeocode
         | PaletteKind::WebVisit
         | PaletteKind::SiteCrawl => PaletteCategory::Ingestion,
         PaletteKind::VisionDetect
@@ -644,6 +649,10 @@ pub(crate) fn kind_labels(kind: PaletteKind) -> (String, String) {
         PaletteKind::OrgResolve => (
             t!("flows-palette-org-resolve").to_string(),
             t!("flows-palette-org-resolve-help").to_string(),
+        ),
+        PaletteKind::GeoGeocode => (
+            t!("flows-palette-geo-geocode").to_string(),
+            t!("flows-palette-geo-geocode-help").to_string(),
         ),
         PaletteKind::WebVisit => (
             t!("flows-palette-web-visit").to_string(),

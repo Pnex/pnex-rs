@@ -464,6 +464,13 @@ pub fn to_red_flows_json_with(
                 "pnex_version": meta.version_number,
                 "pnex_org_id": meta.org_id,
             }),
+            FlowNodeKind::GeoGeocode { .. } => serde_json::json!({
+                "type": "pnex-geo-geocode",
+                "pnex_node_id": n.id,
+                "pnex_flow_id": meta.flow_id,
+                "pnex_version": meta.version_number,
+                "pnex_org_id": meta.org_id,
+            }),
             FlowNodeKind::SheetWrite { .. } => serde_json::json!({
                 "type": "pnex-sheet-write",
                 "pnex_node_id": n.id,

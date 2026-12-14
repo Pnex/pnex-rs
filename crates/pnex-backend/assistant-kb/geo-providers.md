@@ -3,8 +3,8 @@ id: geo-providers
 title: Geo providers (basemap, geocoding, routing)
 kind: feature
 pages: /orgs/current, /map
-nodes: 
-err_codes: access-denied, geo-provider-not-found, geo-provider-name-taken, geo-not-configured, geo-rate-limited, geo-provider-failed
+nodes: geo_geocode
+err_codes: access-denied, geo-provider-not-found, geo-provider-name-taken, geo-not-configured, geo-rate-limited, geo-provider-failed, geo-store-forbidden
 tools: 
 tags: photon, graphhopper, api key, clé, maptiler, google, mapbox, map, carte, basemap, fond de carte, tiles, tuiles, style, maplibre, geocoding, géocodage, address, adresse, nominatim, valhalla, route, itinéraire, routing, provider, fournisseur
 ---
@@ -24,6 +24,9 @@ The first provider of a use becomes its default; ★ marks the defaults in the t
 - **Search an address…** (top left of the map) geocodes through the organization's default geocoder: click a result to recentre the map, or **+ POI** to create a point of interest prefilled with that address and its coordinates.
 - In **Add POI** mode, clicking the map prefills the location field with the address of that point when a reverse geocoder is configured.
 - The map opens on the organization's default basemap. With several basemaps, a selector at the top right switches between them; your choice is remembered on this device.
+
+## In a flow
+The **Find a position** node (*geo_geocode*) asks the default geocoder for a city or an address and gives its position to the next node; it writes nothing. The provider must allow keeping results (see **Edit**), else the node refuses (*geo-store-forbidden*). When the geocoder is missing or fails, the node status shows the reason and the message stops there.
 
 ## Good to know
 - *geo-not-configured*: no default provider for that use — add one or tick **Default** on an existing one.

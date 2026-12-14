@@ -86,10 +86,12 @@
 # Since 4.14.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
 # Since 4.15.0 the meeting preparation asks how the account decides and what doing nothing costs,
 # and the person search looks at 500 people of the followed accounts, not the first 50 by name.
+# Since 4.16.0 the city of a profile has a position, found by the geocoder of the
+# organization (ontology.md D1247): no application geocodes people on its side.
 key: prospecting_b2b
 name: B2B account mapping
 names: {fr: "Cartographie commerciale"}
-version: "4.15.0"
+version: "4.16.0"
 requires: [companies, web_presence, watch]
 description: "Accounts as a dated network: group and subsidiaries, sites with their commercial status, contacts by persona, who recommended whom. Questions: which subsidiaries of this group have no contact yet? Who follows this account? Which sites are customers?"
 descriptions: {fr: "Les comptes vus comme un réseau daté : groupe et filiales, sites avec leur statut commercial, contacts par persona, qui a recommandé qui. Questions : quelles filiales de ce groupe n'ont encore aucun contact ? Qui suit ce compte ? Quels sites sont clients ?"}
@@ -190,6 +192,9 @@ extends:
       # One person per network profile: the key of the export import.
       - { key: profile_url, name: Profile URL, names: {fr: "URL du profil"}, kind: text, max_len: 2048, unique: true, normalize: profile_url, classification: personal, contact_point: true }
       - { key: profile_city, name: City on the profile, names: {fr: "Ville sur le profil"}, kind: text, max_len: 255, classification: personal }
+      - { key: profile_location, name: Position of the city, names: {fr: "Position de la ville"}, description: "Centre of the city on the profile, found by the geocoder of the organization. Not where the person lives or works.", descriptions: {fr: "Centre de la ville indiquée sur le profil, trouvé par le géocodeur de l'organisation. Ce n'est pas l'adresse de la personne."}, kind: geo_point, classification: personal }
+      # The city profile_location was asked for; empty: to look up.
+      - { key: profile_city_located, name: City looked up, names: {fr: "Ville recherchée"}, kind: text, max_len: 255, classification: personal }
       # Set once a country layer looked up the employer named by the profile.
       - { key: employer_looked_up, name: Employer looked up, names: {fr: "Employeur recherché"}, kind: bool }
       - key: persona
@@ -1300,6 +1305,29 @@ functions:
     code: |
       def handle(inputs, msg):
           return {"payload": {}, "url": msg["payload"].get("value") or ""}
+  - name: pl_ask
+    language: starlark
+    description: The city of a person's profile, as the geocoder is asked for it.
+    code: |
+      def handle(inputs, msg):
+          p = msg["payload"]
+          return {"payload": p["profile_city"], "person": p["id"], "city": p["profile_city"]}
+  - name: pl_located
+    language: starlark
+    description: "The position found, kept with the city it was asked for; an unknown city is marked too, so that it is not asked again."
+    code: |
+      def handle(inputs, msg):
+          place = msg["payload"].get("place")
+          return {"payload": {"profile_city_located": msg["city"],
+                              "profile_location": {"lat": place["lat"], "lon": place["lon"]} if place else None},
+                  "object_id": msg["person"]}
+  - name: pl_forget
+    language: starlark
+    description: "The city of the profile changed: its position is forgotten, then looked up again."
+    code: |
+      def handle(inputs, msg):
+          return {"payload": {"profile_city_located": None, "profile_location": None},
+                  "object_id": msg["payload"]["object_id"]}
   - name: pm_follow
     language: starlark
     description: "Follows a human decision on a proposed profile: accepted, it is captured onto the person; once every proposal of the search is rejected, the next query is asked."
@@ -1635,6 +1663,27 @@ flows:
         - { id: capture, kind: pipeline_ask, config: { pipeline: prospecting_b2b/profile_capture_linkedin, per_day: 20 } }
         - { id: next, kind: pipeline_ask, config: { pipeline: prospecting_b2b/person_match_linkedin, per_day: 20 } }
         - { id: state, kind: object_upsert, config: { object_type: person, key: id } }
+  - name: "Prospecting · cities of profiles"
+    note: "Every 15 minutes, up to 100 people whose profile names a city get its position, found by the default geocoder of the organization (organization page, Geo providers), which must allow keeping its results. When the city changes, the old position goes at once and the new one comes at the next pass. An unknown city stays without a position. Someone who objected is left alone. No LLM."
+    graph:
+      nodes:
+        - { id: tick, kind: inject, config: { cron: "*/15 * * * *" }, outputs: [{ port: 0, targets: [todo] }] }
+        - id: todo
+          kind: ontology_query
+          config:
+            object_type: person
+            filters:
+              - { key: profile_city, op: exists }
+              - { key: profile_city_located, op: missing }
+              - { key: opposed_on, op: missing }
+            limit: 100
+          outputs: [{ port: 0, targets: [ask] }]
+        - { id: ask, kind: pnex_function, config: { function_name: pl_ask, language: starlark }, outputs: [{ port: 0, targets: [geocode] }] }
+        - { id: geocode, kind: geo_geocode, outputs: [{ port: 0, targets: [located] }] }
+        - { id: located, kind: pnex_function, config: { function_name: pl_located, language: starlark }, outputs: [{ port: 0, targets: [keep] }] }
+        - { id: changed, kind: ontology_trigger, config: { object_type: person, properties: [profile_city] }, outputs: [{ port: 0, targets: [forget] }] }
+        - { id: forget, kind: pnex_function, config: { function_name: pl_forget, language: starlark }, outputs: [{ port: 0, targets: [keep] }] }
+        - { id: keep, kind: object_upsert, config: { object_type: person, key: id } }
   - name: "Prospecting · employers from profiles"
     note: "Assigns each person to the company their LinkedIn profile states (D999): as soon as a person's Company on the profile changes (a connection read, a profile found), the company is found again by its folded name or created, even when it is in no register, and the person attached to it with their position. Someone who objected is left alone. No LLM."
     graph:

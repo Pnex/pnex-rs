@@ -553,6 +553,8 @@ pub async fn upsert(
             let title = req.title.clone().unwrap_or(o.title.clone());
             // Compared with the server's dates in place: they are not the message's to change.
             objects::stamp(def, &actor, o.properties.as_object(), &mut props);
+            // A null clears a property; on an absent one it changes nothing.
+            props.retain(|_, v| !v.is_null());
             // A sync that repeats the same values writes no new version.
             if Value::Object(props.clone()) == o.properties && title == o.title {
                 return Ok(ack(false, objects::view(&o, &s)));

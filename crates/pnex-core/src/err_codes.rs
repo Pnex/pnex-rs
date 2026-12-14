@@ -274,6 +274,8 @@ pub const GEO_NOT_CONFIGURED: &str = "geo-not-configured";
 pub const GEO_RATE_LIMITED: &str = "geo-rate-limited";
 /// The provider failed or answered unexpectedly (detail verbatim).
 pub const GEO_PROVIDER_FAILED: &str = "geo-provider-failed";
+/// `geo_geocode`: the default geocoder does not allow keeping its answers.
+pub const GEO_STORE_FORBIDDEN: &str = "geo-store-forbidden";
 // Geo layers (geo-layers.md, phase A).
 pub const GEO_LAYER_NOT_FOUND: &str = "geo-layer-not-found";
 pub const GEO_LAYER_NAME_TAKEN: &str = "geo-layer-name-taken";
@@ -1875,6 +1877,7 @@ pub const ALL: &[&str] = &[
     GEO_NOT_CONFIGURED,
     GEO_RATE_LIMITED,
     GEO_PROVIDER_FAILED,
+    GEO_STORE_FORBIDDEN,
     GEO_LAYER_NOT_FOUND,
     GEO_LAYER_NAME_TAKEN,
     NOTIFY_CHANNEL_NAME_CONFLICT,

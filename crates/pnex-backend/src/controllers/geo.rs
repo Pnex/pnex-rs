@@ -100,7 +100,7 @@ fn provider_error(e: ProviderError) -> Result<Response> {
     }
 }
 
-fn proxy_error(e: ProxyError) -> Result<Response> {
+pub(crate) fn proxy_error(e: ProxyError) -> Result<Response> {
     match e {
         ProxyError::NotConfigured(cap) => Err(custom(
             StatusCode::CONFLICT,

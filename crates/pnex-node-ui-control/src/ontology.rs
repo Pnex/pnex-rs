@@ -656,7 +656,8 @@ impl CheckRecordNode {
 // ───────────────────────────── office ─────────────────────────────
 
 /// `msg.payload` = the server's answer (text of a document, workbook
-/// written): `pnex-document-text`, `pnex-sheet-write` (D416, D420).
+/// written, position of a place): `pnex-document-text`, `pnex-sheet-write`
+/// (D416, D420), `pnex-geo-geocode`.
 macro_rules! payload_node {
     ($t:ident, $name:literal, $path:literal, $req:expr) => {
         #[flow_node($name, red_name = $name)]
@@ -714,6 +715,20 @@ payload_node!(
             .map(|m| pnex_core::office::DocumentTextRequest {
                 node,
                 media_id: m.to_string(),
+            })
+    }
+);
+
+payload_node!(
+    GeoGeocodeNode,
+    "pnex-geo-geocode",
+    "/geocode",
+    |node, p: Value| {
+        p.as_str()
+            .or_else(|| p.get("query").and_then(Value::as_str))
+            .map(|q| pnex_core::geo::GeocodeNodeRequest {
+                node,
+                query: q.to_string(),
             })
     }
 );
@@ -848,6 +863,7 @@ run_each!(ObjectUpsertNode);
 run_each!(LinkUpsertNode);
 run_each!(CheckRecordNode);
 run_each!(DocumentTextNode);
+run_each!(GeoGeocodeNode);
 run_each!(SheetWriteNode);
 
 #[cfg(test)]

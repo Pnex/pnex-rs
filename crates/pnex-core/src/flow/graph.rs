@@ -272,6 +272,12 @@ pub enum FlowNodeKind {
         #[serde(default)]
         config: crate::office::DocumentTextConfig,
     },
+    /// Place name or address → position, by the org's geocoder; writes
+    /// nothing (geo-layers.md L20).
+    GeoGeocode {
+        #[serde(default)]
+        config: crate::geo::GeocodeNodeConfig,
+    },
     /// Writes an xlsx workbook into the media library (D420).
     SheetWrite {
         #[serde(default)]
@@ -510,6 +516,9 @@ impl<'de> Deserialize<'de> for FlowNodeKind {
                     config: opt_config(config)?,
                 }),
                 "document_text" => Ok(Self::DocumentText {
+                    config: opt_config(config)?,
+                }),
+                "geo_geocode" => Ok(Self::GeoGeocode {
                     config: opt_config(config)?,
                 }),
                 "sheet_write" => Ok(Self::SheetWrite {

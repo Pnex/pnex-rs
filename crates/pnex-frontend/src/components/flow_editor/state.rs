@@ -64,6 +64,7 @@ pub enum PaletteKind {
     SheetWrite,
     WebSearch,
     OrgResolve,
+    GeoGeocode,
     WebVisit,
     SiteCrawl,
     MediaSource,
@@ -314,6 +315,9 @@ pub fn make_node(id: &str, kind: PaletteKind, pos: Position) -> FlowNode {
                 config: Default::default(),
             },
             PaletteKind::DocumentText => FlowNodeKind::DocumentText {
+                config: Default::default(),
+            },
+            PaletteKind::GeoGeocode => FlowNodeKind::GeoGeocode {
                 config: Default::default(),
             },
             PaletteKind::SheetWrite => FlowNodeKind::SheetWrite {

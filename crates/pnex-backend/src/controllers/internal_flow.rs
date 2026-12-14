@@ -74,6 +74,8 @@ pub fn routes() -> Routes {
         .add("/internal/flow/ontology/outbox/ack", post(flow_outbox_ack))
         // Office documents of document_text / sheet_write nodes (D416, D420).
         .add("/internal/flow/document-text", post(flow_document_text))
+        // Position of a place, asked by geo_geocode nodes (geo-layers.md L20).
+        .add("/internal/flow/geocode", post(flow_geocode))
         .add("/internal/flow/sheet-write", post(flow_sheet_write))
         // Stored mails replayed to mail_received nodes (mail.md D464).
         .add("/internal/flow/mail/replay", post(flow_mail_replay))
@@ -1253,6 +1255,34 @@ async fn flow_document_text(
     }
     let r = crate::services::office::document_text(&ctx, &req).await;
     office_reply(req.node.org_id, r)
+}
+
+async fn flow_geocode(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    axum::Json(req): axum::Json<pnex_core::geo::GeocodeNodeRequest>,
+) -> Result<Response> {
+    use crate::services::geo::node::{self, GeoNodeError};
+    if !flow_token_ok(&ctx, &headers) {
+        return Ok(StatusCode::UNAUTHORIZED.into_response());
+    }
+    if let Some(r) = fenced(&ctx, &headers, req.node.org_id).await {
+        return Ok(r);
+    }
+    let ring = match crate::controllers::secrets::keyring(&ctx) {
+        Ok(ring) => ring,
+        Err(e) => return crate::controllers::secrets::store_error(e),
+    };
+    match node::run(&ctx, &ring, &req).await {
+        Ok(reply) => Ok(axum::Json(reply).into_response()),
+        Err(GeoNodeError::Node(e)) => ontology_reply::<()>(req.node.org_id, Err(e)),
+        Err(GeoNodeError::Proxy(e)) => crate::controllers::geo::proxy_error(e),
+        Err(GeoNodeError::StoreForbidden) => Ok((
+            StatusCode::CONFLICT,
+            axum::Json(serde_json::json!({ "code": pnex_core::err_codes::GEO_STORE_FORBIDDEN })),
+        )
+            .into_response()),
+    }
 }
 
 async fn flow_sheet_write(

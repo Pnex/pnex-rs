@@ -690,6 +690,7 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
         pnex_core::FlowNodeKind::LinkUpsert { .. } => kind_labels(PaletteKind::LinkUpsert),
         pnex_core::FlowNodeKind::CheckRecord { .. } => kind_labels(PaletteKind::CheckRecord),
         pnex_core::FlowNodeKind::DocumentText { .. } => kind_labels(PaletteKind::DocumentText),
+        pnex_core::FlowNodeKind::GeoGeocode { .. } => kind_labels(PaletteKind::GeoGeocode),
         pnex_core::FlowNodeKind::SheetWrite { .. } => kind_labels(PaletteKind::SheetWrite),
         pnex_core::FlowNodeKind::WebSearch { .. } => kind_labels(PaletteKind::WebSearch),
         pnex_core::FlowNodeKind::MailSend { .. } => kind_labels(PaletteKind::MailSend),
@@ -1746,6 +1747,7 @@ fn node_subtitle(node: &FlowNode) -> String {
         pnex_core::FlowNodeKind::WebVisit { .. } => String::new(),
         pnex_core::FlowNodeKind::CheckRecord { .. }
         | pnex_core::FlowNodeKind::DocumentText { .. }
+        | pnex_core::FlowNodeKind::GeoGeocode { .. }
         | pnex_core::FlowNodeKind::SheetWrite { .. } => String::new(),
         pnex_core::FlowNodeKind::SiteCrawl { config } => format!("{} max", config.max_pages),
         pnex_core::FlowNodeKind::Weather { config } => format!(

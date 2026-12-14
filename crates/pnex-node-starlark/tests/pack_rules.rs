@@ -1591,6 +1591,42 @@ fn cross_table_reads_the_pilot_like_a_human() {
     assert_eq!(out["workbook"]["sheets"][0]["merges"], json!(["B1:E1"]));
 }
 
+/// `prospecting_b2b` « cities of profiles » (D1247): the position is kept with the city it
+/// was asked for, an unknown city is marked too, and a changed city forgets both.
+#[test]
+fn a_profile_city_is_located_once_and_forgotten_when_it_changes() {
+    let run = |name: &str, msg: serde_json::Value| {
+        execute(&code_in(PROSPECTING, name), &msg, 1000)
+            .expect(name)
+            .return_json
+            .expect("a message")
+    };
+    let asked = run(
+        "pl_ask",
+        json!({"payload": {"id": "p1", "profile_city": "Paris"}}),
+    );
+    assert_eq!(asked["payload"], "Paris");
+    let located = |place: serde_json::Value| {
+        let mut msg = asked.clone();
+        msg["payload"] = json!({"query": "Paris", "place": place});
+        run("pl_located", msg)
+    };
+    let found = located(json!({"label": "Paris, France", "lat": 48.85, "lon": 2.35}));
+    assert_eq!(found["object_id"], "p1");
+    assert_eq!(
+        found["payload"],
+        json!({"profile_city_located": "Paris", "profile_location": {"lat": 48.85, "lon": 2.35}})
+    );
+    assert_eq!(
+        located(json!(null))["payload"],
+        json!({"profile_city_located": "Paris", "profile_location": null})
+    );
+    assert_eq!(
+        run("pl_forget", json!({"payload": {"object_id": "p1"}})),
+        json!({"object_id": "p1", "payload": {"profile_city_located": null, "profile_location": null}})
+    );
+}
+
 /// `prospecting_b2b_fr` « new establishments »: a recent site of a followed
 /// account is one signal keyed by its SIRET; anyone else's site is none.
 #[test]

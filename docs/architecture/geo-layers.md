@@ -176,9 +176,9 @@ Les décisions de ce document gardent leurs numéros L1–L28. Elles ne sont pas
 | L17 | Adaptateurs natifs, plus un adaptateur `generic-http` | livrée en partie : Nominatim, Photon, Valhalla, GraphHopper |
 | L18 | DTO normalisés dans `pnex-core` : `GeocodeResult`, `Route` | livrée (F) |
 | L19 | Une clé d'API facultative, au coffre, en paramètre d'URL (`key_param`) | livrée (F) |
-| L20 | Proxy serveur obligatoire pour géocodage et routage | livrée pour `geocode`, `reverse`, `route` |
+| L20 | Proxy serveur obligatoire pour géocodage et routage | livrée pour `geocode`, `reverse`, `route` et le nœud de flow `geo_geocode` |
 | L21 | Cache Valkey des réponses, débit par fournisseur | livrée (F) |
-| L22 | `store_allowed` faux : rien de gardé au-delà d'un TTL court | livrée pour le cache |
+| L22 | `store_allowed` faux : rien de gardé au-delà d'un TTL court | livrée pour le cache et le nœud `geo_geocode`, qui refuse l'appel (`geo-store-forbidden`) |
 | L23 | Bouton « Tester », statut visible | livrée (F) |
 | L24 | Fond de carte = fournisseur `basemap`, variante sombre facultative | livrée pour le style par URL |
 | L25 | Fond par défaut de l'org, sélecteur sur la carte, choix gardé par utilisateur | livrée (F) |
@@ -238,7 +238,7 @@ Chaque licence doit être vérifiée dans `deny.toml` avant l'ajout.
 - Image commune PostGIS et pgvector (`doc-search.md`) : à valider ensemble.
 - Fournisseurs : adaptateurs Pelias, OSRM et `generic-http`. Routes `autocomplete` et `isochrone`. Fond par gabarit de tuiles ou archive PMTiles. Contrôles de L28 au-delà de `version: 8`.
 - Itinéraire dessiné sur la carte. Colonne adresse à l'import (géocodage par lots).
-- Nœuds de flow `geo_geocode` et `geo_route` avec leur `NodeDoc`, et outils de l'assistant, par le même service.
+- Nœud de flow `geo_route` avec son `NodeDoc`, et outils de l'assistant, par le même service.
 - Mode `proxied` d'un fond (le backend relaie style et tuiles).
 - Webview Android : tuiles cross-origin par `addProtocol` et le pont Rust.
 - Questions de Shan : raster (GeoTIFF et COG), OGC API – Features en lecture, plafonds par tier, lien d'une feature à un objet (D177, D179), lecteurs comme nœud de flow.

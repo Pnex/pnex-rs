@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Statut | Noyau livré en 0.2.0 (lots L0–L5, 2026-10-10). Actions D183 livrées le 2026-10-13. D367, D368, D369 et D1057 livrés |
-| Numérotation | **D176…D191**, **D367…D370**, **D589**, **D1220**, **D1243…D1246**. Décision « étiquettes et ontologie » sans numéro (§4) |
+| Numérotation | **D176…D191**, **D367…D370**, **D589**, **D1220**, **D1243…D1247**. Décision « étiquettes et ontologie » sans numéro (§4) |
 | Repose sur | `docs/journal/inventory.md` D42 (couche Resource), D43 (placements), D69 (recherche), `media.md` (D159–D175), `viz.md`, `ai-assistant.md` (D123, D142–D145), `security.md` (R1–R23) |
 | Sécurité | Chaque changement passe `security.md` §6 |
 
@@ -1237,6 +1237,24 @@ propriétés. Le champ n'existe plus dans le schéma, l'éditeur de type ni les 
 Option écartée : un index par propriété marquée. Il ralentit chaque écriture et ajoute des index à
 gérer par type et par org, sans mesure qui le justifie.
 
+### D1247 — Un flow de PNeX trouve la position d'une ville
+
+La ville d'un profil (`profile_city`) est un texte libre. Chaque application qui veut une carte
+cherchait la position de son côté, et la gardait hors de PNeX.
+
+Le nœud de flow `geo_geocode` demande la position d'un lieu au géocodeur par défaut de l'org
+(`geo-layers.md`, L20). Il refuse l'appel si le fournisseur interdit de garder ses réponses. Le pack
+`prospecting_b2b` (4.16.0) ajoute deux propriétés à `person` : `profile_location` (`geo_point`,
+donnée personnelle) et `profile_city_located`, la ville déjà cherchée. Son flow « cities of
+profiles » traite 100 personnes au plus par quart d'heure. Quand la ville change, il efface l'ancienne
+position, puis cherche la nouvelle au passage suivant.
+
+Options écartées :
+- Une propriété qui calcule seule sa position à partir d'un texte : un appel réseau caché dans une
+  écriture, et un échec difficile à voir.
+- La position calculée par l'application : chaque application refait le travail, et les autres ne la
+  voient pas.
+
 ## Annexe A — Ontologie et stockage graphe
 
 ### A1. Principes
@@ -1587,9 +1605,6 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **Étiquetage d'ingestion** `object=<kind>/<id>` sur les points de télémétrie (D181) : non fait. La
   liaison `measures` couvre le besoin.
 - **Performance** : mesures sur 100 k objets (§8). Les scripts de `k6/` donnent la charge.
-- **Question de Shan** : `profile_city` est un texte libre. Une application cherche la position des
-  villes et la garde hors de PNeX. Faut-il une propriété générique de position dans le pack
-  (exigence 15) ?
 - **Assistant** : deep-link de la trace vers l'objet écrit. La trace nomme l'objet.
 - **API** : `/api/v1/resources/*` n'est pas marqué déprécié (D191).
 - **Graphe** : les parcours de la requête D185 (`query.rs`) n'ont pas reçu la lecture niveau par

@@ -2383,6 +2383,7 @@ err-geo-layer-not-found = Geographic layer not found.
 err-geo-layer-name-taken = A geographic layer with this name already exists.
 err-geo-not-configured = No default geo provider is configured for this use ({ $capability }).
 err-geo-rate-limited = Geo provider rate limit reached, retry in { $retry_after_s } s.
+err-geo-store-forbidden = The default geocoder does not allow keeping its results.
 err-geo-provider-failed = The geo provider did not answer correctly.
 err-notify-channel-name-conflict = A channel already uses this name.
 err-notify-template-name-conflict = A template already uses this name.
@@ -3974,6 +3975,9 @@ flows-link-upsert-help = msg.payload = source_id, target_id (object ids), and op
 flows-palette-check-record = Check record
 flows-palette-check-record-help = Records a watch check run; an event in the case only when the result changes
 flows-check-record-help = msg.payload = check, subject_id, scope_ids, rules (code, version, result ok/unknown/finding, reason, finding_id), objects and case (key, title, parent_key, parent_title). A run identical to the previous one only counts; a change closes the open event and opens a new one in the case.
+flows-palette-geo-geocode = Find a position
+flows-palette-geo-geocode-help = Finds the position of a city or an address with your geocoder; writes nothing
+flows-geo-geocode-help = Input: msg.payload = a city or an address (or query). Output msg.payload = query, place (name, lat, lon; empty when unknown). Needs a default geocoder that allows keeping its results (organization page, Geo providers).
 flows-palette-document-text = Document text
 flows-palette-document-text-help = Reads the text of a document of the media library
 flows-document-text-help = msg.payload.media_id = a document of the media library (PDF with text, DOCX, XLSX, text). Output msg.payload = media_id, version, text, pages. A scan has no text and is refused.

@@ -23,6 +23,7 @@ const STYLE: &str = "https://tiles.example.org/style/light";
 struct Env {
     alice: String,
     bob: String,
+    db: sea_orm::DatabaseConnection,
 }
 
 fn bearer(token: &str) -> String {
@@ -47,24 +48,27 @@ where
     let base = common::spawn_mock_rauthy().await;
     unsafe { std::env::set_var("RAUTHY_URL", &base) };
     let config: RequestConfig = RequestConfigBuilder::new().build();
-    let env = Env {
-        alice: common::valid_token(
-            &base,
-            "00000000-0000-0000-0000-00000000000a",
-            "alice",
-            "alice@example.com",
-        ),
-        bob: common::valid_token(
-            &base,
-            "00000000-0000-0000-0000-00000000000b",
-            "bob",
-            "bob@example.com",
-        ),
-    };
+    let alice = common::valid_token(
+        &base,
+        "00000000-0000-0000-0000-00000000000a",
+        "alice",
+        "alice@example.com",
+    );
+    let bob = common::valid_token(
+        &base,
+        "00000000-0000-0000-0000-00000000000b",
+        "bob",
+        "bob@example.com",
+    );
     loco_rs::testing::request::request_with_config::<App, _, _>(
         config,
         move |server, ctx| async move {
             common::seed_catalogue(&ctx.db).await;
+            let env = Env {
+                alice,
+                bob,
+                db: ctx.db.clone(),
+            };
             f(server, env).await;
         },
     )
@@ -280,6 +284,77 @@ async fn providers_crud_and_geocode_proxy() {
             seen.first(),
             Some(&(Some("s3cret".to_string()), "eiffel".to_string()))
         );
+    })
+    .await;
+}
+
+/// The `geo_geocode` node: the best hit of the org's geocoder, refused
+/// without a provider, when it forbids keeping its answers, and for a node
+/// that is not deployed.
+#[tokio::test]
+#[serial]
+async fn geocode_node_asks_the_default_provider() {
+    with_app(|server, env| async move {
+        use sea_orm::ConnectionTrait;
+        let org = personal_org(&server, &env.alice).await;
+        unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", "tok-geo-1") };
+        env.db
+            .execute_unprepared(&format!(
+                "WITH f AS (INSERT INTO flows (name, status, org_id) VALUES ('places', 'deployed', {org}) RETURNING id), \
+                 v AS (INSERT INTO flow_versions (source_ref, flow_id, version_number, graph) \
+                       SELECT 'test', id, 1, '{{\"nodes\": [{{\"id\": \"g\", \"kind\": \"geo_geocode\"}}]}}'::jsonb FROM f RETURNING id) \
+                 SELECT 1"
+            ))
+            .await
+            .expect("flow");
+        env.db
+            .execute_unprepared(
+                "UPDATE flows SET deployed_version_id = (SELECT id FROM flow_versions WHERE flow_id = flows.id)",
+            )
+            .await
+            .expect("deployed");
+        let flow: i64 = env
+            .db
+            .query_one_raw(sea_orm::Statement::from_string(
+                sea_orm::DatabaseBackend::Postgres,
+                "SELECT id::bigint AS id FROM flows",
+            ))
+            .await
+            .expect("query")
+            .expect("flow")
+            .try_get("", "id")
+            .expect("id");
+        let ask = |node: &'static str| {
+            server
+                .post("/internal/flow/geocode")
+                .add_header("x-pnex-flow-token", "tok-geo-1")
+                .json(&serde_json::json!({
+                    "node": {"org_id": org, "flow_id": flow, "version": 1, "node_id": node},
+                    "query": "paris"
+                }))
+        };
+        let refused = ask("g").await;
+        assert!(refused.text().contains("geo-not-configured"), "{}", refused.text());
+
+        let mut body = serde_json::json!({
+            "name": "osm", "kind": "nominatim", "capabilities": ["geocode"],
+            "base_url": spawn_mock_nominatim().await, "rate_limit_per_s": 100.0
+        });
+        let created = send_json(&server, "POST", "/api/v1/geo/providers", &env.alice, org, Some(body.clone())).await;
+        assert_eq!(created.status_code(), 201, "{}", created.text());
+        let id = created.json::<serde_json::Value>()["id"].as_str().expect("id").to_string();
+        let refused = ask("g").await;
+        assert!(refused.text().contains("geo-store-forbidden"), "{}", refused.text());
+
+        body["store_allowed"] = serde_json::json!(true);
+        let put = send_json(&server, "PUT", &format!("/api/v1/geo/providers/{id}"), &env.alice, org, Some(body)).await;
+        assert_eq!(put.status_code(), 200, "{}", put.text());
+        let found = ask("g").await;
+        assert_eq!(found.status_code(), 200, "{}", found.text());
+        let found: serde_json::Value = found.json();
+        assert_eq!((&found["query"], &found["place"]["lat"]), (&serde_json::json!("paris"), &serde_json::json!(48.8582599)));
+        assert_eq!(ask("other").await.status_code(), 403);
+        unsafe { std::env::remove_var("PNEX_FLOW_RUNTIME_TOKEN") };
     })
     .await;
 }

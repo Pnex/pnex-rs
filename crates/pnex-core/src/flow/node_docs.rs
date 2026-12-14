@@ -643,6 +643,12 @@ pub const NODE_DOCS: &[NodeDoc] = &[
         notes: "msg.payload.media_id = the media id (a document of the organization). Output msg.payload = {media_id, version, text (200,000 characters at most, sections separated by blank lines), pages, truncated}. A scanned PDF or an image has no text: the node refuses it (document-text-no-text, node status) until an OCR model exists; an unreadable file is refused too (document-text-unreadable).",
     },
     NodeDoc {
+        kind: "geo_geocode",
+        summary: "Finds the position of a place name or an address with the organization's default geocoder; writes nothing. No setting. One output port.",
+        config: &[],
+        notes: "Input: msg.payload = the place as text, or {query}. Name the country or the region when the data has it: the best hit is kept, and a city name alone may exist in several countries. Output msg.payload = {query, place ({label, lat, lon, bbox, kind, confidence, address}, or null when the place is unknown)}; the other fields of the message are kept. Write {lat, lon} in a geo_point property. The node waits for the provider's rate (1 call a second by default); equal places are read from a cache. Feed it a bounded list, and mark what was looked up so that it is not asked again. Without a geocoder (geo-not-configured) when the geocoder does not allow keeping its answers (geo-store-forbidden), or when it fails (geo-provider-failed, geo-rate-limited), the message is dropped and the node status says why.",
+    },
+    NodeDoc {
         kind: "sheet_write",
         summary: "Writes an xlsx workbook into the media library: one media per node and file name, a new version at each write. No setting. One output port.",
         config: &[],

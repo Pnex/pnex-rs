@@ -285,7 +285,9 @@ pub fn validate_graph(g: &FlowGraph) -> Vec<FlowViolation> {
             // The payload is checked by the server at each run (D426).
             FlowNodeKind::CheckRecord { .. } => {}
             // No setting: the message is checked by the server (D416, D420).
-            FlowNodeKind::DocumentText { .. } | FlowNodeKind::SheetWrite { .. } => {}
+            FlowNodeKind::DocumentText { .. }
+            | FlowNodeKind::GeoGeocode { .. }
+            | FlowNodeKind::SheetWrite { .. } => {}
             FlowNodeKind::SiteCrawl { config } => {
                 if let Some((code, message)) = config.check() {
                     v.push(FlowViolation::new(Some(&n.id), code, message));
