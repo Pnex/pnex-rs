@@ -50,10 +50,11 @@
 # Since 3.12.0 `offer_of`, `concerns`, `procedure_of`, `reminder_of`, `skill_of`, `syllabus_of` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
 # Since 3.13.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
+# Since 3.14.0 rule ADM-01 reads the latest ceased partners first.
 key: quali_watch
 name: Partner network watch
 names: {fr: "Veille du réseau de partenaires"}
-version: "3.13.0"
+version: "3.14.0"
 requires: [companies_fr, web_presence]
 extends:
   - type: organization
@@ -2022,6 +2023,8 @@ flows:
           config:
             object_type: organization
             filters: [{ key: administrative_state, op: eq, value: ceased }]
+            order_by: ceased_on
+            descending: true
             limit: 500
           outputs: [{ port: 0, targets: [rule] }]
         - { id: rule, kind: pnex_function, config: { function_name: qw_rule_adm_01, language: starlark }, outputs: [{ port: 0, targets: [finding] }] }

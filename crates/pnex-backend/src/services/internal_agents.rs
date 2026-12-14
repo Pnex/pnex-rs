@@ -410,6 +410,7 @@ async fn play(ctx: &AppContext, c: Claimed, journal: &mut Journal) -> Result<End
         config: Some(&ctx.config),
         app: Some(ctx),
         actor: Some(Actor {
+            source_dates: false,
             transitions: Default::default(),
             user_id: Some(plan.account_user),
             role: match plan.role {
@@ -827,6 +828,7 @@ pub async fn accept_tool_call(
         config: Some(&ctx.config),
         app: Some(ctx),
         actor: Some(Actor {
+            source_dates: false,
             transitions: crate::services::ontology::TransitionRights::Grants(grants.clone()),
             user_id: Some(decider.user_id),
             role: decider.role,

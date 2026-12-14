@@ -385,11 +385,15 @@ pub fn check_transition<'a>(
 }
 
 /// Writes the dates of `history` properties: a client's value is ignored, the
-/// date already held stays while the value does not change (D723).
+/// date already held stays while the value does not change (D723). With
+/// `source_dates` the writer copies an outside system: a date it gives wins, since that
+/// system knows when the change took place. A date equal to the one held counts as not
+/// given: callers merge the stored properties into `props`.
 pub fn stamp_history(
     defs: &[PropertyDef],
     before: Option<&serde_json::Map<String, Value>>,
     props: &mut serde_json::Map<String, Value>,
+    source_dates: bool,
     today: &str,
 ) {
     for d in defs {
@@ -397,6 +401,12 @@ pub fn stamp_history(
         let old = before.and_then(|b| b.get(&d.key));
         let new = props.get(&d.key).cloned();
         let held = |key: &str| before.and_then(|b| b.get(key)).cloned();
+        let given = |key: &Option<String>| {
+            let key = key.as_ref()?;
+            let date = props.get(key).filter(|v| !v.is_null()).cloned();
+            date.filter(|v| source_dates && held(key) != Some(v.clone()))
+        };
+        let (entered, closed_on) = (given(&h.entered_on), given(&h.closed_on));
         let mut set = |key: &str, value: Option<Value>| match value {
             Some(v) => {
                 props.insert(key.to_string(), v);
@@ -407,6 +417,7 @@ pub fn stamp_history(
         };
         if let Some(key) = &h.entered_on {
             let value = match (old == new.as_ref(), &new) {
+                (_, Some(_)) if entered.is_some() => entered,
                 (true, _) => held(key),
                 (false, Some(_)) => Some(Value::String(today.to_string())),
                 (false, None) => None,
@@ -420,6 +431,7 @@ pub fn stamp_history(
             };
             let value = match (closed(old), closed(new.as_ref())) {
                 (_, false) => None,
+                _ if closed_on.is_some() => closed_on,
                 (true, true) => held(key),
                 (false, true) => Some(Value::String(today.to_string())),
             };
@@ -1543,7 +1555,7 @@ mod tests {
         let stamp = |before: Option<Value>, props: Value, today: &str| {
             let before = before.map(map);
             let mut props = map(props);
-            stamp_history(&defs, before.as_ref(), &mut props, today);
+            stamp_history(&defs, before.as_ref(), &mut props, false, today);
             Value::Object(props)
         };
         // Created: a client's date is ignored.
@@ -1573,6 +1585,52 @@ mod tests {
         );
         let e = stamp(Some(d), json!({"stage": "new"}), "2026-05-01");
         assert_eq!(e, json!({"stage": "new", "entered": "2026-05-01"}));
+    }
+
+    #[test]
+    fn stamp_history_takes_the_dates_of_the_source() {
+        let mut stage = def(
+            "stage",
+            PropertyKind::Enum {
+                values: vec!["new".into(), "won".into()],
+            },
+        );
+        stage.history = Some(PropertyHistory {
+            entered_on: Some("entered".into()),
+            closed_on: Some("closed".into()),
+            closed_values: vec!["won".into()],
+            funnel: Vec::new(),
+        });
+        let defs = [stage];
+        let map = |v: Value| v.as_object().unwrap().clone();
+        let stamp = |before: Value, source: Value| {
+            let (before, source) = (map(before), map(source));
+            let mut props = before.clone();
+            props.extend(source);
+            stamp_history(&defs, Some(&before), &mut props, true, "2026-03-01");
+            Value::Object(props)
+        };
+        let won = json!({"stage": "won", "entered": "2025-06-02", "closed": "2025-06-01"});
+        assert_eq!(stamp(json!({"stage": "new"}), won.clone()), won);
+        // A date stamped at a first import is corrected, the stage unchanged.
+        let late = json!({"stage": "won", "entered": "2026-01-01", "closed": "2026-01-01"});
+        assert_eq!(stamp(late, won.clone()), won);
+        // The source gives no date: the change is dated today, not from the old value.
+        assert_eq!(
+            stamp(
+                json!({"stage": "new", "entered": "2025-01-01"}),
+                json!({"stage": "won"})
+            ),
+            json!({"stage": "won", "entered": "2026-03-01", "closed": "2026-03-01"})
+        );
+        // Open: no closing date, even when the source sends one.
+        assert_eq!(
+            stamp(
+                won,
+                json!({"stage": "new", "entered": "2025-07-01", "closed": "2025-06-01"})
+            ),
+            json!({"stage": "new", "entered": "2025-07-01"})
+        );
     }
 
     #[test]

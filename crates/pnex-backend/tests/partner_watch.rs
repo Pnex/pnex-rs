@@ -2780,6 +2780,72 @@ async fn deploy_graph(db: &DatabaseConnection, org: i64, nodes: Value) -> i64 {
     id
 }
 
+/// D723: an object an outside system owns keeps that system's dates, and a sync that
+/// repeats the same values writes no new version. Any other write has the server's dates.
+#[tokio::test]
+#[serial]
+async fn an_external_sync_keeps_the_dates_of_its_source() {
+    with_app(|server, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        for pack in ["companies", "web_presence", "watch", "prospecting_b2b", "crm"] {
+            install(&server, &env.alice, org, pack).await;
+        }
+        unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", "tok-pw-1") };
+        let flow = deploy_graph(&env.db, org, json!([
+            {"id": "x", "kind": "object_upsert", "config": {"object_type": "opportunity", "key": "@external:erp"}},
+            {"id": "i", "kind": "object_upsert", "config": {"object_type": "opportunity", "key": "id"}}
+        ])).await;
+        let node = |id: &str| json!({"org_id": org, "flow_id": flow, "version": 1, "node_id": id});
+        let sync = |props: Value| json!({"node": node("x"), "external_id": "7", "title": "Deal", "properties": props});
+        let won = json!({"stage": "won", "closed_on": "2025-06-01", "stage_entered_on": "2025-06-02"});
+        let (st, a) = internal(&server, "upsert", sync(won.clone())).await;
+        assert_eq!((st, a["object"]["properties"].clone()), (200, won.clone()), "{a}");
+        let (_, b) = internal(&server, "upsert", sync(won)).await;
+        assert_eq!(b["object"]["version"], a["object"]["version"], "{b}");
+        // An open deal whose source still has a closing date: none is kept, nothing is rewritten.
+        let open = json!({"stage": "discovery", "closed_on": "2025-06-01", "stage_entered_on": "2025-07-01"});
+        let (_, c) = internal(&server, "upsert", sync(open.clone())).await;
+        assert_eq!(c["object"]["properties"], json!({"stage": "discovery", "stage_entered_on": "2025-07-01"}), "{c}");
+        let (_, d) = internal(&server, "upsert", sync(open)).await;
+        assert_eq!(d["object"]["version"], c["object"]["version"], "{d}");
+        // Not a sync: the date sent is ignored, and alone it changes nothing.
+        let (st, e) = internal(&server, "upsert", json!({"node": node("i"), "object_id": c["object"]["id"],
+            "properties": {"stage_entered_on": "2000-01-01"}})).await;
+        assert_eq!((st, e["object"]["version"].clone()), (200, c["object"]["version"].clone()), "{e}");
+        assert_eq!(e["object"]["properties"]["stage_entered_on"], "2025-07-01");
+
+        // A pipeline copies its source too: same dates, and the same rows write nothing.
+        let document = common::objects_pipeline("deals", r#"
+objects:
+  - as: deal
+    type: opportunity
+    key: ref
+    title: name
+    properties:
+      ref: id
+      stage: stage
+      closed_on: closed
+      stage_entered_on: entered
+"#, false);
+        common::create_pipeline(&server, &env.alice, org, "Deals", &document).await;
+        let csv = "id;name;stage;closed;entered\nA;Won deal;won;2025-06-01;2025-06-02\nB;Open deal;discovery;2025-06-01;2025-07-01\n";
+        let mut versions = Vec::new();
+        for _ in 0..2 {
+            common::load_table(&server, &env.alice, org, "deals", csv.as_bytes()).await;
+            let r = run_pipeline(&server, &env.alice, org, "Deals", 600).await;
+            assert_eq!(r["state"], "done", "{r}");
+            let (_, q) = call(&server, "POST", "/api/v1/ontology/query", &env.alice, org,
+                Some(json!({"type_key": "opportunity", "filters": [{"key": "ref", "op": "exists"}]}))).await;
+            let rows: Vec<Value> = q["rows"].as_array().unwrap().iter().map(|r| &r["object"])
+                .map(|o| json!([o["version"], o["properties"]["closed_on"], o["properties"]["stage_entered_on"]])).collect();
+            versions.push(rows);
+        }
+        assert_eq!(versions[0], [json!([1, null, "2025-07-01"]), json!([1, "2025-06-01", "2025-06-02"])]);
+        assert_eq!(versions[1], versions[0]);
+    })
+    .await;
+}
+
 /// The DGEFP list and the CPF catalogue, as opendatasoft serves them; the
 /// SIRENs the DGEFP mock was asked for are recorded.
 async fn mock_training_registers(

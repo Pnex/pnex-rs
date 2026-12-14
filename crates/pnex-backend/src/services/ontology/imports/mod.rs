@@ -323,6 +323,7 @@ pub async fn write_rows(
     }
     // A pipeline writes what its source affirms (proposals.md D1062, D998).
     let actor = Actor {
+        source_dates: true,
         transitions: super::TransitionRights::Bypass,
         user_id: w.author,
         role,
@@ -447,6 +448,13 @@ async fn write(
             let mut props = row.properties.as_object().cloned().unwrap_or_default();
             for (k, ch) in &u.changes {
                 props.insert(k.clone(), ch.to.clone());
+            }
+            // A date the server does not keep (D723) is no change: no new version for it.
+            if let Some(def) = s.object_type(&row.type_key) {
+                objects::stamp(def, actor, row.properties.as_object(), &mut props);
+            }
+            if row.properties.as_object() == Some(&props) && u.new_title.is_none() {
+                continue;
             }
             updates.push((
                 id,

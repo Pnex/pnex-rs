@@ -393,9 +393,20 @@ pub(super) fn require_role(def: &ObjectTypeDef, actor: &Actor) -> Result<()> {
 /// pages (device wizard, media upload…): the identity follows. Works
 /// inside a transaction (the journal entry is queued at once).
 /// The dates the server keeps for a property with a history (D723).
-fn stamp(def: &ObjectTypeDef, before: Option<&Map<String, Value>>, props: &mut Map<String, Value>) {
+pub(super) fn stamp(
+    def: &ObjectTypeDef,
+    actor: &Actor,
+    before: Option<&Map<String, Value>>,
+    props: &mut Map<String, Value>,
+) {
     let today = chrono::Utc::now().format("%Y-%m-%d").to_string();
-    pnex_core::ontology::schema::stamp_history(&def.properties, before, props, &today);
+    pnex_core::ontology::schema::stamp_history(
+        &def.properties,
+        before,
+        props,
+        actor.source_dates,
+        &today,
+    );
 }
 
 /// Checks the declared transitions of a change (proposals.md D1062): refused when no
@@ -547,7 +558,7 @@ pub async fn create_with<C: ConnectionTrait>(
     require_role(def, actor)?;
     let title = check_title(&input.title)?;
     let mut props = check_properties(db, org_id, def, &input.properties).await?;
-    stamp(def, None, &mut props);
+    stamp(def, actor, None, &mut props);
     check_transitions(def, actor, None, &props)?;
     check_unique(db, org_id, def, &props, None).await?;
     check_claim(db, org_id, def, None, &props).await?;
@@ -716,7 +727,7 @@ pub async fn update_in_with<C: ConnectionTrait>(
         check_title(&input.title)?
     };
     let mut props = check_properties(db, org_id, def, &input.properties).await?;
-    stamp(def, row.properties.as_object(), &mut props);
+    stamp(def, actor, row.properties.as_object(), &mut props);
     check_transitions(def, actor, row.properties.as_object(), &props)?;
     check_unique(db, org_id, def, &props, Some(id)).await?;
     // Checked when the status changes, not on every later edit.
@@ -998,7 +1009,7 @@ pub async fn create_many_with<C: ConnectionTrait>(
         }
         let title = check_title(&input.title)?;
         let mut props = check_values(&def.properties, &input.properties)?;
-        stamp(def, None, &mut props);
+        stamp(def, actor, None, &mut props);
         check_transitions(def, actor, None, &props)?;
         checked.push((i, def, title, props));
     }
@@ -1107,7 +1118,7 @@ pub async fn update_many_with<C: ConnectionTrait>(
             check_title(&input.title)?
         };
         let mut props = check_values(&def.properties, &input.properties)?;
-        stamp(def, row.properties.as_object(), &mut props);
+        stamp(def, actor, row.properties.as_object(), &mut props);
         check_transitions(def, actor, row.properties.as_object(), &props)?;
         checked.push((row, def, expected, title, props));
     }

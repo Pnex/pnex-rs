@@ -84,10 +84,12 @@
 # or corrects them; the function cr_labels computes the dominant labels.
 # The readings of a person, meeting after meeting, are the trend.
 # Since 4.14.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
+# Since 4.15.0 the meeting preparation asks how the account decides and what doing nothing costs,
+# and the person search looks at 500 people of the followed accounts, not the first 50 by name.
 key: prospecting_b2b
 name: B2B account mapping
 names: {fr: "Cartographie commerciale"}
-version: "4.14.0"
+version: "4.15.0"
 requires: [companies, web_presence, watch]
 description: "Accounts as a dated network: group and subsidiaries, sites with their commercial status, contacts by persona, who recommended whom. Questions: which subsidiaries of this group have no contact yet? Who follows this account? Which sites are customers?"
 descriptions: {fr: "Les comptes vus comme un réseau daté : groupe et filiales, sites avec leur statut commercial, contacts par persona, qui a recommandé qui. Questions : quelles filiales de ce groupe n'ont encore aucun contact ? Qui suit ce compte ? Quels sites sont clients ?"}
@@ -1578,7 +1580,7 @@ flows:
             filters: [{ key: account_status, op: in, value: [target, prospect] }]
             traverse: [{ link_type: employs, direction: out }]
             with_links: [uses_identifier]
-            limit: 50
+            limit: 500
           outputs: [{ port: 0, targets: [pick] }]
         - { id: pick, kind: pnex_function, config: { function_name: pm_pick, language: starlark }, outputs: [{ port: 0, targets: [person] }] }
         - id: person
@@ -1882,6 +1884,12 @@ page_templates:
       - Champion: pain points on the ground, what would make them win
       - Sponsor: company priorities, decision criteria
       - User: current usage, what is missing
+
+      ## How they decide
+
+      - Steps, people who approve, purchasing and legal: to fill in
+      - Date the customer must meet, and why: to fill in
+      - Cost of changing nothing, in the customer's own figures: to fill in
     bodies:
       fr: |
         # Préparation de rendez-vous — {{title}}
@@ -1922,6 +1930,12 @@ page_templates:
         - Champion : irritants du terrain, ce qui le ferait gagner
         - Sponsor : priorités de l'entreprise, critères de décision
         - Utilisateur : usages actuels, ce qui manque
+
+        ## Comment ils décident
+
+        - Étapes, personnes qui valident, achats et juridique : à compléter
+        - Échéance chez le client, et sa raison : à compléter
+        - Coût si rien ne change, avec les chiffres du client : à compléter
   - key: meeting_debrief
     name: Meeting debrief
     names: {fr: "Compte rendu de rendez-vous"}

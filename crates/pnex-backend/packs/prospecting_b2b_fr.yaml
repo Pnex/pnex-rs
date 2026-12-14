@@ -37,10 +37,11 @@
 # (Sitadel), regulated releases (AMF, by LEI) and the inspections of the
 # sites' classified installations (Géorisques, by SIRET) are news items too,
 # and so are the open tenders on the org's trade (BOAMP, settings).
+# Since 4.4.0 the new establishments are read newest first.
 key: prospecting_b2b_fr
 name: B2B prospecting, France layer
 names: {fr: "Prospection B2B, couche France"}
-version: "4.3.0"
+version: "4.4.0"
 requires: [companies_fr, prospecting_b2b]
 description: "The French layer of B2B prospecting: target lists from the company register (a saved search becomes accounts to target, without touching the status of known accounts), legal announcements as signals, and the SIREN of list contacts."
 descriptions: {fr: "La couche France de la prospection B2B : listes de ciblage depuis le registre des entreprises (une recherche enregistrée devient des comptes à cibler, sans toucher au statut des comptes connus), annonces légales en signaux, et SIREN des contacts de liste."}
@@ -711,6 +712,8 @@ flows:
           config:
             object_type: map_pin
             filters: [{ key: created_on, op: gte, value: "$today-30" }]
+            order_by: created_on
+            descending: true
             limit: 200
             with_links: [establishment_of]
           outputs: [{ port: 0, targets: [signal] }]

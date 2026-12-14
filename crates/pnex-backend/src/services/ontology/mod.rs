@@ -342,6 +342,9 @@ pub struct Actor {
     pub ai: AiMark,
     /// What the actor may do with declared transitions (proposals.md D1062).
     pub transitions: TransitionRights,
+    /// It copies an outside system (a pipeline, an `@external` upsert): the dates of a
+    /// change it gives win over the server's (D723).
+    pub source_dates: bool,
 }
 
 /// What an author may do with the declared transitions of a type (proposals.md D1062).
@@ -379,6 +382,7 @@ impl Actor {
             source_ref: format!("manual:{user_id}"),
             ai: AiMark::default(),
             transitions: TransitionRights::Role,
+            source_dates: false,
         }
     }
 }

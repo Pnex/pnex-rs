@@ -1594,6 +1594,13 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **API** : `/api/v1/resources/*` n'est pas marqué déprécié (D191).
 - **Graphe** : les parcours de la requête D185 (`query.rs`) n'ont pas reçu la lecture niveau par
   niveau. Le coût en écriture des index couvrants n'est pas mesuré.
+- **Règles pour un flow de pack** (revue de tous les packs, 2026-12-14) :
+  - `ontology_query` rend 500 objets au plus, triés par titre par défaut. Si le flow ne retire pas
+    de la liste les objets déjà traités, la fin de l'alphabet n'est jamais lue. Donner alors un
+    `order_by` qui met en premier les objets utiles (les plus récents, ceux qui ont un seuil).
+  - Un flow ou un pipeline qui copie un outil source donne les dates de cet outil (D723). Une clé
+    `@external:<système>` les garde.
+  - Une date par défaut vient d'une propriété de l'objet, pas de l'heure du passage.
 - **Packs (D368)** : pas de fusion d'une fonction ou d'un flow modifié par l'org avec la version du
   pack, c'est l'une ou l'autre. Le nœud JavaScript ne lit pas les réglages.
 - **D369** : l'onglet Provenance montre les identités externes d'un objet. Un membre qui a

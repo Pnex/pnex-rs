@@ -576,6 +576,7 @@ async fn link_parts(
         }
     }
     let actor = Actor {
+        source_dates: false,
         transitions: Default::default(),
         user_id: None,
         role: crate::models::_entities::sea_orm_active_enums::OrgMemberRole::Member,

@@ -57,10 +57,13 @@
 # (agents.md D1149): it reads what people changed and files skill drafts to validate.
 # Since 4.9.0 (ai-instructions.md D1171) its tools are `instruction_revisions` and
 # `propose_instruction_version`: prompts and skills learn the same way.
+# Since 4.11.0 an opportunity with no activity yet counts from the day it entered its
+# stage, so a pipeline taken over from another tool shows its stalled deals at once. A flow that reads at most N objects takes the ones
+# that matter first, not the first titles of the alphabet.
 key: crm
 name: Sales follow-up
 names: {fr: "Suivi commercial"}
-version: "4.10.0"
+version: "4.11.0"
 requires: [prospecting_b2b, watch]
 description: "Opportunities of an account, their stages and qualification, the people involved, activities and follow-up plans, a morning digest. Questions: which opportunities had no activity for two weeks? What is due today? Which criteria are missing on this opportunity?"
 descriptions: {fr: "Les opportunités d'un compte, leurs étapes et leur qualification, les personnes impliquées, les activités et les plans de relance, un digest du matin. Questions : quelles opportunités n'ont eu aucune activité depuis deux semaines ? Qu'y a-t-il à faire aujourd'hui ? Quels critères manquent sur cette opportunité ?"}
@@ -693,7 +696,7 @@ types:
         labels: {price: {fr: "Prix", en: "Price"}, competitor: {fr: "Concurrent", en: "Competitor"}, no_budget: {fr: "Pas de budget", en: "No budget"}, no_decision: {fr: "Pas de décision", en: "No decision"}, timing: {fr: "Calendrier", en: "Timing"}, other: {fr: "Autre", en: "Other"}}
         indexed: true
       - { key: loss_reason, name: Reason lost, names: {fr: "Motif de perte"}, kind: text, max_len: 1000 }
-      - { key: last_activity, name: Last activity, names: {fr: "Dernière activité"}, description: "Time of the latest activity done on the opportunity, written by a flow. An opportunity with no activity yet starts from the day the flow first saw it.", descriptions: {fr: "Heure de la dernière activité faite sur l'opportunité, écrite par un flow. Une opportunité sans activité part du jour où le flow l'a vue."}, kind: date_time, indexed: true }
+      - { key: last_activity, name: Last activity, names: {fr: "Dernière activité"}, description: "Time of the latest activity done on the opportunity, written by a flow. An opportunity with no activity yet starts from the day it entered its stage.", descriptions: {fr: "Heure de la dernière activité faite sur l'opportunité, écrite par un flow. Une opportunité sans activité part du jour de son entrée dans l'étape."}, kind: date_time, indexed: true }
       - { key: missing_criteria, name: Missing criteria, names: {fr: "Critères manquants"}, description: "Active criteria required up to the current stage and not valid yet, one per line, written by a flow. Empty means nothing is missing.", descriptions: {fr: "Critères actifs exigés jusqu'à l'étape actuelle et pas encore valides, un par ligne, écrits par un flow. Vide : rien ne manque."}, kind: text, max_len: 2000 }
       - { key: follow_up_started_on, name: Follow-up started on, names: {fr: "Relances lancées le"}, description: "Day the follow-up plan started for the opportunity, written by a flow. Empty means the plan has not started.", descriptions: {fr: "Jour où le plan de relance a démarré pour l'opportunité, écrit par un flow. Vide : le plan n'a pas démarré."}, kind: date, indexed: true }
       # Written by the convert flow (`lead:<lead id>`): a second convert finds it.
@@ -1072,10 +1075,11 @@ functions:
           return [{"payload": {"last_activity": at}, "object_id": o["id"]}, done]
   - name: crm_init
     language: starlark
-    description: An opportunity with no activity yet starts counting from now.
+    description: An opportunity with no activity yet counts from the day it entered its stage.
     code: |
       def handle(inputs, msg):
-          return {"payload": {"last_activity": msg.get("now", "")}, "object_id": msg["object"]["id"]}
+          day = msg["payload"].get("stage_entered_on") or ""
+          return {"payload": {"last_activity": day + "T00:00:00Z" if day else msg.get("now", "")}, "object_id": msg["object"]["id"]}
   - name: crm_criteria
     language: starlark
     description: Keeps the org's qualification criteria on the message for the opportunities that follow.
@@ -1628,6 +1632,8 @@ flows:
               - { key: kind, op: eq, value: mail }
               - { key: draft, op: exists }
               - { key: done_at, op: gte, value: "$today-28" }
+            order_by: done_at
+            descending: true
             limit: 500
             output: array
           outputs: [{ port: 0, targets: [watch] }]
@@ -1721,7 +1727,7 @@ flows:
         - { id: figures, kind: pnex_function, config: { function_name: crm_target_figures, language: starlark }, outputs: [{ port: 0, targets: [write] }] }
         - { id: write, kind: object_upsert, config: { object_type: sales_target, key: id } }
   - name: "CRM · last activity"
-    note: "Every 15 minutes, a done activity moves the last activity of its opportunity forward (the date it was done, or now), then is marked reported; an opportunity with no activity yet starts counting from now. The morning digest reads it."
+    note: "Every 15 minutes, a done activity moves the last activity of its opportunity forward (the date it was done, or now), then is marked reported; an opportunity with no activity yet counts from the day it entered its stage. The morning digest reads it."
     graph:
       nodes:
         - { id: tick, kind: inject, config: { cron: "*/15 * * * *" }, outputs: [{ port: 0, targets: [done, fresh] }] }
@@ -1763,7 +1769,9 @@ flows:
           config:
             object_type: opportunity
             filters: [{ key: stage, op: in, value: [discovery, qualification, proposal, negotiation] }]
-            limit: 200
+            order_by: stage_entered_on
+            descending: true
+            limit: 500
             with_links: [qualified_on]
           outputs: [{ port: 0, targets: [missing] }]
         - { id: missing, kind: pnex_function, config: { function_name: crm_missing, language: starlark }, outputs: [{ port: 0, targets: [write] }] }
@@ -1934,6 +1942,7 @@ flows:
             filters:
               - { key: stage, op: in, value: [discovery, qualification, proposal, negotiation] }
               - { key: last_activity, op: lt, value: "$today-14" }
+            order_by: last_activity
             limit: 200
             output: array
           outputs: [{ port: 0, targets: [keep_dormant] }]

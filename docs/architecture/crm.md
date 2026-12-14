@@ -413,7 +413,7 @@ flowchart LR
 ```
 
 - **Historique d'étape** (D722) : l'option `history` d'une énumération interne (`opportunity.stage`, `lead.status`) écrit chaque changement dans le stream O2 `object_transitions`. L'écriture est au mieux. Le suivi commence à la version qui l'a livré, sans reprise. Plafond : 10 000 transitions sur trois ans, sinon `truncated`.
-- **Dates en base** (D723) : le serveur écrit `closed_on` (à l'entrée en `won` ou `lost`) et `stage_entered_on`. Elles rendent le CA et le taux de gain par période exacts sans O2.
+- **Dates en base** (D723) : le serveur écrit `closed_on` (à l'entrée en `won` ou `lost`) et `stage_entered_on`. Une exception : un pipeline et un nœud `object_upsert` à clé `@external:<système>` (D369) gardent les dates que l'outil source donne, car cet outil connaît le jour du changement. Ces dates rendent le CA et le taux de gain par période exacts sans O2.
 - **Prévision** (D724) : métrique `sum` avec `weight: probability`. Une opportunité sans probabilité n'est pas comptée, et le widget le dit.
 - **Objectifs** (D725) : type `sales_target` au niveau de l'org. Le flow `CRM · target progress` écrit chaque heure le CA gagné de la période.
 - **Définitions** (D726) : taux de gain = gagnés / (gagnés + perdus) sur les opportunités clôturées dans la période. Bloquée = ouverte et sans activité depuis 30 jours. Un clic sur une barre de Prospection remplit un tableau du même écran par une variable `enum`.
@@ -482,7 +482,7 @@ La période de l'écran Résultats est un filtre de session (D509, 365 jours par
 | D611 | Une piste par adresse | entre listes de salon et boîtes mail |
 | D721 | Douze indicateurs | écrans du pack, pas de constructeur en plus |
 | D722 | Historique d'étape dans O2 | option `history`, stream `object_transitions`, sans reprise |
-| D723 | Deux dates en base | `closed_on`, `stage_entered_on` écrites par le serveur |
+| D723 | Deux dates en base | `closed_on`, `stage_entered_on` écrites par le serveur, ou reprises de l'outil source par un pipeline ou un upsert `@external` |
 | D724 | Prévision pondérée | `weight` sur `sum`, aucune probabilité inventée |
 | D725 | Objectifs | type `sales_target` au niveau de l'org |
 | D726 | Définition affichée | taux de gain, conversion, bloquée ; clic de barre sur le même écran |

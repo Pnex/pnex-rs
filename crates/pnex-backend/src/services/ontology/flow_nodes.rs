@@ -120,6 +120,7 @@ async fn actor(db: &DatabaseConnection, r: &FlowNodeRef) -> std::result::Result<
         None => crate::services::iam::Grants::managed(&OrgMemberRole::Viewer),
     };
     Ok(Actor {
+        source_dates: false,
         transitions: super::TransitionRights::Grants(grants),
         user_id: None,
         role: OrgMemberRole::Member,
@@ -478,6 +479,7 @@ pub async fn upsert(
         });
     }
     let mut actor = actor(db, &req.node).await?;
+    actor.source_dates = external.is_some();
     if let Some(ai) = &req.ai {
         actor.ai.generated = true;
         actor.ai.model =
@@ -549,6 +551,8 @@ pub async fn upsert(
             let mut props = o.properties.as_object().cloned().unwrap_or_default();
             props.extend(req.properties.clone());
             let title = req.title.clone().unwrap_or(o.title.clone());
+            // Compared with the server's dates in place: they are not the message's to change.
+            objects::stamp(def, &actor, o.properties.as_object(), &mut props);
             // A sync that repeats the same values writes no new version.
             if Value::Object(props.clone()) == o.properties && title == o.title {
                 return Ok(ack(false, objects::view(&o, &s)));

@@ -943,6 +943,7 @@ async fn run_conversation_turn(
         config: Some(&ctx.config),
         app: Some(ctx),
         actor: Some(crate::services::ontology::Actor {
+            source_dates: false,
             transitions: crate::services::ontology::TransitionRights::Grants(org.grants.clone()),
             user_id: Some(org.auth.user.id),
             role: org.role,

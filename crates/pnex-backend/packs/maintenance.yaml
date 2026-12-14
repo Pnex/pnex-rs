@@ -30,10 +30,12 @@
 # Since 1.10.0 `work_order_on` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
 # Since 1.11.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
+# Since 1.12.0 the stock levels with a reorder point are read first: past 500 levels, one that was
+# not read lost its 'Below reorder point' flag.
 key: maintenance
 name: Augmented maintenance
 names: {fr: "Maintenance augmentée"}
-version: "1.11.0"
+version: "1.12.0"
 description: Sites, lines, machines and pumps; sensors bound to equipment series survive sensor replacements.
 descriptions: {fr: "Sites, lignes, machines et pompes ; les capteurs liés aux séries des équipements survivent à leur remplacement."}
 types:
@@ -641,6 +643,7 @@ flows:
           kind: ontology_query
           config:
             object_type: stock_level
+            order_by: min_quantity
             limit: 500
             output: array
           outputs: [{ port: 0, targets: [stash] }]

@@ -1126,6 +1126,20 @@ fn missing_criteria_follow_the_stage_and_valid_links() {
 }
 
 #[test]
+fn an_opportunity_without_activity_counts_from_its_stage() {
+    let run = |props: serde_json::Value| {
+        let msg = json!({"now": "2026-11-01T08:00:00Z", "object": {"id": "o1"}, "payload": props});
+        let r = execute(&code_in(CRM, "crm_init"), &msg, 2000).unwrap();
+        r.return_json.unwrap()["payload"]["last_activity"].clone()
+    };
+    assert_eq!(
+        run(json!({"stage": "proposal", "stage_entered_on": "2026-03-02"})),
+        "2026-03-02T00:00:00Z"
+    );
+    assert_eq!(run(json!({"stage": "proposal"})), "2026-11-01T08:00:00Z");
+}
+
+#[test]
 fn a_done_activity_only_moves_the_last_activity_forward() {
     let msg = |last: &str| {
         json!({
