@@ -1261,7 +1261,7 @@ Choix de Shan (2026-12-11). Les types de D948. Un jeton `{{nom}}` par valeur. Pa
 Choix de Shan (2026-12-11). SQL externe : paramètre lié par le pilote, jamais un littéral (la règle de D948 vaut pour DataFusion seulement). URL : encodage en pourcentage. JSON : la valeur typée remplace le jeton entier.
 
 ### D1163 — Requête versionnée, épinglée au deploy
-Choix de Shan (2026-12-11). Même cycle qu'une fonction (D497) : une version par enregistrement, la version épinglée au deploy, `named_request_unresolved` si elle manque.
+Choix de Shan (2026-12-11). Même cycle qu'une fonction (D497) : une version par enregistrement avec sa provenance (`ontology.md` D1066), la version épinglée au deploy, `named_request_unresolved` si elle manque.
 
 ### D1164 — Les droits d'écriture viennent du compte du connecteur
 Choix de Shan (2026-12-11). Une requête déclare `read` ou `write`. PNeX ne filtre pas les méthodes : le compte ou le jeton du connecteur porte les droits chez le tiers. Un pipeline joue seulement `read` (D791). L'écriture retour d'une proposition acceptée reste D1069.

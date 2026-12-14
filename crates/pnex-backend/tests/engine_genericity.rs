@@ -131,6 +131,11 @@ const COUPLED: &[(&str, &[&str], &str)] = &[
         "name of an MCP tool set in the URL (`?set=records`, api.md D1156), not the CRM key",
     ),
     (
+        "pnex-frontend/src/components/named_request/mod.rs",
+        &["records"],
+        "field of a named request: where the rows are in the answer (pipelines.md D1161), not the CRM key",
+    ),
+    (
         "pnex-backend/src/services/device_liveness.rs",
         &["claim"],
         "device session lease, not the investigation claim",

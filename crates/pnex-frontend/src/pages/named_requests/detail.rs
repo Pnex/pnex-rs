@@ -199,6 +199,7 @@ fn Versions(
     on_close: EventHandler<()>,
     on_open: EventHandler<NamedQuery>,
 ) -> Element {
+    let approve = Some(("named_request", id.clone()));
     let list = use_resource(move || {
         let id = id.clone();
         async move { api::named_requests::versions(&id).await }
@@ -210,8 +211,8 @@ fn Versions(
                     version: v.version,
                     yaml: text(&v.definition),
                     created_at: v.created_at.clone(),
-                    provenance: None,
-                    note: v.created_by.clone(),
+                    provenance: Some(v.provenance.clone()),
+                    note: None,
                 })
                 .collect()
         })
@@ -221,6 +222,7 @@ fn Versions(
             rows,
             active_version: active,
             can_write,
+            approve,
             on_close: move |_| on_close.call(()),
             on_open: move |row: VersionRow| {
                 if let Ok(q) = serde_json::from_str(&row.yaml) {

@@ -19187,14 +19187,12 @@
             "format": "date-time",
             "type": "string"
           },
-          "created_by": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "definition": {
             "$ref": "#/components/schemas/NamedQuery"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance",
+            "description": "Who wrote this version, and its review (ontology.md D1066)."
           },
           "version": {
             "format": "int32",
@@ -19204,6 +19202,7 @@
         "required": [
           "version",
           "created_at",
+          "provenance",
           "definition"
         ],
         "type": "object"

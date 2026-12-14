@@ -525,6 +525,12 @@ async fn versions_folders_and_rights() {
             .call("GET", &format!("{path}/versions"), Value::Null)
             .await;
         assert_eq!(v["count"], 2, "{v}");
+        let by = &v["results"][0]["provenance"];
+        assert!(
+            by["source_ref"].as_str().unwrap().starts_with("manual:")
+                && by["ai_generated"] == false,
+            "{v}"
+        );
         assert_eq!(
             v["results"][1]["definition"].get("description"),
             None,

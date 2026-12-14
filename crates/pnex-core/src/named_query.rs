@@ -147,7 +147,8 @@ pub struct NamedRequestVersion {
     pub version: i32,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub created_at: String,
-    pub created_by: Option<String>,
+    /// Who wrote this version, and its review (ontology.md D1066).
+    pub provenance: crate::provenance::Provenance,
     pub definition: NamedQuery,
 }
 

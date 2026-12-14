@@ -6,6 +6,7 @@ pub mod run;
 
 use pnex_core::connectors::ConnectorKind;
 use pnex_core::named_query::{NamedQuery, NamedRequestVersion, NamedRequestView};
+use pnex_core::provenance::Provenance;
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, QueryResult, Statement,
     TransactionTrait,
@@ -235,13 +236,13 @@ async fn add_version<C: ConnectionTrait>(
     query: &NamedQuery,
 ) -> Result<(), DbErr> {
     db.execute_raw(stmt(
-        "INSERT INTO named_request_versions (request_id, version, definition, created_by) \
+        "INSERT INTO named_request_versions (request_id, version, definition, source_ref) \
          VALUES ($1, $2, $3, $4)",
         vec![
             id.into(),
             version.into(),
             stored(query).into(),
-            user_id.into(),
+            Provenance::manual(user_id).source_ref.into(),
         ],
     ))
     .await?;
@@ -375,10 +376,9 @@ pub async fn versions(
     let latest = get(db, org_id, &id.to_string()).await?;
     let rows = db
         .query_all_raw(stmt(
-            "SELECT v.version, v.definition, COALESCE(NULLIF(u.full_name, ''), u.email) AS created_by, \
-               to_char(v.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS created_at \
-             FROM named_request_versions v LEFT JOIN users u ON u.id = v.created_by \
-             WHERE v.request_id = $1 ORDER BY v.version DESC LIMIT $2 OFFSET $3",
+            "SELECT version, definition, source_ref, ai_generated, ai_model, approved_by, approved_at, \
+               to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS created_at \
+             FROM named_request_versions WHERE request_id = $1 ORDER BY version DESC LIMIT $2 OFFSET $3",
             vec![id.into(), limit.into(), offset.into()],
         ))
         .await?;
@@ -388,7 +388,7 @@ pub async fn versions(
             Ok(NamedRequestVersion {
                 version: r.try_get("", "version")?,
                 created_at: r.try_get("", "created_at")?,
-                created_by: r.try_get("", "created_by")?,
+                provenance: crate::services::provenance::from_row(r)?,
                 definition: definition(r)?,
             })
         })

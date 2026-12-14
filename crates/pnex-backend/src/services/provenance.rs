@@ -64,7 +64,7 @@ struct Versioned {
     write: &'static str,
 }
 
-const VERSIONED: [Versioned; 15] = [
+const VERSIONED: [Versioned; 16] = [
     Versioned {
         kind: "flow",
         versions: "flow_versions",
@@ -184,6 +184,14 @@ const VERSIONED: [Versioned; 15] = [
         number: "number",
         parents: "ml_models",
         write: "ml:write",
+    },
+    Versioned {
+        kind: "named_request",
+        versions: "named_request_versions",
+        parent: "request_id",
+        number: "version",
+        parents: "named_requests",
+        write: "named-requests:write",
     },
 ];
 
