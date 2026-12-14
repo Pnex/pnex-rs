@@ -238,11 +238,16 @@ async fn a_remote_client_follows_a_turn_with_a_skill_and_an_object() {
                     "skill_id": skill_id,
                     "page": {"object_id": object}
                 }));
-            let gone = tokio::time::timeout(Duration::from_millis(300), async { send.await }).await;
-            assert!(
-                gone.is_err(),
-                "the request was meant to be dropped mid-turn"
-            );
+            // Dropped once the LLM is called: earlier, the server has not started the turn.
+            let turn_started = async {
+                while seen.lock().expect("seen").is_empty() {
+                    tokio::time::sleep(Duration::from_millis(10)).await;
+                }
+            };
+            tokio::select! {
+                _ = async { send.await } => panic!("the request was meant to be dropped mid-turn"),
+                () = turn_started => {}
+            }
 
             let detail_url = format!("/api/v1/ai/conversations/{conv}");
             let mut followed = false;
