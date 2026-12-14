@@ -1244,7 +1244,7 @@ cherchait la position de son côté, et la gardait hors de PNeX.
 
 Le nœud de flow `geo_geocode` demande la position d'un lieu au géocodeur par défaut de l'org
 (`geo-layers.md`, L20). Il refuse l'appel si le fournisseur interdit de garder ses réponses. Le pack
-`prospecting_b2b` (4.16.0) ajoute deux propriétés à `person` : `profile_location` (`geo_point`,
+`prospecting_b2b` (4.16.1) ajoute deux propriétés à `person` : `profile_location` (`geo_point`,
 donnée personnelle) et `profile_city_located`, la ville déjà cherchée. Son flow « cities of
 profiles » traite 100 personnes au plus par quart d'heure. Quand la ville change, il efface l'ancienne
 position, puis cherche la nouvelle au passage suivant.

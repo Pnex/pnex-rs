@@ -1603,7 +1603,7 @@ fn a_profile_city_is_located_once_and_forgotten_when_it_changes() {
     };
     let asked = run(
         "pl_ask",
-        json!({"payload": {"id": "p1", "profile_city": "Paris"}}),
+        json!({"payload": {"profile_city": "Paris"}, "object": {"id": "p1", "title": "Ana Roy"}}),
     );
     assert_eq!(asked["payload"], "Paris");
     let located = |place: serde_json::Value| {

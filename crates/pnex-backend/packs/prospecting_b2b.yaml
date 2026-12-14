@@ -91,7 +91,7 @@
 key: prospecting_b2b
 name: B2B account mapping
 names: {fr: "Cartographie commerciale"}
-version: "4.16.0"
+version: "4.16.1"
 requires: [companies, web_presence, watch]
 description: "Accounts as a dated network: group and subsidiaries, sites with their commercial status, contacts by persona, who recommended whom. Questions: which subsidiaries of this group have no contact yet? Who follows this account? Which sites are customers?"
 descriptions: {fr: "Les comptes vus comme un réseau daté : groupe et filiales, sites avec leur statut commercial, contacts par persona, qui a recommandé qui. Questions : quelles filiales de ce groupe n'ont encore aucun contact ? Qui suit ce compte ? Quels sites sont clients ?"}
@@ -1310,8 +1310,8 @@ functions:
     description: The city of a person's profile, as the geocoder is asked for it.
     code: |
       def handle(inputs, msg):
-          p = msg["payload"]
-          return {"payload": p["profile_city"], "person": p["id"], "city": p["profile_city"]}
+          city = msg["payload"]["profile_city"]
+          return {"payload": city, "person": msg["object"]["id"], "city": city}
   - name: pl_located
     language: starlark
     description: "The position found, kept with the city it was asked for; an unknown city is marked too, so that it is not asked again."
