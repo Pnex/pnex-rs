@@ -23,7 +23,7 @@ use sea_orm::{
 };
 use uuid::Uuid;
 
-use super::provider::Msg;
+use super::provider::{Msg, ToolCall};
 use super::tools::ToolTrace;
 use crate::models::_entities::{ai_conversations, ai_messages, system_settings};
 
@@ -314,10 +314,10 @@ pub async fn release(db: &DatabaseConnection, id: Uuid) {
     }
 }
 
-/// Model history rebuilt from storage: the last stored messages, as plain
-/// user/assistant text. Older tool calls are not replayed: an assistant
-/// turn carries the one-line summaries of the tools it ran, which keeps
-/// the prompt bounded and provider-neutral.
+/// Model history rebuilt from storage: the last stored messages. The tools
+/// of a past turn are replayed as real calls, each answered by its one-line
+/// summary: written into the answer's text, the model copied that text
+/// instead of calling a tool.
 pub async fn history(db: &DatabaseConnection, id: Uuid) -> Result<Vec<Msg>, DbErr> {
     let mut rows = ai_messages::Entity::find()
         .filter(ai_messages::Column::ConversationId.eq(id))
@@ -331,40 +331,70 @@ pub async fn history(db: &DatabaseConnection, id: Uuid) -> Result<Vec<Msg>, DbEr
         .iter()
         .position(|m| m.role == "user")
         .unwrap_or(rows.len());
-    Ok(rows
-        .into_iter()
-        .skip(start)
-        .filter_map(|m| match m.role.as_str() {
-            "user" => Some(Msg::User { text: m.content }),
+    let mut out = Vec::new();
+    for m in rows.into_iter().skip(start) {
+        match m.role.as_str() {
+            "user" => out.push(Msg::User { text: m.content }),
             "assistant" => {
                 let traces = m
                     .tool_trace
                     .and_then(|v| serde_json::from_value::<Vec<AiToolTrace>>(v).ok())
                     .unwrap_or_default();
-                let text = if traces.is_empty() {
-                    m.content
-                } else {
-                    let tools: Vec<String> = traces
-                        .iter()
-                        .map(|t| {
-                            let state = if t.ok { "ok" } else { "error" };
-                            format!("{} {state}: {}", t.name, t.summary)
-                        })
-                        .collect();
-                    format!(
-                        "{}\n\n[tools run in that turn: {}]",
-                        m.content,
-                        tools.join("; ")
-                    )
-                };
-                Some(Msg::Assistant {
-                    text: Some(text),
-                    tool_calls: vec![],
-                })
+                push_past_turn(&mut out, m.seq, m.content, traces);
             }
-            _ => None,
-        })
-        .collect())
+            _ => {}
+        }
+    }
+    Ok(out)
+}
+
+fn push_past_turn(out: &mut Vec<Msg>, seq: i32, answer: String, traces: Vec<AiToolTrace>) {
+    let ran_tools = !traces.is_empty();
+    if ran_tools {
+        // Nine alphanumeric characters: the only id shape Mistral accepts.
+        let id = |i: usize| format!("{seq:05}{i:04}");
+        out.push(Msg::Assistant {
+            text: None,
+            tool_calls: traces
+                .iter()
+                .enumerate()
+                .map(|(i, t)| ToolCall {
+                    id: id(i),
+                    name: t.name.clone(),
+                    // Arguments cut at storage are a string; providers require an object.
+                    arguments: if t.arguments.is_object() {
+                        t.arguments.clone()
+                    } else {
+                        serde_json::json!({})
+                    },
+                })
+                .collect(),
+        });
+        out.extend(
+            traces
+                .into_iter()
+                .enumerate()
+                .map(|(i, t)| Msg::ToolResult {
+                    id: id(i),
+                    name: t.name,
+                    content: format!(
+                        "{} (past turn, summary only: call the tool again to read the data)",
+                        t.summary
+                    ),
+                    is_error: !t.ok,
+                }),
+        );
+    }
+    // A confirmed action has no answer text, and providers refuse an empty one.
+    let text = if ran_tools && answer.is_empty() {
+        "(done)".into()
+    } else {
+        answer
+    };
+    out.push(Msg::Assistant {
+        text: Some(text),
+        tool_calls: vec![],
+    });
 }
 
 /// The held write at `index` of the conversation's latest answer, as

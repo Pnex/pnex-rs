@@ -53,7 +53,7 @@ sequenceDiagram
   C-->>UI: answer, tool_trace
 ```
 
-Le serveur reconstruit l'historique : le client envoie seulement le nouveau message. Un client ne peut donc pas forger un faux résultat d'outil. Chaque appel LLM a `max_tokens` = 4096 et le délai du fournisseur. Au 6ᵉ appel, l'agent force une réponse sans outil.
+Le serveur reconstruit l'historique : le client envoie seulement le nouveau message. Un client ne peut donc pas forger un faux résultat d'outil. Les outils des tours passés sont rejoués comme de vrais appels, avec leur résumé pour résultat. Écrits dans le texte de la réponse, le modèle les recopiait au lieu d'appeler un outil. Chaque appel LLM a `max_tokens` = 4096 et le délai du fournisseur. Au 6ᵉ appel, l'agent force une réponse sans outil.
 
 **Tour suivi (D1072).** Le tour tourne détaché de la requête. À la prise du bail, `ai_conversations.pending` reçoit `{started_at, tool_trace: []}`. Chaque appel d'outil y ajoute sa trace. La libération du bail vide la colonne. `GET …/conversations/{id}` rend `pending` tant que le bail tient. Un client distant interroge cette route après une coupure : quand `pending` disparaît, la réponse est le dernier message.
 

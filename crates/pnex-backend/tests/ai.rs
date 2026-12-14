@@ -1054,6 +1054,11 @@ async fn history_is_rebuilt_server_side() {
         let org = personal_org(&server, &env.alice).await;
         let conv = new_conversation(&server, &env.alice, org).await;
         reset_mock();
+        push_reply(MockReply::Ok(reply_tool_call(
+            "t1",
+            "list_flows",
+            serde_json::json!({}),
+        )));
         push_reply(MockReply::Ok(reply_text("first answer")));
         push_reply(MockReply::Ok(reply_text("second answer")));
         assert_eq!(
@@ -1064,10 +1069,18 @@ async fn history_is_rebuilt_server_side() {
         );
         let second = send_in(&server, &env.alice, org, &conv, "second question").await;
         assert_eq!(second.status_code(), 200, "{}", second.text());
-        let sent = mock_requests()[1]["messages"].to_string();
-        for part in ["first question", "first answer", "second question"] {
-            assert!(sent.contains(part), "{part} missing from {sent}");
-        }
+        let sent = mock_requests()[2]["messages"].clone();
+        let past = sent.as_array().expect("messages");
+        let past = &past[past.len() - 5..];
+        assert_eq!(past[0]["content"], "first question", "{sent}");
+        // The past tool is replayed as a call and its result, never as text
+        // of the answer, which the model would imitate.
+        let call = &past[1]["tool_calls"][0];
+        assert_eq!(call["function"]["name"], "list_flows", "{sent}");
+        assert_eq!(past[2]["role"], "tool", "{sent}");
+        assert_eq!(past[2]["tool_call_id"], call["id"], "{sent}");
+        assert_eq!(past[3]["content"], "first answer", "{sent}");
+        assert_eq!(past[4]["content"], "second question", "{sent}");
     })
     .await;
 }
