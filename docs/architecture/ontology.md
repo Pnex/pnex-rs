@@ -166,7 +166,7 @@ Chaque objet, système ou d'org, a une ligne d'identité dans `objects` : UUID, 
 titre, `valid_from` / `valid_to`. Le contenu natif d'un type système reste dans sa table, en 1:1,
 avec une FK vers `objects.id`. `objects.native_id` garde la clé native en texte. Les liens ont de
 vraies FK vers `objects.id`. Les propriétés d'un objet d'org sont un document JSONB validé par
-schéma, pas une table par propriété. Un index GIN couvre les propriétés déclarées `indexed`.
+schéma, pas une table par propriété. Un index GIN couvre l'égalité sur toutes les propriétés.
 
 Raison : déplacer les devices dans une table générique casserait `/ws/device`, la présence et l'OTA,
 sans gain. Les options écartées sont dans l'annexe A2.
@@ -1228,10 +1228,11 @@ serveur la lit dans `map_pins`, sans copie. L'appelant doit avoir `pois:read`. U
 n'a pas de position, car la position n'a pas d'historique. Le flux des changements n'a pas de
 position non plus : déplacer un point n'écrit aucun changement.
 
-### D1246 — L'option `indexed` disparaît (décidé, à coder)
+### D1246 — L'option `indexed` disparaît
 
-`indexed` n'a aucun effet dans le moteur. Un index GIN couvre déjà l'égalité sur toutes les
-propriétés. Le champ doit sortir du schéma, de l'éditeur de type et des packs.
+`indexed` n'avait aucun effet dans le moteur. Un index GIN couvre déjà l'égalité sur toutes les
+propriétés. Le champ n'existe plus dans le schéma, l'éditeur de type ni les packs. Le serveur ignore
+`indexed` dans une définition enregistrée avant.
 
 Option écartée : un index par propriété marquée. Il ralentit chaque écriture et ajoute des index à
 gérer par type et par org, sans mesure qui le justifie.
@@ -1586,7 +1587,6 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **Étiquetage d'ingestion** `object=<kind>/<id>` sur les points de télémétrie (D181) : non fait. La
   liaison `measures` couvre le besoin.
 - **Performance** : mesures sur 100 k objets (§8). Les scripts de `k6/` donnent la charge.
-- **D1246** : retirer `indexed` du schéma, de l'éditeur de type et des packs.
 - **Question de Shan** : `profile_city` est un texte libre. Une application cherche la position des
   villes et la garde hors de PNeX. Faut-il une propriété générique de position dans le pack
   (exigence 15) ?

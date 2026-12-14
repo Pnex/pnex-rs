@@ -26,7 +26,6 @@ types:
         kind: enum
         values: [division, department, team, other]
         labels: {division: {fr: "Direction", en: "Division"}, department: {fr: "Service", en: "Department"}, team: {fr: "Équipe", en: "Team"}, other: {fr: "Autre", en: "Other"}}
-        indexed: true
       - { key: purpose, name: Purpose, names: {fr: "Mission"}, description: "What the unit is in charge of, in a few words.", descriptions: {fr: "Ce dont l'unité est chargée, en quelques mots."}, kind: text, max_len: 2000 }
 link_types:
   - key: unit_of

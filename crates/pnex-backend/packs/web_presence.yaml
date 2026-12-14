@@ -68,7 +68,7 @@ types:
       - { key: last_crawl, name: Last crawl, names: {fr: "Dernier parcours"}, kind: date_time }
       - { key: listed_pages, name: Listed pages, names: {fr: "Pages listées"}, kind: number, min: 0 }
       - { key: relevant_pages, name: Relevant pages, names: {fr: "Pages pertinentes"}, description: "Number of pages kept by the filter of the crawl, among the listed ones.", descriptions: {fr: "Nombre de pages gardées par le filtre de la collecte, parmi les pages listées."}, kind: number, min: 0 }
-      - { key: crawl_state, name: Collection status, names: {fr: "État de la collecte"}, kind: enum, values: [ok, blocked, unreachable, empty], labels: {ok: {fr: "OK", en: "OK"}, blocked: {fr: "Bloqué", en: "Blocked"}, unreachable: {fr: "Inaccessible", en: "Unreachable"}, empty: {fr: "Vide", en: "Empty"}}, indexed: true }
+      - { key: crawl_state, name: Collection status, names: {fr: "État de la collecte"}, kind: enum, values: [ok, blocked, unreachable, empty], labels: {ok: {fr: "OK", en: "OK"}, blocked: {fr: "Bloqué", en: "Blocked"}, unreachable: {fr: "Inaccessible", en: "Unreachable"}, empty: {fr: "Vide", en: "Empty"}} }
       - { key: capture, name: Capture (media id), names: {fr: "Capture (id média)"}, kind: text, max_len: 36 }
 link_types:
   - key: has_website

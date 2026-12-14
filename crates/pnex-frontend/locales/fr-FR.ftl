@@ -5459,7 +5459,6 @@ onto-properties = Propriétés
 onto-add-property = Ajouter une propriété
 onto-prop-name = Nom affiché
 onto-required = Obligatoire
-onto-indexed = Indexée
 onto-unique = Unique
 onto-unique-help = Clé naturelle : un seul objet par valeur (texte ou nombre). Les imports mettent à jour l'objet de même clé.
 onto-unit = Unité

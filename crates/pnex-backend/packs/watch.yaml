@@ -35,12 +35,12 @@ types:
       - { key: ref, name: Key, names: {fr: "Clé"}, kind: text, max_len: 2048, required: true, unique: true }
       - { key: summary, name: Summary, names: {fr: "Résumé"}, description: "Short text about the article, often written by an AI. The exact words are in the quoted excerpt.", descriptions: {fr: "Texte court sur l'article, souvent écrit par une IA. Les mots exacts sont dans l'extrait cité."}, kind: text, max_len: 2000 }
       - { key: excerpt, name: Quoted excerpt, names: {fr: "Extrait cité"}, kind: text, max_len: 4000 }
-      - { key: date, name: Date, names: {fr: "Date"}, description: "Publication date given by the source, not the day it was collected.", descriptions: {fr: "Date de publication donnée par la source, pas le jour de la collecte."}, kind: date, indexed: true }
+      - { key: date, name: Date, names: {fr: "Date"}, description: "Publication date given by the source, not the day it was collected.", descriptions: {fr: "Date de publication donnée par la source, pas le jour de la collecte."}, kind: date }
       - { key: source_url, name: Source, names: {fr: "Source"}, kind: url }
       - { key: lang, name: Language of the source, names: {fr: "Langue de la source"}, kind: text, max_len: 8 }
       - { key: credit, name: Collected through, names: {fr: "Collecté via"}, kind: text, max_len: 255 }
       - { key: tone, name: Tone, names: {fr: "Tonalité"}, kind: number }
-      - { key: topic, name: Topic, names: {fr: "Thème"}, kind: text, max_len: 64, indexed: true }
+      - { key: topic, name: Topic, names: {fr: "Thème"}, kind: text, max_len: 64 }
       - key: state
         name: State
         names: {fr: "État"}
@@ -50,7 +50,6 @@ types:
         values: [to_validate, retained, dismissed]
         labels: {to_validate: {fr: "À valider", en: "To validate"}, retained: {fr: "Retenue", en: "Kept"}, dismissed: {fr: "Écartée", en: "Dismissed"}}
         colors: { to_validate: amber, retained: green, dismissed: gray }
-        indexed: true
   - key: news_source
     name: News source
     names: {fr: "Source d'actualités"}
@@ -65,7 +64,6 @@ types:
         kind: enum
         values: [feed, page, sitemap]
         labels: {feed: {fr: "Flux RSS ou Atom", en: "RSS or Atom feed"}, page: {fr: "Page", en: "Page"}, sitemap: {fr: "Plan de site (sitemap)", en: "Sitemap"}}
-        indexed: true
       - { key: match, name: Addresses kept, names: {fr: "Adresses retenues"}, description: "Sitemap: the part every article address contains, for example /press-releases/. Empty: every address.", descriptions: {fr: "Plan de site : la partie que contient l'adresse de chaque article, par exemple /communiques/. Vide : toutes les adresses."}, kind: text, max_len: 255 }
   - key: show
     name: Show
@@ -74,11 +72,11 @@ types:
     descriptions: {fr: "Un salon ou une conférence, un par édition quand les dates diffèrent."}
     icon: landmark
     properties:
-      - { key: start_on, name: Starts on, names: {fr: "Début"}, kind: date, indexed: true }
+      - { key: start_on, name: Starts on, names: {fr: "Début"}, kind: date }
       - { key: end_on, name: Ends on, names: {fr: "Fin"}, kind: date }
       - { key: place, name: Venue, names: {fr: "Lieu"}, kind: text, max_len: 255 }
-      - { key: city, name: City, names: {fr: "Ville"}, kind: text, max_len: 255, indexed: true }
-      - { key: country, name: Country, names: {fr: "Pays"}, kind: text, max_len: 2, indexed: true }
+      - { key: city, name: City, names: {fr: "Ville"}, kind: text, max_len: 255 }
+      - { key: country, name: Country, names: {fr: "Pays"}, kind: text, max_len: 2 }
       - { key: url, name: Website, names: {fr: "Site"}, kind: url }
 link_types:
   - key: item_about

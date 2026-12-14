@@ -293,14 +293,13 @@ extends:
   - type: organization
     properties:
       - { key: cik, name: SEC company number (CIK), names: {fr: "Numéro SEC (CIK)"}, kind: text, max_len: 10, unique: true }
-      - { key: ticker, name: Ticker, names: {fr: "Ticker"}, kind: text, max_len: 16, indexed: true }
+      - { key: ticker, name: Ticker, names: {fr: "Ticker"}, kind: text, max_len: 16 }
       - key: market_followed
         name: Followed for markets
         names: {fr: "Suivie pour les marchés"}
         kind: enum
         values: [followed]
         labels: {followed: {fr: "Suivie", en: "Followed"}}
-        indexed: true
       - { key: declared_key, name: Declared as, names: {fr: "Déclarée comme"}, description: "Country and name of a company known by a group's declaration only (Exhibit 21 of a 10-K): the key it is found again by.", descriptions: {fr: "Pays et nom d'une société connue seulement par la déclaration d'un groupe (Exhibit 21 d'un 10-K) : la clé qui la retrouve."}, kind: text, max_len: 400, unique: true }
       - { key: incorporated_in, name: Incorporated in, names: {fr: "Immatriculée en"}, description: "The jurisdiction as the declaration writes it (a US state, a country).", descriptions: {fr: "La juridiction telle que la déclaration l'écrit (un État américain, un pays)."}, kind: text, max_len: 120 }
       - { key: market_names, name: Names in the press, names: {fr: "Noms dans la presse"}, description: "Comma-separated names the press uses, such as Nvidia for NVIDIA CORP.", descriptions: {fr: "Noms utilisés par la presse, séparés par des virgules, par exemple Nvidia pour NVIDIA CORP."}, kind: text, max_len: 500 }
@@ -330,8 +329,8 @@ types:
     icon: file-text
     properties:
       - { key: accession, name: Accession number, names: {fr: "Numéro de dépôt"}, kind: text, max_len: 64, unique: true, required: true }
-      - { key: form, name: Form, names: {fr: "Formulaire"}, kind: text, max_len: 16, indexed: true }
-      - { key: filed_on, name: Filed on, names: {fr: "Déposé le"}, description: "Day the document became public. A past-dated test reads this date, not the period reported.", descriptions: {fr: "Jour où le document est devenu public. Un test daté du passé lit cette date, pas la période couverte."}, kind: date, indexed: true }
+      - { key: form, name: Form, names: {fr: "Formulaire"}, kind: text, max_len: 16 }
+      - { key: filed_on, name: Filed on, names: {fr: "Déposé le"}, description: "Day the document became public. A past-dated test reads this date, not the period reported.", descriptions: {fr: "Jour où le document est devenu public. Un test daté du passé lit cette date, pas la période couverte."}, kind: date }
       - { key: accepted_at, name: Accepted at, names: {fr: "Accepté à"}, kind: text, max_len: 32 }
       - { key: report_on, name: Period reported, names: {fr: "Période couverte"}, description: "End of the period the document speaks of. The figures were not known on that day.", descriptions: {fr: "Fin de la période dont parle le document. Les chiffres n'étaient pas connus ce jour-là."}, kind: date }
       - { key: items, name: Items, names: {fr: "Rubriques"}, kind: text, max_len: 255 }
@@ -346,7 +345,7 @@ types:
     properties:
       - { key: ref, name: Reference, names: {fr: "Référence"}, kind: text, max_len: 300, unique: true, required: true }
       - { key: summary, name: Summary, names: {fr: "Résumé"}, kind: text, max_len: 1000 }
-      - { key: date, name: Date, names: {fr: "Date"}, kind: date, indexed: true }
+      - { key: date, name: Date, names: {fr: "Date"}, kind: date }
       - { key: source_url, name: Source, names: {fr: "Source"}, kind: url }
       - { key: lang, name: Language of the source, names: {fr: "Langue de la source"}, kind: text, max_len: 8 }
       - { key: credit, name: Collected through, names: {fr: "Collecté via"}, kind: text, max_len: 255 }
@@ -357,7 +356,6 @@ types:
         values: [unconfirmed, confirmed, dismissed]
         labels: {unconfirmed: {fr: "Non confirmé", en: "Unconfirmed"}, confirmed: {fr: "Recoupé par une source primaire", en: "Confirmed by a primary source"}, dismissed: {fr: "Écarté", en: "Dismissed"}}
         colors: { unconfirmed: amber, confirmed: green, dismissed: gray }
-        indexed: true
   - key: macro_series
     name: Macroeconomic series
     names: {fr: "Série macroéconomique"}
@@ -394,11 +392,10 @@ types:
           macro: {fr: "Macroéconomique", en: "Macroeconomic"}
           market_move: {fr: "Mouvement de série", en: "Series move"}
           other: {fr: "Autre", en: "Other"}
-        indexed: true
-      - { key: event_at, name: Session, names: {fr: "Séance"}, description: "Session the event belongs to. It may have been known later: see known at.", descriptions: {fr: "Séance à laquelle l'événement se rattache. Il a pu être connu plus tard : voir connu le."}, kind: date, indexed: true }
-      - { key: known_at, name: Known at, names: {fr: "Connu le"}, description: "When the event could be known. A past-dated test leaves out what came later.", descriptions: {fr: "Moment où l'événement pouvait être connu. Un test daté du passé écarte ce qui vient après."}, kind: date_time, indexed: true }
+      - { key: event_at, name: Session, names: {fr: "Séance"}, description: "Session the event belongs to. It may have been known later: see known at.", descriptions: {fr: "Séance à laquelle l'événement se rattache. Il a pu être connu plus tard : voir connu le."}, kind: date }
+      - { key: known_at, name: Known at, names: {fr: "Connu le"}, description: "When the event could be known. A past-dated test leaves out what came later.", descriptions: {fr: "Moment où l'événement pouvait être connu. Un test daté du passé écarte ce qui vient après."}, kind: date_time }
       - { key: backfilled, name: Caught up from history, names: {fr: "Rattrapé sur l'historique"}, description: "Found on a history read at once: its real publication date is lost, a past-dated test leaves it out.", descriptions: {fr: "Trouvé sur un historique lu d'un coup : sa vraie date de publication est perdue, un test daté le laisse de côté."}, kind: bool }
-      - { key: series_code, name: Series, names: {fr: "Série"}, kind: text, max_len: 64, indexed: true }
+      - { key: series_code, name: Series, names: {fr: "Série"}, kind: text, max_len: 64 }
       - key: asset_class
         name: Asset class
         names: {fr: "Classe d'actifs"}
@@ -411,7 +408,6 @@ types:
           volatility: {fr: "Volatilité", en: "Volatility"}
           fx: {fr: "Change", en: "Currency"}
           crypto: {fr: "Crypto", en: "Crypto"}
-        indexed: true
       - key: move_direction
         name: Direction
         names: {fr: "Sens"}
@@ -419,7 +415,6 @@ types:
         values: [up, down]
         labels: {up: {fr: "Hausse", en: "Up"}, down: {fr: "Baisse", en: "Down"}}
         colors: { up: green, down: red }
-        indexed: true
       - key: mode
         name: Measure
         names: {fr: "Mesure"}

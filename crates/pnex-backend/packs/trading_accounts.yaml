@@ -83,7 +83,7 @@ types:
         values: [myfxbook]
         labels: {myfxbook: {fr: "Myfxbook", en: "Myfxbook"}}
         required: true
-      - { key: account_id, name: Account ID, names: {fr: "Identifiant du compte"}, description: "The account's ID on the platform.", descriptions: {fr: "L'identifiant du compte sur la plateforme."}, kind: text, max_len: 64, unique: true, unique_with: [platform], required: true, indexed: true }
+      - { key: account_id, name: Account ID, names: {fr: "Identifiant du compte"}, description: "The account's ID on the platform.", descriptions: {fr: "L'identifiant du compte sur la plateforme."}, kind: text, max_len: 64, unique: true, unique_with: [platform], required: true }
       - { key: display_name, name: Display name, names: {fr: "Nom affiché"}, description: "A pseudonym on the platform, never a person's name (D933).", descriptions: {fr: "Un pseudonyme sur la plateforme, jamais le nom d'une personne (D933)."}, kind: text, max_len: 200 }
       - { key: broker, name: Broker, names: {fr: "Courtier"}, description: "As the platform declares it.", descriptions: {fr: "Tel que la plateforme le déclare."}, kind: text, max_len: 200 }
       - { key: leverage, name: Leverage, names: {fr: "Levier"}, kind: text, max_len: 20 }
@@ -101,7 +101,7 @@ types:
       - { key: gain_pct, name: Published gain, names: {fr: "Gain publié"}, description: "Gain published by the platform on the date of the figures. PneX did not recompute it.", descriptions: {fr: "Gain publié par la plateforme à la date des chiffres. PneX ne l'a pas recalculé."}, kind: number, unit: "%" }
       - { key: drawdown_pct, name: Published drawdown, names: {fr: "Drawdown publié"}, description: "Largest fall published by the platform. PneX did not recompute it.", descriptions: {fr: "Plus forte baisse publiée par la plateforme. PneX ne l'a pas recalculée."}, kind: number, unit: "%" }
       - { key: stats_at, name: Figures published on, names: {fr: "Chiffres publiés le"}, kind: date_time }
-      - { key: known_at, name: Known at, names: {fr: "Connu le"}, description: "When PNeX first read the account.", descriptions: {fr: "Moment où PNeX a lu le compte pour la première fois."}, kind: date_time, indexed: true }
+      - { key: known_at, name: Known at, names: {fr: "Connu le"}, description: "When PNeX first read the account.", descriptions: {fr: "Moment où PNeX a lu le compte pour la première fois."}, kind: date_time }
 link_types:
   - key: trades
     name: trades

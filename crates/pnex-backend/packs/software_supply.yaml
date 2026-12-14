@@ -22,9 +22,9 @@ types:
     descriptions: {fr: "Une image de conteneur, identifiée par son empreinte. Le même nom peut désigner plus tard une autre image."}
     icon: box
     properties:
-      - { key: reference, name: Reference, names: {fr: "Référence"}, kind: text, max_len: 600, required: true, unique: true, indexed: true }
+      - { key: reference, name: Reference, names: {fr: "Référence"}, kind: text, max_len: 600, required: true, unique: true }
       - { key: repository, name: Repository, names: {fr: "Dépôt"}, kind: text, max_len: 512 }
-      - { key: digest, name: Digest, names: {fr: "Empreinte"}, kind: text, max_len: 80, indexed: true }
+      - { key: digest, name: Digest, names: {fr: "Empreinte"}, kind: text, max_len: 80 }
       - { key: source_environment, name: Environment, names: {fr: "Environnement"}, kind: text, max_len: 100 }
       - { key: source_version, name: Environment version, names: {fr: "Version de l'environnement"}, kind: number }
   - key: software_bom
@@ -34,7 +34,7 @@ types:
     descriptions: {fr: "La liste des composants trouvés dans une image par un outil. Seul son résumé est ici ; le document entier est rangé ailleurs."}
     icon: list
     properties:
-      - { key: image_reference, name: Image reference, names: {fr: "Référence de l'image"}, kind: text, max_len: 600, required: true, unique: true, indexed: true }
+      - { key: image_reference, name: Image reference, names: {fr: "Référence de l'image"}, kind: text, max_len: 600, required: true, unique: true }
       - { key: format, name: Format, names: {fr: "Format"}, kind: text, max_len: 64 }
       - { key: tool, name: Tool, names: {fr: "Outil"}, kind: text, max_len: 64 }
       - { key: component_count, name: Components, names: {fr: "Composants"}, kind: number }
@@ -47,8 +47,8 @@ types:
     descriptions: {fr: "Une version d'un paquet. Toutes les images qui le contiennent sont liées au même objet."}
     icon: package
     properties:
-      - { key: purl, name: Package URL, names: {fr: "Package URL"}, kind: text, max_len: 1024, required: true, unique: true, indexed: true }
-      - { key: package_name, name: Package, names: {fr: "Paquet"}, kind: text, max_len: 256, indexed: true }
+      - { key: purl, name: Package URL, names: {fr: "Package URL"}, kind: text, max_len: 1024, required: true, unique: true }
+      - { key: package_name, name: Package, names: {fr: "Paquet"}, kind: text, max_len: 256 }
       - { key: package_version, name: Version, names: {fr: "Version"}, kind: text, max_len: 256 }
   - key: software_vulnerability
     name: Vulnerability
@@ -57,14 +57,13 @@ types:
     descriptions: {fr: "Une faille publiée. Sa présence ne veut pas dire qu'une image de l'organisation est touchée : les liens le disent."}
     icon: shield-alert
     properties:
-      - { key: advisory, name: Advisory, names: {fr: "Avis"}, kind: text, max_len: 256, required: true, unique: true, indexed: true }
+      - { key: advisory, name: Advisory, names: {fr: "Avis"}, kind: text, max_len: 256, required: true, unique: true }
       - key: severity
         name: Severity
         names: {fr: "Sévérité"}
         kind: enum
         values: [critical, high, medium, low, unknown]
         labels: {critical: {fr: "Critique", en: "Critical"}, high: {fr: "Haute", en: "High"}, medium: {fr: "Moyenne", en: "Medium"}, low: {fr: "Basse", en: "Low"}, unknown: {fr: "Inconnue", en: "Unknown"}}
-        indexed: true
 link_types:
   - key: image_has_bom
     name: is described by

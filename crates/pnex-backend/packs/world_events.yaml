@@ -65,12 +65,11 @@ types:
           ceasefire: {fr: "Cessez-le-feu", en: "Ceasefire"}
           natural_disaster: {fr: "Catastrophe naturelle", en: "Natural disaster"}
           other: {fr: "Autre", en: "Other"}
-        indexed: true
-      - { key: event_at, name: Day of the event, names: {fr: "Jour de l'événement"}, kind: date, indexed: true }
+      - { key: event_at, name: Day of the event, names: {fr: "Jour de l'événement"}, kind: date }
       - { key: published_at, name: First published at, names: {fr: "Publié pour la première fois le"}, kind: date_time }
-      - { key: known_at, name: Known at, names: {fr: "Connu le"}, description: "A GDELT lead: when every line aggregated was public. A verified event: the end of the first day a source reported one of its events. A test reads this date, never the day of the event.", descriptions: {fr: "Une piste GDELT : moment où toutes les lignes agrégées étaient publiques. Un événement vérifié : fin du premier jour où une source a parlé d'un de ses événements. Un test lit cette date, jamais le jour de l'événement."}, kind: date_time, indexed: true }
+      - { key: known_at, name: Known at, names: {fr: "Connu le"}, description: "A GDELT lead: when every line aggregated was public. A verified event: the end of the first day a source reported one of its events. A test reads this date, never the day of the event.", descriptions: {fr: "Une piste GDELT : moment où toutes les lignes agrégées étaient publiques. Un événement vérifié : fin du premier jour où une source a parlé d'un de ses événements. Un test lit cette date, jamais le jour de l'événement."}, kind: date_time }
       - { key: location, name: Location, names: {fr: "Position"}, kind: geo_point }
-      - { key: country, name: Country (ISO), names: {fr: "Pays (ISO)"}, kind: text, max_len: 8, indexed: true }
+      - { key: country, name: Country (ISO), names: {fr: "Pays (ISO)"}, kind: text, max_len: 8 }
       - { key: region, name: Region, names: {fr: "Région"}, kind: text, max_len: 64 }
       - { key: actors, name: Actors, names: {fr: "Acteurs"}, kind: text, max_len: 1000 }
       - key: source_kind
@@ -88,7 +87,6 @@ types:
         values: [unconfirmed, confirmed, dismissed]
         labels: {unconfirmed: {fr: "Non confirmé", en: "Unconfirmed"}, confirmed: {fr: "Confirmé", en: "Confirmed"}, dismissed: {fr: "Écarté", en: "Dismissed"}}
         colors: { unconfirmed: amber, confirmed: green, dismissed: gray }
-        indexed: true
       - { key: confirmed_by, name: Confirming source, names: {fr: "Source de confirmation"}, description: "The source a member cites to confirm the event.", descriptions: {fr: "La source qu'un membre cite pour confirmer l'événement."}, kind: url }
       - { key: confirmed_with, name: Confirmed by the verified event, names: {fr: "Confirmé par l'événement vérifié"}, description: "Reference of the UCDP or ACLED event that confirmed this lead.", descriptions: {fr: "Référence de l'événement UCDP ou ACLED qui a confirmé cette piste."}, kind: text, max_len: 64 }
       - { key: deaths, name: Deaths (best estimate), names: {fr: "Morts (meilleure estimation)"}, description: "Best estimate of the verified source. Empty means no estimate, not zero.", descriptions: {fr: "Meilleure estimation de la source vérifiée. Vide : pas d'estimation, pas zéro."}, kind: number }

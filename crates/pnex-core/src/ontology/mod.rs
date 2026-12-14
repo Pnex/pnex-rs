@@ -562,7 +562,6 @@ fn prop(key: &str, kind: PropertyKind) -> PropertyDef {
         name: String::new(),
         kind,
         required: false,
-        indexed: false,
         unique: false,
         pack: None,
         colors: Default::default(),
@@ -601,7 +600,6 @@ fn case_properties() -> Vec<PropertyDef> {
         ),
         PropertyDef {
             required: true,
-            indexed: true,
             ..prop(
                 CASE_STATUS,
                 PropertyKind::Enum {
@@ -623,7 +621,6 @@ fn case_properties() -> Vec<PropertyDef> {
             },
         ),
         PropertyDef {
-            indexed: true,
             unique: true,
             ..prop(CASE_WATCH_KEY, PropertyKind::Text { max_len: Some(255) })
         },
@@ -748,7 +745,6 @@ pub fn system_link_types() -> Vec<LinkTypeDef> {
         name: String::new(),
         kind: PropertyKind::Text { max_len: Some(255) },
         required: true,
-        indexed: false,
         unique: false,
         pack: None,
         colors: Default::default(),

@@ -5460,7 +5460,6 @@ onto-properties = Properties
 onto-add-property = Add a property
 onto-prop-name = Display name
 onto-required = Required
-onto-indexed = Indexed
 onto-unique = Unique
 onto-unique-help = Natural key: one object per value (text or number). Imports update the object of the same key.
 onto-unit = Unit

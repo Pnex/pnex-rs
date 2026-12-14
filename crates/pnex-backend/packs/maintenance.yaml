@@ -59,7 +59,7 @@ types:
     may_contain: [machine, pump, controller, compressor]
     may_be_contained_in: [site, folder]
     properties:
-      - { key: code, name: Code, names: {fr: "Code"}, kind: text, max_len: 64, indexed: true }
+      - { key: code, name: Code, names: {fr: "Code"}, kind: text, max_len: 64 }
       - key: shift_pattern
         name: Shift pattern
         names: {fr: "Organisation des postes"}
@@ -74,7 +74,7 @@ types:
     icon: cog
     may_be_contained_in: [line, folder]
     properties:
-      - { key: serial, name: Serial number, names: {fr: "Numéro de série"}, kind: text, max_len: 64, required: true, indexed: true }
+      - { key: serial, name: Serial number, names: {fr: "Numéro de série"}, kind: text, max_len: 64, required: true }
       - { key: manufactured_on, name: Manufactured on, names: {fr: "Fabriqué le"}, description: "Filters the parts list of its model (series and date ranges).", descriptions: {fr: "Filtre la nomenclature de son modèle (plages de séries et de dates)."}, kind: date }
       - { key: variant, name: Variant, names: {fr: "Variante"}, description: "Market, voltage or option of this unit: parts list lines of another variant are left out.", descriptions: {fr: "Marché, tension ou option de cet exemplaire : les lignes de nomenclature d'une autre variante sont écartées."}, kind: text, max_len: 64 }
       - { key: commissioned, name: Commissioned on, names: {fr: "Mise en service le"}, kind: date }
@@ -86,7 +86,6 @@ types:
         kind: enum
         values: [running, stopped, maintenance, retired]
         labels: {running: {fr: "En marche", en: "Running"}, stopped: {fr: "À l'arrêt", en: "Stopped"}, maintenance: {fr: "En maintenance", en: "Maintenance"}, retired: {fr: "Retiré", en: "Retired"}}
-        indexed: true
       - { key: manual, name: Manual, names: {fr: "Manuel"}, kind: url }
       - { key: power, name: Power, names: {fr: "Puissance"}, kind: series, unit: kW }
     actions:
@@ -105,7 +104,7 @@ types:
     icon: droplet
     may_be_contained_in: [line, folder]
     properties:
-      - { key: serial, name: Serial number, names: {fr: "Numéro de série"}, kind: text, max_len: 64, required: true, indexed: true }
+      - { key: serial, name: Serial number, names: {fr: "Numéro de série"}, kind: text, max_len: 64, required: true }
       - { key: manufactured_on, name: Manufactured on, names: {fr: "Fabriqué le"}, description: "Filters the parts list of its model (series and date ranges).", descriptions: {fr: "Filtre la nomenclature de son modèle (plages de séries et de dates)."}, kind: date }
       - { key: variant, name: Variant, names: {fr: "Variante"}, description: "Market, voltage or option of this unit: parts list lines of another variant are left out.", descriptions: {fr: "Marché, tension ou option de cet exemplaire : les lignes de nomenclature d'une autre variante sont écartées."}, kind: text, max_len: 64 }
       - { key: rated_flow, name: Rated flow, names: {fr: "Débit nominal"}, description: "Flow the pump is built for, not the flow measured now.", descriptions: {fr: "Débit pour lequel la pompe est conçue, pas le débit mesuré maintenant."}, kind: number, unit: m3/h, min: 0 }
@@ -115,7 +114,6 @@ types:
         kind: enum
         values: [running, stopped, maintenance, retired]
         labels: {running: {fr: "En marche", en: "Running"}, stopped: {fr: "À l'arrêt", en: "Stopped"}, maintenance: {fr: "En maintenance", en: "Maintenance"}, retired: {fr: "Retiré", en: "Retired"}}
-        indexed: true
       - { key: last_service, name: Last service, names: {fr: "Dernière intervention"}, kind: date }
       - { key: temperature, name: Temperature, names: {fr: "Température"}, kind: series, unit: "°C" }
       - { key: vibration, name: Vibration, names: {fr: "Vibration"}, kind: series, unit: mm/s }
@@ -136,7 +134,7 @@ types:
     icon: cpu
     may_be_contained_in: [line, site, folder]
     properties:
-      - { key: serial, name: Serial number, names: {fr: "Numéro de série"}, kind: text, max_len: 64, indexed: true }
+      - { key: serial, name: Serial number, names: {fr: "Numéro de série"}, kind: text, max_len: 64 }
       - { key: manufactured_on, name: Manufactured on, names: {fr: "Fabriqué le"}, description: "Filters the parts list of its model (series and date ranges).", descriptions: {fr: "Filtre la nomenclature de son modèle (plages de séries et de dates)."}, kind: date }
       - { key: variant, name: Variant, names: {fr: "Variante"}, description: "Market, voltage or option of this unit: parts list lines of another variant are left out.", descriptions: {fr: "Marché, tension ou option de cet exemplaire : les lignes de nomenclature d'une autre variante sont écartées."}, kind: text, max_len: 64 }
   - key: compressor
@@ -147,7 +145,7 @@ types:
     icon: cog
     may_be_contained_in: [line, site, folder]
     properties:
-      - { key: serial, name: Serial number, names: {fr: "Numéro de série"}, kind: text, max_len: 64, indexed: true }
+      - { key: serial, name: Serial number, names: {fr: "Numéro de série"}, kind: text, max_len: 64 }
       - { key: manufactured_on, name: Manufactured on, names: {fr: "Fabriqué le"}, description: "Filters the parts list of its model (series and date ranges).", descriptions: {fr: "Filtre la nomenclature de son modèle (plages de séries et de dates)."}, kind: date }
       - { key: variant, name: Variant, names: {fr: "Variante"}, description: "Market, voltage or option of this unit: parts list lines of another variant are left out.", descriptions: {fr: "Marché, tension ou option de cet exemplaire : les lignes de nomenclature d'une autre variante sont écartées."}, kind: text, max_len: 64 }
       - { key: refrigerant, name: Refrigerant, names: {fr: "Fluide frigorigène"}, kind: text, max_len: 32 }
@@ -181,7 +179,6 @@ types:
         values: [preventive, corrective, inspection, improvement]
         labels: {preventive: {fr: "Préventif", en: "Preventive"}, corrective: {fr: "Correctif", en: "Corrective"}, inspection: {fr: "Inspection", en: "Inspection"}, improvement: {fr: "Amélioration", en: "Improvement"}}
         required: true
-        indexed: true
       - key: state
         name: State
         names: {fr: "État"}
@@ -190,7 +187,6 @@ types:
         labels: {requested: {fr: "Demandé", en: "Requested"}, planned: {fr: "Planifié", en: "Planned"}, in_progress: {fr: "En cours", en: "In progress"}, on_hold: {fr: "En attente", en: "On hold"}, done: {fr: "Terminé", en: "Done"}, cancelled: {fr: "Annulé", en: "Cancelled"}}
         colors: {on_hold: amber, cancelled: gray}
         required: true
-        indexed: true
       - key: priority
         name: Priority
         names: {fr: "Priorité"}
@@ -198,10 +194,9 @@ types:
         values: [low, normal, high, urgent]
         labels: {low: {fr: "Basse", en: "Low"}, normal: {fr: "Normale", en: "Normal"}, high: {fr: "Haute", en: "High"}, urgent: {fr: "Urgente", en: "Urgent"}}
         colors: {high: amber, urgent: red}
-        indexed: true
-      - { key: requested_on, name: Requested on, names: {fr: "Demandé le"}, kind: date, indexed: true }
-      - { key: due_on, name: Due on, names: {fr: "Échéance"}, description: "Day the job must be finished. The real end is in done on.", descriptions: {fr: "Jour où le travail doit être fini. La fin réelle est dans fait le."}, kind: date, indexed: true }
-      - { key: done_on, name: Done on, names: {fr: "Terminé le"}, kind: date, indexed: true }
+      - { key: requested_on, name: Requested on, names: {fr: "Demandé le"}, kind: date }
+      - { key: due_on, name: Due on, names: {fr: "Échéance"}, description: "Day the job must be finished. The real end is in done on.", descriptions: {fr: "Jour où le travail doit être fini. La fin réelle est dans fait le."}, kind: date }
+      - { key: done_on, name: Done on, names: {fr: "Terminé le"}, kind: date }
       - { key: description, name: Description, names: {fr: "Description"}, description: "What was asked. What was done is in the report.", descriptions: {fr: "Ce qui a été demandé. Ce qui a été fait est dans le compte rendu."}, kind: text, max_len: 4000 }
       - { key: report, name: Report, names: {fr: "Compte rendu"}, kind: text, max_len: 4000 }
       - { key: labor_hours, name: Labor (hours), names: {fr: "Main-d'œuvre (heures)"}, description: "Hours worked in total. It is not the time the equipment was stopped.", descriptions: {fr: "Heures travaillées au total. Ce n'est pas la durée d'arrêt de l'équipement."}, kind: number, min: 0 }
@@ -217,7 +212,7 @@ types:
     may_be_contained_in: [folder]
     properties:
       - { key: part_number, name: Part number, names: {fr: "Référence interne"}, kind: text, max_len: 64, required: true, unique: true }
-      - { key: family, name: Family, names: {fr: "Famille"}, kind: text, max_len: 120, indexed: true }
+      - { key: family, name: Family, names: {fr: "Famille"}, kind: text, max_len: 120 }
       - { key: characteristics, name: Characteristics, names: {fr: "Caractéristiques"}, kind: text, max_len: 2000 }
       - { key: unit, name: Unit, names: {fr: "Unité"}, kind: text, max_len: 16 }
       - { key: unit_cost, name: Unit cost, names: {fr: "Coût unitaire"}, description: "Cost the organization uses for one unit. The price of each supplier is on its link.", descriptions: {fr: "Coût retenu par l'organisation pour une unité. Le prix de chaque fournisseur est sur son lien."}, kind: money }
@@ -233,7 +228,7 @@ types:
     may_be_contained_in: [folder]
     properties:
       - { key: code, name: Model code, names: {fr: "Code modèle"}, kind: text, max_len: 64, required: true, unique: true }
-      - { key: family, name: Family, names: {fr: "Famille"}, kind: text, max_len: 120, indexed: true }
+      - { key: family, name: Family, names: {fr: "Famille"}, kind: text, max_len: 120 }
       - { key: variants, name: Variants, names: {fr: "Variantes"}, description: "Comma-separated variants the parts lists use (market, voltage, option).", descriptions: {fr: "Variantes séparées par des virgules que les nomenclatures utilisent (marché, tension, option)."}, kind: text, max_len: 500 }
   # A reference of a part as it is written somewhere: the title keeps it as
   # typed, `reference` is stored normalized (D961) for an exact or prefix
@@ -253,7 +248,6 @@ types:
         kind: enum
         values: [origin, distributor, old]
         labels: {origin: {fr: "Origine fabricant", en: "Manufacturer"}, distributor: {fr: "Distributeur", en: "Distributor"}, old: {fr: "Ancienne", en: "Old"}}
-        indexed: true
       - { key: source, name: Source, names: {fr: "Source"}, kind: text, max_len: 255 }
   # A wrong reference found in the field (D967): validated, it feeds the
   # search and the alerts of the org.
@@ -265,7 +259,7 @@ types:
     icon: flag
     may_be_contained_in: [folder]
     properties:
-      - { key: model, name: Model, names: {fr: "Modèle"}, kind: ref, to_type: equipment_model, indexed: true }
+      - { key: model, name: Model, names: {fr: "Modèle"}, kind: ref, to_type: equipment_model }
       - { key: serial_from, name: From serial, names: {fr: "Du numéro de série"}, kind: text, max_len: 64 }
       - { key: serial_to, name: To serial, names: {fr: "Au numéro de série"}, kind: text, max_len: 64 }
       - { key: wrong_reference, name: Wrong reference, names: {fr: "Référence fausse"}, kind: text, max_len: 64, required: true, normalize: reference }
@@ -278,7 +272,6 @@ types:
         values: [reported, validated, rejected]
         labels: {reported: {fr: "Signalée", en: "Reported"}, validated: {fr: "Validée", en: "Validated"}, rejected: {fr: "Rejetée", en: "Rejected"}}
         colors: {reported: amber, validated: green, rejected: gray}
-        indexed: true
   - key: field_note
     name: Field note
     names: {fr: "Note terrain"}
@@ -303,7 +296,6 @@ types:
         kind: enum
         values: [warehouse, site, vehicle]
         labels: {warehouse: {fr: "Magasin", en: "Warehouse"}, site: {fr: "Sur site", en: "On site"}, vehicle: {fr: "Véhicule", en: "Vehicle"}}
-        indexed: true
   # The stock is the sum of its movements: a movement is never edited to
   # change a count, a correction is a new adjustment.
   - key: stock_movement
@@ -315,8 +307,8 @@ types:
     may_be_contained_in: [folder]
     properties:
       - { key: ref, name: Reference, names: {fr: "Référence"}, kind: text, max_len: 128, required: true, unique: true }
-      - { key: part, name: Part, names: {fr: "Pièce"}, kind: ref, to_type: spare_part, required: true, indexed: true }
-      - { key: location, name: Location, names: {fr: "Emplacement"}, kind: ref, to_type: stock_location, required: true, indexed: true }
+      - { key: part, name: Part, names: {fr: "Pièce"}, kind: ref, to_type: spare_part, required: true }
+      - { key: location, name: Location, names: {fr: "Emplacement"}, kind: ref, to_type: stock_location, required: true }
       - { key: quantity, name: Quantity (+ in, − out), names: {fr: "Quantité (+ entrée, − sortie)"}, description: "Positive when parts come in, negative when they go out, in the unit of the part.", descriptions: {fr: "Positive quand des pièces entrent, négative quand elles sortent, dans l'unité de la pièce."}, kind: number, required: true }
       - key: reason
         name: Reason
@@ -325,8 +317,7 @@ types:
         values: [receipt, issue, adjustment, transfer]
         labels: {receipt: {fr: "Réception", en: "Receipt"}, issue: {fr: "Sortie", en: "Issue"}, adjustment: {fr: "Inventaire", en: "Adjustment"}, transfer: {fr: "Transfert", en: "Transfer"}}
         required: true
-        indexed: true
-      - { key: moved_on, name: Date, names: {fr: "Date"}, kind: date, required: true, indexed: true }
+      - { key: moved_on, name: Date, names: {fr: "Date"}, kind: date, required: true }
       - { key: work_order, name: Work order, names: {fr: "Ordre de travail"}, kind: ref, to_type: work_order }
   # One line per part and location; on_hand is written by the flow
   # "Maintenance · stock levels", the minimum by the org.
@@ -339,11 +330,11 @@ types:
     may_be_contained_in: [folder]
     properties:
       - { key: ref, name: Reference, names: {fr: "Référence"}, kind: text, max_len: 128, required: true, unique: true }
-      - { key: part, name: Part, names: {fr: "Pièce"}, kind: ref, to_type: spare_part, required: true, indexed: true }
-      - { key: location, name: Location, names: {fr: "Emplacement"}, kind: ref, to_type: stock_location, required: true, indexed: true }
+      - { key: part, name: Part, names: {fr: "Pièce"}, kind: ref, to_type: spare_part, required: true }
+      - { key: location, name: Location, names: {fr: "Emplacement"}, kind: ref, to_type: stock_location, required: true }
       - { key: on_hand, name: On hand, names: {fr: "En stock"}, description: "Sum of the movements, written by a flow. Never edit it: add a movement.", descriptions: {fr: "Somme des mouvements, écrite par un flow. Ne jamais la modifier : ajouter un mouvement."}, kind: number }
       - { key: min_quantity, name: Reorder point, names: {fr: "Seuil de réappro"}, description: "Quantity under which the organization wants to order again. Set by a person.", descriptions: {fr: "Quantité sous laquelle l'organisation veut recommander. Fixée par une personne."}, kind: number, min: 0 }
-      - { key: below_min, name: Below reorder point, names: {fr: "Sous le seuil"}, kind: bool, indexed: true }
+      - { key: below_min, name: Below reorder point, names: {fr: "Sous le seuil"}, kind: bool }
 link_types:
   - key: maintains
     name: maintains

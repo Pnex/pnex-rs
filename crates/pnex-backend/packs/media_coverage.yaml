@@ -39,8 +39,8 @@ types:
       - { key: business_model, name: Business model, names: {fr: "Modèle économique"}, kind: text, max_len: 255 }
       - { key: website, name: Website, names: {fr: "Site"}, kind: text, max_len: 500 }
       - { key: founded, name: Founded, names: {fr: "Création"}, kind: text, max_len: 64 }
-      - { key: wikidata, name: Wikidata, names: {fr: "Wikidata"}, kind: text, max_len: 32, indexed: true }
-      - { key: registry_id, name: Company registry id, names: {fr: "Immatriculation"}, kind: text, max_len: 255, indexed: true }
+      - { key: wikidata, name: Wikidata, names: {fr: "Wikidata"}, kind: text, max_len: 32 }
+      - { key: registry_id, name: Company registry id, names: {fr: "Immatriculation"}, kind: text, max_len: 255 }
       - { key: notes, name: Notes, names: {fr: "Notes"}, kind: text, max_len: 2000 }
   - key: program
     name: Programme
@@ -53,7 +53,7 @@ types:
       - { key: slot, name: Slot, names: {fr: "Créneau"}, kind: text, max_len: 255 }
       - { key: frequency, name: Frequency, names: {fr: "Fréquence"}, kind: text, max_len: 255 }
       - { key: genre, name: Genre, names: {fr: "Genre"}, kind: text, max_len: 255 }
-      - { key: wikidata, name: Wikidata, names: {fr: "Wikidata"}, kind: text, max_len: 32, indexed: true }
+      - { key: wikidata, name: Wikidata, names: {fr: "Wikidata"}, kind: text, max_len: 32 }
       - { key: notes, name: Notes, names: {fr: "Notes"}, kind: text, max_len: 2000 }
   - key: party
     role: party
@@ -64,11 +64,11 @@ types:
     icon: flag
     may_be_contained_in: [folder]
     properties:
-      - { key: acronym, name: Acronym, names: {fr: "Sigle"}, kind: text, max_len: 64, indexed: true }
+      - { key: acronym, name: Acronym, names: {fr: "Sigle"}, kind: text, max_len: 64 }
       - { key: founded, name: Founded, names: {fr: "Création"}, kind: text, max_len: 64 }
       - { key: declared_orientation, name: Declared orientation, names: {fr: "Orientation déclarée"}, description: "Orientation the party claims for itself, never a judgement of the organization.", descriptions: {fr: "Orientation que le parti se donne, jamais un jugement de l'organisation."}, kind: text, max_len: 2000 }
       - { key: website, name: Website, names: {fr: "Site"}, kind: text, max_len: 500 }
-      - { key: wikidata, name: Wikidata, names: {fr: "Wikidata"}, kind: text, max_len: 32, indexed: true }
+      - { key: wikidata, name: Wikidata, names: {fr: "Wikidata"}, kind: text, max_len: 32 }
       - { key: notes, name: Notes, names: {fr: "Notes"}, kind: text, max_len: 2000 }
   - key: mandate
     name: Mandate
@@ -79,7 +79,7 @@ types:
     may_be_contained_in: [folder]
     properties:
       - { key: office, name: Office, names: {fr: "Fonction"}, kind: text, max_len: 500 }
-      - { key: body, name: Body, names: {fr: "Institution"}, kind: text, max_len: 255, indexed: true }
+      - { key: body, name: Body, names: {fr: "Institution"}, kind: text, max_len: 255 }
       - { key: constituency, name: Constituency, names: {fr: "Circonscription"}, kind: text, max_len: 255 }
 link_types:
   - key: controls

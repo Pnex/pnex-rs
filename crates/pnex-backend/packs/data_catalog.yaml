@@ -34,7 +34,6 @@ types:
         values: [draft, in_review, approved, deprecated]
         labels: {draft: {fr: "Brouillon", en: "Draft"}, in_review: {fr: "En revue", en: "In review"}, approved: {fr: "Approuvé", en: "Approved"}, deprecated: {fr: "Déprécié", en: "Deprecated"}}
         required: true
-        indexed: true
         transitions:
           - { to: draft }
           - { from: draft, to: in_review }

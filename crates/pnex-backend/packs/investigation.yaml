@@ -55,7 +55,7 @@ types:
     properties:
       - { key: aliases, name: Aliases, names: {fr: "Alias"}, kind: text, max_len: 1000, classification: personal }
       - { key: role_label, name: Role, names: {fr: "Rôle"}, description: "Role in words, as the organization describes the person. It never states a legal qualification or a guilt.", descriptions: {fr: "Rôle en toutes lettres, tel que l'organisation décrit la personne. Il n'affirme jamais une qualification juridique ni une culpabilité."}, kind: text, max_len: 255, classification: personal }
-      - { key: wikidata, name: Wikidata, names: {fr: "Wikidata"}, kind: text, max_len: 32, indexed: true }
+      - { key: wikidata, name: Wikidata, names: {fr: "Wikidata"}, kind: text, max_len: 32 }
       - { key: location, name: Location, names: {fr: "Position"}, kind: geo_point, classification: personal }
       - { key: notes, name: Notes, names: {fr: "Notes"}, kind: text, max_len: 2000, classification: personal }
   - key: organization
@@ -74,7 +74,7 @@ types:
         values: [company, public_body, association, party, media, group, other]
         labels: {company: {fr: "Entreprise", en: "Company"}, public_body: {fr: "Organisme public", en: "Public body"}, association: {fr: "Association", en: "Association"}, party: {fr: "Parti", en: "Party"}, media: {fr: "Média", en: "Media"}, group: {fr: "Groupe", en: "Group"}, other: {fr: "Autre", en: "Other"}}
       # One company per item: the key an import finds a foreign company by.
-      - { key: wikidata, name: Wikidata, names: {fr: "Wikidata"}, kind: text, max_len: 32, indexed: true, unique: true }
+      - { key: wikidata, name: Wikidata, names: {fr: "Wikidata"}, kind: text, max_len: 32, unique: true }
       - { key: notes, name: Notes, names: {fr: "Notes"}, kind: text, max_len: 2000 }
   - key: place
     role: place
@@ -121,7 +121,6 @@ types:
         values: [unverified, corroborated, contested, refuted]
         labels: {unverified: {fr: "Non vérifiée", en: "Unverified"}, corroborated: {fr: "Corroborée", en: "Corroborated"}, contested: {fr: "Contestée", en: "Contested"}, refuted: {fr: "Réfutée", en: "Refuted"}}
         required: true
-        indexed: true
       - key: source_reliability
         name: Source reliability
         names: {fr: "Fiabilité de la source"}
@@ -156,7 +155,6 @@ types:
         values: [open, supported, refuted, retained]
         labels: {open: {fr: "Ouverte", en: "Open"}, supported: {fr: "Étayée", en: "Supported"}, refuted: {fr: "Réfutée", en: "Refuted"}, retained: {fr: "Retenue", en: "Retained"}}
         required: true
-        indexed: true
   - key: statement
     role: statement
     name: Statement

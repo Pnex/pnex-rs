@@ -42,9 +42,9 @@ descriptions: {fr: "Unités légales de tout pays, leurs établissements sur la 
 extends:
   - type: organization
     properties:
-      - { key: country, name: Country (ISO 3166-1), names: {fr: "Pays (ISO 3166-1)"}, description: "Country of the legal unit, as an ISO 3166-1 code.", descriptions: {fr: "Pays de l'unité légale, en code ISO 3166-1."}, kind: text, max_len: 2, indexed: true }
+      - { key: country, name: Country (ISO 3166-1), names: {fr: "Pays (ISO 3166-1)"}, description: "Country of the legal unit, as an ISO 3166-1 code.", descriptions: {fr: "Pays de l'unité légale, en code ISO 3166-1."}, kind: text, max_len: 2 }
       - { key: lei, name: LEI, names: {fr: "LEI"}, description: "Worldwide legal entity identifier (20 characters). One per legal unit.", descriptions: {fr: "Identifiant mondial d'entité juridique (20 caractères). Un par unité légale."}, kind: text, max_len: 20, unique: true }
-      - { key: activity_code, name: Activity (NACE Rev.2), names: {fr: "Activité (NACE rév. 2)"}, description: "Main activity as a NACE Rev.2 class such as 62.01, comparable between countries.", descriptions: {fr: "Activité principale en classe NACE Rév. 2, comme 62.01, comparable entre pays."}, kind: text, max_len: 8, indexed: true }
+      - { key: activity_code, name: Activity (NACE Rev.2), names: {fr: "Activité (NACE rév. 2)"}, description: "Main activity as a NACE Rev.2 class such as 62.01, comparable between countries.", descriptions: {fr: "Activité principale en classe NACE Rév. 2, comme 62.01, comparable entre pays."}, kind: text, max_len: 8 }
       - key: administrative_state
         name: Administrative status
         names: {fr: "État administratif"}
@@ -53,7 +53,6 @@ extends:
         kind: enum
         values: [active, ceased]
         labels: {active: {fr: "Actif", en: "Active"}, ceased: {fr: "Cessé", en: "Ceased"}}
-        indexed: true
       - { key: created_on, name: Created on, names: {fr: "Créée le"}, description: "Day the legal unit was created, per its register. Not the day the object was created here.", descriptions: {fr: "Jour de création de l'unité légale, selon son registre. Pas le jour de création de l'objet ici."}, kind: date }
       - { key: ceased_on, name: Ceased on, names: {fr: "Cessée le"}, kind: date }
       - { key: headcount_min, name: Headcount from, names: {fr: "Effectif à partir de"}, description: "Lower end of the published headcount range of the legal unit. Never an exact headcount.", descriptions: {fr: "Bas de la tranche d'effectif publiée de l'unité légale. Jamais un effectif exact."}, kind: number, min: 0 }
@@ -72,7 +71,6 @@ extends:
         kind: enum
         values: [active, closed]
         labels: {active: {fr: "Actif", en: "Active"}, closed: {fr: "Fermé", en: "Closed"}}
-        indexed: true
       - { key: trade_name, name: Trade name, names: {fr: "Enseigne"}, kind: text, max_len: 255 }
       - { key: address, name: Address, names: {fr: "Adresse"}, kind: text, max_len: 512 }
       - { key: headcount_min, name: Headcount from, names: {fr: "Effectif à partir de"}, description: "Lower end of the headcount range of this site only, not of the whole company.", descriptions: {fr: "Bas de la tranche d'effectif de ce site seulement, pas de toute la société."}, kind: number, min: 0 }

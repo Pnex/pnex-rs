@@ -145,11 +145,8 @@ pub struct PropertyDef {
     pub kind: PropertyKind,
     #[serde(default)]
     pub required: bool,
-    /// Backed by the GIN index of `objects.properties` in queries.
-    #[serde(default)]
-    pub indexed: bool,
     /// Natural key (D302): one live object per org × type × value. Text or
-    /// number only; implies `indexed`.
+    /// number only.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub unique: bool,
     /// Unique only: required sibling properties that complete the natural
@@ -517,8 +514,6 @@ impl<'de> Deserialize<'de> for PropertyDef {
             #[serde(default)]
             required: bool,
             #[serde(default)]
-            indexed: bool,
-            #[serde(default)]
             unique: bool,
             #[serde(default)]
             pack: Option<String>,
@@ -624,7 +619,6 @@ impl<'de> Deserialize<'de> for PropertyDef {
             descriptions: h.descriptions,
             kind,
             required: h.required,
-            indexed: h.indexed || h.unique,
             unique: h.unique,
             unique_with: h.unique_with,
             pack: h.pack,
@@ -1221,7 +1215,6 @@ mod tests {
             name: String::new(),
             kind,
             required: false,
-            indexed: false,
             unique: false,
             pack: None,
             colors: Default::default(),
@@ -1960,8 +1953,11 @@ mod tests {
         let v = serde_json::to_value(&d).unwrap();
         assert_eq!(
             v,
-            json!({"key": "flow", "name": "", "kind": "number", "unit": "m3/h", "required": false, "indexed": false})
+            json!({"key": "flow", "name": "", "kind": "number", "unit": "m3/h", "required": false})
         );
-        assert_eq!(serde_json::from_value::<PropertyDef>(v).unwrap(), d);
+        // A definition stored before D1246 still carries `indexed`: ignored.
+        let mut old = v;
+        old["indexed"] = json!(true);
+        assert_eq!(serde_json::from_value::<PropertyDef>(old).unwrap(), d);
     }
 }

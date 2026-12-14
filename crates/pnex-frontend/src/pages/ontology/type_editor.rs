@@ -382,7 +382,6 @@ fn Editor(
                                                 max_len: None,
                                             },
                                             required: false,
-                                            indexed: false,
                                             unique: false,
                                             pack: None,
                                             colors: Default::default(),
@@ -695,17 +694,6 @@ fn PropertyRow(
                             },
                         }
                         {t!("onto-required")}
-                    }
-                    label { class: "flex items-center gap-1 text-xs text-gray-700",
-                        input {
-                            r#type: "checkbox",
-                            checked: p.indexed,
-                            onchange: move |e| {
-                                let v = e.checked();
-                                edit(Box::new(move |p| p.indexed = v));
-                            },
-                        }
-                        {t!("onto-indexed")}
                     }
                     label {
                         class: "flex items-center gap-1 text-xs text-gray-700",
@@ -1075,7 +1063,6 @@ mod display_tests {
                 values: vec!["customer".into(), "target".into()],
             },
             required: false,
-            indexed: false,
             unique: false,
             pack: None,
             colors: Default::default(),

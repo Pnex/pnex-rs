@@ -25,7 +25,7 @@ types:
     descriptions: {fr: "Le lieu où tournent les agents : son image, ses outils et ses réglages. Les exécutions y sont liées."}
     icon: box
     properties:
-      - { key: environment_id, name: Environment id, names: {fr: "Identifiant de l'environnement"}, kind: text, max_len: 64, required: true, unique: true, indexed: true }
+      - { key: environment_id, name: Environment id, names: {fr: "Identifiant de l'environnement"}, kind: text, max_len: 64, required: true, unique: true }
       - { key: environment_name, name: Name, names: {fr: "Nom"}, kind: text, max_len: 200 }
   - key: hosted_agent
     name: Agent
@@ -34,7 +34,7 @@ types:
     descriptions: {fr: "Un agent IA mis en place par l'organisation. C'est l'exécutant, pas une de ses exécutions."}
     icon: sparkles
     properties:
-      - { key: agent_id, name: Agent id, names: {fr: "Identifiant de l'agent"}, kind: text, max_len: 64, required: true, unique: true, indexed: true }
+      - { key: agent_id, name: Agent id, names: {fr: "Identifiant de l'agent"}, kind: text, max_len: 64, required: true, unique: true }
       - { key: agent_name, name: Name, names: {fr: "Nom"}, kind: text, max_len: 200 }
   - key: agent_run
     name: Run
@@ -43,15 +43,15 @@ types:
     descriptions: {fr: "Une exécution d'agent terminée. Une exécution en cours n'est pas ici."}
     icon: play
     properties:
-      - { key: run_id, name: Run id, names: {fr: "Identifiant de l'exécution"}, kind: text, max_len: 64, required: true, unique: true, indexed: true }
-      - { key: outcome, name: Outcome, names: {fr: "Issue"}, kind: text, max_len: 32, indexed: true }
+      - { key: run_id, name: Run id, names: {fr: "Identifiant de l'exécution"}, kind: text, max_len: 64, required: true, unique: true }
+      - { key: outcome, name: Outcome, names: {fr: "Issue"}, kind: text, max_len: 32 }
       - { key: image, name: Image, names: {fr: "Image"}, kind: text, max_len: 600 }
       - { key: agent_version, name: Agent version, names: {fr: "Version de l'agent"}, description: "Version of the agent used by this run, not its current version.", descriptions: {fr: "Version de l'agent utilisée par cette exécution, pas sa version actuelle."}, kind: number }
       - { key: llm_calls, name: Model calls, names: {fr: "Appels au modèle"}, kind: number }
       - { key: input_tokens, name: Input tokens, names: {fr: "Jetons d'entrée"}, kind: number }
       - { key: output_tokens, name: Output tokens, names: {fr: "Jetons de sortie"}, kind: number }
       - { key: error, name: Error, names: {fr: "Erreur"}, kind: text, max_len: 100 }
-      - { key: started_at, name: Started at, names: {fr: "Début"}, kind: date_time, indexed: true }
+      - { key: started_at, name: Started at, names: {fr: "Début"}, kind: date_time }
       - { key: finished_at, name: Finished at, names: {fr: "Fin"}, kind: date_time }
       - { key: duration_s, name: Duration, names: {fr: "Durée"}, kind: number, unit: s }
   - key: agent_file
@@ -61,9 +61,9 @@ types:
     descriptions: {fr: "Un fichier pris ou laissé par une exécution. Les liens disent laquelle l'a produit et lesquelles l'ont lu."}
     icon: file
     properties:
-      - { key: artifact_id, name: File id, names: {fr: "Identifiant du fichier"}, kind: text, max_len: 64, required: true, unique: true, indexed: true }
+      - { key: artifact_id, name: File id, names: {fr: "Identifiant du fichier"}, kind: text, max_len: 64, required: true, unique: true }
       - { key: file_name, name: Name, names: {fr: "Nom"}, kind: text, max_len: 100 }
-      - { key: sha256, name: SHA-256, names: {fr: "SHA-256"}, kind: text, max_len: 80, indexed: true }
+      - { key: sha256, name: SHA-256, names: {fr: "SHA-256"}, kind: text, max_len: 80 }
       - { key: size, name: Size, names: {fr: "Taille"}, kind: number }
       - { key: file_state, name: State, names: {fr: "État"}, kind: text, max_len: 16 }
   - key: agent_merge_request
@@ -73,8 +73,8 @@ types:
     descriptions: {fr: "Une proposition de changement de code ouverte par une exécution. Être ici ne veut pas dire qu'elle est fusionnée."}
     icon: workflow
     properties:
-      - { key: url, name: URL, names: {fr: "URL"}, kind: text, max_len: 600, required: true, unique: true, indexed: true }
-      - { key: branch, name: Branch, names: {fr: "Branche"}, kind: text, max_len: 255, indexed: true }
+      - { key: url, name: URL, names: {fr: "URL"}, kind: text, max_len: 600, required: true, unique: true }
+      - { key: branch, name: Branch, names: {fr: "Branche"}, kind: text, max_len: 255 }
   # A ticket of any tracker; its page identifies it (D1055). A flow that reads the tracker
   # keeps the state, the type and the agent step up to date.
   - key: work_item
@@ -85,8 +85,8 @@ types:
     icon: flag
     times: {event_property: opened_at}
     properties:
-      - { key: url, name: URL, names: {fr: "URL"}, kind: text, max_len: 600, required: true, unique: true, indexed: true }
-      - { key: ref, name: Reference, names: {fr: "Référence"}, kind: text, max_len: 64, indexed: true }
+      - { key: url, name: URL, names: {fr: "URL"}, kind: text, max_len: 600, required: true, unique: true }
+      - { key: ref, name: Reference, names: {fr: "Référence"}, kind: text, max_len: 64 }
       - key: state
         name: State
         names: {fr: "État"}
@@ -114,7 +114,7 @@ types:
           funnel: [dev, doing, review]
       - { key: workflow_since, name: Step since, names: {fr: "Étape depuis"}, kind: date }
       - { key: labels_text, name: Labels, names: {fr: "Étiquettes"}, kind: text, max_len: 1000 }
-      - { key: opened_at, name: Opened at, names: {fr: "Ouvert le"}, description: "When the ticket was opened in the tracker, not when PneX first read it.", descriptions: {fr: "Moment d'ouverture du ticket dans l'outil de suivi, pas celui de sa première lecture par PneX."}, kind: date_time, indexed: true }
+      - { key: opened_at, name: Opened at, names: {fr: "Ouvert le"}, description: "When the ticket was opened in the tracker, not when PneX first read it.", descriptions: {fr: "Moment d'ouverture du ticket dans l'outil de suivi, pas celui de sa première lecture par PneX."}, kind: date_time }
   - key: work_item_comment
     name: Ticket comment
     names: {fr: "Commentaire de ticket"}
@@ -123,11 +123,11 @@ types:
     icon: file-text
     times: {event_property: commented_at}
     properties:
-      - { key: ref, name: Reference, names: {fr: "Référence"}, kind: text, max_len: 200, required: true, unique: true, indexed: true }
+      - { key: ref, name: Reference, names: {fr: "Référence"}, kind: text, max_len: 200, required: true, unique: true }
       - { key: author, name: Author, names: {fr: "Auteur"}, kind: text, max_len: 200, classification: personal }
       - { key: by_agent, name: Written by an agent, names: {fr: "Écrit par un agent"}, kind: bool }
       - { key: body, name: Text, names: {fr: "Texte"}, kind: text, max_len: 20000 }
-      - { key: commented_at, name: Written at, names: {fr: "Écrit le"}, kind: date_time, indexed: true }
+      - { key: commented_at, name: Written at, names: {fr: "Écrit le"}, kind: date_time }
 link_types:
   - key: run_of_agent
     name: is a run of

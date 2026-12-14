@@ -116,7 +116,7 @@ types:
     may_be_contained_in: [folder]
     properties:
       - { key: code, name: Code, names: {fr: "Code"}, kind: text, max_len: 16, required: true, unique: true }
-      - { key: register, name: Register, names: {fr: "Répertoire"}, description: "RNCP is the register of full professional qualifications, RS the one of specific skills.", descriptions: {fr: "Le RNCP est le registre des certifications professionnelles complètes, le RS celui des compétences spécifiques."}, kind: enum, values: [rncp, rs], labels: {rncp: {fr: "RNCP", en: "RNCP"}, rs: {fr: "RS", en: "RS"}}, indexed: true }
+      - { key: register, name: Register, names: {fr: "Répertoire"}, description: "RNCP is the register of full professional qualifications, RS the one of specific skills.", descriptions: {fr: "Le RNCP est le registre des certifications professionnelles complètes, le RS celui des compétences spécifiques."}, kind: enum, values: [rncp, rs], labels: {rncp: {fr: "RNCP", en: "RNCP"}, rs: {fr: "RS", en: "RS"}} }
       # The register holds titles over 500 characters (2026-10-24 export).
       - { key: official_title, name: Exact title, names: {fr: "Intitulé exact"}, kind: text, max_len: 2000 }
       # Digits of the code (0101): the value the CPF catalogue is queried by.
@@ -124,7 +124,7 @@ types:
       - { key: level, name: Level, names: {fr: "Niveau"}, kind: text, max_len: 32 }
       - { key: registered_on, name: Registered on, names: {fr: "Enregistrée le"}, kind: date }
       - { key: expires_on, name: Expires on, names: {fr: "Échéance"}, description: "End of the registration in the register. After it, the certification can no longer be sold as registered.", descriptions: {fr: "Fin de l'enregistrement au registre. Après cette date, la certification ne peut plus être vendue comme enregistrée."}, kind: date }
-      - { key: status, name: Status, names: {fr: "Statut"}, kind: enum, values: [active, inactive, expired], labels: {active: {fr: "Actif", en: "Active"}, inactive: {fr: "Inactif", en: "Inactive"}, expired: {fr: "Échu", en: "Expired"}}, indexed: true }
+      - { key: status, name: Status, names: {fr: "Statut"}, kind: enum, values: [active, inactive, expired], labels: {active: {fr: "Actif", en: "Active"}, inactive: {fr: "Inactif", en: "Inactive"}, expired: {fr: "Échu", en: "Expired"}} }
       - { key: sheet_url, name: Register page, names: {fr: "Fiche du répertoire"}, kind: url }
       - { key: objectives, name: Objectives and context, names: {fr: "Objectifs et contexte"}, kind: text, max_len: 50000 }
       - { key: prerequisites, name: Entry prerequisites, names: {fr: "Prérequis"}, kind: text, max_len: 50000 }
@@ -148,7 +148,7 @@ types:
       - { key: relevant, name: Relevant, names: {fr: "Pertinente"}, kind: bool }
       - { key: cited_codes, name: Codes quoted, names: {fr: "Codes cités"}, kind: text, max_len: 1000 }
       # The registry states (D309), written by the crawl's `record`.
-      - { key: state, name: State, names: {fr: "État"}, description: "Gone means the page was no longer found. Captured means a dated proof was kept.", descriptions: {fr: "Disparue : la page n'a plus été trouvée. Capturée : une preuve datée a été gardée."}, kind: enum, values: [listed, relevant, captured, gone], labels: {listed: {fr: "Listée", en: "Listed"}, relevant: {fr: "Pertinente", en: "Relevant"}, captured: {fr: "Capturée", en: "Captured"}, gone: {fr: "Disparue", en: "Gone"}}, indexed: true }
+      - { key: state, name: State, names: {fr: "État"}, description: "Gone means the page was no longer found. Captured means a dated proof was kept.", descriptions: {fr: "Disparue : la page n'a plus été trouvée. Capturée : une preuve datée a été gardée."}, kind: enum, values: [listed, relevant, captured, gone], labels: {listed: {fr: "Listée", en: "Listed"}, relevant: {fr: "Pertinente", en: "Relevant"}, captured: {fr: "Capturée", en: "Captured"}, gone: {fr: "Disparue", en: "Gone"}} }
   - key: cpf_offer
     name: CPF offer
     names: {fr: "Offre CPF"}
@@ -191,11 +191,11 @@ types:
     may_be_contained_in: [folder]
     properties:
       - { key: ref, name: Key, names: {fr: "Clé"}, kind: text, max_len: 255, unique: true }
-      - { key: rule, name: Rule, names: {fr: "Règle"}, kind: text, max_len: 32, indexed: true }
+      - { key: rule, name: Rule, names: {fr: "Règle"}, kind: text, max_len: 32 }
       - { key: expected, name: Expected, names: {fr: "Attendu"}, kind: text, max_len: 2000 }
       - { key: observed, name: Observed, names: {fr: "Constaté"}, kind: text, max_len: 2000 }
       - { key: excerpt, name: Excerpt (word for word), names: {fr: "Extrait (mot pour mot)"}, kind: text, max_len: 2000 }
-      - { key: severity, name: Severity, names: {fr: "Gravité"}, kind: enum, values: [info, minor, major, critical], labels: {info: {fr: "Info", en: "Info"}, minor: {fr: "Mineur", en: "Minor"}, major: {fr: "Majeur", en: "Major"}, critical: {fr: "Critique", en: "Critical"}}, indexed: true }
+      - { key: severity, name: Severity, names: {fr: "Gravité"}, kind: enum, values: [info, minor, major, critical], labels: {info: {fr: "Info", en: "Info"}, minor: {fr: "Mineur", en: "Minor"}, major: {fr: "Majeur", en: "Major"}, critical: {fr: "Critique", en: "Critical"}} }
       - key: state
         name: State
         names: {fr: "État"}
@@ -205,7 +205,6 @@ types:
         values: [proposed, to_validate, confirmed, reminding, fixed, closed, rejected]
         labels: {proposed: {fr: "Proposé", en: "Proposed"}, to_validate: {fr: "À valider", en: "To validate"}, confirmed: {fr: "Confirmé", en: "Confirmed"}, reminding: {fr: "En relance", en: "Being chased"}, fixed: {fr: "Corrigé", en: "Fixed"}, closed: {fr: "Clos", en: "Closed"}, rejected: {fr: "Rejeté", en: "Rejected"}}
         required: true
-        indexed: true
       - { key: detected_on, name: Detected on, names: {fr: "Détecté le"}, kind: date_time }
       - { key: rule_version, name: Rule version, names: {fr: "Version de la règle"}, kind: number, min: 1 }
       - { key: confidence, name: Confidence, names: {fr: "Confiance"}, description: "How sure the detection is, from 0 to 1. The severity says how serious the gap is.", descriptions: {fr: "Sûreté de la détection, de 0 à 1. La gravité dit si l'écart est sérieux."}, kind: number, min: 0, max: 1 }
@@ -234,9 +233,9 @@ types:
     icon: workflow
     may_be_contained_in: [folder]
     properties:
-      - { key: level, name: Level, names: {fr: "Niveau"}, description: "Last step reached: none, reminders 1 to 4, then removal proposed. Removal is decided by a person.", descriptions: {fr: "Dernier palier atteint : aucun, relances 1 à 4, puis retrait proposé. Une personne décide du retrait."}, kind: enum, values: [none, r1, r2, r3, r4, removal_proposed], labels: {none: {fr: "Aucun", en: "None"}, r1: {fr: "R1", en: "R1"}, r2: {fr: "R2", en: "R2"}, r3: {fr: "R3", en: "R3"}, r4: {fr: "R4", en: "R4"}, removal_proposed: {fr: "Retrait proposé", en: "Withdrawal proposed"}}, indexed: true }
-      - { key: state, name: State, names: {fr: "État"}, kind: enum, values: [open, awaiting_validation, suspended, closed], labels: {open: {fr: "Ouverte", en: "Open"}, awaiting_validation: {fr: "En attente de validation", en: "Awaiting validation"}, suspended: {fr: "Suspendue", en: "Suspended"}, closed: {fr: "Close", en: "Closed"}}, required: true, indexed: true }
-      - { key: next_due, name: Next due date, names: {fr: "Prochaine échéance"}, kind: date, indexed: true }
+      - { key: level, name: Level, names: {fr: "Niveau"}, description: "Last step reached: none, reminders 1 to 4, then removal proposed. Removal is decided by a person.", descriptions: {fr: "Dernier palier atteint : aucun, relances 1 à 4, puis retrait proposé. Une personne décide du retrait."}, kind: enum, values: [none, r1, r2, r3, r4, removal_proposed], labels: {none: {fr: "Aucun", en: "None"}, r1: {fr: "R1", en: "R1"}, r2: {fr: "R2", en: "R2"}, r3: {fr: "R3", en: "R3"}, r4: {fr: "R4", en: "R4"}, removal_proposed: {fr: "Retrait proposé", en: "Withdrawal proposed"}} }
+      - { key: state, name: State, names: {fr: "État"}, kind: enum, values: [open, awaiting_validation, suspended, closed], labels: {open: {fr: "Ouverte", en: "Open"}, awaiting_validation: {fr: "En attente de validation", en: "Awaiting validation"}, suspended: {fr: "Suspendue", en: "Suspended"}, closed: {fr: "Close", en: "Closed"}}, required: true }
+      - { key: next_due, name: Next due date, names: {fr: "Prochaine échéance"}, kind: date }
       - { key: opened_on, name: Opened on, names: {fr: "Ouverte le"}, kind: date }
       - { key: closed_on, name: Closed on, names: {fr: "Close le"}, kind: date }
       - { key: closing_reason, name: Closing reason, names: {fr: "Motif de clôture"}, kind: enum, values: [fixed, removal_done, partnership_end], labels: {fixed: {fr: "Corrigé", en: "Fixed"}, removal_done: {fr: "Retrait effectué", en: "Withdrawn"}, partnership_end: {fr: "Fin de partenariat", en: "Partnership ended"}} }
@@ -291,7 +290,7 @@ types:
       - { key: sent_on, name: Sent on, names: {fr: "Envoyée le"}, kind: date_time }
       - { key: recipient, name: Recipient, names: {fr: "Destinataire"}, kind: text, max_len: 254 }
       - { key: template, name: Template, names: {fr: "Modèle"}, kind: text, max_len: 255 }
-      - { key: state, name: State, names: {fr: "État"}, kind: enum, values: [to_validate, sent, failed], labels: {to_validate: {fr: "À valider", en: "To validate"}, sent: {fr: "Envoyée", en: "Sent"}, failed: {fr: "Échec", en: "Failed"}}, required: true, indexed: true }
+      - { key: state, name: State, names: {fr: "État"}, kind: enum, values: [to_validate, sent, failed], labels: {to_validate: {fr: "À valider", en: "To validate"}, sent: {fr: "Envoyée", en: "Sent"}, failed: {fr: "Échec", en: "Failed"}}, required: true }
       - { key: changed_text, name: Edited text, names: {fr: "Texte modifié"}, kind: text, max_len: 4000 }
       - { key: fix_link_opened_on, name: Fix link opened on, names: {fr: "Lien « corrigé » ouvert le"}, kind: date_time }
   - key: skill
@@ -305,7 +304,7 @@ types:
       - { key: ref, name: Key, names: {fr: "Clé"}, kind: text, max_len: 64, required: true, unique: true }
       - { key: rank, name: Rank, names: {fr: "Rang"}, kind: number, min: 0 }
       - { key: label, name: Official wording, names: {fr: "Libellé officiel"}, kind: text, max_len: 10000 }
-      - { key: nature, name: Kind, names: {fr: "Nature"}, kind: enum, values: [skill, skill_block], labels: {skill: {fr: "Compétence", en: "Skill"}, skill_block: {fr: "Bloc", en: "Block"}}, indexed: true }
+      - { key: nature, name: Kind, names: {fr: "Nature"}, kind: enum, values: [skill, skill_block], labels: {skill: {fr: "Compétence", en: "Skill"}, skill_block: {fr: "Bloc", en: "Block"}} }
   - key: syllabus
     name: Programme
     names: {fr: "Programme"}
@@ -315,7 +314,7 @@ types:
     may_be_contained_in: [folder]
     properties:
       - { key: ref, name: Key, names: {fr: "Clé"}, kind: text, max_len: 255, required: true, unique: true }
-      - { key: role, name: Role, names: {fr: "Rôle"}, kind: enum, values: [reference, partner], labels: {reference: {fr: "Référence", en: "Reference"}, partner: {fr: "Partenaire", en: "Partner"}}, indexed: true }
+      - { key: role, name: Role, names: {fr: "Rôle"}, kind: enum, values: [reference, partner], labels: {reference: {fr: "Référence", en: "Reference"}, partner: {fr: "Partenaire", en: "Partner"}} }
       - { key: version, name: Version, names: {fr: "Version"}, kind: number, min: 1 }
       - { key: source_url, name: Source, names: {fr: "Source"}, kind: url }
       - { key: format, name: Delivery, names: {fr: "Modalité"}, kind: enum, values: [on_site, remote, blended], labels: {on_site: {fr: "Présentiel", en: "On site"}, remote: {fr: "Distanciel", en: "Remote"}, blended: {fr: "Mixte", en: "Blended"}} }

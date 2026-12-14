@@ -35,7 +35,7 @@ types:
     descriptions: {fr: "Un événement daté qui doit faire bouger la thèse. L'attendu et le réel sont deux champs."}
     icon: calendar
     properties:
-      - { key: due_on, name: Due on, names: {fr: "Échéance"}, kind: date, indexed: true }
+      - { key: due_on, name: Due on, names: {fr: "Échéance"}, kind: date }
       - { key: expected, name: Expected, names: {fr: "Attendu"}, kind: text, max_len: 2000 }
       - { key: outcome, name: Outcome, names: {fr: "Résultat"}, description: "What really happened, written after the date. Empty before it.", descriptions: {fr: "Ce qui s'est vraiment passé, écrit après la date. Vide avant."}, kind: text, max_len: 2000 }
   - key: paper_position

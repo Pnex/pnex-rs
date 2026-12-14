@@ -29807,10 +29807,6 @@
                 "$ref": "#/components/schemas/PropertyHistory",
                 "description": "Changes of this enum property are recorded and stamped\n(crm.md D722, D723)."
               },
-              "indexed": {
-                "description": "Backed by the GIN index of `objects.properties` in queries.",
-                "type": "boolean"
-              },
               "input_of": {
                 "description": "Text only: this property holds what the AI was given to write the sibling text\nproperty (proposals.md D1148), replayed when a new version of its skill is judged.",
                 "type": [
@@ -29863,7 +29859,7 @@
                 "type": "array"
               },
               "unique": {
-                "description": "Natural key (D302): one live object per org × type × value. Text or\nnumber only; implies `indexed`.",
+                "description": "Natural key (D302): one live object per org × type × value. Text or\nnumber only.",
                 "type": "boolean"
               },
               "unique_with": {

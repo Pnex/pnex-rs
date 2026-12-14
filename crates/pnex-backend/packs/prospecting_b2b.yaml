@@ -156,18 +156,17 @@ extends:
         values: [customer, prospect, target, former_customer, competitor, partner, excluded]
         labels: {customer: {fr: "Client", en: "Customer"}, prospect: {fr: "Prospect", en: "Prospect"}, target: {fr: "Cible", en: "Target"}, former_customer: {fr: "Ancien client", en: "Former customer"}, competitor: {fr: "Concurrent", en: "Competitor"}, partner: {fr: "Partenaire", en: "Partner"}, excluded: {fr: "Exclu", en: "Excluded"}}
         colors: { customer: green, prospect: amber, target: blue, former_customer: gray, competitor: red, partner: violet, excluded: gray }
-        indexed: true
       - { key: current_users, name: Current users, names: {fr: "Utilisateurs actuels"}, description: "People of this organization who use the solution today, without its subsidiaries: the group total is computed when read.", descriptions: {fr: "Personnes de cette organisation qui utilisent la solution aujourd'hui, sans ses filiales : le total du groupe est calculé à la lecture."}, kind: number, min: 0 }
       - { key: potential_users, name: Potential users, names: {fr: "Utilisateurs potentiels"}, description: "People who could use the solution, as estimated by the organization. Not a headcount.", descriptions: {fr: "Personnes qui pourraient utiliser la solution, selon l'estimation de l'organisation. Pas un effectif."}, kind: number, min: 0 }
       - { key: last_revenue, name: Latest revenue, names: {fr: "Dernier chiffre d'affaires"}, description: "Latest published revenue of the company itself. It is not what it buys from us.", descriptions: {fr: "Dernier chiffre d'affaires publié de la société elle-même. Ce n'est pas ce qu'elle nous achète."}, kind: money }
       - { key: revenue_year, name: Revenue fiscal year, names: {fr: "Exercice du chiffre d'affaires"}, description: "Fiscal year of the latest revenue. Always quote it with the amount.", descriptions: {fr: "Exercice du dernier chiffre d'affaires. Toujours le citer avec le montant."}, kind: number, min: 1900, max: 2100 }
-      - { key: target_score, name: Target score, names: {fr: "Score de ciblage"}, description: "Sum of the points of the targeting criteria the organization chose. Not a probability, and not out of 100.", descriptions: {fr: "Somme des points des critères de ciblage choisis par l'organisation. Pas une probabilité, et pas sur 100."}, kind: number, indexed: true }
+      - { key: target_score, name: Target score, names: {fr: "Score de ciblage"}, description: "Sum of the points of the targeting criteria the organization chose. Not a probability, and not out of 100.", descriptions: {fr: "Somme des points des critères de ciblage choisis par l'organisation. Pas une probabilité, et pas sur 100."}, kind: number }
       - { key: score_detail, name: Score detail, names: {fr: "Détail du score"}, kind: text, max_len: 4000 }
       - { key: scored_on, name: Scored on, names: {fr: "Score calculé le"}, kind: date }
       - { key: press_names, name: Other names in the press, names: {fr: "Autres noms dans la presse"}, kind: text, max_len: 500 }
       # Folded name of a company created from what a profile states, not from a
       # register (D999): finds it again for the next person who works there.
-      - { key: name_key, name: Name key, names: {fr: "Clé de nom"}, kind: text, max_len: 255, unique: true, indexed: true }
+      - { key: name_key, name: Name key, names: {fr: "Clé de nom"}, kind: text, max_len: 255, unique: true }
       # Captured employee list not read yet (D779): a document id, set by the server.
       - { key: people_to_read, name: Employee list to read, names: {fr: "Liste des salariés à lire"}, kind: text, max_len: 64 }
   - type: map_pin
@@ -179,7 +178,6 @@ extends:
         values: [customer, prospect, not_covered]
         labels: {customer: {fr: "Client", en: "Customer"}, prospect: {fr: "Prospect", en: "Prospect"}, not_covered: {fr: "Non couvert", en: "Not covered"}}
         colors: { customer: green, prospect: amber, not_covered: gray }
-        indexed: true
       - { key: current_users, name: Current users, names: {fr: "Utilisateurs actuels"}, kind: number, min: 0 }
   - type: person
     properties:
@@ -193,7 +191,7 @@ extends:
       - { key: profile_url, name: Profile URL, names: {fr: "URL du profil"}, kind: text, max_len: 2048, unique: true, normalize: profile_url, classification: personal, contact_point: true }
       - { key: profile_city, name: City on the profile, names: {fr: "Ville sur le profil"}, kind: text, max_len: 255, classification: personal }
       # Set once a country layer looked up the employer named by the profile.
-      - { key: employer_looked_up, name: Employer looked up, names: {fr: "Employeur recherché"}, kind: bool, indexed: true }
+      - { key: employer_looked_up, name: Employer looked up, names: {fr: "Employeur recherché"}, kind: bool }
       - key: persona
         name: Persona
         names: {fr: "Persona"}
@@ -202,10 +200,9 @@ extends:
         kind: enum
         values: [decision_maker, champion, sponsor, influencer, buyer, user, technical, other]
         labels: {decision_maker: {fr: "Décideur", en: "Decision maker"}, champion: {fr: "Champion", en: "Champion"}, sponsor: {fr: "Sponsor", en: "Sponsor"}, influencer: {fr: "Prescripteur", en: "Influencer"}, buyer: {fr: "Acheteur", en: "Buyer"}, user: {fr: "Utilisateur", en: "User"}, technical: {fr: "Technique", en: "Technical"}, other: {fr: "Autre", en: "Other"}}
-        indexed: true
         classification: personal
       - { key: review_on, name: Review on, names: {fr: "À revoir le"}, description: "Day to check whether the data of this person should still be kept.", descriptions: {fr: "Jour où vérifier s'il faut encore garder les données de cette personne."}, kind: date }
-      - { key: opposed_on, name: Objected on, names: {fr: "Opposition le"}, description: "Day the person objected to prospecting. Once filled, never contact them for prospecting.", descriptions: {fr: "Jour où la personne s'est opposée à la prospection. Une fois rempli, ne plus jamais la démarcher."}, kind: date, indexed: true }
+      - { key: opposed_on, name: Objected on, names: {fr: "Opposition le"}, description: "Day the person objected to prospecting. Once filled, never contact them for prospecting.", descriptions: {fr: "Jour où la personne s'est opposée à la prospection. Une fois rempli, ne plus jamais la démarcher."}, kind: date }
       # Profile search (D788, D999): written by the pack's flows only.
       - key: match_state
         name: Profile search
@@ -216,11 +213,10 @@ extends:
         values: [searching, proposed, found, not_found, no_company]
         labels: {searching: {fr: "En cours", en: "Searching"}, proposed: {fr: "À valider", en: "To validate"}, found: {fr: "Trouvé", en: "Found"}, not_found: {fr: "Introuvable", en: "Not found"}, no_company: {fr: "Sans société", en: "No company"}}
         colors: { searching: blue, proposed: amber, found: green, not_found: gray, no_company: gray }
-        indexed: true
       - { key: match_step, name: Search query, names: {fr: "Requête de recherche"}, kind: number, min: 0 }
       - { key: match_subject, name: Search subject, names: {fr: "Sujet de la recherche"}, kind: text, max_len: 4000 }
       - { key: match_pending, name: Profiles to validate, names: {fr: "Profils à valider"}, kind: text, max_len: 4000, classification: personal }
-      - { key: match_next_on, name: Search again on, names: {fr: "Rechercher à nouveau le"}, kind: date, indexed: true }
+      - { key: match_next_on, name: Search again on, names: {fr: "Rechercher à nouveau le"}, kind: date }
       # Document of the last search not scored yet: an id, set by the pipeline.
       - { key: match_to_score, name: Search to score, names: {fr: "Recherche à évaluer"}, kind: text, max_len: 64 }
     actions:
@@ -399,7 +395,7 @@ types:
     properties:
       - { key: url, name: URL, names: {fr: "URL"}, kind: text, max_len: 2048, required: true, unique: true }
       - { key: text, name: Text, names: {fr: "Texte"}, kind: text, max_len: 20000 }
-      - { key: changed, name: Changed, names: {fr: "Modifiée"}, description: "The text changed at the last reading. It does not say that the change matters.", descriptions: {fr: "Le texte a changé à la dernière lecture. Cela ne dit pas que le changement compte."}, kind: bool, indexed: true }
+      - { key: changed, name: Changed, names: {fr: "Modifiée"}, description: "The text changed at the last reading. It does not say that the change matters.", descriptions: {fr: "Le texte a changé à la dernière lecture. Cela ne dit pas que le changement compte."}, kind: bool }
       - { key: account, name: Account (id), names: {fr: "Compte (id)"}, kind: text, max_len: 36 }
       - { key: last_seen, name: Last seen, names: {fr: "Vue la dernière fois"}, kind: date_time }
   - key: meeting
@@ -411,7 +407,7 @@ types:
     # The title and purpose come from an invitation and may name people (D610).
     title_classification: personal
     properties:
-      - { key: date, name: Date, names: {fr: "Date"}, kind: date_time, indexed: true }
+      - { key: date, name: Date, names: {fr: "Date"}, kind: date_time }
       - { key: purpose, name: Purpose, names: {fr: "Objet"}, kind: text, max_len: 500, classification: personal }
       - key: status
         name: Status
@@ -420,7 +416,6 @@ types:
         values: [planned, held, cancelled]
         labels: {planned: {fr: "Prévu", en: "Planned"}, held: {fr: "Tenu", en: "Held"}, cancelled: {fr: "Annulé", en: "Cancelled"}}
         colors: { planned: blue, held: green, cancelled: gray }
-        indexed: true
       - { key: place, name: Place, names: {fr: "Lieu"}, kind: text, max_len: 255, classification: personal }
       - { key: next_step, name: Next step, names: {fr: "Suite donnée"}, kind: text, max_len: 2000, classification: personal }
       # Set when the meeting is put aside (trash): kept, with why, so the choice can be counted.
@@ -430,7 +425,6 @@ types:
         kind: enum
         values: [no_show, not_interested, not_a_fit, duplicate, other]
         labels: {no_show: {fr: "Ne s'est pas présenté", en: "No-show"}, not_interested: {fr: "Pas intéressé", en: "Not interested"}, not_a_fit: {fr: "Hors cible", en: "Not a fit"}, duplicate: {fr: "Doublon", en: "Duplicate"}, other: {fr: "Autre", en: "Other"}}
-        indexed: true
       # Not personal on purpose: it survives an erasure so an update of the same
       # invitation hits the erased meeting, refused, instead of recreating it.
       # To review if an organizer's calendar puts an address in its UIDs.
@@ -461,7 +455,6 @@ types:
         kind: enum
         values: &communication_types [harmonizer, thinker, persister, imaginer, promoter, rebel]
         labels: &communication_labels {harmonizer: {fr: "Empathique", en: "Harmonizer"}, thinker: {fr: "Travaillomane", en: "Thinker"}, persister: {fr: "Persévérant", en: "Persister"}, imaginer: {fr: "Rêveur", en: "Imaginer"}, promoter: {fr: "Promoteur", en: "Promoter"}, rebel: {fr: "Rebelle", en: "Rebel"}}
-        indexed: true
         classification: personal
       # The type of the moment (motivation, stress), read from the meeting.
       - key: phase
@@ -470,7 +463,6 @@ types:
         kind: enum
         values: *communication_types
         labels: *communication_labels
-        indexed: true
         classification: personal
       # 16 types (Jung's dichotomies): each score leans to the first pole (100) or the second (0).
       - { key: jung_e, name: Extraversion vs introversion, names: {fr: "Extraversion ou introversion"}, description: "100 is fully extraverted, 0 fully introverted. 50 says nothing.", descriptions: {fr: "100 est tout à fait extraverti, 0 tout à fait introverti. 50 ne dit rien."}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
@@ -484,7 +476,6 @@ types:
         kind: enum
         values: [estj, estp, esfj, esfp, entj, entp, enfj, enfp, istj, istp, isfj, isfp, intj, intp, infj, infp]
         labels: {estj: {fr: "ESTJ", en: "ESTJ"}, estp: {fr: "ESTP", en: "ESTP"}, esfj: {fr: "ESFJ", en: "ESFJ"}, esfp: {fr: "ESFP", en: "ESFP"}, entj: {fr: "ENTJ", en: "ENTJ"}, entp: {fr: "ENTP", en: "ENTP"}, enfj: {fr: "ENFJ", en: "ENFJ"}, enfp: {fr: "ENFP", en: "ENFP"}, istj: {fr: "ISTJ", en: "ISTJ"}, istp: {fr: "ISTP", en: "ISTP"}, isfj: {fr: "ISFJ", en: "ISFJ"}, isfp: {fr: "ISFP", en: "ISFP"}, intj: {fr: "INTJ", en: "INTJ"}, intp: {fr: "INTP", en: "INTP"}, infj: {fr: "INFJ", en: "INFJ"}, infp: {fr: "INFP", en: "INFP"}}
-        indexed: true
         classification: personal
       # DISC: dominance, influence, steadiness, compliance.
       - { key: disc_d, name: Dominance, names: {fr: "Dominance"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
@@ -497,7 +488,6 @@ types:
         kind: enum
         values: [dominance, influence, steadiness, compliance]
         labels: {dominance: {fr: "Dominance", en: "Dominance"}, influence: {fr: "Influence", en: "Influence"}, steadiness: {fr: "Stabilité", en: "Steadiness"}, compliance: {fr: "Conformité", en: "Compliance"}}
-        indexed: true
         classification: personal
       # Big Five (OCEAN): five independent traits, no dominant label.
       - { key: openness, name: Openness, names: {fr: "Ouverture"}, kind: number, unit: "%", min: 0, max: 100, classification: personal }
@@ -514,7 +504,6 @@ types:
         kind: enum
         values: [driver, expressive, amiable, analytical]
         labels: {driver: {fr: "Directif", en: "Driver"}, expressive: {fr: "Expressif", en: "Expressive"}, amiable: {fr: "Aimable", en: "Amiable"}, analytical: {fr: "Analytique", en: "Analytical"}}
-        indexed: true
         classification: personal
       - { key: cues, name: Cues and advice, names: {fr: "Indices et conseil"}, kind: text, max_len: 8000, classification: personal }
   - key: coaching_criterion
@@ -547,17 +536,16 @@ types:
         values: [new_establishment, establishment_closure, executive_change, legal_notice, page_changed, job_change, press, other]
         labels: {new_establishment: {fr: "Nouvel établissement", en: "New site"}, establishment_closure: {fr: "Fermeture d'établissement", en: "Site closed"}, executive_change: {fr: "Changement de dirigeant", en: "New executive"}, legal_notice: {fr: "Annonce légale", en: "Legal notice"}, page_changed: {fr: "Page modifiée", en: "Page changed"}, job_change: {fr: "Changement de poste", en: "Job change"}, press: {fr: "Presse", en: "Press"}, other: {fr: "Autre", en: "Other"}}
         required: true
-        indexed: true
-      - { key: topic, name: Theme, names: {fr: "Thème"}, kind: text, max_len: 64, indexed: true }
+      - { key: topic, name: Theme, names: {fr: "Thème"}, kind: text, max_len: 64 }
       - { key: summary, name: Summary, names: {fr: "Résumé"}, kind: text, max_len: 1000 }
       - { key: excerpt, name: Quoted excerpt, names: {fr: "Extrait cité"}, kind: text, max_len: 4000 }
-      - { key: date, name: Date, names: {fr: "Date"}, kind: date, indexed: true }
+      - { key: date, name: Date, names: {fr: "Date"}, kind: date }
       - { key: source_url, name: Source, names: {fr: "Source"}, kind: url }
       - { key: lang, name: Language of the source, names: {fr: "Langue de la source"}, kind: text, max_len: 8 }
       - { key: credit, name: Collected through, names: {fr: "Collecté via"}, kind: text, max_len: 255 }
       - { key: tone, name: Tone of the article, names: {fr: "Tonalité de l'article"}, kind: number }
       # The best fit among its fits_offer links (0-100) and why, kept here to sort and show signals.
-      - { key: relevance, name: Fit with our offers, names: {fr: "Adéquation à nos offres"}, description: "Best fit with the active offers, from 0 to 100, given by an AI. It does not rate the importance of the news.", descriptions: {fr: "Meilleure adéquation avec les offres actives, de 0 à 100, donnée par une IA. Elle ne note pas l'importance de la nouvelle."}, kind: number, min: 0, max: 100, indexed: true }
+      - { key: relevance, name: Fit with our offers, names: {fr: "Adéquation à nos offres"}, description: "Best fit with the active offers, from 0 to 100, given by an AI. It does not rate the importance of the news.", descriptions: {fr: "Meilleure adéquation avec les offres actives, de 0 à 100, donnée par une IA. Elle ne note pas l'importance de la nouvelle."}, kind: number, min: 0, max: 100 }
       - { key: relevance_reason, name: Why it fits, names: {fr: "Raison de l'adéquation"}, kind: text, max_len: 1000 }
       - key: state
         name: State
@@ -568,7 +556,6 @@ types:
         values: [to_validate, retained, dismissed]
         labels: {to_validate: {fr: "À valider", en: "To validate"}, retained: {fr: "Retenu", en: "Kept"}, dismissed: {fr: "Écarté", en: "Dismissed"}}
         colors: { to_validate: amber, retained: green, dismissed: gray }
-        indexed: true
       - { key: notified_on, name: Notified on, names: {fr: "Notifié le"}, kind: date }
   # What the org sells: the flow that reads news scores each signal against the active offers.
   - key: offer
@@ -581,7 +568,7 @@ types:
       - { key: pitch, name: What it does, names: {fr: "Ce qu'elle apporte"}, kind: text, max_len: 4000 }
       - { key: buyers, name: Who buys it, names: {fr: "Qui l'achète"}, kind: text, max_len: 2000 }
       - { key: triggers, name: What makes it needed, names: {fr: "Ce qui la rend nécessaire"}, kind: text, max_len: 2000 }
-      - { key: active, name: Active, names: {fr: "Active"}, kind: bool, indexed: true }
+      - { key: active, name: Active, names: {fr: "Active"}, kind: bool }
   - key: targeting_criterion
     name: Targeting criterion
     names: {fr: "Critère de ciblage"}
@@ -615,7 +602,7 @@ types:
     title_classification: personal
     properties:
       - { key: ref, name: Key, names: {fr: "Clé"}, kind: text, max_len: 600, required: true, unique: true, classification: personal }
-      - { key: list, name: List, names: {fr: "Liste"}, kind: text, max_len: 255, indexed: true }
+      - { key: list, name: List, names: {fr: "Liste"}, kind: text, max_len: 255 }
       - { key: job_title, name: Position, names: {fr: "Poste"}, kind: text, max_len: 255, classification: personal }
       - { key: company, name: Company as written, names: {fr: "Société (telle qu'écrite)"}, description: "Company name as written in the list. The company found is the link contact of.", descriptions: {fr: "Nom de société tel qu'écrit dans la liste. La société trouvée est le lien contact chez."}, kind: text, max_len: 255 }
       - { key: city, name: City, names: {fr: "Ville"}, kind: text, max_len: 255 }
@@ -634,7 +621,6 @@ types:
         values: [found, to_review, not_found]
         labels: {found: {fr: "Trouvée", en: "Found"}, to_review: {fr: "À revoir", en: "To review"}, not_found: {fr: "Introuvable", en: "Not found"}}
         colors: { found: green, to_review: amber, not_found: gray }
-        indexed: true
       - { key: candidates, name: Candidates, names: {fr: "Candidats"}, kind: text, max_len: 2000 }
 imports:
   - name: Trade show or association list (file)

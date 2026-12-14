@@ -89,8 +89,8 @@ types:
     icon: flag
     times: {event_property: end_at, known_property: known_at}
     properties:
-      - { key: condition_id, name: Condition id, names: {fr: "Identifiant de condition"}, kind: text, max_len: 66, unique: true, required: true, indexed: true }
-      - { key: slug, name: Slug, names: {fr: "Slug"}, kind: text, max_len: 200, indexed: true }
+      - { key: condition_id, name: Condition id, names: {fr: "Identifiant de condition"}, kind: text, max_len: 66, unique: true, required: true }
+      - { key: slug, name: Slug, names: {fr: "Slug"}, kind: text, max_len: 200 }
       - key: platform
         name: Platform
         names: {fr: "Plateforme"}
@@ -99,7 +99,7 @@ types:
         labels: {polymarket: {fr: "Polymarket", en: "Polymarket"}}
       - { key: rules, name: Resolution rules, names: {fr: "Règles de résolution"}, description: "Full text, as the platform publishes it.", descriptions: {fr: "Texte intégral, tel que la plateforme le publie."}, kind: text, max_len: 8000 }
       - { key: resolution_source, name: Resolution source, names: {fr: "Source de résolution"}, kind: text, max_len: 1000 }
-      - { key: end_at, name: Ends at, names: {fr: "Échéance"}, kind: date_time, indexed: true }
+      - { key: end_at, name: Ends at, names: {fr: "Échéance"}, kind: date_time }
       - { key: outcomes, name: Outcomes, names: {fr: "Issues"}, kind: text, max_len: 500 }
       - { key: tokens, name: Order book tokens, names: {fr: "Jetons du carnet"}, description: "One per outcome, same order.", descriptions: {fr: "Un par issue, même ordre."}, kind: text, max_len: 2000 }
       - { key: volume, name: Volume, names: {fr: "Volume"}, kind: number, unit: USDC, min: 0 }
@@ -111,8 +111,7 @@ types:
         kind: enum
         values: [open, closed, resolved]
         labels: {open: {fr: "Ouvert", en: "Open"}, closed: {fr: "Clos", en: "Closed"}, resolved: {fr: "Résolu", en: "Resolved"}}
-        indexed: true
-      - { key: known_at, name: Known at, names: {fr: "Connu le"}, description: "When PNeX first read the market.", descriptions: {fr: "Moment où PNeX a lu le marché pour la première fois."}, kind: date_time, indexed: true }
+      - { key: known_at, name: Known at, names: {fr: "Connu le"}, description: "When PNeX first read the market.", descriptions: {fr: "Moment où PNeX a lu le marché pour la première fois."}, kind: date_time }
   - key: prediction_resolution
     name: Market resolution
     names: {fr: "Résolution de marché"}
@@ -122,7 +121,7 @@ types:
     times: {known_property: known_at}
     properties:
       - { key: ref, name: Reference, names: {fr: "Référence"}, kind: text, max_len: 200, unique: true, required: true }
-      - { key: condition_id, name: Market condition id, names: {fr: "Identifiant de condition du marché"}, kind: text, max_len: 66, required: true, indexed: true }
+      - { key: condition_id, name: Market condition id, names: {fr: "Identifiant de condition du marché"}, kind: text, max_len: 66, required: true }
       - key: state
         name: State
         names: {fr: "État"}
@@ -136,9 +135,8 @@ types:
           final: {fr: "Finale", en: "Final"}
           indeterminate: {fr: "Indéterminée", en: "Indeterminate"}
         required: true
-        indexed: true
       - { key: outcome, name: Outcome, names: {fr: "Issue"}, kind: text, max_len: 200 }
-      - { key: known_at, name: Known at, names: {fr: "Connu le"}, kind: date_time, required: true, indexed: true }
+      - { key: known_at, name: Known at, names: {fr: "Connu le"}, kind: date_time, required: true }
   - key: wallet
     name: Wallet
     names: {fr: "Wallet"}
@@ -146,7 +144,7 @@ types:
     descriptions: {fr: "Une adresse anonyme qui a parié. Ce n'est jamais une personne : ne pas nommer son propriétaire."}
     icon: tag
     properties:
-      - { key: address, name: Address, names: {fr: "Adresse"}, kind: text, max_len: 42, unique: true, required: true, indexed: true }
+      - { key: address, name: Address, names: {fr: "Adresse"}, kind: text, max_len: 42, unique: true, required: true }
       - { key: first_seen_at, name: First seen, names: {fr: "Vu pour la première fois"}, description: "First trade in the trades collected by PNeX, not the wallet's creation.", descriptions: {fr: "Premier échange dans les échanges collectés par PNeX, pas la création du wallet."}, kind: date_time }
 link_types:
   - key: bears_on
