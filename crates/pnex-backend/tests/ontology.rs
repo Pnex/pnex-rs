@@ -403,6 +403,109 @@ async fn a_path_from_too_many_starts_still_walks() {
     .await;
 }
 
+/// D1243–D1245: a query compares money in its currency, gives the links of its rows and
+/// where a point of interest is.
+#[tokio::test]
+#[serial]
+async fn a_query_reads_money_row_links_and_positions() {
+    with_app(|server, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        call(&server, "POST", "/api/v1/ontology/packs/maintenance/install", &env.alice, org, None).await;
+        let query = |body: Value| call(&server, "POST", "/api/v1/ontology/query", &env.alice, org, Some(body));
+        let titles = |r: &Value| -> Vec<String> {
+            r["rows"].as_array().unwrap_or_else(|| panic!("{r}")).iter().map(|r| r["object"]["title"].as_str().unwrap().to_string()).collect()
+        };
+        env.db
+            .execute_unprepared(&format!(
+                "INSERT INTO objects (org_id, type_key, title, native_id, properties) VALUES \
+                 ({org}, 'spare_part', 'cheap', 'c', '{{\"unit_cost\": {{\"amount\": 9, \"currency\": \"EUR\"}}}}'), \
+                 ({org}, 'spare_part', 'dear', 'd', '{{\"unit_cost\": {{\"amount\": 1000, \"currency\": \"EUR\"}}}}'), \
+                 ({org}, 'spare_part', 'dollars', 'u', '{{\"unit_cost\": {{\"amount\": 5000, \"currency\": \"USD\"}}}}'), \
+                 ({org}, 'spare_part', 'unknown', 'x', '{{}}'); \
+                 INSERT INTO map_pins (id, org_id, mode, label, latitude, longitude) VALUES \
+                 ('00000000-0000-0000-0000-0000000000b1', {org}, 'geo', 'Plant', 47.41, 0.98)"
+            ))
+            .await
+            .unwrap();
+        let cost = |op: &str, value: Value| json!({"type_key": "spare_part", "filters": [{"key": "unit_cost", "op": op, "value": value}]});
+        for (op, value, want) in [
+            ("gt", json!({"amount": 100, "currency": "EUR"}), vec!["dear"]),
+            ("lte", json!("1000 EUR"), vec!["cheap", "dear"]),
+            ("eq", json!("9 EUR"), vec!["cheap"]),
+            ("gt", json!("1 CHF"), vec![]),
+            ("missing", Value::Null, vec!["unknown"]),
+        ] {
+            let (st, r) = query(cost(op, value.clone())).await;
+            assert_eq!(st, 200, "{r}");
+            assert_eq!(titles(&r), want, "{op} {value}");
+        }
+        for (op, value, field, token) in [
+            ("gt", json!(100), "filters.0.value", "currency-required"),
+            ("eq", json!("100"), "filters.0.value", "currency-required"),
+            ("contains", json!("EUR"), "filters.0.op", "invalid"),
+        ] {
+            let (st, e) = query(cost(op, value)).await;
+            assert_eq!(st, 400, "{e}");
+            assert!(e.to_string().contains(field) && e.to_string().contains(token), "{e}");
+        }
+
+        // One query gives each row with the pumps it feeds or is fed by.
+        let mut ids = vec![];
+        for (n, t) in ["A", "B", "C"].iter().enumerate() {
+            let o = object(&server, &env.alice, org, "pump", t, json!({"serial": n.to_string()})).await;
+            ids.push(o["id"].as_str().unwrap().to_string());
+        }
+        for (a, b) in [(0, 1), (2, 1)] {
+            let (st, r) = link(&server, &env.alice, org, json!({"link_type": "feeds", "source_id": ids[a], "target_id": ids[b]})).await;
+            assert_eq!(st, 201, "{r}");
+        }
+        let (st, r) = query(json!({"type_key": "pump", "with_links": ["feeds"]})).await;
+        assert_eq!(st, 200, "{r}");
+        let ends = |i: usize| -> Vec<(String, String)> {
+            let mut e: Vec<_> = r["rows"][i]["links"].as_array().unwrap().iter()
+                .map(|l| (l["source"]["title"].as_str().unwrap().into(), l["target"]["title"].as_str().unwrap().into()))
+                .collect();
+            e.sort();
+            e
+        };
+        let (ab, cb) = (("A".to_string(), "B".to_string()), ("C".to_string(), "B".to_string()));
+        assert_eq!((ends(0), ends(1), ends(2)), (vec![ab.clone()], vec![ab, cb.clone()], vec![cb]), "{r}");
+        // Before they were recorded, no link; an unknown type is refused.
+        let (st, past) = query(json!({"type_key": "pump", "with_links": ["feeds"], "valid_at": "2020-01-01T00:00:00Z"})).await;
+        assert_eq!((st, past["rows"][1].get("links")), (200, None), "{past}");
+        let now = chrono::Utc::now().to_rfc3339();
+        let (st, known) = query(json!({"type_key": "pump", "with_links": ["feeds"], "as_of": now})).await;
+        assert_eq!((st, known["rows"][1]["links"].as_array().map(Vec::len)), (200, Some(2)), "{known}");
+        let (st, e) = query(json!({"type_key": "pump", "with_links": ["nope"]})).await;
+        assert_eq!(st, 400, "{e}");
+        // Over the cap of 200, the row says so.
+        env.db
+            .execute_unprepared(&format!(
+                "WITH o AS (INSERT INTO objects (org_id, type_key, title, native_id) \
+                   SELECT {org}, 'pump', 'S' || g, gen_random_uuid()::text FROM generate_series(1, 200) g RETURNING id) \
+                 INSERT INTO resource_edges (org_id, relation, source_kind, source_id, target_kind, target_id, source_object_id, target_object_id) \
+                 SELECT {org}, 'feeds', 'pump', o.id::text, 'pump', '{b}', o.id, '{b}'::uuid FROM o",
+                b = ids[1]
+            ))
+            .await
+            .unwrap();
+        let (_, r) = query(json!({"ids": [ids[1]], "with_links": ["feeds"]})).await;
+        assert_eq!(r["rows"][0]["links"].as_array().map(Vec::len), Some(200));
+        assert_eq!(r["rows"][0]["links_truncated"], true);
+
+        let (st, r) = query(json!({"type_key": "map_pin"})).await;
+        assert_eq!(st, 200, "{r}");
+        let pin = &r["rows"][0]["object"];
+        assert_eq!(pin["position"], json!({"latitude": 47.41, "longitude": 0.98}), "{r}");
+        let (_, o) = call(&server, "GET", &format!("/api/v1/ontology/objects/{}", pin["id"].as_str().unwrap()), &env.alice, org, None).await;
+        assert_eq!(o["position"], pin["position"], "{o}");
+        // No history of positions: a dated read does not claim one.
+        let (_, r) = query(json!({"type_key": "map_pin", "as_of": chrono::Utc::now().to_rfc3339()})).await;
+        assert!(r["rows"][0]["object"].get("position").is_none(), "{r}");
+    })
+    .await;
+}
+
 #[tokio::test]
 #[serial]
 async fn order_by_sorts_numbers_as_numbers() {

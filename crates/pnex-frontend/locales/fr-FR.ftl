@@ -2942,6 +2942,7 @@ err-text-decide-invalid = Questions invalides : identifiants uniques (a-z, 0-9, 
 err-event-message-too-long = Le message de l'événement est limité à 500 caractères
 err-unique = Cette valeur est déjà utilisée
 err-out-of-scope = Hors du périmètre de l'application
+err-currency-required = Un montant a besoin de sa devise, par exemple 500000 EUR
 flows-palette-vision-detect = Détection d'objets
 flows-palette-vision-detect-help = Détecte des objets (personnes, véhicules, animaux…) dans les images d'une caméra avec un modèle enregistré
 flows-palette-vision-track = Suivi d'objets

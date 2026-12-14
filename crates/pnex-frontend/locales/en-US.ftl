@@ -2943,6 +2943,7 @@ err-text-decide-invalid = Invalid questions: unique ids (a-z, 0-9, _), 1 to 8 qu
 err-event-message-too-long = The event message is limited to 500 characters
 err-unique = This value is already used
 err-out-of-scope = Outside the application's scope
+err-currency-required = An amount needs its currency, for example 500000 EUR
 flows-palette-vision-detect = Object detection
 flows-palette-vision-detect-help = Detect objects (people, vehicles, animals…) in camera frames with a registered model
 flows-palette-vision-track = Object tracking

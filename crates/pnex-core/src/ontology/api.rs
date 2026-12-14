@@ -120,6 +120,18 @@ pub struct ObjectView {
     /// the history does not reach it (the current ones are returned).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub properties_as_of: Option<String>,
+    /// Where a point of interest is today, on an object read or a query without
+    /// `as_of`, for a caller who may read points of interest.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub position: Option<GeoPosition>,
+}
+
+/// WGS 84, decimal degrees.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct GeoPosition {
+    pub latitude: f64,
+    pub longitude: f64,
 }
 
 /// Create or update an object. For a system object only `properties`
@@ -240,6 +252,8 @@ pub struct PropertyFilter {
     /// (`eq`, `ne`, `in` object ids, `exists`, `missing`).
     pub key: String,
     pub op: FilterOp,
+    /// A money property takes `{"amount": 500000, "currency": "EUR"}` or
+    /// `"500000 EUR"`: amounts in another currency never match.
     #[serde(default)]
     pub value: Value,
 }
@@ -293,6 +307,9 @@ pub struct OntologyQuery {
     /// Each row carries its external ids (D369), system → id.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub with_external_ids: bool,
+    /// Each row carries its links of these types, either way (8 types at most).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub with_links: Vec<String>,
     /// Leaves erased shells out of the start set. Set by the server for a
     /// flow, which can no longer write them: never read from a request.
     #[serde(skip)]
@@ -328,6 +345,13 @@ pub struct QueryRow {
     /// System → external id (D369), with `with_external_ids`.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub external_ids: std::collections::BTreeMap<String, String>,
+    /// Links of the types of `with_links`, at the instant of the query: the
+    /// 200 latest at most.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<LinkView>,
+    /// The row has more links than `links` shows: read them by object.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub links_truncated: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

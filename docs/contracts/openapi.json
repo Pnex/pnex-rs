@@ -12525,6 +12525,24 @@
         ],
         "type": "object"
       },
+      "GeoPosition": {
+        "description": "WGS 84, decimal degrees.",
+        "properties": {
+          "latitude": {
+            "format": "double",
+            "type": "number"
+          },
+          "longitude": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "type": "object"
+      },
       "GeoProvider": {
         "description": "Read model of a provider (`GET /api/v1/geo/providers`). The secret is a\nvault reference, never a value (R4, R16).",
         "properties": {
@@ -20294,6 +20312,10 @@
           "native_id": {
             "type": "string"
           },
+          "position": {
+            "$ref": "#/components/schemas/GeoPosition",
+            "description": "Where a point of interest is today, on an object read or a query without\n`as_of`, for a caller who may read points of interest."
+          },
           "properties": {
             "additionalProperties": {},
             "propertyNames": {
@@ -20607,6 +20629,13 @@
           "with_external_ids": {
             "description": "Each row carries its external ids (D369), system → id.",
             "type": "boolean"
+          },
+          "with_links": {
+            "description": "Each row carries its links of these types, either way (8 types at most).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "within": {
             "description": "Descendants of this object in the containment tree.",
@@ -29862,7 +29891,9 @@
           "op": {
             "$ref": "#/components/schemas/FilterOp"
           },
-          "value": {}
+          "value": {
+            "description": "A money property takes `{\"amount\": 500000, \"currency\": \"EUR\"}` or\n`\"500000 EUR\"`: amounts in another currency never match."
+          }
         },
         "required": [
           "key",
@@ -30795,6 +30826,17 @@
               "type": "string"
             },
             "type": "object"
+          },
+          "links": {
+            "description": "Links of the types of `with_links`, at the instant of the query: the\n200 latest at most.",
+            "items": {
+              "$ref": "#/components/schemas/LinkView"
+            },
+            "type": "array"
+          },
+          "links_truncated": {
+            "description": "The row has more links than `links` shows: read them by object.",
+            "type": "boolean"
           },
           "object": {
             "$ref": "#/components/schemas/ObjectView"
@@ -95732,7 +95774,7 @@
     },
     "/api/v1/ontology/query": {
       "post": {
-        "description": "Read-only declarative query: selects objects (by type, ids, title text, property filters, label, containment), traverses up to 4 link hops, optionally joins the last value of `series` properties, then pages (`limit` up to 500, `offset`). `count` is the total before paging. Any org member.",
+        "description": "Read-only declarative query: selects objects (by type, ids, title text, property filters, label, containment), traverses up to 4 link hops, optionally joins the last value of `series` properties and the links of each row (`with_links`), then pages (`limit` up to 500, `offset`). `count` is the total before paging. Any org member.",
         "operationId": "ontology_query",
         "parameters": [
           {

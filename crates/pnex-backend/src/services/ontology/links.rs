@@ -15,7 +15,7 @@ use sea_orm::prelude::DateTimeWithTimeZone;
 use sea_orm::sea_query::Expr;
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, Condition, ConnectionTrait, DatabaseConnection, EntityTrait,
-    QueryFilter, QueryOrder, Set,
+    FromQueryResult, QueryFilter, QueryOrder, Set,
 };
 use serde_json::{Map, Value};
 use uuid::Uuid;
@@ -264,6 +264,73 @@ pub async fn for_object(
         if partial.contains(&v.id) {
             v.history = Some("partial".into());
         }
+    }
+    Ok(out)
+}
+
+/// Links of the rows of a query of these types, by row, latest first, as
+/// `for_object` dates them: one more than the cap when a row has more.
+pub async fn of_rows(
+    db: &DatabaseConnection,
+    org_id: i64,
+    types: &[String],
+    rows: &[Uuid],
+    as_of: Option<DateTimeWithTimeZone>,
+    valid_at: Option<DateTimeWithTimeZone>,
+) -> Result<HashMap<Uuid, Vec<LinkView>>> {
+    let valid = valid_at
+        .or(as_of)
+        .unwrap_or_else(|| chrono::Utc::now().into());
+    let mut sql = super::query::Sql { params: Vec::new() };
+    let (ids, org) = (sql.bind(rows.to_vec()), sql.bind(org_id));
+    let (types, valid) = (sql.bind(types.to_vec()), sql.bind(valid));
+    let cond = match as_of {
+        Some(t) => super::query::known_link("e", &sql.bind(t), &valid),
+        None => super::query::validity("e", &valid, false),
+    };
+    let found = db
+        .query_all_raw(sea_orm::Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Postgres,
+            format!(
+                "SELECT r.id AS row_id, l.* FROM unnest({ids}::uuid[]) r(id) CROSS JOIN LATERAL (\
+                   SELECT e.* FROM resource_edges e \
+                   WHERE e.org_id = {org} AND e.relation = ANY({types}) \
+                     AND (e.source_object_id = r.id OR e.target_object_id = r.id) AND {cond} \
+                   ORDER BY e.valid_from DESC, e.id LIMIT {}) l",
+                pnex_core::ontology::flow::LINKS_PER_ROW_MAX + 1
+            ),
+            sql.params,
+        ))
+        .await?;
+    // A link between two rows is found once for each.
+    let mut of: Vec<(Uuid, i64)> = Vec::with_capacity(found.len());
+    let mut edges: HashMap<i64, resource_edges::Model> = HashMap::new();
+    for r in &found {
+        let e = resource_edges::Model::from_query_result(r, "")?;
+        of.push((r.try_get("", "row_id")?, e.id));
+        edges.insert(e.id, e);
+    }
+    let edges: Vec<_> = edges.into_values().collect();
+    let (edges, partial) = match as_of {
+        Some(t) => as_known(db, edges, t).await?,
+        None => (edges, HashSet::new()),
+    };
+    let ends: Vec<Uuid> = edges
+        .iter()
+        .flat_map(|e| [e.source_object_id, e.target_object_id])
+        .flatten()
+        .collect();
+    let by_id = refs_at(db, org_id, ends, as_of).await?;
+    let links: HashMap<i64, LinkView> = views_from(&edges, &by_id)
+        .into_iter()
+        .map(|mut v| {
+            v.history = partial.contains(&v.id).then(|| "partial".into());
+            (v.id, v)
+        })
+        .collect();
+    let mut out: HashMap<Uuid, Vec<LinkView>> = HashMap::new();
+    for (row, id) in of {
+        out.entry(row).or_default().extend(links.get(&id).cloned());
     }
     Ok(out)
 }

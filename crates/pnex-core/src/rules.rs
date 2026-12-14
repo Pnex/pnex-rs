@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::ontology::api::{FilterOp, PropertyFilter};
+use crate::ontology::schema::Money;
 
 pub const NAME_MAX: usize = 120;
 pub const FILTERS_MAX: usize = 20;
@@ -286,6 +287,12 @@ pub fn filter_matches(f: &PropertyFilter, props: &Map<String, Value>) -> bool {
     let got = props.get(&f.key).filter(|v| !v.is_null());
     let order = |want: fn(std::cmp::Ordering) -> bool| {
         let Some(got) = got else { return false };
+        if let Some(a) = Money::parse(got) {
+            return Money::of_filter(&f.value)
+                .filter(|b| a.currency == b.currency)
+                .and_then(|b| a.amount.partial_cmp(&b.amount))
+                .is_some_and(want);
+        }
         match (as_number(got), as_number(&f.value)) {
             (Some(a), Some(b)) => a.partial_cmp(&b).is_some_and(want),
             _ => want(as_text(got).cmp(&as_text(&f.value))),
@@ -296,7 +303,7 @@ pub fn filter_matches(f: &PropertyFilter, props: &Map<String, Value>) -> bool {
         FilterOp::Exists => got.is_some(),
         FilterOp::Missing => got.is_none(),
         FilterOp::Eq => order(|o| o == Equal),
-        FilterOp::Ne => got.is_none() || order(|o| o != Equal),
+        FilterOp::Ne => !order(|o| o == Equal),
         FilterOp::Lt => order(|o| o == Less),
         FilterOp::Lte => order(|o| o != Greater),
         FilterOp::Gt => order(|o| o == Greater),
@@ -402,6 +409,17 @@ mod tests {
         assert!(!filter_matches(&f("owner", FilterOp::Gt, json!(1)), &p));
         // "9" < "10" as numbers, not as text.
         assert!(filter_matches(&f("amount", FilterOp::Gt, json!("999")), &p));
+    }
+
+    #[test]
+    fn money_compares_in_its_currency() {
+        let p = props(json!({ "revenue": {"amount": 1200.0, "currency": "EUR"} }));
+        let m = |op, v| filter_matches(&f("revenue", op, v), &p);
+        assert!(m(FilterOp::Gt, json!("999 EUR")));
+        assert!(m(FilterOp::Eq, json!({"amount": 1200, "currency": "EUR"})));
+        assert!(!m(FilterOp::Gt, json!("999 USD")));
+        assert!(m(FilterOp::Ne, json!("1200 USD")));
+        assert!(!m(FilterOp::Gt, json!(999)), "no currency");
     }
 
     #[test]

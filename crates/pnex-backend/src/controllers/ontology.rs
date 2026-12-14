@@ -854,7 +854,15 @@ async fn get_object(
     let id = parse_uuid(&id)?;
     let r = match onto::parse_instant("as_of", q.as_of.as_deref()) {
         Ok(Some(at)) => objects::get_as_of(&ctx.db, org.org.id, id, at).await,
-        Ok(None) => objects::get(&ctx.db, org.org.id, id).await,
+        Ok(None) => {
+            let mut r = objects::get(&ctx.db, org.org.id, id).await;
+            if let Some(v) = r.as_mut().ok().filter(|_| org.can("pois:read")) {
+                if let Err(e) = objects::join_positions(&ctx.db, org.org.id, &mut [v]).await {
+                    return onto_error(e);
+                }
+            }
+            r
+        }
         Err(e) => return onto_error(e),
     };
     reply(masked(&ctx, &org, r, |Masking(m, s), v| m.object(s, v)).await)
@@ -1713,7 +1721,7 @@ async fn close_link(
     tag = "ontology",
     operation_id = "ontology_query",
     summary = "Run an ontology query",
-    description = "Read-only declarative query: selects objects (by type, ids, title text, property filters, label, containment), traverses up to 4 link hops, optionally joins the last value of `series` properties, then pages (`limit` up to 500, `offset`). `count` is the total before paging. Any org member.",
+    description = "Read-only declarative query: selects objects (by type, ids, title text, property filters, label, containment), traverses up to 4 link hops, optionally joins the last value of `series` properties and the links of each row (`with_links`), then pages (`limit` up to 500, `offset`). `count` is the total before paging. Any org member.",
     request_body = pnex_core::ontology::api::OntologyQuery,
     responses(
         (status = 200, body = pnex_core::ontology::api::QueryResult),
@@ -1739,7 +1747,18 @@ async fn run_query(
     let hide = redaction(&ctx, &org)
         .await
         .map_err(|_| Error::InternalServerError)?;
-    let r = query::run(&ctx.db, client.as_ref(), org.org.id, &q, hide).await;
+    let mut r = query::run(&ctx.db, client.as_ref(), org.org.id, &q, hide).await;
+    // A position has no history: never joined to a read as of a past instant.
+    if let Some(found) = r
+        .as_mut()
+        .ok()
+        .filter(|_| q.as_of.is_none() && org.can("pois:read"))
+    {
+        let mut views: Vec<_> = found.rows.iter_mut().map(|r| &mut r.object).collect();
+        if let Err(e) = objects::join_positions(&ctx.db, org.org.id, &mut views).await {
+            return onto_error(e);
+        }
+    }
     reply(masked(&ctx, &org, r, |Masking(m, s), r| m.query(s, r)).await)
 }
 

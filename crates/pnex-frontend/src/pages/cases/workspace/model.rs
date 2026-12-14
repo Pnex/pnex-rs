@@ -276,6 +276,7 @@ mod tests {
                 redacted: Vec::new(),
                 erased_at: None,
                 properties_as_of: None,
+                position: None,
             },
             attachments: Vec::new(),
         }

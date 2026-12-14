@@ -910,6 +910,32 @@ pub fn normalize_filters(defs: &[PropertyDef], filters: &mut [super::api::Proper
     }
 }
 
+/// Puts the value of a filter on a money property into its stored form. A
+/// bare number has no currency and a text operator no meaning there: refused
+/// (field, token), or the filter would match nothing without a word.
+pub fn money_filter<'a>(
+    defs: impl Iterator<Item = &'a PropertyDef>,
+    f: &mut super::api::PropertyFilter,
+) -> Result<(), (&'static str, &'static str)> {
+    use super::api::FilterOp;
+    let mut kinds = defs.filter(|d| d.key == f.key).map(|d| &d.kind).peekable();
+    if kinds.peek().is_none() || !kinds.all(|k| matches!(k, PropertyKind::Money)) {
+        return Ok(());
+    }
+    match f.op {
+        FilterOp::Exists | FilterOp::Missing => Ok(()),
+        FilterOp::Contains | FilterOp::StartsWith | FilterOp::In => {
+            Err(("op", crate::err_codes::FIELD_INVALID))
+        }
+        _ => {
+            let m = Money::of_filter(&f.value)
+                .ok_or(("value", crate::err_codes::FIELD_CURRENCY_REQUIRED))?;
+            f.value = m.to_value();
+            Ok(())
+        }
+    }
+}
+
 /// Separates the values of a natural key made of several properties.
 const KEY_SEP: char = '\u{1f}';
 
@@ -1045,6 +1071,15 @@ impl Money {
             currency: currency.to_string(),
             estimated,
         })
+    }
+
+    /// The value of a filter: the stored form, or `"500000 EUR"` as typed.
+    pub fn of_filter(v: &Value) -> Option<Self> {
+        let Some((amount, currency)) = v.as_str().and_then(|s| s.trim().rsplit_once(' ')) else {
+            return Self::parse(v);
+        };
+        let amount: f64 = amount.trim().parse().ok()?;
+        Self::parse(&serde_json::json!({"amount": amount, "currency": currency}))
     }
 
     pub fn to_value(&self) -> Value {

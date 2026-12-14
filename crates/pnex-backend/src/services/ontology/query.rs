@@ -8,7 +8,8 @@ use pnex_core::err_codes::FIELD_INVALID;
 use pnex_core::ontology::api::{
     Direction, FilterOp, OntologyQuery, QueryResult, QueryRow, MAX_HOPS, QUERY_LIMIT_MAX,
 };
-use pnex_core::ontology::schema::valid_key;
+use pnex_core::ontology::flow::LINKS_PER_ROW_MAX;
+use pnex_core::ontology::schema::{money_filter, valid_key};
 use sea_orm::prelude::DateTimeWithTimeZone;
 use sea_orm::{ConnectionTrait, DatabaseConnection, FromQueryResult, Statement, Value as DbValue};
 use serde_json::Value;
@@ -18,6 +19,8 @@ use super::{invalid, parse_instant, schema, Result};
 use crate::models::_entities::objects;
 
 const DEFAULT_LIMIT: u64 = 50;
+/// Link types joined to the rows of one query (as the flow node).
+const WITH_LINKS_MAX: usize = 8;
 
 #[derive(Clone)]
 pub(super) struct Sql {
@@ -87,7 +90,7 @@ fn objects_as_of(at: &str, known: &str) -> String {
 
 /// A link as known at `at` (D913): its last recorded state then decides.
 /// The link's last recorded state at `at` (D913), valid at `valid` (D912).
-fn known_link(alias: &str, at: &str, valid: &str) -> String {
+pub(super) fn known_link(alias: &str, at: &str, valid: &str) -> String {
     format!(
         "(SELECT v.valid_from <= {valid} AND (v.valid_to IS NULL OR v.valid_to > {valid}) AND NOT v.erased \
           FROM link_versions v WHERE v.edge_id = {alias}.id AND v.at <= {at} \
@@ -176,6 +179,15 @@ pub(super) fn filter_sql(
                 FilterOp::Gt => ">",
                 _ => ">=",
             };
+            if let Some(m) = pnex_core::ontology::schema::Money::parse(&f.value) {
+                let (cur, n) = (sql.bind(m.currency), sql.bind(m.amount));
+                return Ok(format!(
+                    "(CASE WHEN o.properties -> '{k}' ->> 'currency' = {cur} \
+                      AND jsonb_typeof(o.properties -> '{k}' -> 'amount') = 'number' \
+                     THEN (o.properties -> '{k}' ->> 'amount')::double precision {op} {n} \
+                     ELSE FALSE END)"
+                ));
+            }
             match f.value.as_f64() {
                 Some(n) => {
                     let p = sql.bind(n);
@@ -389,6 +401,8 @@ pub async fn run(
             object: view(o, &s),
             latest: Default::default(),
             external_ids: ids.remove(&o.id).unwrap_or_default(),
+            links: Default::default(),
+            links_truncated: false,
         })
         .collect();
     // The last telemetry value is the present's: never joined to a read
@@ -396,7 +410,19 @@ pub async fn run(
     if !q.latest.is_empty() && q.as_of.is_none() {
         super::series::join_latest(db, client, org_id, &s, &q.latest, &mut out).await?;
     }
-    if let Some(at) = parse_instant("as_of", q.as_of.as_deref())? {
+    let as_of = parse_instant("as_of", q.as_of.as_deref())?;
+    if !q.with_links.is_empty() {
+        let ids: Vec<uuid::Uuid> = rows.iter().map(|o| o.id).collect();
+        let valid_at = parse_instant("valid_at", q.valid_at.as_deref())?;
+        let mut links =
+            super::links::of_rows(db, org_id, &q.with_links, &ids, as_of, valid_at).await?;
+        for (row, o) in out.iter_mut().zip(&rows) {
+            row.links = links.remove(&o.id).unwrap_or_default();
+            row.links_truncated = row.links.len() > LINKS_PER_ROW_MAX;
+            row.links.truncate(LINKS_PER_ROW_MAX);
+        }
+    }
+    if let Some(at) = as_of {
         let ids: Vec<uuid::Uuid> = rows.iter().map(|o| o.id).collect();
         let flags = super::objects::properties_as_of(db, &ids, at).await?;
         for (row, o) in out.iter_mut().zip(&rows) {
@@ -433,6 +459,20 @@ pub(super) async fn plan(
             "traverse",
             format!("{}:{MAX_HOPS}", pnex_core::err_codes::FIELD_MAX_LENGTH),
         ));
+    }
+    if q.with_links.len() > WITH_LINKS_MAX {
+        return Err(invalid(
+            "with_links",
+            format!(
+                "{}:{WITH_LINKS_MAX}",
+                pnex_core::err_codes::FIELD_MAX_LENGTH
+            ),
+        ));
+    }
+    for (i, k) in q.with_links.iter().enumerate() {
+        if s.link_type(k).is_none() {
+            return Err(invalid(format!("with_links.{i}"), FIELD_INVALID));
+        }
     }
     let mut sql = Sql { params: Vec::new() };
     let org = sql.bind(org_id);
@@ -503,7 +543,13 @@ pub(super) async fn plan(
         true => known_link("le", &at, &valid),
         false => validity("le", &valid, false),
     };
-    for (i, f) in filters.iter().enumerate() {
+    let all_props: Vec<_> = s.types.iter().flat_map(|(t, _, _)| &t.properties).collect();
+    for (i, f) in filters.iter_mut().enumerate() {
+        match typed {
+            Some(t) => money_filter(t.properties.iter(), f),
+            None => money_filter(all_props.iter().copied(), f),
+        }
+        .map_err(|(part, token)| invalid(format!("filters.{i}.{part}"), token))?;
         let cond = match is_link(&f.key) {
             true => link_filter(&mut sql, f, i, &org, &link_valid)?,
             false => filter_sql(&mut sql, f, i)?,
@@ -569,7 +615,9 @@ pub(super) async fn plan(
     )];
     // Conditions on the objects the last hop reaches, same masking as `filters`.
     let mut reached = String::new();
-    for (i, f) in q.reached.iter().enumerate() {
+    for (i, f) in q.reached.clone().iter_mut().enumerate() {
+        money_filter(all_props.iter().copied(), f)
+            .map_err(|(part, token)| invalid(format!("reached.{i}.{part}"), token))?;
         let cond = match is_link(&f.key) {
             true => link_filter(&mut sql, f, i, &org, &link_valid)?,
             false => filter_sql(&mut sql, f, i)?,

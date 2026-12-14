@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Statut | Noyau livré en 0.2.0 (lots L0–L5, 2026-10-10). Actions D183 livrées le 2026-10-13. D367, D368, D369 et D1057 livrés |
-| Numérotation | **D176…D191**, **D367…D370**, **D589**, **D1220**. Décision « étiquettes et ontologie » sans numéro (§4) |
+| Numérotation | **D176…D191**, **D367…D370**, **D589**, **D1220**, **D1243…D1246**. Décision « étiquettes et ontologie » sans numéro (§4) |
 | Repose sur | `docs/journal/inventory.md` D42 (couche Resource), D43 (placements), D69 (recherche), `media.md` (D159–D175), `viz.md`, `ai-assistant.md` (D123, D142–D145), `security.md` (R1–R23) |
 | Sécurité | Chaque changement passe `security.md` §6 |
 
@@ -1204,6 +1204,38 @@ d'objet : il n'ouvre aucune lecture nouvelle.
 **Ce que D1220 ne promet pas.** Aucune mesure ne chiffre encore le gain sur les réponses des
 modèles. La mesure est dans « Reste à faire ».
 
+### D1243 — Un filtre sur un montant dit sa devise
+
+Un filtre sur une propriété `money` prend `{"amount": 500000, "currency": "EUR"}` ou le texte
+`500000 EUR`. Le serveur compare seulement les montants dans cette devise. Il ne convertit rien. Un
+nombre seul reçoit 400 `currency-required`, car avant il ne trouvait rien, sans erreur. Les règles
+(`filter_matches`) et le `where` d'une métrique suivent la même forme.
+
+### D1244 — Une requête rend les liens de ses lignes
+
+L'option `with_links` nomme 8 types de liens au plus. Chaque ligne porte alors `links` : les liens
+de ces types, dans les deux sens, à l'instant de la requête. Une ligne a 200 liens au plus, et
+`links_truncated` dit qu'il y en a d'autres (exigence 14). Le masquage (D443) et le périmètre d'une
+application (D434) s'appliquent à ces liens. Le nœud `ontology_query` a déjà la même option.
+
+Option écartée : une route dédiée aux liens. Elle ajoute une route à protéger et ne filtre pas sur
+les objets.
+
+### D1245 — Un point d'intérêt porte sa position
+
+La lecture d'un objet `map_pin` et la requête rendent `position` (`latitude`, `longitude`). Le
+serveur la lit dans `map_pins`, sans copie. L'appelant doit avoir `pois:read`. Une lecture à `as_of`
+n'a pas de position, car la position n'a pas d'historique. Le flux des changements n'a pas de
+position non plus : déplacer un point n'écrit aucun changement.
+
+### D1246 — L'option `indexed` disparaît (décidé, à coder)
+
+`indexed` n'a aucun effet dans le moteur. Un index GIN couvre déjà l'égalité sur toutes les
+propriétés. Le champ doit sortir du schéma, de l'éditeur de type et des packs.
+
+Option écartée : un index par propriété marquée. Il ralentit chaque écriture et ajoute des index à
+gérer par type et par org, sans mesure qui le justifie.
+
 ## Annexe A — Ontologie et stockage graphe
 
 ### A1. Principes
@@ -1554,18 +1586,10 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **Étiquetage d'ingestion** `object=<kind>/<id>` sur les points de télémétrie (D181) : non fait. La
   liaison `measures` couvre le besoin.
 - **Performance** : mesures sur 100 k objets (§8). Les scripts de `k6/` donnent la charge.
-- **Leçons pour les packs** (mesure du 2026-12-14 : 10 441 sociétés, 23 952 sites). Une application
-  lit un type entier quand le pack ou le moteur ne répond pas à sa question. Cinq points attendent
-  un choix de Shan :
-
-| # | Constat | Effet | Proposition |
-|---|---|---|---|
-| 1 | Un filtre `gt` ou `lt` sur une propriété `money` ne trouve aucun objet, sans erreur. La valeur est un objet `{amount, currency}` | L'application lit toutes les sociétés pour filtrer `last_revenue` | Comparer le montant dans une devise donnée, ou refuser le filtre (400) |
-| 2 | `indexed: true` n'a aucun effet dans le moteur. Les packs l'écrivent 165 fois | L'auteur d'un pack croit que le filtre est rapide | Retirer l'option, ou créer un vrai index |
-| 3 | La position d'un objet système `map_pin` n'est pas dans l'objet | 240 appels à `/pois` pour placer les sites | Rendre la position avec l'objet |
-| 4 | Une requête avec traversée rend les objets atteints, sans leur objet de départ | Une requête par groupe pour lire ses membres, ou le flux des changements depuis `0` | Rendre les paires source et cible |
-| 5 | `profile_city` est un texte libre, et le pack n'a pas de propriété pour sa position | L'application cherche la position des villes et la garde hors de PNeX | Ajouter au pack une propriété générique de position (exigence 15) |
-
+- **D1246** : retirer `indexed` du schéma, de l'éditeur de type et des packs.
+- **Question de Shan** : `profile_city` est un texte libre. Une application cherche la position des
+  villes et la garde hors de PNeX. Faut-il une propriété générique de position dans le pack
+  (exigence 15) ?
 - **Assistant** : deep-link de la trace vers l'objet écrit. La trace nomme l'objet.
 - **API** : `/api/v1/resources/*` n'est pas marqué déprécié (D191).
 - **Graphe** : les parcours de la requête D185 (`query.rs`) n'ont pas reçu la lecture niveau par

@@ -2075,6 +2075,9 @@ pub const FIELD_MAX_LENGTH: &str = "max_length";
 pub const FIELD_INVALID_UUID: &str = "invalid-uuid";
 /// `{"kind": "invalid"}` — value outside the accepted set or format.
 pub const FIELD_INVALID: &str = "invalid";
+/// `{"filters.0.value": "currency-required"}`: a money property compares to an amount
+/// in a currency, never to a bare number.
+pub const FIELD_CURRENCY_REQUIRED: &str = "currency-required";
 /// `{"name": "unique"}`: the value is already used in the organisation.
 pub const FIELD_UNIQUE: &str = "unique";
 /// `{"wifi_credential_id": "not-found"}` — the referenced object does not

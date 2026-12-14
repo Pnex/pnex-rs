@@ -156,6 +156,7 @@ impl Redaction {
                 .map(|(k, _)| k)
                 .collect();
             v.title = masked(&v.id);
+            v.position = None;
             hidden.push(TITLE.into());
             v.redacted = hidden;
             return;
@@ -315,6 +316,9 @@ impl Redaction {
         r.rows.retain(|row| !self.hides_object(&row.object.id));
         for row in &mut r.rows {
             self.object(s, &mut row.object);
+            for l in &mut row.links {
+                self.link(s, l);
+            }
         }
     }
 
@@ -590,9 +594,23 @@ mod tests {
                 object: ann(),
                 latest: Default::default(),
                 external_ids: Default::default(),
+                links: vec![serde_json::from_value(json!({
+                    "id": 1, "link_type": "employs", "valid_from": "",
+                    "source": {"id": "2", "type_key": "organization", "title": "Acme", "native_id": ""},
+                    "target": {"id": "1", "type_key": "person", "title": "Ann Smith", "native_id": ""},
+                    "attributes": {"position": "CTO", "source": "register"}
+                }))
+                .unwrap()],
+                links_truncated: false,
             }],
         };
         Redaction::ALL.query(&s, &mut r);
+        let l = &r.rows[0].links[0];
+        assert!(l.target.title.starts_with("••••"), "{l:?}");
+        assert_eq!(
+            Value::Object(l.attributes.clone()),
+            json!({"source": "register"})
+        );
         assert_eq!(r.rows[0].object.title, "•••• 1a2b3c4d");
     }
 }

@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 
 use pnex_core::err_codes::{FIELD_INVALID, FIELD_MAX_LENGTH, FIELD_REQUIRED};
-use pnex_core::ontology::api::{ObjectInput, ObjectView, TITLE_MAX};
+use pnex_core::ontology::api::{GeoPosition, ObjectInput, ObjectView, TITLE_MAX};
 use pnex_core::ontology::schema::check_values;
 use pnex_core::ontology::{
     ObjectTypeDef, PropertyKind, CASE_CONCLUDED, CASE_CONCLUSION_PAGE, CASE_STATUS, KIND_CASE,
@@ -42,7 +42,51 @@ pub fn view(o: &objects::Model, s: &OrgSchema) -> ObjectView {
         redacted: Vec::new(),
         erased_at: o.erased_at.map(|t| t.to_rfc3339()),
         properties_as_of: None,
+        position: None,
     }
+}
+
+/// Gives the points of interest among `views` their position today.
+pub async fn join_positions(
+    db: &DatabaseConnection,
+    org_id: i64,
+    views: &mut [&mut ObjectView],
+) -> Result<()> {
+    use crate::models::_entities::map_pins;
+    use sea_orm::prelude::Decimal;
+    let ids: Vec<Uuid> = views
+        .iter()
+        .filter(|v| v.type_key == pnex_core::resources::KIND_MAP_PIN)
+        .filter_map(|v| Uuid::parse_str(&v.native_id).ok())
+        .collect();
+    if ids.is_empty() {
+        return Ok(());
+    }
+    let f = |d: Option<Decimal>| d?.to_string().parse::<f64>().ok();
+    let at: HashMap<String, GeoPosition> = map_pins::Entity::find()
+        .filter(map_pins::Column::OrgId.eq(org_id))
+        .filter(map_pins::Column::Id.is_in(ids))
+        .all(db)
+        .await?
+        .into_iter()
+        .filter_map(|p| {
+            let (latitude, longitude) = (f(p.latitude)?, f(p.longitude)?);
+            Some((
+                p.id.to_string(),
+                GeoPosition {
+                    latitude,
+                    longitude,
+                },
+            ))
+        })
+        .collect();
+    for v in views
+        .iter_mut()
+        .filter(|v| v.type_key == pnex_core::resources::KIND_MAP_PIN)
+    {
+        v.position = at.get(&v.native_id).copied();
+    }
+    Ok(())
 }
 
 /// An object of the org by id (archived included).

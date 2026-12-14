@@ -220,6 +220,19 @@ fn check_set(
             FIELD_OUT_OF_SCOPE,
         ));
     }
+    // A joined link names both its ends.
+    for k in &set.query.with_links {
+        let only = |t: &TypeSet| matches!(t, TypeSet::Only(types) if types.iter().all(in_scope));
+        let ok = scope.link_types.contains(k)
+            && s.link_type(k)
+                .is_some_and(|l| only(&l.from_types) && only(&l.to_types));
+        if !ok {
+            return Err(field(
+                &format!("object_sets.{name}.with_links"),
+                FIELD_OUT_OF_SCOPE,
+            ));
+        }
+    }
     for hop in &set.query.traverse {
         let reached = s.link_type(&hop.link_type).map(|l| match hop.direction {
             Direction::Out => &l.to_types,

@@ -122,11 +122,17 @@ async fn an_application_reads_its_scope() {
         out["object_sets"] = json!({"drafts": {"query": {"type_key": "draft"}}});
         let (st, e) = call(&server, "PUT", &url, &alice, org, Some(out)).await;
         assert_eq!((st, e["errors"]["fields"]["object_sets.drafts.type_key"].as_str()), (400, Some("out-of-scope")), "{e}");
+        // A joined link names its other end: a link type outside the scope is refused.
+        let mut out = decl.clone();
+        out["expected_version"] = json!(1);
+        out["object_sets"] = json!({"all": {"query": {"type_key": "article", "with_links": ["involves"]}}});
+        let (st, e) = call(&server, "PUT", &url, &alice, org, Some(out)).await;
+        assert_eq!((st, e["errors"]["fields"]["object_sets.all.with_links"].as_str()), (400, Some("out-of-scope")), "{e}");
         let mut v2 = decl.clone();
         v2["description"] = json!("Reads articles");
         v2["object_sets"] = json!({
             "by_lang": {"description": "Articles of a language", "query": {"type_key": "article", "filters": [{"key": "lang", "op": "eq", "value": "$lang"}]}},
-            "authors": {"query": {"type_key": "article", "traverse": [{"link_type": "written_by"}]}}
+            "authors": {"query": {"type_key": "article", "traverse": [{"link_type": "written_by"}], "with_links": ["written_by"]}}
         });
         v2["expected_version"] = json!(1);
         let (st, a2) = call(&server, "PUT", &url, &alice, org, Some(v2.clone())).await;

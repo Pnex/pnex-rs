@@ -79,7 +79,7 @@ sequenceDiagram
 
 Un ensemble d'objets est une `OntologyQuery` nommée. Le moteur l'exécute par `query::run`, comme `/ontology/query`. Une valeur de filtre ou un `text` égal à `"$code"` reçoit le paramètre `code` de la requête HTTP, en texte. Une clé, un opérateur ou une traversée ne reçoit jamais de paramètre. `"$$x"` reste littéral.
 
-Le serveur vérifie le périmètre à l'enregistrement. Le `type_key` doit être dans le périmètre. Chaque saut de `traverse` doit suivre un type de lien du périmètre, et ses types atteints doivent tous y être. Sinon, le serveur répond 400 `out-of-scope`. Une application a 50 ensembles au plus. Les écrans de `app-builder.md` lisent aussi des agrégats d'un ensemble (`count`, somme, moyenne, découpage).
+Le serveur vérifie le périmètre à l'enregistrement. Le `type_key` doit être dans le périmètre. Chaque saut de `traverse` doit suivre un type de lien du périmètre, et ses types atteints doivent tous y être. Chaque type de lien de `with_links` doit être dans le périmètre, avec ses types source et cible. Sinon, le serveur répond 400 `out-of-scope`. Une application a 50 ensembles au plus. Les écrans de `app-builder.md` lisent aussi des agrégats d'un ensemble (`count`, somme, moyenne, découpage).
 
 ### 3.3 Suivre le flux des changements
 

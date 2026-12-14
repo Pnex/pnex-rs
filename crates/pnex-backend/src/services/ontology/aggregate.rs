@@ -314,6 +314,12 @@ pub async fn run(
             pnex_core::ontology::schema::normalize_filters(&t.properties, std::slice::from_mut(f));
         }
     }
+    for (i, m) in metrics.iter_mut().enumerate() {
+        if let Some(f) = m.filter.as_mut() {
+            pnex_core::ontology::schema::money_filter(types.iter().flat_map(|t| &t.properties), f)
+                .map_err(|(part, token)| invalid(format!("metrics.{i}.where.{part}"), token))?;
+        }
+    }
     let money_metric = |m: &Metric| m.property.as_deref().is_some_and(|k| is_money(&types, k));
 
     // Text and binds of the splits, for one statement.
