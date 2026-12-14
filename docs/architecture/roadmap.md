@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Statut** | Vue de pilotage, revue le 2026-12-10. Les docs de domaine font foi pour le détail. |
-| **Numérotation** | Entrées **P0.1…P2.53** (§2), registre des décisions produit **#1…#31** (§4). Le code et les docs citent ces numéros. |
+| **Numérotation** | Entrées **P0.1…P2.55** (§2), registre des décisions produit **#1…#31** (§4). Le code et les docs citent ces numéros. |
 
 ## Résumé
 
@@ -217,6 +217,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.51 | Champ de recherche à la place des longues listes de choix | Audit du 2026-12-12, constats L1–L21 ouverts : 11 listes coupées sans message. Reporté par Shan. | `docs/journal/audit-2026-12-12-lists.md` |
 | P2.52 | Reconstruction splat : photos, panoramas 360 ou vidéo vers un média `splat` | Proposé le 2026-12-14, rien de codé. | `splat-reconstruction.md` |
 | P2.53 | Lire les Tables depuis un flow : question bornée, consommateur à curseur (D1240–D1242) | Décidé le 2026-12-14, rien de codé. Q-TC1 à Q-TC5 à trancher. | `pipelines.md` §3.7 |
+| P2.55 | Catalogue de connecteurs : inventaire, import OpenAPI vers des requêtes nommées, preuve contre un vrai serveur (D1280–D1288) | Inventaire fait le 2026-12-15, rien de codé. Q-CO1 à Q-CO3 à trancher. | `connector-catalog.md` |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :
 
@@ -323,6 +324,7 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `cases.md` §7 | 10 | Q-T1, Q-T2, Q-T4, Q-M4, Q-GS2 | aucun |
 | `analysis.md` §7 | 5 | Q-UI1 → Q-UI4 | poste d'analyse |
 | `pipelines.md` §7 | 10 | Q-BD2, Q-TC1 → Q-TC5 | compaction (Q-BD2), P2.53 (Q-TC1 → Q-TC5) |
+| `connector-catalog.md` §7 | 3 | Q-CO1 → Q-CO3 | CO3 (Q-CO2), Google et Microsoft (Q-CO3) |
 | `due-diligence.md` §7 | 6 | — | DD4 (n°5) |
 | `doc-search.md` §7 | 7 | — | P1 (n°5) |
 | `security.md` §11 | 6 | — | V2 (CRA), V4 |
