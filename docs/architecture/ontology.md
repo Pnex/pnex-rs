@@ -478,8 +478,9 @@ du capteur. Le remplacement de C47 par C88 ne casse donc ni le flow, ni le dashb
 
 - **Sur-généricité** : un noyau trop abstrait devient lent et illisible. Parade : types système dans
   leurs tables, packs concrets, pas de langage de requête textuel.
-- **Performance du JSONB** : un index GIN couvre seulement les propriétés `indexed`. La mesure sur
-  100 k objets reste à faire.
+- **Performance du JSONB** : un index GIN couvre toutes les propriétés, mais il sert seulement à
+  l'égalité (`eq`). Les opérateurs `in`, `contains`, `starts_with` et les comparaisons lisent chaque
+  objet du type.
 - **Complexité perçue** par les makers : l'ontologie reste invisible tant qu'ils n'en ont pas besoin
   (D186, D190).
 - **Comparaison commerciale** : jamais de comparaison à un éditeur nommé (D552).
@@ -1552,7 +1553,19 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
   le flow, plafond de débit par objet. Pas d'action système (archiver) en V1.
 - **Étiquetage d'ingestion** `object=<kind>/<id>` sur les points de télémétrie (D181) : non fait. La
   liaison `measures` couvre le besoin.
-- **Performance** : mesures sur 100 k objets (§8).
+- **Performance** : mesures sur 100 k objets (§8). Les scripts de `k6/` donnent la charge.
+- **Leçons pour les packs** (mesure du 2026-12-14 : 10 441 sociétés, 23 952 sites). Une application
+  lit un type entier quand le pack ou le moteur ne répond pas à sa question. Cinq points attendent
+  un choix de Shan :
+
+| # | Constat | Effet | Proposition |
+|---|---|---|---|
+| 1 | Un filtre `gt` ou `lt` sur une propriété `money` ne trouve aucun objet, sans erreur. La valeur est un objet `{amount, currency}` | L'application lit toutes les sociétés pour filtrer `last_revenue` | Comparer le montant dans une devise donnée, ou refuser le filtre (400) |
+| 2 | `indexed: true` n'a aucun effet dans le moteur. Les packs l'écrivent 165 fois | L'auteur d'un pack croit que le filtre est rapide | Retirer l'option, ou créer un vrai index |
+| 3 | La position d'un objet système `map_pin` n'est pas dans l'objet | 240 appels à `/pois` pour placer les sites | Rendre la position avec l'objet |
+| 4 | Une requête avec traversée rend les objets atteints, sans leur objet de départ | Une requête par groupe pour lire ses membres, ou le flux des changements depuis `0` | Rendre les paires source et cible |
+| 5 | `profile_city` est un texte libre, et le pack n'a pas de propriété pour sa position | L'application cherche la position des villes et la garde hors de PNeX | Ajouter au pack une propriété générique de position (exigence 15) |
+
 - **Assistant** : deep-link de la trace vers l'objet écrit. La trace nomme l'objet.
 - **API** : `/api/v1/resources/*` n'est pas marqué déprécié (D191).
 - **Graphe** : les parcours de la requête D185 (`query.rs`) n'ont pas reçu la lecture niveau par
