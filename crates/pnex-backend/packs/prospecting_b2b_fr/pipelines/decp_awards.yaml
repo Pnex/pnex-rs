@@ -39,8 +39,10 @@ steps:
         -- The holders other than the account asked: a SIRET starts with the SIREN, and
         -- the source fills an empty place with a code.
         WITH held AS (
-          SELECT *, list_filter([holder_1, holder_2, holder_3],
-                      h -> regexp_matches(coalesce(h, ''), '^[0-9]{14}$') AND NOT starts_with(h, siren)) AS others
+          SELECT *,
+                 CASE WHEN regexp_like(holder_1, '^[0-9]{14}$') AND NOT starts_with(holder_1, siren) THEN substr(holder_1, 1, 9) END AS h1,
+                 CASE WHEN regexp_like(holder_2, '^[0-9]{14}$') AND NOT starts_with(holder_2, siren) THEN substr(holder_2, 1, 9) END AS h2,
+                 CASE WHEN regexp_like(holder_3, '^[0-9]{14}$') AND NOT starts_with(holder_3, siren) THEN substr(holder_3, 1, 9) END AS h3
           FROM found)
         SELECT siren, 'decp:' || id AS ref, notified_on AS date,
                coalesce(subject, id) AS title,
@@ -48,7 +50,8 @@ steps:
                       || CASE WHEN amount IS NOT NULL THEN ' — ' || CAST(amount AS VARCHAR) || ' EUR' ELSE '' END
                       || CASE WHEN place IS NOT NULL THEN ' — ' || place ELSE '' END, 1, 2000) AS summary,
                buyer_siret, substr(buyer_siret, 1, 9) AS buyer_siren,
-               substr(others[1], 1, 9) AS other_siren_1, substr(others[2], 1, 9) AS other_siren_2,
+               coalesce(h1, h2, h3) AS other_siren_1,
+               CASE WHEN h1 IS NOT NULL THEN coalesce(h2, h3) WHEN h2 IS NOT NULL THEN h3 END AS other_siren_2,
                procedure, category_code, duration_months, amount, place
         FROM held
   - write: { from: awards, table: { name: decp_awards, replace: true } }

@@ -22,7 +22,7 @@ Create a **Tender**. Link the buyer with **buys through** and each company that 
 On an opportunity, **pursues** names the tender, **faces** the other companies in the race, **was lost to** the one that won.
 
 ## Disputes, deals and decisions
-A **Dispute** has parties (**is a party to**) with their role (claimant, defendant, counsel) and how it ended for each. A **Deal** is a purchase, a merger, a stake or a fund raising. A **Decision of an authority** is a fine, an approval or an insolvency proceeding. A payment is an event with its payer and payee.
+A **Dispute** has parties (**is a party to**) with their role (claimant, defendant, counsel) and how it ended for each. A purchase, a merger, a stake or a fund raising is an object too, listed under **Deals** in the Ecosystem. A **Decision of an authority** is a fine, an approval or an insolvency proceeding. A payment is an event with its payer and payee.
 
 ## Competitive analysis
 **Product or service**, **Price seen** and **Competitive point** (strength, weakness, objection, how to answer) are linked to a company or a product. The page model **Competitor sheet** gathers them.

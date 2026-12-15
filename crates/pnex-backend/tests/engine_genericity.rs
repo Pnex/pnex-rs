@@ -125,6 +125,11 @@ const COUPLED: &[(&str, &[&str], &str)] = &[
     ),
     ("pnex-core/src/vision.rs", &["person"], "COCO class name"),
     (
+        "pnex-frontend/src/lexicon_guard.rs",
+        &["deal"],
+        "a word the lexicon refuses for an opportunity (crm.md D449), not the business_relations type",
+    ),
+    (
         "pnex-core/src/rules.rs",
         &["market_event"],
         "the session summary rule action watches the market moves of the markets pack only (markets-research.md D814)",
