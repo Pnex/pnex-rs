@@ -834,7 +834,7 @@ async fn rest(
     }
     let (out, cut) = match slicer {
         Some(s) => s.finish().await?,
-        None => (Blob::Mem(Vec::new()), None),
+        None => (Blob::Mem(Default::default()), None),
     };
     let next = read.map(|r| Next {
         capped: cut.is_some(),
@@ -951,7 +951,7 @@ mod tests {
 
     fn text(b: Blob) -> String {
         match b {
-            Blob::Mem(m) => String::from_utf8(m).unwrap(),
+            Blob::Mem(m) => String::from_utf8(m.to_vec()).unwrap(),
             _ => unreachable!("small reads stay in memory"),
         }
     }

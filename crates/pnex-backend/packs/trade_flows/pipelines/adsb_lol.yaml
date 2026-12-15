@@ -1,6 +1,5 @@
 # Aircraft positions of adsb.lol's globe history (markets-research.md MK24,
-# D889): a day is one tar published in parts of 2 GB, read as one stream as
-# it arrives and never kept, one trace per aircraft (gzip-packed or not).
+# D889): a day is one tar published in parts of 2 GB, one trace per aircraft (gzip-packed or not).
 # Open Database License: cite adsb.lol, share a derived database alike.
 # GitHub serves the release files from its storage host, declared too.
 key: adsb_lol
@@ -22,7 +21,6 @@ steps:
       for_each: days
       url: "https://github.com/adsblol/globe_history_{{day_y}}/releases/download/v{{day_y}}.{{day_m}}.{{day_d}}-planes-readsb-prod-0/v{{day_y}}.{{day_m}}.{{day_d}}-planes-readsb-prod-0.tar.a{{part}}"
       parts: [a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z]
-      stream: true
       missing_is_empty: true
       max_bytes: 60000000000
   - unpack: { as: traces, from: day_file, format: tar, entries: ["*trace_full_*"] }

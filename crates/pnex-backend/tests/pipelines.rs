@@ -54,7 +54,9 @@ where
         config,
         move |server, ctx| async move {
             common::seed_catalogue(&ctx.db).await;
+            let worker = common::spawn_pipeline_worker();
             f(server, env, ctx.clone()).await;
+            worker.abort();
         },
     )
     .await;
@@ -1051,7 +1053,6 @@ async fn a_pack_copies_its_imports_into_org_pipelines() {
 
         // The member sends the file into the Table named after the import;
         // the copy reads it through the worker.
-        let worker = common::spawn_pipeline_worker();
         let feed = format!(
             "key: feed\nhosts: [data.example.io]\nsteps:\n  - fetch: {{as: page, url: \"https://data.example.io/list.csv\"}}\n  - read: {{as: rows, from: page, format: csv}}\n  - write: {{from: rows, table: {{name: \"{name}\", replace: true}}}}\n"
         );
@@ -1066,7 +1067,6 @@ async fn a_pack_copies_its_imports_into_org_pipelines() {
             let done = call(&server, "GET", &format!("{runs}/{}", r["id"].as_str().unwrap()), &env.alice, org, None).await.1;
             assert_eq!(done["state"], "done", "{done}");
         }
-        worker.abort();
         let n = sql(&ctx, "SELECT count(*)::text FROM objects WHERE org_id = $1 AND type_key = 'list_contact'",
             vec![org.into()]).await;
         assert_eq!(n[0][0], "2");

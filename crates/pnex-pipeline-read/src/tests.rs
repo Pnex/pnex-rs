@@ -137,10 +137,7 @@ fn a_parquet_gives_the_columns_asked_typed_and_filtered() {
     assert!(rec[1].get("company").is_none_or(Value::is_null));
 
     let gone = step(json!([{"name": "gone"}]), json!({}));
-    assert_eq!(
-        rows(&gone, &bytes).unwrap_err().code,
-        "schema_changed"
-    );
+    assert_eq!(rows(&gone, &bytes).unwrap_err().code, "schema_changed");
     let e = rows(&r, b"not a parquet file").unwrap_err();
     assert_eq!(e.code, "unreadable");
 }

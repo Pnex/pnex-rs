@@ -9,7 +9,7 @@ use std::sync::Arc;
 use chrono::NaiveDate;
 use serde_json::json;
 
-use super::blob::{Batches, Blob};
+use super::blob::{table, Batches, Blob};
 use super::replay::{rendered, Memory, Replay};
 use super::sql::SqlRunner;
 use super::store::shipped;
@@ -24,35 +24,23 @@ impl SqlRunner for InProcess {
         &self,
         code: &str,
         settings: &serde_json::Map<String, serde_json::Value>,
-        input: Option<Arc<Batches>>,
-    ) -> Result<Option<Arc<Batches>>, Failure> {
-        let batches: Vec<_> = match input {
-            Some(f) => f.read()?.collect::<Result<_, _>>()?,
-            None => Vec::new(),
-        };
-        let out = pnex_pipeline_worker::step::call_in_memory(code, settings, &batches)
-            .map_err(|e| fail("sql_failed", json!({ "reason": e })))?;
-        let Some(first) = out.first() else {
-            return Ok(None);
-        };
-        let mut w = super::blob::BatchWriter::new(first.schema())?;
-        for b in &out {
-            w.write(b)?;
-        }
-        w.finish().map(Some)
+        input: Vec<Arc<Batches>>,
+    ) -> Result<Vec<Arc<Batches>>, Failure> {
+        pnex_pipeline_worker::step::call_in_memory(code, settings, &batches_of(&input)?)
+            .map(table)
+            .map_err(|e| fail("sql_failed", json!({ "reason": e })))
     }
 
     async fn run(
         &self,
         sql: &str,
-        staged: Vec<(String, Arc<Batches>)>,
+        staged: Vec<(String, Vec<Arc<Batches>>)>,
         tables: &std::collections::BTreeMap<String, String>,
-    ) -> Result<Option<Arc<Batches>>, Failure> {
+    ) -> Result<Vec<Arc<Batches>>, Failure> {
         assert!(tables.is_empty(), "a replay test reads no table of an org");
         let mut inputs = Vec::new();
-        for (name, file) in staged {
-            let batches: Vec<_> = file.read()?.collect::<Result<_, _>>()?;
-            inputs.push((name, file.schema.clone(), batches));
+        for (name, files) in staged {
+            inputs.push((name, files[0].schema.clone(), batches_of(&files)?));
         }
         let limits = pnex_pipeline_worker::engine::Limits {
             memory_bytes: 256 * 1024 * 1024,
@@ -60,18 +48,58 @@ impl SqlRunner for InProcess {
             spill_dir: std::env::temp_dir(),
             spill_max_bytes: 1024 * 1024 * 1024,
         };
-        let out = pnex_pipeline_worker::step::run_in_memory(&limits, sql, inputs)
+        pnex_pipeline_worker::step::run_in_memory(&limits, sql, inputs)
             .await
-            .map_err(|e| fail("sql_failed", json!({ "reason": e })))?;
-        let Some(first) = out.first() else {
-            return Ok(None);
-        };
-        let mut w = super::blob::BatchWriter::new(first.schema())?;
-        for b in &out {
-            w.write(b)?;
-        }
-        w.finish().map(Some)
+            .map(table)
+            .map_err(|e| fail("sql_failed", json!({ "reason": e })))
     }
+
+    async fn read(
+        &self,
+        r: &pnex_core::pipeline::doc::Read,
+        input: Vec<super::Row>,
+    ) -> Result<Vec<Arc<Batches>>, Failure> {
+        let mut out = Vec::new();
+        for (row, file) in super::sql::files_of(r, input) {
+            let mut emit = |b| {
+                out.push(b);
+                Ok(())
+            };
+            pnex_pipeline_read::read(r, &row.cols, file.as_ref(), None, &mut emit)?;
+        }
+        Ok(table(out))
+    }
+
+    async fn unpack(
+        &self,
+        u: &pnex_core::pipeline::doc::Unpack,
+        input: Vec<super::Row>,
+        max: u64,
+    ) -> Result<Vec<super::Row>, Failure> {
+        let mut rows = Vec::new();
+        for row in input {
+            let Some(file) = &row.file else { continue };
+            let mut out = Vec::new();
+            let name = super::sql::archive_name(&row);
+            let entries = pnex_pipeline_read::unpack(u, &name, file.as_ref(), max, &mut out)?;
+            let out = bytes::Bytes::from(out);
+            rows.extend(entries.into_iter().map(|e| {
+                let body = out.slice(e.at as usize..(e.at + e.bytes) as usize);
+                super::sql::entry_row(&row, e.name, Blob::Mem(body))
+            }));
+        }
+        Ok(rows)
+    }
+}
+
+fn batches_of(files: &[Arc<Batches>]) -> Result<Vec<arrow_array::RecordBatch>, Failure> {
+    let mut out = Vec::new();
+    for f in files {
+        for b in f.read()? {
+            out.push(b?);
+        }
+    }
+    Ok(out)
 }
 
 #[tokio::test]
@@ -965,11 +993,11 @@ async fn a_french_company_is_found_by_its_name_and_place() {
         });
         let file = super::store::fixture("companies_fr", &format!("{key}.parquet")).unwrap();
         let row = super::Row {
-            file: Some(Arc::new(Blob::Mem(file.to_vec()))),
+            file: Some(Arc::new(Blob::Mem(file.to_vec().into()))),
             ..Default::default()
         };
-        let read = super::read::read(step.unwrap(), &[row]).unwrap();
-        tables.push((key.to_string(), read[0].clone()));
+        let read = InProcess.read(step.unwrap(), vec![row]).await.unwrap();
+        tables.push((key.to_string(), read));
     }
     let packs = crate::services::ontology::packs::shipped();
     let pack = packs.iter().find(|p| p.key == "companies_fr").unwrap();
@@ -979,7 +1007,7 @@ async fn a_french_company_is_found_by_its_name_and_place() {
         let tables = tables.clone();
         async move {
             let mut out = Vec::new();
-            if let Some(found) = InProcess
+            for found in InProcess
                 .run(&sql, tables, &Default::default())
                 .await
                 .unwrap()

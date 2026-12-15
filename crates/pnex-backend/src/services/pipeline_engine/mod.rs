@@ -13,7 +13,6 @@ pub mod flow_ask;
 pub mod observe;
 pub mod pace;
 pub mod raw;
-pub mod read;
 pub mod replay;
 pub mod sql;
 pub mod store;
@@ -24,7 +23,9 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use chrono::NaiveDateTime;
-use pnex_core::pipeline::doc::{Axis, Case, Document, Enumerate, Fetch, Method, Step};
+use pnex_core::pipeline::doc::{
+    Axis, Case, Document, Enumerate, Fetch, Method, Step, FETCH_MAX_BYTES, LARGE_MAX_BYTES,
+};
 use pnex_core::pipeline::{periods, template, track};
 use serde_json::{json, Map, Value};
 
@@ -44,6 +45,12 @@ pub struct Failure {
 
 pub fn fail(code: &'static str, args: Value) -> Failure {
     Failure { code, args }
+}
+
+impl From<pnex_pipeline_read::Failure> for Failure {
+    fn from(f: pnex_pipeline_read::Failure) -> Self {
+        fail(f.code, f.args)
+    }
 }
 
 /// Whether a source pushed back (429, 503, a dropped connection, or a host
@@ -95,28 +102,11 @@ impl Table {
     }
 }
 
-/// Chunks of a streamed body; `Err` tells the reader the stream was cut.
-pub type ChunkTx = tokio::sync::mpsc::Sender<Result<Vec<u8>, ()>>;
-
 /// Where requests go: the network under the egress guard, or recorded
 /// answers. `None` is a 404.
 #[allow(async_fn_in_trait)]
 pub trait Transport {
     async fn get(&self, url: &reqwest::Url, req: &Req) -> Result<Option<blob::Blob>, Failure>;
-
-    /// Sends the body to `out` as it arrives, never kept; `false` is a 404.
-    /// By default the answer of `get` in chunks (recorded answers).
-    async fn stream(&self, url: &reqwest::Url, req: &Req, out: &ChunkTx) -> Result<bool, Failure> {
-        let Some(body) = self.get(url, req).await? else {
-            return Ok(false);
-        };
-        for c in body.bytes(u64::MAX)?.chunks(64 * 1024) {
-            if out.send(Ok(c.to_vec())).await.is_err() {
-                return Err(fail("closed", Value::Null));
-            }
-        }
-        Ok(true)
-    }
 
     async fn post_form(
         &self,
@@ -147,7 +137,7 @@ pub struct Req {
     /// A vault key as a query parameter: added when sent, never part of the
     /// address kept or logged.
     pub secret_query: Option<(String, String)>,
-    /// Hosts a streamed request may be redirected to: the document's (D942).
+    /// Hosts the answer may come from: the document's (D942).
     pub hosts: Vec<String>,
     /// The org's proxy (`proxy` of the fetch), checked by the egress guard.
     pub proxy: Option<reqwest::Url>,
@@ -335,13 +325,13 @@ pub fn extract_rows(extracts: impl IntoIterator<Item = (String, String)>) -> Vec
 }
 
 /// An empty table of text columns.
-fn empty_text(cols: &[String]) -> Result<Arc<blob::Batches>, Failure> {
+fn empty_text(cols: &[String]) -> Arc<blob::Batches> {
     use arrow_schema::{DataType, Field, Schema};
     let fields: Vec<Field> = cols
         .iter()
         .map(|c| Field::new(c, DataType::Utf8, true))
         .collect();
-    blob::BatchWriter::new(Arc::new(Schema::new(fields)))?.finish()
+    blob::Batches::of(Arc::new(Schema::new(fields)), Vec::new())
 }
 
 /// The rows of a table as JSON records, timestamps in RFC 3339 UTC.
@@ -366,10 +356,7 @@ pub fn sample(
             for r in rows.iter().take(max) {
                 let mut m = text(r.cols.clone());
                 if let Some(f) = &r.file {
-                    let mut head = vec![0; file_bytes];
-                    let n = std::io::Read::read(&mut f.open()?, &mut head)
-                        .map_err(|_| fail("storage", json!({ "what": "file" })))?;
-                    m.insert("file".into(), String::from_utf8_lossy(&head[..n]).into());
+                    m.insert("file".into(), blob::head(f, file_bytes)?.into_owned());
                 }
                 out.push(m);
             }
@@ -396,14 +383,11 @@ pub fn sample(
 
 /// The rows of a working table as records, as a `write` step reads them.
 pub async fn records(table: &Table) -> Result<Vec<Map<String, Value>>, Failure> {
-    let batches: Vec<Arc<blob::Batches>> = match table {
+    let batches = match table {
         Table::Batches(b) => b.clone(),
         Table::Rows(r) => {
             let r = r.clone();
-            blocking(move || read::rows_batch(&r))
-                .await?
-                .into_iter()
-                .collect()
+            blocking(move || blob::rows_batch(&r)).await?
         }
     };
     blocking(move || records_of(&batches)).await
@@ -753,8 +737,6 @@ pub struct Exec<'a, T, S, Q> {
     pub fresh_shas: HashMap<String, String>,
     /// Tokens got by a fetch's grant during the pass, by grant address.
     pub tokens: HashMap<String, String>,
-    /// Tables a streamed fetch already gave for the steps after it.
-    pub ahead: HashMap<String, Table>,
     /// Key of the tracked row the pass runs for (a navigation's resume).
     pub item: Option<String>,
     /// The org tables each working table comes from: the inputs of the
@@ -808,7 +790,7 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
         Ok(())
     }
 
-    /// The document's hosts and the org's object hosts (streamed redirects).
+    /// The document's hosts and the org's object hosts (redirects).
     fn all_hosts(&self) -> Vec<String> {
         let mut hosts = self.doc.hosts.clone();
         hosts.extend(self.object_hosts());
@@ -821,15 +803,10 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
         t: &pnex_core::pipeline::doc::TableTarget,
         files: Vec<Arc<blob::Batches>>,
     ) -> Result<Vec<Arc<blob::Batches>>, Failure> {
-        let file = match files.len() {
-            0 => return Ok(files),
-            1 => files[0].clone(),
-            _ => blocking(move || blob::merged(&files)).await?,
-        };
-        if file.rows == 0 {
+        let Some(first) = files.iter().find(|f| f.rows > 0) else {
             return Ok(Vec::new());
-        }
-        let columns: Vec<String> = file
+        };
+        let columns: Vec<String> = first
             .schema
             .fields()
             .iter()
@@ -856,11 +833,9 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
             ));
             tables.insert("pnex_kept".to_string(), t.name.clone());
         }
-        let out = self
-            .sql
-            .run(&sql, vec![("pnex_fresh".to_string(), file)], &tables)
-            .await?;
-        Ok(out.into_iter().collect())
+        self.sql
+            .run(&sql, vec![("pnex_fresh".to_string(), files)], &tables)
+            .await
     }
 
     /// D576: the checks of a table write, measured on the rows about to be
@@ -878,25 +853,14 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
         }
         let rows: i64 = files.iter().map(|f| f.rows as i64).sum();
         // No file: no row and no column to look at.
-        let result = match files.len() {
-            0 => None,
-            1 => Some(files[0].clone()),
-            _ => {
-                let files = files.to_vec();
-                Some(blocking(move || blob::merged(&files)).await?)
-            }
-        };
-        let columns: Vec<String> = result
-            .iter()
+        let columns: Vec<String> = files
+            .first()
+            .into_iter()
             .flat_map(|f| f.schema.fields().iter().map(|f| f.name().clone()))
             .collect();
         let sql = self.sql;
         let count = |query: String| {
-            let staged = result
-                .clone()
-                .map(|f| ("result".to_string(), f))
-                .into_iter()
-                .collect();
+            let staged = vec![("result".to_string(), files.to_vec())];
             async move {
                 if rows == 0 {
                     return Ok(0);
@@ -904,10 +868,7 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                 let out = sql
                     .run(&query, staged, &std::collections::BTreeMap::new())
                     .await?;
-                let first = blocking(move || records_of(&out.into_iter().collect::<Vec<_>>()))
-                    .await?
-                    .into_iter()
-                    .next();
+                let first = blocking(move || records_of(&out)).await?.into_iter().next();
                 // Values come back as text; a count that does not read stops the write.
                 first
                     .and_then(|r| r.values().next()?.as_str()?.parse::<i64>().ok())
@@ -921,7 +882,7 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
         if let Some(max) = c.max_rows {
             out.push(check("max_rows", None, rows <= max as i64, rows, max));
         }
-        let has = |k: &String| result.is_none() || columns.contains(k);
+        let has = |k: &String| files.is_empty() || columns.contains(k);
         if !c.unique.is_empty() {
             let label = c.unique.join(", ");
             let n = if c.unique.iter().all(has) {
@@ -958,7 +919,7 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                     limit,
                 ));
             }
-            if let (true, Some((_, before)), Some(_)) = (c.same_columns, &current, &result) {
+            if let (true, Some((_, before)), Some(_)) = (c.same_columns, &current, files.first()) {
                 out.push(check(
                     "same_columns",
                     None,
@@ -986,6 +947,10 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
     async fn fetch(&mut self, f: &Fetch, input: Vec<Row>) -> Result<Vec<Row>, Failure> {
         let mut out = Vec::new();
         for row in input {
+            if !f.parts.is_empty() {
+                out.extend(self.fetch_parts(f, &row).await?);
+                continue;
+            }
             let Some(pages) = &f.pages else {
                 out.extend(self.fetch_one(f, &row, None).await?);
                 continue;
@@ -998,8 +963,10 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                 let (file, until) = (next.file.clone(), pages.until.clone());
                 let records = blocking(move || {
                     let doc: Value = match &file {
-                        Some(b) => serde_json::from_slice(&b.bytes(read::READ_MAX_BYTES as u64)?)
-                            .unwrap_or(Value::Null),
+                        Some(b) => serde_json::from_slice(
+                            &b.bytes(pnex_pipeline_read::READ_MAX_BYTES as u64)?,
+                        )
+                        .unwrap_or(Value::Null),
                         None => Value::Null,
                     };
                     Ok(doc
@@ -1100,89 +1067,34 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
         Ok((url, headers))
     }
 
-    /// A streamed fetch run with the `unpack` and `read` it feeds: each
-    /// row's parts are one stream, its tar entries read as they pass,
-    /// nothing kept but the typed rows. The rows fetched, without a file.
-    async fn streamed(&mut self, f: &Fetch, input: Vec<Row>) -> Result<Vec<Row>, Failure> {
-        let (u, r) = self
-            .doc
-            .streamed(&f.as_)
-            .ok_or_else(|| fail("step_unsupported", json!({ "step": "fetch.stream" })))?;
-        let every = f
-            .every
-            .as_deref()
-            .and_then(pnex_core::pipeline::doc::duration_ms)
-            .unwrap_or(0);
+    /// The parts of one file, in order: a missing one after the first says the
+    /// part before was the last.
+    async fn fetch_parts(&mut self, f: &Fetch, row: &Row) -> Result<Option<Row>, Failure> {
         let max = f.max_bytes.unwrap_or(FETCH_DEFAULT_BYTES);
-        let parts = if f.parts.is_empty() {
-            vec![String::new()]
-        } else {
-            f.parts.clone()
-        };
-        let (mut fetched, mut typed) = (Vec::new(), Vec::new());
-        for row in input {
-            let mut addresses = Vec::new();
-            for p in &parts {
-                let mut with_part = row.clone();
-                with_part
-                    .cols
-                    .insert("part".into(), Value::String(p.clone()));
-                addresses.push(self.address(f, &with_part)?);
-            }
-            let (tx, rx) = tokio::sync::mpsc::channel(64);
-            let (u2, r2, row2) = (u.clone(), r.clone(), row.clone());
-            let decode =
-                tokio::task::spawn_blocking(move || files::unpack_stream(&u2, &r2, &row2, rx, max));
-            let mut pumped = Ok(false);
-            for (i, (url, headers)) in addresses.iter().enumerate() {
-                let req = Req {
-                    every_ms: every,
-                    max_bytes: max,
-                    headers: headers.clone(),
-                    hosts: self.all_hosts(),
-                    ..Default::default()
-                };
-                pumped = self.transport.stream(url, &req, &tx).await;
-                match &pumped {
-                    // A missing part after the first: the previous was the last.
-                    Ok(false) if i > 0 => pumped = Ok(true),
-                    Ok(true) => continue,
-                    _ => {}
-                }
-                break;
-            }
-            if pumped.is_err() {
-                let _ = tx.send(Err(())).await;
-            }
-            drop(tx);
-            let decoded = decode.await.map_err(|_| fail("internal", Value::Null))?;
-            let files = match (pumped, decoded) {
-                // The reader stopped first: its failure is the cause.
-                (Err(p), Err(d)) if p.code == "closed" => return Err(d),
-                (Err(p), _) => return Err(p),
-                (Ok(false), _) if f.missing_is_empty => continue,
-                (Ok(false), _) => {
-                    let url = addresses
-                        .first()
-                        .map(|a| a.0.to_string())
-                        .unwrap_or_default();
-                    return Err(fail("not_found", json!({ "url": url })));
-                }
-                (Ok(true), d) => d?,
+        let (mut first, mut files, mut bytes) = (None, Vec::new(), 0);
+        for p in &f.parts {
+            let mut with_part = row.clone();
+            with_part
+                .cols
+                .insert("part".into(), Value::String(p.clone()));
+            let got = match self.fetch_one(f, &with_part, None).await {
+                Err(e) if e.code == "not_found" && first.is_some() => None,
+                got => got?,
             };
-            typed.extend(files);
-            let mut next = row;
-            let first = addresses
-                .first()
-                .map(|a| a.0.to_string())
-                .unwrap_or_default();
-            next.cols.insert("url".into(), Value::String(first));
-            fetched.push(next);
+            let Some(mut got) = got else { break };
+            let Some(file) = got.file.take() else { break };
+            bytes += file.len();
+            if bytes > max {
+                return Err(fail("too_large", json!({ "max": max })));
+            }
+            files.push(file.as_ref().clone());
+            first.get_or_insert(got);
         }
-        // The entries are never kept: their table stays empty.
-        self.ahead.insert(u.as_.clone(), Table::Rows(Vec::new()));
-        self.ahead.insert(r.as_.clone(), Table::Batches(typed));
-        Ok(fetched)
+        Ok(first.map(|mut r| {
+            r.cols.remove("part");
+            r.file = Some(Arc::new(blob::Blob::Joined(files)));
+            r
+        }))
     }
 
     async fn fetch_one(
@@ -1217,6 +1129,7 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
             every_ms: every,
             max_bytes: max,
             headers,
+            hosts: self.all_hosts(),
             raw: self.inputs.raw.clone(),
             ..Default::default()
         };
@@ -1295,7 +1208,7 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
             }
             return Err(fail("not_found", json!({ "url": url.as_str() })));
         };
-        if body.is_empty() {
+        if body.len() == 0 {
             return Ok(None);
         }
         let body = Arc::new(body);
@@ -1350,7 +1263,7 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
 
     /// An empty table with the columns its step declares: the axes of an
     /// enumeration (text), the columns of a read. `None` for another step.
-    fn empty_of(&self, name: &str) -> Result<Option<Arc<blob::Batches>>, Failure> {
+    fn empty_of(&self, name: &str) -> Option<Arc<blob::Batches>> {
         use arrow_schema::{DataType, Field, Schema};
         let fields: Vec<Field> = match self.doc.steps.iter().find(|s| s.output() == Some(name)) {
             Some(Step::Enumerate(e)) => e
@@ -1368,16 +1281,25 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                 })
                 .map(|n| Field::new(n, DataType::Utf8, true))
                 .collect(),
-            Some(Step::Read(r)) if !r.columns.is_empty() => read::fields(r),
+            Some(Step::Read(r)) if !r.columns.is_empty() => pnex_pipeline_read::fields(r),
             // A navigation that extracted nothing.
             Some(Step::Browse(_)) => ["name", "text"]
                 .map(|n| Field::new(n, DataType::Utf8, true))
                 .to_vec(),
-            _ => return Ok(None),
+            _ => return None,
         };
-        blob::BatchWriter::new(Arc::new(Schema::new(fields)))?
-            .finish()
-            .map(Some)
+        Some(blob::Batches::of(Arc::new(Schema::new(fields)), Vec::new()))
+    }
+
+    /// The files of a table: those of its batches, or its rows as text.
+    async fn files(t: &Table) -> Result<Vec<Arc<blob::Batches>>, Failure> {
+        match t {
+            Table::Batches(b) => Ok(b.clone()),
+            Table::Rows(r) => {
+                let r = r.clone();
+                blocking(move || blob::rows_batch(&r)).await
+            }
+        }
     }
 
     fn rows<'t>(tables: &'t HashMap<String, Table>, name: &str) -> Result<&'t [Row], Failure> {
@@ -1389,30 +1311,34 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
 
     /// The rows an enumeration or a fetch walks: a query's or a call's
     /// result is read back as rows, its values as text.
-    fn walked(tables: &HashMap<String, Table>, name: &str) -> Result<Vec<Row>, Failure> {
+    async fn walked(tables: &HashMap<String, Table>, name: &str) -> Result<Vec<Row>, Failure> {
         let files = match tables.get(name) {
             Some(Table::Rows(r)) => return Ok(r.clone()),
-            Some(Table::Batches(files)) => files,
+            Some(Table::Batches(files)) => files.clone(),
             None => return Err(fail("not_rows", json!({ "table": name }))),
         };
-        let mut out = Vec::new();
-        for f in files {
-            for b in f.read()? {
-                let records = crate::services::datasets::parquet::records(&b?)
-                    .map_err(|_| fail("unreadable", json!({ "table": name })))?;
-                for r in records {
-                    if out.len() >= ENUMERATE_MAX {
-                        return Err(fail("too_many_rows", json!({ "max": ENUMERATE_MAX })));
+        let name = name.to_string();
+        blocking(move || {
+            let mut out = Vec::new();
+            for f in files {
+                for b in f.read()? {
+                    let records = crate::services::datasets::parquet::records(&b?)
+                        .map_err(|_| fail("unreadable", json!({ "table": name })))?;
+                    for r in records {
+                        if out.len() >= ENUMERATE_MAX {
+                            return Err(fail("too_many_rows", json!({ "max": ENUMERATE_MAX })));
+                        }
+                        let cols = match r {
+                            Value::Object(o) => o,
+                            _ => Map::new(),
+                        };
+                        out.push(Row { cols, file: None });
                     }
-                    let cols = match r {
-                        Value::Object(o) => o,
-                        _ => Map::new(),
-                    };
-                    out.push(Row { cols, file: None });
                 }
             }
-        }
-        Ok(out)
+            Ok(out)
+        })
+        .await
     }
 
     /// One step over the working tables: its table, `None` for a write.
@@ -1422,16 +1348,13 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
         tables: &HashMap<String, Table>,
         written: &mut u64,
     ) -> Result<Option<Table>, Failure> {
-        if let Some(t) = step.output().and_then(|o| self.ahead.remove(o)) {
-            return Ok(Some(t));
-        }
         let out = match step {
             Step::Enumerate(e) => Table::Rows(
                 enumerate(
                     e,
                     self.inputs,
                     match &e.for_each {
-                        Some(t) => Self::walked(tables, t)?,
+                        Some(t) => Self::walked(tables, t).await?,
                         None => vec![Row::default()],
                     },
                 )?
@@ -1439,16 +1362,9 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                 .map(|(_, r)| r)
                 .collect(),
             ),
-            Step::Fetch(f) if f.stream => {
-                let input = match &f.for_each {
-                    Some(t) => Self::walked(tables, t)?,
-                    None => vec![Row::default()],
-                };
-                Table::Rows(self.streamed(f, input).await?)
-            }
             Step::Fetch(f) => {
                 let input = match &f.for_each {
-                    Some(t) => Self::walked(tables, t)?,
+                    Some(t) => Self::walked(tables, t).await?,
                     None => vec![Row::default()],
                 };
                 Table::Rows(self.fetch(f, input).await?)
@@ -1461,12 +1377,15 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                 Table::Rows(blocking(move || files::extract(&e, &input)).await?)
             }
             Step::Unpack(u) => {
-                let (u, input) = (u.clone(), Self::rows(tables, &u.from)?.to_vec());
-                let large = self.doc.large;
-                Table::Rows(blocking(move || files::unpack(&u, &input, large)).await?)
+                let max = match self.doc.large {
+                    true => LARGE_MAX_BYTES,
+                    false => FETCH_MAX_BYTES,
+                };
+                let input = Self::rows(tables, &u.from)?.to_vec();
+                Table::Rows(self.sql.unpack(u, input, max).await?)
             }
             Step::Read(r) => {
-                let (r, mut input) = (r.clone(), Self::rows(tables, &r.from)?.to_vec());
+                let mut input = Self::rows(tables, &r.from)?.to_vec();
                 // A column's value may name the run's day or instant.
                 for row in &mut input {
                     for name in ["run_date", "run_now"] {
@@ -1475,18 +1394,11 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                         }
                     }
                 }
-                Table::Batches(blocking(move || read::read(&r, &input)).await?)
+                Table::Batches(self.sql.read(r, input).await?)
             }
             Step::Write(w) => {
                 let batches = match tables.get(&w.from) {
-                    Some(Table::Batches(b)) => b.clone(),
-                    Some(Table::Rows(r)) => {
-                        let r = r.clone();
-                        blocking(move || read::rows_batch(&r))
-                            .await?
-                            .into_iter()
-                            .collect()
-                    }
+                    Some(t) => Self::files(t).await?,
                     None => return Err(fail("not_rows", json!({ "table": w.from }))),
                 };
                 if let Some(t) = &w.table {
@@ -1533,53 +1445,44 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                         continue;
                     }
                     origins.extend(self.origins.get(name).into_iter().flatten().cloned());
-                    let file = match t {
+                    let files = match t {
                         // An empty table keeps the columns its step declares:
                         // `WHERE NOT EXISTS (SELECT 1 FROM it)` still reads.
-                        _ if t.is_empty() => match self.empty_of(name)? {
-                            Some(f) => f,
+                        _ if t.is_empty() => match self.empty_of(name) {
+                            Some(f) => vec![f],
                             None => {
                                 unknown_empty = true;
                                 continue;
                             }
                         },
-                        Table::Batches(files) if files.len() == 1 => files[0].clone(),
-                        Table::Batches(files) => {
-                            let files = files.clone();
-                            blocking(move || blob::merged(&files)).await?
-                        }
-                        Table::Rows(r) => {
-                            let r = r.clone();
-                            match blocking(move || read::rows_batch(&r)).await? {
-                                Some(f) => f,
-                                None => continue,
-                            }
-                        }
+                        t => Self::files(t).await?,
                     };
-                    staged.push((name.clone(), file));
+                    if files.is_empty() {
+                        continue;
+                    }
+                    staged.push((name.clone(), files));
                 }
                 // Tables of the org: given by the sink, read by the worker, or
                 // missing (empty with the declared columns, else no row).
                 let mut org_tables = std::collections::BTreeMap::new();
                 for (alias, name) in &q.tables {
                     if let Some(file) = self.sink.org_table(name).await? {
-                        staged.push((alias.clone(), file));
+                        staged.push((alias.clone(), vec![file]));
                     } else if self.sink.has_table(name).await? {
                         org_tables.insert(alias.clone(), name.clone());
                         origins.insert(name.clone());
                     } else if let Some(cols) = q.columns.get(alias) {
-                        staged.push((alias.clone(), empty_text(cols)?));
+                        staged.push((alias.clone(), vec![empty_text(cols)]));
                     } else {
                         unknown_empty = true;
                     }
                 }
                 self.origins.insert(q.as_.clone(), origins);
                 // A table with no row and no declared column: the query gives no row.
-                let out = match unknown_empty {
-                    true => None,
+                Table::Batches(match unknown_empty {
+                    true => Vec::new(),
                     false => self.sql.run(&q.sql, staged, &org_tables).await?,
-                };
-                Table::Batches(out.into_iter().collect())
+                })
             }
             Step::Call(c) => {
                 let code =
@@ -1588,16 +1491,8 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                     })?;
                 let input = match tables.get(&c.from) {
                     None => return Err(fail("unknown_table", json!({ "table": c.from }))),
-                    Some(t) if t.is_empty() => None,
-                    Some(Table::Batches(files)) if files.len() == 1 => Some(files[0].clone()),
-                    Some(Table::Batches(files)) => {
-                        let files = files.clone();
-                        Some(blocking(move || blob::merged(&files)).await?)
-                    }
-                    Some(Table::Rows(r)) => {
-                        let r = r.clone();
-                        blocking(move || read::rows_batch(&r)).await?
-                    }
+                    Some(t) if t.is_empty() => Vec::new(),
+                    Some(t) => Self::files(t).await?,
                 };
                 // The pack settings the document reads, as `pack_setting` gives them.
                 let settings: serde_json::Map<String, Value> = self
@@ -1606,8 +1501,7 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                     .iter()
                     .map(|(k, v)| (k.clone(), Value::String(v.clone())))
                     .collect();
-                let out = self.sql.call(code, &settings, input).await?;
-                Table::Batches(out.into_iter().collect())
+                Table::Batches(self.sql.call(code, &settings, input).await?)
             }
             Step::Model(m) => {
                 let ex = self.inputs.extractors.get(&m.extractor).ok_or_else(|| {
@@ -1734,7 +1628,6 @@ pub async fn resume<T: Transport, S: Sink, Q: sql::SqlRunner>(
         journal: None,
         fresh_shas: HashMap::new(),
         tokens: HashMap::new(),
-        ahead: HashMap::new(),
         item: Some(key.to_string()),
         origins: HashMap::new(),
     };
@@ -1942,7 +1835,6 @@ async fn item_pass<T: Transport, S: Sink, Q: sql::SqlRunner>(
         journal: journal.as_mut(),
         fresh_shas: HashMap::new(),
         tokens: HashMap::new(),
-        ahead: HashMap::new(),
         item: Some(key.clone()),
         origins: HashMap::new(),
     };
@@ -1997,7 +1889,6 @@ pub async fn run<T: Transport, S: Sink, Q: sql::SqlRunner>(
             journal,
             fresh_shas: HashMap::new(),
             tokens: HashMap::new(),
-            ahead: HashMap::new(),
             item: None,
             origins: HashMap::new(),
         };

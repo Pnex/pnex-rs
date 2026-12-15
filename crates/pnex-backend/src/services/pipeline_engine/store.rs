@@ -1602,19 +1602,14 @@ fn dressed(mut b: reqwest::RequestBuilder, r: &Req) -> reqwest::RequestBuilder {
     b
 }
 
-/// The client of a streamed file: it follows redirects by hand, each to a
-/// host of the document (a release served from a storage host).
-fn plain_client() -> &'static reqwest::Client {
-    static HTTP: LazyLock<reqwest::Client> = LazyLock::new(|| {
-        pnex_core::egress::guarded(reqwest::Client::builder())
-            .redirect(reqwest::redirect::Policy::none())
-            .connect_timeout(Duration::from_secs(30))
-            .read_timeout(Duration::from_secs(120))
-            .user_agent(concat!("PNEX-Pipeline/", env!("CARGO_PKG_VERSION")))
-            .build()
-            .expect("reqwest client")
-    });
-    &HTTP
+/// The request to another host a source sends to: one the document declares
+/// (D942), over HTTPS, without the headers nor the secret of the first.
+fn hop(client: &reqwest::Client, r: &Req, next: reqwest::Url) -> Option<reqwest::RequestBuilder> {
+    let host = next.host_str()?;
+    let declared = r.hosts.iter().any(|h| h.eq_ignore_ascii_case(host));
+    let allowed =
+        next.scheme() == "https" && declared && pnex_core::egress::check_url(&next).is_none();
+    allowed.then(|| client.get(routed(&next)))
 }
 
 impl Transport for HttpTransport {
@@ -1627,65 +1622,17 @@ impl Transport for HttpTransport {
             .headers
             .iter()
             .any(|(k, _)| k.eq_ignore_ascii_case("range"));
-        let out = raw::collect(r.raw.as_ref(), url, r.max_bytes, !ranged, || {
-            dressed(client.get(routed(url)), r)
-        })
+        let out = raw::collect(
+            r.raw.as_ref(),
+            url,
+            r.max_bytes,
+            !ranged,
+            || dressed(client.get(routed(url)), r),
+            |next| hop(&client, r, next),
+        )
         .await;
         settle(url, r.every_ms, &out).await;
         out
-    }
-
-    async fn stream(
-        &self,
-        url: &reqwest::Url,
-        r: &Req,
-        out: &super::ChunkTx,
-    ) -> Result<bool, Failure> {
-        wait_turn(url, r.every_ms).await;
-        let unreachable = || fail("unreachable", json!({ "url": url.as_str() }));
-        let mut at = url.clone();
-        let mut resp = None;
-        for _ in 0..5 {
-            let x = dressed(plain_client().get(routed(&at)), r)
-                .send()
-                .await
-                .map_err(|e| {
-                    tracing::info!(url = %url, error = %e.without_url(), "pipeline source unreachable");
-                    unreachable()
-                })?;
-            if !x.status().is_redirection() {
-                resp = Some(x);
-                break;
-            }
-            let next = x
-                .headers()
-                .get(reqwest::header::LOCATION)
-                .and_then(|l| l.to_str().ok())
-                .and_then(|l| at.join(l).ok())
-                .ok_or_else(unreachable)?;
-            // Only to a host the document declares (D942), never plain HTTP.
-            let host = next.host_str().unwrap_or_default().to_ascii_lowercase();
-            if next.scheme() != "https" || !r.hosts.iter().any(|h| h.eq_ignore_ascii_case(&host)) {
-                return Err(fail("host_not_declared", json!({ "host": host })));
-            }
-            at = next;
-        }
-        let mut resp = resp.ok_or_else(unreachable)?;
-        if resp.status() == reqwest::StatusCode::NOT_FOUND {
-            return Ok(false);
-        }
-        if !resp.status().is_success() {
-            return Err(fail(
-                "http_status",
-                json!({ "url": url.as_str(), "status": resp.status().as_u16() }),
-            ));
-        }
-        while let Some(chunk) = resp.chunk().await.map_err(|_| unreachable())? {
-            if out.send(Ok(chunk.to_vec())).await.is_err() {
-                return Err(fail("closed", Value::Null));
-            }
-        }
-        Ok(true)
     }
 
     async fn post_form(
@@ -1698,14 +1645,21 @@ impl Transport for HttpTransport {
         cooled(url, r.every_ms).await?;
         wait_turn(url, r.every_ms).await;
         let client = client(r)?;
-        let out = raw::collect(r.raw.as_ref(), url, r.max_bytes, false, || {
-            let mut req = client.post(routed(url)).form(fields);
-            // The page a form came from, as a browser sends it; never another host's.
-            if let Some(p) = referer.filter(|p| p.host_str() == url.host_str()) {
-                req = req.header(reqwest::header::REFERER, p.as_str());
-            }
-            dressed(req, r)
-        })
+        let out = raw::collect(
+            r.raw.as_ref(),
+            url,
+            r.max_bytes,
+            false,
+            || {
+                let mut req = client.post(routed(url)).form(fields);
+                // The page a form came from, as a browser sends it; never another host's.
+                if let Some(p) = referer.filter(|p| p.host_str() == url.host_str()) {
+                    req = req.header(reqwest::header::REFERER, p.as_str());
+                }
+                dressed(req, r)
+            },
+            |_| None,
+        )
         .await;
         settle(url, r.every_ms, &out).await;
         out
@@ -1719,9 +1673,14 @@ impl Transport for HttpTransport {
     ) -> Result<Option<Blob>, Failure> {
         wait_turn(url, r.every_ms).await;
         let client = client(r)?;
-        raw::collect(r.raw.as_ref(), url, r.max_bytes, false, || {
-            dressed(client.post(routed(url)).json(json_body), r)
-        })
+        raw::collect(
+            r.raw.as_ref(),
+            url,
+            r.max_bytes,
+            false,
+            || dressed(client.post(routed(url)).json(json_body), r),
+            |_| None,
+        )
         .await
     }
 }
@@ -1940,7 +1899,7 @@ async fn run_core(
         run: Some(line.id),
         pack_version: Some(&version),
     };
-    let sql = super::sql::WorkerSql { db, store, org };
+    let sql = super::sql::WorkerSql::new(db, store, org);
     inputs.live = Some(line.live.clone());
     inputs.items_at_once = allowed.items as usize;
     let mut own_steps = Vec::new();
@@ -2031,11 +1990,7 @@ pub async fn run_own(
         run: Some(line.id),
         pack_version: None,
     };
-    let sql = super::sql::WorkerSql {
-        db: &ctx.db,
-        store: &store,
-        org,
-    };
+    let sql = super::sql::WorkerSql::new(&ctx.db, &store, org);
     inputs.live = Some(line.live.clone());
     inputs.items_at_once = allowed.items as usize;
     let mut own_steps = Vec::new();
@@ -2111,11 +2066,7 @@ pub async fn probe_own(
         run: None,
         pack_version: None,
     };
-    let sql = super::sql::WorkerSql {
-        db: &ctx.db,
-        store: &store,
-        org,
-    };
+    let sql = super::sql::WorkerSql::new(&ctx.db, &store, org);
     let (mut keep, mut journal) = (HashMap::new(), Vec::new());
     let out = run(
         doc,
@@ -2293,11 +2244,7 @@ async fn resume_locked(
         run: None,
         pack_version: version.as_deref(),
     };
-    let sql = super::sql::WorkerSql {
-        db: &ctx.db,
-        store: &store,
-        org,
-    };
+    let sql = super::sql::WorkerSql::new(&ctx.db, &store, org);
     let extracts = extracts.map(super::extract_rows);
     let (it, failure, rows) = super::resume(
         doc,

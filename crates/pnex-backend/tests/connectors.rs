@@ -46,7 +46,9 @@ where
         move |server, ctx| async move {
             common::seed_catalogue(&ctx.db).await;
             pnex_backend::services::markets::init(&ctx);
+            let worker = common::spawn_pipeline_worker();
             f(server, env, ctx).await;
+            worker.abort();
         },
     )
     .await;

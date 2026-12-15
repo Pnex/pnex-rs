@@ -681,7 +681,7 @@ pub(crate) fn read_binary<'a, S: Source>(
     out: &'a mut Emit<'a>,
 ) -> Result<(), Failure> {
     let size = r.record_size.unwrap_or(0) as usize;
-    if size == 0 || file.len() % size as u64 != 0 {
+    if size == 0 || !file.len().is_multiple_of(size as u64) {
         return Err(fail("unreadable", json!({ "what": "record size" })));
     }
     let big = r.endian.as_deref() != Some("little");

@@ -2,7 +2,9 @@
 //! file into typed rows, batch after batch. A reader knows no source and
 //! keeps no file. Runs in the pipeline worker, on blocking threads.
 
+mod archive;
 mod formats;
+mod plan;
 mod source;
 #[cfg(test)]
 mod tests;
@@ -10,9 +12,12 @@ mod typed;
 
 use arrow_array::RecordBatch;
 use pnex_core::pipeline::doc::{Format, Read};
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
+pub use archive::{unpack, Entry};
 pub use formats::READ_MAX_BYTES;
+pub use plan::{held, needs, parts, place, File, Object, Part, ReadJob, Segment, UnpackJob};
 pub use source::{Chunks, Reader, Source};
 pub use typed::{decimal, fields, UTC};
 
@@ -25,6 +30,25 @@ pub struct Failure {
 
 pub fn fail(code: &'static str, args: Value) -> Failure {
     Failure { code, args }
+}
+
+/// Every code this crate fails with.
+const CODES: &[&str] = &[
+    "entry_missing",
+    "invalid_value",
+    "missing_value",
+    "not_found",
+    "schema_changed",
+    "step_unsupported",
+    "storage",
+    "too_large",
+    "unreadable",
+];
+
+/// The failure of a job, read back from its row.
+pub fn failure(code: &str, args: Value) -> Option<Failure> {
+    let code = CODES.iter().find(|c| **c == code)?;
+    Some(Failure { code, args })
 }
 
 /// The columns of the row a file came with: a constant column reads them.
@@ -42,7 +66,7 @@ pub fn text(cols: &Cols, name: &str) -> Option<String> {
 pub type Emit<'a> = dyn FnMut(RecordBatch) -> Result<(), Failure> + 'a;
 
 /// A part of one file: bytes of a text, row groups of a Parquet file.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Slice {
     pub start: u64,
     pub end: u64,
@@ -54,7 +78,7 @@ pub struct Slice {
 
 /// What a slice read. Two slices follow each other when the `end` of one is
 /// the `first` of the next.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct Done {
     pub first: u64,
     pub end: u64,

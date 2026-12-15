@@ -45,7 +45,7 @@ impl Replay {
             tracing::debug!(url = %url, "no recorded answer");
             return Ok(None);
         };
-        Ok(Some(Blob::Mem(self.file(file)?)))
+        Ok(Some(Blob::Mem(self.file(file)?.into())))
     }
 }
 
@@ -139,9 +139,8 @@ fn csv_text(bytes: &[u8]) -> Result<Arc<Batches>, Failure> {
             Arc::new(StringArray::from(v)) as ArrayRef
         })
         .collect();
-    let mut w = super::blob::BatchWriter::new(schema.clone())?;
-    w.write(&RecordBatch::try_new(schema, cols).map_err(|_| invalid())?)?;
-    w.finish()
+    let batch = RecordBatch::try_new(schema.clone(), cols).map_err(|_| invalid())?;
+    Ok(Batches::of(schema, vec![batch]))
 }
 
 impl Sink for Memory {
@@ -160,7 +159,7 @@ impl Sink for Memory {
         cols.insert("name".into(), Value::String(c.name.clone()));
         Ok(Row {
             cols,
-            file: Some(Arc::new(Blob::Mem(csv))),
+            file: Some(Arc::new(Blob::Mem(csv.into()))),
         })
     }
 
@@ -409,7 +408,8 @@ pub async fn case(
     }
     let mut problems = Vec::new();
     for (table, want) in &case.expect {
-        let (columns, rows) = match rendered(kept.get(table).map(Vec::as_slice).unwrap_or(&[])) {
+        let tables = kept.get(table).cloned().unwrap_or_default();
+        let (columns, rows) = match super::blocking(move || rendered(&tables)).await {
             Ok(r) => r,
             Err(f) => {
                 problems.push(problem(Some(table), f.code.to_string()));

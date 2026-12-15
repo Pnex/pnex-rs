@@ -92,11 +92,7 @@ pub async fn tested(ctx: &AppContext, org_id: i64, doc: &Document) -> Result<(),
     }
     let storage = crate::services::datasets::store_of(&ctx.config)
         .map_err(|e| PipelineError::Db(DbErr::Custom(e.code().to_string())))?;
-    let sql = WorkerSql {
-        db: &ctx.db,
-        store: &storage,
-        org: org_id,
-    };
+    let sql = WorkerSql::new(&ctx.db, &storage, org_id);
     let own = replay::Replay {
         pack: None,
         given: HashMap::new(),

@@ -12,6 +12,7 @@ default-run = "pnex-server"
 # kept each blocking thread's peak (1.7 GB idle, OOM on 2026-11-12); the
 # background threads give freed pages back to the system.
 tikv-jemallocator = { version = "0.7", features = ["background_threads"] }
+pnex-pipeline-read = { path = "../pnex-pipeline-read" }
 pnex-core = { workspace = true, features = ["naming", "prompb", "frame-crypto", "egress", "doc-extract", "openapi", "tz", "phone"] }
 pnex-notify = { workspace = true }
 # In-process CoolProp: mixture validation on save + (phase 3) diagram
@@ -157,7 +158,6 @@ csv-core = "0.1"
 # tables spilled to Arrow IPC files, fetched files spooled to disk. Already in
 # the tree through DataFusion and the test harness.
 csv = "1"
-arrow-ipc = { version = "59", default-features = false }
 tempfile = "3"
 bytes = "1"
 # In-process replay of MCP tool calls on the app router (D245); MIT,

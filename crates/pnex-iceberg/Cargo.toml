@@ -1,0 +1,26 @@
+[package]
+name = "pnex-iceberg"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "The Iceberg tables behind the org Tables: read, commit, expire (D1312)"
+
+[dependencies]
+# The format only: no catalogue, no object store. Its own arrow is an older
+# version that PneX never touches, types cross through `schema.rs`.
+iceberg = "0.11.0"
+arrow-array = "59"
+arrow-cast = { version = "59", default-features = false }
+arrow-schema = "59"
+async-trait = "0.1"
+bytes = "1"
+futures = "0.3"
+serde = { workspace = true }
+serde_json = "1"
+tokio = { version = "1", features = ["rt"] }
+typetag = "0.2"
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

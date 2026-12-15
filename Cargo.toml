@@ -5,6 +5,8 @@ members = [
     "crates/pnex-api-contract",
     "crates/pnex-backend",
     "crates/pnex-pipeline-read",
+    # Iceberg tables of the org Tables, shared by the server and the worker (D1312).
+    "crates/pnex-iceberg",
     "crates/pnex-backend/migration",
     "crates/pnex-frontend",
     "crates/pnex-firmware-builder",

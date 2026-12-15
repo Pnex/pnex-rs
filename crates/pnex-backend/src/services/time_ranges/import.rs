@@ -13,7 +13,6 @@
 //!   or `DURATION`, `CATEGORIES` (first), `URL`, `DESCRIPTION` (in
 //!   `attrs.description`); UTC, `TZID` and all-day dates. Times are planned.
 
-use chrono::{DateTime, NaiveDate, NaiveDateTime, TimeZone, Utc};
 use pnex_core::err_codes;
 use pnex_core::ical;
 use pnex_core::time_range::{

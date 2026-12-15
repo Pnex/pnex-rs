@@ -1021,7 +1021,7 @@ Une constante du code devient un réglage par org, avec un défaut prudent. Le d
 |---|---|---|
 | `DOWNLOAD_MAX_BYTES` (`connector`) | 500 Mo | Budget d'octets collectés par exécution |
 | `FETCH_MAX_BYTES` (`fetch`, archive décompressée, valeurs d'un `parquet`) | 4 Go | Budget d'octets collectés, et budget d'octets décompressés |
-| `STREAM_MAX_BYTES` (`fetch.stream`, entrée d'un zip `large`) | 64 Go | Supprimé avec ces deux chemins |
+| `LARGE_MAX_BYTES` (fichier d'un document `large`, ou son archive décompressée) | 64 Go | Budget d'octets collectés, et budget d'octets décompressés |
 | `QUOTA_BYTES` (`services/datasets/mod.rs`) | 20 Go | Quota de Tables de l'org, déjà réglable par un admin plateforme (SEC-82) |
 | Envoi par parties (§3.12) | 1 000 parties, 5 Gio | Budget d'octets collectés |
 | `PARQUET_ROWS_MAX` | 1 milliard de lignes | Supprimé : lecture en flux |
@@ -1751,8 +1751,8 @@ tests:
 | `concurrency` | `runs` et `items` simultanés, 1 et 1 par défaut, bornés par le plafond de l'org (D1086) |
 | `enumerate.per_run` | Lignes prises par passage, 10 par défaut. Sans `per_run`, toutes les lignes demandées passent |
 | `fetch.secret` | Clé du coffre (paramètre, en-tête ou jeton OAuth2), pipeline de pack seulement |
-| `fetch.proxy` | Clé du coffre qui porte l'URL d'un proxy. Interdit avec `stream` |
-| `fetch.stream`, `fetch.parts` | Fichier lu à mesure, en parties jointes, suivi d'un `unpack` tar et d'un `read` |
+| `fetch.proxy` | Clé du coffre qui porte l'URL d'un proxy |
+| `fetch.parts` | Parties d'un fichier, jointes dans l'ordre. Une partie absente après la première termine le fichier |
 | `fetch.pages` | Numéro de page jusqu'à une page vide, `max` au plus |
 | `write.table.key` | Colonnes qui nomment une ligne : une ligne déjà vue est écartée |
 | `write.table.checks` | Contrôles de D576 sur les lignes à écrire. Un contrôle en échec n'écrit rien (`pipeline-check-failed`). `max_drop_pct` exige `replace` |
@@ -2154,7 +2154,7 @@ PostgreSQL :
 
 Codes d'erreur : `pipeline-budget-exceeded`, `pipeline-source-changed`. Un `args` porte la limite et la valeur atteinte.
 
-Document du pipeline : aucun champ nouveau. `fetch.stream` disparaît au lot GV4. Les packs du dépôt qui l'écrivent changent dans le même lot.
+Document du pipeline : aucun champ nouveau. Le champ `fetch.stream` n'existe plus : un document qui l'écrit est refusé.
 
 ## 7. Reste à faire
 
@@ -2165,9 +2165,9 @@ Ordre (choix de Shan, 2026-12-15) : le code d'abord, avec des essais de petite t
 | Lot | Contenu | Vérification |
 |---|---|---|
 | GV1 | Collecte vers la zone brute, reprise par `Range`, envoi par parties du client sur la même voie | Coupure réseau et arrêt du pod au milieu : l'objet fini a la même empreinte |
-| GV2 | `read` au worker pour `csv`, `lines`, lignes JSON et `parquet`, par tranches | Exigences 12 à 15 de §4.6, rejeu des tests des packs |
+| GV2 | Codé le 2026-12-15 : `read` et `unpack` au worker, par tranches pour `csv`, `lines`, lignes JSON et `parquet`. Retrait des fichiers temporaires du serveur et de `fetch.stream` | Test `a_worker_reads_a_file_in_slices_and_unpacks_an_archive`, rejeu des tests des packs |
 | GV3 | Écriture par le worker, contrôles par requête, commit Iceberg (D1311, D1312), reprise par tranche. Compaction, purge et effacement passent aussi à Iceberg | Exigences 17 à 19, arrêt du worker au milieu, relecture par un moteur externe |
-| GV4 | Autres lecteurs en flux (`json`, `xml`, `html`, `ical`, `binary`, `xlsx`), `unpack` et `extract` au worker. Retrait de `blob.rs`, des fichiers Arrow IPC du serveur, de `fetch.stream` et de la lecture d'un CSV dans son zip | Exigences 3 et 11 |
+| GV4 | Autres lecteurs en flux (`json`, `xml`, `html`, `ical`, `xlsx`) au-delà de 64 Mo, `extract` au worker | Exigences 3 et 11 |
 | GV5 | Budgets par org, sortes de jobs par déploiement de workers | Exigences 9, 16 et 22 |
 | GV0 | Banc à grande taille, après GV1 à GV5 | Voir « Banc GV0 » |
 | GV6 | Ballista dans `vendor/`, aligné sur le DataFusion du worker | Points « Calcul réparti (D1058) » ci-dessous |

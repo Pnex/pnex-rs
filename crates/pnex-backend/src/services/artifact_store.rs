@@ -460,6 +460,19 @@ impl S3Store {
             .map_err(|e| format!("S3 get {key}: {e}"))
     }
 
+    /// An address that reads this object, and nothing else, for `lasts`.
+    pub async fn signed_read(
+        &self,
+        key: &str,
+        lasts: std::time::Duration,
+    ) -> Result<String, String> {
+        self.operator
+            .presign_read(key, lasts)
+            .await
+            .map(|r| r.uri().to_string())
+            .map_err(|e| format!("S3 sign {key}: {e}"))
+    }
+
     /// Idempotent delete.
     pub async fn delete_key(&self, key: &str) -> Result<(), String> {
         self.remove(key).await

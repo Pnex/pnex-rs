@@ -36,7 +36,9 @@ where
         config,
         move |server, ctx| async move {
             common::seed_catalogue(&ctx.db).await;
+            let worker = common::spawn_pipeline_worker();
             f(server, ctx.clone(), token).await;
+            worker.abort();
         },
     )
     .await;
@@ -57,7 +59,7 @@ impl Fixtures {
             "https://www.histdata.com/get.php" => "histdata_eurusd_2024.zip",
             _ => return None,
         };
-        fixture("markets", file).map(|b| Blob::Mem(b.to_vec()))
+        fixture("markets", file).map(|b| Blob::Mem(b.to_vec().into()))
     }
 }
 
@@ -438,7 +440,6 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
 #[serial]
 async fn a_pipeline_writes_objects_without_preview() {
     with_app(|server, ctx, token| async move {
-        let worker = common::spawn_pipeline_worker();
         let auth = format!("Bearer {token}");
         let org = server
             .get("/api/v1/user-info")
@@ -492,7 +493,6 @@ async fn a_pipeline_writes_objects_without_preview() {
             .await
             .json::<Value>();
         assert_eq!(read["properties"]["country"], "FR", "{read}");
-        worker.abort();
     })
     .await;
 }
@@ -504,7 +504,6 @@ async fn a_pipeline_writes_objects_without_preview() {
 #[serial]
 async fn a_table_write_keeps_lineage_retention_and_checks() {
     with_app(|server, ctx, token| async move {
-        let worker = common::spawn_pipeline_worker();
         let org = server
             .get("/api/v1/user-info")
             .add_header("Authorization", format!("Bearer {token}"))
@@ -568,7 +567,6 @@ async fn a_table_write_keeps_lineage_retention_and_checks() {
             f.args,
             json!({ "output": "derived", "check": "max_drop_pct", "column": null, "value": "50", "limit": "10" })
         );
-        worker.abort();
     })
     .await;
 }
@@ -628,7 +626,6 @@ async fn committed(ctx: &loco_rs::app::AppContext, org: i64, table: &str) -> Vec
 #[serial]
 async fn a_table_write_names_only_the_tables_its_rows_come_from() {
     with_app(|server, ctx, token| async move {
-        let worker = common::spawn_pipeline_worker();
         let org = first_org(&server, &token).await;
         for name in ["wages", "products"] {
             let seed = format!(
@@ -697,7 +694,6 @@ async fn a_table_write_names_only_the_tables_its_rows_come_from() {
             .unwrap()
             .unwrap();
         assert_eq!(orphans.try_get::<i64>("", "n").unwrap(), 0);
-        worker.abort();
     })
     .await;
 }
@@ -708,7 +704,6 @@ async fn a_table_write_names_only_the_tables_its_rows_come_from() {
 #[serial]
 async fn each_table_check_alone_refuses_and_keeps_the_version() {
     with_app(|server, ctx, token| async move {
-        let worker = common::spawn_pipeline_worker();
         let org = first_org(&server, &token).await;
         let seed = "- sql: { as: rows, sql: \"SELECT 'a' AS k, '1' AS v UNION ALL SELECT 'b', '2' \
                     UNION ALL SELECT 'c', '3' UNION ALL SELECT 'd', '4'\" }\n\
@@ -753,7 +748,6 @@ async fn each_table_check_alone_refuses_and_keeps_the_version() {
             assert_eq!(f.args["value"], value, "{checks}: {}", f.args);
             assert_eq!(committed(&ctx, org, "clean").await, [4], "{checks}");
         }
-        worker.abort();
     })
     .await;
 }
@@ -765,7 +759,6 @@ async fn each_table_check_alone_refuses_and_keeps_the_version() {
 #[serial]
 async fn a_table_write_spares_import_tables_erasures_and_cells() {
     with_app(|server, ctx, token| async move {
-        let worker = common::spawn_pipeline_worker();
         let org = first_org(&server, &token).await;
         let exec = |sql: &str, values: Vec<sea_orm::Value>| {
             let db = ctx.db.clone();
@@ -826,7 +819,6 @@ async fn a_table_write_spares_import_tables_erasures_and_cells() {
         .failure
         .expect("the cast fails");
         assert!(!f.args.to_string().contains("552081317"), "{}", f.args);
-        worker.abort();
     })
     .await;
 }
@@ -990,13 +982,21 @@ async fn a_cut_collection_goes_on_and_gives_the_same_file() {
         let get = |url: reqwest::Url, max: u64| {
             let (zone, http) = (zone.clone(), http.clone());
             async move {
-                raw::collect(Some(&zone), &url, max, true, || http.get(url.clone())).await
+                raw::collect(
+                    Some(&zone),
+                    &url,
+                    max,
+                    true,
+                    || http.get(url.clone()),
+                    |_| None,
+                )
+                .await
             }
         };
         let read = |b: Blob| async move {
             let Blob::Raw(f) = &b else { panic!("{b:?}") };
             let print = f.fingerprint.clone();
-            let bytes = tokio::task::spawn_blocking(move || b.bytes(u64::MAX).unwrap().into_owned())
+            let bytes = tokio::task::spawn_blocking(move || b.bytes(u64::MAX).unwrap().to_vec())
                 .await
                 .unwrap();
             (bytes, print)
@@ -1014,7 +1014,10 @@ async fn a_cut_collection_goes_on_and_gives_the_same_file() {
                 .unwrap()
                 .try_get::<i64>("", "n")
                 .unwrap();
-            let keys = store.list_prefix(&format!("org_{org}/datasets/_raw/")).await.unwrap();
+            let keys = store
+                .list_prefix(&format!("org_{org}/datasets/_raw/"))
+                .await
+                .unwrap();
             (n, keys.len())
         };
         let gone = || async {
@@ -1045,7 +1048,10 @@ async fn a_cut_collection_goes_on_and_gives_the_same_file() {
         let (url, asked) = source(Serves::Whole, vec![2_500_000]).await;
         let (bytes, print) = read(get(url, u64::MAX).await.unwrap().unwrap()).await;
         assert!(bytes == file_bytes(0));
-        assert_eq!((print, asked.lock().unwrap().clone()), (whole.clone(), vec![0, 0]));
+        assert_eq!(
+            (print, asked.lock().unwrap().clone()),
+            (whole.clone(), vec![0, 0])
+        );
         gone().await;
 
         // Another file after the cut: only its bytes.
@@ -1082,6 +1088,132 @@ async fn a_cut_collection_goes_on_and_gives_the_same_file() {
         assert_eq!(print, whole);
         assert_eq!(*asked.lock().unwrap(), [0, 2_000_000]);
         gone().await;
+    })
+    .await;
+}
+
+/// §3.18: a file kept in parts is read by the worker in slices, whatever falls
+/// at their edges; an archive gives its entries as one object; a wrong line
+/// keeps its number in the file; nothing is left in the store.
+#[tokio::test(flavor = "multi_thread")]
+#[serial]
+async fn a_worker_reads_a_file_in_slices_and_unpacks_an_archive() {
+    use pnex_backend::services::pipeline_engine::raw::{Collector, Zone};
+    use pnex_backend::services::pipeline_engine::sql::{SqlRunner, WorkerSql};
+    use pnex_backend::services::pipeline_engine::{records, Row, Table};
+    with_app(|server, ctx, token| async move {
+        let org = first_org(&server, &token).await;
+        let store = pnex_backend::services::datasets::store_of(&ctx.config).unwrap();
+        // Other runs of the suites may have left files of this org.
+        let kept = async |org: i64| {
+            let mut keys = std::collections::BTreeSet::new();
+            for prefix in ["pipeline-steps/", "datasets/_raw/"] {
+                let found = store
+                    .list_prefix(&format!("org_{org}/{prefix}"))
+                    .await
+                    .unwrap();
+                keys.extend(found.into_iter().map(|(key, ..)| key));
+            }
+            keys
+        };
+        let before = kept(org).await;
+        let zone = Zone {
+            db: ctx.db.clone(),
+            store: store.clone(),
+            org,
+            pipeline: "test/slices".into(),
+            part_bytes: 1_000_003,
+        };
+        let keep = |bytes: Vec<u8>, name: &str| {
+            let (zone, url) = (zone.clone(), format!("https://data.example.io/{name}"));
+            async move {
+                let mut c = Collector::new(Some(&zone), &url, u64::MAX);
+                c.push(&bytes).await.unwrap();
+                let file = c.finish().await.unwrap();
+                assert!(matches!(file, Blob::Raw(_)), "{file:?}");
+                let mut row = Row::default();
+                row.cols.insert("url".into(), url.into());
+                row.file = Some(std::sync::Arc::new(file));
+                row
+            }
+        };
+        let mut sql = WorkerSql::new(&ctx.db, &store, org);
+        sql.slice_bytes = 700_001;
+        let step = serde_json::from_value(json!({
+            "as": "t", "from": "f", "format": "csv",
+            "columns": [{"name": "id", "type": "integer"}, {"name": "note"}]
+        }))
+        .unwrap();
+        // Line breaks inside quotes, and what looks like a row after them.
+        let rows = 60_000;
+        let mut csv = String::from("id,note\n");
+        for i in 0..rows {
+            csv.push_str(&match i % 3 {
+                0 => format!("{i},\"first {i}\n7,seven\n{}\"\n", "x".repeat(200)),
+                _ => format!("{i},plain {i}\n"),
+            });
+        }
+        assert!(csv.len() > 5_000_000);
+        let check = |table: Table| async move {
+            let got = records(&table).await.unwrap();
+            assert_eq!(got.len(), rows);
+            for (i, r) in got.iter().enumerate() {
+                assert_eq!(r["id"], i.to_string());
+                let note = r["note"].as_str().unwrap();
+                match i % 3 {
+                    0 => assert!(note.starts_with(&format!("first {i}\n7,seven\nxxx"))),
+                    _ => assert_eq!(note, format!("plain {i}")),
+                }
+            }
+        };
+
+        let row = keep(csv.clone().into_bytes(), "a.csv").await;
+        let read = sql.read(&step, vec![row.clone()]).await.unwrap();
+        assert!(read.len() >= 8, "in slices: {}", read.len());
+        check(Table::Batches(read)).await;
+
+        // The archive's own bytes do not shrink: it is large enough for parts.
+        let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        let stored = zip::write::SimpleFileOptions::default()
+            .compression_method(zip::CompressionMethod::Stored);
+        for (name, body) in [("note.txt", "no"), ("a.csv", csv.as_str())] {
+            zip.start_file(name, stored).unwrap();
+            std::io::Write::write_all(&mut zip, body.as_bytes()).unwrap();
+        }
+        let archive = keep(zip.finish().unwrap().into_inner(), "a.zip").await;
+        let unpack = serde_json::from_value(json!({
+            "as": "f", "from": "z", "entries": ["*.csv"]
+        }))
+        .unwrap();
+        let entries = sql
+            .unpack(&unpack, vec![archive.clone()], 1 << 30)
+            .await
+            .unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].cols["entry"], "a.csv");
+        check(Table::Batches(sql.read(&step, entries).await.unwrap())).await;
+        let refused = sql.unpack(&unpack, vec![archive], 1_000).await.unwrap_err();
+        assert_eq!(refused.code, "too_large");
+
+        // The last line is wrong: its number is the file's, not its slice's.
+        let lines: String = (0..400_000).map(|i| format!("{i},n\n")).collect();
+        let bad = keep(format!("id,note\n{lines}oops,n\n").into_bytes(), "b.csv").await;
+        let refused = sql.read(&step, vec![bad]).await.unwrap_err();
+        assert_eq!(
+            (refused.code, refused.args["line"].as_u64()),
+            ("unreadable", Some(400_002))
+        );
+
+        drop(row);
+        let mut left = kept(org).await;
+        for _ in 0..50 {
+            if left.is_subset(&before) {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+            left = kept(org).await;
+        }
+        assert!(left.is_subset(&before), "left in the store: {left:?}");
     })
     .await;
 }

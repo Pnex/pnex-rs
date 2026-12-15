@@ -421,10 +421,7 @@ END:VCALENDAR\r\n";
         // Unreadable time kept raw (the shared check refuses it); no label.
         assert_eq!(rows[3].1.planned_start.as_deref(), Some("demain"));
         assert_eq!(rows[3].1.label.as_deref(), Some(""));
-        assert_eq!(
-            events(b"BEGIN:VEVENT\n"),
-            Err(Error::Invalid)
-        );
+        assert_eq!(events(b"BEGIN:VEVENT\n"), Err(Error::Invalid));
     }
 
     #[test]

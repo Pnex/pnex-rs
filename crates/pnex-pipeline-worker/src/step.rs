@@ -28,13 +28,27 @@ const STEP_TIMEOUT: Duration = Duration::from_secs(10 * 60);
 /// Any value: identifies the claim of steps among advisory locks.
 const COMPACT_LOCK: i64 = 0x7063_6d70;
 /// Largest result of one step.
-const RESULT_MAX_BYTES: u64 = 4 * 1024 * 1024 * 1024;
+pub(crate) const RESULT_MAX_BYTES: u64 = 4 * 1024 * 1024 * 1024;
 
-/// What a step wrote: a compaction also gives its file's size and hash.
+/// What a step wrote: no byte, no file.
 pub(crate) struct Written {
-    rows: u64,
-    bytes: u64,
-    sha256: Option<String>,
+    pub rows: u64,
+    pub bytes: u64,
+    pub sha256: Option<String>,
+    /// What else the server reads of it: where a slice ended, the entries of
+    /// an archive.
+    pub result: Option<Value>,
+}
+
+impl Written {
+    pub fn of(rows: u64, sink: Sink) -> Self {
+        Written {
+            rows,
+            bytes: sink.bytes,
+            sha256: Some(hex::encode(sink.hash.finalize())),
+            result: None,
+        }
+    }
 }
 
 /// A step the server queued.
@@ -277,7 +291,7 @@ impl Worker {
         };
         sqlx::query(
             "UPDATE pipeline_step_jobs SET state = $2, rows = $3, code = $4, args = $5, \
-               bytes = $7, sha256 = $8, finished_at = now() \
+               bytes = $7, sha256 = $8, result = $9, finished_at = now() \
              WHERE id = $1 AND state = 'running' AND attempts = $6",
         )
         .bind(q.id)
@@ -287,27 +301,26 @@ impl Worker {
         .bind(args)
         .bind(q.attempts)
         .bind(out.as_ref().map(|o| o.bytes as i64))
-        .bind(out.and_then(|o| o.sha256))
+        .bind(out.as_ref().and_then(|o| o.sha256.clone()))
+        .bind(out.and_then(|o| o.result))
         .execute(&self.pool)
         .await?;
         Ok(())
     }
 
     /// A call: the staged `input` read whole, run in the sandbox, its rows written.
-    async fn call_rows(&self, q: &Queued) -> Result<u64, Failure> {
+    async fn call_rows(&self, q: &Queued) -> Result<Written, Failure> {
         let ctx = SessionContext::new();
         let mut input = Vec::new();
-        if let Some(key) = q.staged.get("input").and_then(Value::as_str) {
+        let files = self.staged(q, "input");
+        if !files.is_empty() {
             let bucket = &self.config.s3_bucket;
             let url = format!("s3://{bucket}")
                 .parse::<url::Url>()
                 .map_err(Failure::storage)?;
             ctx.register_object_store(&url, self.store.clone());
             input = ctx
-                .read_parquet(
-                    format!("s3://{bucket}/{key}"),
-                    ParquetReadOptions::default(),
-                )
+                .read_parquet(files, ParquetReadOptions::default())
                 .await
                 .map_err(Failure::storage)?
                 .collect()
@@ -322,7 +335,12 @@ impl Worker {
                 Failure::new(err_codes::PIPELINE_SQL_INVALID, json!({ "reason": reason }))
             })?;
         let Some(first) = out.first() else {
-            return Ok(0);
+            return Ok(Written {
+                rows: 0,
+                bytes: 0,
+                sha256: None,
+                result: None,
+            });
         };
         let properties = WriterProperties::builder()
             .set_compression(Compression::ZSTD(ZstdLevel::default()))
@@ -340,20 +358,30 @@ impl Worker {
             writer.write(b).await.map_err(Failure::storage)?;
         }
         writer.finish().await.map_err(Failure::storage)?;
-        Ok(rows)
+        Ok(Written::of(rows, writer.into_inner()))
     }
 
     async fn step_rows(&self, q: &Queued) -> Result<Written, Failure> {
-        let rows = match q.kind.as_str() {
-            "compact" => return self.compact(q).await,
-            "call" => self.call_rows(q).await?,
-            _ => self.sql_rows(q).await?,
-        };
-        Ok(Written {
-            rows,
-            bytes: 0,
-            sha256: None,
-        })
+        match q.kind.as_str() {
+            "compact" => self.compact(q).await,
+            "call" => self.call_rows(q).await,
+            "read" => self.read_rows(q).await,
+            "unpack" => self.unpack_entries(q).await,
+            _ => self.sql_rows(q).await,
+        }
+    }
+
+    /// The files staged under `alias`.
+    fn staged(&self, q: &Queued, alias: &str) -> Vec<String> {
+        let bucket = &self.config.s3_bucket;
+        q.staged
+            .get(alias)
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .map(|key| format!("s3://{bucket}/{key}"))
+            .collect()
     }
 
     /// A batch of a compaction (D1116): its files read as one table, sorted by
@@ -418,15 +446,10 @@ impl Worker {
             }
             return Err(f);
         }
-        let sink = writer.into_inner();
-        Ok(Written {
-            rows,
-            bytes: sink.bytes,
-            sha256: Some(hex::encode(sink.hash.finalize())),
-        })
+        Ok(Written::of(rows, writer.into_inner()))
     }
 
-    async fn sql_rows(&self, q: &Queued) -> Result<u64, Failure> {
+    async fn sql_rows(&self, q: &Queued) -> Result<Written, Failure> {
         let mut inputs = Vec::new();
         for (alias, name) in &q.tables {
             let name = name.as_str().unwrap_or_default();
@@ -436,14 +459,9 @@ impl Worker {
             .session(q.org_id, &inputs, engine::Joins::Hash)
             .await
             .map_err(Failure::storage)?;
-        let bucket = &self.config.s3_bucket;
-        for (alias, key) in &q.staged {
-            let key = key.as_str().unwrap_or_default();
+        for alias in q.staged.keys() {
             let frame = ctx
-                .read_parquet(
-                    format!("s3://{bucket}/{key}"),
-                    ParquetReadOptions::default(),
-                )
+                .read_parquet(self.staged(q, alias), ParquetReadOptions::default())
                 .await
                 .map_err(Failure::storage)?;
             ctx.register_table(alias.as_str(), frame.into_view())
@@ -487,7 +505,7 @@ impl Worker {
             }
             return Err(f);
         }
-        Ok(rows)
+        Ok(Written::of(rows, writer.into_inner()))
     }
 }
 

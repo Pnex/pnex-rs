@@ -451,6 +451,23 @@ pub async fn rewrite_without(
     })
 }
 
+/// The columns of a file, from its footer.
+pub async fn schema(
+    store: &S3Store,
+    key: &str,
+    size: u64,
+) -> ParquetResult<arrow_schema::SchemaRef> {
+    let reader = S3Reader {
+        store: store.clone(),
+        key: key.to_string(),
+        size,
+    };
+    Ok(ParquetRecordBatchStreamBuilder::new(reader)
+        .await?
+        .schema()
+        .clone())
+}
+
 /// The batches of a file, in a stream.
 pub async fn batches(
     store: &S3Store,

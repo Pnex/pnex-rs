@@ -3,7 +3,6 @@
 //! local disk. A collection cut by the network or a restart goes on from the
 //! last part kept, when the source allows it.
 
-use std::io::{Read, Seek, SeekFrom};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -32,6 +31,10 @@ const PROGRESS: u64 = 1024 * 1024;
 /// Times a collection starts again from zero: a source that changed, or that
 /// refuses ranges.
 const RESTARTS_MAX: u32 = 2;
+/// Hosts one request may be sent on to.
+const HOPS_MAX: u32 = 5;
+/// How long a worker may wait for its turn with a signed address.
+const SIGNED_FOR: Duration = Duration::from_secs(6 * 3600);
 /// An object nobody holds any more is removed after this many hours.
 // shortcut: also bounds a run that still reads a finished object, tie it to the run's row once one may last over 2 days.
 const ABANDONED_HOURS: i32 = 48;
@@ -141,89 +144,23 @@ impl RawFile {
             .map_err(std::io::Error::other)
     }
 
-    pub fn reader(self: &Arc<Self>) -> RawReader {
-        RawReader {
-            file: self.clone(),
-            at: 0,
-            held: Bytes::new(),
-            held_at: 0,
-            ahead: READ_FIRST,
-        }
-    }
-}
-
-const READ_FIRST: u64 = 256 * 1024;
-const READ_MOST: u64 = 8 * 1024 * 1024;
-
-/// Reads a raw file by ranges, larger as the reading goes on in a line. For
-/// blocking threads only.
-pub struct RawReader {
-    file: Arc<RawFile>,
-    at: u64,
-    held: Bytes,
-    held_at: u64,
-    ahead: u64,
-}
-
-impl Read for RawReader {
-    fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
-        if self.at >= self.file.len || out.is_empty() {
-            return Ok(0);
-        }
-        let held_end = self.held_at + self.held.len() as u64;
-        if self.at < self.held_at || self.at >= held_end {
-            self.ahead = if self.at == held_end {
-                (self.ahead * 2).min(READ_MOST)
-            } else {
-                READ_FIRST
-            };
-            self.held = self.file.range_blocking(self.at, self.ahead)?;
-            self.held_at = self.at;
-        }
-        let from = (self.at - self.held_at) as usize;
-        let n = out.len().min(self.held.len() - from);
-        out[..n].copy_from_slice(&self.held[from..from + n]);
-        self.at += n as u64;
-        Ok(n)
-    }
-}
-
-impl Seek for RawReader {
-    fn seek(&mut self, to: SeekFrom) -> std::io::Result<u64> {
-        let at = match to {
-            SeekFrom::Start(n) => Some(n),
-            SeekFrom::End(n) => self.file.len.checked_add_signed(n),
-            SeekFrom::Current(n) => self.at.checked_add_signed(n),
-        };
-        self.at = at.ok_or_else(|| std::io::Error::from(std::io::ErrorKind::InvalidInput))?;
-        Ok(self.at)
-    }
-}
-
-/// A Parquet file is read by its footer, then the ranges of the columns asked.
-pub struct RawChunks(pub Arc<RawFile>);
-
-impl parquet::file::reader::Length for RawChunks {
-    fn len(&self) -> u64 {
-        self.0.len
-    }
-}
-
-impl parquet::file::reader::ChunkReader for RawChunks {
-    type T = RawReader;
-
-    fn get_read(&self, start: u64) -> parquet::errors::Result<RawReader> {
-        let mut r = self.0.reader();
-        r.at = start;
-        Ok(r)
+    /// The bytes each of its objects holds.
+    pub fn places(&self) -> impl Iterator<Item = std::ops::Range<u64>> + '_ {
+        (0..self.len.div_ceil(self.part_bytes)).map(|n| {
+            let start = n * self.part_bytes;
+            start..self.len.min(start + self.part_bytes)
+        })
     }
 
-    fn get_bytes(&self, start: u64, length: usize) -> parquet::errors::Result<Bytes> {
-        let got = self.0.range_blocking(start, length as u64)?;
-        if got.len() != length {
-            return Err(parquet::errors::ParquetError::EOF("raw file".into()));
-        }
-        Ok(got)
+    /// An address that reads the object starting at `from`, and nothing else
+    /// (D1310).
+    pub async fn signed(&self, from: u64) -> Result<String, Failure> {
+        let key = part_key(self.zone.org, self.id, (from / self.part_bytes) as usize);
+        self.zone
+            .store
+            .signed_read(&key, SIGNED_FOR)
+            .await
+            .map_err(storage)
     }
 }
 
@@ -430,7 +367,7 @@ impl Collector {
 
     pub async fn finish(mut self) -> Result<Blob, Failure> {
         if self.id.is_none() && self.buf.len() <= IN_MEMORY {
-            return Ok(Blob::Mem(std::mem::take(&mut self.buf)));
+            return Ok(Blob::Mem(std::mem::take(&mut self.buf).into()));
         }
         if !self.buf.is_empty() {
             self.store_part().await?;
@@ -578,19 +515,22 @@ fn content_range(h: &header::HeaderMap) -> Option<(u64, Option<u64>)> {
 }
 
 /// Reads the answer to `send` whole. `resumable`: the same request may be sent
-/// again (a GET), so a cut goes on from where it was. `None`: a 404.
+/// again (a GET), so a cut goes on from where it was. `hop`: the request to
+/// another host the source sends to, `None` when it may not be followed.
+/// `None`: a 404.
 pub async fn collect(
     zone: Option<&Zone>,
     url: &reqwest::Url,
     max: u64,
     resumable: bool,
     send: impl Fn() -> reqwest::RequestBuilder,
+    hop: impl Fn(reqwest::Url) -> Option<reqwest::RequestBuilder>,
 ) -> Result<Option<Blob>, Failure> {
     let mut c = Collector::new(zone, url.as_str(), max);
     if resumable {
         c.take_over().await?;
     }
-    match pull(&mut c, url, max, resumable, send).await {
+    match pull(&mut c, url, max, resumable, send, hop).await {
         Ok(true) => c.finish().await.map(Some),
         Ok(false) => {
             c.give_up(false).await;
@@ -609,6 +549,7 @@ async fn pull(
     max: u64,
     resumable: bool,
     send: impl Fn() -> reqwest::RequestBuilder,
+    hop: impl Fn(reqwest::Url) -> Option<reqwest::RequestBuilder>,
 ) -> Result<bool, Failure> {
     let unreachable = || fail("unreachable", json!({ "url": url.as_str() }));
     let (mut cuts, mut restarts, mut mark) = (0u32, 0u32, c.len());
@@ -629,14 +570,9 @@ async fn pull(
             c.beat().await?;
         }
         let from = c.len();
-        let mut req = send();
         if from > 0 {
             match &c.validator {
-                Some(v) => {
-                    req = req
-                        .header(header::RANGE, format!("bytes={from}-"))
-                        .header(header::IF_RANGE, v);
-                }
+                Some(_) => {}
                 None => {
                     restarts += 1;
                     if restarts > RESTARTS_MAX {
@@ -646,7 +582,27 @@ async fn pull(
                 }
             }
         }
-        let mut resp = match req.send().await {
+        let asked = |req: reqwest::RequestBuilder| match &c.validator {
+            Some(v) if c.len() > 0 => req
+                .header(header::RANGE, format!("bytes={}-", c.len()))
+                .header(header::IF_RANGE, v),
+            _ => req,
+        };
+        let answer = async {
+            let mut resp = asked(send()).send().await?;
+            for _ in 0..HOPS_MAX {
+                let next = resp
+                    .headers()
+                    .get(header::LOCATION)
+                    .filter(|_| resp.status().is_redirection())
+                    .and_then(|l| resp.url().join(l.to_str().ok()?).ok())
+                    .and_then(&hop);
+                let Some(next) = next else { break };
+                resp = asked(next).send().await?;
+            }
+            Ok::<_, reqwest::Error>(resp)
+        };
+        let mut resp = match answer.await {
             Ok(r) => r,
             Err(e) => {
                 tracing::info!(url = %url, error = %e.without_url(), "pipeline source unreachable");

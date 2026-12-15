@@ -33,6 +33,9 @@ sqlx = { version = "0.9", default-features = false, features = [
   "uuid",
   "json",
 ] }
+pnex-pipeline-read = { path = "../pnex-pipeline-read" }
+# The client object_store links: reads the signed addresses of raw files (D1310).
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots"] }
 pnex-core = { workspace = true, features = ["tz", "starlark"] }
 chrono = { workspace = true }
 serde-saphyr = "2"
