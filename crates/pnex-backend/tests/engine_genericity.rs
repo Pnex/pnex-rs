@@ -17,6 +17,10 @@ const ENGINE_WORDS: &[(&str, &str)] = &[
     ("watch", "a site's reserved path (/watch) in the browser agent"),
     ("before", "the journal's before/after documents"),
     (
+        "records",
+        "a usual name of the list of rows in a JSON answer (OpenAPI import, D1280)",
+    ),
+    (
         "finding",
         "result of a watch check, ok | unknown | finding (partners.md D426)",
     ),
