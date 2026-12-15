@@ -141,7 +141,7 @@ pub fn parse(raw: &[u8], truncated_raw: bool, own: &[String], fallback_id: &str)
                 .text_contents()
                 .map(str::to_string)
                 .or_else(|| std::str::from_utf8(p.contents()).ok().map(str::to_string))?;
-            crate::services::time_ranges::import::invitation(&text)
+            pnex_core::ical::invitation(&text)
         });
     let in_reply_to = msg
         .in_reply_to()

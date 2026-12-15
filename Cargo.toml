@@ -4,6 +4,7 @@ members = [
     "crates/pnex-core",
     "crates/pnex-api-contract",
     "crates/pnex-backend",
+    "crates/pnex-pipeline-read",
     "crates/pnex-backend/migration",
     "crates/pnex-frontend",
     "crates/pnex-firmware-builder",

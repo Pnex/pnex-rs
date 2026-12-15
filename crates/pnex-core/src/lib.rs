@@ -189,6 +189,8 @@ pub mod datasets;
 /// Agent environments (agents.md D702, D704).
 pub mod environments;
 pub mod governance;
+#[cfg(feature = "tz")]
+pub mod ical;
 /// OCI image registries (agents.md D703).
 pub mod image_registries;
 /// Media files sent in parts (pipelines.md §3.12).

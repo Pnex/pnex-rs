@@ -1,0 +1,20 @@
+[package]
+name = "pnex-pipeline-read"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Format readers of the pipelines' `read` step: a file into typed rows, as a stream (D939, D1299)"
+
+[dependencies]
+pnex-core = { workspace = true, features = ["tz", "doc-extract"] }
+arrow-array = "59"
+arrow-cast = { version = "59", default-features = false }
+arrow-schema = "59"
+parquet = { version = "59", default-features = false, features = ["arrow", "snap", "zstd"] }
+bytes = "1"
+chrono = { workspace = true }
+csv = "1"
+flate2 = "1"
+scraper = "0.29"
+serde_json = "1"

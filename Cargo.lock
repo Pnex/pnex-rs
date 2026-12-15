@@ -10028,6 +10028,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "pnex-pipeline-read"
+version = "0.3.0"
+dependencies = [
+ "arrow-array 59.3.3",
+ "arrow-cast 59.3.3",
+ "arrow-schema 59.3.3",
+ "bytes",
+ "chrono",
+ "csv",
+ "flate2",
+ "parquet",
+ "pnex-core",
+ "scraper 0.29.0",
+ "serde_json",
+]
+
+[[package]]
 name = "pnex-pipeline-worker"
 version = "0.3.0"
 dependencies = [
