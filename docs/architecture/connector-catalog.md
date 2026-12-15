@@ -307,7 +307,7 @@ Spécifications non lues : 9 sur 2 484 (6 ne sont pas de l'OpenAPI, 1 n'est pas 
 
 ### 7.2 Suite
 
-1. Vérifier la licence du texte de chaque spécification avant un push. Les packs copient les noms et descriptions des éditeurs. `scripts/connectors.py fetch` puis `generate` recrée les packs.
+1. Vérifier la licence des descriptions des packs générés. Les packs copient les descriptions des éditeurs. Si une licence l'exige, reformuler la description. La structure (routes, paramètres, types, pagination) sert l'interopérabilité et ne demande pas cette passe.
 2. Choisir comment une org reçoit un pack généré. Le serveur recopie tous les packs livrés à chaque liste (`packs::shipped`), donc des milliers de packs ne peuvent pas y entrer tels quels. Proposition : l'org importe un service depuis l'inventaire.
 3. Lancer les tests unitaires de l'import.
 4. Coder D1283 et D1284 (page suivante par URL, `$` dans un paramètre).
