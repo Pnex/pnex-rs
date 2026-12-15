@@ -46,9 +46,9 @@ queries:
       - { name: postcode, type: text, optional: true, description: "Postcode of a site with employees." }
       - { name: city, type: text, optional: true, description: "City of a site with employees." }
     sql: |
-      -- The cleaned name is written again at each place it is compared, so that it stays a
-      -- constant: joining it as a row makes the engine hold millions of companies in memory.
       WITH near AS (
+        -- The cleaned name is written again at each place it is compared, so that it stays a
+        -- constant: joining it as a row makes the engine hold millions of companies in memory.
         -- A cheap first pass: only the few names left are cleaned and compared.
         SELECT siren, name, usual_name, acronym, legal_form, naf, size, headcount_band, created_on
         FROM sirene_companies
