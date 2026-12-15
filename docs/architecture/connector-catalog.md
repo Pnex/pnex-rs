@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Roadmap** | P2.55 |
-| **Statut** | Inventaire et mesures faits le 2026-12-15. Aucun code. D1280–D1288 sont proposées et attendent Shan (§7). |
+| **Statut** | Inventaire, import et génération faits le 2026-12-15. Rien n'est testé contre un vrai service (§7.1). D1280–D1282 sont codées. D1283–D1288 sont proposées. |
 | **Repose sur** | `pipelines.md` §3.10 (connecteurs, requêtes nommées, D1160–D1170, D1232–D1239), `catalog.md` D1199 (OAuth2, stockages) |
 | **Inventaire** | `connectors/inventory.csv` |
 
@@ -137,10 +137,12 @@ Règles de conversion :
 | `servers[0]` | Hôte et `base_path` du connecteur |
 | `securitySchemes` | `auth` du connecteur, jamais un secret |
 | Paramètre de chemin ou d'URL | Paramètre typé (`enum` → `choice`, `date` → `date`, `uuid` → `uuid`) |
-| Corps JSON | Un paramètre par propriété de premier niveau, `json` pour un objet ou un tableau |
+| Corps JSON, toutes les propriétés obligatoires | Un paramètre par propriété |
+| Corps JSON avec une propriété facultative | Un seul paramètre `body` de type `json`. Une propriété absente partirait sinon en `null` |
 | `page` et `per_page`, `offset` et `limit`, curseur | `paging`, avec `size` et `pages` en paramètres |
 | Réponse avec un seul tableau | `records` |
-| Réponse avec plusieurs tableaux | Refus, la sélection donne `records` |
+| Réponse avec plusieurs tableaux, sans nom connu | Une seule ligne, le corps entier |
+| Page qui commence à 0 | Pas de pagination : PNeX compte depuis 1 et perdrait la première page |
 | Étiquette de l'opération (`tags`) | `folder` |
 
 Une spécification ment parfois : celle de GitHub annonce l'en-tête `Link`, celle de GitLab ne l'annonce pas, alors que GitLab l'envoie. La sélection peut donc corriger `paging` et `records`, et seul le test contre un vrai serveur fait foi.
@@ -226,11 +228,12 @@ Dossier de travail :
 ```text
 connectors/
   inventory.csv              # every service, its spec, its status
+  packs/                     # written by the script, one pack per spec
+  .cache/                    # the specs, out of git
   <service>/
-    selection.yaml           # operations kept, French names, folder, corrections
     compose.yaml             # the real server, image pinned by digest
-    check.yaml               # seed calls, then requests and the rows expected
-crates/pnex-backend/packs/<service>.yaml   # written by the import, shipped
+    seed.sh                  # creates rows, prints the secret
+scripts/connectors.py        # fetch, then generate
 ```
 
 Colonnes de `inventory.csv` :
@@ -240,9 +243,11 @@ Colonnes de `inventory.csv` :
 | `service` | Nom affiché |
 | `listed_by` | Sources qui le citent : `n8n`, `activepieces`, `airbyte`, `apis.guru` |
 | `spec_origin`, `spec` | `official`, `official index` ou `apis.guru`, et l'adresse |
-| `specs`, `operations` | Spécifications lues et opérations comptées |
-| `fits_pct` | Part des opérations que la forme actuelle accepte |
-| `auth` | Authentifications déclarées |
+| `specs` | Spécifications lues sur spécifications connues |
+| `operations`, `imported` | Opérations comptées, opérations converties |
+| `first_page_only` | Listes dont PNeX ne sait lire que la première page |
+| `refused` | Opérations refusées, par motif |
+| `auth`, `auth_missing` | Authentifications déclarées, et ce qui manque à PNeX |
 | `local_image` | Image du serveur, si elle existe |
 | `status` | Statut de §3.5 |
 
@@ -266,18 +271,53 @@ Seconde vague, avec une spécification et une image : Metabase, Baserow, OpenPro
 
 ## 7. Reste à faire
 
-Ordre proposé :
+### 7.1 Fait et pas fait
 
-1. **CO0** : fonction d'import et sélection, avec GitLab comme témoin. L'import doit retrouver les 12 requêtes écrites à la main.
-2. **CO1** : banc commun (`compose.yaml`, `check.yaml`, job CI), puis Forgejo, Grafana, Keycloak, CKAN et GitLab.
-3. **CO2** : D1283 et D1284, puis NetBox et pygeoapi.
-4. **CO3** : D1285, D1286 et D1287, puis Zulip et Qdrant.
-5. **CO4** : bouton « Importer une spécification » dans Requêtes nommées, pour une org.
+Choix de Shan (2026-12-15) : convertir et générer d'abord, tester plus tard.
 
-Questions ouvertes :
+| Sujet | État |
+|---|---|
+| Inventaire des services | Fait |
+| Import d'une spécification (`pnex_core::openapi_import`) | Écrit et compilé. Ses tests unitaires sont écrits, **jamais lancés** |
+| Génération d'un pack par spécification (`scripts/connectors.py`) | Fait le 2026-12-15 : 648 services sur 1857, un pack par spécification lue (2 253 packs, 66 Mo). Les packs restent hors de git (§7.2) |
+| Taux de conversion par service | 67987 opérations converties sur 84965 (80.0 %). Sur ces requêtes, 3358 listes ne lisent que la première page. Le tableau des refus est au §7.1.1 |
+| Appel d'un vrai service par un pack généré | **Pas fait.** Aucun pack généré n'a joué un appel |
+| Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch | Elles démarrent et se remplissent. PNeX ne les a pas appelées |
+| Packs générés dans l'application | **Pas fait.** Le serveur ne les charge pas (§7.2) |
+| Écarts E1 à E6 du moteur (§3.2) | Pas fait |
+| Sélection par service, noms français | Pas fait |
 
-- **Q-CO1** : l'import sert-il d'abord les packs livrés, ou une org dans l'UI ? Proposition : les packs d'abord, avec la même fonction.
+#### 7.1.1 Refus par motif
+
+| Motif | Opérations | Raison |
+|---|---|---|
+| `path` | 9 171 | Chemin hors de la forme d'une requête. Ce sont surtout les routes `/#Action=…` d'AWS, qui exigent aussi une signature que PNeX n'a pas |
+| `header` | 5 905 | En-tête obligatoire sans valeur fixe |
+| `answer:not_json` | 814 | Réponse qui n'est pas du JSON |
+| `body:form`, `body:file`, `body:other` | 896 | Corps de formulaire, fichier ou autre format (D1285) |
+| `query` | 102 | Nom de paramètre que PNeX refuse, par exemple `$filter` (D1284) |
+| `body:on_get` | 62 | Corps sur un `GET` |
+| `form:request.headers invalid` | 28 | En-tête fixe que PNeX interdit |
+
+Authentifications que PNeX n'a pas : OAuth2 avec consentement pour 44 services, clé dans l'URL pour 46 services. Leurs requêtes sont générées, mais leur connecteur ne peut pas se connecter.
+
+Spécifications non lues : 9 sur 2 484 (6 ne sont pas de l'OpenAPI, 1 n'est pas un YAML valide, 2 packs ne se relisent pas).
+
+**Attention :** un statut `generated` dit seulement que la spécification se convertit. Une pagination ou un pointeur de lignes peut être faux tant qu'un vrai serveur n'a pas répondu.
+
+### 7.2 Suite
+
+1. Choisir où vivent les packs générés. Ils restent hors de git : 66 Mo, et le texte des éditeurs. `scripts/connectors.py fetch` puis `generate` les recrée.
+2. Choisir comment une org reçoit un pack généré. Le serveur recopie tous les packs livrés à chaque liste (`packs::shipped`), donc des milliers de packs ne peuvent pas y entrer tels quels. Proposition : l'org importe un service depuis l'inventaire.
+3. Lancer les tests unitaires de l'import.
+4. Coder D1283 et D1284 (page suivante par URL, `$` dans un paramètre).
+5. Jouer les six piles locales, puis passer leurs services à `verified`.
+6. Coder D1285, D1286 et D1287.
+
+### 7.3 Questions ouvertes
+
+- **Q-CO1** : une org importe-t-elle un service depuis l'inventaire (proposition du §7.2) ?
 - **Q-CO2** : un membre peut-il jouer un `POST` déclaré en lecture (D1286) ? Une déclaration fausse lui donne une écriture.
 - **Q-CO3** : faut-il avancer OAuth2 avec consentement (E6) ? Sans lui, Google et Microsoft restent fermés.
 
-Non vérifié : les spécifications officielles de Mattermost, OpenAI et Twilio n'ont pas pu être lues. Aucune image n'a été lancée.
+Une page suivante donnée par un lien porte l'adresse que le serveur se connaît. Un serveur mal configuré donne un autre hôte, et PNeX refuse ce lien. Constaté sur Forgejo (`ROOT_URL`).

@@ -1,0 +1,8 @@
+# The real server behind the `gotify` checks (connector-catalog.md §3.5). Throwaway data.
+name: pnex-connector-gotify
+services:
+  server:
+    image: gotify/server@sha256:0d136716127ca81f2ffd451b9aaf98c3e9e335e50c0c16d5a49180b5a40468eb
+    ports: ["127.0.0.1:18104:80"]
+    environment:
+      GOTIFY_DEFAULTUSER_PASS: pnex-pnex

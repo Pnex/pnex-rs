@@ -75,3 +75,5 @@ scw-regsecert.yaml
 .vale/styles/*
 !.vale/styles/FR/
 !.vale/styles/Human/
+/connectors/.cache/
+/connectors/packs/

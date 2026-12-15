@@ -72,7 +72,7 @@ pub(crate) fn pointer_ok(p: &str) -> bool {
     p.is_empty() || (p.starts_with('/') && p.len() <= 500)
 }
 
-fn param_ok(p: &str) -> bool {
+pub(crate) fn param_ok(p: &str) -> bool {
     !p.is_empty()
         && p.len() <= 100
         && p.chars()

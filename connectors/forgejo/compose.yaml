@@ -1,0 +1,16 @@
+# The real server behind the `forgejo` checks (connector-catalog.md §3.5). Throwaway data.
+name: pnex-connector-forgejo
+services:
+  server:
+    image: codeberg.org/forgejo/forgejo@sha256:d05b9e587f02a746784d42c815c486b1d4f138646128f990a841833f513fe088
+    ports: ["127.0.0.1:18101:3000"]
+    environment:
+      # Its links to the next page carry this address, and PNeX refuses another host.
+      FORGEJO__server__ROOT_URL: http://127.0.0.1:18101/
+      FORGEJO__security__INSTALL_LOCK: "true"
+      FORGEJO__database__DB_TYPE: sqlite3
+      FORGEJO__log__LEVEL: Warn
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/healthz"]
+      interval: 2s
+      retries: 60

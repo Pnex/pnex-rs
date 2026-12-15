@@ -1,0 +1,243 @@
+use super::*;
+
+fn doc(paths: Value) -> Value {
+    json!({
+        "openapi": "3.0.0",
+        "info": {"title": "Forge"},
+        "servers": [{"url": "https://{host}/api/v1", "variables": {"host": {"default": "forge.example.org"}}}],
+        "components": {
+            "securitySchemes": {
+                "consent": {"type": "oauth2", "flows": {"authorizationCode": {}}},
+                "token": {"type": "apiKey", "in": "header", "name": "X-Token"}
+            },
+            "schemas": {
+                "Base": {"type": "object", "properties": {"id": {"type": "integer"}}},
+                "Page": {"allOf": [{"$ref": "#/components/schemas/Base"}, {"properties": {
+                    "items": {"type": "array", "items": {}},
+                    "nextPageToken": {"type": "string"}
+                }}]}
+            }
+        },
+        "paths": paths
+    })
+}
+
+fn one(paths: Value) -> Converted {
+    let out = import(&doc(paths), "forge").unwrap();
+    assert!(out.refused.is_empty(), "{:?}", out.refused);
+    out.requests.into_iter().next().unwrap()
+}
+
+fn refused(paths: Value) -> String {
+    let out = import(&doc(paths), "forge").unwrap();
+    assert!(out.requests.is_empty());
+    out.refused[0].reason.clone()
+}
+
+fn q(name: &str, schema: Value) -> Value {
+    json!({"name": name, "in": "query", "schema": schema})
+}
+
+fn list() -> Value {
+    json!({"200": {"content": {"application/json": {"schema": {"type": "array", "items": {}}}}}})
+}
+
+#[test]
+fn the_connector_takes_the_host_and_the_way_to_sign_in() {
+    let out = import(&doc(json!({})), "forge").unwrap();
+    let rest = out.connector.rest.unwrap();
+    assert_eq!(out.connector.host, "forge.example.org");
+    assert_eq!((out.connector.port, out.connector.tls), (443, true));
+    assert_eq!(rest.base_path, "/api/v1");
+    assert_eq!(
+        (rest.auth, rest.header_name.as_str()),
+        (RestAuth::Header, "X-Token")
+    );
+    assert_eq!(out.auth_missing, None);
+
+    let old = json!({
+        "swagger": "2.0", "host": "a.example.org", "basePath": "/v2", "paths": {},
+        "securityDefinitions": {"key": {"type": "apiKey", "in": "query", "name": "key"}}
+    });
+    let out = import(&old, "a").unwrap();
+    assert_eq!(out.connector.host, "a.example.org");
+    assert_eq!(out.auth_missing.as_deref(), Some("key_in_url"));
+    assert!(import(&json!({"paths": {}}), "x").is_none());
+}
+
+#[test]
+fn a_list_gets_typed_parameters_and_its_paging() {
+    let c = one(json!({"/repos/{repoId}/issues": {
+        "parameters": [{"name": "repoId", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "get": {
+            "operationId": "listRepoIssues", "summary": "List issues", "tags": ["Issues/Open"],
+            "parameters": [
+                q("state", json!({"type": "string", "enum": ["open", "closed"]})),
+                q("since", json!({"type": "string", "format": "date-time"})),
+                q("page", json!({"type": "integer"})),
+                q("per_page", json!({"type": "integer", "maximum": 30}))
+            ],
+            "responses": list()
+        }
+    }}));
+    let q = &c.query;
+    assert_eq!(
+        (q.key.as_str(), q.name.as_str()),
+        ("list_repo_issues", "List issues")
+    );
+    assert_eq!(q.folder, "Forge/Issues Open");
+    let r = q.request.as_ref().unwrap();
+    assert_eq!(r.path, "/repos/{{repo_id}}/issues");
+    assert_eq!(r.query["state"], "{{state}}");
+    assert!(!r.query.contains_key("page") && !r.query.contains_key("per_page"));
+    let kinds: Vec<_> = q
+        .params
+        .iter()
+        .map(|p| (p.name.as_str(), p.kind, p.optional))
+        .collect();
+    assert_eq!(
+        kinds,
+        [
+            ("repo_id", ParamKind::Text, false),
+            ("state", ParamKind::Choice, true),
+            ("since", ParamKind::Timestamp, true),
+            ("size", ParamKind::Integer, false),
+            ("pages", ParamKind::Integer, false),
+        ]
+    );
+    assert_eq!(
+        q.params[3].default,
+        Some(json!(30)),
+        "never past the maximum"
+    );
+    let p = q.paging.as_ref().unwrap();
+    assert_eq!((p.paging, p.page_param.as_str()), (Paging::Page, "page"));
+    assert!(!c.first_page_only);
+    // The request plays: page two asks for what the service documents.
+    let given = json!({"repo_id": "a/b", "state": "open"});
+    let call = q.call(given.as_object().unwrap(), None).unwrap();
+    assert_eq!(call.read.path, "/repos/a%2Fb/issues");
+    let sent = call.read.page_params(1, None);
+    for pair in [("page", "2"), ("per_page", "30"), ("state", "open")] {
+        assert!(sent.contains(&(pair.0.into(), pair.1.into())), "{sent:?}");
+    }
+}
+
+#[test]
+fn a_cursor_and_its_rows_are_found_through_references() {
+    let answer = json!({"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Page"}}}}});
+    let c = one(json!({"/things": {"get": {
+        "parameters": [q("pageToken", json!({"type": "string"}))], "responses": answer
+    }}}));
+    let p = c.query.paging.as_ref().unwrap();
+    assert_eq!(
+        (p.paging, p.cursor_param.as_str()),
+        (Paging::Cursor, "pageToken")
+    );
+    assert_eq!(p.cursor_pointer, "/nextPageToken");
+    assert_eq!(c.query.records, "/items");
+    assert_eq!(c.query.key, "get_things");
+}
+
+#[test]
+fn pages_counted_from_zero_are_not_guessed() {
+    let c = one(json!({"/things": {"get": {
+        "parameters": [q("page", json!({"type": "integer", "default": 0}))], "responses": list()
+    }}}));
+    assert!(c.query.paging.is_none() && c.first_page_only);
+    assert!(c.query.request.unwrap().query.contains_key("page"));
+}
+
+#[test]
+fn a_single_object_with_a_list_is_one_row() {
+    let schema =
+        json!({"properties": {"id": {}, "title": {}, "labels": {"type": "array", "items": {}}}});
+    let answer = json!({"200": {"content": {"application/json": {"schema": schema}}}});
+    let c = one(json!({"/issues/{id}": {"get": {"responses": answer}}}));
+    assert_eq!(c.query.records, "");
+    assert!(c.query.paging.is_none());
+}
+
+#[test]
+fn a_body_never_sends_null_for_what_was_not_given() {
+    let body = |required: Value| {
+        json!({"content": {"application/json": {"schema": {
+        "required": required,
+        "properties": {"title": {"type": "string"}, "labels": {"type": "array", "items": {}}}
+    }}}, "required": true})
+    };
+    let c = one(json!({"/a": {"post": {"requestBody": body(json!(["title", "labels"]))}}}));
+    let r = c.query.request.unwrap();
+    assert_eq!(
+        r.body,
+        Some(json!({"title": "{{title}}", "labels": "{{labels}}"}))
+    );
+    assert_eq!(c.query.mode, QueryMode::Write);
+
+    let c = one(json!({"/a": {"post": {"requestBody": body(json!(["title"]))}}}));
+    assert_eq!(
+        c.query.request.as_ref().unwrap().body,
+        Some(json!("{{body}}"))
+    );
+    assert_eq!(
+        c.query.params[0].description,
+        "JSON body. Required: title. Optional: labels."
+    );
+    let given = json!({"body": {"title": "T"}});
+    let call = c.query.call(given.as_object().unwrap(), None).unwrap();
+    assert_eq!(call.body, Some(json!({"title": "T"})));
+}
+
+#[test]
+fn what_cannot_be_written_says_why() {
+    let form = json!({"required": true, "content": {"application/x-www-form-urlencoded": {}}});
+    assert_eq!(
+        refused(json!({"/a": {"post": {"requestBody": form}}})),
+        "body:form"
+    );
+    let pdf = json!({"200": {"content": {"application/pdf": {}}}});
+    assert_eq!(
+        refused(json!({"/a": {"get": {"responses": pdf}}})),
+        "answer:not_json"
+    );
+    assert_eq!(refused(json!({"/a/{+name}": {"get": {}}})), "path");
+    let tenant =
+        json!([{"name": "Tenant", "in": "header", "required": true, "schema": {"type": "string"}}]);
+    assert_eq!(
+        refused(json!({"/a": {"get": {"parameters": tenant}}})),
+        "header:Tenant"
+    );
+    // A header with one value is written in the request.
+    let version = json!([{"name": "Api-Version", "in": "header", "required": true, "schema": {"enum": ["2026-01"]}}]);
+    let c = one(json!({"/a": {"get": {"parameters": version}}}));
+    assert_eq!(c.query.request.unwrap().headers["Api-Version"], "2026-01");
+}
+
+#[test]
+fn too_many_parameters_are_listed_not_lost() {
+    let many: Vec<Value> = (0..20)
+        .map(|i| q(&format!("f{i}"), json!({"type": "string"})))
+        .collect();
+    let c = one(json!({"/a": {"get": {"parameters": many, "responses": list()}}}));
+    assert_eq!(c.query.params.len(), PARAMS_MAX);
+    assert_eq!(c.left_out.len(), 8);
+}
+
+#[test]
+fn a_hostile_document_ends() {
+    let looped = json!({"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Loop"}}}}});
+    let mut d = doc(json!({"/a": {"get": {"responses": looped}}}));
+    d["components"]["schemas"]["Loop"] = json!({"allOf": [{"$ref": "#/components/schemas/Loop"}]});
+    assert_eq!(import(&d, "x").unwrap().requests.len(), 1);
+    d["components"]["schemas"]["Loop"] = json!({"$ref": "#/components/schemas/Loop"});
+    assert_eq!(import(&d, "x").unwrap().requests.len(), 1);
+    // Two branches at each level would double the work each time.
+    let twice = json!({"$ref": "#/components/schemas/Loop"});
+    d["components"]["schemas"]["Loop"] = json!({"allOf": vec![twice; 30]});
+    assert_eq!(import(&d, "x").unwrap().requests.len(), 1);
+    assert!(import(
+        &json!({"openapi": "3.0.0", "paths": {"/a": {"get": 1, "post": null}}}),
+        "x"
+    )
+    .is_some());
+}

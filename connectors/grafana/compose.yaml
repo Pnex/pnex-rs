@@ -1,0 +1,14 @@
+# The real server behind the `grafana` checks (connector-catalog.md §3.5). Throwaway data.
+name: pnex-connector-grafana
+services:
+  server:
+    image: grafana/grafana@sha256:70d9599b186ce287be0d2c5ba9a78acb2e86c1a68c9c41449454d0fc3eeb84e8
+    ports: ["127.0.0.1:18102:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: pnex-pnex
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:3000/api/health"]
+      interval: 2s
+      retries: 60

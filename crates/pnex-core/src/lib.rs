@@ -298,6 +298,7 @@ pub use resources::*;
 
 /// Ontology meta-model (D176–D191): object and link types as data.
 pub mod ontology;
+pub mod openapi_import;
 
 /// Document extraction + chunking of the media library search (doc-search.md).
 pub mod doc_extract;
