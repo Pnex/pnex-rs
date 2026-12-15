@@ -24,13 +24,13 @@ use futures::future::BoxFuture;
 use futures::FutureExt;
 use object_store::aws::{AmazonS3, AmazonS3Builder};
 use object_store::buffered::BufWriter;
+use object_store::ObjectStoreExt;
 use pnex_core::err_codes;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 use sqlx::{PgPool, Row};
 use tokio::io::AsyncWriteExt;
-use uuid::Uuid;
 
 use self::engine::Limits;
 
@@ -169,6 +169,21 @@ impl AsyncFileWriter for Sink {
 }
 
 /// One input as the transform reads it.
+/// The bucket, as the Iceberg tables read it. The server alone writes them.
+#[derive(Debug)]
+struct Bucket(Arc<AmazonS3>);
+
+#[async_trait::async_trait]
+impl pnex_iceberg::Objects for Bucket {
+    async fn get(&self, key: &str) -> Result<Bytes, String> {
+        let read = self.0.get(&key.into()).await.map_err(|e| e.to_string())?;
+        read.bytes().await.map_err(|e| e.to_string())
+    }
+    async fn put(&self, _: &str, _: Bytes) -> Result<(), String> {
+        Err("the worker commits no version".into())
+    }
+}
+
 struct Input {
     alias: String,
     files: Vec<String>,
@@ -276,32 +291,35 @@ impl Worker {
                 json!({ "dataset": name }),
             )
         };
-        let dataset = sqlx::query("SELECT id FROM datasets WHERE org_id = $1 AND name = $2")
-            .bind(org_id)
-            .bind(name)
-            .fetch_optional(&self.pool)
+        let metadata: Option<String> =
+            sqlx::query("SELECT metadata FROM datasets WHERE org_id = $1 AND name = $2")
+                .bind(org_id)
+                .bind(name)
+                .fetch_optional(&self.pool)
+                .await
+                .map_err(db_failure)?
+                .ok_or_else(missing)?
+                .try_get("metadata")
+                .map_err(db_failure)?;
+        let empty = || Failure::new(err_codes::PIPELINE_INPUT_EMPTY, json!({ "dataset": name }));
+        let catalog = pnex_iceberg::Catalog::new(
+            Arc::new(Bucket(self.store.clone())),
+            &self.config.s3_bucket,
+        );
+        let table = catalog
+            .load(&metadata.ok_or_else(empty)?)
             .await
-            .map_err(db_failure)?
-            .ok_or_else(missing)?;
-        let dataset_id: Uuid = dataset.try_get("id").map_err(db_failure)?;
-        let rows = sqlx::query(
-            "SELECT t.id, f.key FROM dataset_view($1, NULL) t \
-             JOIN dataset_files f ON f.transaction_id = t.id \
-             WHERE t.purged_at IS NULL ORDER BY t.seq, f.key",
-        )
-        .bind(dataset_id)
-        .fetch_all(&self.pool)
-        .await
-        .map_err(db_failure)?;
-        if rows.is_empty() {
-            return Err(Failure::new(
-                err_codes::PIPELINE_INPUT_EMPTY,
-                json!({ "dataset": name }),
-            ));
+            .map_err(Failure::storage)?;
+        let files: Vec<String> = match table.snapshot() {
+            Some(now) => catalog.files(&table, now).await.map_err(Failure::storage)?,
+            None => None,
         }
-        let mut files = Vec::new();
-        for r in &rows {
-            files.push(r.try_get::<String, _>("key").map_err(db_failure)?);
+        .ok_or_else(empty)?
+        .into_iter()
+        .map(|f| f.key)
+        .collect();
+        if files.is_empty() {
+            return Err(empty());
         }
         Ok(Input {
             alias: alias.to_string(),

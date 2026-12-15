@@ -916,7 +916,6 @@ pub async fn tick(db: &DatabaseConnection) -> Result<(), DbErr> {
     }
     notify_failed_jobs(db).await?;
     notify_stale(db).await?;
-    crate::services::datasets::compaction::tick(db).await?;
     db.execute_raw(stmt(
         &format!("DELETE FROM data_builds WHERE finished_at < now() - interval '{BUILDS_KEPT}'"),
         vec![],
@@ -936,6 +935,11 @@ pub fn spawn(ctx: &loco_rs::app::AppContext) {
             {
                 if let Err(e) = tick(&db).await {
                     tracing::warn!("build tick failed: {e}");
+                }
+                if let Ok(store) = crate::services::datasets::store_of(&config) {
+                    if let Err(e) = crate::services::datasets::compaction::tick(&db, &store).await {
+                        tracing::warn!("compaction tick failed: {e}");
+                    }
                 }
                 if let Some(mut conn) = crate::services::shared_valkey::conn(&config).await {
                     if let Err(e) = publish_events(&db, &mut conn).await {

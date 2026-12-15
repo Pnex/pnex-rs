@@ -1,51 +1,27 @@
 //! Table compaction (pipelines.md §3.17, D1116–D1118). The small files of a
-//! run of appends are rewritten by the pipeline worker as fewer files, sorted
-//! by the Table's key, holding the same rows. The `data_builds` tick plans one
-//! and commits it once its jobs end; nothing downstream sees it.
+//! Table are rewritten by the pipeline worker as fewer files, sorted by the
+//! Table's key, holding the same rows: an Iceberg `replace`. The `data_builds`
+//! tick plans one and commits it once its jobs end; nothing downstream sees it.
 
-use std::collections::BTreeSet;
+use std::collections::HashSet;
 
 use pnex_core::datasets::{
     DatasetTransaction, COMPACT_MIN_FILES, COMPACT_SMALL_BYTES, COMPACT_TARGET_BYTES,
 };
 use pnex_core::err_codes;
+use pnex_iceberg::{Change, Commit, File};
 use sea_orm::{ConnectionTrait, DatabaseConnection, DbErr, TransactionTrait};
 use serde_json::{json, Value};
 use uuid::Uuid;
 
-use super::{dataset_prefix, get, stmt, transaction_by_id, DatasetError};
+use super::{dataset_prefix, get, stmt, transaction_by_id, versions, DatasetError};
+use crate::services::artifact_store::S3Store;
 
 /// A compaction whose jobs have not all ended by then is given up: while it
 /// is open, erasures of its Table wait.
 const GIVE_UP_AFTER: &str = "1 hour";
 /// Tables looked at per tick before one is planned.
 const CANDIDATES: i64 = 20;
-
-/// A transaction of the view, in commit order.
-#[derive(Debug, Clone)]
-struct ViewTx {
-    seq: i64,
-    /// An append still in storage whose files are all small.
-    eligible: bool,
-    files: Vec<(String, i64)>,
-}
-
-/// The run of consecutive eligible transactions with the most files. A range
-/// never spans another transaction of the view: `seq BETWEEN` would hide it.
-fn best_run(view: &[ViewTx]) -> &[ViewTx] {
-    let (mut best, mut start) = (0..0, 0);
-    let files = |r: &[ViewTx]| r.iter().map(|t| t.files.len()).sum::<usize>();
-    for (i, t) in view.iter().enumerate() {
-        if !t.eligible {
-            start = i + 1;
-            continue;
-        }
-        if files(&view[start..=i]) > files(&view[best.clone()]) {
-            best = start..i + 1;
-        }
-    }
-    &view[best]
-}
 
 /// Files in commit order, cut into batches of at most `target` bytes (a file
 /// alone may pass it).
@@ -65,42 +41,22 @@ fn batches(files: Vec<(String, i64)>, target: i64) -> Vec<Vec<String>> {
     out
 }
 
-/// Opens a compaction of the dataset if a run of at least `min_files` small
-/// files exists. `Ok(None)`: nothing worth it.
+/// Opens a compaction of the dataset if it has at least `min_files` small
+/// files. `Ok(None)`: nothing worth it.
 async fn plan(
     db: &DatabaseConnection,
+    store: &S3Store,
     org_id: i64,
     id: Uuid,
     min_files: i64,
 ) -> Result<Option<Uuid>, DatasetError> {
-    let rows = db
-        .query_all_raw(stmt(
-            &format!(
-                "SELECT t.seq, t.kind = 'append' AND t.purged_at IS NULL \
-                   AND bool_and(f.bytes < {COMPACT_SMALL_BYTES}) AS eligible, \
-                   jsonb_agg(jsonb_build_array(f.key, f.bytes) ORDER BY f.key) AS files \
-                 FROM dataset_view($1, NULL) t JOIN dataset_files f ON f.transaction_id = t.id \
-                 GROUP BY t.seq, t.kind, t.purged_at ORDER BY t.seq"
-            ),
-            vec![id.into()],
-        ))
-        .await?;
-    let mut view = Vec::new();
-    for r in &rows {
-        let files: Vec<(String, i64)> =
-            serde_json::from_value(r.try_get("", "files")?).unwrap_or_default();
-        view.push(ViewTx {
-            seq: r.try_get("", "seq")?,
-            eligible: r.try_get("", "eligible")?,
-            files,
-        });
-    }
-    let run = best_run(&view);
-    let count: usize = run.iter().map(|t| t.files.len()).sum();
-    let (Some(first), Some(last)) = (run.first(), run.last()) else {
-        return Ok(None);
-    };
-    if (count as i64) < min_files.max(2) {
+    let files: Vec<(String, i64)> = versions::files(db, store, id, None)
+        .await?
+        .into_iter()
+        .map(|f| (f.key, f.bytes as i64))
+        .filter(|(_, bytes)| *bytes < COMPACT_SMALL_BYTES)
+        .collect();
+    if (files.len() as i64) < min_files.max(2) {
         return Ok(None);
     }
     let sort: Value = db
@@ -110,15 +66,14 @@ async fn plan(
         ))
         .await?
         .map_or(Ok(Value::Null), |r| r.try_get("", "s"))?;
-    let files = run.iter().flat_map(|t| t.files.clone()).collect();
     let tx = db.begin().await?;
     let Some(opened) = tx
         .query_one_raw(stmt(
-            "INSERT INTO dataset_transactions (org_id, dataset_id, kind, from_seq, to_seq) \
-             VALUES ($1, $2, 'compact', $3, $4) \
+            "INSERT INTO dataset_transactions (org_id, dataset_id, kind) \
+             VALUES ($1, $2, 'compact') \
              ON CONFLICT (dataset_id) WHERE state = 'open' AND kind = 'compact' \
              DO NOTHING RETURNING id",
-            vec![org_id.into(), id.into(), first.seq.into(), last.seq.into()],
+            vec![org_id.into(), id.into()],
         ))
         .await?
     else {
@@ -144,9 +99,10 @@ async fn plan(
     Ok(Some(compaction))
 }
 
-/// « Compact now » (D1117): any run of two small files or more, at once.
+/// « Compact now » (D1117): two small files or more, at once.
 pub async fn request(
     db: &DatabaseConnection,
+    store: &S3Store,
     org_id: i64,
     id: Uuid,
 ) -> Result<DatasetTransaction, DatasetError> {
@@ -154,7 +110,7 @@ pub async fn request(
     if erasure_pending(db, id).await? {
         return Err(DatasetError::ErasurePending);
     }
-    match plan(db, org_id, id, 2).await? {
+    match plan(db, store, org_id, id, 2).await? {
         Some(compaction) => transaction_by_id(db, compaction).await,
         None => Err(DatasetError::CompactionNotNeeded),
     }
@@ -162,7 +118,7 @@ pub async fn request(
 
 /// The view must not change under an erasure: a compaction would copy rows it
 /// is removing.
-async fn erasure_pending(db: &DatabaseConnection, id: Uuid) -> Result<bool, DbErr> {
+pub(super) async fn erasure_pending(db: &DatabaseConnection, id: Uuid) -> Result<bool, DbErr> {
     Ok(db
         .query_one_raw(stmt(
             "SELECT 1 AS x FROM dataset_erasures WHERE dataset_id = $1 AND done_at IS NULL",
@@ -192,7 +148,7 @@ async fn abort(db: &impl ConnectionTrait, id: Uuid, code: &str) -> Result<(), Db
 
 /// Commits a compaction whose jobs all ended, or aborts it on a failed job or
 /// a conflict (§3.17).
-async fn finish(db: &DatabaseConnection, id: Uuid) -> Result<(), DbErr> {
+async fn finish(db: &DatabaseConnection, store: &S3Store, id: Uuid) -> Result<(), DatasetError> {
     let failed = db
         .query_one_raw(stmt(
             "SELECT code FROM pipeline_step_jobs WHERE compaction_id = $1 AND state = 'failed' \
@@ -203,97 +159,84 @@ async fn finish(db: &DatabaseConnection, id: Uuid) -> Result<(), DbErr> {
     if let Some(f) = failed {
         let code: Option<String> = f.try_get("", "code")?;
         let code = code.unwrap_or_else(|| err_codes::DATASET_STORAGE_UNAVAILABLE.into());
-        return abort(db, id, &code).await;
+        return Ok(abort(db, id, &code).await?);
     }
     let tx = db.begin().await?;
-    // Same lock as a commit of the Table: nothing commits while this checks.
     let Some(c) = tx
         .query_one_raw(stmt(
-            "SELECT c.dataset_id, c.from_seq, c.to_seq FROM dataset_transactions c \
-             JOIN datasets d ON d.id = c.dataset_id \
-             WHERE c.id = $1 AND c.state = 'open' FOR UPDATE OF d",
+            "SELECT org_id, dataset_id FROM dataset_transactions WHERE id = $1 AND state = 'open'",
             vec![id.into()],
         ))
         .await?
     else {
         return Ok(());
     };
-    let dataset: Uuid = c.try_get("", "dataset_id")?;
-    let (from, to): (i64, i64) = (c.try_get("", "from_seq")?, c.try_get("", "to_seq")?);
-    let covered = tx
-        .query_one_raw(stmt(
-            "SELECT coalesce(sum(t.rows), 0)::bigint AS rows, bool_or(t.purged_at IS NOT NULL) \
-               AS purged, \
-               (SELECT coalesce(jsonb_agg(f.key), '[]'::jsonb) FROM dataset_files f \
-                JOIN dataset_transactions u ON u.id = f.transaction_id \
-                WHERE u.dataset_id = $1 AND u.state = 'committed' AND u.kind = 'append' \
-                AND u.seq BETWEEN $2 AND $3) AS keys, \
-               EXISTS (SELECT 1 FROM dataset_transactions s WHERE s.dataset_id = $1 \
-                 AND s.state = 'committed' AND s.kind = 'snapshot' AND s.seq > $3) AS replaced \
-             FROM dataset_transactions t WHERE t.dataset_id = $1 AND t.state = 'committed' \
-             AND t.kind = 'append' AND t.seq BETWEEN $2 AND $3",
-            vec![dataset.into(), from.into(), to.into()],
-        ))
-        .await?
-        .ok_or_else(|| DbErr::RecordNotFound("covered range".into()))?;
+    let (org_id, dataset): (i64, Uuid) = (c.try_get("", "org_id")?, c.try_get("", "dataset_id")?);
+    // Same lock as a commit of the Table: nothing commits while this checks.
+    let current = versions::locked(&tx, store, dataset).await?;
     let jobs = tx
         .query_all_raw(stmt(
-            "SELECT output_key, rows, bytes, sha256, settings->'files' AS files \
+            "SELECT output_key, rows, bytes, settings->'files' AS files \
              FROM pipeline_step_jobs WHERE compaction_id = $1 ORDER BY output_key",
             vec![id.into()],
         ))
         .await?;
-    let keys_now: BTreeSet<String> =
-        serde_json::from_value(covered.try_get("", "keys")?).unwrap_or_default();
-    let mut keys_read = BTreeSet::new();
-    let (mut rows, mut bytes) = (0i64, 0i64);
+    let (mut read, mut add) = (HashSet::new(), Vec::new());
     for j in &jobs {
         let files: Vec<String> =
             serde_json::from_value(j.try_get("", "files")?).unwrap_or_default();
-        keys_read.extend(files);
-        rows += j.try_get::<Option<i64>>("", "rows")?.unwrap_or(0);
-        bytes += j.try_get::<Option<i64>>("", "bytes")?.unwrap_or(0);
+        read.extend(files);
+        let count = |c: &str| Ok::<_, DbErr>(j.try_get::<Option<i64>>("", c)?.unwrap_or(0) as u64);
+        add.push(File {
+            key: j.try_get("", "output_key")?,
+            bytes: count("bytes")?,
+            rows: count("rows")?,
+        });
     }
-    let conflict = covered
-        .try_get::<Option<bool>>("", "purged")?
-        .unwrap_or(true)
-        || covered.try_get::<bool>("", "replaced")?
-        || keys_now != keys_read
-        || covered.try_get::<i64>("", "rows")? != rows;
-    if conflict {
+    let (rows, bytes) = add
+        .iter()
+        .fold((0, 0), |(r, b), f| (r + f.rows as i64, b + f.bytes as i64));
+    // Replaced, erased or emptied meanwhile: its files are no longer the Table's.
+    let mut covered = Vec::new();
+    if let Some((_, table)) = &current {
+        if let Some(now) = table.snapshot() {
+            covered = versions::at(&tx, store, table, now).await?;
+            covered.retain(|f| read.contains(&f.key));
+        }
+    }
+    let same =
+        covered.len() == read.len() && covered.iter().map(|f| f.rows as i64).sum::<i64>() == rows;
+    let (Some((_, table)), true) = (&current, same) else {
         abort(&tx, id, err_codes::DATASET_COMPACTION_CONFLICT).await?;
-        return tx.commit().await;
-    }
+        return Ok(tx.commit().await?);
+    };
+    let change = Commit {
+        schema: None,
+        change: Change::Replace(read),
+        add,
+        forget: false,
+    };
+    let version = versions::commit(&tx, store, org_id, dataset, Some(table), change).await?;
     // `published_at` set: a compaction is no new version (D1118).
     tx.execute_raw(stmt(
         "UPDATE dataset_transactions SET state = 'committed', seq = nextval('dataset_commit_seq'), \
-           committed_at = now(), published_at = now(), rows = $2, bytes = $3 \
-         WHERE id = $1 AND state = 'open'",
-        vec![id.into(), rows.into(), bytes.into()],
+           committed_at = now(), published_at = now(), rows = $2, bytes = $3, \
+           snapshot_id = $4 WHERE id = $1 AND state = 'open'",
+        vec![
+            id.into(),
+            rows.into(),
+            bytes.into(),
+            version.snapshot.into(),
+        ],
     ))
     .await?;
-    for j in &jobs {
-        tx.execute_raw(stmt(
-            "INSERT INTO dataset_files (transaction_id, key, bytes, rows, sha256) \
-             VALUES ($1, $2, $3, $4, $5)",
-            vec![
-                id.into(),
-                j.try_get::<String>("", "output_key")?.into(),
-                j.try_get::<Option<i64>>("", "bytes")?.unwrap_or(0).into(),
-                j.try_get::<Option<i64>>("", "rows")?.unwrap_or(0).into(),
-                j.try_get::<Option<String>>("", "sha256")?
-                    .unwrap_or_default()
-                    .into(),
-            ],
-        ))
-        .await?;
-    }
-    tx.commit().await
+    tx.commit().await?;
+    Ok(())
 }
 
 /// One round, from the `data_builds` tick: ends the compactions whose jobs
 /// ended, keeps the others alive, then plans at most one.
-pub async fn tick(db: &DatabaseConnection) -> Result<(), DbErr> {
+pub async fn tick(db: &DatabaseConnection, store: &S3Store) -> Result<(), DbErr> {
     let ended = db
         .query_all_raw(stmt(
             "SELECT c.id FROM dataset_transactions c WHERE c.kind = 'compact' AND c.state = 'open' \
@@ -306,8 +249,8 @@ pub async fn tick(db: &DatabaseConnection) -> Result<(), DbErr> {
         .await?;
     for r in &ended {
         let id: Uuid = r.try_get("", "id")?;
-        if let Err(e) = finish(db, id).await {
-            tracing::warn!(compaction = %id, error = %e, "compaction not finished");
+        if let Err(e) = finish(db, store, id).await {
+            tracing::warn!(compaction = %id, "compaction not finished: {e:?}");
         }
     }
     let late = db
@@ -330,25 +273,18 @@ pub async fn tick(db: &DatabaseConnection) -> Result<(), DbErr> {
     .await?;
     let candidates = db
         .query_all_raw(stmt(
-            &format!(
-                "SELECT d.id, d.org_id FROM datasets d \
-                 CROSS JOIN LATERAL ( \
-                   SELECT count(*) AS n FROM dataset_view(d.id, NULL) t \
-                   JOIN dataset_files f ON f.transaction_id = t.id \
-                   WHERE t.kind = 'append' AND f.bytes < {COMPACT_SMALL_BYTES}) s \
-                 WHERE s.n >= $1 \
-                 AND NOT EXISTS (SELECT 1 FROM dataset_transactions o WHERE o.dataset_id = d.id \
-                   AND o.state = 'open' AND o.kind = 'compact') \
-                 AND NOT EXISTS (SELECT 1 FROM dataset_erasures e WHERE e.dataset_id = d.id \
-                   AND e.done_at IS NULL) \
-                 ORDER BY s.n DESC LIMIT $2"
-            ),
+            "SELECT d.id, d.org_id FROM datasets d WHERE d.small_files >= $1 \
+             AND NOT EXISTS (SELECT 1 FROM dataset_transactions o WHERE o.dataset_id = d.id \
+               AND o.state = 'open' AND o.kind = 'compact') \
+             AND NOT EXISTS (SELECT 1 FROM dataset_erasures e WHERE e.dataset_id = d.id \
+               AND e.done_at IS NULL) \
+             ORDER BY d.small_files DESC LIMIT $2",
             vec![COMPACT_MIN_FILES.into(), CANDIDATES.into()],
         ))
         .await?;
     for r in &candidates {
         let id: Uuid = r.try_get("", "id")?;
-        match plan(db, r.try_get("", "org_id")?, id, COMPACT_MIN_FILES).await {
+        match plan(db, store, r.try_get("", "org_id")?, id, COMPACT_MIN_FILES).await {
             Ok(Some(_)) => break,
             Ok(None) | Err(DatasetError::CompactionOpen) => {}
             Err(DatasetError::Db(e)) => return Err(e),
@@ -361,35 +297,6 @@ pub async fn tick(db: &DatabaseConnection) -> Result<(), DbErr> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn tx(seq: i64, eligible: bool, files: &[i64]) -> ViewTx {
-        ViewTx {
-            seq,
-            eligible,
-            files: files
-                .iter()
-                .enumerate()
-                .map(|(i, b)| (format!("{seq}-{i}"), *b))
-                .collect(),
-        }
-    }
-
-    #[test]
-    fn the_run_with_most_files_never_spans_an_other_transaction() {
-        let view = [
-            tx(1, false, &[1]),
-            tx(2, true, &[1]),
-            tx(3, true, &[1]),
-            tx(4, false, &[1]),
-            tx(5, true, &[1, 1]),
-            tx(6, true, &[1]),
-            tx(7, true, &[1]),
-        ];
-        let run: Vec<i64> = best_run(&view).iter().map(|t| t.seq).collect();
-        assert_eq!(run, [5, 6, 7]);
-        assert!(best_run(&[tx(1, false, &[1])]).is_empty());
-        assert!(best_run(&[]).is_empty());
-    }
 
     #[test]
     fn batches_close_before_the_target() {

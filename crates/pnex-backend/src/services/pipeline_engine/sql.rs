@@ -438,6 +438,43 @@ impl WorkerSql<'_> {
         self.written(out, &ended).await
     }
 
+    /// Has the worker write the files of a Table under `prefix`, one for each of
+    /// `files`, with the columns and the erasures `settings` gives.
+    pub async fn table_files(
+        &self,
+        files: Vec<Arc<Batches>>,
+        prefix: &str,
+        settings: &Value,
+    ) -> Result<Vec<pnex_iceberg::File>, Failure> {
+        futures_util::stream::iter(files.into_iter().enumerate())
+            .map(|(n, f)| async move {
+                let id = Uuid::new_v4();
+                let mut held = None;
+                let from = match f.key() {
+                    Some(k) => k.to_string(),
+                    None => {
+                        let key = format!("{}in.parquet", self.prefix(id));
+                        held.insert(self.stage(key, &f).await?).key.clone()
+                    }
+                };
+                let mut settings = settings.clone();
+                settings["files"] = json!([from]);
+                let key = format!("{prefix}part-{n}.parquet");
+                let none = json!({});
+                let ended = self
+                    .job(id, "write", "", settings, none.clone(), none, &key)
+                    .await?;
+                Ok(pnex_iceberg::File {
+                    key,
+                    bytes: ended.bytes,
+                    rows: ended.rows,
+                })
+            })
+            .buffered(WINDOW)
+            .try_collect()
+            .await
+    }
+
     /// Writes what the files of a job hold in memory, where they say it is.
     async fn inline(&self, key: String, bytes: Vec<u8>) -> Result<Option<Stored>, Failure> {
         if bytes.is_empty() {

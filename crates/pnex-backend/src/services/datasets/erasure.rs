@@ -10,18 +10,22 @@
 //! when no dataset declares it, and a dataset that declares the same property later
 //! gets them (`inherit`).
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::BTreeMap;
 use std::time::Duration;
 
 use pnex_core::datasets::{
     fingerprint, Dataset, DatasetIdentityColumn, IDENTITY_COLUMNS_MAX, IDENTITY_TITLE,
 };
+use pnex_iceberg::File;
 use sea_orm::{ConnectionTrait, DatabaseConnection, DbErr, QueryResult, TransactionTrait};
 use uuid::Uuid;
 
-use super::parquet::{self, Reader, Targets};
+use pnex_pipeline_read::erased::{Reader, Targets};
+
+use super::parquet;
 use super::{
-    get, remove_prefix, stmt, storage, transaction_prefix, DatasetError, DEAD_AFTER_MINUTES,
+    dataset_prefix, get, remove_prefix, stmt, storage, transaction_prefix, versions, DatasetError,
+    DEAD_AFTER_MINUTES,
 };
 use crate::services::artifact_store::S3Store;
 use crate::services::ontology;
@@ -292,17 +296,7 @@ async fn erase_dataset(
     dataset_id: Uuid,
     pending: &Pending,
 ) -> Result<(), DatasetError> {
-    let transactions = db
-        .query_all_raw(stmt(
-            "SELECT id FROM dataset_transactions \
-             WHERE dataset_id = $1 AND state = 'committed' AND purged_at IS NULL",
-            vec![dataset_id.into()],
-        ))
-        .await?;
-    for row in &transactions {
-        let transaction_id: Uuid = row.try_get("", "id")?;
-        erase_transaction(db, store, dataset_id, transaction_id, pending).await?;
-    }
+    erase_files(db, store, dataset_id, pending).await?;
     let hit = db
         .query_one_raw(stmt(
             "SELECT 1 AS x FROM dataset_erasures WHERE id = ANY($1) AND hit",
@@ -321,75 +315,69 @@ async fn erase_dataset(
     Ok(())
 }
 
-async fn erase_transaction(
+/// Takes the rows out of the files of the current version. If any version held
+/// one, no earlier version stays readable and their files leave (D1313).
+async fn erase_files(
     db: &DatabaseConnection,
     store: &S3Store,
     dataset_id: Uuid,
-    transaction_id: Uuid,
     pending: &Pending,
 ) -> Result<(), DatasetError> {
-    let prefix = transaction_prefix(pending.org_id, dataset_id, transaction_id);
-    let files = db
-        .query_all_raw(stmt(
-            "SELECT id, key, bytes FROM dataset_files WHERE transaction_id = $1",
-            vec![transaction_id.into()],
-        ))
-        .await?;
-    let mut kept = HashSet::new();
-    for file in &files {
-        let (file_id, key, size): (Uuid, String, i64) = (
-            file.try_get("", "id")?,
-            file.try_get("", "key")?,
-            file.try_get("", "bytes")?,
-        );
-        if !parquet::has_match(store, &key, size as u64, &pending.targets)
-            .await
-            .map_err(storage)?
-        {
-            kept.insert(key);
+    let Some((_, table)) = versions::current(db, store, dataset_id).await? else {
+        return Ok(());
+    };
+    let (current, old) = versions::catalog(store)
+        .every_file(&table)
+        .await
+        .map_err(storage)?;
+    let held = |f: &File| {
+        let (key, size) = (f.key.clone(), f.bytes);
+        async move {
+            parquet::has_match(store, &key, size, &pending.targets)
+                .await
+                .map_err(storage)
+        }
+    };
+    let mut rewritten = BTreeMap::new();
+    for f in &current {
+        if !held(f).await? {
             continue;
         }
-        let new_key = format!("{prefix}erased-{}.parquet", Uuid::new_v4());
-        let out = parquet::rewrite_without(store, &key, size as u64, &new_key, &pending.targets)
+        let transaction = versions::transaction_of_key(&f.key)
+            .ok_or_else(|| storage("a file outside its transaction"))?;
+        let key = format!(
+            "{}erased-{}.parquet",
+            transaction_prefix(pending.org_id, dataset_id, transaction),
+            Uuid::new_v4()
+        );
+        let out = parquet::rewrite_without(store, &f.key, f.bytes, &key, &pending.targets)
             .await
             .map_err(storage)?;
-        let tx = db.begin().await?;
-        tx.execute_raw(stmt(
-            "UPDATE dataset_files SET key = $2, bytes = $3, rows = $4, sha256 = $5 WHERE id = $1",
-            vec![
-                file_id.into(),
-                new_key.clone().into(),
-                (out.bytes as i64).into(),
-                (out.rows as i64).into(),
-                out.sha256.into(),
-            ],
-        ))
-        .await?;
-        tx.execute_raw(stmt(
-            "UPDATE dataset_transactions SET rows = rows - $2, bytes = bytes - $3 + $4 WHERE id = $1",
-            vec![
-                transaction_id.into(),
-                (out.removed as i64).into(),
-                size.into(),
-                (out.bytes as i64).into(),
-            ],
-        ))
-        .await?;
-        tx.execute_raw(stmt(
-            "UPDATE dataset_erasures SET hit = true WHERE id = ANY($1)",
-            vec![pending.ids.clone().into()],
-        ))
-        .await?;
-        tx.commit().await?;
-        kept.insert(new_key);
+        let file = File {
+            key,
+            bytes: out.bytes,
+            rows: out.rows,
+        };
+        rewritten.insert(f.key.clone(), (file, out.removed));
     }
-    // By listing, not from the file just replaced: a pass that died after its
-    // commit left the old file, and the retry finds nothing left to rewrite.
-    for (key, _, _) in store.list_prefix(&prefix).await.map_err(storage)? {
-        if !kept.contains(&key) {
-            store.delete_key(&key).await.map_err(storage)?;
-        }
+    let mut hit = !rewritten.is_empty();
+    for f in &old {
+        hit = hit || held(f).await?;
     }
+    if hit {
+        versions::forget(
+            db,
+            store,
+            pending.org_id,
+            dataset_id,
+            &rewritten,
+            &pending.ids,
+        )
+        .await?;
+    }
+    // Always: a pass that died after its commit left the old files, and the
+    // retry finds nothing left to rewrite.
+    versions::clean(db, store, pending.org_id, dataset_id, true).await?;
     Ok(())
 }
 
@@ -426,6 +414,18 @@ async fn recompute_downstream(
         .await?;
     for row in &down {
         let id: Uuid = row.try_get("", "dataset_id")?;
+        // First the pointer: no reader is sent to a file that leaves.
+        db.execute_raw(stmt(
+            "UPDATE datasets SET metadata = NULL, rows = 0, bytes = 0, files = 0, small_files = 0 \
+             WHERE id = $1",
+            vec![id.into()],
+        ))
+        .await?;
+        remove_prefix(
+            store,
+            &format!("{}metadata/", dataset_prefix(pending.org_id, id)),
+        )
+        .await?;
         let versions = db
             .query_all_raw(stmt(
                 "SELECT id FROM dataset_transactions \

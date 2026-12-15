@@ -496,7 +496,11 @@ async fn compact(
     org: OrgContext,
     Path(id): Path<Uuid>,
 ) -> Result<Response> {
-    match datasets::compaction::request(&ctx.db, org.org.id, id).await {
+    let store = match datasets::store_of(&ctx.config) {
+        Ok(s) => s,
+        Err(e) => return dataset_error(e),
+    };
+    match datasets::compaction::request(&ctx.db, &store, org.org.id, id).await {
         Ok(t) => Ok((StatusCode::ACCEPTED, Json(t)).into_response()),
         Err(e) => dataset_error(e),
     }
@@ -944,7 +948,11 @@ async fn files(
         return refused;
     }
     let page = PageParams::from(q.limit.as_deref(), q.offset.as_deref());
-    let all = match datasets::view_files(&ctx.db, org.org.id, id, q.as_of).await {
+    let store = match datasets::store_of(&ctx.config) {
+        Ok(s) => s,
+        Err(e) => return dataset_error(e),
+    };
+    let all = match datasets::view_files(&ctx.db, &store, org.org.id, id, q.as_of).await {
         Ok(f) => f,
         Err(e) => return dataset_error(e),
     };
@@ -1017,16 +1025,16 @@ async fn file(
     if let Some(refused) = governed(&ctx, &org, id, "file").await {
         return refused;
     }
-    let found = match datasets::view_files(&ctx.db, org.org.id, id, q.as_of).await {
+    let store = match datasets::store_of(&ctx.config) {
+        Ok(s) => s,
+        Err(e) => return dataset_error(e),
+    };
+    let found = match datasets::view_files(&ctx.db, &store, org.org.id, id, q.as_of).await {
         Ok(f) => f.into_iter().nth(index),
         Err(e) => return dataset_error(e),
     };
     let Some(found) = found else {
         return dataset_error(DatasetError::NotFound);
-    };
-    let store = match datasets::store_of(&ctx.config) {
-        Ok(s) => s,
-        Err(e) => return dataset_error(e),
     };
     let served =
         crate::services::byte_range::serve(store, found.key, Some(found.bytes), &request, None)

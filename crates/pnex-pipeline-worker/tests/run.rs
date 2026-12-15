@@ -47,6 +47,21 @@ fn config() -> Config {
     }
 }
 
+#[derive(Debug)]
+struct Bucket(AmazonS3);
+
+#[async_trait::async_trait]
+impl pnex_iceberg::Objects for Bucket {
+    async fn get(&self, key: &str) -> Result<bytes::Bytes, String> {
+        let read = self.0.get(&key.into()).await.map_err(|e| e.to_string())?;
+        read.bytes().await.map_err(|e| e.to_string())
+    }
+    async fn put(&self, key: &str, bytes: bytes::Bytes) -> Result<(), String> {
+        let put = self.0.put(&key.into(), bytes.into()).await;
+        put.map(|_| ()).map_err(|e| e.to_string())
+    }
+}
+
 struct Env {
     admin: PgPool,
     store: AmazonS3,
@@ -115,33 +130,35 @@ async fn seed(e: &Env, org: i64, name: &str, columns: &[&str], rows: &[&[&str]])
         .map(|c| Arc::new(StringArray::from_iter_values(rows.iter().map(|r| r[c]))) as ArrayRef)
         .collect();
     let batch = RecordBatch::try_new(schema.clone(), arrays).unwrap();
+    let table = pnex_iceberg::schema_for(None, &schema).unwrap();
+    let schema = pnex_iceberg::arrow_of(&table);
+    let batch = pnex_iceberg::conform(&batch, &schema).unwrap();
     let mut bytes = Vec::new();
     let mut writer = ArrowWriter::try_new(&mut bytes, schema, None).unwrap();
     writer.write(&batch).unwrap();
     writer.close().unwrap();
-    let tx: Uuid = sqlx::query(
-        "INSERT INTO dataset_transactions (org_id, dataset_id, kind, state, seq, committed_at, rows, bytes) \
-         VALUES ($1, $2, 'snapshot', 'committed', nextval('dataset_commit_seq'), now(), $3, $4) RETURNING id",
-    )
-    .bind(org)
-    .bind(id)
-    .bind(rows.len() as i64)
-    .bind(bytes.len() as i64)
-    .fetch_one(&e.admin)
-    .await
-    .unwrap()
-    .get("id");
-    let key = format!("org_{org}/datasets/{id}/{tx}/part-0.parquet");
-    sqlx::query(
-        "INSERT INTO dataset_files (transaction_id, key, bytes, rows, sha256) VALUES ($1, $2, $3, $4, '')",
-    )
-    .bind(tx)
-    .bind(&key)
-    .bind(bytes.len() as i64)
-    .bind(rows.len() as i64)
-    .execute(&e.admin)
-    .await
-    .unwrap();
+    let prefix = format!("org_{org}/datasets/{id}/");
+    let key = format!("{prefix}{}/part-0.parquet", Uuid::new_v4());
+    let commit = pnex_iceberg::Commit {
+        schema: Some(table),
+        change: pnex_iceberg::Change::Overwrite,
+        add: vec![pnex_iceberg::File {
+            key: key.clone(),
+            bytes: bytes.len() as u64,
+            rows: rows.len() as u64,
+        }],
+        forget: false,
+    };
+    let version = pnex_iceberg::Catalog::new(Arc::new(Bucket(e.store.clone())), "pnex-test")
+        .commit(&prefix, None, commit)
+        .await
+        .unwrap();
+    sqlx::query("UPDATE datasets SET metadata = $2 WHERE id = $1")
+        .bind(id)
+        .bind(version.metadata)
+        .execute(&e.admin)
+        .await
+        .unwrap();
     e.store.put(&Path::from(key), bytes.into()).await.unwrap();
     id
 }

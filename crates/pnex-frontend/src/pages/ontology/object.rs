@@ -434,6 +434,7 @@ pub fn OntologyObject(id: String) -> Element {
                     message: t!("onto-erase-confirm", title : o.title.clone()).to_string(),
                     confirm_label: t!("onto-erase").to_string(),
                     notes: vec![
+                        t!("onto-erase-limit-versions").to_string(),
                         t!("onto-erase-limit-undeclared").to_string(),
                         t!("onto-erase-limit-namesakes").to_string(),
                     ],

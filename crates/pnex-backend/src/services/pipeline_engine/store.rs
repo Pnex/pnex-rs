@@ -720,19 +720,6 @@ impl DatasetSink<'_> {
                 ))
                 .await?;
         }
-        let (tx, rx) = tokio::sync::mpsc::channel(2);
-        // Read back batch by batch: a month of ticks never sits in memory.
-        let reader = tokio::task::spawn_blocking(move || -> Result<(), Failure> {
-            for f in files {
-                for b in f.read()? {
-                    if tx.blocking_send(Some(b?)).is_err() {
-                        return Ok(());
-                    }
-                }
-            }
-            let _ = tx.blocking_send(None);
-            Ok(())
-        });
         let kind = if replace {
             pnex_core::datasets::DatasetTransactionKind::Snapshot
         } else {
@@ -745,11 +732,45 @@ impl DatasetSink<'_> {
             pack_version: self.pack_version,
             run: self.run,
         };
-        let written =
-            datasets::write_stream(self.db, self.store, self.org, id, kind, rx, read).await;
-        if let Ok(Err(f)) = reader.await {
-            tracing::warn!(code = f.code, "pipeline batches not read back");
-        }
+        // What the worker wrote stays with it; what this process holds is small.
+        let written = if files.iter().any(|f| f.key().is_some()) {
+            let schema = files[0].schema.clone();
+            if files.iter().any(|f| f.schema.fields() != schema.fields()) {
+                let names = schema.fields().iter().map(|f| f.name().clone());
+                return Err(DatasetError::SchemaMismatch {
+                    columns: names.collect(),
+                });
+            }
+            let sql = super::sql::WorkerSql::new(self.db, self.store, self.org);
+            let convert = |prefix: String, settings: Value| async move {
+                sql.table_files(files, &prefix, &settings)
+                    .await
+                    .map_err(|f| DatasetError::Storage(format!("{} {}", f.code, f.args)))
+            };
+            datasets::write_files(
+                self.db, self.store, self.org, id, kind, &schema, read, convert,
+            )
+            .await
+        } else {
+            let (tx, rx) = tokio::sync::mpsc::channel(2);
+            let reader = tokio::task::spawn_blocking(move || -> Result<(), Failure> {
+                for f in files {
+                    for b in f.read()? {
+                        if tx.blocking_send(Some(b?)).is_err() {
+                            return Ok(());
+                        }
+                    }
+                }
+                let _ = tx.blocking_send(None);
+                Ok(())
+            });
+            let written =
+                datasets::write_stream(self.db, self.store, self.org, id, kind, rx, read).await;
+            if let Ok(Err(f)) = reader.await {
+                tracing::warn!(code = f.code, "pipeline batches not read back");
+            }
+            written
+        };
         // The pipeline's sort key is a default (D1125): the Table page's choice stays.
         if written.is_ok() && !target.compact_sort.is_empty() {
             self.db
@@ -778,12 +799,17 @@ impl DatasetSink<'_> {
                 "schema",
                 json!({ "table": table, "columns": columns }),
             )),
+            // A type no Table column holds.
+            Err(DatasetError::Invalid { field, .. }) => Err(fail(
+                "schema",
+                json!({ "table": table, "columns": [field] }),
+            )),
             Err(e) => {
                 tracing::warn!(
                     org = self.org,
                     table,
                     code = e.code(),
-                    "pipeline table not written"
+                    "pipeline table not written: {e:?}"
                 );
                 Err(fail("storage", json!({ "table": table })))
             }
@@ -837,10 +863,8 @@ impl Sink for DatasetSink<'_> {
         let row = self
             .db
             .query_one_raw(stmt(
-                "SELECT coalesce(sum(t.rows), 0)::bigint AS rows, d.schema FROM datasets d \
-                 CROSS JOIN LATERAL dataset_view(d.id, NULL) t \
-                 WHERE d.org_id = $1 AND d.name = $2 AND t.purged_at IS NULL \
-                 GROUP BY d.id, d.schema",
+                "SELECT rows, schema FROM datasets \
+                 WHERE org_id = $1 AND name = $2 AND metadata IS NOT NULL",
                 vec![self.org.into(), table.into()],
             ))
             .await

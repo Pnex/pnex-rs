@@ -9827,6 +9827,7 @@ dependencies = [
  "pnex-core",
  "pnex-decide",
  "pnex-firmware-builder",
+ "pnex-iceberg",
  "pnex-media-capture",
  "pnex-migration",
  "pnex-notify",
@@ -10519,6 +10520,7 @@ dependencies = [
  "arrow-array 59.3.3",
  "arrow-cast 59.3.3",
  "arrow-schema 59.3.3",
+ "arrow-select 59.3.3",
  "bytes",
  "chrono",
  "csv",
@@ -10537,6 +10539,7 @@ name = "pnex-pipeline-worker"
 version = "0.3.0"
 dependencies = [
  "anyhow",
+ "async-trait",
  "bytes",
  "chrono",
  "datafusion",
@@ -10545,6 +10548,7 @@ dependencies = [
  "hmac",
  "object_store",
  "pnex-core",
+ "pnex-iceberg",
  "pnex-migration",
  "pnex-pipeline-read",
  "reqwest 0.12.28",

@@ -11,17 +11,17 @@ mod store;
 #[cfg(test)]
 mod tests;
 
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
 use bytes::Bytes;
-use futures::stream::{StreamExt, TryStreamExt};
+use futures::stream::{BoxStream, StreamExt, TryStreamExt};
 use iceberg::io::FileIO;
 pub use iceberg::spec::Schema;
 use iceberg::spec::{
-    DataContentType, DataFile, DataFileBuilder, DataFileFormat, ManifestFile, ManifestListWriter,
-    ManifestWriter, ManifestWriterBuilder, Operation, Snapshot, SnapshotSummaryCollector, Struct,
-    Summary, TableMetadata, TableMetadataBuilder, MAIN_BRANCH,
+    DataContentType, DataFile, DataFileBuilder, DataFileFormat, Manifest, ManifestFile,
+    ManifestListWriter, ManifestWriter, ManifestWriterBuilder, Operation, Snapshot,
+    SnapshotSummaryCollector, Struct, Summary, TableMetadata, TableMetadataBuilder, MAIN_BRANCH,
 };
 use iceberg::TableCreation;
 pub use schema::{arrow_of, conform, Unsupported};
@@ -139,6 +139,38 @@ struct Open {
     files: usize,
 }
 
+/// The manifests of a version that still name a file.
+async fn manifests(
+    table: iceberg::table::Table,
+    s: Arc<Snapshot>,
+) -> Result<Vec<ManifestFile>, Error> {
+    let list = table.manifest_list_reader(&s).load().await?;
+    Ok(list
+        .entries()
+        .iter()
+        .filter(|f| f.has_added_files() || f.has_existing_files())
+        .cloned()
+        .collect())
+}
+
+/// These manifests, read a few at a time, in order. Owned and boxed: callers
+/// run in tasks that must be `Send`.
+fn entries_of(
+    table: iceberg::table::Table,
+    files: Vec<ManifestFile>,
+) -> BoxStream<'static, Result<(ManifestFile, Manifest), Error>> {
+    futures::stream::iter(files)
+        .map(move |f| {
+            let table = table.clone();
+            async move {
+                let manifest = table.manifest_reader().read(&f).await?;
+                Ok((f, manifest))
+            }
+        })
+        .buffered(READS)
+        .boxed()
+}
+
 impl Catalog {
     pub fn new(objects: Arc<dyn Objects>, bucket: &str) -> Self {
         Catalog {
@@ -163,12 +195,9 @@ impl Catalog {
             return Ok(None);
         };
         let mut found = Vec::new();
-        let manifests = self.manifests(&t.0, s).await?;
         let table = self.table(&t.0)?;
-        let mut read =
-            futures::stream::iter(manifests.iter().map(|m| table.manifest_reader().read(m)))
-                .buffered(READS);
-        while let Some(manifest) = read.try_next().await? {
+        let mut read = entries_of(table.clone(), manifests(table, s.clone()).await?);
+        while let Some((_, manifest)) = read.try_next().await? {
             for e in manifest.entries().iter().filter(|e| e.is_alive()) {
                 found.push((
                     e.sequence_number().unwrap_or_default(),
@@ -180,27 +209,66 @@ impl Catalog {
         Ok(Some(found.into_iter().map(|(_, f)| f).collect()))
     }
 
+    /// The files of the current version, and those only earlier ones name.
+    pub async fn every_file(&self, t: &Table) -> Result<(Vec<File>, Vec<File>), Error> {
+        let mut current = Vec::new();
+        if let Some(now) = t.snapshot() {
+            current = self.files(t, now).await?.unwrap_or_default();
+        }
+        let now: HashSet<&str> = current.iter().map(|f| f.key.as_str()).collect();
+        let old = self.data(&t.0, &self.every_manifest(&t.0).await?).await?;
+        let old = old
+            .into_values()
+            .filter(|f| !now.contains(f.key.as_str()))
+            .collect();
+        Ok((current, old))
+    }
+
     /// Every object a version still readable names, its metadata included:
     /// what is not there can be deleted.
     pub async fn named(&self, t: &Table, metadata: &str) -> Result<BTreeSet<String>, Error> {
         let mut out = BTreeSet::from([metadata.to_string()]);
-        let mut manifests = HashMap::new();
-        for s in t.0.snapshots() {
-            out.insert(key_of(s.manifest_list()).to_string());
-            for m in self.manifests(&t.0, s).await? {
-                manifests.entry(m.manifest_path.clone()).or_insert(m);
-            }
-        }
-        let table = self.table(&t.0)?;
-        let mut read =
-            futures::stream::iter(manifests.values().map(|m| table.manifest_reader().read(m)))
-                .buffer_unordered(READS);
-        while let Some(manifest) = read.try_next().await? {
-            for e in manifest.entries().iter().filter(|e| e.is_alive()) {
-                out.insert(key_of(e.file_path()).to_string());
-            }
-        }
+        out.extend(
+            t.0.snapshots()
+                .map(|s| key_of(s.manifest_list()).to_string()),
+        );
+        let manifests = self.every_manifest(&t.0).await?;
+        out.extend(self.data(&t.0, &manifests).await?.into_keys());
         out.extend(manifests.keys().map(|p| key_of(p).to_string()));
+        Ok(out)
+    }
+
+    /// The manifests of every version, by path.
+    async fn every_manifest(
+        &self,
+        m: &TableMetadata,
+    ) -> Result<HashMap<String, ManifestFile>, Error> {
+        let table = self.table(m)?;
+        let versions: Vec<_> = m.snapshots().cloned().collect();
+        let mut read = futures::stream::iter(versions)
+            .map(move |s| manifests(table.clone(), s))
+            .buffered(READS);
+        let mut out = HashMap::new();
+        while let Some(of) = read.try_next().await? {
+            out.extend(of.into_iter().map(|f| (f.manifest_path.clone(), f)));
+        }
+        Ok(out)
+    }
+
+    /// The files these manifests name, by key.
+    async fn data(
+        &self,
+        m: &TableMetadata,
+        manifests: &HashMap<String, ManifestFile>,
+    ) -> Result<BTreeMap<String, File>, Error> {
+        let mut read = entries_of(self.table(m)?, manifests.values().cloned().collect());
+        let mut out = BTreeMap::new();
+        while let Some((_, manifest)) = read.try_next().await? {
+            for e in manifest.entries().iter().filter(|e| e.is_alive()) {
+                let f = file_of(e.data_file());
+                out.insert(f.key.clone(), f);
+            }
+        }
         Ok(out)
     }
 
@@ -211,21 +279,6 @@ impl Catalog {
             .identifier(iceberg::TableIdent::from_strs(["pnex", "table"])?)
             .runtime(iceberg::Runtime::try_current()?)
             .build()
-    }
-
-    /// The manifests of a version that still name a file.
-    async fn manifests(
-        &self,
-        m: &TableMetadata,
-        s: &Arc<Snapshot>,
-    ) -> Result<Vec<ManifestFile>, Error> {
-        let list = self.table(m)?.manifest_list_reader(s).load().await?;
-        Ok(list
-            .entries()
-            .iter()
-            .filter(|f| f.has_added_files() || f.has_existing_files())
-            .cloned()
-            .collect())
     }
 
     /// One new version of the table whose files are under `prefix` (its first
@@ -274,7 +327,7 @@ impl Catalog {
         let (mut kept, mut alive) = (Vec::new(), Vec::new());
 
         let before = match m.current_snapshot() {
-            Some(s) => self.manifests(&m, s).await?,
+            Some(s) => manifests(self.table(&m)?, s.clone()).await?,
             None => Vec::new(),
         };
         let gather = before.len() >= MANIFESTS_MAX;
@@ -285,16 +338,7 @@ impl Catalog {
         };
         let mut removed = 0;
         let mut out: Option<Open> = None;
-        let table = &self.table(&m)?;
-        let read = futures::stream::iter(before.iter().map(|f| async move {
-            table
-                .manifest_reader()
-                .read(f)
-                .await
-                .map(|manifest| (f, manifest))
-        }))
-        .buffered(READS);
-        let mut read = std::pin::pin!(read);
+        let mut read = entries_of(self.table(&m)?, before);
         while let Some((file, manifest)) = read.try_next().await? {
             let entries: Vec<_> = manifest.entries().iter().filter(|e| e.is_alive()).collect();
             let touched = entries.iter().any(|e| gone(e.file_path()));

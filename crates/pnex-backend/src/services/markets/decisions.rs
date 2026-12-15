@@ -94,7 +94,7 @@ pub async fn bars(
     q: &BarsQuery<'_>,
 ) -> Result<Vec<Bar>, BarsError> {
     let to = q.to_us.unwrap_or(i64::MAX).min(q.as_of_us);
-    let files = datasets::view_files(db, org, table, None).await?;
+    let files = datasets::view_files(db, store, org, table, None).await?;
     if let Some(from) = q.from_us {
         let mut out = window(store, &files, q, from, to).await?;
         out.truncate(q.limit);

@@ -3,6 +3,7 @@
 //! keeps no file. Runs in the pipeline worker, on blocking threads.
 
 mod archive;
+pub mod erased;
 mod formats;
 mod plan;
 mod source;

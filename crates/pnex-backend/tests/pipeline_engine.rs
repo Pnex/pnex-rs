@@ -9,9 +9,10 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use chrono::{TimeZone, Utc};
 use loco_rs::testing::request::{RequestConfig, RequestConfigBuilder};
 use pnex_backend::app::App;
+use pnex_backend::services::datasets;
 use pnex_backend::services::pipeline_engine::blob::Blob;
-use pnex_backend::services::pipeline_engine::store::{fixture, run_for_org, shipped};
-use pnex_backend::services::pipeline_engine::{Failure, Req, Transport};
+use pnex_backend::services::pipeline_engine::store::{fixture, run_for_org, shipped, DatasetSink};
+use pnex_backend::services::pipeline_engine::{Failure, Req, Sink, Transport};
 use sea_orm::{ConnectionTrait, Statement};
 use serde_json::{json, Value};
 use serial_test::serial;
@@ -1170,7 +1171,52 @@ async fn a_worker_reads_a_file_in_slices_and_unpacks_an_archive() {
         let row = keep(csv.clone().into_bytes(), "a.csv").await;
         let read = sql.read(&step, vec![row.clone()]).await.unwrap();
         assert!(read.len() >= 8, "in slices: {}", read.len());
-        check(Table::Batches(read)).await;
+        check(Table::Batches(read.clone())).await;
+
+        // Written by the worker, a file for each slice, in order, without the
+        // person erased.
+        let table = datasets::create(&ctx.db, org, "slices").await.unwrap().id;
+        let person = pnex_core::datasets::fingerprint("plain 1").unwrap();
+        ctx.db
+            .execute_unprepared(&format!(
+                "INSERT INTO dataset_erasures (org_id, dataset_id, column_name, value, type_key, \
+                 property, done_at) VALUES ({org}, '{table}', 'note', '{person}', 'person', \
+                 '$title', now())"
+            ))
+            .await
+            .unwrap();
+        let mut sink = DatasetSink {
+            db: &ctx.db,
+            store: &store,
+            org,
+            ctx: None,
+            pipeline: "test/slices",
+            own: None,
+            user: None,
+            asked: Vec::new(),
+            cursors: Vec::new(),
+            counts: None,
+            run: None,
+            pack_version: None,
+        };
+        let target = serde_json::from_value(json!({ "name": "slices", "replace": true })).unwrap();
+        let slices = read.len();
+        let written = sink.append(&target, read, &Default::default()).await;
+        assert_eq!(written.unwrap(), rows as u64 - 1);
+        let table = table.parse().unwrap();
+        let files = datasets::current_files(&ctx.db, &store, org, table)
+            .await
+            .unwrap();
+        assert_eq!(files.len(), slices);
+        let mut ids = Vec::new();
+        for f in &files {
+            let (_, got) = datasets::parquet::sample(&store, &f.key, f.bytes, rows)
+                .await
+                .unwrap();
+            ids.extend(got.into_iter().map(|r| r[0].clone().unwrap()));
+        }
+        let want = (0..rows).filter(|i| *i != 1).map(|i| i.to_string());
+        assert!(ids.into_iter().eq(want), "every other row, in order");
 
         // The archive's own bytes do not shrink: it is large enough for parts.
         let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));

@@ -139,7 +139,13 @@ async fn many_small_commits_stay_cheap_to_read() {
     }
     let t = table.unwrap();
     let s = t.0.current_snapshot().unwrap();
-    assert!(c.manifests(&t.0, s).await.unwrap().len() <= MANIFESTS_MAX);
+    assert!(
+        manifests(c.table(&t.0).unwrap(), s.clone())
+            .await
+            .unwrap()
+            .len()
+            <= MANIFESTS_MAX
+    );
     let want: Vec<String> = (0..commits).map(|i| format!("{i:04}")).collect();
     assert_eq!(
         names(&c, &t, s.snapshot_id()).await,

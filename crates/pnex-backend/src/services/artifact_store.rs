@@ -40,6 +40,7 @@ pub enum StreamWriteError {
 #[derive(Clone)]
 pub struct S3Store {
     operator: Operator,
+    bucket: String,
 }
 
 /// S3 connection settings — `settings.storage` (env `PNEX_S3_*`).
@@ -281,7 +282,17 @@ pub(crate) fn ensure_http_transport() {
     ONCE.call_once(opendal::install_default);
 }
 
+impl std::fmt::Debug for S3Store {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "S3Store({})", self.bucket)
+    }
+}
+
 impl S3Store {
+    pub fn bucket(&self) -> &str {
+        &self.bucket
+    }
+
     /// Live connectivity probe of the bucket (opendal `check`: a cheap
     /// list/stat round-trip). Used by the platform status page (D72).
     pub async fn check(&self) -> Result<(), String> {
@@ -325,7 +336,10 @@ impl S3Store {
         let operator = Operator::new(builder)
             .map_err(|e| format!("S3: cannot initialise: {e}"))?
             .layer(RetryLayer::default());
-        Ok(Self { operator })
+        Ok(Self {
+            operator,
+            bucket: config.bucket.clone(),
+        })
     }
 
     async fn write(&self, key: &str, bytes: Bytes) -> Result<(), String> {

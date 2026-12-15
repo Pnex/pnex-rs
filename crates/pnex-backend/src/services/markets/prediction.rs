@@ -133,7 +133,7 @@ async fn rows_between(
         return Ok(Vec::new());
     };
     let id: Uuid = r.try_get("", "id")?;
-    let files = datasets::view_files(db, org, id, None)
+    let files = datasets::view_files(db, store, org, id, None)
         .await
         .map_err(|e| storage(format!("{e:?}")))?;
     let (from_us, to_us) = (from.saturating_mul(1_000_000), to.saturating_mul(1_000_000));

@@ -5381,6 +5381,7 @@ onto-erase-confirm = Erase the personal data of "{ $title }"? An empty shell sta
 onto-erased = Personal data erased on { $at }
 onto-erased-toast = Personal data erased
 onto-erase-limit-undeclared = Limit: a Table with no declared identity column, and not derived from a Table that has one, keeps the person.
+onto-erase-limit-versions = A Table that held the person loses its past versions: it can no longer be read at an earlier date.
 onto-erase-limit-namesakes = Limit: a Table that declares the title as identity also removes the rows of namesakes.
 onto-masked = Masked
 onto-masked-notice = Part of this record is masked by your role

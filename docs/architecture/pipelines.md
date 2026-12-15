@@ -34,11 +34,12 @@ Un pipeline fait entrer des données externes dans PNeX. Il lit une source (fich
 - **Couverture** : l'état de chaque élément, rangé par période de l'axe de progression et par partition (D1081).
 - **Parallélisme** : le nombre de runs d'un pipeline et d'éléments d'un run qui tournent en même temps (D1086).
 - **Lignage** : les voisins d'un objet de données, à un niveau : ce qui l'alimente (amont) et ce qu'il alimente (aval). Un objet de données est une source, un pipeline, une Table, un type d'objet ou un flow (D1089).
-- **Vue** : les transactions qu'une lecture d'une Table voit. C'est le dernier `snapshot`, les transactions qui le suivent, moins les transactions couvertes par une compaction validée.
+- **Version** : l'ensemble exact des fichiers d'une Table après un commit. C'est un snapshot Iceberg (D1311). Chaque commit en écrit une.
+- **Vue** : la version qu'une lecture voit, la version courante ou celle d'une date passée.
+- **Pointeur** : la clé S3 du fichier de métadonnées courant, dans `datasets.metadata`. Il dit quelle est la version courante (D1312).
 - **Petit fichier** : un fichier de la vue d'une Table dont la taille est inférieure à `small_bytes`.
-- **Compaction** : une transaction de Table de sorte `compact`. Elle remplace des transactions `append` par des fichiers qui contiennent les mêmes lignes (D1116).
-- **Plage couverte** : les numéros `seq` de `from_seq` à `to_seq` que remplace une compaction. Une plage contient seulement des transactions `append` entières, toutes postérieures au dernier `snapshot`.
-- **Lot de compaction** : un groupe de fichiers de la plage dont la taille totale ne dépasse pas `target_bytes`. Il donne un seul fichier de sortie et un seul job de step.
+- **Compaction** : une transaction de Table de sorte `compact`. Elle remplace des petits fichiers par des fichiers plus gros qui contiennent les mêmes lignes (D1116).
+- **Lot de compaction** : un groupe de petits fichiers dont la taille totale ne dépasse pas `target_bytes`. Il donne un seul fichier de sortie et un seul job de step.
 - **Clé de tri** : la liste de colonnes que la Table déclare pour trier ses fichiers compactés (`compact_sort`). Elle est facultative.
 - **Collecte** : copie des octets d'une source vers la zone brute, sans les décoder (D1297).
 - **Objet brut** : les octets d'une source, sans changement, rangés dans une suite ordonnée de parties sur S3 (D1309). Il ne change plus une fois fini.
@@ -569,12 +570,15 @@ flowchart LR
   e[Effacement d'un objet] --> f[(dataset_erasures : empreinte)]
   f --> p[Passe serveur 60 s]
   p --> r[Réécrire les fichiers qui contiennent la valeur]
-  r --> s[Retirer de S3 les anciens fichiers]
+  r --> c[Commit : une seule version reste lisible]
+  c --> s[Retirer de S3 les fichiers qu'elle ne nomme pas]
   s --> a{Lignes retirées ?}
   a -->|oui| d[Tables aval sans déclaration : versions supprimées, recalcul]
 ```
 
 Une ligne de table n'a aucun lien avec un objet sans déclaration. `PUT /datasets/{id}/identity` dit quelle colonne identifie quel type d'objet. L'enregistrement d'un pipeline fait aussi cette déclaration. Une étape `write objects` qui lit les lignes d'une étape `sql` déclare, sur chaque Table que cette étape lit, les colonnes des valeurs personnelles de son mapping. Seules les colonnes que la Table a déjà sont déclarées. L'enregistrement ajoute des colonnes, il n'en retire jamais. La file garde seulement l'empreinte de la valeur (sha256 de la forme pliée), et la garde après la passe. Tout chargement ultérieur écarte donc la personne. Une table aval recalculée répond 410 jusqu'au recalcul. Le worker ne prend aucun run d'une org qui a un effacement en attente.
+
+La passe cherche la personne dans les fichiers de toutes les versions encore lisibles. Si elle la trouve, aucune version passée ne reste lisible : une lecture à une date antérieure répond 410 `dataset-version-purged` (D1313). Une Table sans la personne garde toutes ses versions.
 
 Les empreintes appartiennent à l'org. Chaque effacement garde une empreinte par valeur de l'objet, même si aucune Table ne déclare encore la propriété (choix de Shan, 2026-12-03). Une Table supprimée les laisse. Une Table qui déclare plus tard la même propriété les reçoit en file : la passe retire ses lignes déjà chargées, et chaque chargement écarte ensuite la personne. Une colonne lue par une conversion `digits` ou `concat` est déclarée avec le champ du mapping. L'effacement convertit alors la cellule de la même façon avant la comparaison. Une autre conversion ne déclare rien.
 
@@ -803,12 +807,12 @@ La compaction réunit les petits fichiers Parquet d'une Table en gros fichiers, 
 
 ```mermaid
 classDiagram
-  Table "1" --> "*" Transaction
-  Transaction "1" --> "*" Fichier
+  Table "1" --> "*" Version
+  Version "1" --> "*" Fichier
+  Transaction "1" --> "1" Version : écrit
   Transaction <|-- Append
   Transaction <|-- Snapshot
   Transaction <|-- Compaction
-  Compaction --> "1..*" Append : couvre la plage
   Compaction "1" --> "1..*" Lot
   Lot "1" --> "1" JobStep : pipeline_step_jobs
 ```
@@ -832,9 +836,9 @@ sequenceDiagram
 
 Le tick de `data_builds` tourne toutes les 15 s sur un seul pod (`singleton::my_turn`). À chaque tour, il fait au plus une planification. Il finit aussi les compactions dont tous les jobs sont terminés.
 
-**Éligibilité.** Une Table est éligible si sa vue contient au moins `min_files` petits fichiers dans des transactions `append` qui suivent le dernier `snapshot`. Elle ne doit avoir ni compaction ouverte, ni effacement en attente. Le serveur prend la plage de transactions `append` consécutives dans la vue, dont tous les fichiers sont petits, qui a le plus de fichiers. Une plage ne contient jamais une autre transaction de la vue, sinon la règle `BETWEEN` la cacherait.
+**Éligibilité.** Une Table est éligible si sa version courante contient au moins `min_files` petits fichiers. Elle ne doit avoir ni compaction ouverte, ni effacement en attente. La compaction prend tous les petits fichiers de cette version.
 
-**Lots.** Le serveur range les fichiers de la plage dans l'ordre de `seq`. Il ferme un lot quand le fichier suivant dépasserait `target_bytes`. La taille Parquet sert d'estimation.
+**Lots.** Le serveur range les petits fichiers dans l'ordre des commits. Il ferme un lot quand le fichier suivant dépasserait `target_bytes`. La taille Parquet sert d'estimation.
 
 **Exécution.** Le worker lit les fichiers du lot comme une seule table `src`, puis exécute `SELECT * FROM src ORDER BY <clé de tri>`. Sans clé de tri, il n'y a pas d'`ORDER BY`. Il écrit le résultat en ZSTD sous le préfixe de la compaction. La mémoire bornée et le débordement sur disque du moteur s'appliquent (§3.8).
 
@@ -847,12 +851,12 @@ stateDiagram-v2
   aborted --> purgée : purge du préfixe
 ```
 
-**Conflits.** Avant de valider, le serveur relit la plage. Il annule la compaction si une de ces conditions est vraie :
+**Conflits.** Avant de valider, le serveur relit la version courante sous le verrou de la Table. Il annule la compaction dans deux cas :
 
-- une transaction couverte n'est plus `committed`, ou elle a un `purged_at` ;
-- la clé d'un fichier couvert a changé (un effacement a réécrit le fichier sous une nouvelle clé) ;
-- un `snapshot` a été validé après la plage (il change aussi le schéma) ;
+- un fichier lu n'est plus dans la version courante (un `snapshot` ou un effacement l'a remplacé) ;
 - le total de lignes en sortie diffère du total en entrée.
+
+Un `append` validé entre-temps n'est pas un conflit : la compaction ne touche pas ses fichiers.
 
 Une compaction annulée ne laisse rien : la purge supprime le préfixe des transactions `aborted`.
 
@@ -864,10 +868,10 @@ Une compaction annulée ne laisse rien : la purge supprime le préfixe des trans
 | Lignage (D574) | Aucune ligne dans `dataset_transaction_inputs` |
 | Contrôles au commit (D576) | Non exécutés : les lignes sont les mêmes |
 | Fraîcheur (`max_age_hours`) | La compaction ne rend pas une Table fraîche : le calcul de `stale` ignore `compact` |
-| Effacement (§3.11) | Inchangé. L'effacement réécrit aussi les fichiers d'une compaction, comme ceux de toute transaction lisible |
-| Purge | Une transaction couverte devient purgeable quand sa rétention est passée, comme une version remplacée par un `snapshot` |
+| Effacement (§3.11) | Inchangé. L'effacement réécrit aussi les fichiers d'une compaction, comme ceux de toute transaction |
+| Purge | Les fichiers remplacés partent quand leur rétention est passée, comme une version remplacée par un `snapshot` |
 
-Au passage à Iceberg (D1060), seule la validation change. Elle devient un snapshot Iceberg `Replace`, et les colonnes `from_seq` et `to_seq` disparaissent. `iceberg-rust` 0.10 ne sait pas encore faire ce `Replace` (PR #3046 ouverte).
+La validation est un snapshot Iceberg `Replace` (D1312).
 
 ### 3.18 Grand volume : plusieurs To à ressources fixes (D1297–D1310, pas codé)
 
@@ -1006,8 +1010,19 @@ stateDiagram-v2
   aborted --> [*]: fichiers purgés
 ```
 
-- Le worker écrit les fichiers Parquet finaux sous le préfixe de la Table, comme la compaction (§3.17).
-- Le serveur ne relit aucune ligne. Un contrôle au commit (D576) est une requête que le worker exécute.
+La Table est une table Iceberg (D1311). Le crate `pnex-iceberg` lit et écrit ses métadonnées. Codé :
+
+- Le commit écrit d'abord les métadonnées de la nouvelle version sur S3. Une seule transaction PostgreSQL change ensuite le pointeur et la ligne de `dataset_transactions`. Avant elle, personne ne voit la version.
+- Le serveur tient la ligne `datasets` verrouillée pendant tout le commit. Deux écritures passent donc l'une après l'autre.
+- Une lecture à une date prend la dernière transaction validée avant cette date, puis les fichiers de sa version. Une version expirée répond 410.
+- Les métadonnées ne portent aucune borne de colonne : une borne peut être la valeur d'une personne.
+- Une Table garde 2 000 versions au plus, même si sa rétention n'est pas passée.
+- La purge expire les versions antérieures au dernier `snapshot` ou à la dernière compaction dont la rétention est passée. Elle supprime ensuite les fichiers qu'aucune version ne nomme.
+- Un job `write` par fichier de travail : le worker écrit le fichier Parquet final sous le préfixe de la Table, dans l'ordre des lignes. Il retire les personnes effacées (§3.11).
+- Le serveur ne relit aucune ligne d'un fichier de travail. Un contrôle au commit (D576) est une requête que le worker exécute. Le serveur écrit encore lui-même les lignes qu'il a déjà en mémoire, par exemple la réponse d'une API.
+
+Pas encore codé :
+
 - Une écriture `replace: true` fait un seul commit `snapshot` à la fin. Ce commit insère des lignes de catalogue et reste court.
 - Une écriture en ajout peut valider un commit `append` par groupe de tranches. La Table montre alors les lignes au fil de l'eau.
 - Dans les deux cas, la reprise garde les tranches finies. Le mode de commit ne change jamais le travail à refaire.
@@ -1122,8 +1137,8 @@ Une constante du code devient un réglage par org, avec un défaut prudent. Le d
 
 ### 4.4 Compaction (D1116–D1118)
 
-1. La compaction doit garder exactement les lignes de la plage couverte : même nombre, mêmes valeurs.
-2. Une compaction ne doit couvrir que des transactions `append` entières, après le dernier `snapshot`.
+1. La compaction doit garder exactement les lignes des fichiers lus : même nombre, mêmes valeurs.
+2. Une compaction ne doit remplacer que des fichiers entiers de la version courante.
 3. Une Table doit avoir au plus une compaction `open`.
 4. Une compaction `open` ne doit pas bloquer l'ouverture d'une transaction de pipeline.
 5. Le worker doit prendre un job `compact` seulement s'il n'y a ni requête d'analyse ni step `sql` ou `call` en file.
@@ -1131,8 +1146,8 @@ Une constante du code devient un réglage par org, avec un défaut prudent. Le d
 7. Le serveur doit annuler la compaction sur chacun des conflits du §3.17.
 8. Une compaction validée ne doit publier aucun événement de Table.
 9. Une compaction validée ne doit pas changer `stale` ni la date de dernière version affichée.
-10. Toute lecture de la vue d'une Table doit passer par la fonction SQL `dataset_view(dataset, as_of)`, y compris en lecture à une date passée.
-11. La purge doit supprimer les fichiers d'une transaction couverte seulement après sa rétention (`retain_days`).
+10. Toute lecture des fichiers d'une Table doit passer par le pointeur, y compris en lecture à une date passée. La fonction SQL `dataset_view(dataset)` sert seulement au lignage.
+11. La purge doit supprimer les fichiers remplacés seulement après sa rétention (`retain_days`).
 12. Un lot doit tenir dans le délai d'un step (15 min) : `target_bytes` ne doit pas dépasser 512 MiB.
 13. La page d'une Table doit montrer le nombre de fichiers, le nombre de petits fichiers et la date de la dernière compaction.
 14. La liste des versions d'une Table doit montrer une compaction comme « Compaction », sans contrôles.
@@ -1266,7 +1281,7 @@ D317 retiré, D318 gardé, D319–D321 repris par les étapes du moteur, D322 ab
 Pipeline, Étape, Exécution, Connecteur et Table sont dans `design-system.md` §7 (« Traitement » retiré avec D934). Origine, Correspondance, Aperçu et Rejeu n'y sont pas.
 
 ### D569 — Table versionnée par transactions
-Parquet sur S3, catalogue `datasets`, `dataset_transactions`, `dataset_files`. Pas d'`update`. Le catalogue maison est remplacé par Iceberg (D1060), pas encore codé.
+Parquet sur S3, `datasets` et `dataset_transactions` dans PostgreSQL. Pas d'`update`. La liste des fichiers vient des métadonnées Iceberg (D1311, D1312).
 
 ### D570 — Une ligne n'est pas forcément un objet
 Une entité utile monte dans l'ontologie, le reste demeure dans une table lue en SQL.
@@ -1705,7 +1720,7 @@ Choix de Shan (2026-12-15). Le lot GV3 remplace le catalogue de D569 par Iceberg
 Proposé. PneX emploie le crate officiel `iceberg` pour le format. PneX écrit lui-même l'action de commit qui ajoute et remplace des fichiers. Le pointeur vers les métadonnées vit dans la ligne `datasets` de PostgreSQL. Il change dans la même transaction que `dataset_transactions`. L'essai est dans `docs/journal/iceberg-rust-2026-12-15.md`. Un fork n'est pas nécessaire.
 
 ### D1313 — Un effacement expire les versions qui contiennent la personne
-Proposé. L'effacement (§3.11) remplace les fichiers visés, puis expire chaque snapshot qui nomme encore les anciens fichiers. La Table perd alors ces versions passées. Aujourd'hui, l'effacement réécrit chaque version et les garde (Q-GV10).
+Proposé, codé. L'effacement (§3.11) remplace les fichiers visés dans la version courante. Si une version, courante ou passée, contenait la personne, la Table perd toutes ses versions passées (Q-GV10).
 
 ## 6. Interfaces
 
@@ -1880,11 +1895,6 @@ Migration :
 ALTER TABLE dataset_transactions DROP CONSTRAINT dataset_transactions_kind_check;
 ALTER TABLE dataset_transactions ADD CONSTRAINT dataset_transactions_kind_check
   CHECK (kind IN ('snapshot', 'append', 'compact'));
-ALTER TABLE dataset_transactions
-  ADD COLUMN from_seq bigint,
-  ADD COLUMN to_seq bigint,
-  ADD CONSTRAINT dataset_transactions_compact_range CHECK (
-    (kind = 'compact') = (from_seq IS NOT NULL AND to_seq IS NOT NULL AND from_seq <= to_seq));
 
 -- A compaction must not block a pipeline (requirement 4.4.4).
 DROP INDEX dataset_transactions_one_open;
@@ -1902,23 +1912,25 @@ ALTER TABLE pipeline_step_jobs ADD CONSTRAINT pipeline_step_jobs_kind_check
 
 Les deux contraintes `CHECK` existantes ont le nom par défaut de PostgreSQL (`<table>_kind_check`), car elles sont déclarées sur la colonne.
 
-La migration crée aussi la fonction de vue (exigence 4.4.10). Le serveur et le worker l'appellent : `dataset_view(id, NULL)` pour la vue courante, `dataset_view(id, as_of)` pour une date passée. Elle rend le dernier `snapshot`, les transactions qui le suivent, moins celles qu'une compaction validée couvre :
+Le catalogue Iceberg ajoute ces colonnes (migration 226) :
 
-```sql
-AND NOT EXISTS (
-  SELECT 1 FROM dataset_transactions c
-  WHERE c.dataset_id = p_dataset AND c.kind = 'compact' AND c.state = 'committed'
-    AND t.seq BETWEEN c.from_seq AND c.to_seq
-    AND (p_as_of IS NULL OR c.committed_at <= p_as_of))
-```
+| Colonne | Contenu |
+|---|---|
+| `datasets.metadata` | Le pointeur. `NULL` : la Table n'a aucune version lisible |
+| `datasets.rows`, `bytes`, `files`, `small_files` | Comptes de la version courante, écrits avec le pointeur |
+| `datasets.expired_seq` | Les versions antérieures à cette transaction ont expiré |
+| `dataset_transactions.snapshot_id` | La version que la transaction a écrite |
+| `dataset_transactions.sha256` | Empreinte du fichier d'un chargement. Le même fichier ne fait pas de nouvelle version |
 
-Une compaction antérieure au dernier `snapshot` sort déjà de la vue par la règle `t.seq >= snapshot`.
+Sous `org_<n>/datasets/<table>/`, chaque transaction a son dossier `<transaction>/`. Les métadonnées sont dans `metadata/`.
+
+La migration 226 vide toutes les Tables et la mémoire des pipelines (éléments suivis, curseurs). Elle ne convertit aucun fichier (D1311).
 
 Job `compact` (`pipeline_step_jobs`, `kind = 'compact'`) :
 
 | Champ | Contenu |
 |---|---|
-| `settings.files` | Clés S3 du lot, dans l'ordre de `seq` |
+| `settings.files` | Clés S3 du lot, dans l'ordre des commits |
 | `settings.sort` | Clé de tri de la Table, ou absent |
 | `output_key` | `<préfixe de la Table>/<id de la transaction compact>/<n>.parquet` |
 | `compaction_id` | La transaction `compact` du lot |
@@ -2292,15 +2304,12 @@ Hors du chantier : le flux continu (D1059), la capture de changements d'une base
 
 **Format des Tables (D1060) :**
 
-- Mesure : lecture du code d'`iceberg` 0.11 faite (`docs/journal/iceberg-rust-2026-12-08.md`). La version officielle ne remplace pas de fichiers : pas de compaction, de `snapshot` ni d'effacement possibles. Reste l'essai exécutable sur RustFS (Q-O5), en attente de place sur le disque.
-- Lignage : porter `dataset_transaction_inputs` (D574) sur les snapshots.
-- Effacement : réécrire un fichier Parquet sans la personne doit produire un snapshot qui remplace l'ancien. Les anciens snapshots qui gardent la personne doivent être purgés (D569).
 - Droits : un moteur externe qui lit le catalogue ne doit jamais contourner les droits de l'org, les marquages (D802) ni l'effacement. Le mode d'accès externe reste à définir.
-- Migration : convertir les Tables existantes et leurs transactions, puis retirer `dataset_files`.
+- La migration et le catalogue (D1311–D1313) sont codés.
 
 **Compaction et grand volume (§3.17, D1116–D1118, `docs/journal/big-data-2026-12-07.md`) :**
 
-- D1116–D1118, D1125 et la fonction `dataset_view` (Q-C4) : codés le 2026-12-08. Reste un contrôle dans le navigateur et un banc avec une Table de télémétrie.
+- D1116–D1118 et D1125 : codés. Reste un contrôle dans le navigateur et un banc avec une Table de télémétrie.
 - Q-C1 : valeurs de départ (`small_bytes` 64 MiB, `target_bytes` 512 MiB, `min_files` 16), choix de Shan du 2026-12-08. Les mesurer ensuite sur le banc OP1 avec une Table de télémétrie, puis les ajuster. Des seuils par Table restent possibles si le banc le demande.
 - Q-C5 : compacter aussi plusieurs petits `snapshot` successifs. Hors du lot : un `snapshot` remplace déjà toute la vue.
 - Q-BD2 : la mesure d'`iceberg-rust` vient d'abord (choix de Shan, 2026-12-08). Son rapport va dans `docs/journal/`. Shan choisit ensuite entre `iceberg-rust` officiel et le fork vendoré.

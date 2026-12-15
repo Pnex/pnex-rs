@@ -310,9 +310,10 @@ async fn seed(
     if version != row.version {
         return Ok(None);
     }
-    let files = crate::services::datasets::files_of_transactions(db, row.org_id, table, &read)
-        .await
-        .map_err(|e| DbErr::Custom(format!("{e:?}")))?;
+    let files =
+        crate::services::datasets::files_of_transactions(db, store, row.org_id, table, &read)
+            .await
+            .map_err(|e| DbErr::Custom(format!("{e:?}")))?;
     let Some(files) = files else {
         return Ok(None);
     };

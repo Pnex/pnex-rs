@@ -217,6 +217,7 @@ mod m20261215_000222_named_request_collections;
 mod m20261215_000223_llm_call_settings;
 mod m20261215_000224_pipeline_raw_files;
 mod m20261215_000225_pipeline_step_result;
+mod m20261216_000226_iceberg_tables;
 
 pub struct Migrator;
 
@@ -430,6 +431,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261215_000223_llm_call_settings::Migration),
             Box::new(m20261215_000224_pipeline_raw_files::Migration),
             Box::new(m20261215_000225_pipeline_step_result::Migration),
+            Box::new(m20261216_000226_iceberg_tables::Migration),
         ]
     }
 }

@@ -11,6 +11,7 @@ pnex-core = { workspace = true, features = ["tz", "doc-extract"] }
 arrow-array = "59"
 arrow-cast = { version = "59", default-features = false }
 arrow-schema = "59"
+arrow-select = "59"
 parquet = { version = "59", default-features = false, features = ["arrow", "snap", "zstd"] }
 bytes = "1"
 chrono = { workspace = true }

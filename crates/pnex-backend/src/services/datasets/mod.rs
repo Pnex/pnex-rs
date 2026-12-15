@@ -7,6 +7,7 @@ pub mod csv;
 pub mod erasure;
 pub mod parquet;
 pub mod uploads;
+mod versions;
 
 use std::time::{Duration, Instant};
 
@@ -177,9 +178,9 @@ const DATASET_COLUMNS: &str = "\
     (d.max_age_hours IS NOT NULL AND coalesce(v.committed_at, d.created_at) \
       < now() - make_interval(hours => d.max_age_hours)) AS stale, \
     to_char(d.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS created_at, \
-    coalesce(v.rows, 0)::bigint AS rows, coalesce(v.bytes, 0)::bigint AS bytes, \
+    d.rows, d.bytes, \
     to_char(v.committed_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS committed_at, \
-    coalesce(v.files, 0)::bigint AS files, coalesce(v.small_files, 0)::bigint AS small_files, \
+    d.files, d.small_files, \
     to_char(v.compacted_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS compacted_at, \
     coalesce(d.compact_sort, '[]'::jsonb) AS compact_sort, \
     coalesce((SELECT jsonb_agg(jsonb_build_object('column', i.column_name, 'type_key', i.type_key, \
@@ -189,21 +190,12 @@ const DATASET_COLUMNS: &str = "\
       JOIN markings m ON m.id = dm.marking_id WHERE dm.dataset_id = d.id), '[]'::jsonb) AS markings";
 
 fn dataset_select() -> String {
-    use pnex_core::datasets::COMPACT_SMALL_BYTES;
     // A compaction is not a new version (D1118): the date stays the last write's.
     format!(
         "SELECT {DATASET_COLUMNS} FROM datasets d LEFT JOIN LATERAL ( \
-           SELECT sum(t.rows) AS rows, sum(t.bytes) AS bytes, \
-             (SELECT max(w.committed_at) FROM dataset_transactions w WHERE w.dataset_id = d.id \
-               AND w.state = 'committed' AND w.kind <> 'compact') AS committed_at, \
-             (SELECT max(c.committed_at) FROM dataset_transactions c WHERE c.dataset_id = d.id \
-               AND c.state = 'committed' AND c.kind = 'compact') AS compacted_at, \
-             (SELECT count(*) FROM dataset_view(d.id, NULL) x \
-               JOIN dataset_files f ON f.transaction_id = x.id) AS files, \
-             (SELECT count(*) FROM dataset_view(d.id, NULL) x \
-               JOIN dataset_files f ON f.transaction_id = x.id \
-               WHERE f.bytes < {COMPACT_SMALL_BYTES}) AS small_files \
-           FROM dataset_view(d.id, NULL) t \
+           SELECT max(t.committed_at) FILTER (WHERE t.kind <> 'compact') AS committed_at, \
+             max(t.committed_at) FILTER (WHERE t.kind = 'compact') AS compacted_at \
+           FROM dataset_transactions t WHERE t.dataset_id = d.id AND t.state = 'committed' \
          ) v ON true"
     )
 }
@@ -504,30 +496,18 @@ pub async fn sample(
     as_of: Option<chrono::DateTime<chrono::Utc>>,
 ) -> Result<DatasetSample, DatasetError> {
     let dataset = get(db, org_id, id).await?;
-    let files = db
-        .query_all_raw(stmt(
-            "SELECT f.key, f.bytes, t.purged_at IS NOT NULL AS purged \
-             FROM dataset_view($1, $2) t \
-             JOIN dataset_files f ON f.transaction_id = t.id \
-             ORDER BY t.seq, f.key",
-            vec![id.into(), as_of.into()],
-        ))
-        .await?;
+    let files = versions::files(db, store, id, as_of).await?;
     let mut names = Vec::new();
     let mut rows = Vec::new();
     let limit = limit.clamp(1, SAMPLE_ROWS_MAX);
     for file in &files {
-        if file.try_get::<bool>("", "purged")? {
-            return Err(DatasetError::VersionPurged);
-        }
         if rows.len() >= limit {
-            continue;
+            break;
         }
-        let key: String = file.try_get("", "key")?;
-        let size: i64 = file.try_get("", "bytes")?;
-        let (file_names, file_rows) = parquet::sample(store, &key, size as u64, limit - rows.len())
-            .await
-            .map_err(storage)?;
+        let (file_names, file_rows) =
+            parquet::sample(store, &file.key, file.bytes, limit - rows.len())
+                .await
+                .map_err(storage)?;
         names = file_names;
         rows.extend(file_rows);
     }
@@ -558,7 +538,7 @@ pub async fn profile(
             nulls: Some(0),
         })
         .collect();
-    for file in current_files(db, org_id, id).await? {
+    for file in current_files(db, store, org_id, id).await? {
         let counts = parquet::null_counts(store, &file.key, file.bytes)
             .await
             .map_err(storage)?;
@@ -589,80 +569,57 @@ pub struct ViewFile {
 /// Files of the current view of a dataset of the org, in commit order.
 pub async fn current_files(
     db: &DatabaseConnection,
+    store: &S3Store,
     org_id: i64,
     id: Uuid,
 ) -> Result<Vec<ViewFile>, DatasetError> {
-    view_files(db, org_id, id, None).await
+    view_files(db, store, org_id, id, None).await
 }
 
 /// Files of the view of a dataset of the org, current or at `as_of`, in
 /// commit order.
 pub async fn view_files(
     db: &DatabaseConnection,
+    store: &S3Store,
     org_id: i64,
     id: Uuid,
     as_of: Option<chrono::DateTime<chrono::Utc>>,
 ) -> Result<Vec<ViewFile>, DatasetError> {
     get(db, org_id, id).await?;
-    let rows = db
-        .query_all_raw(stmt(
-            "SELECT t.id, t.committed_at, f.key, f.bytes, f.rows, t.purged_at IS NOT NULL AS purged \
-             FROM dataset_view($1, $2) t \
-             JOIN dataset_files f ON f.transaction_id = t.id \
-             ORDER BY t.seq, f.key",
-            vec![id.into(), as_of.into()],
-        ))
-        .await?;
-    rows.iter().map(view_file).collect()
+    versions::files(db, store, id, as_of).await
 }
 
-/// Files of these transactions of a dataset of the org, in commit order, or
-/// `None` when one has left storage: that version can no longer be read.
+/// Files of the version made of these transactions of a dataset of the org, in
+/// commit order, or `None` when it can no longer be read.
 pub async fn files_of_transactions(
     db: &DatabaseConnection,
+    store: &S3Store,
     org_id: i64,
     id: Uuid,
     transactions: &[Uuid],
 ) -> Result<Option<Vec<ViewFile>>, DatasetError> {
-    let rows = db
-        .query_all_raw(stmt(
-            "SELECT t.id, t.committed_at, f.key, f.bytes, f.rows, t.purged_at IS NOT NULL AS purged \
-             FROM dataset_transactions t JOIN dataset_files f ON f.transaction_id = t.id \
-             WHERE t.org_id = $1 AND t.dataset_id = $2 AND t.state = 'committed' AND t.id = ANY($3) \
-             ORDER BY t.seq, f.key",
+    use std::collections::HashSet;
+    // The version the latest of them made.
+    let last = db
+        .query_one_raw(stmt(
+            "SELECT snapshot_id FROM dataset_transactions WHERE org_id = $1 AND dataset_id = $2 \
+             AND state = 'committed' AND id = ANY($3) ORDER BY seq DESC LIMIT 1",
             vec![org_id.into(), id.into(), transactions.to_vec().into()],
         ))
-        .await?;
-    let files: Result<Vec<ViewFile>, DatasetError> = rows.iter().map(view_file).collect();
-    match files {
-        // A transaction of another dataset, or one with no file: no version to read.
-        Ok(files)
-            if files
-                .iter()
-                .map(|f| f.transaction)
-                .collect::<std::collections::HashSet<_>>()
-                .len()
-                != transactions.len() =>
-        {
-            Ok(None)
-        }
-        Ok(files) => Ok(Some(files)),
-        Err(DatasetError::VersionPurged) => Ok(None),
-        Err(e) => Err(e),
-    }
-}
-
-fn view_file(row: &QueryResult) -> Result<ViewFile, DatasetError> {
-    if row.try_get::<bool>("", "purged")? {
-        return Err(DatasetError::VersionPurged);
-    }
-    Ok(ViewFile {
-        transaction: row.try_get("", "id")?,
-        committed_at: row.try_get("", "committed_at")?,
-        key: row.try_get("", "key")?,
-        bytes: row.try_get::<i64>("", "bytes")?.max(0) as u64,
-        rows: row.try_get::<i64>("", "rows")?.max(0) as u64,
-    })
+        .await?
+        .map(|r| r.try_get::<Option<i64>>("", "snapshot_id"))
+        .transpose()?
+        .flatten();
+    let (Some(snapshot), Some((_, table))) = (last, versions::current(db, store, id).await?) else {
+        return Ok(None);
+    };
+    let files = match versions::at(db, store, &table, snapshot).await {
+        Ok(f) => f,
+        Err(DatasetError::VersionPurged) => return Ok(None),
+        Err(e) => return Err(e),
+    };
+    let made: HashSet<Uuid> = files.iter().map(|f| f.transaction).collect();
+    Ok((made == transactions.iter().copied().collect()).then_some(files))
 }
 
 /// Bytes of the org's committed files still in storage.
@@ -761,11 +718,26 @@ async fn begin(
 
 /// What a load wrote.
 struct Written {
-    key: String,
-    bytes: u64,
-    rows: u64,
-    sha256: String,
-    columns: Vec<DatasetColumn>,
+    schema: pnex_iceberg::Schema,
+    files: Vec<pnex_iceberg::File>,
+    /// Of the one file of a load: the same file again is no new version.
+    sha256: Option<String>,
+}
+
+/// The columns of the next files of a Table, for these Arrow ones.
+async fn schema_for(
+    db: &DatabaseConnection,
+    store: &S3Store,
+    id: Uuid,
+    arrow: &arrow_schema::Schema,
+) -> Result<pnex_iceberg::Schema, DatasetError> {
+    let current = versions::current(db, store, id).await?;
+    pnex_iceberg::schema_for(current.as_ref().map(|(_, t)| t), arrow).map_err(|e| {
+        DatasetError::Invalid {
+            field: format!("columns.{}", e.column),
+            token: "unsupported_type".into(),
+        }
+    })
 }
 
 /// Streams a CSV body into one Parquet object.
@@ -773,12 +745,13 @@ struct Written {
 async fn write_csv<S, E>(
     db: &DatabaseConnection,
     store: &S3Store,
+    id: Uuid,
     key: &str,
     transaction_id: Uuid,
     expected: Option<&[DatasetColumn]>,
     room: u64,
     delimiter: Option<u8>,
-    erased: &parquet::Targets,
+    erased: &pnex_pipeline_read::erased::Targets,
     mut body: S,
 ) -> Result<Written, DatasetError>
 where
@@ -786,6 +759,7 @@ where
 {
     let mut csv = CsvBatches::new(delimiter);
     let mut writer: Option<AsyncArrowWriter<S3Sink>> = None;
+    let mut table = None;
     let out = async {
         let (mut read, mut rows) = (0u64, 0u64);
         let mut beat = Instant::now();
@@ -820,20 +794,25 @@ where
                     let properties = WriterProperties::builder()
                         .set_compression(Compression::ZSTD(ZstdLevel::default()))
                         .build();
+                    let columns = schema_for(db, store, id, &schema).await?;
+                    let schema = pnex_iceberg::arrow_of(&columns);
                     let sink = S3Sink::new(store.writer(key).await.map_err(storage)?);
                     writer = Some(
-                        AsyncArrowWriter::try_new(sink, schema, Some(properties))
+                        AsyncArrowWriter::try_new(sink, schema.clone(), Some(properties))
                             .map_err(storage)?,
                     );
+                    table = Some((columns, schema));
                 }
             }
-            if let Some(w) = writer.as_mut() {
+            if let (Some(w), Some((_, schema))) = (writer.as_mut(), &table) {
                 for batch in &batches {
+                    let batch = &pnex_iceberg::conform(batch, schema).map_err(storage)?;
                     let kept;
                     let batch = if erased.is_empty() {
                         batch
                     } else {
-                        kept = parquet::without(batch, erased).map_err(storage)?;
+                        kept =
+                            pnex_pipeline_read::erased::without(batch, erased).map_err(storage)?;
                         &kept
                     };
                     rows += batch.num_rows() as u64;
@@ -868,31 +847,22 @@ where
             return Err(e);
         }
     };
-    let mut w = writer.ok_or(DatasetError::Csv(CsvError::Empty))?;
-    let columns = csv
-        .schema()
-        .map(|s| {
-            s.fields()
-                .iter()
-                .map(|f| DatasetColumn {
-                    name: f.name().clone(),
-                    data_type: "text".into(),
-                })
-                .collect()
-        })
-        .unwrap_or_default();
+    let (Some(mut w), Some((schema, _))) = (writer, table) else {
+        return Err(DatasetError::Csv(CsvError::Empty));
+    };
     if let Err(e) = w.finish().await {
         w.into_inner().abort().await;
         return Err(storage(e));
     }
     let sink = w.into_inner();
-    let bytes = sink.bytes;
     Ok(Written {
-        key: key.to_string(),
-        bytes,
-        rows,
-        sha256: sink.sha256(),
-        columns,
+        schema,
+        files: vec![pnex_iceberg::File {
+            key: key.to_string(),
+            bytes: sink.bytes,
+            rows,
+        }],
+        sha256: Some(sink.sha256()),
     })
 }
 
@@ -911,23 +881,24 @@ pub struct Read<'a> {
     pub run: Option<Uuid>,
 }
 
-/// Records the file and makes the transaction visible, as one PostgreSQL write.
+/// Makes the transaction visible: the next version of the Iceberg table, then its
+/// pointer and the transaction as one PostgreSQL write.
 /// A snapshot gives the dataset its columns; so does a first append. The
 /// inputs of `read` are kept with their current versions.
+#[allow(clippy::too_many_arguments)]
 async fn commit(
     db: &DatabaseConnection,
+    store: &S3Store,
+    org_id: i64,
     dataset_id: Uuid,
     transaction_id: Uuid,
     kind: DatasetTransactionKind,
-    written: &Written,
+    written: Written,
     read: Read<'_>,
 ) -> Result<(), DatasetError> {
     let tx = db.begin().await?;
-    tx.execute_raw(stmt(
-        "SELECT id FROM datasets WHERE id = $1 FOR UPDATE",
-        vec![dataset_id.into()],
-    ))
-    .await?;
+    let current = versions::locked(&tx, store, dataset_id).await?;
+    let sum = |of: fn(&pnex_iceberg::File) -> u64| written.files.iter().map(of).sum::<u64>() as i64;
     let done = tx
         .execute_raw(stmt(
             "UPDATE dataset_transactions SET state = 'committed', \
@@ -935,31 +906,40 @@ async fn commit(
              WHERE id = $1 AND state = 'open'",
             vec![
                 transaction_id.into(),
-                (written.rows as i64).into(),
-                (written.bytes as i64).into(),
+                sum(|f| f.rows).into(),
+                sum(|f| f.bytes).into(),
             ],
         ))
         .await?;
     if done.rows_affected() == 0 {
         return Err(DatasetError::TransactionAborted);
     }
-    tx.execute_raw(stmt(
-        "INSERT INTO dataset_files (transaction_id, key, bytes, rows, sha256) \
-         VALUES ($1, $2, $3, $4, $5)",
-        vec![
-            transaction_id.into(),
-            written.key.clone().into(),
-            (written.bytes as i64).into(),
-            (written.rows as i64).into(),
-            written.sha256.clone().into(),
-        ],
-    ))
-    .await?;
-    let columns = serde_json::to_value(&written.columns).unwrap_or_default();
+    let columns = columns_of(&pnex_iceberg::arrow_of(&written.schema));
+    let columns = serde_json::to_value(&columns).unwrap_or_default();
     let snapshot = kind == DatasetTransactionKind::Snapshot;
     tx.execute_raw(stmt(
         "UPDATE datasets SET schema = $2 WHERE id = $1 AND ($3 OR schema = '[]'::jsonb)",
         vec![dataset_id.into(), columns.into(), snapshot.into()],
+    ))
+    .await?;
+    let change = pnex_iceberg::Commit {
+        schema: Some(written.schema),
+        change: match snapshot {
+            true => pnex_iceberg::Change::Overwrite,
+            false => pnex_iceberg::Change::Append,
+        },
+        add: written.files,
+        forget: false,
+    };
+    let table = current.as_ref().map(|(_, t)| t);
+    let version = versions::commit(&tx, store, org_id, dataset_id, table, change).await?;
+    tx.execute_raw(stmt(
+        "UPDATE dataset_transactions SET snapshot_id = $2, sha256 = $3 WHERE id = $1",
+        vec![
+            transaction_id.into(),
+            version.snapshot.into(),
+            written.sha256.into(),
+        ],
     ))
     .await?;
     // The pipeline that wrote it, inputs or not (D1085).
@@ -991,7 +971,7 @@ async fn commit(
              (transaction_id, input_transaction_id, pipeline_id, pipeline_version, pipeline_key) \
              SELECT $1, t.id, $4, coalesce($5, 0), $6 FROM datasets o \
              JOIN datasets d ON d.org_id = o.org_id AND d.name = ANY($3) AND d.id <> o.id \
-             CROSS JOIN LATERAL dataset_view(d.id, NULL) t \
+             CROSS JOIN LATERAL dataset_view(d.id) t \
              WHERE o.id = $2 AND t.purged_at IS NULL \
              ON CONFLICT DO NOTHING",
             vec![
@@ -1061,6 +1041,7 @@ where
         let written = write_csv(
             db,
             store,
+            id,
             &key,
             transaction_id,
             expected,
@@ -1071,11 +1052,21 @@ where
         )
         .await?;
         if kind == DatasetTransactionKind::Snapshot {
-            if let Some(same) = current_snapshot_with(db, id, &written.sha256).await? {
+            if let Some(same) = current_snapshot_with(db, id, written.sha256.as_deref()).await? {
                 return Ok(Some(same));
             }
         }
-        commit(db, id, transaction_id, kind, &written, Read::default()).await?;
+        commit(
+            db,
+            store,
+            org_id,
+            id,
+            transaction_id,
+            kind,
+            written,
+            Read::default(),
+        )
+        .await?;
         Ok(None)
     }
     .await;
@@ -1177,32 +1168,19 @@ pub async fn write_stream(
     read: Read<'_>,
 ) -> Result<Option<DatasetTransaction>, DatasetError> {
     let cut = || DatasetError::Storage("the source stopped before its end".into());
-    let dataset = get(db, org_id, id).await?;
     let first = match batches.recv().await {
         Some(Some(b)) => b,
         Some(None) => return Ok(None),
         None => return Err(cut()),
     };
-    let columns = columns_of(&first.schema());
-    if !dataset.columns.is_empty() && dataset.columns != columns {
-        return Err(DatasetError::SchemaMismatch {
-            columns: dataset.columns.iter().map(|c| c.name.clone()).collect(),
-        });
-    }
-    let room = room(db, org_id).await?;
-    // An org pipeline writes as its version's author; a pack's, as nobody.
-    let by = match read.pipeline {
-        Some((pipeline, version)) => db
-            .query_one_raw(stmt(
-                "SELECT source_ref FROM pipeline_versions WHERE pipeline_id = $1 AND version = $2",
-                vec![pipeline.into(), version.into()],
-            ))
-            .await?
-            .and_then(|r| r.try_get::<String>("", "source_ref").ok())
-            .and_then(|s| pnex_core::provenance::user_of(&s)),
-        None => None,
-    };
-    let transaction_id = begin(db, org_id, id, kind, by).await?;
+    let arrow = first.schema();
+    let Opened {
+        table,
+        columns,
+        room,
+        transaction_id,
+    } = open(db, store, org_id, id, kind, &arrow, &read).await?;
+    let schema = pnex_iceberg::arrow_of(&table);
     let key = format!(
         "{}part-0.parquet",
         transaction_prefix(org_id, id, transaction_id)
@@ -1213,7 +1191,6 @@ pub async fn write_stream(
             .set_compression(Compression::ZSTD(ZstdLevel::default()))
             .build();
         let sink = S3Sink::new(store.writer(&key).await.map_err(storage)?);
-        let schema = first.schema();
         let mut w =
             AsyncArrowWriter::try_new(sink, schema.clone(), Some(properties)).map_err(storage)?;
         let mut rows = 0u64;
@@ -1221,15 +1198,16 @@ pub async fn write_stream(
         let written = async {
             let mut next = Some(first);
             while let Some(batch) = next {
-                if batch.schema().fields() != schema.fields() {
+                if batch.schema().fields() != arrow.fields() {
                     return Err(DatasetError::SchemaMismatch {
                         columns: columns.iter().map(|c| c.name.clone()).collect(),
                     });
                 }
+                let batch = pnex_iceberg::conform(&batch, &schema).map_err(storage)?;
                 let batch = if erased.is_empty() {
                     batch
                 } else {
-                    parquet::without(&batch, &erased).map_err(storage)?
+                    pnex_pipeline_read::erased::without(&batch, &erased).map_err(storage)?
                 };
                 rows += batch.num_rows() as u64;
                 w.write(&batch).await.map_err(storage)?;
@@ -1267,17 +1245,134 @@ pub async fn write_stream(
         }
         let sink = w.into_inner();
         let written = Written {
-            key: key.clone(),
-            bytes: sink.bytes,
-            rows,
-            sha256: sink.sha256(),
-            columns: columns.clone(),
+            schema: table,
+            files: vec![pnex_iceberg::File {
+                key: key.clone(),
+                bytes: sink.bytes,
+                rows,
+            }],
+            sha256: None,
         };
-        commit(db, id, transaction_id, kind, &written, read).await
+        commit(db, store, org_id, id, transaction_id, kind, written, read).await
     }
     .await;
+    close(db, transaction_id, result).await.map(Some)
+}
+
+/// Writes files the pipeline worker reads: `convert` has them written under a
+/// prefix, with the settings of its jobs, and gives what they are. No row
+/// passes here.
+#[allow(clippy::too_many_arguments)]
+pub async fn write_files<F>(
+    db: &DatabaseConnection,
+    store: &S3Store,
+    org_id: i64,
+    id: Uuid,
+    kind: DatasetTransactionKind,
+    arrow: &arrow_schema::Schema,
+    read: Read<'_>,
+    convert: impl FnOnce(String, serde_json::Value) -> F,
+) -> Result<Option<DatasetTransaction>, DatasetError>
+where
+    F: std::future::Future<Output = Result<Vec<pnex_iceberg::File>, DatasetError>>,
+{
+    let Opened {
+        table,
+        room,
+        transaction_id,
+        ..
+    } = open(db, store, org_id, id, kind, arrow, &read).await?;
+    let result = async {
+        let erased: Vec<_> = erasure::targets_of(db, id).await?.into_iter().collect();
+        let settings = serde_json::json!({ "schema": table, "erased": erased });
+        let convert = convert(transaction_prefix(org_id, id, transaction_id), settings);
+        // Polled together: jobs left waiting while the beat waits for a
+        // connection would keep the one it needs.
+        let beat = async {
+            loop {
+                tokio::time::sleep(HEARTBEAT_EVERY).await;
+                let beat = stmt(
+                    "UPDATE dataset_transactions SET heartbeat_at = now() WHERE id = $1",
+                    vec![transaction_id.into()],
+                );
+                if let Err(e) = db.execute_raw(beat).await {
+                    break DatasetError::Db(e);
+                }
+            }
+        };
+        let files = tokio::select! {
+            files = convert => files?,
+            e = beat => return Err(e),
+        };
+        if files.iter().map(|f| f.bytes).sum::<u64>() > room {
+            return Err(DatasetError::QuotaExceeded);
+        }
+        let written = Written {
+            schema: table,
+            files,
+            sha256: None,
+        };
+        commit(db, store, org_id, id, transaction_id, kind, written, read).await
+    }
+    .await;
+    close(db, transaction_id, result).await.map(Some)
+}
+
+/// A transaction ready for its files.
+struct Opened {
+    table: pnex_iceberg::Schema,
+    columns: Vec<DatasetColumn>,
+    /// Bytes it may write.
+    room: u64,
+    transaction_id: Uuid,
+}
+
+async fn open(
+    db: &DatabaseConnection,
+    store: &S3Store,
+    org_id: i64,
+    id: Uuid,
+    kind: DatasetTransactionKind,
+    arrow: &arrow_schema::Schema,
+    read: &Read<'_>,
+) -> Result<Opened, DatasetError> {
+    let dataset = get(db, org_id, id).await?;
+    let table = schema_for(db, store, id, arrow).await?;
+    let columns = columns_of(&pnex_iceberg::arrow_of(&table));
+    if !dataset.columns.is_empty() && dataset.columns != columns {
+        return Err(DatasetError::SchemaMismatch {
+            columns: dataset.columns.iter().map(|c| c.name.clone()).collect(),
+        });
+    }
+    let room = room(db, org_id).await?;
+    // An org pipeline writes as its version's author; a pack's, as nobody.
+    let by = match read.pipeline {
+        Some((pipeline, version)) => db
+            .query_one_raw(stmt(
+                "SELECT source_ref FROM pipeline_versions WHERE pipeline_id = $1 AND version = $2",
+                vec![pipeline.into(), version.into()],
+            ))
+            .await?
+            .and_then(|r| r.try_get::<String>("", "source_ref").ok())
+            .and_then(|s| pnex_core::provenance::user_of(&s)),
+        None => None,
+    };
+    let transaction_id = begin(db, org_id, id, kind, by).await?;
+    Ok(Opened {
+        table,
+        columns,
+        room,
+        transaction_id,
+    })
+}
+
+/// The transaction written, or its failure recorded: the purge removes its files.
+async fn close(
+    db: &DatabaseConnection,
+    transaction_id: Uuid,
+    result: Result<(), DatasetError>,
+) -> Result<DatasetTransaction, DatasetError> {
     if let Err(e) = result {
-        // The purge removes what the transaction wrote.
         db.execute_raw(stmt(
             "UPDATE dataset_transactions SET state = 'aborted', code = $2 \
              WHERE id = $1 AND state = 'open'",
@@ -1286,7 +1381,7 @@ pub async fn write_stream(
         .await?;
         return Err(e);
     }
-    transaction_by_id(db, transaction_id).await.map(Some)
+    transaction_by_id(db, transaction_id).await
 }
 
 async fn transaction_by_id(
@@ -1303,22 +1398,19 @@ async fn transaction_by_id(
     Ok(transaction_of(&row)?)
 }
 
-/// The latest transaction when it is a snapshot made of this one file.
+/// The latest write when it is a snapshot made of this one file.
 async fn current_snapshot_with(
     db: &DatabaseConnection,
     id: Uuid,
-    sha256: &str,
+    sha256: Option<&str>,
 ) -> Result<Option<Uuid>, DbErr> {
     let row = db
         .query_one_raw(stmt(
             "SELECT t.id FROM ( \
-               SELECT id, kind FROM dataset_transactions \
+               SELECT id, kind, sha256 FROM dataset_transactions \
                WHERE dataset_id = $1 AND state = 'committed' AND purged_at IS NULL \
-               ORDER BY seq DESC LIMIT 1) t \
-             WHERE t.kind = 'snapshot' \
-             AND (SELECT count(*) FROM dataset_files f WHERE f.transaction_id = t.id) = 1 \
-             AND EXISTS (SELECT 1 FROM dataset_files f \
-                         WHERE f.transaction_id = t.id AND f.sha256 = $2)",
+               AND kind <> 'compact' ORDER BY seq DESC LIMIT 1) t \
+             WHERE t.kind = 'snapshot' AND t.sha256 = $2",
             vec![id.into(), sha256.into()],
         ))
         .await?;
@@ -1338,29 +1430,12 @@ pub async fn purge(db: &DatabaseConnection, store: &S3Store) -> Result<usize, Da
     .await?;
     let due = db
         .query_all_raw(stmt(
-            &format!(
-                "SELECT t.id, t.org_id, t.dataset_id FROM dataset_transactions t \
-                 JOIN datasets d ON d.id = t.dataset_id \
-                 WHERE t.purged_at IS NULL AND ( \
-                   t.state = 'aborted' \
-                   OR (t.state = 'committed' \
-                       AND t.committed_at < now() \
-                         - interval '1 day' * coalesce(d.retain_days, {RETAIN_DAYS}) \
-                       AND t.seq < (SELECT max(s.seq) FROM dataset_transactions s \
-                                    WHERE s.dataset_id = t.dataset_id AND s.state = 'committed' \
-                                    AND s.kind = 'snapshot')) \
-                   OR (t.state = 'committed' AND EXISTS ( \
-                       SELECT 1 FROM dataset_transactions c \
-                       WHERE c.dataset_id = t.dataset_id AND c.kind = 'compact' \
-                       AND c.state = 'committed' AND t.seq BETWEEN c.from_seq AND c.to_seq \
-                       AND c.committed_at < now() \
-                         - interval '1 day' * coalesce(d.retain_days, {RETAIN_DAYS}))) \
-                 ) LIMIT $1"
-            ),
+            "SELECT id, org_id, dataset_id FROM dataset_transactions \
+             WHERE purged_at IS NULL AND state = 'aborted' LIMIT $1",
             vec![PURGE_BATCH.into()],
         ))
         .await?;
-    let mut removed = uploads::sweep(db, store).await?;
+    let mut removed = uploads::sweep(db, store).await? + versions::expire(db, store).await?;
     for row in &due {
         let id: Uuid = row.try_get("", "id")?;
         let prefix = transaction_prefix(
@@ -1384,15 +1459,14 @@ struct Catalogue {
     datasets: std::collections::HashSet<Uuid>,
     /// Transaction → still has files to keep (not purged).
     transactions: std::collections::HashMap<Uuid, TxFiles>,
-    keys: std::collections::HashSet<String>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum TxFiles {
     /// Open, or aborted and not yet purged: the purge or the writer owns them.
     Pending,
-    /// Committed: only its recorded files are read.
-    Recorded,
+    /// Committed: [`versions::clean`] knows which of its files are read.
+    Committed,
     Purged,
 }
 
@@ -1411,8 +1485,7 @@ fn orphan(key: &str, known: &Catalogue) -> bool {
     };
     match known.transactions.get(&transaction) {
         None | Some(TxFiles::Purged) => true,
-        Some(TxFiles::Recorded) => !known.keys.contains(key),
-        Some(TxFiles::Pending) => false,
+        Some(TxFiles::Committed | TxFiles::Pending) => false,
     }
 }
 
@@ -1463,24 +1536,18 @@ pub async fn sweep_orphans(
             let state: String = r.try_get("", "state")?;
             let files = match (r.try_get::<bool>("", "purged")?, state.as_str()) {
                 (true, _) => TxFiles::Purged,
-                (false, "committed") => TxFiles::Recorded,
+                (false, "committed") => TxFiles::Committed,
                 _ => TxFiles::Pending,
             };
             known.transactions.insert(r.try_get("", "id")?, files);
         }
-        for r in db
-            .query_all_raw(stmt(
-                "SELECT f.key FROM dataset_files f \
-                 JOIN dataset_transactions t ON t.id = f.transaction_id WHERE t.org_id = $1",
-                vec![org_id.into()],
-            ))
-            .await?
-        {
-            known.keys.insert(r.try_get("", "key")?);
-        }
         for key in old.iter().filter(|k| orphan(k, &known)) {
             store.delete_key(key).await.map_err(storage)?;
             removed += 1;
+        }
+        // Each commit leaves the metadata file it replaced.
+        for id in &known.datasets {
+            removed += versions::clean(db, store, org_id, *id, false).await?;
         }
     }
     Ok(removed)
@@ -1544,14 +1611,13 @@ mod tests {
         );
         let mut known = Catalogue::default();
         known.datasets.insert(d);
-        known.transactions.insert(tx, TxFiles::Recorded);
+        known.transactions.insert(tx, TxFiles::Committed);
         known.transactions.insert(open, TxFiles::Pending);
         known.transactions.insert(purged, TxFiles::Purged);
         let kept = format!("org_1/datasets/{d}/{tx}/part-0.parquet");
-        known.keys.insert(kept.clone());
         assert!(!orphan(&kept, &known));
-        assert!(orphan(
-            &format!("org_1/datasets/{d}/{tx}/old.parquet"),
+        assert!(!orphan(
+            &format!("org_1/datasets/{d}/metadata/00001-a.metadata.json"),
             &known
         ));
         assert!(!orphan(

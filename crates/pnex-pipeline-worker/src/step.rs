@@ -16,6 +16,7 @@ use futures::StreamExt;
 use object_store::buffered::BufWriter;
 use object_store::path::Path as StorePath;
 use pnex_core::err_codes;
+use pnex_pipeline_read::erased::{without, Targets};
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 use sqlx::Row;
@@ -23,6 +24,8 @@ use uuid::Uuid;
 
 use super::{cut, engine, Failure, Sink, Worker};
 
+/// A row group past this size goes to the store: memory stays bounded.
+const ROW_GROUP_BYTES: usize = 64 * 1024 * 1024;
 /// How long one step may run.
 const STEP_TIMEOUT: Duration = Duration::from_secs(10 * 60);
 /// Any value: identifies the claim of steps among advisory locks.
@@ -363,7 +366,7 @@ impl Worker {
 
     async fn step_rows(&self, q: &Queued) -> Result<Written, Failure> {
         match q.kind.as_str() {
-            "compact" => self.compact(q).await,
+            "compact" | "write" => self.table_file(q).await,
             "call" => self.call_rows(q).await,
             "read" => self.read_rows(q).await,
             "unpack" => self.unpack_entries(q).await,
@@ -384,10 +387,11 @@ impl Worker {
             .collect()
     }
 
-    /// A batch of a compaction (D1116): its files read as one table, sorted by
-    /// the Table's key, written as one file. The server checks the rows and
-    /// the file before it replaces anything.
-    async fn compact(&self, q: &Queued) -> Result<Written, Failure> {
+    /// One file of a Table, from others. `compact` (D1116): small files of the
+    /// Table, sorted by its key. `write`: rows a step wrote, in their order,
+    /// with the columns of the Table and without the people erased. The server
+    /// commits it.
+    async fn table_file(&self, q: &Queued) -> Result<Written, Failure> {
         use datafusion::prelude::ident;
         let names = |k: &str| -> Vec<String> {
             q.settings
@@ -407,10 +411,33 @@ impl Worker {
             .session(q.org_id, &[], engine::Joins::Hash)
             .await
             .map_err(Failure::storage)?;
+        if q.kind == "write" {
+            // Several at once would mix the rows.
+            ctx.sql("SET datafusion.execution.target_partitions = 1")
+                .await
+                .map_err(Failure::storage)?;
+        }
         let mut frame = ctx
-            .read_parquet(paths, ParquetReadOptions::default())
+            .read_parquet(
+                paths,
+                // The field ids of the Table's columns are there.
+                ParquetReadOptions::default().skip_metadata(false),
+            )
             .await
             .map_err(Failure::storage)?;
+        let erased: Targets = match q.settings.get("erased") {
+            Some(e) => serde_json::from_value::<Vec<_>>(e.clone())
+                .map_err(Failure::storage)?
+                .into_iter()
+                .collect(),
+            None => Targets::new(),
+        };
+        let columns = match q.settings.get("schema") {
+            Some(s) => Some(pnex_iceberg::arrow_of(
+                &serde_json::from_value(s.clone()).map_err(Failure::storage)?,
+            )),
+            None => None,
+        };
         let sort: Vec<_> = names("sort")
             .iter()
             .map(|c| ident(c).sort(true, true))
@@ -427,14 +454,26 @@ impl Worker {
             hash: Sha256::new(),
             bytes: 0,
         };
-        let mut writer = AsyncArrowWriter::try_new(sink, stream.schema(), Some(properties))
-            .map_err(Failure::storage)?;
+        let schema = columns.clone().unwrap_or_else(|| stream.schema());
+        let mut writer =
+            AsyncArrowWriter::try_new(sink, schema, Some(properties)).map_err(Failure::storage)?;
         let mut rows = 0u64;
         let out = async {
             while let Some(batch) = stream.next().await {
                 let batch = batch.map_err(|e| invalid(&e))?;
+                let batch = match &columns {
+                    Some(c) => pnex_iceberg::conform(&batch, c).map_err(Failure::storage)?,
+                    None => batch,
+                };
+                let batch = match erased.is_empty() {
+                    true => batch,
+                    false => without(&batch, &erased).map_err(Failure::storage)?,
+                };
                 rows += batch.num_rows() as u64;
                 writer.write(&batch).await.map_err(Failure::storage)?;
+                if writer.in_progress_size().max(writer.memory_size()) > ROW_GROUP_BYTES {
+                    writer.flush().await.map_err(Failure::storage)?;
+                }
             }
             writer.finish().await.map_err(Failure::storage)?;
             Ok(())
@@ -442,7 +481,7 @@ impl Worker {
         .await;
         if let Err(f) = out {
             if let Err(e) = writer.into_inner().writer.abort().await {
-                tracing::debug!("compaction upload not aborted: {e}");
+                tracing::debug!("table upload not aborted: {e}");
             }
             return Err(f);
         }

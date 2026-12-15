@@ -5380,6 +5380,7 @@ onto-erase-confirm = Effacer les données personnelles de « { $title } » ? Il 
 onto-erased = Données personnelles effacées le { $at }
 onto-erased-toast = Données personnelles effacées
 onto-erase-limit-undeclared = Limite : une Table sans colonne d'identité déclarée, et que rien ne relie à une Table déclarée, garde la personne.
+onto-erase-limit-versions = Une Table qui contenait la personne perd ses versions passées : on ne peut plus la lire à une date antérieure.
 onto-erase-limit-namesakes = Limite : une Table qui déclare le titre comme identité retire aussi les lignes des homonymes.
 onto-masked = Masqué
 onto-masked-notice = Une partie de cette fiche est masquée par votre rôle
