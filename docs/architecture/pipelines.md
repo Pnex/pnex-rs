@@ -913,7 +913,7 @@ Au passage à Iceberg (D1060), seule la validation change. Elle devient un snaps
 9. Une réponse ne doit jamais nommer une autre org, ni ses pipelines, ni ses comptes (R1).
 10. `…/progress`, `…/partitions` et `…/coverage` doivent demander `datasets:read` et l'accès aux marquages des Tables écrites. `…/runs`, `…/errors` et la pause d'hôte doivent demander `pipelines:read`. Chaque route a son test 403 (R2, D1076).
 11. Une route de lecture doit rester bornée : 366 cases de période et 200 partitions au plus par appel. Les autres partitions se lisent page par page (D1081).
-12. Un événement de plus d'une heure ne doit jamais partir, comme `dataset.committed` (D1082).
+12. Un événement de plus d'une heure ne doit jamais partir, comme `dataset.committed` (D1082). D1294 (`flow-engine.md` §3.12, pas codée) porte cette limite à 7 jours.
 13. Une écriture de position ne doit jamais ralentir un run : battement et compteurs au plus toutes les 5 s (D1077).
 14. Le parallélisme effectif ne doit jamais dépasser le plafond de l'org. Aucune variable d'environnement ne doit le régler (D1086).
 15. Deux runs ne doivent jamais prendre le même élément. Une écriture `replace: true` ou une étape `connector` avec `runs` au-dessus de 1 doit être refusée à la validation (D1086).

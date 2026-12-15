@@ -362,6 +362,44 @@ graph:
 
 Le groupe vit dans le graphe PNeX (`FlowGraph.groups`), jamais dans `flows.json`. La projection (`red_flows.rs`) l'ignore. Raison : pnex-flow lit déjà le type Node-RED `group` (`runtime/group.rs`, `model/json/deser.rs`) et lui donne un sens à l'exécution. Un groupe Node-RED porte des variables d'environnement, un état désactivé et la portée `group` des nœuds `status`, `catch` et `complete`. Un groupe projeté changerait donc l'exécution d'un flow. Le champ est `#[serde(default)]` : une version enregistrée avant D1113 se lit sans migration.
 
+### 3.12 Livraison au moins une fois (D1294, pas codée)
+
+Aujourd'hui, un événement publié sans abonné est perdu, et un arrêt du runtime perd les messages en attente. Le banc du 2026-12-15 a perdu 33 % des événements d'un flow en retard (`docs/journal/flow-durability-2026-12-15.md`). D1294 garde chaque événement jusqu'à la fin de son traitement.
+
+Termes de cette section :
+
+- **Événement de flow** : une ligne de la table `flow_events`. Il réveille les déclencheurs d'une org.
+- **Position** : le numéro d'ordre d'un événement de flow. Un seul publieur la donne, donc un lecteur ne saute aucune ligne.
+- **Curseur de flow** : la position avant laquelle un nœud a fini tous ses événements (`flow_cursors`).
+- **Acquittement** : le message du runtime qui avance le curseur.
+- **Jeton de livraison** : une référence partagée par toutes les copies d'un message. L'événement est fini quand la dernière copie disparaît.
+
+```mermaid
+sequenceDiagram
+  participant S as Serveur
+  participant DB as PostgreSQL
+  participant V as Valkey
+  participant T as Déclencheur
+  participant F as Suite du flow
+  S->>DB: écrit l'événement de flow
+  S->>DB: donne la position
+  S->>V: réveille l'org
+  V-->>T: réveil
+  T->>DB: lit après son curseur, par le serveur
+  DB-->>T: événements, 100 au plus
+  T->>F: message avec son jeton
+  F-->>T: dernière copie finie
+  T->>DB: acquitte, par le serveur
+```
+
+Valkey porte seulement le réveil. Le déclencheur lit toujours ses événements dans PostgreSQL : la lecture normale et le rejeu suivent donc le même chemin. Un réveil perdu ne perd rien, car le déclencheur lit aussi à son démarrage et toutes les 30 s.
+
+**Fin d'un message.** Les copies d'un message partagent son jeton. Un nœud qui crée un message pendant qu'il en traite un autre transmet le jeton. Une erreur de nœud termine le message : le nœud `catch` la reçoit, et le rejeu ne la répète pas. Un arrêt du flow ne termine aucun message.
+
+**Événement qui arrête le runtime.** Sans limite, le rejeu de cet événement arrêterait le runtime en boucle, avec toutes les orgs du worker. Le curseur compte donc les essais de l'événement qu'il attend. Après 5 essais, le serveur passe à l'événement suivant et le nœud affiche une erreur.
+
+**Périmètre.** D1294 couvre `dataset_trigger`, `pipeline_trigger` et `agent_run_finished`. `mail_received` garde son rejeu (D464) dans un premier lot, puis utilise le même curseur. Pour une synchro sans perte des objets, la boîte d'envoi reste la voie (`ontology.md` D1061). Les contrôles et les valeurs de device restent en direct : un ordre ancien ne doit pas être rejoué.
+
 ## 4. Exigences
 
 1. Le backend ne doit jamais lier `pnex-flow-core`.
@@ -406,6 +444,18 @@ Exigences de la refonte visuelle (§3.11, D1112, D1113) :
 31. Après un glisser, une carte ne doit couvrir aucune autre carte.
 32. Un nœud lâché hors du cadre dessiné de son groupe doit quitter le groupe, même s'il en est le dernier nœud.
 
+Exigences de la livraison (§3.12, D1294, pas codées) :
+
+33. Après un `SIGKILL` du runtime, chaque événement de flow doit atteindre la fin du flow au moins une fois.
+34. Un événement écrit pendant l'arrêt d'un flow doit partir au redémarrage, s'il a moins de 7 jours.
+35. Le premier déploiement d'un déclencheur doit poser son curseur à la dernière position : un flow neuf ne reçoit pas l'historique.
+36. Un curseur ne doit jamais reculer, ni dépasser un événement qui n'est pas fini.
+37. Le serveur doit relire le nœud dans la version déployée et refuser un worker qui ne possède plus l'org (409 `fenced`).
+38. Un événement qui échoue 5 fois par arrêt du runtime doit être passé, avec une erreur visible sur le nœud.
+39. Un déclencheur doit avoir 100 événements non finis au plus.
+40. La fiche `NodeDoc` de chaque déclencheur, et de chaque nœud qui écrit hors de PneX, doit dire qu'un événement peut arriver deux fois.
+41. `benches/flow-durability/run.py` doit montrer zéro événement perdu dans ses trois scénarios.
+
 Tests de référence : `tests/flows.rs::deploy_edit_rollback_cycle_with_runtime`, `pnex-flow-runtime/tests/inject_debug.rs`, `pnex-flow-runtime/tests/starlark_isolation.rs`, `pnex-pipeline-worker/tests/starlark_child.rs`, `tests/flow_cluster.rs`, `tests/flow_cluster_e2e.rs` (`--ignored`, deux vrais `pnex-server`).
 
 ## 5. Décisions
@@ -430,6 +480,8 @@ Tests de référence : `tests/flows.rs::deploy_edit_rollback_cycle_with_runtime`
 - **D1113** (2026-12-06, choix de Shan) : un groupe de nœuds est visuel, créé à la main ou par l'ajout rapide « Entrées / Traitement / Sorties ». Il vit dans `FlowGraph.groups` et n'est jamais projeté dans `flows.json` (§3.11).
 - **D1101** (2026-12-05, choix de Shan) : le code Starlark d'un utilisateur tourne dans un processus enfant, sous une limite mémoire déduite de celle du pod. Pas de réglage par flow ni par org : la limite du pod est le seul réglage (§3.10).
 - **D1100** (acceptée le 2026-12-06, choix de Shan) : la consommation d'un flow est le CPU de tous ses nœuds, les appels de ses fonctions et le pic mémoire de ses fonctions. La fenêtre dure 7 jours. Le runtime l'envoie par le canal stdout du superviseur. Le superviseur la contrôle, puis l'écrit dans le stream de logs O2 `flow_usage` de l'org, comme la consommation LLM (D1109). Ce stream remplace le stream de métriques choisi le 2026-12-05. La rétention est celle de l'org (D72). Une org sans O2 n'a pas de consommation.
+
+- **D1294** (acceptée le 2026-12-15, pas codée) : un événement de flow reste dans PostgreSQL jusqu'à la fin de son traitement. Un curseur par nœud remplace la publication sans retour (§3.12). Les files `pipeline_events` et `dataset_syncs` deviennent la table `flow_events`. Shan a délégué les trois choix suivants. Un événement se garde 7 jours, ce qui remplace la limite d'une heure de D1082. Un flow arrêté par une personne reçoit les événements manqués à sa reprise. Un nœud qui écrit hors de PneX peut agir deux fois après un arrêt : sa fiche le dit, sans dédoublonnage.
 
 ## 6. Interfaces
 
@@ -543,7 +595,7 @@ pub usage_7d: Option<FlowUsageTotals>,
 
 1. **Mise en sommeil des flows inactifs** : seuls les flows actifs résident, l'état des nœuds est gardé en Valkey. C'est le levier principal au-delà de 20 000 flows par worker.
 2. **Coût par engine** (environ 250 Ko par nœud) : à profiler dans le fork.
-3. **Journal d'événements partitionné** par org : aujourd'hui, un message en vol pendant une bascule est perdu.
+3. **Livraison au moins une fois** (§3.12, D1294) : à coder. Elle remplace le journal d'événements partitionné par org. L'entrée PneX du banc `benches/flow-durability` publie sur Valkey : elle doit alors écrire dans `flow_events`.
 4. **`LAST_VALUES` des pins** reste local à un pod : à servir depuis le cache live Valkey.
 5. **Manifests k8s** dans `pnex-deploy` (`POD_IP`, secret du jeton cluster, `terminationGracePeriodSeconds` ≥ `drain_timeout`). Exigences opérationnelles : `runtime.md` §3.6.
 6. **Mesure mémoire sur le serveur de référence** (`runtime.md`) : manuelle. Le job CI `arm-check` couvre seulement la compilation arm64.
