@@ -107,9 +107,7 @@ pub struct Refused {
 /// not an OpenAPI one.
 pub fn import(doc: &Value, connector: &str) -> Option<Imported> {
     let paths = doc.get("paths")?.as_object()?;
-    if doc.get("openapi").or_else(|| doc.get("swagger")).is_none() {
-        return None;
-    }
+    doc.get("openapi").or_else(|| doc.get("swagger"))?;
     let spec = Spec {
         doc,
         v2: doc.get("swagger").is_some(),
