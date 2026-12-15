@@ -43,9 +43,11 @@ pub fn HierarchyPanel(
         async move { api::ontology::hierarchy(&id, &k, &a).await }
     });
     let body = match &*view.read() {
-        Some(Ok(v)) if v.nodes.len() <= 1 && v.around.is_empty() && v.inherited.is_empty() => rsx! {
-            p { class: "text-sm text-gray-500", {t!("onto-hierarchy-empty")} }
-        },
+        Some(Ok(v)) if v.nodes.len() <= 1 && v.around.is_empty() && v.inherited.is_empty() => {
+            rsx! {
+                p { class: "text-sm text-gray-500", {t!("onto-hierarchy-empty")} }
+            }
+        }
         Some(Ok(v)) => {
             let v = v.clone();
             let shown: Vec<_> = v
@@ -60,7 +62,12 @@ pub fn HierarchyPanel(
                     for (i, n) in shown {
                         li {
                             key: "{i}",
-                            class: if n.current { "flex flex-wrap items-center gap-2 rounded-md bg-signal-50 py-1 pr-2 text-sm font-semibold" } else { "flex flex-wrap items-center gap-2 text-sm" },
+                            class:
+                            if n.current {
+                                "flex flex-wrap items-center gap-2 rounded-md bg-signal-50 py-1 pr-2 text-sm font-semibold"
+                            } else {
+                                "flex flex-wrap items-center gap-2 text-sm"
+                            },
                             aria_current: if n.current { "true" },
                             style: "padding-left: {n.depth * 20}px",
                             TypeIcon {
@@ -113,24 +120,44 @@ pub fn HierarchyPanel(
                 side(None),
             );
             let mapped = !v.around.is_empty();
-            let frame = if mapped { "rounded-lg border border-gray-200 bg-gray-50 p-3 space-y-3 min-w-0" } else { "space-y-3" };
+            let frame = if mapped {
+                "rounded-lg border border-gray-200 bg-gray-50 p-3 space-y-3 min-w-0"
+            } else {
+                "space-y-3"
+            };
             rsx! {
                 Coverage { view: v.clone(), types: types.clone(), gaps_only }
                 // The group comes first on a narrow screen, in the middle on a wide one.
-                div { class: if mapped { "grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)]" },
+                div { class:
+                    if mapped {
+                        "grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)]"
+                    },
                     div { class: "{frame} lg:col-start-2 lg:row-start-1",
-                        Inherited { links: v.inherited.clone(), link_types: link_types.clone() }
+                        Inherited {
+                            links: v.inherited.clone(),
+                            link_types: link_types.clone(),
+                        }
                         {tree}
                     }
                     if mapped {
                         div { class: "min-w-0 space-y-5 lg:col-start-1 lg:row-start-1",
                             for g in before {
-                                Around { key: "{g.link}-{g.name}", group: g.clone(), me: id.clone(), link_types: link_types.clone() }
+                                Around {
+                                    key: "{g.link}-{g.name}",
+                                    group: g.clone(),
+                                    me: id.clone(),
+                                    link_types: link_types.clone(),
+                                }
                             }
                         }
                         div { class: "min-w-0 space-y-5 lg:col-start-3 lg:row-start-1",
                             for g in after {
-                                Around { key: "{g.link}-{g.name}", group: g.clone(), me: id.clone(), link_types: link_types.clone() }
+                                Around {
+                                    key: "{g.link}-{g.name}",
+                                    group: g.clone(),
+                                    me: id.clone(),
+                                    link_types: link_types.clone(),
+                                }
                             }
                         }
                     }
@@ -138,7 +165,12 @@ pub fn HierarchyPanel(
                 if !below.is_empty() {
                     div { class: "grid gap-6 border-t border-gray-200 pt-5 sm:grid-cols-2 lg:grid-cols-3",
                         for g in below {
-                            Around { key: "{g.link}-{g.name}", group: g.clone(), me: id.clone(), link_types: link_types.clone() }
+                            Around {
+                                key: "{g.link}-{g.name}",
+                                group: g.clone(),
+                                me: id.clone(),
+                                link_types: link_types.clone(),
+                            }
                         }
                     }
                 }
@@ -207,7 +239,9 @@ fn Inherited(links: Vec<InheritedLink>, link_types: Vec<LinkTypeView>) -> Elemen
         return rsx! {};
     }
     rsx! {
-        ul { class: "space-y-1 text-sm", "data-testid": "onto-hierarchy-inherited",
+        ul {
+            class: "space-y-1 text-sm",
+            "data-testid": "onto-hierarchy-inherited",
             for l in links.iter() {
                 li { key: "{l.link}-{l.object.id}", class: "text-gray-600",
                     {link_label(def_of(&link_types, &l.link).as_ref(), &l.link, false)}
@@ -215,7 +249,9 @@ fn Inherited(links: Vec<InheritedLink>, link_types: Vec<LinkTypeView>) -> Elemen
                     Peer { object: l.object.clone() }
                     if let Some(via) = &l.via {
                         " "
-                        span { class: "text-gray-500", {t!("onto-hierarchy-via", parent : via.title.clone())} }
+                        span { class: "text-gray-500",
+                            {t!("onto-hierarchy-via", parent : via.title.clone())}
+                        }
                     }
                 }
             }
@@ -230,7 +266,11 @@ fn Around(group: AroundGroup, me: String, link_types: Vec<LinkTypeView>) -> Elem
     let def = def_of(&link_types, &group.link);
     let outcome = |v: &str| {
         def.as_ref()
-            .and_then(|d| d.attributes.iter().find(|a| Some(&a.key) == group.by.as_ref()))
+            .and_then(|d| {
+                d.attributes
+                    .iter()
+                    .find(|a| Some(&a.key) == group.by.as_ref())
+            })
             .map(|a| value_label(a, v))
             .unwrap_or_else(|| v.to_string())
     };
@@ -239,7 +279,11 @@ fn Around(group: AroundGroup, me: String, link_types: Vec<LinkTypeView>) -> Elem
         .links
         .iter()
         .map(|l| {
-            let other = if l.source.id == me { &l.target } else { &l.source };
+            let other = if l.source.id == me {
+                &l.target
+            } else {
+                &l.source
+            };
             let facts = link_facts(def.as_ref(), &l.attributes).join(", ");
             (l.id.to_string(), other.clone(), facts)
         })
@@ -268,7 +312,9 @@ fn Around(group: AroundGroup, me: String, link_types: Vec<LinkTypeView>) -> Elem
                     li { key: "{k}",
                         Peer { object: other }
                         if !facts.is_empty() {
-                            p { class: "break-words text-xs text-gray-500 line-clamp-3", "{facts}" }
+                            p { class: "break-words text-xs text-gray-500 line-clamp-3",
+                                "{facts}"
+                            }
                         }
                     }
                 }
@@ -281,7 +327,9 @@ fn Around(group: AroundGroup, me: String, link_types: Vec<LinkTypeView>) -> Elem
                 }
             }
             if missing > 0 && (all() || folded == 0) {
-                p { class: "mt-1 text-xs text-gray-500", {t!("onto-around-missing", count : missing)} }
+                p { class: "mt-1 text-xs text-gray-500",
+                    {t!("onto-around-missing", count : missing)}
+                }
             }
         }
     }

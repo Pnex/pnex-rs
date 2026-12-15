@@ -365,7 +365,9 @@ pub fn link_facts(
             Some(match (&p.kind, v) {
                 (PropertyKind::Enum { .. }, serde_json::Value::String(s)) => value_label(p, s),
                 (PropertyKind::Money, _) => format!("{name} {}", money_label(v)),
-                (_, serde_json::Value::String(s)) if matches!(p.kind, PropertyKind::Date | PropertyKind::DateTime) => {
+                (_, serde_json::Value::String(s))
+                    if matches!(p.kind, PropertyKind::Date | PropertyKind::DateTime) =>
+                {
                     format!("{name} {s}")
                 }
                 (_, serde_json::Value::String(s)) => s.clone(),
