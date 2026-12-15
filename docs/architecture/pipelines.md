@@ -1439,7 +1439,7 @@ Un pack copie chaque import en pipeline d'org (choix de Shan, 2026-11-24) :
 Choix de Shan (2026-12-03). Certains traitements de plus d'un To demandent un échange de lignes entre machines : grosse jointure, `GROUP BY` à forte cardinalité, tri global. Ces traitements passent par Ballista, la forme répartie de DataFusion (Apache-2.0). Le SQL, la liste blanche et les règles de D572 restent les mêmes. Le worker seul (D573) garde les autres traitements, même au-delà d'un To : lecture, filtre et agrégat à peu de groupes. PNeX n'utilise pas Spark (D553). La version de Ballista suit celle de DataFusion dans le worker. L'auteur du pipeline choisit le moteur réparti dans le document du pipeline. Le serveur ne bascule jamais seul (choix de Shan, 2026-12-03).
 
 ### D1060 — Iceberg devient le catalogue des Tables
-Choix de Shan (2026-12-03), pas encore codé. Une Table devient une table Iceberg native. Son catalogue Iceberg vit dans PostgreSQL. Une transaction de Table devient un snapshot Iceberg. Un moteur externe lit alors les Tables sans copie. Le worker, Ballista et Arroyo lisent le même format. Cette décision remplace la partie « catalogue maison » de D569. Le reste de D569 tient : pas d'`update`, effacement, purge. La décision dépend de la mesure d'`iceberg-rust` (Q-O1).
+Choix de Shan (2026-12-03), pas encore codé : lot GV3 (D1311). Une Table devient une table Iceberg native. Son catalogue Iceberg vit dans PostgreSQL. Une transaction de Table devient un snapshot Iceberg. Un moteur externe lit alors les Tables sans copie. Le worker, Ballista et Arroyo lisent le même format. Cette décision remplace la partie « catalogue maison » de D569. Le reste de D569 tient : pas d'`update`, effacement, purge. La décision dépend de la mesure d'`iceberg-rust` (Q-O1).
 
 ### D1076 — Une observation pour les deux sortes de pipelines
 Un pipeline de pack reçoit une référence de lecture : `packs/{pack}/{key}`. Ses routes d'observation reprennent celles d'un pipeline d'org, sous `/api/v1/pipelines/packs/{pack}/{key}/…`. La liste `/pipelines` montre aussi les pipelines des packs installés, avec leur origine. Un pipeline de pack reste en lecture seule pour l'org (D947).
@@ -1690,13 +1690,22 @@ Proposé.
 Choix de Shan (2026-12-15), pas codé. PNeX écrit lui-même un correctif ou une fonction qui manque, dans `vendor/patches`. Un correctif générique part aussi vers le projet d'origine. Précise D1058.
 
 ### D1308 — Le catalogue des Tables reste celui de D569 pour ce chantier
-Proposé. Iceberg (D1060) n'est pas un préalable.
+Levée par D1311 le jour même.
 
 ### D1309 — Un objet brut est une suite de parties de 64 Mio
 Retenu pour le code le 2026-12-15, sur la délégation de Shan (Q-GV8), à confirmer. S3 exige la taille d'une partie multipart avant son envoi : une source sans taille connue ne peut donc pas annoncer une grande partie. Chaque partie devient un objet S3. En échange, un lecteur traduit une plage du fichier en plages de parties.
 
 ### D1310 — Le worker lit le brut par des adresses signées
 Retenu pour le code le 2026-12-15, sur la délégation de Shan (Q-GV9), à confirmer. Les identifiants S3 du worker lisent les Tables de toutes les orgs (SEC-61), et le worker va décoder des octets non fiables. Le serveur signe donc une adresse par partie à lire, limitée aux fichiers du job et à sa durée. Les identifiants du worker ne doivent pas ouvrir la zone brute.
+
+### D1311 — Iceberg fait partie du grand volume, sans migration douce
+Choix de Shan (2026-12-15). Le lot GV3 remplace le catalogue de D569 par Iceberg (D1060). Le grand volume et Iceberg doivent être prêts pour janvier 2027. Aucun code ne convertit les Tables existantes : une instance en service se sauvegarde puis se reconstruit. Cette décision lève D1308.
+
+### D1312 — La bibliothèque Iceberg officielle, avec notre étape de commit
+Proposé. PneX emploie le crate officiel `iceberg` pour le format. PneX écrit lui-même l'action de commit qui ajoute et remplace des fichiers. Le pointeur vers les métadonnées vit dans la ligne `datasets` de PostgreSQL. Il change dans la même transaction que `dataset_transactions`. L'essai est dans `docs/journal/iceberg-rust-2026-12-15.md`. Un fork n'est pas nécessaire.
+
+### D1313 — Un effacement expire les versions qui contiennent la personne
+Proposé. L'effacement (§3.11) remplace les fichiers visés, puis expire chaque snapshot qui nomme encore les anciens fichiers. La Table perd alors ces versions passées. Aujourd'hui, l'effacement réécrit chaque version et les garde (Q-GV10).
 
 ## 6. Interfaces
 
@@ -2157,7 +2166,7 @@ Ordre (choix de Shan, 2026-12-15) : le code d'abord, avec des essais de petite t
 |---|---|---|
 | GV1 | Collecte vers la zone brute, reprise par `Range`, envoi par parties du client sur la même voie | Coupure réseau et arrêt du pod au milieu : l'objet fini a la même empreinte |
 | GV2 | `read` au worker pour `csv`, `lines`, lignes JSON et `parquet`, par tranches | Exigences 12 à 15 de §4.6, rejeu des tests des packs |
-| GV3 | Écriture par le worker, contrôles par requête, commit, reprise par tranche | Exigences 17 à 19, arrêt du worker au milieu |
+| GV3 | Écriture par le worker, contrôles par requête, commit Iceberg (D1311, D1312), reprise par tranche. Compaction, purge et effacement passent aussi à Iceberg | Exigences 17 à 19, arrêt du worker au milieu, relecture par un moteur externe |
 | GV4 | Autres lecteurs en flux (`json`, `xml`, `html`, `ical`, `binary`, `xlsx`), `unpack` et `extract` au worker. Retrait de `blob.rs`, des fichiers Arrow IPC du serveur, de `fetch.stream` et de la lecture d'un CSV dans son zip | Exigences 3 et 11 |
 | GV5 | Budgets par org, sortes de jobs par déploiement de workers | Exigences 9, 16 et 22 |
 | GV0 | Banc à grande taille, après GV1 à GV5 | Voir « Banc GV0 » |
@@ -2207,8 +2216,10 @@ Questions pour Shan :
 - Q-GV7 : montée vers `object_store` 0.14. Elle lève l'exception `quick-xml` de `deny.toml`. Avant GV2, ou après ?
 - Q-GV8 : confirmer D1309 (suite de parties de 64 Mio).
 - Q-GV9 : confirmer D1310 (adresses signées par le serveur).
+- Q-GV10 : confirmer D1313 (un effacement expire les versions passées), ou garder ces versions au prix d'une réécriture de tout l'historique.
+- Q-GV11 : confirmer D1312 (crate officiel et commit de PneX), à la place du fork de Q-BD2.
 
-Hors du chantier : le flux continu (D1059), la capture de changements d'une base (`catalog.md` D1200), le passage à Iceberg (D1060), l'écriture d'objets d'ontologie en grand nombre (`ROWS_MAX`, D347).
+Hors du chantier : le flux continu (D1059), la capture de changements d'une base (`catalog.md` D1200), le catalogue REST pour les moteurs externes (D1127), l'écriture d'objets d'ontologie en grand nombre (`ROWS_MAX`, D347).
 
 **Lots du moteur non finis :**
 
