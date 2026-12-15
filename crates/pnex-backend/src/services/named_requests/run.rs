@@ -32,7 +32,7 @@ pub const BYTES_MAX: usize = 1024 * 1024;
 /// No new page is asked past this; the answer says rows are left.
 const PAGES_TIME: Duration = Duration::from_secs(30);
 /// The whole call, retries included.
-const RUN_TIME: Duration = Duration::from_secs(60);
+pub(super) const RUN_TIME: Duration = Duration::from_secs(60);
 const SQL_TIME: Duration = Duration::from_secs(30);
 
 #[derive(Debug)]
@@ -91,13 +91,22 @@ pub enum To<'a> {
 
 /// Calls of one org in flight on this server: the others wait, inside their own time.
 const ORG_CALLS_MAX: usize = 16;
+/// The same for the questions on its Tables: one worker answers every org.
+const ORG_QUESTIONS_MAX: usize = 4;
 
-fn turns(org_id: i64) -> Arc<Semaphore> {
-    static TURNS: LazyLock<Mutex<HashMap<i64, Arc<Semaphore>>>> = LazyLock::new(Mutex::default);
+type Turns = HashMap<(i64, bool), Arc<Semaphore>>;
+
+pub(super) fn turns(org_id: i64, tables: bool) -> Arc<Semaphore> {
+    static TURNS: LazyLock<Mutex<Turns>> = LazyLock::new(Mutex::default);
+    let max = if tables {
+        ORG_QUESTIONS_MAX
+    } else {
+        ORG_CALLS_MAX
+    };
     let mut turns = TURNS.lock().unwrap_or_else(|p| p.into_inner());
     turns
-        .entry(org_id)
-        .or_insert_with(|| Arc::new(Semaphore::new(ORG_CALLS_MAX)))
+        .entry((org_id, tables))
+        .or_insert_with(|| Arc::new(Semaphore::new(max)))
         .clone()
 }
 
@@ -176,7 +185,7 @@ async fn play(
     query: &NamedQuery,
     ask: &Ask<'_>,
 ) -> Result<NamedRequestResult, RunError> {
-    let _turn = turns(org_id).acquire_owned().await;
+    let _turn = turns(org_id, false).acquire_owned().await;
     let target = match ask.to {
         To::Direct(t) => Target::Rest(Box::new(direct(db, ring, org_id, t).await?)),
         To::Connector => connectors::target(db, ring, org_id, Some(&query.connector), None)

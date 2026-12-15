@@ -41,8 +41,12 @@ fn sql_invalid(e: &DataFusionError) -> Failure {
 }
 
 impl Worker {
-    /// The oldest queued query, now running.
-    pub(crate) async fn claim_query(&self) -> Result<Option<Queued>, sqlx::Error> {
+    /// The oldest queued query, now running: of a person, or sent in the `background`
+    /// by a flow (pipelines.md D1240).
+    pub(crate) async fn claim_query(
+        &self,
+        background: bool,
+    ) -> Result<Option<Queued>, sqlx::Error> {
         // A worker killed mid-query would block its author for good (one query each).
         sqlx::query(
             "UPDATE analysis_queries SET state = 'failed', code = $1, finished_at = now() \
@@ -55,9 +59,10 @@ impl Worker {
             "UPDATE analysis_queries SET state = 'running', attempts = attempts + 1, \
                started_at = now() \
              WHERE id = (SELECT id FROM analysis_queries WHERE state = 'queued' \
-               ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED) \
+               AND background = $1 ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED) \
              RETURNING id, org_id, sql, tables, refused, objects, attempts",
         )
+        .bind(background)
         .fetch_optional(&self.pool)
         .await?;
         let Some(r) = row else {
@@ -179,6 +184,16 @@ fn query_failure(e: DataFusionError) -> Failure {
     }
 }
 
+/// What a column holds, for a reader that wants more than text (D1240).
+fn type_of(t: &DataType) -> &'static str {
+    match t {
+        t if t.is_integer() => "integer",
+        t if t.is_floating() => "number",
+        DataType::Boolean => "boolean",
+        _ => "text",
+    }
+}
+
 /// The rows as text, at most [`ROWS_MAX`], `truncated` past it.
 fn rows_of(batches: Vec<datafusion::arrow::array::RecordBatch>) -> Result<Value, Failure> {
     let columns: Vec<String> = batches
@@ -188,6 +203,17 @@ fn rows_of(batches: Vec<datafusion::arrow::array::RecordBatch>) -> Result<Value,
                 .fields()
                 .iter()
                 .map(|f| f.name().clone())
+                .collect()
+        })
+        .unwrap_or_default();
+    let types: Vec<&str> = batches
+        .first()
+        .map(|b| {
+            let schema = b.schema();
+            schema
+                .fields()
+                .iter()
+                .map(|f| type_of(f.data_type()))
                 .collect()
         })
         .unwrap_or_default();
@@ -217,7 +243,9 @@ fn rows_of(batches: Vec<datafusion::arrow::array::RecordBatch>) -> Result<Value,
         }
     }
     let total: usize = batches.iter().map(|b| b.num_rows()).sum();
-    let result = json!({ "columns": columns, "rows": rows, "truncated": total > ROWS_MAX });
+    let result = json!({
+        "columns": columns, "types": types, "rows": rows, "truncated": total > ROWS_MAX
+    });
     if result.to_string().len() > RESULT_MAX_BYTES {
         return Err(Failure::new(
             err_codes::ANALYSIS_RESULT_TOO_LARGE,

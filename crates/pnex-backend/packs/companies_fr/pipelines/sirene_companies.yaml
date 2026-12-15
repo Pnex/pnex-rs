@@ -1,0 +1,65 @@
+# The company register of France as a Table, once a month: every active
+# company that is a legal person (sole traders are left out: they are people)
+# and lets its record be shown. The file INSEE publishes on the first of the
+# month is read whole, so a question on it costs no call to a public service.
+# A month whose file is not out yet is asked again the next day. Open licence.
+key: sirene_companies
+name: Company register, every company (SIRENE)
+hosts: [www.data.gouv.fr, static.data.gouv.fr]
+large: true
+schedule: 24h
+steps:
+  - enumerate:
+      as: months
+      track: true
+      empty: retry
+      retry_days: 1
+      cross: [{ as: month, periods: month, from: this_month }]
+  - fetch: { as: catalogue, for_each: months, url: "https://www.data.gouv.fr/api/1/datasets/5b7ffc618b4c4169d30727e0/" }
+  - extract:
+      as: files
+      from: catalogue
+      json: /resources
+      where: { url: "*/stock-stockunitelegale-parquet.parquet" }
+      latest_by: last_modified
+  - sql: { as: fresh, sql: "SELECT url FROM files WHERE starts_with(last_modified, month)" }
+  - fetch: { as: file, for_each: fresh, url: "{{url}}", max_bytes: 2000000000 }
+  - read:
+      as: companies
+      from: file
+      format: parquet
+      where:
+        state: ["A"]
+        shown: ["O"]
+        legal_form: ["2*", "3*", "4*", "5*", "6*", "7*", "8*", "9*"]
+      columns:
+        - { name: state, at: etatAdministratifUniteLegale }
+        - { name: shown, at: statutDiffusionUniteLegale }
+        - { name: legal_form, at: categorieJuridiqueUniteLegale }
+        - { name: siren, at: siren }
+        - { name: name, at: denominationUniteLegale, optional: true }
+        - { name: usual_name, at: denominationUsuelle1UniteLegale, optional: true }
+        - { name: acronym, at: sigleUniteLegale, optional: true }
+        - { name: naf, at: activitePrincipaleUniteLegale, optional: true }
+        - { name: size, at: categorieEntreprise, optional: true }
+        - { name: headcount_band, at: trancheEffectifsUniteLegale, optional: true }
+        - { name: created_on, at: dateCreationUniteLegale, type: date, optional: true }
+        - { name: head_office_nic, at: nicSiegeUniteLegale, optional: true }
+  - write: { from: companies, table: { name: sirene_companies, replace: true, retain_days: 7, checks: { max_drop_pct: 20 } } }
+tests:
+  - name: the active companies of the month's file
+    today: "2026-12-14"
+    given:
+      "https://www.data.gouv.fr/api/1/datasets/5b7ffc618b4c4169d30727e0/": sirene_files.json
+      "https://static.data.gouv.fr/resources/sirene/20261201-075253/stock-stockunitelegale-parquet.parquet": sirene_companies.parquet
+    expect:
+      companies:
+        rows: 2
+        contains:
+          - { siren: "900000001", name: ATELIERS DU VAL, legal_form: "5710", headcount_band: "12", created_on: "2019-03-01" }
+  - name: a month with no file yet writes nothing
+    today: "2027-01-01"
+    given:
+      "https://www.data.gouv.fr/api/1/datasets/5b7ffc618b4c4169d30727e0/": sirene_files.json
+    expect:
+      fresh: { rows: 0 }

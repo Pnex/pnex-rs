@@ -106,7 +106,7 @@ OP10 dépend aussi d'OP9, livré.
 |---|---|---|---|---|
 | Plateforme opérationnelle | OP1 en grande partie livré. OP2, OP3, OP5 (AN1–AN4), OP9 livrés. | `operational-platform.md` §11 | OP4, OP6–OP8, OP10–OP15 selon la demande client | P2.36 |
 | Ontologie | Noyau 0.2.0 livré (D176–D191), actions D183, D367, D368, D369. | `ontology.md` | Éditeur d'actions, mesures 100 k objets, calendrier GMAO (compteurs, équipes, `.ics`), annexe C | P2.14, P2.20 |
-| Pipelines, Tables, connecteurs | Moteur codé (D934–D953), lots PE0–PE9 livrés, connecteurs OP2 livrés. | `pipelines.md` §7 | Écarts connus du moteur, compaction (D1116–D1118, à valider), lecture d'une Table par un flow (D1240–D1242) | P2.53 |
+| Pipelines, Tables, connecteurs | Moteur codé (D934–D953), lots PE0–PE9 livrés, connecteurs OP2 livrés. | `pipelines.md` §7 | Écarts connus du moteur, compaction (D1116–D1118, à valider), consommateur de Table (D1241–D1242) | P2.53 |
 | Gouvernance | G1–G7 livrés (D798–D806), D801 et marquages livrés. | `governance.md` §7 | SAML à la demande | — |
 | IAM | I0, I1, I3 livrés, I2, I6 et I7 partiels. | `iam.md` §16 | I4, I5, `allowed` dans les DTO (I2), simulateur d'accès (I7) | P2.25 |
 | Sécurité | Coffre (D110–D119), profil V1 (D153–D158), audit du 2026-11-06 corrigé. | `security.md` §11 | SEC-E5 et SEC-E6 (choix de Shan du 2026-12-10 : maintenant), clé APK release (SEC-10), V2 profil `industrial` | P0.2, P2.37 |
@@ -216,7 +216,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.50 | Modèles de décision : petits modèles qui imitent un expert, un par question (D1207–D1219) | Proposé le 2026-12-12, rien de codé. | `decision-models.md` |
 | P2.51 | Champ de recherche à la place des longues listes de choix | Audit du 2026-12-12, constats L1–L21 ouverts : 11 listes coupées sans message. Reporté par Shan. | `docs/journal/audit-2026-12-12-lists.md` |
 | P2.52 | Reconstruction splat : photos, panoramas 360 ou vidéo vers un média `splat` | Proposé le 2026-12-14, rien de codé. | `splat-reconstruction.md` |
-| P2.53 | Lire les Tables depuis un flow : question bornée, consommateur à curseur (D1240–D1242) | Décidé le 2026-12-14, rien de codé. Q-TC1 à Q-TC5 à trancher. | `pipelines.md` §3.7 |
+| P2.53 | Lire les Tables depuis un flow : question bornée, consommateur à curseur (D1240–D1242) | Question bornée codée (D1240). Consommateur pas codé. Q-TC1 à Q-TC5 à trancher. | `pipelines.md` §3.7 |
 | P2.55 | Catalogue de connecteurs : inventaire, import OpenAPI vers des requêtes nommées, preuve contre un vrai serveur (D1280–D1288) | Inventaire fait le 2026-12-15, rien de codé. Q-CO1 à Q-CO3 à trancher. | `connector-catalog.md` |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :

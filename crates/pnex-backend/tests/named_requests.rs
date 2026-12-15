@@ -1,5 +1,6 @@
 //! Named requests on a connector (pipelines.md D1160–D1170, D1232–D1236): saved in
-//! versions by those who may use connectors, run within limits by members.
+//! versions by those who may use connectors, run within limits by members. And on the
+//! Tables of the org (D1240).
 //!
 //! Needs PostgreSQL (TEST_DATABASE_URL, which also plays the outside database).
 
@@ -781,6 +782,166 @@ async fn a_flow_plays_a_saved_request_with_the_right_of_who_deployed_it() {
         assert_eq!((s, &e["errors"]["args"]["name"]), (409, &json!("office")), "{e}");
         sql(&ctx.db, &format!("UPDATE flows SET deployed_version_id = NULL WHERE id = {flow}")).await;
         assert_eq!(api.call("DELETE", &format!("/named-requests/{read}"), Value::Null).await.0, 204);
+    })
+    .await;
+    unsafe { std::env::remove_var("PNEX_FLOW_RUNTIME_TOKEN") };
+}
+
+/// Plays the pipeline worker (tested in its own crate): answers the next question with
+/// `result`; gives the SQL it got and the tables it could read.
+async fn answer(db: &DatabaseConnection, result: Value) -> (String, Value) {
+    for _ in 0..200 {
+        let got = db
+            .query_one_raw(Statement::from_sql_and_values(
+                DatabaseBackend::Postgres,
+                "UPDATE analysis_queries SET state = 'done', result = $1 \
+                 WHERE state = 'queued' AND background RETURNING sql, tables",
+                vec![result.clone().into()],
+            ))
+            .await
+            .unwrap();
+        if let Some(r) = got {
+            return (
+                r.try_get("", "sql").unwrap(),
+                r.try_get("", "tables").unwrap(),
+            );
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+    panic!("no question was asked");
+}
+
+/// D1240: a bounded question on the Tables, with the rights of who deployed the flow.
+#[tokio::test]
+#[serial]
+async fn a_flow_asks_a_bounded_question_on_the_tables() {
+    unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", FLOW_TOKEN) };
+    with_app(|server, [alice, _], ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        sql(&ctx.db, "DELETE FROM analysis_queries").await;
+        let (s, t) = api
+            .call("POST", "/datasets", json!({"name": "companies"}))
+            .await;
+        assert_eq!(s, 201, "{t}");
+        let by_name = json!({
+            "name": "By name", "params": [{"name": "name", "type": "text"}],
+            "sql": "SELECT siren, size FROM companies WHERE name = {{name}}"
+        });
+        let id = api.save(by_name.clone()).await;
+        // Read only, and nothing but SQL.
+        for bad in [
+            json!({"name": "W", "mode": "write", "sql": "DELETE FROM companies"}),
+            json!({"name": "H", "kind": "http", "request": {"path": ""}}),
+        ] {
+            let (s, e) = api.call("POST", "/named-requests", bad).await;
+            assert_eq!(
+                (s, &e["errors"]["fields"]["connector"]),
+                (400, &json!("required")),
+                "{e}"
+            );
+        }
+
+        let flow = common::deploy_nodes(&ctx.db, org, json!([
+            {"id": "saved", "kind": "named_request", "config": {"saved": {"id": id, "version": 1}}},
+            {"id": "here", "kind": "named_request", "config": {"inline": {"definition": by_name}}}
+        ])).await;
+        let ask = |node: &'static str, body: Value| {
+            let server = &server;
+            async move { play(server, FLOW_TOKEN, org, flow, node, body).await }
+        };
+        let who = json!({"params": {"name": "L'Atelier"}});
+        assert_eq!(ask("saved", who.clone()).await.0, 403, "nobody deployed it");
+        sql(
+            &ctx.db,
+            &format!(
+                "UPDATE flows SET deployed_by = \
+            (SELECT id FROM users WHERE email = 'alice@example.com') WHERE id = {flow}"
+            ),
+        )
+        .await;
+
+        let rows = json!({"columns": ["siren", "size"], "types": ["text", "integer"],
+                          "rows": [["012", "41"]], "truncated": false});
+        for node in ["saved", "here"] {
+            let ((s, r), (text, tables)) =
+                tokio::join!(ask(node, who.clone()), answer(&ctx.db, rows.clone()));
+            assert_eq!(
+                (s, &r["rows"]),
+                (200, &json!([{"siren": "012", "size": 41}])),
+                "{r}"
+            );
+            assert!(r["next"].is_null(), "{r}");
+            assert!(text.ends_with("name = 'L''Atelier'"), "{text}");
+            assert_eq!(tables["companies"], t["id"], "{tables}");
+        }
+        // A person tries it the same way.
+        let (tried, _) = tokio::join!(api.test(&id, who.clone()), answer(&ctx.db, rows.clone()));
+        assert_eq!(
+            (tried.0, &tried.1["rows"][0]["size"]),
+            (200, &json!(41)),
+            "{}",
+            tried.1
+        );
+
+        // Too many rows: refused, never cut.
+        let many = json!({"columns": ["n"], "types": ["integer"], "truncated": false,
+                          "rows": (0..501).map(|i| json!([i.to_string()])).collect::<Vec<_>>()});
+        let ((s, e), _) = tokio::join!(ask("here", who.clone()), answer(&ctx.db, many));
+        assert_eq!(
+            (s, &e["code"]),
+            (422, &json!("analysis-result-too-large")),
+            "{e}"
+        );
+        let (s, e) = ask("here", json!({"params": {"name": "x"}, "after": "y"})).await;
+        assert_eq!((s, &e["args"]["param"]), (422, &json!("after")), "{e}");
+        // Nothing stays of them, and none is an outside call.
+        let left = ctx
+            .db
+            .query_one_raw(Statement::from_string(
+                DatabaseBackend::Postgres,
+                "SELECT count(*) AS n FROM analysis_queries",
+            ))
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(left.try_get::<i64>("", "n").unwrap(), 0);
+        assert_eq!(
+            api.call("GET", "/external-calls", Value::Null).await.1["count"],
+            0
+        );
+
+        // Who deployed it lost the right to ask.
+        sql(
+            &ctx.db,
+            &format!("UPDATE organization_members SET role = 'viewer' WHERE org_id = {org}"),
+        )
+        .await;
+        let (s, e) = ask("here", who).await;
+        assert_eq!(
+            (s, &e["args"]["permission"]),
+            (403, &json!("analysis:run")),
+            "{e}"
+        );
+        sql(
+            &ctx.db,
+            &format!("UPDATE organization_members SET role = 'owner' WHERE org_id = {org}"),
+        )
+        .await;
+
+        // The questions a pack ships are in the same list.
+        let (s, e) = api
+            .call("POST", "/ontology/packs/markets/install", Value::Null)
+            .await;
+        assert!(s < 300, "{s} {e}");
+        let (s, q) = api
+            .call("GET", "/named-requests/markets.market_moves", Value::Null)
+            .await;
+        assert_eq!((s, &q["pack"]), (200, &json!("markets")), "{q}");
     })
     .await;
     unsafe { std::env::remove_var("PNEX_FLOW_RUNTIME_TOKEN") };

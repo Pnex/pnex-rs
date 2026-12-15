@@ -652,6 +652,8 @@ pub enum Format {
     Binary,
     /// A sheet of a spreadsheet (`xlsx`, `xls`, `ods`), read as a CSV.
     Xlsx,
+    /// Columns by their name; only those asked are read.
+    Parquet,
 }
 
 #[derive(

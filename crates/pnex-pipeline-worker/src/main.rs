@@ -6,7 +6,8 @@ use std::time::Duration;
 use pnex_pipeline_worker::{Config, Worker};
 use tokio::signal::unix::{signal, SignalKind};
 
-const IDLE: Duration = Duration::from_secs(2);
+// A flow's message waits on its question (D1240): half of this, on average.
+const IDLE: Duration = Duration::from_millis(500);
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 

@@ -8,11 +8,17 @@ use arrow_array::builder::{
     BooleanBuilder, Date32Builder, Decimal128Builder, Float64Builder, Int64Builder, StringBuilder,
     TimestampMicrosecondBuilder,
 };
-use arrow_array::{ArrayRef, RecordBatch};
+use arrow_array::cast::AsArray;
+use arrow_array::{Array, ArrayRef, RecordBatch};
 use arrow_schema::SchemaRef;
 use arrow_schema::{DataType, Field, Schema, TimeUnit};
 use chrono::{DateTime, NaiveDate, NaiveDateTime};
-use pnex_core::pipeline::doc::{Column, ColumnType, Format, Header, Read};
+use parquet::arrow::arrow_reader::{
+    ArrowReaderMetadata, ArrowReaderOptions, ParquetRecordBatchReaderBuilder,
+};
+use parquet::arrow::ProjectionMask;
+use parquet::file::reader::ChunkReader;
+use pnex_core::pipeline::doc::{Column, ColumnType, Format, Header, Read, FETCH_MAX_BYTES};
 use pnex_core::pipeline::glob_match;
 use pnex_core::pipeline::{template, tz};
 use serde_json::{json, Value};
@@ -24,6 +30,8 @@ use super::{fail, Failure, Row};
 pub const UTC: &str = "+00:00";
 /// Rows of one batch.
 const BATCH_ROWS: usize = 200_000;
+/// Rows one Parquet file may hold: a run of equal values takes no room in it.
+const PARQUET_ROWS_MAX: i64 = 1_000_000_000;
 /// Largest JSON document one `read` parses whole; CSV is read as a stream.
 pub const READ_MAX_BYTES: usize = 64 * 1024 * 1024;
 
@@ -247,7 +255,7 @@ fn timestamp(v: &str, format: Option<&str>, zone: &Zone) -> Option<i64> {
         None => match DateTime::parse_from_rfc3339(v) {
             Ok(t) => Some(t.timestamp_micros()),
             Err(_) => {
-                let wall = NaiveDateTime::parse_from_str(v, "%Y-%m-%dT%H:%M:%S").ok()?;
+                let wall = NaiveDateTime::parse_from_str(v, "%Y-%m-%dT%H:%M:%S%.f").ok()?;
                 Some(zone.to_utc(wall).and_utc().timestamp_micros())
             }
         },
@@ -457,11 +465,12 @@ impl Typed {
         })
     }
 
+    /// Whether the row was kept.
     fn push(
         &mut self,
         line: usize,
         cell: impl Fn(&Column, &At) -> Option<String>,
-    ) -> Result<(), Failure> {
+    ) -> Result<bool, Failure> {
         let mut cells = Vec::with_capacity(self.columns.len());
         for (j, c) in self.columns.iter().enumerate() {
             let raw = match (&self.fixed[j], &self.ats[j]) {
@@ -514,7 +523,7 @@ impl Typed {
                     .as_deref()
                     .is_some_and(|v| globs.iter().any(|g| pnex_core::pipeline::glob_match(g, v)));
                 if !kept {
-                    return Ok(());
+                    return Ok(false);
                 }
             }
             // A count added to a base is already in µs.
@@ -533,7 +542,7 @@ impl Typed {
             };
             match cell {
                 Some(v) => cells.push(v),
-                None if self.skip_invalid => return Ok(()),
+                None if self.skip_invalid => return Ok(false),
                 None => {
                     return Err(fail(
                         "unreadable",
@@ -549,7 +558,7 @@ impl Typed {
         if self.pending == BATCH_ROWS {
             self.flush()?;
         }
-        Ok(())
+        Ok(true)
     }
 
     fn flush(&mut self) -> Result<(), Failure> {
@@ -647,6 +656,113 @@ fn read_csv(r: &Read, row: &Row, file: &Blob) -> Result<Option<Arc<Batches>>, Fa
             continue;
         }
         typed.push(line, |_, at| cell_of(at, &rec))?;
+    }
+    typed.finish()
+}
+
+fn parquet_unreadable() -> Failure {
+    fail("unreadable", json!({ "what": "parquet" }))
+}
+
+fn read_parquet(r: &Read, row: &Row, file: &Blob) -> Result<Option<Arc<Batches>>, Failure> {
+    match file {
+        Blob::Mem(b) => parquet_rows(r, row, bytes::Bytes::copy_from_slice(b)),
+        Blob::Disk(path, _) => {
+            let f = std::fs::File::open(path)
+                .map_err(|_| fail("storage", json!({ "what": "temporary file" })))?;
+            parquet_rows(r, row, f)
+        }
+    }
+}
+
+/// Only the columns asked are decoded; each cell is read as text, then typed
+/// like the cell of any other format.
+fn parquet_rows<R: ChunkReader + 'static>(
+    r: &Read,
+    row: &Row,
+    file: R,
+) -> Result<Option<Arc<Batches>>, Failure> {
+    let bad = |_| parquet_unreadable();
+    let found = ArrowReaderMetadata::load(&file, Default::default()).map_err(bad)?;
+    if found.metadata().file_metadata().num_rows() > PARQUET_ROWS_MAX {
+        return Err(fail("too_large", json!({ "rows": PARQUET_ROWS_MAX })));
+    }
+    // Texts as views: a long value repeated a million times is held once.
+    let fields: Vec<Field> = found
+        .schema()
+        .fields()
+        .iter()
+        .map(|f| match f.data_type() {
+            DataType::Utf8 | DataType::LargeUtf8 => {
+                Field::new(f.name(), DataType::Utf8View, f.is_nullable())
+            }
+            _ => f.as_ref().clone(),
+        })
+        .collect();
+    let header: Vec<String> = fields.iter().map(|f| f.name().clone()).collect();
+    let options = ArrowReaderOptions::new().with_schema(Arc::new(Schema::new(fields)));
+    let meta = ArrowReaderMetadata::try_new(found.metadata().clone(), options).map_err(bad)?;
+    let mut typed = Typed::new(r, row, &header)?;
+    let mut asked: Vec<usize> = typed
+        .ats
+        .iter()
+        .flatten()
+        .flat_map(|at| match at {
+            At::Index(i) => i.clone(),
+            At::Key(_) => Vec::new(),
+        })
+        .collect();
+    asked.sort_unstable();
+    asked.dedup();
+    if asked.last().is_some_and(|i| *i >= header.len()) {
+        return Err(fail("schema_changed", json!({ "columns": header.len() })));
+    }
+    let mask = ProjectionMask::roots(meta.parquet_schema(), asked.iter().copied());
+    let batches = ParquetRecordBatchReaderBuilder::new_with_metadata(file, meta)
+        .with_projection(mask)
+        .build()
+        .map_err(bad)?;
+    let (mut line, mut kept) = (0, 0u64);
+    for b in batches {
+        let b = b.map_err(|_| parquet_unreadable())?;
+        // By position in the file; a column nobody asked stays empty.
+        let mut cells: Vec<Option<ArrayRef>> = vec![None; header.len()];
+        for (i, a) in asked.iter().zip(b.columns()) {
+            let text = match a.data_type() {
+                DataType::Utf8View => a.clone(),
+                _ => arrow_cast::cast(a, &DataType::Utf8View).map_err(|_| {
+                    fail(
+                        "unreadable",
+                        json!({ "what": "parquet", "column": header[*i] }),
+                    )
+                })?,
+            };
+            cells[*i] = Some(text);
+        }
+        for n in 0..b.num_rows() {
+            line += 1;
+            let size = std::cell::Cell::new(0u64);
+            let added = typed.push(line, |_, at| {
+                let At::Index(idx) = at else { return None };
+                let parts: Vec<&str> = idx
+                    .iter()
+                    .map(|i| {
+                        let a = cells[*i].as_ref()?.as_string_view();
+                        a.is_valid(n).then(|| a.value(n))
+                    })
+                    .collect::<Option<_>>()?;
+                let v = parts.join(" ");
+                size.set(size.get() + v.len() as u64);
+                Some(v)
+            })?;
+            if added {
+                kept += size.get();
+            }
+            // As much as an archive may unpack.
+            if kept > FETCH_MAX_BYTES {
+                return Err(fail("too_large", json!({ "max": FETCH_MAX_BYTES })));
+            }
+        }
     }
     typed.finish()
 }
@@ -1036,6 +1152,7 @@ pub fn read(r: &Read, input: &[Row]) -> Result<Vec<Arc<Batches>>, Failure> {
             Format::Ical => read_ical(r, row, file)?,
             Format::Lines => read_lines(r, row, file)?,
             Format::Xlsx => read_sheet(r, row, file)?,
+            Format::Parquet => read_parquet(r, row, file)?,
         };
         out.extend(batches);
     }
@@ -1124,6 +1241,64 @@ mod tests {
         assert_eq!(rec[0]["interval"], "1m");
         assert_eq!(rec[0]["pair"], "EURUSD");
         assert!(rec[0].get("trades").is_none());
+    }
+
+    #[test]
+    fn a_parquet_gives_the_columns_asked_typed_and_filtered() {
+        use arrow_array::{BooleanArray, Date32Array, Int64Array, StringArray};
+        let batch = RecordBatch::try_from_iter([
+            (
+                "name",
+                Arc::new(StringArray::from(vec![Some("Alpha"), None, Some("Closed")])) as ArrayRef,
+            ),
+            ("state", Arc::new(StringArray::from(vec!["A", "A", "C"]))),
+            ("since", Arc::new(Date32Array::from(vec![19723, 0, 0]))),
+            ("form", Arc::new(Int64Array::from(vec![5499, 5710, 5710]))),
+            (
+                "seat",
+                Arc::new(BooleanArray::from(vec![true, false, true])),
+            ),
+        ])
+        .unwrap();
+        let mut bytes = Vec::new();
+        let mut w = parquet::arrow::ArrowWriter::try_new(&mut bytes, batch.schema(), None).unwrap();
+        w.write(&batch).unwrap();
+        w.close().unwrap();
+        let row = |bytes: Vec<u8>| Row {
+            file: Some(Arc::new(Blob::Mem(bytes))),
+            ..Default::default()
+        };
+        let step = |columns: Value, filter: Value| -> Read {
+            serde_json::from_value(json!({
+                "as": "t", "from": "f", "format": "parquet", "columns": columns, "where": filter
+            }))
+            .unwrap()
+        };
+        let r = step(
+            json!([
+                {"name": "state"},
+                {"name": "company", "at": "name", "optional": true},
+                {"name": "created_on", "at": "since", "type": "date"},
+                {"name": "form", "type": "integer"},
+                {"name": "seat", "type": "bool"}
+            ]),
+            json!({"state": ["A"]}),
+        );
+        let rec = rows_of(&read(&r, &[row(bytes.clone())]).unwrap());
+        assert_eq!(rec.len(), 2, "{rec:?}");
+        assert_eq!(rec[0]["company"], "Alpha");
+        assert_eq!(rec[0]["created_on"], "2024-01-01");
+        assert_eq!(rec[0]["form"], "5499");
+        assert_eq!(rec[0]["seat"].to_string().trim_matches('"'), "true");
+        assert!(rec[1].get("company").is_none_or(Value::is_null));
+
+        let gone = step(json!([{"name": "gone"}]), json!({}));
+        assert_eq!(
+            read(&gone, &[row(bytes)]).unwrap_err().code,
+            "schema_changed"
+        );
+        let e = read(&r, &[row(b"not a parquet file".to_vec())]).unwrap_err();
+        assert_eq!(e.code, "unreadable");
     }
 
     #[test]

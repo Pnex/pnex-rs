@@ -25,13 +25,81 @@
 # Since 4.0.0 the import aliases are English too (breaking).
 # Since 4.3.0 the register import fills the establishment address.
 # Since 4.5.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
+# Since 4.6.0 the whole register is also two Tables, read once a month from
+# the files of INSEE (sirene_companies, sirene_sites): the queries below find
+# a company in them, from a flow or an analysis, with no call outside.
 key: companies_fr
 name: French companies
 names: {fr: "Entreprises françaises"}
-version: "4.5.0"
+version: "4.6.0"
 requires: [companies]
 description: SIRENE legal units, establishments on the map and officers by mandate, synchronized from the public company registers.
 descriptions: {fr: "Unités légales SIRENE, établissements sur la carte et dirigeants par mandat, synchronisés depuis les registres publics des entreprises."}
+# Read-only questions on those Tables (pipelines.md D948, D1240).
+queries:
+  - key: company_by_name
+    name: French companies by name
+    names: {fr: "Entreprises françaises par nom"}
+    description: The active companies whose legal name, usual name or acronym holds these words, or whose whole legal name is in them, the ones with a site in the place first, then the closest name, then the largest headcount. 20 at most.
+    params:
+      - { name: name, type: text, description: "Words of the name, in order; case and accents do not count. Leave out the legal form." }
+      - { name: postcode, type: text, optional: true, description: "Postcode of a site with employees." }
+      - { name: city, type: text, optional: true, description: "City of a site with employees." }
+    sql: |
+      -- The cleaned name is written again at each place it is compared, so that it stays a
+      -- constant: joining it as a row makes the engine hold millions of companies in memory.
+      WITH near AS (
+        -- A cheap first pass: only the few names left are cleaned and compared.
+        SELECT siren, name, usual_name, acronym, legal_form, naf, size, headcount_band, created_on
+        FROM sirene_companies
+        WHERE strpos(name, split_part(btrim(replace(replace(translate(upper({{name}}), 'ÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸ''’-.,&()/', 'AAACEEEEIIOOUUUY         '), '   ', ' '), '  ', ' ')), ' ', 1)) > 0
+           OR strpos(usual_name, split_part(btrim(replace(replace(translate(upper({{name}}), 'ÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸ''’-.,&()/', 'AAACEEEEIIOOUUUY         '), '   ', ' '), '  ', ' ')), ' ', 1)) > 0
+           OR strpos(acronym, split_part(btrim(replace(replace(translate(upper({{name}}), 'ÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸ''’-.,&()/', 'AAACEEEEIIOOUUUY         '), '   ', ' '), '  ', ' ')), ' ', 1)) > 0
+           OR strpos(btrim(replace(replace(translate(upper({{name}}), 'ÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸ''’-.,&()/', 'AAACEEEEIIOOUUUY         '), '   ', ' '), '  ', ' ')), split_part(name, ' ', 1)) > 0
+        -- Keeps the two passes apart: merged, every name would be cleaned.
+        LIMIT 100000000
+      ),
+      named AS (
+        SELECT *,
+               btrim(replace(replace(translate(upper(name), '''’-.,&()/', '         '), '   ', ' '), '  ', ' ')) AS legal,
+               btrim(replace(replace(translate(upper(concat_ws(' ', name, usual_name, acronym)), '''’-.,&()/', '         '), '   ', ' '), '  ', ' ')) AS words
+        FROM near
+      ),
+      found AS (
+        SELECT siren, name, usual_name, acronym, legal_form, naf, size, headcount_band, created_on,
+               abs(character_length(coalesce(legal, words)) - character_length(btrim(replace(replace(translate(upper({{name}}), 'ÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸ''’-.,&()/', 'AAACEEEEIIOOUUUY         '), '   ', ' '), '  ', ' ')))) AS extra,
+               CASE WHEN headcount_band = 'NN' THEN '' ELSE coalesce(headcount_band, '') END AS band
+        FROM named
+        WHERE btrim(replace(replace(translate(upper({{name}}), 'ÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸ''’-.,&()/', 'AAACEEEEIIOOUUUY         '), '   ', ' '), '  ', ' ')) <> ''
+          AND (strpos(concat(' ', words, ' '), concat(' ', btrim(replace(replace(translate(upper({{name}}), 'ÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸ''’-.,&()/', 'AAACEEEEIIOOUUUY         '), '   ', ' '), '  ', ' ')), ' ')) > 0
+            OR (character_length(legal) > 3 AND strpos(concat(' ', btrim(replace(replace(translate(upper({{name}}), 'ÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸ''’-.,&()/', 'AAACEEEEIIOOUUUY         '), '   ', ' '), '  ', ' ')), ' '), concat(' ', legal, ' ')) > 0))
+      ),
+      ranked AS (
+        SELECT f.siren, f.name, f.usual_name, f.acronym, f.legal_form, f.naf, f.size, f.headcount_band, f.created_on, f.extra, f.band,
+               max(CASE WHEN s.head_office THEN s.postcode END) AS head_office_postcode,
+               max(CASE WHEN s.head_office THEN s.city END) AS head_office_city,
+               count(s.siren) AS sites,
+               sum(CASE WHEN s.postcode = btrim({{postcode}})
+                          OR btrim(translate(upper(s.city), '''’-.,&()/', '         ')) = btrim(translate(upper(coalesce({{city}}, '')), 'ÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸ''’-.,&()/', 'AAACEEEEIIOOUUUY         ')) THEN 1 ELSE 0 END) AS sites_in_place
+        FROM found f LEFT JOIN sirene_sites s ON s.siren = f.siren
+        GROUP BY f.siren, f.name, f.usual_name, f.acronym, f.legal_form, f.naf, f.size, f.headcount_band, f.created_on, f.extra, f.band
+      )
+      SELECT siren, name, usual_name, acronym, legal_form, naf, size, headcount_band, created_on,
+             head_office_postcode, head_office_city, sites, sites_in_place
+      FROM ranked
+      ORDER BY sites_in_place > 0 DESC, extra, band DESC, siren
+      LIMIT 20
+  - key: company_sites
+    name: Sites of a French company
+    names: {fr: "Sites d'une entreprise française"}
+    description: The open sites with employees of a company, its head office first. 200 at most.
+    params:
+      - { name: siren, type: text, description: "SIREN of the company, 9 digits." }
+    sql: |
+      SELECT siret, head_office, sign, usual_name, naf, headcount_band, postcode, city, commune_code
+      FROM sirene_sites WHERE siren = {{siren}}
+      ORDER BY head_office DESC, siret
+      LIMIT 200
 extends:
   - type: organization
     properties:

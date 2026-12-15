@@ -66,6 +66,13 @@ fn graphql(q: &mut NamedQuery) -> &mut GraphqlRequest {
     q.graphql.get_or_insert_default()
 }
 
+/// The Tables of the org, read only (D1240).
+pub fn set_tables(q: &mut NamedQuery) {
+    q.connector = String::new();
+    set_kind(q, QueryKind::Sql);
+    q.mode = QueryMode::Read;
+}
+
 /// Another kind of request: what only the old one had goes.
 pub fn set_kind(q: &mut NamedQuery, kind: QueryKind) {
     if q.kind == kind && (kind == QueryKind::Sql || q.request.is_some() || q.graphql.is_some()) {
@@ -253,18 +260,23 @@ fn SqlFields(query: NamedQuery, can_write: bool, edit: Edit) -> Element {
                 },
             }
             p { class: FIELD_HELP, {t!("nr-sql-help")} }
-        }
-        label { class: "flex items-center gap-2 text-sm text-ink",
-            input {
-                r#type: "checkbox",
-                disabled: !can_write,
-                checked: writes,
-                onchange: move |e| {
-                    let mode = if e.checked() { QueryMode::Write } else { QueryMode::Read };
-                    edit.call(Box::new(move |q| q.mode = mode));
-                },
+            if query.on_tables() {
+                p { class: FIELD_HELP, {t!("nr-tables-help")} }
             }
-            {t!("nr-sql-writes")}
+        }
+        if !query.on_tables() {
+            label { class: "flex items-center gap-2 text-sm text-ink",
+                input {
+                    r#type: "checkbox",
+                    disabled: !can_write,
+                    checked: writes,
+                    onchange: move |e| {
+                        let mode = if e.checked() { QueryMode::Write } else { QueryMode::Read };
+                        edit.call(Box::new(move |q| q.mode = mode));
+                    },
+                }
+                {t!("nr-sql-writes")}
+            }
         }
     }
 }

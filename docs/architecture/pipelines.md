@@ -153,7 +153,7 @@ Le moteur garde un journal par étape : lignes, octets, première adresse, code 
 
 Un import peut désigner un pipeline (`mapping.pipeline: <pack>/<clé>`). Le run remplit alors la table de l'import par le moteur (écriture `replace: true`), puis la synchro D577 écrit l'ontologie. Tous les imports des packs passent par ce chemin. Un import qu'une org écrit lit une Table que son pipeline d'org remplit (`source: dataset`).
 
-**Lecteurs de format (D939)** : `csv`, `json`, `xml`, `html`, `ical`, `lines`, `binary`, `xlsx`. Une colonne déclare son type, son format de date, son fuseau et son échelle. Le fuseau est un nom IANA, heure d'été comprise. Les conversions de fuseau se font dans le pipeline seulement : à la lecture (`timezone`) ou en SQL (`local_to_utc`, `utc_to_local`, `pnex-pipeline-worker/src/tz.rs`). Une heure vécue deux fois est lue comme la première. Ajouter un format change le moteur. Ajouter une source ne le change jamais.
+**Lecteurs de format (D939)** : `csv`, `json`, `xml`, `html`, `ical`, `lines`, `binary`, `xlsx`, `parquet`. Le lecteur `parquet` décode seulement les colonnes demandées, par leur nom. Il lit 1 milliard de lignes au plus et garde 4 Go de valeurs au plus. Une colonne déclare son type, son format de date, son fuseau et son échelle. Le fuseau est un nom IANA, heure d'été comprise. Les conversions de fuseau se font dans le pipeline seulement : à la lecture (`timezone`) ou en SQL (`local_to_utc`, `utc_to_local`, `pnex-pipeline-worker/src/tz.rs`). Une heure vécue deux fois est lue comme la première. Ajouter un format change le moteur. Ajouter une source ne le change jamais.
 
 **Starlark (D940)** : `call` passe des lignes à une fonction de la section `pipeline_functions:` du pack. Elle tourne dans un processus enfant du worker, sous une limite mémoire (`flow-engine.md` §3.10), 5 min et 200 000 lignes au plus, sans réseau, secret ni fichier. La validation signale chaque `call`. Un `call` qui revient deux fois pour le même format doit devenir un lecteur.
 
@@ -305,9 +305,9 @@ Le lignage est écrit par l'exécution, jamais déclaré à la main (D574). `dat
 
 Contrôles au commit (D576) : `min_rows`, `max_rows`, `unique`, `max_empty_pct`, `max_drop_pct`, `same_columns`. Un contrôle qui échoue annule la transaction. L'aval garde sa dernière version valide. La fraîcheur (`max_age_hours`) est vérifiée par un balayage du serveur.
 
-#### Lire une Table depuis un flow (D1240–D1242, pas codé)
+#### Lire une Table depuis un flow (D1240 codé, D1241–D1242 pas codés)
 
-Aujourd'hui, un flow ne lit aucune ligne d'une Table. `dataset_trigger` donne des comptes et des ids d'objets. `named_request` en `sql` vise seulement un connecteur. Aucun nœud ne joue une requête nommée sur les Tables (D948). Le flow sert au temps réel : une question bornée y est permise, un parcours passe par un consommateur en basse priorité.
+Un flow lit les lignes d'une Table par `named_request`, sans connecteur. `dataset_trigger` donne seulement des comptes et des ids d'objets. Le flow sert au temps réel : une question bornée y est permise, un parcours passe par un consommateur en basse priorité.
 
 ```mermaid
 ---
@@ -325,7 +325,15 @@ flowchart LR
   ack -->|avance le curseur| wk
 ```
 
-**Question bornée** (D1240). Elle sert à une recherche par clé, un top-N, un agrégat ou l'enrichissement d'un message. Elle passe par le moteur de `/analysis` : SQL D572, droits de qui déploie, marquages et filtrage des lignes (D557). Elle rend 500 lignes et 1 Mio au plus, sans `next`. Un résultat plus gros est refusé : le besoin relève d'un consommateur ou d'un pipeline (D998).
+**Question bornée** (D1240). Elle sert à une recherche par clé, un top-N, un agrégat ou l'enrichissement d'un message. Elle passe par le moteur de `/analysis` : SQL D572, droits de qui déploie, marquages et filtrage des lignes (D557). Elle rend 500 lignes et 1 Mio au plus, sans `next`. Un résultat plus gros est refusé (`analysis-result-too-large`) : le besoin relève d'un consommateur ou d'un pipeline (D998).
+
+- **Où l'écrire** : dans le nœud, dans l'org (`named-requests:write`) ou dans un pack. Une définition sans `connector` vise les Tables. Elle est un `SELECT` en lecture seule.
+- **Droits** : jouer une question demande `analysis:run`. Pour un flow, le serveur relit à chaque appel les droits et les habilitations de qui déploie.
+- **Valeurs** : chaque `{{nom}}` devient un littéral de son type. Le type `json` est refusé.
+- **Lignes** : un nombre et un booléen gardent leur type, le reste est du texte.
+- **File** : la question attend dans `analysis_queries`, avec `background`. Le worker prend d'abord les requêtes de la page Analyse. Il alterne ensuite une question et une étape de pipeline. Une org a 4 questions en cours au plus.
+- **Durée** : 60 secondes, attente comprise. Après ce délai, la question échoue (`analysis-timeout`).
+- **Trace** : le serveur efface la question et son résultat dès la réponse. Elle n'entre pas dans le journal des appels externes. La lecture d'une Table marquée va au journal des marquages.
 
 **Consommateur de Table** (D1241). Le nœud `table_consumer` est une source : il démarre une chaîne. Il lit n'importe quelle Table de l'org.
 
@@ -927,7 +935,7 @@ Tests attendus :
 - une lecture à une date antérieure à la compaction voit les anciens fichiers ;
 - aucun `DATASET_COMMITTED` n'est publié pour une compaction.
 
-### 4.5 Lire une Table depuis un flow (D1240–D1242, pas codé)
+### 4.5 Lire une Table depuis un flow (D1240 codé, D1241–D1242 pas codés)
 
 1. Un `table_consumer` doit être une source : aucune entrée câblée.
 2. Un `table_consumer` doit avoir un `table_ack` en aval, sinon le déploiement est refusé (`table-ack-unset`).
@@ -1070,7 +1078,7 @@ Une table de travail vit le temps du run, en mémoire ou dans un fichier tempora
 `every` et `pause` par hôte. Un refus arrête la passe et met l'hôte en pause. Amendée par D975 (`object_hosts`).
 
 ### D939 — Des lecteurs de format, jamais de fournisseur
-`csv`, `json`, `xml`, `html`, `ical`, `lines`, `binary`, `xlsx`. Fuseau IANA, conversions dans le pipeline seulement.
+`csv`, `json`, `xml`, `html`, `ical`, `lines`, `binary`, `xlsx`, `parquet`. Fuseau IANA, conversions dans le pipeline seulement.
 
 ### D940 — Starlark en dernier recours
 `call` dans le worker, sans réseau ni secret. Un `call` répété devient un lecteur.
@@ -1374,7 +1382,7 @@ Choix de Shan (2026-12-13). `named_request`, Tester, l'étape `connector` et l'�
 Choix de Shan (2026-12-13) : un droit IAM pour la personne qui lit et qui écrit. `named-requests:run` joue les lectures. `named-requests:write` enregistre une requête et joue celles qui écrivent chez le tiers. Il remplace `connectors:use` pour les requêtes nommées (D1167). Le nom public est « named request », car `query` évoque seulement le SQL. Les sortes restent `sql`, `http` et `graphql`.
 
 ### D1240 — Question bornée sur les Tables, sans pagination
-Choix de Shan (2026-12-14), pas codé. Un flow peut jouer une requête nommée sur les Tables (D948), par le moteur de `/analysis` et sous les droits de qui déploie. Un résultat de plus de 500 lignes ou 1 Mio est une erreur, jamais un résultat coupé (§3.7).
+Choix de Shan (2026-12-14), codé. Un flow peut jouer une requête nommée sur les Tables (D948), par le moteur de `/analysis` et sous les droits de qui déploie. Un résultat de plus de 500 lignes ou 1 Mio est une erreur, jamais un résultat coupé (§3.7). La requête vient d'un pack, de l'org ou du nœud. Le droit d'analyse suffit pour l'écrire dans un nœud.
 
 ### D1241 — Consommateur de Table : `table_consumer` et `table_ack`
 Choix de Shan (2026-12-14), pas codé. Un nœud source parcourt une Table page par page. Son curseur suit les transactions et avance seulement à l'acquittement. Le worker lit le Parquet, jamais le runtime (D573).
@@ -1678,7 +1686,7 @@ Règles de forme :
 - Dans `body` et `variables`, une valeur JSON qui vaut exactement `"{{nom}}"` reçoit la valeur typée. Un jeton dans une chaîne plus longue est refusé.
 - Une requête `sql` en `write` commence par `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `REPLACE`, `WITH` ou `SELECT`. Un ordre DDL valide sa transaction seul sur certains serveurs, et Tester ne pourrait pas l'annuler.
 - Chaque refus de forme est une erreur de champ (`field-invalid`), avec le champ et un jeton (`required`, `invalid`, `not_allowed`, `mismatch`, `token_in_string`).
-- Une requête d'org vise toujours un connecteur de l'org, de la bonne sorte. Seul un pack livre une requête sur les Tables PNeX (D948).
+- Une requête d'org vise un connecteur de l'org, de la bonne sorte, ou les Tables de l'org (`connector` absent, D1240). Sur les Tables, `kind` vaut `sql` et `mode` vaut `read`.
 
 Connecteur et requêtes paginées dans un même pack (D1232–D1234). Le corps d'une route d'org garde la même forme de requête.
 
@@ -1790,7 +1798,7 @@ Sortie d'une lecture paginée : `{"rows": […], "truncated": true, "next": "…
 
 Écrite à la main, `saved` est remplacé par `inline: {target, definition}`. `definition` a la forme YAML ci-dessus, sans `key` ni `name`. `target` porte `url`, `auth` et `proxy`. Il remplace `connector` (D1237). Les valeurs suivent la syntaxe de `ontology_query` (`$msg.<chemin>`, `$today`, `$now`).
 
-### 6.6 Lire une Table depuis un flow (D1240–D1242, pas codé)
+### 6.6 Consommateur de Table (D1241–D1242, pas codé)
 
 | Message de `table_consumer` (`topic`) | `payload` |
 |---|---|
@@ -1830,8 +1838,11 @@ Sortie d'une lecture paginée : `{"rows": […], "truncated": true, "next": "…
 - Avec le code, dans le même lot :
   - Page du guide utilisateur : écrire, tester et jouer une requête, par l'interface et par la CLI.
 
-**Lire une Table depuis un flow (§3.7, D1240–D1242, pas codé) :**
+**Lire une Table depuis un flow (§3.7, D1240 codé, D1241–D1242 pas codés) :**
 
+- Le worker fait un travail à la fois. Une longue étape de pipeline retient les questions des flows, qui échouent après 60 secondes. Un second worker lève cette limite.
+- Un déploiement ne vérifie pas que la Table nommée existe. Le premier appel le dit (`analysis-table-unknown`).
+- Une question déployée n'ajoute pas d'arête Table → flow au lignage.
 - Préalable de `table.deleted` : la transaction `delete` (D569) n'existe pas encore dans le code.
 - Avec le code, dans le même lot : `NodeDoc` des deux nœuds (`node_docs.rs`), lexique (`design-system.md` §7) et sa garde, codes d'erreur dans les deux `.ftl`, fiche `assistant-kb`.
 - Q-TC1 : clé des lignes dans `table.deleted`. La colonne déclarée par `PUT /datasets/{id}/identity`, ou toute la ligne ?

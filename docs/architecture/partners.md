@@ -1,6 +1,6 @@
 # Veille et vérification d'un réseau de partenaires
 
-Décisions D300–D316, D402–D431. Liens : `ontology.md` (D176–D191, D190 packs, D368 réglages de pack), `pipelines.md` (D317–D322, D344 imports à étapes), `crm.md` (D343 socle `companies`), `web-presence.md` (D359–D366, sites des organisations), `browser-agents.md` (D254–D284, missions et agents), `agents.md` (D323–D328 règles de site), `cases.md` (dossiers, K20 événements), `proposals.md` (D371–D377), `iam.md` (comptes de service), `notifications.md`, `media.md` (versions), `pages.md` (PDF), `security.md` §6, `ai-assistant.md` §9.
+Décisions D300–D316, D402–D431, D1252. Liens : `ontology.md` (D176–D191, D190 packs, D368 réglages de pack), `pipelines.md` (D317–D322, D344 imports à étapes), `crm.md` (D343 socle `companies`), `web-presence.md` (D359–D366, sites des organisations), `browser-agents.md` (D254–D284, missions et agents), `agents.md` (D323–D328 règles de site), `cases.md` (dossiers, K20 événements), `proposals.md` (D371–D377), `iam.md` (comptes de service), `notifications.md`, `media.md` (versions), `pages.md` (PDF), `security.md` §6, `ai-assistant.md` §9.
 
 ## 1. Résumé
 
@@ -163,6 +163,34 @@ Une hiérarchie est une vue d'arbre calculée sur des liens, pas du containment 
 | CPF catalogue · RS / RNCP certifications | export par certification (D405) | `cpf_offer`, `offer_of`, `offer_for` |
 
 DGEFP ne modifie pas un organisme absent de sa liste : une absence ne prouve rien (D404). Le catalogue CPF crée une `organization` inconnue de l'org : c'est l'organisme non habilité de CPF-01 (D405). Une offre retirée garde son ancien `seen_on`. Le filtre de lignes d'une étape suit le réglage `certifiers` (`rows_filter.setting`, D425).
+
+**Le registre entier en Tables** (D1252). Le pack `companies_fr` lit une fois par mois les fichiers Parquet que l'INSEE publie sur data.gouv.fr. Une recherche d'entreprise par nom lit ensuite ces Tables, sans appel à un service public et sans quota.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  cat[Catalogue data.gouv.fr] -->|fichier du mois| p1[sirene_companies]
+  cat -->|fichier du mois| p2[sirene_sites]
+  p1 --> t1[(Table sirene_companies)]
+  p2 --> t2[(Table sirene_sites)]
+  t1 --> q[Requête nommée company_by_name]
+  t2 --> q
+  q --> f[Flow, page Analyse]
+```
+
+| Table | Une ligne | Lignes gardées |
+|---|---|---|
+| `sirene_companies` | une unité légale (`siren`) | active, personne morale, diffusion autorisée |
+| `sirene_sites` | un établissement (`siret`) | ouvert, avec des salariés, diffusion autorisée |
+
+- Un entrepreneur individuel est une personne : le pipeline ne stocke pas sa ligne.
+- Une entreprise sans salarié n'a pas de ligne dans `sirene_sites`. Sa ville est donc vide dans la réponse.
+- Si le fichier du mois n'est pas encore publié, le pipeline n'écrit rien et recommence le lendemain.
+- Les deux pipelines sont `large` : ils partent seulement si un admin plateforme a fixé le quota de Tables de l'org (SEC-82).
+- Une version remplacée reste lisible 7 jours.
 
 ### 3.6 Crawl d'un site
 
@@ -500,6 +528,7 @@ Un client du SaaS est une org PNeX (D300). Le SaaS garde une clé de compte de s
 | D429 | Dossiers de veille | `watch_key`, `watch_state`, ouverts par le serveur sans doublon |
 | D430 | Synthèse | `checks` dans l'espace de travail, panneau Vérifications |
 | D431 | Branchements | fonctions de règles, imports en fin de run |
+| D1252 | Registre SIRENE entier en Tables | fichiers Parquet mensuels de l'INSEE, requêtes nommées du pack `companies_fr`, personnes physiques exclues |
 
 ## 6. Interfaces
 

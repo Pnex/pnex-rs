@@ -167,10 +167,7 @@ impl InlineRequest {
                 }
                 checked.connector = DIRECT.into();
             }
-            None if checked.connector.is_empty() => {
-                out.push("connector required".into());
-                checked.connector = DIRECT.into();
-            }
+            // No connector: the Tables of the org (D1240).
             None => {}
         }
         out.extend(checked.saved_violations());
@@ -239,10 +236,15 @@ pub struct FlowNamedRequest {
 
 pub type FlowNamedResult = NamedRequestResult;
 
-/// Whether a run needs `named-requests:write`: it writes through a connector of the org.
-/// A request with its own address brings its own rights (D1237, D1239).
-pub fn needs_write(definition: &NamedQuery, direct: bool) -> bool {
-    definition.mode == QueryMode::Write && !direct
+/// The right a run needs: none for a request with its own address, which brings its own
+/// (D1237, D1239); on the Tables, the one of any SQL on them (D1240).
+pub fn right(definition: &NamedQuery, direct: bool) -> Option<&'static str> {
+    match definition.mode {
+        _ if direct => None,
+        QueryMode::Write => Some("named-requests:write"),
+        QueryMode::Read if definition.on_tables() => Some("analysis:run"),
+        QueryMode::Read => Some("named-requests:run"),
+    }
 }
 
 #[cfg(test)]
@@ -281,6 +283,10 @@ mod tests {
         );
         assert_eq!(wrong(json!({"definition": def})), "connector required");
         let sql = json!({"name": "", "sql": "SELECT 1"});
+        // No connector: the Tables of the org, read only.
+        assert_eq!(code(json!({"inline": {"definition": sql}})), None);
+        let write = json!({"name": "", "mode": "write", "sql": "DELETE FROM t"});
+        assert_eq!(wrong(json!({"definition": write})), "connector required");
         assert_eq!(
             wrong(json!({"target": {"url": "https://a.example"}, "definition": sql})),
             "connector mismatch"

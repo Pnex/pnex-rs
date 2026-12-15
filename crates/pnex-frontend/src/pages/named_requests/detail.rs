@@ -14,7 +14,7 @@ use crate::api;
 use crate::api::error_i18n::localize;
 use crate::components::confirm::ConfirmDialog;
 use crate::components::labels_editor::{LabelChips, LabelsButton};
-use crate::components::named_request::{typed, ResultPanel, ValueField, Verb};
+use crate::components::named_request::{system, typed, ResultPanel, ValueField, Verb};
 use crate::components::ui::{
     BTN_DANGER, BTN_PRIMARY, BTN_SECONDARY_SM, FIELD_ERROR, FIELD_HELP, PANEL,
 };
@@ -64,7 +64,7 @@ pub(super) fn Detail(
                             "{q.name}"
                         }
                         p { class: "text-sm text-slate wrap-anywhere",
-                            "{q.connector}"
+                            {system(&q)}
                             if let Some(v) = own {
                                 " · "
                                 {t!("nr-version", n : v)}

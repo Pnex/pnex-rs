@@ -1,8 +1,9 @@
-//! Named requests on a connector (pipelines.md D1160–D1170, D1232–D1236): those an org
-//! saves, version after version, and those of the packs it installed.
+//! Named requests on a connector or on the Tables of the org (pipelines.md D1160–D1170,
+//! D1232–D1236, D1240): those an org saves, version after version, and those of the packs it installed.
 
 pub mod flow;
 pub mod run;
+pub mod tables;
 
 use pnex_core::connectors::ConnectorKind;
 use pnex_core::named_query::{NamedQuery, NamedRequestVersion, NamedRequestView};
@@ -68,7 +69,7 @@ fn view(r: &QueryResult) -> Result<NamedRequestView, DbErr> {
     })
 }
 
-/// The connector queries of the packs the org installed.
+/// The queries of the packs the org installed.
 async fn of_packs(db: &DatabaseConnection, org_id: i64) -> Result<Vec<NamedRequestView>, DbErr> {
     let rows = db
         .query_all_raw(stmt(
@@ -85,16 +86,13 @@ async fn of_packs(db: &DatabaseConnection, org_id: i64) -> Result<Vec<NamedReque
         .filter(|p| installed.contains(&p.key))
         .flat_map(|p| {
             let pack = p.key;
-            p.queries
-                .into_iter()
-                .filter(|q| !q.connector.is_empty())
-                .map(move |query| NamedRequestView {
-                    id: format!("{pack}.{}", query.key),
-                    pack: Some(pack.clone()),
-                    version: None,
-                    updated_at: None,
-                    query,
-                })
+            p.queries.into_iter().map(move |query| NamedRequestView {
+                id: format!("{pack}.{}", query.key),
+                pack: Some(pack.clone()),
+                version: None,
+                updated_at: None,
+                query,
+            })
         })
         .collect())
 }
@@ -163,7 +161,8 @@ pub async fn at_version(
     }
 }
 
-/// What an org may save: a valid query, on a connector it has, of the right kind.
+/// What an org may save: a valid query, on its Tables or on a connector it has, of the
+/// right kind.
 async fn checked(
     db: &DatabaseConnection,
     org_id: i64,
@@ -173,9 +172,7 @@ async fn checked(
     if !query.key.is_empty() {
         wrong.push("key not_allowed".into());
     }
-    if query.connector.is_empty() {
-        wrong.push("connector required".into());
-    } else if !connector_fits(db, org_id, query).await? {
+    if !query.on_tables() && !connector_fits(db, org_id, query).await? {
         wrong.push("connector invalid".into());
     }
     if wrong.is_empty() {

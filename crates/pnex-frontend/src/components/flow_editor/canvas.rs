@@ -1501,6 +1501,7 @@ fn node_subtitle(node: &FlowNode) -> String {
                     });
                 let verb = crate::components::named_request::verb(&i.definition);
                 match host {
+                    "" if i.target.is_none() => t!("nr-tables").to_string(),
                     "" => "—".into(),
                     host => format!("{verb} {}", host.chars().take(24).collect::<String>()),
                 }

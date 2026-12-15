@@ -1,4 +1,4 @@
-//! Named requests on a connector (pipelines.md D1160–D1170): the org's own, saved in
+//! Named requests (pipelines.md D1160–D1170, D1240): the org's own, saved in
 //! versions, and those of its packs. Org from the principal (R1), permissions applied by
 //! `OrgContext` (R2). Nothing here shows a connector's address nor its secret (R4).
 
@@ -18,6 +18,7 @@ use uuid::Uuid;
 use crate::auth::OrgContext;
 use crate::controllers::pagination::{self, PageParams};
 use crate::services::named_requests::run::{self, Ask, RunError};
+use crate::services::named_requests::tables::{self, Reader};
 use crate::services::named_requests::{self, RequestError};
 
 pub fn routes() -> Routes {
@@ -111,7 +112,7 @@ fn run_error(e: RunError) -> Result<Response> {
         RunError::Refused { code, args } => super::coded_error(
             unprocessable,
             code,
-            "The connector did not answer the request.",
+            "The request was refused or got no answer.",
             args,
         ),
     })
@@ -134,8 +135,8 @@ fn org_request(id: &str) -> Result<Uuid> {
     path = "/api/v1/named-requests",
     tag = "named-requests",
     operation_id = "named_requests_list",
-    summary = "List the named requests on connectors",
-    description = "The requests the org saved and those of its installed packs, by folder then name (pipelines.md D1160, D1233). A pack's request has `pack` and no `version`: it follows its pack. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `label` (D218, the requests of the org only) and `search`.",
+    summary = "List the named requests",
+    description = "The requests the org saved and those of its installed packs, on a connector or on the tables of the org (no `connector`), by folder then name (pipelines.md D1160, D1233, D1240). A pack's request has `pack` and no `version`: it follows its pack. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `label` (D218, the requests of the org only) and `search`.",
     params(pagination::LabeledPageQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<pnex_core::named_query::NamedRequestView>),
@@ -195,7 +196,7 @@ async fn list(
     tag = "named-requests",
     operation_id = "named_requests_create",
     summary = "Save a named request",
-    description = "Saves version 1 of a request on a connector of the org: a SQL text, an HTTP call or a GraphQL document, with typed parameters written `{{name}}`. A value is bound, encoded or typed where it goes, never pasted. Requires `named-requests:write`.",
+    description = "Saves version 1 of a request: on a connector of the org, a SQL text, an HTTP call or a GraphQL document; without `connector`, a read-only SELECT on the tables of the org, as in `POST /analysis/queries`. Parameters are typed and written `{{name}}`. A value is bound, encoded or typed where it goes, never pasted. Requires `named-requests:write`.",
     request_body = NamedQuery,
     responses(
         (status = 201, body = pnex_core::named_query::NamedRequestView),
@@ -407,7 +408,7 @@ async fn versions(
     tag = "named-requests",
     operation_id = "named_requests_test",
     summary = "Try a named request",
-    description = "Runs a saved request as a flow would, with the same limits (500 rows, 1 MiB), and gives its rows, status and duration (D1166). `truncated` says rows are left; send `next` back as `after`, with the same values, to go on. A SQL write runs in a transaction that is undone. An `http` or `graphql` write leaves for good and needs `confirm`. Requires `named-requests:run`, and `named-requests:write` for a write.",
+    description = "Runs a saved request as a flow would, with the same limits (500 rows, 1 MiB), and gives its rows, status and duration (D1166). `truncated` says rows are left; send `next` back as `after`, with the same values, to go on. A SQL write runs in a transaction that is undone. An `http` or `graphql` write leaves for good and needs `confirm`. A request on the tables never has a `next`: past the limits it is refused with `analysis-result-too-large`. Requires `named-requests:run`, `named-requests:write` for a write, `analysis:run` on the tables.",
     params(("request" = String, Path, description = "Request id: a UUID, or `<pack>.<key>`")),
     request_body = NamedRequestTest,
     responses(
@@ -416,7 +417,7 @@ async fn versions(
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`named-request-not-found`", body = crate::openapi::ErrorDetail),
         (status = 409, description = "`named-request-connector-missing` (args `connector`)", body = crate::openapi::ErrorDetail),
-        (status = 422, description = "`named-request-page-too-large` or a `connector-*` refusal", body = crate::openapi::ErrorDetail)
+        (status = 422, description = "`named-request-page-too-large`, a `connector-*` refusal, or on the tables an `analysis-*` refusal or `marking-required`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -435,6 +436,35 @@ async fn test(
     }
     if query.mode == QueryMode::Write && query.kind != QueryKind::Sql && !input.confirm {
         return Ok(super::field_error("confirm", err_codes::FIELD_REQUIRED));
+    }
+    if query.on_tables() {
+        if !org.can("analysis:run") {
+            return Err(crate::auth::access_denied("analysis:run"));
+        }
+        let store = crate::services::datasets::store_of(&ctx.config).ok();
+        let hide = super::ontology::redaction(&ctx, &org)
+            .await
+            .map_err(|_| Error::InternalServerError)?;
+        let reader = Reader {
+            org_id: org.org.id,
+            user: org.auth.user.id,
+            hide,
+            origin: "ui",
+        };
+        let after = input.after.as_deref();
+        let out = tables::run(
+            &ctx.db,
+            store.as_ref(),
+            reader,
+            &query,
+            &input.params,
+            after,
+        )
+        .await;
+        return match out {
+            Ok(out) => format::json(out),
+            Err(e) => run_error(e),
+        };
     }
     let ring = match crate::controllers::secrets::keyring(&ctx) {
         Ok(ring) => ring,

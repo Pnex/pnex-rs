@@ -212,6 +212,7 @@ mod m20261212_000217_transaction_run;
 mod m20261213_000218_named_requests;
 mod m20261213_000219_external_calls;
 mod m20261214_000220_named_request_provenance;
+mod m20261214_000221_background_queries;
 
 pub struct Migrator;
 
@@ -420,6 +421,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261213_000218_named_requests::Migration),
             Box::new(m20261213_000219_external_calls::Migration),
             Box::new(m20261214_000220_named_request_provenance::Migration),
+            Box::new(m20261214_000221_background_queries::Migration),
         ]
     }
 }

@@ -241,6 +241,11 @@ pub(crate) fn placeholders(sql: &str) -> Vec<&str> {
 }
 
 impl NamedQuery {
+    /// Whether it asks the Tables of the org, not an outside system (D1240).
+    pub fn on_tables(&self) -> bool {
+        self.connector.is_empty()
+    }
+
     /// What is wrong with a shipped query, as `field token`.
     pub fn violations(&self) -> Vec<String> {
         let mut out = self.saved_violations();
@@ -278,11 +283,10 @@ impl NamedQuery {
         }
         if self.connector.is_empty() {
             let sql = self.sql.trim_start().to_ascii_lowercase();
-            if !sql.starts_with("select") && !sql.starts_with("with") {
-                out.push("sql select_only".into());
-            }
             if self.kind != QueryKind::Sql || self.mode != QueryMode::Read {
                 out.push("connector required".into());
+            } else if !sql.starts_with("select") && !sql.starts_with("with") {
+                out.push("sql select_only".into());
             }
         }
         self.external_violations(&mut out);

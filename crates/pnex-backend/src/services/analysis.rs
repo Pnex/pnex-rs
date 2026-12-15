@@ -4,6 +4,7 @@
 //! sees it. The worker runs it and never sees more.
 
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use arrow_array::{ArrayRef, RecordBatch, StringArray};
 use arrow_schema::{DataType, Field, Schema};
@@ -61,19 +62,7 @@ pub async fn submit(
     sql: &str,
     max_age_secs: Option<u32>,
 ) -> Result<AnalysisQuery, AnalysisError> {
-    let sql = sql.trim();
-    if sql.is_empty() {
-        return Err(AnalysisError::Invalid {
-            field: "sql",
-            token: "required".into(),
-        });
-    }
-    if sql.len() > SQL_MAX_BYTES {
-        return Err(AnalysisError::Invalid {
-            field: "sql",
-            token: format!("max_length:{SQL_MAX_BYTES}"),
-        });
-    }
+    let sql = sized(sql)?;
     if let Some(age) = max_age_secs.map(|a| a.min(REUSE_MAX_SECS)) {
         let earlier = db
             .query_one_raw(stmt(
@@ -95,7 +84,8 @@ pub async fn submit(
     }
     let busy = db
         .query_one_raw(stmt(
-            "SELECT 1 AS x FROM analysis_queries WHERE user_id = $1 AND state IN ('queued', 'running')",
+            "SELECT 1 AS x FROM analysis_queries WHERE user_id = $1 AND state IN ('queued', 'running') \
+               AND NOT background",
             vec![user.into()],
         ))
         .await?
@@ -103,13 +93,48 @@ pub async fn submit(
     if busy {
         return Err(AnalysisError::Busy);
     }
-    let (tables, refused) = readable_tables(db, org_id, user, sql).await?;
+    // Two sends at once: the unique index keeps one.
+    let id = queue(db, store, org_id, user, hide, sql, ("ui", false))
+        .await?
+        .ok_or(AnalysisError::Busy)?;
+    get(db, org_id, user, id).await
+}
+
+fn sized(sql: &str) -> Result<&str, AnalysisError> {
+    let sql = sql.trim();
+    let token = match sql.len() {
+        0 => "required".into(),
+        n if n > SQL_MAX_BYTES => format!("max_length:{SQL_MAX_BYTES}"),
+        _ => return Ok(sql),
+    };
+    Err(AnalysisError::Invalid {
+        field: "sql",
+        token,
+    })
+}
+
+/// Fixes what the query may read, then queues it. `from`: who asks, for the journal of
+/// the markings, and whether it yields to the queries people wait for in the Analysis
+/// page, which are one at a time per person.
+async fn queue(
+    db: &DatabaseConnection,
+    store: &S3Store,
+    org_id: i64,
+    user: i64,
+    hide: Redaction,
+    sql: &str,
+    from: (&str, bool),
+) -> Result<Option<Uuid>, AnalysisError> {
+    let (origin, background) = from;
+    let (tables, refused) = readable_tables(db, org_id, user, sql, origin).await?;
     let id = Uuid::new_v4();
     let objects = freeze_objects(db, store, org_id, id, hide, sql).await?;
     let done = db
         .execute_raw(stmt(
-            "INSERT INTO analysis_queries (id, org_id, user_id, sql, tables, refused, objects) \
-             VALUES ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7::jsonb) ON CONFLICT DO NOTHING",
+            "INSERT INTO analysis_queries \
+               (id, org_id, user_id, sql, tables, refused, objects, background) \
+             VALUES ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7::jsonb, $8) \
+             ON CONFLICT DO NOTHING",
             vec![
                 id.into(),
                 org_id.into(),
@@ -118,14 +143,62 @@ pub async fn submit(
                 Value::from(tables).to_string().into(),
                 Value::from(refused).to_string().into(),
                 Value::from(objects).to_string().into(),
+                background.into(),
             ],
         ))
         .await?;
-    // Two sends at once: the unique index keeps one.
-    if done.rows_affected() == 0 {
-        return Err(AnalysisError::Busy);
-    }
-    get(db, org_id, user, id).await
+    Ok((done.rows_affected() > 0).then_some(id))
+}
+
+/// Asks and waits for the answer (pipelines.md D1240): the stored result, or the code
+/// of the failure. Nothing of it is kept: a flow may ask at each message.
+#[allow(clippy::too_many_arguments)]
+pub async fn ask(
+    db: &DatabaseConnection,
+    store: &S3Store,
+    org_id: i64,
+    user: i64,
+    hide: Redaction,
+    sql: &str,
+    origin: &str,
+    until: Instant,
+) -> Result<Value, AnalysisError> {
+    let id = queue(db, store, org_id, user, hide, sized(sql)?, (origin, true))
+        .await?
+        .ok_or(AnalysisError::Busy)?;
+    let mut pause = Duration::from_millis(50);
+    let answer = loop {
+        tokio::time::sleep(pause).await;
+        pause = (pause * 2).min(Duration::from_millis(500));
+        let row = db
+            .query_one_raw(stmt(
+                "SELECT state, result, code, args FROM analysis_queries WHERE id = $1",
+                vec![id.into()],
+            ))
+            .await?
+            .ok_or(AnalysisError::NotFound)?;
+        match row.try_get::<String>("", "state")?.as_str() {
+            "done" => break Ok(row.try_get("", "result")?),
+            "failed" => {
+                let code: String = row.try_get("", "code")?;
+                let known = err_codes::ALL.iter().find(|c| **c == code);
+                break Err(AnalysisError::Coded(
+                    known.copied().unwrap_or(err_codes::ANALYSIS_UNAVAILABLE),
+                    row.try_get::<Option<Value>>("", "args")?
+                        .unwrap_or_default(),
+                ));
+            }
+            _ if Instant::now() > until => {
+                break Err(AnalysisError::Coded(
+                    err_codes::ANALYSIS_TIMEOUT,
+                    Value::Null,
+                ))
+            }
+            _ => {}
+        }
+    };
+    forget(db, store, "id = $1", vec![id.into()]).await?;
+    answer
 }
 
 /// Tables of the org by name, and the marked ones `user` is not cleared for. A read
@@ -135,6 +208,7 @@ async fn readable_tables(
     org_id: i64,
     user: i64,
     sql: &str,
+    origin: &str,
 ) -> Result<(serde_json::Map<String, Value>, Vec<Value>), DbErr> {
     let rows = db
         .query_all_raw(stmt(
@@ -168,8 +242,9 @@ async fn readable_tables(
             continue;
         }
         if r.try_get::<bool>("", "marked")? && named(&name) {
-            let check =
-                crate::services::governance::check_dataset_read(db, org_id, user, id, "sql", "ui");
+            let check = crate::services::governance::check_dataset_read(
+                db, org_id, user, id, "sql", origin,
+            );
             let _ = check.await;
         }
         tables.insert(name, Value::String(id.to_string()));
@@ -345,13 +420,17 @@ pub async fn get(
 // shortcut: a frozen object file of a query the worker never finished stays until this
 // purge; delete it at the end of the run if the store grows.
 pub async fn purge(db: &DatabaseConnection, store: &S3Store) -> Result<u64, DbErr> {
-    let old = db
-        .query_all_raw(stmt(
-            "DELETE FROM analysis_queries WHERE created_at < now() - interval '1 day' \
-             RETURNING org_id, objects",
-            vec![],
-        ))
-        .await?;
+    forget(db, store, "created_at < now() - interval '1 day'", vec![]).await
+}
+
+async fn forget(
+    db: &DatabaseConnection,
+    store: &S3Store,
+    which: &'static str,
+    values: Vec<sea_orm::Value>,
+) -> Result<u64, DbErr> {
+    let sql = format!("DELETE FROM analysis_queries WHERE {which} RETURNING objects");
+    let old = db.query_all_raw(stmt(&sql, values)).await?;
     for r in &old {
         let objects: Value = r.try_get("", "objects")?;
         for key in objects

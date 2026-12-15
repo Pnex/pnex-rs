@@ -278,6 +278,22 @@ async fn a_query_reads_only_what_the_server_fixed() {
     assert_eq!(result["rows"], serde_json::json!([["Ada"], ["Bob"]]));
     assert_eq!(result["truncated"], false);
 
+    // A column says what it holds (D1240).
+    let (_, result, _) = query(
+        &e,
+        org,
+        user,
+        "SELECT name, count(*) AS n, avg(1.5) AS x, true AS ok FROM staff GROUP BY name",
+        tables.clone(),
+        serde_json::json!([]),
+        serde_json::json!({}),
+    )
+    .await;
+    assert_eq!(
+        result["types"],
+        serde_json::json!(["text", "integer", "number", "boolean"])
+    );
+
     // Frozen objects read as `objects.<type>`.
     let key = format!("org_{org}/analysis/{}/employee.parquet", Uuid::new_v4());
     let schema = Arc::new(Schema::new(vec![
@@ -337,6 +353,63 @@ async fn a_query_reads_only_what_the_server_fixed() {
             "{sql}"
         );
     }
+}
+
+/// D1240: the questions of flows yield to a person, and share with the pipelines.
+#[tokio::test]
+#[serial]
+async fn flows_never_hold_a_person_nor_a_pipeline() {
+    let e = env().await;
+    sqlx::raw_sql("DELETE FROM analysis_queries; DELETE FROM pipeline_step_jobs;")
+        .execute(&e.admin)
+        .await
+        .unwrap();
+    let org = org(&e).await;
+    let user: i64 = sqlx::query("INSERT INTO users (email) VALUES ($1) RETURNING id")
+        .bind(format!("{}@example.org", Uuid::new_v4()))
+        .fetch_one(&e.admin)
+        .await
+        .unwrap()
+        .get("id");
+    // Two questions of one person's flows at once, then a step, then that person.
+    for (sql, background) in [("SELECT 1", true), ("SELECT 2", true), ("SELECT 3", false)] {
+        sqlx::query(
+            "INSERT INTO analysis_queries (id, org_id, user_id, sql, background) \
+             VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(org)
+        .bind(user)
+        .bind(sql)
+        .bind(background)
+        .execute(&e.admin)
+        .await
+        .unwrap();
+    }
+    sqlx::query(
+        "INSERT INTO pipeline_step_jobs (id, org_id, sql, tables, output_key) \
+         VALUES ($1, $2, 'SELECT 4', '{}', $3)",
+    )
+    .bind(Uuid::new_v4())
+    .bind(org)
+    .bind(format!("org_{org}/steps/turns.parquet"))
+    .execute(&e.admin)
+    .await
+    .unwrap();
+    while e.worker.run_next().await.unwrap() {}
+    let order: Vec<String> = sqlx::query(
+        "SELECT sql, started_at FROM analysis_queries WHERE org_id = $1 \
+         UNION ALL SELECT sql, started_at FROM pipeline_step_jobs WHERE org_id = $1 \
+         ORDER BY started_at",
+    )
+    .bind(org)
+    .fetch_all(&e.admin)
+    .await
+    .unwrap()
+    .iter()
+    .map(|r| r.get("sql"))
+    .collect();
+    assert_eq!(order, ["SELECT 3", "SELECT 1", "SELECT 4", "SELECT 2"]);
 }
 
 /// Queues a `sql` step as a server run does, over tables of the org, and

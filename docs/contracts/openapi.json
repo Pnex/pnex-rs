@@ -87205,7 +87205,7 @@
     },
     "/api/v1/named-requests": {
       "get": {
-        "description": "The requests the org saved and those of its installed packs, by folder then name (pipelines.md D1160, D1233). A pack's request has `pack` and no `version`: it follows its pack. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `label` (D218, the requests of the org only) and `search`.",
+        "description": "The requests the org saved and those of its installed packs, on a connector or on the tables of the org (no `connector`), by folder then name (pipelines.md D1160, D1233, D1240). A pack's request has `pack` and no `version`: it follows its pack. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `label` (D218, the requests of the org only) and `search`.",
         "operationId": "named_requests_list",
         "parameters": [
           {
@@ -87302,14 +87302,14 @@
             "bearer": []
           }
         ],
-        "summary": "List the named requests on connectors",
+        "summary": "List the named requests",
         "tags": [
           "named-requests"
         ],
         "x-pnex-as-of": "current_only"
       },
       "post": {
-        "description": "Saves version 1 of a request on a connector of the org: a SQL text, an HTTP call or a GraphQL document, with typed parameters written `{{name}}`. A value is bound, encoded or typed where it goes, never pasted. Requires `named-requests:write`.",
+        "description": "Saves version 1 of a request: on a connector of the org, a SQL text, an HTTP call or a GraphQL document; without `connector`, a read-only SELECT on the tables of the org, as in `POST /analysis/queries`. Parameters are typed and written `{{name}}`. A value is bound, encoded or typed where it goes, never pasted. Requires `named-requests:write`.",
         "operationId": "named_requests_create",
         "parameters": [
           {
@@ -87860,7 +87860,7 @@
     },
     "/api/v1/named-requests/{request}/test": {
       "post": {
-        "description": "Runs a saved request as a flow would, with the same limits (500 rows, 1 MiB), and gives its rows, status and duration (D1166). `truncated` says rows are left; send `next` back as `after`, with the same values, to go on. A SQL write runs in a transaction that is undone. An `http` or `graphql` write leaves for good and needs `confirm`. Requires `named-requests:run`, and `named-requests:write` for a write.",
+        "description": "Runs a saved request as a flow would, with the same limits (500 rows, 1 MiB), and gives its rows, status and duration (D1166). `truncated` says rows are left; send `next` back as `after`, with the same values, to go on. A SQL write runs in a transaction that is undone. An `http` or `graphql` write leaves for good and needs `confirm`. A request on the tables never has a `next`: past the limits it is refused with `analysis-result-too-large`. Requires `named-requests:run`, `named-requests:write` for a write, `analysis:run` on the tables.",
         "operationId": "named_requests_test",
         "parameters": [
           {
@@ -87962,7 +87962,7 @@
                 }
               }
             },
-            "description": "`named-request-page-too-large` or a `connector-*` refusal"
+            "description": "`named-request-page-too-large`, a `connector-*` refusal, or on the tables an `analysis-*` refusal or `marking-required`"
           }
         },
         "security": [

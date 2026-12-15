@@ -8,7 +8,7 @@ use pnex_core::named_query::{NamedQuery, QueryKind};
 use crate::api;
 use crate::api::error_i18n::localize;
 use crate::components::crud::form::FormDialog;
-use crate::components::named_request::{set_kind, violation_text, RequestFields};
+use crate::components::named_request::{set_kind, set_tables, violation_text, RequestFields};
 use crate::components::ui::{FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT};
 
 #[component]
@@ -64,7 +64,7 @@ pub(super) fn Editor(
             on_close: move |_| on_close.call(()),
             on_submit: submit,
             busy: busy(),
-            valid: wrong.is_empty() && !q.connector.is_empty(),
+            valid: wrong.is_empty(),
             div { class: "grid gap-4 sm:grid-cols-2",
                 div {
                     label { class: FIELD_LABEL, r#for: "nr-name", {t!("pipe-col-name")} }
@@ -102,7 +102,7 @@ pub(super) fn Editor(
                 }
             }
             div {
-                label { class: FIELD_LABEL, r#for: "nr-connector", {t!("nr-connector")} }
+                label { class: FIELD_LABEL, r#for: "nr-connector", {t!("nr-node-system")} }
                 select {
                     id: "nr-connector",
                     class: INPUT,
@@ -116,6 +116,9 @@ pub(super) fn Editor(
                             .map(|c| c.kind);
                         query
                             .with_mut(|q| {
+                                if name.is_empty() {
+                                    return set_tables(q);
+                                }
                                 q.connector = name;
                                 let sql = matches!(
                                     picked,
@@ -128,7 +131,7 @@ pub(super) fn Editor(
                                 }
                             });
                     },
-                    option { value: "", selected: q.connector.is_empty(), "—" }
+                    option { value: "", selected: q.on_tables(), {t!("nr-tables")} }
                     // A connector that is gone stays written, for the person to see it.
                     if !q.connector.is_empty() && !known.iter().any(|c| c.name == q.connector) {
                         option { value: "{q.connector}", selected: true, "{q.connector}" }
@@ -146,16 +149,14 @@ pub(super) fn Editor(
                     p { class: FIELD_HELP, {t!("nr-no-connector")} }
                 }
             }
-            if !q.connector.is_empty() {
-                RequestFields {
-                    query: q.clone(),
-                    kinds,
-                    can_write: true,
-                    on_change: move |next| query.set(next),
-                }
-                if let Some(first) = wrong.first() {
-                    p { class: "text-sm text-slate", role: "status", {violation_text(first)} }
-                }
+            RequestFields {
+                query: q.clone(),
+                kinds,
+                can_write: true,
+                on_change: move |next| query.set(next),
+            }
+            if let Some(first) = wrong.first() {
+                p { class: "text-sm text-slate", role: "status", {violation_text(first)} }
             }
             if let Some(e) = error() {
                 p { class: FIELD_ERROR, role: "alert", "{e}" }

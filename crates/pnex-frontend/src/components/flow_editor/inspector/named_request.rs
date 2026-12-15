@@ -1,7 +1,8 @@
 use super::helpers::*;
 use super::*;
 use crate::components::named_request::{
-    raw, set_kind, typed, violation_text, RequestFields, RequestTree, TargetFields, ValueField,
+    raw, set_kind, set_tables, typed, violation_text, RequestFields, RequestTree, TargetFields,
+    ValueField,
 };
 use crate::components::ui::{BTN_SECONDARY_SM, FIELD_HELP, FIELD_LABEL, INPUT};
 use pnex_core::connectors::ConnectorKind;
@@ -16,6 +17,9 @@ fn patch(cx: &mut EditorCx, f: impl FnOnce(&mut NamedRequestConfig) + 'static) {
         }
     });
 }
+
+/// Stands for the Tables in the list of systems: no connector may have this name.
+const TABLES: &str = " tables";
 
 /// A request written here starts as a plain read at an address of its own.
 fn blank() -> InlineRequest {
@@ -56,6 +60,10 @@ pub(super) fn NamedRequestForm(
         (Some(i), _) => i.definition.params.clone(),
         (None, Some(r)) => r.query.params.clone(),
         _ => Vec::new(),
+    };
+    let tables = match (&initial.inline, &picked) {
+        (Some(i), _) => i.target.is_none() && i.definition.on_tables(),
+        (None, picked) => picked.as_ref().is_some_and(|r| r.query.on_tables()),
     };
     let term = search.read().trim().to_lowercase();
     let shown: Vec<_> = all
@@ -126,8 +134,18 @@ pub(super) fn NamedRequestForm(
                                         if !can_write {
                                             return;
                                         }
-                                        let version = versions.iter().find(|r| r.id == id).and_then(|r| r.version);
-                                        patch(&mut cx, move |c| c.saved = Some(SavedRequest { id, version }));
+                                        let found = versions.iter().find(|r| r.id == id);
+                                        let version = found.and_then(|r| r.version);
+                                        let tables = found.is_some_and(|r| r.query.on_tables());
+                                        patch(
+                                            &mut cx,
+                                            move |c| {
+                                                c.saved = Some(SavedRequest { id, version });
+                                                if tables {
+                                                    c.after = None;
+                                                }
+                                            },
+                                        );
                                     },
                                 }
                             }
@@ -175,7 +193,12 @@ pub(super) fn NamedRequestForm(
                     }
                 }
             }
-            NodeOutput { cx, initial: initial.clone(), can_write }
+            NodeOutput {
+                cx,
+                initial: initial.clone(),
+                tables,
+                can_write,
+            }
         }
     }
 }
@@ -225,6 +248,7 @@ fn Written(mut cx: EditorCx, inline: InlineRequest, can_write: bool) -> Element 
         _ => vec![QueryKind::Http, QueryKind::Graphql],
     };
     let wrong = inline.violations();
+    let tables = inline.target.is_none() && inline.definition.on_tables();
     rsx! {
         div {
             label { class: FIELD_LABEL, r#for: "nr-node-connector", {t!("nr-node-system")} }
@@ -244,6 +268,11 @@ fn Written(mut cx: EditorCx, inline: InlineRequest, can_write: bool) -> Element 
                         &mut cx,
                         move |c| {
                             let Some(i) = &mut c.inline else { return };
+                            if name == TABLES {
+                                i.target = None;
+                                c.after = None;
+                                return set_tables(&mut i.definition);
+                            }
                             i.target = name.is_empty().then(Default::default);
                             i.definition.connector = name;
                             let sql = matches!(
@@ -258,7 +287,8 @@ fn Written(mut cx: EditorCx, inline: InlineRequest, can_write: bool) -> Element 
                         },
                     );
                 },
-                option { value: "", selected: name.is_empty(), {t!("nr-node-own-address")} }
+                option { value: "", selected: inline.target.is_some(), {t!("nr-node-own-address")} }
+                option { value: TABLES, selected: tables, {t!("nr-tables")} }
                 if !name.is_empty() && !known.iter().any(|c| c.name == name) {
                     option { value: "{name}", selected: true, "{name}" }
                 }
@@ -309,9 +339,15 @@ fn Written(mut cx: EditorCx, inline: InlineRequest, can_write: bool) -> Element 
     }
 }
 
-/// What leaves the node, and what it does when the call fails.
+/// What leaves the node, and what it does when the call fails. A question on the
+/// `tables` never goes on.
 #[component]
-fn NodeOutput(mut cx: EditorCx, initial: NamedRequestConfig, can_write: bool) -> Element {
+fn NodeOutput(
+    mut cx: EditorCx,
+    initial: NamedRequestConfig,
+    tables: bool,
+    can_write: bool,
+) -> Element {
     let mut after = use_signal(|| initial.after.clone().unwrap_or_default());
     rsx! {
         div {
@@ -340,21 +376,23 @@ fn NodeOutput(mut cx: EditorCx, initial: NamedRequestConfig, can_write: bool) ->
                 }
             }
         }
-        div {
-            label { class: FIELD_LABEL, r#for: "nr-after", {t!("nr-node-after")} }
-            input {
-                id: "nr-after",
-                class: "{INPUT} font-mono",
-                placeholder: "$msg.next",
-                disabled: !can_write,
-                value: "{after}",
-                oninput: move |e| {
-                    let v = e.value().trim().to_string();
-                    after.set(e.value());
-                    patch(&mut cx, move |c| c.after = Some(v).filter(|v| !v.is_empty()));
-                },
+        if !tables {
+            div {
+                label { class: FIELD_LABEL, r#for: "nr-after", {t!("nr-node-after")} }
+                input {
+                    id: "nr-after",
+                    class: "{INPUT} font-mono",
+                    placeholder: "$msg.next",
+                    disabled: !can_write,
+                    value: "{after}",
+                    oninput: move |e| {
+                        let v = e.value().trim().to_string();
+                        after.set(e.value());
+                        patch(&mut cx, move |c| c.after = Some(v).filter(|v| !v.is_empty()));
+                    },
+                }
+                p { class: FIELD_HELP, {t!("nr-node-after-help")} }
             }
-            p { class: FIELD_HELP, {t!("nr-node-after-help")} }
         }
         div {
             label { class: FIELD_LABEL, r#for: "nr-on-error", {t!("nr-node-on-error")} }

@@ -10,6 +10,7 @@ pub mod step;
 pub mod tz;
 
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -176,6 +177,8 @@ pub struct Worker {
     pool: PgPool,
     store: Arc<AmazonS3>,
     config: Config,
+    /// The last job was a flow's question: a waiting pipeline step goes next.
+    asked: AtomicBool,
 }
 
 impl Worker {
@@ -208,6 +211,7 @@ impl Worker {
             pool,
             store: Arc::new(store),
             config,
+            asked: AtomicBool::new(false),
         };
         Ok(worker)
     }
@@ -215,16 +219,32 @@ impl Worker {
     /// Runs the next queued run. `false` when there is none.
     pub async fn run_next(&self) -> Result<bool, sqlx::Error> {
         // A person waits on a query: it goes before any run (analysis.md D827).
-        if let Some(q) = self.claim_query().await? {
+        if let Some(q) = self.claim_query(false).await? {
             self.run_query(q).await?;
             return Ok(true);
         }
-        // A pipeline step holds a server run waiting on it.
-        if let Some(s) = self.claim_step().await? {
+        // The questions of flows and the pipeline steps take turns: flows that never
+        // stop asking would hold every pipeline.
+        let question = !self.asked.load(Relaxed);
+        Ok(self.run_shared(question).await? || self.run_shared(!question).await?)
+    }
+
+    /// The next question of a flow, or the next pipeline step.
+    async fn run_shared(&self, question: bool) -> Result<bool, sqlx::Error> {
+        if question {
+            let Some(q) = self.claim_query(true).await? else {
+                return Ok(false);
+            };
+            self.asked.store(true, Relaxed);
+            self.run_query(q).await?;
+        } else {
+            let Some(s) = self.claim_step().await? else {
+                return Ok(false);
+            };
+            self.asked.store(false, Relaxed);
             self.run_step(s).await?;
-            return Ok(true);
         }
-        Ok(false)
+        Ok(true)
     }
 
     /// A killed run leaves its spill files (§9.7 bis). One run at a time per

@@ -151,7 +151,7 @@ arrow-array = "59"
 arrow-cast = { version = "59", default-features = false }
 arrow-schema = "59"
 arrow-select = "59"
-parquet = { version = "59", default-features = false, features = ["arrow", "async", "zstd"] }
+parquet = { version = "59", default-features = false, features = ["arrow", "async", "snap", "zstd"] }
 csv-core = "0.1"
 # Pipeline engine (pipelines.md D939): CSV read as a stream, working
 # tables spilled to Arrow IPC files, fetched files spooled to disk. Already in

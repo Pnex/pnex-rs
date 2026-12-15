@@ -1,0 +1,58 @@
+# The establishments of the register with employees, once a month: the places
+# where a company is, to tell two companies of one name apart. Their company
+# is in the Table sirene_companies (siren). Same file, calendar and licence as
+# sirene_companies.
+key: sirene_sites
+name: Company register, every site with employees (SIRENE)
+hosts: [www.data.gouv.fr, static.data.gouv.fr]
+large: true
+schedule: 24h
+steps:
+  - enumerate:
+      as: months
+      track: true
+      empty: retry
+      retry_days: 1
+      cross: [{ as: month, periods: month, from: this_month }]
+  - fetch: { as: catalogue, for_each: months, url: "https://www.data.gouv.fr/api/1/datasets/5b7ffc618b4c4169d30727e0/" }
+  - extract:
+      as: files
+      from: catalogue
+      json: /resources
+      where: { url: "*/stock-stocketablissement-parquet.parquet" }
+      latest_by: last_modified
+  - sql: { as: fresh, sql: "SELECT url FROM files WHERE starts_with(last_modified, month)" }
+  - fetch: { as: file, for_each: fresh, url: "{{url}}", max_bytes: 4000000000 }
+  - read:
+      as: sites
+      from: file
+      format: parquet
+      where:
+        state: ["A"]
+        headcount_band: ["01", "02", "03", "1*", "2*", "3*", "4*", "5*"]
+        shown: ["O"]
+      columns:
+        - { name: state, at: etatAdministratifEtablissement }
+        - { name: headcount_band, at: trancheEffectifsEtablissement, optional: true }
+        - { name: shown, at: statutDiffusionEtablissement }
+        - { name: siret, at: siret }
+        - { name: siren, at: siren }
+        - { name: head_office, at: etablissementSiege, type: bool }
+        - { name: sign, at: enseigne1Etablissement, optional: true }
+        - { name: usual_name, at: denominationUsuelleEtablissement, optional: true }
+        - { name: naf, at: activitePrincipaleEtablissement, optional: true }
+        - { name: postcode, at: codePostalEtablissement, optional: true }
+        - { name: city, at: libelleCommuneEtablissement, optional: true }
+        - { name: commune_code, at: codeCommuneEtablissement, optional: true }
+  - write: { from: sites, table: { name: sirene_sites, replace: true, retain_days: 7, checks: { max_drop_pct: 20 } } }
+tests:
+  - name: the open sites with employees
+    today: "2026-12-14"
+    given:
+      "https://www.data.gouv.fr/api/1/datasets/5b7ffc618b4c4169d30727e0/": sirene_files.json
+      "https://static.data.gouv.fr/resources/sirene/20261201-075748/stock-stocketablissement-parquet.parquet": sirene_sites.parquet
+    expect:
+      sites:
+        rows: 2
+        contains:
+          - { siret: "90000000100011", siren: "900000001", head_office: "true", city: LYON, postcode: "69003" }

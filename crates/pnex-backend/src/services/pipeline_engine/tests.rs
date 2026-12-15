@@ -949,3 +949,77 @@ fn coverage_groups_periods_at_the_axis_step_or_wider() {
     assert_eq!(coverage_group(P::Month, S::Day), None);
     assert_eq!(coverage_group(P::Year, S::Quarter), None);
 }
+
+/// The questions of the French company pack on the Tables its pipelines write (D1252).
+#[tokio::test]
+async fn a_french_company_is_found_by_its_name_and_place() {
+    let mut tables = Vec::new();
+    for key in ["sirene_companies", "sirene_sites"] {
+        let sp = shipped()
+            .iter()
+            .find(|s| s.id() == format!("companies_fr/{key}"))
+            .unwrap();
+        let step = sp.doc.steps.iter().find_map(|s| match s {
+            pnex_core::pipeline::doc::Step::Read(r) => Some(r),
+            _ => None,
+        });
+        let file = super::store::fixture("companies_fr", &format!("{key}.parquet")).unwrap();
+        let row = super::Row {
+            file: Some(Arc::new(Blob::Mem(file.to_vec()))),
+            ..Default::default()
+        };
+        let read = super::read::read(step.unwrap(), &[row]).unwrap();
+        tables.push((key.to_string(), read[0].clone()));
+    }
+    let packs = crate::services::ontology::packs::shipped();
+    let pack = packs.iter().find(|p| p.key == "companies_fr").unwrap();
+    let ask = |key: &str, given: serde_json::Value| {
+        let query = pack.queries.iter().find(|q| q.key == key).unwrap();
+        let sql = query.filled(given.as_object().unwrap()).unwrap();
+        let tables = tables.clone();
+        async move {
+            let mut out = Vec::new();
+            if let Some(found) = InProcess
+                .run(&sql, tables, &Default::default())
+                .await
+                .unwrap()
+            {
+                for b in found.read().unwrap() {
+                    out.extend(crate::services::datasets::parquet::records(&b.unwrap()).unwrap());
+                }
+            }
+            out
+        }
+    };
+    let sirens = |rows: &[serde_json::Value]| -> Vec<String> {
+        rows.iter()
+            .map(|r| r["siren"].as_str().unwrap().to_string())
+            .collect()
+    };
+    let rows = ask("company_by_name", json!({ "name": "val" })).await;
+    assert_eq!(
+        sirens(&rows),
+        ["900000002", "900000001"],
+        "the closest name first"
+    );
+    let rows = ask(
+        "company_by_name",
+        json!({ "name": "Vâl", "city": "marseille" }),
+    )
+    .await;
+    assert_eq!(sirens(&rows), ["900000001", "900000002"], "the place wins");
+    assert_eq!(rows[0]["head_office_city"], "LYON");
+    let rows = ask("company_by_name", json!({ "name": "Val Conseil (Europe)" })).await;
+    assert_eq!(
+        sirens(&rows),
+        ["900000002"],
+        "more words than the legal name"
+    );
+    let rows = ask("company_by_name", json!({ "name": "Vallon" })).await;
+    assert!(rows.is_empty(), "whole words only");
+    let rows = ask("company_by_name", json!({ "name": " " })).await;
+    assert!(rows.is_empty(), "an empty name finds nothing");
+    let rows = ask("company_sites", json!({ "siren": "900000001" })).await;
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0]["city"], "LYON", "the head office first");
+}

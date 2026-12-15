@@ -1,20 +1,21 @@
-//! The `named_request` node of a flow (pipelines.md D1165, D1237–D1239). The runtime is
+//! The `named_request` node of a flow (pipelines.md D1165, D1237–D1240). The runtime is
 //! untrusted: it names its place in a deployed flow and gives values, nothing else. The
 //! request, its address and its secrets are read in the deployed graph.
 
 use pnex_core::err_codes;
 use pnex_core::flow::{flow_source_ref, FlowGraph, FlowNodeKind, FlowViolation};
-use pnex_core::named_query::node::{
-    needs_write, DirectTarget, FlowNamedRequest, NamedRequestConfig,
-};
+use pnex_core::named_query::node::{right, DirectTarget, FlowNamedRequest, NamedRequestConfig};
 use pnex_core::named_query::{NamedQuery, NamedRequestResult};
 use sea_orm::DatabaseConnection;
 use serde_json::{json, Value};
 
 use super::run::{self, Ask, RunError, To};
+use super::tables::{self, Reader};
 use super::RequestError;
+use crate::services::artifact_store::S3Store;
 use crate::services::iam;
 use crate::services::ontology::flow_nodes::{deployed, NodeError};
+use crate::services::ontology::redact::Redaction;
 use crate::services::secrets::Keyring;
 
 pub enum CallError {
@@ -57,6 +58,7 @@ async fn request_of(
 pub async fn call(
     db: &DatabaseConnection,
     ring: &Keyring,
+    store: Option<&S3Store>,
     req: &FlowNamedRequest,
 ) -> Result<NamedRequestResult, CallError> {
     let node = &req.node;
@@ -72,21 +74,25 @@ pub async fn call(
         .map_err(CallError::Request)?;
     let source = flow_source_ref(node.flow_id, node.version, &node.node_id);
     // The right of the person who deployed, as it is now (D1239).
-    let right = if needs_write(&request, direct.is_some()) {
-        "named-requests:write"
-    } else {
-        "named-requests:run"
-    };
-    if direct.is_none() {
-        let by = crate::services::provenance::launcher(db, &source).await?;
-        let held = match by {
-            Some(user) => iam::store::member_grants(db, org_id, user)
-                .await?
-                .is_some_and(|g| g.can(right)),
-            None => false,
-        };
-        if !held {
+    if let Some(right) = right(&request, direct.is_some()) {
+        let Some(user) = crate::services::provenance::launcher(db, &source).await? else {
             return Err(CallError::Denied(right));
+        };
+        let grants = iam::store::member_grants(db, org_id, user).await?;
+        let Some(grants) = grants.filter(|g| g.can(right)) else {
+            return Err(CallError::Denied(right));
+        };
+        if request.on_tables() {
+            let reader = Reader {
+                org_id,
+                user,
+                hide: Redaction::of(|p| grants.can(p))
+                    .with_markings(db, org_id, user)
+                    .await?,
+                origin: &source,
+            };
+            let after = req.after.as_deref();
+            return Ok(tables::run(db, store, reader, &request, &req.params, after).await?);
         }
     }
     let ask = Ask {
@@ -141,13 +147,8 @@ pub async fn deploy_violations(
                 continue;
             }
         };
-        if direct.is_some() {
+        let Some(right) = right(&request, direct.is_some()) else {
             continue;
-        }
-        let right = if needs_write(&request, false) {
-            "named-requests:write"
-        } else {
-            "named-requests:run"
         };
         if !org.can(right) {
             wrong(
@@ -157,7 +158,7 @@ pub async fn deploy_violations(
             );
             continue;
         }
-        if !super::connector_fits(db, org.org.id, &request).await? {
+        if !request.on_tables() && !super::connector_fits(db, org.org.id, &request).await? {
             wrong(
                 err_codes::NAMED_REQUEST_CONNECTOR_MISSING,
                 "the organization has no connector of this name for this request",

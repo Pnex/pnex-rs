@@ -743,7 +743,8 @@ fn ontology_reply<T: serde::Serialize>(
     }
 }
 
-/// A `named_request` node (pipelines.md D1165): the only way out of a flow.
+/// A `named_request` node (pipelines.md D1165, D1240): the only way out of a flow, and
+/// its question on the Tables.
 async fn flow_named_request(
     State(ctx): State<AppContext>,
     headers: HeaderMap,
@@ -765,7 +766,8 @@ async fn flow_named_request(
         Ok((status, axum::Json(body)).into_response())
     };
     let none = serde_json::Value::Null;
-    match flow::call(&ctx.db, &ring, &req).await {
+    let store = crate::services::datasets::store_of(&ctx.config).ok();
+    match flow::call(&ctx.db, &ring, store.as_ref(), &req).await {
         Ok(out) => Ok(axum::Json(out).into_response()),
         Err(flow::CallError::NotDeployed) => {
             refused(StatusCode::FORBIDDEN, "flow-node-not-deployed", none)

@@ -17,7 +17,7 @@ use crate::components::ui::{BTN_SECONDARY_SM, FIELD_HELP, INPUT};
 mod fields;
 mod target;
 
-pub use fields::{set_kind, RequestFields};
+pub use fields::{set_kind, set_tables, RequestFields};
 pub use target::TargetFields;
 
 /// `SQL`, `GET`, `GraphQL`: what leaves, in one word.
@@ -30,6 +30,15 @@ pub fn verb(q: &NamedQuery) -> &'static str {
         (_, Some(HttpMethod::Patch)) => "PATCH",
         (_, Some(HttpMethod::Delete)) => "DELETE",
         _ => "GET",
+    }
+}
+
+/// What it asks: a connector, or the Tables of the org (D1240).
+pub fn system(q: &NamedQuery) -> String {
+    if q.on_tables() {
+        t!("nr-tables").to_string()
+    } else {
+        q.connector.clone()
     }
 }
 

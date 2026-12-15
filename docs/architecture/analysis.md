@@ -179,7 +179,7 @@ Mêmes garde-fous que D572, plus 60 s, 1 000 lignes, 10 Mo, une requête par per
 
 ### D827 — Les requêtes passent avant les pipelines
 
-Le worker prend une requête en file avant un run. Il n'interrompt jamais un run commencé.
+Le worker prend une requête en file avant un run. Il n'interrompt jamais un run commencé. La question d'un flow (`pipelines.md` D1240) passe après la requête d'une personne, et alterne avec les étapes des pipelines.
 
 ### D828 — Une lecture marquée se trace
 
@@ -271,6 +271,7 @@ Deux lectures génériques (PE8, `pipelines.md`) mesurent une série autour d'é
 
 ## 7. Reste à faire
 
+- **Jointure sans clé, résultat faux** (constaté le 2026-12-15, moteur SQL 55.3) : une requête qui joint une Table de 9 millions de lignes à une ligne seule (`CROSS JOIN`) rend 0 ligne au lieu de 35 quand la mémoire tombe à 2 Go. Avec 3 Go, elle rend le bon résultat. La requête `companies_fr.company_by_name` évite cette forme. Reste à reproduire le cas dans un test du moteur, puis à le signaler au projet du moteur SQL.
 - **Poste d'analyse** : proposition du 2026-12-07 (`docs/journal/data-ui-2026-12-07.md`) : explorateur,
   éditeur SQL avec complétion, historique, export, profil de requête, profil de colonnes, suivi du
   calcul, assistant dans l'éditeur. Questions pour Shan :

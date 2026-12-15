@@ -1,0 +1,5 @@
+{"id": "5b7ffc618b4c4169d30727e0", "resources": [
+  {"title": "StockUniteLegale (parquet)", "format": "parquet", "last_modified": "2026-12-01T07:53:17.376000+00:00", "url": "https://static.data.gouv.fr/resources/sirene/20261201-075253/stock-stockunitelegale-parquet.parquet", "checksum": {"type": "sha1", "value": "0"}},
+  {"title": "StockUniteLegaleHistorique (parquet)", "format": "parquet", "last_modified": "2026-12-01T07:54:58.900000+00:00", "url": "https://static.data.gouv.fr/resources/sirene/20261201-075430/stock-stockunitelegalehistorique-parquet.parquet", "checksum": {"type": "sha1", "value": "0"}},
+  {"title": "StockEtablissement (parquet)", "format": "parquet", "last_modified": "2026-12-01T07:58:29.368000+00:00", "url": "https://static.data.gouv.fr/resources/sirene/20261201-075748/stock-stocketablissement-parquet.parquet", "checksum": {"type": "sha1", "value": "0"}}
+]}
