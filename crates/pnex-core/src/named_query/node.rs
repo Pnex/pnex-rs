@@ -159,16 +159,13 @@ impl InlineRequest {
             ..self.definition.clone()
         };
         let mut out = Vec::new();
-        match &self.target {
-            Some(t) => {
-                t.violations(&mut out);
-                if !checked.connector.is_empty() || checked.kind == QueryKind::Sql {
-                    out.push("connector mismatch".into());
-                }
-                checked.connector = DIRECT.into();
+        // No target: the Tables of the org (D1240).
+        if let Some(t) = &self.target {
+            t.violations(&mut out);
+            if !checked.connector.is_empty() || checked.kind == QueryKind::Sql {
+                out.push("connector mismatch".into());
             }
-            // No connector: the Tables of the org (D1240).
-            None => {}
+            checked.connector = DIRECT.into();
         }
         out.extend(checked.saved_violations());
         out
@@ -258,7 +255,7 @@ mod tests {
 
     #[test]
     fn a_node_has_one_request_saved_or_written() {
-        let code = |v: Value| config(v).check().map(|(c, m)| (c, m));
+        let code = |v: Value| config(v).check();
         assert_eq!(code(json!({})).unwrap().0, "named_request_unset");
         assert_eq!(code(json!({"saved": {"id": "gitlab.pipelines"}})), None);
         let own = json!({"target": {"url": "http://192.168.1.4/state?full=1"},
