@@ -98,9 +98,9 @@ pub fn auto_layout(graph: &mut FlowGraph) {
         items.push((size, offsets, Some(g)));
         tie.push(members.iter().map(|&m| y_of(m)).fold(f64::MAX, f64::min));
     }
-    for i in 0..n {
-        if item_of[i] == usize::MAX {
-            item_of[i] = items.len();
+    for (i, item) in item_of.iter_mut().enumerate() {
+        if *item == usize::MAX {
+            *item = items.len();
             items.push((size_of(i), vec![(i, 0.0, 0.0)], None));
             tie.push(y_of(i));
         }

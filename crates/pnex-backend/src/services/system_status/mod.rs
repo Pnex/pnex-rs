@@ -594,34 +594,6 @@ async fn probe_host(ctx: &AppContext) -> ComponentStatus {
     out
 }
 
-#[cfg(test)]
-mod host_tests {
-    use super::*;
-
-    fn entry(boot: &str, node: &str, kind: &str) -> (String, String) {
-        let mut facts = component("host", OK);
-        facts.metrics.push(text_metric("machine_kind", kind));
-        (
-            format!("{HOST_KEY_PREFIX}{boot}:{node}"),
-            serde_json::to_string(&facts).unwrap(),
-        )
-    }
-
-    #[test]
-    fn nodes_of_one_machine_share_a_card() {
-        let cards = group_hosts(vec![
-            entry("b2", "worker-1", "vm"),
-            entry("b1", "api-1", "vm"),
-            entry("b2", "api-2", "vm"),
-            ("pnex:host:v1:bad".into(), "{}".into()),
-        ]);
-        assert_eq!(cards.len(), 2);
-        assert_eq!(cards[0].metrics[0].text.as_deref(), Some("api-1"));
-        assert_eq!(cards[1].metrics[0].text.as_deref(), Some("api-2, worker-1"));
-        assert_eq!(cards[1].metrics[1].key, "machine_kind");
-    }
-}
-
 /// Vault keyring (security.md D112, S8): write key, rows still under an
 /// older key (rekey candidates) and rows under a key the keyring lacks.
 async fn probe_secrets(ctx: &AppContext) -> ComponentStatus {
@@ -692,4 +664,32 @@ async fn probe_ai(ctx: &AppContext) -> ComponentStatus {
         out.status = NOT_CONFIGURED;
     }
     out
+}
+
+#[cfg(test)]
+mod host_tests {
+    use super::*;
+
+    fn entry(boot: &str, node: &str, kind: &str) -> (String, String) {
+        let mut facts = component("host", OK);
+        facts.metrics.push(text_metric("machine_kind", kind));
+        (
+            format!("{HOST_KEY_PREFIX}{boot}:{node}"),
+            serde_json::to_string(&facts).unwrap(),
+        )
+    }
+
+    #[test]
+    fn nodes_of_one_machine_share_a_card() {
+        let cards = group_hosts(vec![
+            entry("b2", "worker-1", "vm"),
+            entry("b1", "api-1", "vm"),
+            entry("b2", "api-2", "vm"),
+            ("pnex:host:v1:bad".into(), "{}".into()),
+        ]);
+        assert_eq!(cards.len(), 2);
+        assert_eq!(cards[0].metrics[0].text.as_deref(), Some("api-1"));
+        assert_eq!(cards[1].metrics[0].text.as_deref(), Some("api-2, worker-1"));
+        assert_eq!(cards[1].metrics[1].key, "machine_kind");
+    }
 }

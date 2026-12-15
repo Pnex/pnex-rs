@@ -667,7 +667,7 @@ mod tests {
             version: 1,
             params: serde_json::Map::new(),
         };
-        assert_eq!(pins_error(&[pin(1)], &[prompt.clone()]), None);
+        assert_eq!(pins_error(&[pin(1)], std::slice::from_ref(&prompt)), None);
         assert_eq!(
             pins_error(&[], &[prompt.clone(), prompt]),
             Some(("prompts", "duplicate"))

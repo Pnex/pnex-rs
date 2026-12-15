@@ -249,7 +249,7 @@ mod tests {
     fn a_skill_reference_is_a_uuid_and_a_version() {
         let id = "6f0e3c8a-1b2d-4c5e-8f90-a1b2c3d4e5f6";
         assert_eq!(parse_skill_ref(&format!("{id}@3")), Some((id.into(), 3)));
-        for bad in ["", "x@3", &format!("{id}@0"), &format!("{id}")] {
+        for bad in ["", "x@3", &format!("{id}@0"), id] {
             assert_eq!(parse_skill_ref(bad), None, "{bad}");
         }
     }

@@ -331,5 +331,5 @@ fn cpu_count() -> u64 {
 
 /// Memory bound of a `flow_usage` point: the runtime child limit, if any.
 fn mem_limit() -> Option<u64> {
-    runtime_memory_limit_bytes().map(|b| b as u64)
+    runtime_memory_limit_bytes()
 }

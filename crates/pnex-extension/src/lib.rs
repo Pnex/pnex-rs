@@ -115,6 +115,10 @@ pub fn due_missions<'a>(
         .collect()
 }
 
+// Dependencies declared only to turn on their browser feature.
+#[cfg(target_arch = "wasm32")]
+use {getrandom as _, getrandom03 as _};
+
 #[cfg(target_arch = "wasm32")]
 mod host;
 #[cfg(target_arch = "wasm32")]

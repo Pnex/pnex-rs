@@ -71,7 +71,7 @@ pub struct DeployRequest {
 enum SupervisorCmd {
     /// Deploy an artifact (pre-flight + write + signal + acknowledgement).
     Deploy {
-        req: DeployRequest,
+        req: Box<DeployRequest>,
         reply: oneshot::Sender<Result<(), DeployError>>,
     },
     /// Kill the runtime child now and keep it down until the next deploy
@@ -134,7 +134,7 @@ impl Supervisor {
         let (reply_tx, reply_rx) = oneshot::channel();
         self.tx
             .send(SupervisorCmd::Deploy {
-                req,
+                req: Box::new(req),
                 reply: reply_tx,
             })
             .await
@@ -423,7 +423,8 @@ async fn run_supervisor(
             Ok(SupervisorCmd::Deploy { req, reply }) => {
                 let empty = artifact_is_empty(&req.artifact);
                 let outcome =
-                    handle_deploy(&settings, &flows_path, &mut child, &pending, &owners, req).await;
+                    handle_deploy(&settings, &flows_path, &mut child, &pending, &owners, *req)
+                        .await;
                 if outcome.is_ok() {
                     // An empty artifact keeps no child alive (a worker
                     // without placement costs no process).

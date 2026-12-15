@@ -477,7 +477,7 @@ fn InstructionEditor(id: String, open: Signal<Option<String>>, reload: Signal<u3
             expected_version,
             description: None,
             body: Some(text()),
-            params: prompt.then(|| params()),
+            params: prompt.then(|| params.read().clone()),
         };
         spawn(async move {
             match api::ai_instructions::update(&id, &input).await {

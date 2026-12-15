@@ -141,13 +141,13 @@ fn run_error(e: RunError) -> Result<Response> {
 }
 
 fn org_request(id: &str) -> Result<Uuid> {
-    Uuid::parse_str(id).or_else(|_| {
-        Err(super::coded_error(
+    Uuid::parse_str(id).map_err(|_| {
+        super::coded_error(
             StatusCode::NOT_FOUND,
             err_codes::NAMED_REQUEST_NOT_FOUND,
             "Query not found.",
             None,
-        ))
+        )
     })
 }
 
